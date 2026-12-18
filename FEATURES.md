@@ -1,13 +1,29 @@
-# Implemented features
+# Football Empire 0.2.0
 
-- Player Career locks control to a customizable No. 10. Training and goals or assists develop the rating, which affects movement.
-- Manager Career supports selecting starters from 18 players, three tactical approaches, training and team control. Outfield reserve selection is unrestricted by preferred position.
-- Kick Off starts an exhibition. All modes use 22 players, a compressed match clock, half-time recovery, pause and full-time stats.
-- Off-ball runs, defensive tracking, passing lane evaluation, shot choice, goalkeeping, interception and offside awareness are heuristic.
-- Dribbling, directional passes, lofts, assisted shots, acceleration, tackles, stamina, ball drag, bounce, gravity, goal-frame deflections and simplified restarts.
-- Procedural 3D athletes and run/kick animation, batched stadium geometry, pitch shader, shadows, two cameras, minimap and synthesized kick, whistle and celebration sounds.
-- A fictional 12-club league includes 216 players, 22 rounds, simulation, standings, aging, replacement players, season records and a browsable archive. Two separate career saves retain simulation RNG state.
+## Play
 
-## Verification
+- Single-player Kick Off, Player Career and Manager Career. Keyboard, Xbox-style gamepad mappings, mouse menus, controls reference, fullscreen toggle, pause and resume.
+- 11v11 on a 105 × 68 metre pitch with a 4-3-3 shape. Two approximately 90-second halves, half-time stamina recovery and a compressed 90-minute clock.
+- Accelerating movement, stamina-limited sprints, dribbling, aimed receiver selection, passes, lofts, calling for the ball, shooting assistance, tackles and manual or automatic team switching outside Player Career.
+- Gravity, drag, ground friction, bounce, rolling rotation, goal-frame rebounds, goals, kick-offs, throw-ins, corners, goal kicks, reception offside, dangerous rear challenges, free kicks and penalties. Restarts are simplified.
+- Formation movement, attacking runs, pressure, marking, passing lane checks, late opponent adjustments, keeper interceptions, saves and parries. Change between Contain, Balanced and Attack before a fixture or at pause.
+- Stadium matchday view, broadcast and chase cameras, minimap, score, clock, player and energy indicators, event messages, pause stats and full-time summaries. Original synthesized kicks, whistle and celebration.
+- Procedural articulated athletes with numbered shirts, kit detailing, run and strike animation, moving feet and heads. Batched stands and crowd, goal nets, pitch markings, turf shader, shadows, roof structure, skyline, floodlights and branded screens.
 
-Godot 4.7.2 Linux headless suites cover a 132-fixture season, deterministic save continuation, separate career slots, a full 11v11 match with a forced goal, pass, offside flag and frame rebound checks, synthetic keyboard and joypad inputs, navigation, a lineup change, player naming, pause and full-time persistence. A rendered flow exercised both camera views with Mesa llvmpipe OpenGL at 1920×1080. See BUGS.md for test gaps.
+## Careers
+
+- Player Career controls Northport FC's No. 10. Name your player, choose among four complexions, hairstyles and boot colours, then rotate and zoom the 3D preview. Choose Playmaker, Finisher or Sprinter for passing, shooting or sprint benefits.
+- Manager Career controls the team. Choose a starting XI from 18, change tactics, train, play or simulate. Roster ratings influence live movement and simulation.
+- Season targets start at 10 goal contributions or 28 manager points. Training, performances, objectives and titles raise ratings. The Season tab shows progress, titles, targets met and recent previous finishes.
+- A fictional 12-team league includes 216 players, 22 rounds per season, standings, results, aging, player replacement, historical league archive and season records. Separate local autosaves retain career and simulation state.
+
+## Verified in this build
+
+Godot 4.7.2 on Linux passed four headless suites through tests/run.sh.
+
+1. Career tests covered a 132-fixture season, deterministic continuation, separate slots, customization, targets, titles, rollover, version 1 migration and rejection of malformed roster data.
+2. Match checks covered 22 players, a finisher shot, keeper parry, penalty award, offside flag, frame rebound, pass, forced goal and full-time completion. The scripted match finished 1–6 with shots 1–8 and pass attempts 35–108. These scripted events and an idle human player make this unsuitable as a balance benchmark.
+3. Input checks exercised a camera switch, lofted pass and shot with synthetic keyboard and gamepad events.
+4. UI flow covered player creation, simulation, training, kickoff, movement, pause tactics, forced full time, reload, manager lineup persistence and exhibition exit.
+
+The rendered UI flow also passed in Compatibility on Mesa llvmpipe software OpenGL. Nine screenshots were captured at 1920×1080. Windows package checks covered x64 PE format, ZIP integrity, extraction, byte comparison and embedded project loading through Linux Godot. The embedded match ran for 120 physics frames with 22 players. See BUGS.md for unverified behavior.

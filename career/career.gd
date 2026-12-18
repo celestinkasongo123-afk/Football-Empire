@@ -10,7 +10,19 @@ const LAST := ["Reed", "Ortiz", "Silva", "Werner", "Mensah", "Kim", "Diop", "Lea
 const ROLES := ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB","RB","CM","DM","ST","LW"]
 const ROUNDS := 22
 const FIELDS := ["mode","season","week","skill","tactic","history","goals","assists","trained",
-	"records","results","rosters","table","seed_state","archive"]
+	"records","results","rosters","table","seed_state","archive",
+	"season_goals","season_assists","targets_met","titles","season_log","target_met"]
+const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
+const PLAYMAKER := 0
+const FINISHER := 1
+const SPRINTER := 2
+
+var season_goals := 0
+var season_assists := 0
+var targets_met := 0
+var titles := 0
+var season_log: Array = []
+var target_met := false
 
 var club: String = CLUBS[0]
 var mode := ""
@@ -43,6 +55,10 @@ func begin(kind: String) -> void:
 	history = []
 	records = []
 	archive = []
+	targets_met = 0
+	titles = 0
+	season_log = []
+	_reset_objective()
 	results = []
 	rosters = []
 	rng.seed = 481516
@@ -61,6 +77,7 @@ func begin(kind: String) -> void:
 	if mode == "player":
 		squad()[9].rating = int(skill)
 		squad()[9].age = 18
+		squad()[9].merge(DEFAULT_PROFILE)
 	_reset_table()
 	_save()
 
@@ -103,6 +120,48 @@ func set_tactic(value: int) -> void:
 	tactic = clampi(value, -1, 1)
 	_save()
 
+func customize(name: String, skin: int, hair: int, boots: int, style: int) -> void:
+	if mode != "player":
+		return
+	var profile: Dictionary = squad()[9]
+	var clean := name.strip_edges().left(18)
+	if not clean.is_empty():
+		profile.name = clean
+	profile.skin = clampi(skin, 0, 3)
+	profile.hair = clampi(hair, 0, 3)
+	profile.boots = clampi(boots, 0, 3)
+	profile.style = clampi(style, PLAYMAKER, SPRINTER)
+	profile.created = true
+	_save()
+
+func _reset_objective() -> void:
+	season_goals = 0
+	season_assists = 0
+	target_met = false
+
+# The target stays fixed for the season, even when training improves skill.
+func objective() -> int:
+	if mode == "player":
+		return mini(8 + season * 2, 20)
+	return mini(26 + season * 2, 42)
+
+func progress() -> int:
+	return season_goals + season_assists if mode == "player" else table[0].pts
+
+func objective_text() -> String:
+	if target_met:
+		return "Season target reached   •   OVR bonus applied"
+	var unit := "goals + assists" if mode == "player" else "league points"
+	return "Season target   %d / %d %s   •   +1 OVR (max 99)" % [progress(), objective(), unit]
+
+func _check_objective() -> void:
+	if not target_met and progress() >= objective():
+		target_met = true
+		targets_met += 1
+		skill = minf(99.0, skill + 1.0)
+		if mode == "player":
+			squad()[9].rating = roundi(skill)
+
 func train() -> void:
 	if trained:
 		return
@@ -142,9 +201,11 @@ func simulate() -> void:
 	var personal := 0
 	var created := 0
 	if mode == "player":
+		# Playmakers create more goals, finishers score more, sprinters split the two.
+		var scoring_share: float = [0.35, 0.65, 0.50][squad()[9].style]
 		for i in scored:
 			var roll := rng.randf()
-			if roll < skill / 350:
+			if roll < scoring_share * skill / 175:
 				personal += 1
 			elif roll < skill / 175:
 				created += 1
@@ -165,9 +226,20 @@ func advance(home: int, away: int, personal: int, created: int) -> void:
 	if mode == "player":
 		goals += personal
 		assists += created
-		_improve(0.06 + 0.14 * personal + 0.12 * created)
+		season_goals += personal
+		season_assists += created
+		var bonus := 0.0
+		match squad()[9].style:
+			PLAYMAKER:
+				bonus = 0.06 * created
+			FINISHER:
+				bonus = 0.06 * personal
+			SPRINTER:
+				bonus = 0.03 * (personal + created)
+		_improve(0.06 + 0.12 * (personal + created) + bonus)
 	else:
 		_improve(0.26 if home > away else 0.08)
+	_check_objective()
 	trained = false
 	week += 1
 	if week > ROUNDS:
@@ -192,8 +264,22 @@ func _record(index: int, scored: int, conceded: int) -> void:
 func _rollover() -> void:
 	var rows := standings()
 	var rank := rows.find(table[0]) + 1
-	records.append("S%d   Champions  %s   •   Finished #%d   •   %d pts" % [
-		season, rows[0].name, rank, table[0].pts])
+	if rank == 1:
+		titles += 1
+		_improve(2.0)
+	var team: Dictionary = table[0]
+	season_log.append({
+		"season":season, "rank":rank, "winner":rows[0].name, "pts":team.pts,
+		"goals":season_goals, "assists":season_assists, "target_met":target_met,
+		"skill":skill, "wins":team.wins, "draws":team.draws, "losses":team.losses
+	})
+	var line := "S%d   Champions  %s   •   #%d   •   %d pts" % [season, rows[0].name, rank, team.pts]
+	if mode == "player":
+		line += "   •   %dG %dA" % [season_goals, season_assists]
+	if target_met:
+		line += "   •   Target met"
+	records.append(line)
+	_reset_objective()
 	for roster in rosters:
 		for p in roster:
 			p.age += 1
@@ -213,7 +299,7 @@ func _save() -> void:
 	var path := "user://" + mode + ".career"
 	save_error = true
 	seed_state = rng.state
-	var data := {"version":1}
+	var data := {"version":2}
 	for key in FIELDS:
 		data[key] = get(key)
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
@@ -233,18 +319,82 @@ func resume(kind: String) -> bool:
 	if not file:
 		return false
 	var data = file.get_var(false)
-	if not data is Dictionary or data.get("version") != 1 or data.get("mode") != kind:
+	if not data is Dictionary or data.get("version") not in [1,2] or data.get("mode") != kind:
+		return false
+	if data.version == 1:
+		if not data.get("records") is Array:
+			return false
+		# Legacy saves have career totals but no individual match statistics.
+		# Only year one can recover its exact goal contributions.
+		data.season_goals = data.get("goals") if data.get("season") == 1 else 0
+		data.season_assists = data.get("assists") if data.get("season") == 1 else 0
+		data.season_log = []
+		data.targets_met = 0
+		data.target_met = false
+		data.titles = 0
+		for record in data.records:
+			if record is String and "Finished #1   " in record:
+				data.titles += 1
+	if not _valid_save(data):
+		return false
+	if kind == "player":
+		var profile: Dictionary = data.rosters[0][9]
+		profile.merge(DEFAULT_PROFILE)
+		for key in DEFAULT_PROFILE:
+			if not profile[key] is int:
+				return false
+		if profile.skin not in range(4) or profile.hair not in range(4) or profile.boots not in range(4) or profile.style not in range(3):
+			return false
+	for key in FIELDS:
+		set(key, data[key])
+	rng.seed = 481516
+	rng.state = seed_state
+	save_error = false
+	_check_objective()
+	return true
+
+func _valid_save(data: Dictionary) -> bool:
+	if data.get("mode") not in ["player", "manager"]:
 		return false
 	for key in FIELDS:
 		if typeof(data.get(key)) != typeof(get(key)):
 			return false
 	if data.table.size() != CLUBS.size() or data.rosters.size() != CLUBS.size():
 		return false
-	for key in FIELDS:
-		set(key, data[key])
-	rng.seed = 481516
-	rng.state = seed_state
-	save_error = false
+	if data.week < 1 or data.week > ROUNDS or data.season < 1 or absi(data.tactic) > 1:
+		return false
+	if not is_finite(data.skill) or data.skill < 0 or data.skill > 99:
+		return false
+	if data.archive.size() != ((data.season - 1) * ROUNDS + data.week - 1) * 6:
+		return false
+	for game in data.archive:
+		if not game is Array or game.size() != 6:
+			return false
+		for v in game:
+			if not v is int or v < 0:
+				return false
+		if game[2] >= CLUBS.size() or game[3] >= CLUBS.size():
+			return false
+	for i in CLUBS.size():
+		var row = data.table[i]
+		if not row is Dictionary or row.get("name") != CLUBS[i]:
+			return false
+		for key in ["played","gd","pts","wins","draws","losses","gf","ga"]:
+			if not row.get(key) is int:
+				return false
+		var roster = data.rosters[i]
+		if not roster is Array or roster.size() != ROLES.size():
+			return false
+		for p in roster:
+			if not p is Dictionary or not p.get("name") is String or p.get("position") not in ROLES:
+				return false
+			for key in ["number","age","rating"]:
+				if not p.get(key) is int:
+					return false
+	for entries in [data.history, data.results, data.records]:
+		for entry in entries:
+			if not entry is String:
+				return false
 	return true
 
 # Numbers identify formation slots, so the replacement inherits the shirt.

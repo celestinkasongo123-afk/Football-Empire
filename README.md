@@ -2,11 +2,15 @@
 
 Single-player 3D football prototype built with Godot 4.7.2 and GDScript. All clubs, player data, kit designs, models, stadium geometry, menu graphics and synthesized cues are original procedural content.
 
+## Windows download
+
+[Download FootballEmpire-Windows.zip](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip) or open [the downloads branch](https://github.com/celestinkasongo123-afk/Football-Empire/tree/downloads) and select the ZIP, then **Download raw file**. Sign in with an account that can access the repository. The green Code button on main downloads the source.
+
 ## Play
 
 On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The executable is unsigned. From source run `godot --path .` at the repository root. Use F11 for fullscreen. Navigate with arrows or D-pad and Enter or A.
 
-Choose **Player Career** to play as Northport FC's No. 10. Edit your name, train once each round, then play or simulate. Press pass while a teammate has possession to request the ball. **Manager Career** allows starting XI changes and control of the blue team. **Kick Off** launches an exhibition. Blue attacks right in Broadcast and forward in Chase. Each half lasts about 90 seconds of active play.
+Choose **Player Career** to play as Northport FC's No. 10. Create a player with a name, complexion, hairstyle, boots and play style. Choose Playmaker for passes, Finisher for shooting or Sprinter for speed. Train once each round, then play or simulate. Press pass while a teammate has possession to request the ball. **Manager Career** allows starting XI changes and control of the blue team. **Kick Off** launches an exhibition. Blue attacks right in Broadcast and forward in Chase. Each half lasts about 90 seconds of active play. The pause screen shows live statistics and lets you change tactics until the end of the match. The Season tab tracks your target and rewards.
 
 | Action | Keyboard | Xbox layout |
 |---|---|---|
@@ -29,8 +33,7 @@ Run from this directory on Linux with Godot on PATH.
 ```sh
 godot --headless --import
 tests/run.sh
-mkdir -p build
-godot --headless --export-release 'Windows Desktop' build/FootballEmpire.exe
+tests/package.sh
 ```
 
 Install the matching official Windows x86_64 templates first for export. Bundle the Godot license and third-party notices with releases. To capture a rendered test with an active X display, use a fresh directory for the test saves.

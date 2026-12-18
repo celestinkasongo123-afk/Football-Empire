@@ -17,6 +17,11 @@ var audio = preload("res://game/audio.gd").new()
 var flagged: Array[int] = []
 var exempt := false
 var lineup: Array = []
+var style := -1
+var shot_age := -1.0
+var saves := [0, 0]
+var fouls := [0, 0]
+var pressure := [-1,-1]
 var mode := "quick"
 var rating := 70.0
 var strategy := 0
@@ -67,7 +72,12 @@ func _ready():
 	for i in 22:
 		var player = preload("res://world/athlete.gd").new()
 		add_child(player)
-		player.setup(i / 11, i % 11 + 1)
+		if mode == "player" and i == STAR and lineup.size() > STAR:
+			var profile: Dictionary = lineup[STAR]
+			style = int(profile.get("style",0))
+			player.setup(0, 10, int(profile.get("skin",0)), int(profile.get("hair",0)), int(profile.get("boots",0)))
+		else:
+			player.setup(i / 11, i % 11 + 1)
 		players.append(player)
 		velocity.append(Vector3.ZERO)
 		facing.append(forward(i))
@@ -112,6 +122,7 @@ func kickoff(team: int):
 		players[i].basis = Basis.looking_at(facing[i])
 		velocity[i] = Vector3.ZERO
 		cooldown[i] = 0.0
+	delay = 0.0
 	controlled = STAR
 	last_touch = -1
 	give(team * 11 + STAR, Vector3.ZERO)
@@ -119,6 +130,7 @@ func kickoff(team: int):
 	audio.cue("whistle")
 
 func give(i: int, point: Vector3):
+	shot_age = -1.0
 	flagged.clear()
 	exempt = false
 	previous = last_touch if last_touch >= 0 and i / 11 == last_touch / 11 and i != last_touch else -1
@@ -178,9 +190,14 @@ func _physics_process(dt: float):
 		aim = Vector3(-stick.y, 0, stick.x)
 	if mode != "player" and Input.is_action_just_pressed("switch") and possession != controlled:
 		controlled = nearest(0, ground(), controlled)
+	if shot_age >= 0:
+		shot_age += dt
 	for team in 2:
 		var exclude := controlled if team == 0 and spot(controlled).distance_to(ground()) > 5 else -1
 		chase[team] = nearest(team, ground() + flight.slide(Vector3.UP) * 0.25, exclude)
+		pressure[team] = -1
+		if mentality(team) > 0 and possession >= 0 and possession / 11 != team:
+			pressure[team] = nearest(team, ground(), chase[team])
 	if possession >= 0:
 		time_on_ball[possession / 11] += dt
 		hold += dt
@@ -193,6 +210,12 @@ func _physics_process(dt: float):
 	move_ball(dt)
 	stamina = energy[controlled]
 	update_camera(dt)
+
+# The visitors adjust to the score late on. Home tactics remain under human control.
+func mentality(team: int) -> int:
+	if team == 0:
+		return strategy
+	return signi(home - away) if minute > 68 else 0
 
 func decide():
 	var i := possession
@@ -208,7 +231,7 @@ func decide():
 	if hold < 0.35:
 		return
 	var distance := spot(i).distance_to(forward(i) * 52.5)
-	if distance < 17 or (distance < 23 and hold > 1.3):
+	if distance < 17 or (distance < 23 + mentality(i/11) * 2 and hold > 1.3):
 		shoot(i)
 		return
 	var opponent: int = chase[1 - i / 11]
@@ -229,7 +252,7 @@ func receiver(i: int) -> int:
 		if i != controlled and not exempt and spot(j).dot(forward(i)) > limit_x:
 			continue
 		var offset := spot(j) - spot(i)
-		var score := offset.dot(forward(i)) * 0.5 - absf(offset.length() - 14) * 0.55
+		var score := offset.dot(forward(i)) * (0.5 + mentality(team) * 0.22) - absf(offset.length() - 14) * 0.55
 		if i == controlled and aim.length() > 0.2:
 			score += 40 * offset.normalized().dot(aim.normalized())
 		for k in range((1-team)*11, (1-team)*11+11):
@@ -246,6 +269,11 @@ func pass_to(i: int, j: int, lob: bool):
 	var offset := spot(j) - ground()
 	offset += velocity[j] * minf(0.7, offset.length() / 22)
 	var speed := clampf(10 + offset.length() * 0.49, 11, 32)
+	if i == STAR and style == 0:
+		# Playmaker: zip ground passes through gaps and adjust the lead.
+		speed *= 1.15
+		if not lob:
+			offset -= velocity[j] * 0.08
 	var lift := 0.4
 	if lob:
 		var duration := clampf(offset.length() / 17, 1.0, 2.25)
@@ -254,12 +282,22 @@ func pass_to(i: int, j: int, lob: bool):
 	release(i, offset.normalized() * speed + Vector3.UP * lift)
 
 func shoot(i: int):
+	shot_age = 0.0
 	shots[i / 11] += 1
 	var side := randf_range(-3.4, 3.4)
 	if i == controlled:
-		side = aim.z * 2.9 + randf_range(-0.5, 0.5)
+		var error := 0.18 if style == 1 and i == STAR else 0.55
+		var keeper_z := spot(11).z
+		if absf(aim.z) < 0.1:
+			side = (-2.1 if keeper_z >= 0 else 2.1) + randf_range(-error, error)
+		else:
+			side = aim.z * 3.05 + randf_range(-error, error)
+	elif absf(spot((1 - i/11) * 11).z) > 0.75:
+		side = -signf(spot((1 - i/11) * 11).z) * randf_range(1.7, 3.7)
 	var offset := forward(i) * 52.5 + Vector3.BACK * side - ground()
 	var speed := 25.0 + (rating * 0.06 if i == controlled else 0.0)
+	if i == STAR and style == 1:
+		speed += 2.8
 	var duration := maxf(0.15, offset.length() / speed)
 	var lift := minf(8.0, randf_range(0.35, 1.65) / duration + 4.9 * duration)
 	release(i, offset.normalized() * speed + Vector3.UP * lift)
@@ -283,13 +321,21 @@ func destination(i: int) -> Vector3:
 	if possession == i:
 		return attack * 53
 	if i % 11 == 0:
+		# Delay reading a shot, then move laterally to its projected crossing.
+		if shot_age >= 0 and flight.dot(attack) < -1:
+			if shot_age < 0.22:
+				return spot(i)
+			var eta := clampf((spot(i).x-p.x)/flight.x, 0, 0.5)
+			return Vector3(spot(i).x,0,clampf(p.z + eta * flight.z,-3.6,3.6))
 		if possession < 0 and p.dot(attack) < -40 and absf(p.z) < 8:
 			return p + flight.slide(Vector3.UP) * 0.15
 		return -attack * 50 + Vector3.BACK * clampf(p.z * 0.42, -3, 3)
+	if i == pressure[team]:
+		return p - attack * 2.8
 	if i == target or (chase[team] == i and (possession < 0 or possession / 11 != team)):
 		return p + flight.slide(Vector3.UP) * 0.19
 	var shape: Vector3 = SHAPE[i % 11] * attack.x
-	var push := 0.0 if team == 1 else strategy * 4.0
+	var push := mentality(team) * 4.0
 	var attacking := last_touch >= 0 and last_touch / 11 == team
 	shape.x += p.x * 0.62 + attack.x * (push + (16.0 if attacking else 0.0))
 	shape.z += p.z * 0.31
@@ -299,6 +345,10 @@ func destination(i: int) -> Vector3:
 		shape.x = attack.x * minf(shape.dot(attack),offside_line(i)-0.65)
 	if not attacking and i % 11 <= 4:
 		shape.z *= 0.72
+		# Cover the corresponding forward while keeping the line compact.
+		if shape.dot(attack) < -26:
+			var winger: int = (1-team) * 11 + [10, 9, 9, 8][i%11-1]
+			shape.z = lerpf(shape.z, spot(winger).z, 0.32)
 		shape.x = attack.x * maxf(-44, shape.dot(attack))
 	return shape
 
@@ -313,6 +363,8 @@ func move_player(i: int, dt: float):
 		speed += (float(lineup[i].rating)-70)*0.024
 	if i == controlled:
 		speed += (rating - 60) * 0.029
+	if i == STAR and style == 2 and sprint:
+		speed += 1.05
 	if i == possession:
 		speed *= 0.94
 	velocity[i] = velocity[i].move_toward(drive * speed, 25 * dt)
@@ -338,8 +390,43 @@ func resolve_contacts():
 			continue
 		var manual := i == controlled and Input.is_action_just_pressed("tackle")
 		var reach := 2.05 if manual else (1.5 if i % 11 == 0 else 0.94)
+		var relative := spot(i) - spot(possession)
+		var trailing := relative.dot(facing[possession]) < -0.65
+		var closing := (velocity[i] - velocity[possession]).dot(facing[possession])
+		var reckless := i != controlled and closing > 4.5 and velocity[i].length() > 7.2
+		if (manual or reckless) and relative.length() < 1.35 and trailing:
+			award_foul(i)
+			return
 		if ground().distance_to(spot(i)) < reach:
 			give(i, ground())
+
+func award_foul(offender: int):
+	var taker := possession
+	var at := spot(taker)
+	fouls[offender / 11] += 1
+	var attack := forward(taker)
+	var penalty := at.dot(attack) >= 36 and absf(at.z) < 20.16
+	if penalty:
+		at = attack * 41.5
+	for i in 22:
+		if i == taker:
+			continue
+		if penalty and i == (1 - taker / 11) * 11:
+			players[i].position = -forward(i) * 52
+		elif penalty and spot(i).dot(attack) > 32:
+			players[i].position.x = attack.x * (31 - i % 5)
+		elif i / 11 != taker / 11 and spot(i).distance_to(at) < 9.15:
+			players[i].position = at + (spot(i)-at).normalized() * 9.2
+		players[i].position = spot(i).clamp(Vector3(-52,0,-33.8), Vector3(52,0,33.8))
+		velocity[i] = Vector3.ZERO
+	players[taker].position = at - attack * 0.65
+	velocity[taker] = Vector3.ZERO
+	facing[taker] = attack
+	last_touch = -1
+	give(taker, at)
+	delay = 1.25
+	say("Penalty" if penalty else "Free kick", 2.0)
+	audio.cue("whistle")
 
 func move_ball(dt: float):
 	var before := ground()
@@ -364,8 +451,20 @@ func move_ball(dt: float):
 	elif possession < 0:
 		for i in 22:
 			var keeper := i % 11 == 0 and spot(i).dot(forward(i)) < -36
-			var reach := 1.35 if keeper else (0.59 if flight.length() > 24 else 0.96)
+			var reach := 1.15 if keeper else (0.59 if flight.length() > 24 else 0.96)
 			if cooldown[i] <= 0 and ground().distance_to(spot(i)) < reach and ball.position.y < (2.25 if keeper else 1.12):
+				if keeper and shot_age >= 0 and last_touch / 11 != i / 11:
+					saves[i / 11] += 1
+					say("SAVE!")
+					if flight.length() > 18 and ground().distance_to(spot(i)) > 0.68:
+						# Fingertip parry: the ball stays live for a follow-up.
+						var side := 1 if ball.position.z > spot(i).z else -1
+						flight = forward(i) * 4 + Vector3(0,2,side * 9)
+						cooldown[i] = 0.38
+						last_touch = i
+						shot_age = -1.0
+						audio.cue("kick")
+						break
 				if i in flagged:
 					var other := nearest(1-i/11,ground())
 					players[other].position = ground()

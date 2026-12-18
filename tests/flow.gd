@@ -18,14 +18,34 @@ func run():
 	await process_frame
 	await capture("menu")
 	app.open_career("player")
-	app.profile()
+	assert(app.page=="profile")
 	app.identity.text = "Alex Rivera"
+	app.cycle_option(0)
+	app.cycle_option(0)
+	app.cycle_option(1)
+	app.cycle_option(3)
+	await process_frame
+	for frame in 3:
+		await process_frame
+	await capture("creation")
+	app.preview.zoom()
+	await process_frame
+	await process_frame
+	await capture("portrait")
 	app.save_name()
+	app.simulate()
+	app.simulate()
 	app.train()
 	app.tactics()
 	await capture("career")
+	app.hub("Season")
+	await capture("season")
 	app.hub("Squad")
-	app.start_game("player")
+	app.start_game("player",true)
+	await process_frame
+	await capture("stadium")
+	assert(app.game.minute==0)
+	app.hud()
 	await physics_frame
 	Input.action_press("right")
 	for n in 12:
@@ -41,6 +61,9 @@ func run():
 		app.game._physics_process(1.0/60)
 	await capture("play")
 	app.pause()
+	var initial_plan = app.game.strategy
+	app.change_plan()
+	assert(app.game.strategy != initial_plan)
 	var minute = app.game.minute
 	await physics_frame
 	assert(app.game.minute == minute)
@@ -53,7 +76,7 @@ func run():
 	app.leave()
 	app.title()
 	app.open_career("player")
-	assert(app.career.week==2 and app.career.squad()[9].name=="Alex Rivera")
+	assert(app.career.week==4 and app.career.squad()[9].style==1 and app.career.squad()[9].name=="Alex Rivera")
 	app.archive_screen()
 	app.open_career("manager")
 	app.lineup_screen(1)

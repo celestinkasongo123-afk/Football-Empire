@@ -98,7 +98,7 @@ func title():
 	label("EMPIRE",96,268,126,LIME,850,true)
 	button("Player Career",500,open_career.bind("player"))
 	button("Manager Career",590,open_career.bind("manager"))
-	button("Kick Off",680,start_game.bind("quick"))
+	button("Kick Off",680,start_game.bind("quick",true))
 	button("Controls",770,guide.bind(title))
 	button("Exit",860,get_tree().quit)
 	label("Navigate    ↑ ↓     /     Select    Enter  •  A",110,981,23,DIM)
@@ -127,6 +127,9 @@ func open_career(kind):
 			button("Main menu",360,title)
 			return
 		career.begin(kind)
+	if kind=="player" and not career.squad()[9].get("created",false) and career.history.is_empty():
+		profile(true)
+		return
 	hub()
 
 func hub(tab="League"):
@@ -134,9 +137,10 @@ func hub(tab="League"):
 	header(career.club+"   /   "+career.mode.capitalize()+" Career")
 	label("SEASON  %02d      •      ROUND  %02d / 22" % [career.season,career.week],1270,65,26,DIM)
 	rect(108,234,548,176,BLUE)
-	label("NEXT OPPONENT",136,256,23,PAPER)
-	label(career.opponent(),136,303,43,PAPER,510,true)
-	button("Play match",436,start_game.bind(career.mode))
+	label("NEXT OPPONENT",136,251,21,PAPER)
+	label(career.opponent(),136,285,40,PAPER,510,true)
+	label("Target reached   •   OVR bonus" if career.target_met else "Season target   %d / %d %s"%[career.progress(),career.objective(),"G + A" if career.mode=="player" else "pts"],136,359,21,LIME,505)
+	button("Play match",436,start_game.bind(career.mode,true))
 	button("Simulate round",518,simulate)
 	if not career.trained:
 		button("Train   /   %.1f OVR"%career.skill,600,train)
@@ -150,13 +154,25 @@ func hub(tab="League"):
 	else:
 		button("Reset career…",846,confirm_reset)
 	label("Save failed • check disk" if career.save_error else "Autosave enabled",110,1015,23,Color.ORANGE_RED if career.save_error else DIM)
-	for i in 4:
-		var item = ["League","Squad","Results","Records"][i]
-		button(item,234,hub.bind(item),718+i*277,265,65)
+	for i in 5:
+		var item = ["League","Squad","Results","Records","Season"][i]
+		button(item,234,hub.bind(item),718+i*221,212,65)
 		if item==tab:
-			rect(718+i*277,301,265,5,LIME)
+			rect(718+i*221,301,212,5,LIME)
 	rect(718,329,1096,610,PANEL)
 	match tab:
+		"Season":
+			label("SEASON TARGET",759,370,22,LIME)
+			label(career.objective_text(),759,418,32,PAPER,1040,true)
+			label("League titles     %d       /       Targets met     %d"%[career.titles,career.targets_met],759,510,30)
+			if career.mode=="player":
+				label("Goals     %d       /       Assists     %d"%[career.season_goals,career.season_assists],759,569,30)
+			label("PAST SEASONS",759,657,22,LIME)
+			if career.season_log.is_empty():
+				label("Finish a season to see your record here.",759,714,28,DIM)
+			for i in mini(4,career.season_log.size()):
+				var past = career.season_log[-1-i]
+				label("S%02d     #%d     %d pts     %d wins    /    %d draws    /    %d losses"%[past.season,past.rank,past.pts,past.wins,past.draws,past.losses],759,710+i*50,25)
 		"League":
 			row(["CLUB","P","W","D","L","GD","PTS"],350,DIM)
 			var rank = 1
@@ -178,12 +194,12 @@ func hub(tab="League"):
 				button("Browse league archive",860,archive_screen,752,590,60)
 			for i in mini(9,entries.size()):
 				label(entries[-1-i],755,353+55*i,25,PAPER,1030)
-	var summary = "Goals  %d     Assists  %d"%[career.goals,career.assists] if career.mode=="player" else "Team  %.1f"%career.skill
+	var summary = "%s    /    %d G    %d A"%[career.squad()[9].name,career.goals,career.assists] if career.mode=="player" else "Team  %.1f"%career.skill
 	if career.history.size():
 		summary+="      /      "+career.history.back()
 	label(summary,720,965,24,LIME,1100)
 	if career.mode=="player":
-		button("Edit player name",928,profile)
+		button("Edit player",928,profile)
 
 func row(values,y,color):
 	for i in values.size():
@@ -197,7 +213,8 @@ func confirm_reset():
 
 func reset_slot():
 	career.begin(career.mode)
-	hub()
+	if career.mode=="player": profile(true)
+	else: hub()
 
 func simulate():
 	career.simulate()
@@ -211,7 +228,7 @@ func tactics():
 	career.set_tactic((career.tactic+2)%3-1)
 	hub()
 
-func start_game(mode):
+func start_game(mode,show_intro=false):
 	rival = "Eastvale" if mode=="quick" else career.opponent()
 	game = preload("res://game/match.gd").new()
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
@@ -219,9 +236,32 @@ func start_game(mode):
 		game.lineup = career.match_squads()
 	game.finished.connect(result)
 	add_child(game)
-	hud()
+	if show_intro: preview_match()
+	else: hud()
+
+func preview_match():
+	clear("preview")
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	game.cursor.visible = false
+	game.view.position = Vector3(-54,22,36)
+	game.view.fov = 61
+	game.view.look_at(Vector3(-10,0,0))
+	rect(0,0,1920,90,INK)
+	label("FE     /     MATCHDAY",88,21,30,LIME,900,true)
+	label("NORTHPORT     •     EMPIRE PARK",1330,22,26,PAPER,580)
+	rect(0,878,1920,202,INK)
+	rect(0,878,1920,6,LIME)
+	label("EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,88,909,23,LIME)
+	label("Northport FC    v    "+rival,84,951,52,PAPER,1240,true)
+	button("Kick off    →",941,hud,1385,435,84)
+
+func begin_play():
+	game.cursor.visible = true
+	game.update_camera(1.0)
+
 
 func hud():
+	if page=="preview": begin_play()
 	clear("match")
 	game.process_mode = Node.PROCESS_MODE_INHERIT
 	rect(60,54,620,72,INK)
@@ -261,11 +301,13 @@ func _input(event):
 				if event.is_action_pressed("pause_game"):
 					pause()
 			"pause": hud()
+			"preview": leave()
 			"guide":
 				if game: pause()
 				else: title()
 			"hub": title()
-			"lineup","profile": hub("Squad")
+			"lineup": hub("Squad")
+			"profile": exit_profile()
 			"archive": hub("Records")
 			"confirm": hub()
 		get_viewport().set_input_as_handled()
@@ -277,7 +319,33 @@ func pause():
 	label("Paused",106,170,72,LIME,900,true)
 	button("Resume",370,hud)
 	button("Controls",460,guide.bind(pause))
-	button("Leave match",550,leave)
+	button("Tactics   /   "+TACTICS[game.strategy+1],550,change_plan)
+	button("Leave match",640,leave)
+	label("LIVE STATS",950,334,24,LIME)
+	var total = maxf(0.001,game.time_on_ball[0]+game.time_on_ball[1])
+	var share = roundi(100*game.time_on_ball[0]/total)
+	var lines = [
+		["Score",game.home,game.away],
+		["Possession (%)",share,100-share],
+		["Shots",game.shots[0],game.shots[1]],
+		["Passes attempted",game.passes[0],game.passes[1]],
+		["Saves",game.saves[0],game.saves[1]],
+		["Fouls",game.fouls[0],game.fouls[1]]
+	]
+	for i in lines.size():
+		var line = lines[i]
+		label(line[0],950,389+i*58,28)
+		label(line[1],1440,389+i*58,30,LIME)
+		label(line[2],1610,389+i*58,30,Color("ffad67"))
+
+func change_plan():
+	game.strategy = (game.strategy+2)%3-1
+	pause()
+	# Keep keyboard focus on the setting while cycling.
+	for item in canvas.get_children():
+		if item is Button and "Tactics" in item.text:
+			item.grab_focus()
+			break
 
 func leave():
 	var quick = game.mode=="quick"
@@ -292,14 +360,14 @@ func result(home,away,goals,assists):
 		career.advance(home,away,goals,assists)
 	header("Full time")
 	label("Northport FC     %d   –   %d     %s"%[home,away,rival],108,282,62,LIME,1700,true)
-	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball}
-	var y = 435
+	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball,"Saves":game.saves,"Fouls":game.fouls}
+	var y = 407
 	for stat in stats:
 		label(stat,110,y,34,DIM)
 		label("%d     /     %d"%stats[stat],670,y,34)
-		y+=75
+		y+=63
 	if game.mode=="player":
-		label("Your goals   %d     /     Assists   %d"%[goals,assists],110,704,32,LIME)
+		label("Your goals   %d     /     Assists   %d"%[goals,assists],110,752,32,LIME)
 	button("Continue",845,leave)
 
 func lineup_screen(slot=-1):
@@ -329,25 +397,70 @@ func replace_player(slot,reserve):
 	career.select_starter(slot,reserve)
 	lineup_screen()
 
-func profile():
+const OPTIONS = [
+	["Fair","Tan","Brown","Deep"],
+	["Cropped","Quiff","Curls","Shaved"],
+	["Black","White","Lime","Coral"],
+	["Playmaker","Finisher","Sprinter"]
+]
+const PROMPTS = ["Skin tone","Hair","Boots","Play style"]
+const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
+var appearance = []
+var selectors = []
+var preview
+var description
+var creating := false
+
+func profile(new_player=false):
 	clear("profile")
+	creating = new_player
 	var p = career.squad()[9]
-	header("Player profile   /   No. 10")
-	label("Age %d     •     %.1f OVR     •     %d goals     •     %d assists"%[p.age,career.skill,career.goals,career.assists],110,270,34,LIME)
+	header("Create your player" if new_player else "Edit your player")
+	appearance = [p.get("skin",2),p.get("hair",2),p.get("boots",2),p.get("style",0)]
+	selectors.clear()
+	label("NORTHPORT FC     /     10     /     ATTACKING MIDFIELDER",110,235,23,LIME)
+	label("NAME",110,309,21,DIM)
 	identity = LineEdit.new()
 	identity.max_length = 18
 	identity.text = p.name
 	identity.add_theme_font_size_override("font_size",34)
-	put(identity,110,380,650,85)
-	button("Save name",540,save_name)
-	button("Cancel",630,hub)
-	identity.text_submitted.connect(func(_value): save_name())
-	identity.grab_focus()
-	identity.select_all()
+	put(identity,110,354,780,72)
+	for i in 4:
+		var selector = button("",458+89*i,cycle_option.bind(i),110,780,76)
+		selectors.append(selector)
+	description = label("",110,819,26,LIME,830)
+	button("Start career" if new_player else "Save changes",920,save_name,110,415)
+	button("Cancel",920,exit_profile,543,347)
+	put(preload("res://ui/portrait_backdrop.gd").new(),1000,100,808,790)
+	preview = put(preload("res://ui/player_preview.gd").new(),1000,100,808,790)
+	label("%02d"%p.number,1040,117,83,PAPER,190,true)
+	label("%d OVR"%roundi(career.skill),1635,149,31,LIME,180,true)
+	button("Rotate",920,preview.turn,1000,395)
+	button("Zoom",920,preview.zoom,1413,395)
+	identity.text_submitted.connect(func(_value): selectors[0].grab_focus())
+	refresh_player()
+
+func cycle_option(index):
+	appearance[index] = (appearance[index]+1)%OPTIONS[index].size()
+	refresh_player()
+
+func refresh_player():
+	for i in 4:
+		selectors[i].text = "   "+PROMPTS[i]+"     /     "+OPTIONS[i][appearance[i]]+"   ›"
+	description.text = ABILITIES[appearance[3]]+"     •     Select a row to cycle"
+	preview.show_kit(appearance[0],appearance[1],appearance[2])
+
+func exit_profile():
+	if creating: title()
+	else: hub()
 
 func save_name():
-	career.rename_player(identity.text)
-	hub("Squad")
+	if identity.text.strip_edges().is_empty():
+		description.text = "Enter a name to continue."
+		identity.grab_focus()
+		return
+	career.customize(identity.text,appearance[0],appearance[1],appearance[2],appearance[3])
+	hub()
 
 func archive_screen(round_index=-1):
 	clear("archive")

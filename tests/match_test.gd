@@ -7,7 +7,23 @@ func run():
 	preload("res://game/controls.gd").install()
 	var game = preload("res://game/match.gd").new()
 	game.configure("player", 70, 0)
+	for i in 22:
+		game.lineup.append({"rating":70,"style":1,"skin":1,"hair":1,"boots":1})
 	root.add_child(game)
+	assert(game.style == 1)
+	game.shoot(9)
+	assert(game.flight.x > 30)
+	game.players[11].position = Vector3(50,0,0)
+	game.ball.position = Vector3(49.75,1,0.88)
+	game.move_ball(1.0/60)
+	assert(game.saves[1] == 1 and game.flight.z > 5 and game.possession < 0)
+	game.players[20].position = Vector3(-40,0,2)
+	game.give(20,game.spot(20))
+	game.award_foul(1)
+	assert(game.fouls[0] == 1 and game.message == "Penalty")
+	assert(game.ground().x == -41.5)
+	game.delay = 0
+	game.kickoff(0)
 	assert(game.players.size() == 22)
 	assert(game.possession == game.controlled)
 	seed(54)
@@ -26,7 +42,7 @@ func run():
 	game.ball.position = Vector3(52.6,1,1)
 	game.boundary()
 	assert(game.home == 1 and game.goals == 1)
-	for i in 12600:
+	for i in 18000:
 		game._physics_process(1.0/60)
 	assert(game.over and game.second_half)
 	assert(game.ball.position.is_finite())
