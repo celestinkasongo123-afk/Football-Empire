@@ -23,6 +23,7 @@ const ROLES := ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB"
 const ROUNDS := 22 # v1–3 fixture count
 const Universe = preload("res://career/universe.gd")
 const Selection = preload("res://career/selection.gd")
+var youth := []
 var cups := {}
 var manager_name := ""
 var background := false
@@ -46,7 +47,7 @@ const FIELDS := ["mode","league_id","world","competition_key","registrations","s
 	"records","results","rosters","table","seed_state","archive",
 	"season_goals","season_assists","targets_met","titles","season_log","target_met",
 	"legacy","club_id","offers","wage","years","earnings","trust","fitness","form","transfers",
-	"deals","signed","next_id","budgets","manager_name","cups"]
+	"deals","signed","next_id","budgets","manager_name","cups","youth"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
 const PLAYMAKER := 0
 const FINISHER := 1
@@ -103,6 +104,7 @@ func begin(kind: String, league: int = 0, team: int = 0, save_now := true) -> vo
 	assert(league in range(Universe.groups.size()) and team in range(Universe.groups[league].size()))
 	mode = kind
 	manager_name = ""
+	youth = []
 	cups = {}
 	legacy = {}
 	league_id = league
@@ -563,6 +565,7 @@ func _load_slot(kind: String, suffix: String) -> bool:
 		for record in data.records:
 			if record is String and "Finished #1   " in record:
 				data.titles += 1
+	if not data.has("youth"): data.youth = []
 	if not data.has("cups"):
 		data.cups = {}
 		if data.version==4 and data.league_id in range(3,12) and data.world is Dictionary and data.world.size()==8:

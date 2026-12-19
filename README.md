@@ -1,6 +1,6 @@
-# Football Empire 0.6.2
+# Football Empire 0.6.3
 
-Open **World football → Cup competitions** for simulated domestic, European and national team knockouts. Choose the league first to change domestic cups. Quarterfinals, semifinals and finals resolve after league rounds 6, 12 and 20.
+**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cup competitions to browse each draw and International record for senior or U18 appearances. National team fixtures are simulated. The World Cup runs at rounds 8, 14 and 22.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 

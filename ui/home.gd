@@ -132,12 +132,17 @@ func dashboard(a,tab="Central"):
 	if player:
 		type(a,decision.status.to_upper()+"    /    "+decision.role.to_upper()+"    •    TRUST "+str(c.trust),117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   "+c.Universe.titles[c.league_id].to_upper(),135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var cup_screen = ["WORLD FOOTBALL",a.global_ui.show_panel.bind(a)]
+	for key in [c.competition_key,"Champions League"]:
+		if not preload("res://career/cups.gd").fixture(c,key).is_empty():
+			cup_screen = ["PLAY CUP MATCH",a.global_ui.cups.bind(a,c.competition_key,c.season,0 if key==c.competition_key else 1)]
+			break
 	var actions = [
 		["SIMULATE",a.simulate],["CALENDAR",a.club_ui.calendar.bind(a)],
 		["TRANSFERS"+("   •   %d"%c.offers.size() if player and c.offers.size() else ""),a.club_ui.transfers.bind(a)],
 		["TACTICS   /   "+a.TACTICS[c.tactic+1].to_upper(),a.tactics],
 		["EDIT PLAYER" if player else "STARTING XI",a.profile if player else a.lineup_screen],
-		["WORLD FOOTBALL",a.global_ui.show_panel.bind(a)]]
+		cup_screen]
 	for i in actions.size():
 		var x = 94+361*(i%2)
 		var y = 651+97*(i/2)

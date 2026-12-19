@@ -64,3 +64,7 @@ Version 4 accepts an optional manager_name. Retirement reloads the saved world i
 ## Cup simulation
 
 career/cups.gd snapshots ratings and qualification on the first draw. Each bracket uses a separate deterministic seed per season, key and stage. The main career advances all cups. Background leagues never draw their own. Version 4 saves missing cups receive an empty ledger and the five new competition states on load. Appending league indexes preserves earlier IDs.
+
+## International and live cup matches
+
+The U18 ledger is optional for earlier saves. Senior records attach to each knockout edition. Selection and contribution rolls use isolated seeds. Club ties use the match engine with the qualified opponent roster and kit. Finishing resolves the bracket stage with the actual score before saving. A resolved stage no longer matches its due week, preventing duplicate league or cup progress.

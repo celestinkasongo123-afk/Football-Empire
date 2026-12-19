@@ -57,3 +57,14 @@ The following six SVGs are sourced from Wikimedia Commons files marked PD-textlo
 - [sv-werder-bremen](https://commons.wikimedia.org/wiki/File:SV-Werder-Bremen-Logo.svg)
 - [borussia-monchengladbach](https://commons.wikimedia.org/wiki/File:Borussia_Mönchengladbach_logo.svg)
 - [fc-bayern-munchen](https://commons.wikimedia.org/wiki/File:FC_Bayern_München_logo_(2017).svg)
+
+## 0.6.3 badges
+
+Additional Wikimedia Commons files marked PD-textlogo. Trademark rights remain with the clubs. Some represent earlier designs.
+- [it.juventus-fc](https://commons.wikimedia.org/wiki/File:Juventus_FC_2017_logo.svg)
+- [it.fc-internazionale-milano](https://commons.wikimedia.org/wiki/File:FC_Internazionale_Milano_2021.svg)
+- [it.ac-milan](https://commons.wikimedia.org/wiki/File:Logo_of_AC_Milan.svg)
+- [it.ssc-napoli](https://commons.wikimedia.org/wiki/File:SSC_Neapel.svg)
+- [nl.feyenoord-rotterdam](https://commons.wikimedia.org/wiki/File:Feyenoord_logo_since_2024.svg)
+- [fr.olympique-de-marseille](https://commons.wikimedia.org/wiki/File:Olympique_Marseille_logo.svg)
+- [de.vfl-wolfsburg](https://commons.wikimedia.org/wiki/File:VfL_Wolfsburg_Logo.svg)

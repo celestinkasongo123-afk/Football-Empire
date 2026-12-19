@@ -185,7 +185,9 @@ func tactics():
 	career.set_tactic((career.tactic+2)%3-1)
 	hub()
 
-func start_game(mode,show_intro=false):
+var cup_fixture = {}
+func start_game(mode,show_intro=false,fixture={}):
+	cup_fixture = fixture
 	if mode=="player" and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
@@ -196,6 +198,7 @@ func start_game(mode,show_intro=false):
 	match_ids = selection.sides.duplicate()
 	if mode!="quick":
 		match_ids = [career.kit_id(career.club_id),career.kit_id(career.opponent_id())]
+	if not fixture.is_empty(): match_ids[1] = fixture.id
 	home_name = selection.name_for(match_ids[0])
 	rival = selection.name_for(match_ids[1])
 	if drill:
@@ -207,6 +210,9 @@ func start_game(mode,show_intro=false):
 	if mode!="quick":
 		game.lineup = career.match_squads().duplicate(true)
 	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
+	if not fixture.is_empty():
+		away = fixture.away
+		game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
 	if away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
 		game.kits.reverse()
@@ -407,6 +413,7 @@ func change_plan():
 			break
 
 func leave():
+	cup_fixture = {}
 	var quick = game.mode=="quick"
 	game.queue_free()
 	game = null
@@ -415,13 +422,20 @@ func leave():
 
 func result(home,away,goals,assists):
 	clear("result")
-	if game.mode!="quick":
+	if not cup_fixture.is_empty():
+		if cup_fixture.has("winner"): return
+		var cup = career.cups[career.season][cup_fixture.key]
+		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away])
+		for row in cup.games:
+			if career.club in row.slice(0,2) and rival in row.slice(0,2): cup_fixture.winner = row[4]
+		career._save()
+	elif game.mode!="quick":
 		career.advance(home,away,goals,assists,game.stats)
 	result_screen()
 
 func result_screen():
 	clear("result")
-	header("Full time")
+	header("Full time" if cup_fixture.is_empty() else "Cup winner   /   "+cup_fixture.winner+("   •   Penalties" if game.home==game.away else ""))
 	label("%s     %d   –   %d     %s"%[home_name,game.home,game.away,rival],108,282,62,LIME,1700,true)
 	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball,"Saves":game.saves,"Fouls":game.fouls}
 	var y = 407

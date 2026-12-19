@@ -12,17 +12,22 @@ func run():
 	a.selection.choose(a,"quick")
 	await capture("badges")
 	c.begin("manager",12,u.lists[12].find("be.rsc-anderlecht"))
-	for i in 20:
+	for i in 22:
 		c.simulate()
-		if i in [5,11,19]:
-			assert(c.resume("manager") and c.cups[1].size()==17)
+		if i in [7,13,21]:
+			assert(c.resume("manager") and c.cups[1].size()==21)
 			for cup in c.cups[1].values():
-				assert(cup.games.size()==(4 if i==5 else 6 if i==11 else 7))
+				assert(cup.games.size()==(4 if i==7 else 6 if i==13 else 7))
 				assert(cup.teams.size()+cup.games.size()==8)
-	for i in 4:
+	for i in 8:
 		a.global_ui.cups(a,"be.1",1,i)
-		await capture(["belgium","europe","afcon","worldcup"][i])
-	print("Anderlecht, 17 brackets, all knockout rounds and reloads passed")
+		await capture(["belgium","europe","afcon","worldcup","euro","copa","asia","gold"][i])
+	for i in 14: c.simulate()
+	assert(c.season==2 and c.resume("manager"))
+	var qualifiers = c.cups[2]["World Cup"].teams.map(func(t): return t[0])
+	for region in preload("res://career/cups.gd").NATIONAL:
+		if region!="World Cup": assert(c.cups[1][region].teams[0][0] in qualifiers)
+	print("Anderlecht, 21 brackets, all knockout rounds and reloads passed")
 	quit()
 func capture(title):
 	var path = OS.get_environment("FE_CAPTURE")

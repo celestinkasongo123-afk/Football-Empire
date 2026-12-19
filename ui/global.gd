@@ -155,32 +155,73 @@ func archive(a,query="",page=0):
 func cups(a,league,year=0,selected=0):
 	var c = a.career
 	if year==0: year=c.season
-	var keys = [league,"Africa Cup of Nations","World Cup"]
+	var keys = [league]+preload("res://career/cups.gd").NATIONAL.keys()
 	if c.league_id>=3: keys.insert(1,"Champions League")
 	var key = keys[selected]
 	var edition = c.cups.get(year,{})
 	a.clear("global")
 	a.header("Cup competitions    /    Season %d"%year)
 	for i in keys.size():
-		var b = a.button("National cup" if i==0 else keys[i],237+i*90,cups.bind(a,league,year,i),108,420)
+		var b = a.button("National cup" if i==0 else keys[i],218+i*58,cups.bind(a,league,year,i),108,420,53)
 		if i==selected: b.grab_focus()
-	if year>1 and c.cups.has(year-1): a.button("Previous season",660,cups.bind(a,league,year-1,selected),108,420)
-	if year<c.season: a.button("Next season",750,cups.bind(a,league,year+1,selected),108,420)
+	if year>1 and c.cups.has(year-1): a.button("Previous season",692,cups.bind(a,league,year-1,selected),108,420,60)
+	if year<c.season: a.button("Next season",761,cups.bind(a,league,year+1,selected),108,420,60)
+	if c.mode=="player": a.button("International record",839,international.bind(a,league),108,420,65)
 	a.button("World football",920,show_panel.bind(a),108,420)
 	var title = U.titles[U.ids.find(league)]+"   /   Cup" if selected==0 else key
 	a.home.type(a,title,590,225,42,1220,a.LIME,true)
-	a.home.type(a,"SIMULATED KNOCKOUT    /    ROUND 6     •     ROUND 12     •     ROUND 20",590,300,25,1200,a.DIM)
+	a.home.type(a,"KNOCKOUT    /    ROUNDS 8, 14, 22" if key=="World Cup" else "KNOCKOUT    /    ROUNDS 6, 12, 20",590,300,25,1200,a.DIM)
+	if year==c.season:
+		var fixture = preload("res://career/cups.gd").fixture(c,key)
+		if not fixture.is_empty():
+			a.button("Play cup match   /   "+fixture.opponent,890,a.start_game.bind(c.mode,false,fixture),588,1180)
 	if not edition.has(key):
-		a.label("The first results arrive after league round 6.",590,410,32)
+		a.label("No results for this edition yet.",590,410,32)
 		return
 	var cup = edition[key]
-	for i in cup.games.size():
-		var g = cup.games[i]
+	var games = cup.games.duplicate()
+	for j in cup.teams.size()/2:
+		games.append([cup.teams[j][0],cup.teams[-1-j][0],0,0,""])
+	for i in games.size():
+		var g = games[i]
 		var y = 375+i*69
 		a.rect(582,y,1226,65,a.PANEL if i%2==0 else a.INK)
 		a.home.type(a,"QF" if i<4 else "SF" if i<6 else "FINAL",598,y+12,25,90,a.DIM)
 		a.home.type(a,g[0],702,y+10,28,440,a.LIME if g[0]==g[4] else a.PAPER)
-		a.home.type(a,"%d – %d"%[g[2],g[3]]+("  PEN" if g[2]==g[3] else ""),1150,y+10,27,155)
+		a.home.type(a,"VS" if g[4]=="" else "%d – %d"%[g[2],g[3]]+("  PEN" if g[2]==g[3] else ""),1150,y+10,27,155)
 		a.home.type(a,g[1],1320,y+10,28,465,a.LIME if g[1]==g[4] else a.PAPER)
 	if cup.teams.size()==1:
 		a.home.type(a,"WINNER    /    "+cup.teams[0][0],590,907,38,1200,a.LIME,true)
+
+func international(a,league,page=0,youth=false):
+	var c = a.career
+	var rows = c.youth if youth else preload("res://career/cups.gd").record(c)
+	a.clear("global")
+	a.header("International career   /   "+c.squad()[9].nation)
+	var totals = [0,0,0,0]
+	for line in rows:
+		if line.status=="Selected":
+			totals[0]+=1
+			totals[1]+=line.goals
+			totals[2]+=line.assists
+			if line.title: totals[3]+=1
+	for i in 4:
+		var x = 108+430*i
+		a.rect(x,230,411,133,a.PANEL)
+		a.home.type(a,["U18 CAPS" if youth else "SENIOR CAPS","GOALS","ASSISTS","TITLES"][i],x+26,244,25,348,a.DIM)
+		a.home.type(a,str(totals[i]),x+26,276,55,348,a.LIME,true)
+	a.home.type(a,"SIMULATED CALL-UPS    /    SELECTION DEPENDS ON AGE, FITNESS, FORM AND ABILITY",108,392,26,1688,a.DIM)
+	if rows.is_empty(): a.label("No national team fixtures recorded yet.",108,510,32)
+	for i in mini(6,rows.size()-page*6):
+		var row = rows[page*6+i]
+		var y = 460+70*i
+		a.rect(108,y,1701,65,a.PANEL if i%2==0 else a.INK)
+		a.home.type(a,"S%d   R%d"%[row.season,row.week],136,y+10,27,150,a.DIM)
+		a.home.type(a,row.competition,312,y+10,27,396)
+		a.home.type(a,"vs  "+row.opponent,739,y+10,27,330)
+		a.home.type(a,"Champion" if row.title else row.status,1090,y+10,27,290,a.LIME)
+		if row.status=="Selected": a.home.type(a,"%d goals     %d assists"%[row.goals,row.assists],1410,y+10,27,378)
+	a.button("Cup competitions",915,cups.bind(a,league),108,365)
+	a.button("Senior record" if youth else "U18 record",915,international.bind(a,league,0,not youth),490,350)
+	if page>0: a.button("Newer",915,international.bind(a,league,page-1,youth),865,380)
+	if rows.size()>(page+1)*6: a.button("Older",915,international.bind(a,league,page+1,youth),1270,380)

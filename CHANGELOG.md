@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3
+
+- Added playable domestic and Champions League ties, dashboard shortcuts and upcoming pairings.
+- Added four continental national tournaments, previous champions qualifying for the World Cup, senior call-ups and U18 friendlies.
+- Added seven sourced badges.
+
 ## 0.6.2
 
 - Added five leagues, six German club badges, persistent domestic and international knockout results and a cup browser.

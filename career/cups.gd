@@ -3,6 +3,15 @@ extends RefCounted
 const AFRICA = ["DR Congo","Nigeria","Morocco","Senegal","Ghana","Egypt","Algeria","Cameroon"]
 const WORLD = ["Brazil","Argentina","France","England","Germany","Spain","Japan","Belgium"]
 
+const NATIONAL = {
+	"Africa Cup of Nations":AFRICA,
+	"World Cup":WORLD,
+	"European Championship":["England","France","Germany","Italy","Portugal","Spain","Netherlands","Belgium"],
+	"Copa América":["Brazil","Argentina","Colombia","Uruguay","Peru","Chile","Ecuador","Paraguay"],
+	"Asian Cup":["Japan","South Korea","Australia","Iran","Qatar","Saudi Arabia","Iraq","Uzbekistan"],
+	"Gold Cup":["USA","Canada","Mexico","Jamaica","Panama","Costa Rica","Honduras","Guatemala"]
+}
+
 static func club_entry(c,key,rank):
 	var league = c if key==c.competition_key else c.world[key]
 	var table = league.table.duplicate()
@@ -24,11 +33,17 @@ static func draw(c):
 		for key in ["en.1","es.1","de.1","it.1","fr.1","nl.1","pt.1","be.1"]:
 			europe.append(entries[key][0])
 		entries["Champions League"] = europe
-	for title in ["Africa Cup of Nations","World Cup"]:
-		var nations = AFRICA.duplicate() if title=="Africa Cup of Nations" else WORLD.duplicate()
+	for title in NATIONAL:
+		var nations = NATIONAL[title].duplicate()
 		if title=="World Cup" and c.cups.has(c.season-1):
-			var last = c.cups[c.season-1]["Africa Cup of Nations"].teams
-			if last.size()==1: nations[7] = last[0][0]
+			var qualified = []
+			for region in NATIONAL:
+				if region=="World Cup": continue
+				var last = c.cups[c.season-1].get(region,{}).get("teams",[])
+				if last.size()==1: qualified.append(last[0][0])
+			for country in nations:
+				if country not in qualified: qualified.append(country)
+			nations = qualified.slice(0,8)
 		entries[title] = []
 		for nation in nations:
 			var ratings = []
@@ -45,23 +60,116 @@ static func draw(c):
 	return edition
 
 static func advance(c):
-	if c.week<6: return
+	if c.mode=="player" and c.week in [3,9,15]: youth_fixture(c)
+	if c.week<5: return
 	if not c.cups.has(c.season): c.cups[c.season] = draw(c)
 	for key in c.cups[c.season]:
 		var cup = c.cups[c.season][key]
-		while cup.teams.size()>1 and c.week>= (6 if cup.teams.size()==8 else 12 if cup.teams.size()==4 else 20):
-			var winners = []
-			var rng = RandomNumberGenerator.new()
-			rng.seed = hash([key,c.season,cup.teams.size()])
-			for i in cup.teams.size()/2:
-				var a = cup.teams[i]
-				var b = cup.teams[-1-i]
-				var home = 0
-				var away = 0
-				for shot in 6:
-					if rng.randf()<clampf(0.23+(a[1]-b[1])*0.009,0.08,0.6): home+=1
-					if rng.randf()<clampf(0.23+(b[1]-a[1])*0.009,0.08,0.6): away+=1
-				var winner = a if home>away or (home==away and rng.randf()<0.5) else b
-				winners.append(winner)
-				cup.games.append([a[0],b[0],home,away,winner[0]])
-			cup.teams = winners
+		var offset = 2 if key=="World Cup" else 0
+		while cup.teams.size()>1 and c.week>=offset+(6 if cup.teams.size()==8 else 12 if cup.teams.size()==4 else 20):
+			resolve(c,key,cup)
+
+static func fixture(c,key):
+	if key not in [c.competition_key,"Champions League"]: return {}
+	var cup = c.cups.get(c.season,{}).get(key,{})
+	if cup.is_empty() or cup.teams.size()<2: return {}
+	var due = {8:6,4:12,2:20}[cup.teams.size()]
+	if c.week!=due or not c.match_plan().minutes: return {}
+	for i in cup.teams.size():
+		if cup.teams[i][0]!=c.club: continue
+		var opponent = cup.teams[-1-i][0]
+		for league in [c]+c.world.values():
+			var n = c.Universe.groups[league.league_id].find(opponent)
+			if n>=0:
+				return {"key":key,"away":i>=cup.teams.size()/2,"opponent":opponent,
+					"id":c.Universe.offsets[league.league_id]+n,"roster":league.rosters[n]}
+	return {}
+
+static func resolve(c,key,cup,score=[]):
+	var winners = []
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash([key,c.season,cup.teams.size()])
+	for i in cup.teams.size()/2:
+		var a = cup.teams[i]
+		var b = cup.teams[-1-i]
+		var home = 0
+		var away = 0
+		for shot in 6:
+			if rng.randf()<clampf(0.23+(a[1]-b[1])*0.009,0.08,0.6): home+=1
+			if rng.randf()<clampf(0.23+(b[1]-a[1])*0.009,0.08,0.6): away+=1
+		if not score.is_empty() and c.club in [a[0],b[0]]:
+			home = score[0 if a[0]==c.club else 1]
+			away = score[1 if a[0]==c.club else 0]
+		var winner = a if home>away or (home==away and rng.randf()<0.5) else b
+		winners.append(winner)
+		international(c,key,cup,a,b,home,away,winner[0])
+		cup.games.append([a[0],b[0],home,away,winner[0]])
+	cup.teams = winners
+
+static func international(c,key,cup,a,b,home,away,winner):
+	if c.mode!="player" or key not in NATIONAL: return
+	var p = c.squad()[9]
+	if p.nation not in [a[0],b[0]]: return
+	var opponent = b if p.nation==a[0] else a
+	var team = a if p.nation==a[0] else b
+	var goals = home if team==a else away
+	var status = "Selected"
+	if p.age<18: status = "Youth prospect"
+	elif c.fitness<60: status = "Fitness"
+	elif c.skill+2*(c.form-6.5)<maxf(69,team[1]-5): status = "Outside squad"
+	var line = {"nation":p.nation,"opponent":opponent[0],"week":c.week,"status":status,
+		"goals":0,"assists":0,"title":false,"season":c.season,"competition":key}
+	if not cup.has("internationals"): cup.internationals = []
+	cup.internationals.append(line)
+	if status!="Selected": return
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash([key,p.nation,c.season,opponent[0]])
+	for i in goals:
+		var roll = rng.randf()
+		var scoring = 0.33 if p.position=="ST" else 0.18 if p.position in ["LW","RW","AM"] else 0.07
+		if roll<scoring: line.goals+=1
+		elif roll<scoring+0.16: line.assists+=1
+	line.title = cup.teams.size()==2 and winner==p.nation
+	var headline = "%s called up for %s against %s in the %s."%[p.name,p.nation,opponent[0],key]
+	if line.title: headline = "%s wins the %s with %s!"%[p.name,key,p.nation]
+	c.Legacy._story(c,headline)
+
+static func record(c):
+	var rows = []
+	for year in c.cups:
+		for key in NATIONAL:
+			rows.append_array(c.cups[year].get(key,{}).get("internationals",[]))
+	rows.sort_custom(func(a,b):return a.season>b.season if a.season!=b.season else a.week>b.week)
+	return rows
+
+static func youth_fixture(c):
+	var p = c.squad()[9]
+	if p.age>=18: return
+	for row in c.youth:
+		if row.season==c.season and row.week==c.week: return
+	var rivals = WORLD.duplicate()
+	for title in NATIONAL:
+		if title!="World Cup" and p.nation in NATIONAL[title]: rivals = NATIONAL[title].duplicate()
+	rivals.erase(p.nation)
+	var rival = rivals[(c.season*3+[3,9,15].find(c.week))%rivals.size()]
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash([p.nation,rival,c.season,c.week])
+	var selected = c.fitness>=60 and c.skill+2*(c.form-6.5)>=59
+	var home = 0
+	var away = 0
+	var goals = 0
+	var assists = 0
+	for i in 6:
+		if rng.randf()<0.22: away+=1
+		if rng.randf()<0.22+((c.skill-60)/400 if selected else 0.0):
+			home+=1
+			if selected:
+				var roll = rng.randf()
+				if roll<(0.30 if p.position in ["ST","LW","RW"] else 0.10): goals+=1
+				elif roll>0.82: assists+=1
+	var result = "U18 friendly    %d – %d"%[home,away]
+	c.youth.push_front({"nation":p.nation,"opponent":rival,"week":c.week,"status":"Selected" if selected else "Outside squad",
+		"goals":goals,"assists":assists,"title":false,"season":c.season,"competition":result})
+	if selected:
+		c.Legacy._story(c,"%s represents %s U18 against %s. Final score %d–%d."%[p.name,p.nation,rival,home,away])
+		c.trust = mini(100,c.trust+1+goals+assists)

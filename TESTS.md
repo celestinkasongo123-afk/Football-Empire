@@ -1,3 +1,7 @@
+# Verification for 0.6.3
+
+The Linux Godot regression run passed 25 suites. The added livecup test passed separately. The extracted Windows pack passed the 22-player smoke test, international, cups and livecup. Domestic and Champions League tests ran 120 ticks each, forced a 3–1 finish and verified that no league fixture or duplicate tie was recorded. The competition test reloaded 21 brackets and verified five continental champions qualified the following season. International tests covered DR Congo senior and U18 selection and score bounds. The gallery adds 13 current 1080p captures. Native Windows play remains untested.
+
 # Verification for 0.6.2
 
 On Linux Godot 4.7.2, world6, travel6 and slots6 passed. The cups test advanced Anderlecht through 17 simulated brackets, reloading after each round. An initial crest node leak was fixed and the corrected test passed at 1080p and headless in the extracted pack. A player save created in 0.6.1 migrated from nine to fourteen leagues and advanced and reloaded in the new pack. The Windows ZIP and 22-player embedded smoke test passed. Native Windows remains untested.
