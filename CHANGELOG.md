@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- Added dedicated controller menu handling for A, B, D-pad and left stick. A stationary pointer no longer takes focus when a screen changes.
+- Reworked pass travel time, rolling resistance, loft speed and targeting for moving receivers.
+- Added 36 fictional club strips, six patterns, contrasting goalkeeper and change colours, shirt number contrast and 3D kit selection.
+- Added selectable Crown, Solano and Alpine leagues for new careers and cross-league exhibitions. Existing saves default to the Crown League.
+
 ## 0.4.0
 
 - Redesigned home, career, standings, player preview, matchday and in-game overlays. Added club crests, live dashboard data and consistent directional navigation.

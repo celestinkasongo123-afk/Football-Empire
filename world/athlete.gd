@@ -105,9 +105,31 @@ func _patch(c: Color, corners: Array):
 			surface.add_vertex(corners[j])
 			vertex_cursor += 1
 
-func _kit(shirt: Color, trim: Color):
+func _kit(shirt: Color, trim: Color, pattern: String, rows: Array):
+	# Split only at colour boundaries to keep the shirt in one draw call.
+	var start := 0
+	var bands := []
+	match pattern:
+		"hoops": bands = [[2,3],[5,6],[8,9]]
+		"band": bands = [[4,6]]
+		"yoke": bands = [[9,rows.size()-1]]
+	for band in bands:
+		_section(shirt,rows.slice(start,band[0]+1))
+		_section(trim,rows.slice(band[0],band[1]+1))
+		start = band[1]
+	if start < rows.size()-1:
+		_section(shirt,rows.slice(start))
+	if pattern == "stripe":
+		# Follow the curved front, leaving the rear clear for the number.
+		for i in range(1,rows.size()-1):
+			for side in [-1,1]:
+				var a: Array = rows[i-1]
+				var b: Array = rows[i]
+				_patch(trim,[Vector3(0,a[0],-a[2]-.002),Vector3(.05*side,a[0],-a[2]+.001),
+					Vector3(.05*side,b[0],-b[2]+.001),Vector3(0,b[0],-b[2]-.002)])
+
 	# Inlaid chevron and embroidered shield.
-	for side in [-1,1]:
+	for side in ([-1,1] if pattern == "chevron" else []):
 		_patch(trim,[Vector3(.168*side,.544,-.091),Vector3(.09*side,.503,-.122),Vector3(.09*side,.48,-.128),Vector3(.168*side,.524,-.1)])
 		_patch(trim,[Vector3(.09*side,.503,-.122),Vector3(0,.465,-.139),Vector3(0,.44,-.14),Vector3(.09*side,.48,-.128)])
 	_patch(Color("ffdd64"),[Vector3(.065,.443,-.134),Vector3(.116,.443,-.124),Vector3(.112,.39,-.122),Vector3(.087,.377,-.13),Vector3(.065,.39,-.134)])
@@ -168,34 +190,47 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		boots_index = (seed_id / 5) % 4
 	var skin := Color(["f0b28d","d48b58","995438","542f26"][skin_index%4])
 	keeper = is_keeper
-	var shirt := Color("1751ff" if team == 0 else "ff590c")
-	var shorts := Color("edf3ff" if team == 0 else "182239")
+	var kit: Dictionary = profile.get("kit",{})
+	var shirt: Color = kit.get("shirt",Color("1751ff" if team == 0 else "ff590c"))
+	var shorts: Color = kit.get("shorts",Color("edf3ff" if team == 0 else "182239"))
+	var trim: Color = kit.get("trim",Color.WHITE if team == 0 else Color("10172b"))
+	var socks: Color = kit.get("socks",shirt)
+	var pattern: String = kit.get("pattern","chevron")
 	if keeper:
-		shirt = Color("ffde39" if team == 0 else "45edb2")
+		shirt = kit.get("keeper",Color("ffde39" if team == 0 else "45edb2"))
 		shorts = Color("182239")
-	var trim := Color.WHITE if team == 0 and not keeper else Color("10172b")
+		socks = shirt
+		trim = Color("10172b") if shirt.srgb_to_linear().get_luminance() > .18 else Color.WHITE
+		pattern = "chevron"
+	var sleeve_color := trim if pattern == "sleeves" or pattern == "yoke" else shirt
+	var cuff := shirt if sleeve_color == trim else trim
+	var sock_ring := shirt if socks == trim else trim
 	var boot := Color(["18192b","fffbea","d9ff4e","ff5644"][boots_index%4])
 	pelvis = _joint(body, Vector3.UP * 0.92)
 	_section(shorts,[[-.1,.17,.11],[0,.195,.133],[.12,.166,.115]])
 	_finish(pelvis)
 	torso = _joint(pelvis,Vector3.ZERO)
-	_section(shirt,[[.065,.182,.126],[.089,.185,.13],[.12,.179,.12],[.14,.182,.124],
+	_kit(shirt,trim,pattern,[[.065,.182,.126],[.089,.185,.13],[.12,.179,.12],[.14,.182,.124],
 		[.195,.169,.112],[.24,.174,.116],[.29,.175,.117],[.36,.195,.123],[.426,.214,.133],
 		[.469,.217,.128],[.515,.227,.115],[.545,.205,.099],[.563,.163,.092],[.597,.079,.076]])
 	_section(trim,[[.584,.113,.089],[.593,.099,.083],[.601,.076,.076],[.599,.064,.065]])
 	_section(skin,[[.58,.079,.079],[.607,.062,.064],[.642,.056,.063],[.678,.059,.062],[.729,.066,.063]])
-	_kit(shirt,trim)
 	_finish(torso)
 	_face(skin,hair_index%4,int(profile.get("face",0)))
 	var label := Label3D.new()
 	label.text = str(profile.get("shirt",number))
 	label.font_size = 80
-	label.outline_size = 0
-	label.modulate = trim
+	label.outline_size = 7
+	var light := shirt.srgb_to_linear().get_luminance() > .18
+	label.modulate = Color.BLACK if light else Color.WHITE
+	label.outline_modulate = Color.WHITE if light else Color.BLACK
 	label.pixel_size = .003
 	label.position = Vector3(0,.36,.138)
 	torso.add_child(label)
 	var front := label.duplicate() as Label3D
+	if pattern == "stripe":
+		front.modulate = Color.BLACK if trim.srgb_to_linear().get_luminance() > .18 else Color.WHITE
+		front.outline_modulate = Color.WHITE if front.modulate == Color.BLACK else Color.BLACK
 	front.position = Vector3(0,.346,-.135)
 	front.rotation.y = PI
 	front.pixel_size = .0015
@@ -206,15 +241,15 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		_section(skin,[[-.475,.005,.008],[-.463,.037,.044],[-.431,.054,.062],[-.385,.059,.067],
 			[-.351,.068,.075],[-.282,.078,.092],[-.18,.088,.099]])
 		_section(shorts,[[-.245,.096,.104],[-.201,.094,.101],[-.102,.102,.115],[-.035,.101,.121],[.035,.094,.115]])
-		_section(shirt,[[-.246,.098,.106],[-.231,.098,.107]])
+		_section(trim if shorts == shirt else shirt,[[-.246,.098,.106],[-.231,.098,.107]])
 		_finish(thigh)
 		var shin := _joint(thigh,Vector3(0,-.425,0))
 		knees.append(shin)
 		_section(skin,[[-.105,.055,.061],[-.05,.052,.055],[-.003,.054,.063],[.025,.046,.046],[.041,0,0]])
-		_section(shirt,[[-.42,.037,.044],[-.377,.035,.041],[-.329,.036,.045,.003],[-.258,.047,.057,.01],
+		_section(socks,[[-.42,.037,.044],[-.377,.035,.041],[-.329,.036,.045,.003],[-.258,.047,.057,.01],
 			[-.181,.059,.072,.015],[-.141,.063,.072,.014],[-.101,.06,.065,.008],[-.079,.056,.061,.005]])
-		_section(trim,[[-.111,.061,.067,.01],[-.098,.061,.067,.008]])
-		_section(trim,[[-.138,.064,.073,.014],[-.132,.064,.073,.014]])
+		_section(sock_ring,[[-.111,.061,.067,.01],[-.098,.061,.067,.008]])
+		_section(sock_ring,[[-.138,.064,.073,.014],[-.132,.064,.073,.014]])
 		_finish(shin)
 		var foot := _joint(shin,Vector3(0,-.41,0))
 		feet.append(foot)
@@ -228,11 +263,11 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		_finish(foot)
 		var arm := _joint(torso,Vector3(.202*side,.496,0))
 		shoulders.append(arm)
-		var sleeve := shirt if accessory == 3 else skin
+		var sleeve := sleeve_color if accessory == 3 else skin
 		_section(sleeve,[[-.344,0,0],[-.325,.033,.032],[-.303,.041,.042],[-.258,.043,.045],[-.218,.05,.057],[-.161,.053,.06]])
-		_section(shirt,[[-.18,.061,.067],[-.107,.067,.077],[-.046,.072,.081],[.007,.073,.08],[.039,.061,.072],[.057,.038,.047],[.062,0,0]])
-		_section(trim,[[-.19,.061,.066],[-.176,.063,.069]])
-		_section(shirt.darkened(.22),[[-.174,.063,.068],[-.16,.065,.071]])
+		_section(sleeve_color,[[-.18,.061,.067],[-.107,.067,.077],[-.046,.072,.081],[.007,.073,.08],[.039,.061,.072],[.057,.038,.047],[.062,0,0]])
+		_section(cuff,[[-.19,.061,.066],[-.176,.063,.069]])
+		_section(sleeve_color.darkened(.22),[[-.174,.063,.068],[-.16,.065,.071]])
 		_finish(arm)
 		var hand := _joint(arm,Vector3(0,-.303,0))
 		elbows.append(hand)

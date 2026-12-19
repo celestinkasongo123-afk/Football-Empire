@@ -23,9 +23,13 @@ func mark(a,x,y):
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	a.put(m,x,y,134,60)
 
-func crest(a,id,x,y,w):
+func crest(a,id,x,y,w,league=-1):
 	var badge = preload("res://ui/crest.gd").new()
 	badge.club = id
+	var index = id+12*(a.career.league_id if league<0 else league)
+	badge.primary = a.Kits.pair(index,(index+1)%36)[0].shirt
+	if index>=12:
+		badge.code = a.selection.name_for(index).left(3).to_upper()
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	a.put(badge,x,y,w,w*1.1)
 
@@ -60,7 +64,7 @@ func footer(a,detail,warn=false):
 	a.rect(94,961,1732,2,Color("b2caff60"))
 	type(a,"ENTER  /  A",94,980,25,120,LIME)
 	type(a,"Select",219,980,25,125)
-	type(a,"ARROWS  /  D-PAD",334,980,25,190,LIME)
+	type(a,"STICK  /  D-PAD",334,980,25,190,LIME)
 	type(a,"Navigate",541,980,25,150)
 	type(a,detail,750,979,25,1076,Color.ORANGE_RED if warn else SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -73,9 +77,9 @@ func title(a):
 	base(a)
 	type(a,"SINGLE PLAYER",1366,53,33,460,WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	a.rect(94,237,1732,686,Color("03112770"))
-	var hero = tile(a,94,237,977,686,a.open_career.bind("player"),0)
-	var quick = tile(a,1093,237,733,333,a.start_game.bind("quick",true),1,.56)
-	var manager = tile(a,1093,590,733,333,a.open_career.bind("manager"),2,.19)
+	var hero = tile(a,94,237,977,686,a.selection.choose.bind(a,"player"),0)
+	var quick = tile(a,1093,237,733,333,a.selection.choose.bind(a,"quick"),1,.56)
+	var manager = tile(a,1093,590,733,333,a.selection.choose.bind(a,"manager"),2,.19)
 	nav(a,[["HOME",185,hero.grab_focus],["CROSSING PRACTICE",335,a.start_game.bind("practice")],["CONTROLS",210,a.guide.bind(a.title)],["SETTINGS",197,a.options.panel.bind(a)],["EXIT",134,a.get_tree().quit]])
 	type(a,"PLAY",1638,157,28,155,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	var resume = FileAccess.file_exists("user://player.career")
@@ -115,7 +119,7 @@ func dashboard(a,tab="Central"):
 		crest(a,pair[i],202+i*354,334,136)
 		type(a,c.CLUBS[pair[i]].to_upper(),100+i*354,495,40,341,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
 	type(a,"V",393,351,64,106,LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
-	type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   EMPIRE LEAGUE",135,563,26,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   "+c.LEAGUES[c.league_id].to_upper(),135,563,26,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var actions = [
 		["SIMULATE",a.simulate],["CALENDAR",a.club_ui.calendar.bind(a)],
 		["TRANSFERS"+("   •   %d"%c.offers.size() if player and c.offers.size() else ""),a.club_ui.transfers.bind(a)],
@@ -142,7 +146,7 @@ func dashboard(a,tab="Central"):
 		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		a.put(backdrop,819,239,486,211)
 		var portrait = a.put(preload("res://ui/player_preview.gd").new(),992,239,313,211)
-		portrait.show_kit(pro.skin,pro.hair,pro.boots,pro)
+		portrait.show_kit(pro.skin,pro.hair,pro.boots,pro.merged({"kit":a.club_kit()},true))
 		portrait.zoom()
 		portrait.stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 	type(a,"%.1f"%c.skill,848,265,77,238,LIME,true)

@@ -12,10 +12,11 @@ func _draw():
 		draw_rect(Rect2(x,33,40,97),Color.WHITE,false)
 	for i in game.players.size():
 		if not game.players[i].visible: continue
-		var color = Color("54beff") if i<11 else Color("ff8337")
+		var color = game.kits[i/11].shirt
 		var loc = point(game.players[i])
 		if i == game.controlled:
 			draw_circle(loc,8,Color("ceff40"))
+		draw_circle(loc,5.5,Color.WHITE if i<11 else Color.BLACK)
 		draw_circle(loc,4,color)
 	draw_circle(point(game.ball),4,Color.WHITE)
 func point(body):

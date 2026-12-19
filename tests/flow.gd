@@ -168,7 +168,18 @@ func run():
 	app.club_ui.make_change(app,3,13)
 	assert(app.game.used_reserves==[13])
 	app.leave()
-	app.start_game("quick")
+	app.selection.choose(app,"quick")
+	app.selection.cycle(app,0,true)
+	app.selection.cycle(app,1,true)
+	app.selection.cycle(app,1,true)
+	await process_frame
+	await process_frame
+	await capture("kits")
+	app.selection.confirm(app)
+	assert(app.match_ids==[12,25])
+	app.hud()
+	await physics_frame
+	await capture("exhibition")
 	app.leave()
 	assert(app.page=="title")
 	app.queue_free()

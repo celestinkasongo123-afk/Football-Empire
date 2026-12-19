@@ -33,6 +33,15 @@ var last_screen = "pause"
 var replay_bar: ColorRect
 var interval_seen := false
 var career = preload("res://career/career.gd").new()
+const Kits = preload("res://game/kits.gd")
+var selection = preload("res://ui/selection.gd").new()
+var match_ids = [0,1]
+
+func club_kit():
+	var id = career.league_id*12+career.club_id
+	return Kits.pair(id,(id+1)%36)[0]
+
+var pad = preload("res://ui/pad.gd").new()
 var formation = preload("res://ui/formation.gd").new()
 var home = preload("res://ui/home.gd").new()
 var canvas = Control.new()
@@ -94,14 +103,14 @@ func button(value,y,callback,x=108,w=548,h=74):
 	b.add_theme_font_override("font",bold)
 	for state in ["normal","hover","focus","pressed"]:
 		var style = StyleBoxFlat.new()
-		style.bg_color = PANEL if state == "normal" else LIME
+		style.bg_color = PANEL if state in ["normal","hover"] else LIME
 		style.set_border_width(SIDE_LEFT,4)
-		style.border_color = Color("5282c3") if state=="normal" else LIME
+		style.border_color = Color("5282c3") if state in ["normal","hover"] else LIME
 		b.add_theme_stylebox_override(state,style)
-		b.add_theme_color_override("font_"+state+"_color",PAPER if state=="normal" else INK)
+		b.add_theme_color_override("font_"+state+"_color",PAPER if state in ["normal","hover"] else INK)
 	b.pressed.connect(preload("res://game/audio.gd").menu.bind(self))
 	b.pressed.connect(callback)
-	b.mouse_entered.connect(b.grab_focus)
+	b.gui_input.connect(pad.hover.bind(b))
 	put(b,x,y,w,h)
 	if not first:
 		first = b
@@ -109,6 +118,7 @@ func button(value,y,callback,x=108,w=548,h=74):
 	return b
 
 func clear(next):
+	pad.reset()
 	page = next
 	first = null
 	for child in canvas.get_children():
@@ -165,9 +175,8 @@ func confirm_reset():
 	button("Erase and restart",440,reset_slot)
 
 func reset_slot():
-	career.begin(career.mode)
-	if career.mode=="player": profile(true)
-	else: hub()
+	selection.kind = career.mode
+	selection.panel(self)
 
 func simulate():
 	career.simulate()
@@ -186,8 +195,11 @@ func start_game(mode,show_intro=false):
 	drill = mode=="practice"
 	if drill:
 		mode = "quick"
-	home_name = "Northport FC" if mode=="quick" else career.club
-	rival = "Eastmere City" if mode=="quick" else career.opponent()
+	match_ids = selection.sides.duplicate()
+	if mode!="quick":
+		match_ids = [career.league_id*12+career.club_id,career.league_id*12+career.opponent_id()]
+	home_name = selection.name_for(match_ids[0])
+	rival = selection.name_for(match_ids[1])
 	if drill:
 		game = preload("res://game/crossing_drill.gd").new()
 		game.session_complete.connect(drill_results)
@@ -196,6 +208,12 @@ func start_game(mode,show_intro=false):
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
 		game.lineup = career.match_squads().duplicate(true)
+	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
+	if away:
+		game.kits = Kits.pair(match_ids[1],match_ids[0])
+		game.kits.reverse()
+	else:
+		game.kits = Kits.pair(match_ids[0],match_ids[1])
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
@@ -229,8 +247,8 @@ func preview_match():
 	home.type(self,"EMPIRE PARK     /     11 v 11",1250,24,30,570,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	rect(0,878,1920,202,Color("051632ef"))
 	rect(0,878,1920,6,LIME)
-	home.crest(self,0 if game.mode=="quick" else career.club_id,83,908,123)
-	home.crest(self,1 if game.mode=="quick" else career.CLUBS.find(rival),877,908,123)
+	home.crest(self,match_ids[0]%12,83,908,123,match_ids[0]/12)
+	home.crest(self,match_ids[1]%12,877,908,123,match_ids[1]/12)
 	home.type(self,"EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,222,912,27,641,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	home.type(self,(home_name+"   v   "+rival).to_upper(),222,958,42,641,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 	button("Kick off    →",941,hud,1385,435,84)
@@ -252,8 +270,8 @@ func hud():
 	if not drill:
 		home.type(self,home_name.left(3).to_upper(),187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 		home.type(self,rival.left(3).to_upper(),454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		rect(187,112,125,5,BLUE)
-		rect(454,112,125,5,Color.ORANGE)
+		rect(187,112,125,5,game.kits[0].shirt)
+		rect(454,112,125,5,game.kits[1].shirt)
 		rect(312,54,142,62,Color("264069"))
 		score = home.type(self,"",312,55,40,142,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 	else:
@@ -270,6 +288,7 @@ func hud():
 	direction = home.type(self,"",1490,60,27,365,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _process(delta):
+	pad.tick(self,delta)
 	if page == "replay":
 		if Input.is_action_just_pressed("camera"): game.rig.cycle(game)
 		if not game.rig.playback(game,delta):
@@ -305,9 +324,13 @@ func _process(delta):
 		radar.queue_redraw()
 
 func _input(event):
+	if pad.handle(self,event):
+		get_viewport().set_input_as_handled()
+		return
+	var back = event is InputEventJoypadButton and event.button_index==JOY_BUTTON_B and event.pressed and page!="match"
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
 		options.change(self,"fullscreen",page=="settings")
-	if event.is_action_pressed("pause_game") or event.is_action_pressed("ui_cancel"):
+	if back or event.is_action_pressed("pause_game") or event.is_action_pressed("ui_cancel"):
 		match page:
 			"match":
 				if event.is_action_pressed("pause_game"):
@@ -318,7 +341,7 @@ func _input(event):
 			"guide":
 				if game: pause()
 				else: title()
-			"hub","error": title()
+			"hub","error","select": title()
 			"club","legacy","formation","tables": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
@@ -542,6 +565,7 @@ func refresh_player():
 		description.text = "Age %d    /    %s    /    %s"%[age,OPTIONS[13][appearance[13]],career.club]
 	number_label.text = "%02d"%info.shirt
 	rating_label.text = "%d OVR"%([60,67,78][appearance[7]] if creating else roundi(career.skill))
+	info.kit = club_kit()
 	preview.show_kit(appearance[0],appearance[1],appearance[2],info)
 
 func exit_profile():

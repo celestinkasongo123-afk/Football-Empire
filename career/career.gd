@@ -5,8 +5,15 @@ const Market = preload("res://career/market.gd")
 const Storage = preload("res://career/storage.gd")
 const Legacy = preload("res://career/legacy.gd")
 
-const CLUBS := ["Northport FC", "Eastmere City", "Westbay United", "Redgate", "Kingston Vale",
-	"Hillford", "Haven Athletic", "Stonemill", "Ashfield Town", "Oakbridge", "Riverside", "Crest Albion"]
+const LEAGUES := ["Crown League", "Solano League", "Alpine League"]
+const DIVISIONS := [
+	["Northport FC", "Eastmere City", "Westbay United", "Redgate", "Kingston Vale",
+		"Hillford", "Haven Athletic", "Stonemill", "Ashfield Town", "Oakbridge", "Riverside", "Crest Albion"],
+	["Puerto Brisa", "Monte Azul", "CD Lucero", "Costa Dorada", "Valle Norte", "Solmar CF",
+		"Roca Blanca", "Unión del Sol", "Bahía Verde", "Villa Cielo", "Real Encina", "Río Largo"],
+	["FC Eisental", "Steinbruck", "Rotwald 04", "SV Falkenau", "Adlerheim", "Blauhof",
+		"FC Nordfels", "Lindenberg", "Grünstadt", "Wolfsgrat", "Seeburg 09", "Bergtal SC"]
+]
 const FIRST := ["Andre", "Elias", "Tyler", "Lucas", "Nico", "Mateo", "Rui", "Dan", "Victor",
 	"Marcel", "Idris", "Ash", "Kai", "Musa", "Marco", "Sami", "Luis", "Noah", "Joel"]
 const LAST := ["Reed", "Ortiz", "Silva", "Werner", "Mensah", "Kim", "Diop", "Leal", "Frost",
@@ -14,7 +21,7 @@ const LAST := ["Reed", "Ortiz", "Silva", "Werner", "Mensah", "Kim", "Diop", "Lea
 	"Scott", "Ruiz", "Petrov"]
 const ROLES := ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB","RB","CM","DM","ST","LW"]
 const ROUNDS := 22
-const FIELDS := ["mode","season","week","skill","tactic","history","goals","assists","trained",
+const FIELDS := ["mode","league_id","season","week","skill","tactic","history","goals","assists","trained",
 	"records","results","rosters","table","seed_state","archive",
 	"season_goals","season_assists","targets_met","titles","season_log","target_met",
 	"legacy","club_id","offers","wage","years","earnings","trust","fitness","form","transfers",
@@ -31,6 +38,10 @@ var titles := 0
 var season_log: Array = []
 var target_met := false
 
+var league_id := 0
+var CLUBS: Array:
+	get:
+		return DIVISIONS[league_id]
 var club: String:
 	get:
 		return CLUBS[club_id]
@@ -66,11 +77,13 @@ var seed_state := 0
 var archive: Array = []
 var rng := RandomNumberGenerator.new()
 
-func begin(kind: String) -> void:
+func begin(kind: String, league: int = 0, team: int = 0, save_now := true) -> void:
 	assert(kind in ["manager","player"])
+	assert(league in range(DIVISIONS.size()) and team in range(DIVISIONS[league].size()))
 	mode = kind
 	legacy = {}
-	club_id = 0
+	league_id = league
+	club_id = team
 	next_id = 217
 	wage = 5000
 	years = 2
@@ -96,19 +109,19 @@ func begin(kind: String) -> void:
 	_reset_objective()
 	results = []
 	rosters = []
-	rng.seed = 481516
+	rng.seed = 481516 + league_id
 	for i in CLUBS.size():
 		var roster := []
 		var base := rng.randi_range(63, 78)
 		for j in ROLES.size():
-			var id := i * ROLES.size() + j
+			var id := (league_id * CLUBS.size() + i) * ROLES.size() + j
 			roster.append({
 				"name": FIRST[id % FIRST.size()] + " " + LAST[(id * 9) % LAST.size()],
 				"number": j + 1, "age": rng.randi_range(18, 33), "position": ROLES[j],
 				"rating": base + rng.randi_range(-6, 7)
 			})
 		rosters.append(roster)
-	skill = 67.0 if mode == "player" else _strength(0)
+	skill = 67.0 if mode == "player" else _strength(club_id)
 	if mode == "player":
 		squad()[9].rating = int(skill)
 		squad()[9].age = 18
@@ -117,12 +130,20 @@ func begin(kind: String) -> void:
 	budgets = Market.initial_budgets(self)
 	_reset_table()
 	Market.windows(self)
-	_save()
+	if save_now:
+		_save()
 
 func _initialize_rosters() -> void:
 	for i in rosters.size():
 		for j in rosters[i].size():
-			Development.initialize(rosters[i][j], i * ROLES.size() + j + 1, mode == "player" and i == club_id and j == 9)
+			var id: int = i * ROLES.size() + j + 1
+			# Swap IDs with the first club's number ten so the user always starts with ID 10.
+			if mode == "player" and j == 9:
+				if i == club_id:
+					id = 10
+				elif i == 0:
+					id = club_id * ROLES.size() + 10
+			Development.initialize(rosters[i][j], id, mode == "player" and id == 10)
 
 func set_origin(stage: int, foot: String, nation: String, position: String = "AM") -> void:
 	if mode != "player" or not history.is_empty() or signed:
@@ -177,7 +198,7 @@ func standings() -> Array:
 		return a.name < b.name)
 	return rows
 
-# Rotate all clubs except Northport. Reverse venue on the return leg.
+# Rotate all clubs except the first. Reverse venue on the return leg.
 func fixtures(round_no: int = week) -> Array:
 	var wheel := range(CLUBS.size())
 	for turn in (round_no - 1) % (CLUBS.size() - 1):
@@ -460,6 +481,8 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	var data := Storage.read("user://" + kind + ".career" + suffix)
 	if data.get("mode") != kind:
 		return false
+	if not data.has("league_id"):
+		data.league_id = 0
 	if not data.has("budgets"):
 		data.budgets = []
 	if data.version < 3:
@@ -496,7 +519,7 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	if data.version < 3:
 		_initialize_rosters()
 		Market.recruit(self)
-	rng.seed = 481516
+	rng.seed = 481516 + league_id
 	rng.state = seed_state
 	save_error = false
 	_check_objective()
@@ -508,14 +531,17 @@ func _valid_save(data: Dictionary) -> bool:
 	for key in FIELDS:
 		if typeof(data.get(key)) != typeof(get(key)):
 			return false
-	if not data.budgets.is_empty() and data.budgets.size() != CLUBS.size():
+	if data.league_id not in range(DIVISIONS.size()):
+		return false
+	var clubs: Array = DIVISIONS[data.league_id]
+	if not data.budgets.is_empty() and data.budgets.size() != clubs.size():
 		return false
 	for balance in data.budgets:
 		if not balance is int or balance < 0:
 			return false
 	if not Legacy.valid(data.legacy):
 		return false
-	if data.club_id not in range(CLUBS.size()) or data.years not in [1,2,3]:
+	if data.club_id not in range(clubs.size()) or data.years not in [1,2,3]:
 		return false
 	for offer in data.offers:
 		if not offer is Dictionary:
@@ -523,10 +549,10 @@ func _valid_save(data: Dictionary) -> bool:
 		for key in ["club", "wage", "bonus", "years", "fee"]:
 			if not offer.get(key) is int or offer[key] < 0:
 				return false
-		if offer.years not in [1,2,3] or offer.club not in range(CLUBS.size()) or offer.club == data.club_id:
+		if offer.years not in [1,2,3] or offer.club not in range(clubs.size()) or offer.club == data.club_id:
 			return false
 	var seen := {}
-	if data.table.size() != CLUBS.size() or data.rosters.size() != CLUBS.size():
+	if data.table.size() != clubs.size() or data.rosters.size() != clubs.size():
 		return false
 	if data.week < 1 or data.week > ROUNDS or data.season < 1 or absi(data.tactic) > 1:
 		return false
@@ -540,11 +566,11 @@ func _valid_save(data: Dictionary) -> bool:
 		for v in game:
 			if not v is int or v < 0:
 				return false
-		if game[2] >= CLUBS.size() or game[3] >= CLUBS.size():
+		if game[2] >= clubs.size() or game[3] >= clubs.size():
 			return false
-	for i in CLUBS.size():
+	for i in clubs.size():
 		var row = data.table[i]
-		if not row is Dictionary or row.get("name") != CLUBS[i]:
+		if not row is Dictionary or row.get("name") != clubs[i]:
 			return false
 		for key in ["played","gd","pts","wins","draws","losses","gf","ga"]:
 			if not row.get(key) is int:

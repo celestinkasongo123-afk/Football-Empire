@@ -42,3 +42,10 @@ Lifetime impact adds 40% of peak season impact and six points per award to cumul
 - `ui/formation.gd` maps career squad slots to pitch positions and routes swaps through the existing career validator. `world/head_model.gd` builds procedural head meshes shared by the preview and on-field rig. The dashboard renders a player portrait once per visit.
 - `game/match.gd` predicts lofted displacement by evolving a unit vector and vertical terms at the match physics step. The same drag and curl decay apply in flight. `try_cross` filters central runners by position and offside status before passing. Reception and scoring use normal match events.
 - `game/crossing_drill.gd` extends the exhibition simulation and resets each attempt with a winger, central runner and live opponents. Its results signal never enters the career save path.
+
+## Version 0.5.0
+
+- `ui/pad.gd` handles menu button presses, stick thresholds and repeat. Gameplay and replay bypass menu navigation. Focus uses Godot spatial neighbours and explicit links on the formation screen.
+- `ui/selection.gd` combines a league index and local team index into a kit ID using league × 12 + team. Keep the order of DIVISIONS and game/kits.gd aligned. Match kits use fixture venue order, then return to user-first order. Rendering adds kit information to transient profile copies.
+- The saved league_id selects the roster and table namespace. Missing league_id means zero. Career IDs are local to a save. ID 10 follows the created player. New player selection delays its first save until creation is confirmed.
+- Pass targeting iterates over travel time and the runner's projected position. Rolling passes use constant deceleration and trapezoidal integration. Shots and lofted passes retain their own vertical trajectory.

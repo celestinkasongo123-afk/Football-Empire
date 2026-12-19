@@ -39,7 +39,8 @@ func run():
 			if g.over or g.waiting:
 				break
 		await process_frame
-	assert(app.page=="practice_results" and g.deliveries==8)
+	# Defender 13 now cuts out the last 33 m delivery at this seed.
+	assert(app.page=="practice_results" and g.deliveries==7 and g.stats[13].interceptions==1)
 	print("Practice: ",g.deliveries," of 8 crosses, ",g.home," goals")
 	await capture("practice_results")
 	app.retry_drill()

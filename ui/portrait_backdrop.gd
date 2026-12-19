@@ -2,6 +2,7 @@ extends Control
 
 const Art = preload("res://ui/art.gd")
 var compact := false
+var plinth_x := 0.5
 
 func _draw():
 	var center = size*0.5
@@ -13,6 +14,6 @@ func _draw():
 		draw_arc(center,size.y*radius,0,TAU,120,Color("bddaff58"),2,true)
 	if compact:
 		return
-	draw_set_transform(Vector2(center.x,size.y-63),0,Vector2(1,.16))
+	draw_set_transform(Vector2(size.x*plinth_x,size.y*0.925),0,Vector2(1,.16)*size.y/790.0)
 	draw_circle(Vector2.ZERO,210,Color("1033a9"),true,-1,true)
 	draw_circle(Vector2.ZERO,186,Color("7095ff"),false,3,true)

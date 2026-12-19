@@ -12,7 +12,7 @@ func _init():
 	for state in ["normal","hover","focus","pressed","hover_pressed"]:
 		add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	mouse_entered.connect(grab_focus)
+	gui_input.connect(preload("res://ui/pad.gd").hover.bind(self))
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
 

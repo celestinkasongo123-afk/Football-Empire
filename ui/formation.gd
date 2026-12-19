@@ -35,6 +35,7 @@ class Pitch extends Control:
 # Lightweight original vector portraits follow the same kit and appearance
 # choices as the 3D athletes. No cameras or 3D player instances in this menu.
 class Portrait extends Control:
+	var kit: Dictionary
 	var player: Dictionary
 	func _poly(points:Array, c:Color):
 		draw_colored_polygon(PackedVector2Array(points),c)
@@ -43,8 +44,8 @@ class Portrait extends Control:
 		var skin = Color(["f0b28d","d48b58","995438","62382b"][player.get("skin",seed_id%4)])
 		var cut = player.get("hair",(seed_id/3)%4)
 		var hair = Color(["261a15","573221","1a1515","382e29"][cut])
-		var shirt = Color("ffce36") if player.position=="GK" else Color("225aff")
-		var trim = CARD if player.position=="GK" else LIGHT
+		var shirt = Color("ffce36") if player.position=="GK" else kit.shirt
+		var trim = CARD if player.position=="GK" else kit.trim
 		draw_set_transform(Vector2(size.x/2,0),0,Vector2.ONE*size.y/100)
 		_poly([Vector2(-50,100),Vector2(-44,82),Vector2(-15,69),Vector2(15,69),
 			Vector2(44,82),Vector2(50,100)],shirt)
@@ -133,11 +134,12 @@ func show_panel(app):
 		app.put(card,pos.x,pos.y,w,120)
 		var portrait = Portrait.new()
 		portrait.player = card.player
+		portrait.kit = app.club_kit()
 		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		portrait.position = Vector2(w-94 if i<11 else 95,1)
 		portrait.size = Vector2(89,87)
 		card.add_child(portrait)
-		card.mouse_entered.connect(card.grab_focus)
+		card.gui_input.connect(app.pad.hover.bind(card))
 		card.focus_entered.connect(_preview.bind(app,i))
 		card.focus_exited.connect(card.queue_redraw)
 		card.pressed.connect(_select.bind(app,i))
