@@ -10,6 +10,8 @@ func run():
 	preview.show_kit(0,1,2)
 	var player = preview.model
 	assert(player.torso.find_children("*","Label3D",false,false)[0].text == "10")
+	assert(player.cinematic)
+	var portrait := face_vertices(player)
 	var initial_height: float = player.head.global_position.y
 	var initial_width: float = player.body.scale.x
 	for i in 4:
@@ -29,7 +31,13 @@ func run():
 		preview.zoom()
 		preview.turn()
 	assert(player.head.global_transform.is_finite())
-	player.setup(0,10)
+	player.cinematic = false
+	player.setup(0,10,0,1,2)
+	var match_vertices := face_vertices(player)
+	assert(match_vertices > 800 and match_vertices < portrait)
+	var shared: Mesh = player.head.get_child(0).mesh
+	player.setup(0,10,0,1,2)
+	assert(player.head.get_child(0).mesh == shared)
 	player.rotation.y = 0
 	assert(not player.keeper)
 	for kind in player.DURATIONS:
@@ -56,3 +64,15 @@ func run():
 		assert(vertex.length() > .109 and vertex.length() <= .11001)
 	print("Athlete customization, preview, 8 actions, locomotion and ball geometry passed")
 	quit()
+
+
+func face_vertices(player: Node3D) -> int:
+	var mesh: ArrayMesh = player.head.get_child(0).mesh
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for index in points.size():
+		assert(points[index].is_finite() and normals[index].is_finite())
+		assert(points[index].length() < .32)
+		assert(is_equal_approx(normals[index].length(),1.0))
+	return points.size()

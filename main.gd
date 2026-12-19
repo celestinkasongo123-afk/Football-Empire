@@ -13,7 +13,7 @@ const GUIDE = [
 	["Pass or request","J","A"],
 	["Driven pass","Shift + J","RB + A"],
 	["Through ball / tackle","Space","Y"],
-	["Loft / sliding tackle","L","X"],
+	["Cross or loft / slide tackle","L","X"],
 	["Lofted through ball","Q + L","LB + X"],
 	["Shoot","K","B"],
 	["Power shot","Shift + K","RB + B"],
@@ -33,11 +33,15 @@ var last_screen = "pause"
 var replay_bar: ColorRect
 var interval_seen := false
 var career = preload("res://career/career.gd").new()
-var canvas = CanvasLayer.new()
+var formation = preload("res://ui/formation.gd").new()
+var home = preload("res://ui/home.gd").new()
+var canvas = Control.new()
 var game
 var first: Button
 var page = "title"
 var score: Label
+var clock_label: Label
+var drill := false
 var status: Label
 var notice: Label
 var bar: ColorRect
@@ -51,7 +55,11 @@ func _ready():
 	preload("res://game/controls.gd").install()
 	bold.base_font = ThemeDB.fallback_font
 	bold.variation_embolden = 0.55
-	add_child(canvas)
+	var layer = CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(canvas)
+	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	options.restore(self)
 	title()
 
@@ -87,7 +95,8 @@ func button(value,y,callback,x=108,w=548,h=74):
 	for state in ["normal","hover","focus","pressed"]:
 		var style = StyleBoxFlat.new()
 		style.bg_color = PANEL if state == "normal" else LIME
-		style.set_corner_radius_all(6)
+		style.set_border_width(SIDE_LEFT,4)
+		style.border_color = Color("5282c3") if state=="normal" else LIME
 		b.add_theme_stylebox_override(state,style)
 		b.add_theme_color_override("font_"+state+"_color",PAPER if state=="normal" else INK)
 	b.pressed.connect(preload("res://game/audio.gd").menu.bind(self))
@@ -107,24 +116,11 @@ func clear(next):
 		child.queue_free()
 
 func title():
-	clear("title")
-	put(preload("res://ui/art.gd").new(),0,0,1920,1080)
-	label("F E     /     S I N G L E   P L A Y E R",110,73,23,LIME)
-	label("FOOTBALL",96,143,126,PAPER,900,true)
-	label("EMPIRE",96,268,126,LIME,850,true)
-	button("Player Career",500,open_career.bind("player"))
-	button("Manager Career",590,open_career.bind("manager"))
-	button("Kick Off",680,start_game.bind("quick",true))
-	button("Controls",770,guide.bind(title))
-	button("Settings",860,options.panel.bind(self),108,315)
-	button("Exit",860,get_tree().quit,438,218)
-	label("Navigate    ↑ ↓     /     Select    Enter  •  A",110,981,23,DIM)
+	home.title(self)
 
 func header(text):
-	rect(0,0,1920,1080,INK)
-	rect(0,0,1920,9,LIME)
-	label("FE    /    FOOTBALL EMPIRE",108,55,26,LIME,800,true)
-	label(text,105,119,60,PAPER,1700,true)
+	home.base(self,true)
+	home.type(self,text,107,115,54,1700,PAPER,true)
 
 func guide(back):
 	clear("guide")
@@ -156,83 +152,11 @@ func recover(kind):
 	else:
 		label("No valid backup found.",110,580,30,Color.ORANGE_RED)
 
-func hub(tab="League"):
-	clear("hub")
-	var player = career.mode=="player"
-	rect(0,0,1920,1080,INK)
-	rect(0,0,1920,8,LIME)
-	label("FE    /    "+career.mode.to_upper()+" CAREER",92,43,22,LIME,750,true)
-	label(career.club,88,85,57,PAPER,865,true)
-	label("%d / %02d       •       ROUND  %02d / 22"%[2025+career.season,(2026+career.season)%100,career.week],962,58,24,DIM)
-	button("Saves",55,club_ui.saves.bind(self),1420,177,64)
-	button("Menu",55,title,1611,216,64)
-	rect(90,201,590,208,BLUE)
-	var venue = "HOME" if career.fixtures()[0][0]==career.club_id else "AWAY"
-	label(venue+"      /      "+career.match_date().to_upper(),120,224,22,LIME)
-	label(career.opponent(),116,266,47,PAPER,536,true)
-	label("Target reached   •   OVR bonus" if career.target_met else "Season target   %d / %d %s"%[career.progress(),career.objective(),"G + A" if player else "points"],120,350,23,PAPER,532)
-	button("Play match    →",432,start_game.bind(career.mode,true),90,590,76).grab_focus()
-	button("Simulate",522,simulate,90,289)
-	button("Calendar",522,club_ui.calendar.bind(self),391,289)
-	button("Development" if player else ("Trained" if career.trained else "Train squad"),610,club_ui.development.bind(self) if player else train,90,289)
-	button(TACTICS[career.tactic+1]+"   ›",610,tactics,391,289)
-	button("Transfers" + ("  •  %d"%career.offers.size() if player and career.offers.size() else ""),698,club_ui.transfers.bind(self),90,289)
-	button("Edit player" if player else "Starting XI",698,profile if player else lineup_screen,391,289)
-	button("Legacy",786,legacy_ui.show_panel.bind(self,"Legacy"),90,289)
-	button("News",786,legacy_ui.show_panel.bind(self,"News"),391,289)
-	rect(90,887,590,114,PANEL)
-	var headline = career.squad()[9].name if player else "Manager"
-	label(headline,112,900,28,PAPER,400,true)
-	label("%.1f OVR"%career.skill,533,905,23,LIME,140,true)
-	var summary = "%d goals    /    %d assists    /    %d titles"%[career.goals,career.assists,career.titles] if player else "%d titles     /     %d targets met"%[career.titles,career.targets_met]
-	label(summary,113,948,23,DIM,540)
-	label("Save failed • check disk" if career.save_error else "Autosave enabled",91,1017,20,Color.ORANGE_RED if career.save_error else DIM)
-	for i in 5:
-		var item = ["League","Squad","Results","Records","Season"][i]
-		button(item,201,hub.bind(item),718+i*224,213,65)
-		if item==tab:
-			rect(718+i*224,268,213,5,LIME)
-	rect(718,296,1109,642,PANEL)
-	match tab:
-		"Season":
-			label("SEASON TARGET",759,370,22,LIME)
-			label(career.objective_text(),759,418,32,PAPER,1040,true)
-			label("League titles     %d       /       Targets met     %d"%[career.titles,career.targets_met],759,510,30)
-			if career.mode=="player":
-				label("Goals     %d       /       Assists     %d"%[career.season_goals,career.season_assists],759,569,30)
-			label("PAST SEASONS",759,657,22,LIME)
-			if career.season_log.is_empty():
-				label("Finish a season to see your record here.",759,714,28,DIM)
-			for i in mini(4,career.season_log.size()):
-				var past = career.season_log[-1-i]
-				label("S%02d     #%d     %d pts     %d wins    /    %d draws    /    %d losses"%[past.season,past.rank,past.pts,past.wins,past.draws,past.losses],759,710+i*50,25)
-		"League":
-			row(["CLUB","P","W","D","L","GD","PTS"],350,DIM)
-			var rank = 1
-			for t in career.standings():
-				row(["%02d   "%rank+t.name,t.played,t.wins,t.draws,t.losses,t.gd,t.pts],350+rank*44,LIME if t.name==career.club else PAPER)
-				rank+=1
-		"Squad":
-			for i in career.squad().size():
-				var p = career.squad()[i]
-				var x = 744+540*(i/9)
-				var y = 362+60*(i%9)
-				label("%02d  %s   %s"%[p.get("shirt",p.number),p.position,p.name],x,y,23,LIME if p.number==10 else PAPER,412)
-				label(str(p.rating),x+428,y,24,LIME)
-		"Results","Records":
-			var entries = career.results if tab=="Results" else career.records
-			if entries.is_empty():
-				label("Complete a round." if tab=="Results" else "Complete a season.",755,370,30,DIM)
-			if tab=="Records":
-				button("Browse league archive",860,archive_screen,752,590,60)
-			for i in mini(9,entries.size()):
-				label(entries[-1-i],755,353+55*i,25,PAPER,1030)
-	if career.history.size():
-		label("LAST MATCH     /     "+career.history.back(),720,966,24,LIME,1100)
-
-func row(values,y,color):
-	for i in values.size():
-		label(values[i],750+[0,462,548,636,724,812,932][i],y,25,color,455 if i==0 else 90)
+func hub(tab="Central"):
+	if tab=="Squad":
+		formation.show_panel(self)
+		return
+	home.dashboard(self,tab)
 
 func confirm_reset():
 	clear("confirm")
@@ -259,9 +183,16 @@ func tactics():
 
 func start_game(mode,show_intro=false):
 	interval_seen = false
+	drill = mode=="practice"
+	if drill:
+		mode = "quick"
 	home_name = "Northport FC" if mode=="quick" else career.club
-	rival = "Eastvale" if mode=="quick" else career.opponent()
-	game = preload("res://game/match.gd").new()
+	rival = "Eastmere City" if mode=="quick" else career.opponent()
+	if drill:
+		game = preload("res://game/crossing_drill.gd").new()
+		game.session_complete.connect(drill_results)
+	else:
+		game = preload("res://game/match.gd").new()
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
 		game.lineup = career.match_squads().duplicate(true)
@@ -271,6 +202,20 @@ func start_game(mode,show_intro=false):
 	if show_intro: preview_match()
 	else: hud()
 
+func drill_results(completed,scored):
+	clear("practice_results")
+	header("Crossing practice")
+	home.type(self,"%d / 8"%completed,106,291,136,755,LIME,true)
+	home.type(self,"CROSSES COMPLETED",115,470,42,795)
+	home.type(self,str(scored),963,291,136,755,LIME,true)
+	home.type(self,"GOALS",973,470,42,795)
+	button("Try again",745,retry_drill)
+	button("Main menu",844,leave)
+
+func retry_drill():
+	game.queue_free()
+	start_game("practice")
+
 func preview_match():
 	clear("preview")
 	game.process_mode = Node.PROCESS_MODE_DISABLED
@@ -278,13 +223,16 @@ func preview_match():
 	game.view.position = Vector3(-54,22,36)
 	game.view.fov = 61
 	game.view.look_at(Vector3(-10,0,0))
-	rect(0,0,1920,90,INK)
-	label("FE     /     MATCHDAY",88,21,30,LIME,900,true)
-	label("EMPIRE PARK     /     11 v 11",1330,22,26,PAPER,580)
-	rect(0,878,1920,202,INK)
+	rect(0,0,1920,96,Color("051632ed"))
+	home.mark(self,84,18)
+	home.type(self,"MATCHDAY",233,17,40,595,PAPER,true)
+	home.type(self,"EMPIRE PARK     /     11 v 11",1250,24,30,570,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	rect(0,878,1920,202,Color("051632ef"))
 	rect(0,878,1920,6,LIME)
-	label("EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,88,909,23,LIME)
-	label(home_name+"    v    "+rival,84,951,42,PAPER,942,true)
+	home.crest(self,0 if game.mode=="quick" else career.club_id,83,908,123)
+	home.crest(self,1 if game.mode=="quick" else career.CLUBS.find(rival),877,908,123)
+	home.type(self,"EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,222,912,27,641,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	home.type(self,(home_name+"   v   "+rival).to_upper(),222,958,42,641,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 	button("Kick off    →",941,hud,1385,435,84)
 	if game.lineup.size()==22:
 		button("Lineups",941,reports.lineups.bind(self),1049,310,84)
@@ -298,20 +246,28 @@ func hud():
 	if page=="preview": begin_play()
 	clear("match")
 	game.process_mode = Node.PROCESS_MODE_INHERIT
-	rect(60,54,620,72,INK)
-	rect(60,54,11,72,BLUE)
-	rect(669,54,11,72,Color.ORANGE)
-	score = label("",94,65,32,PAPER,560,true)
+	rect(60,54,519,62,Color("051632ee"))
+	rect(60,54,127,62,LIME)
+	clock_label = home.type(self,"",60,58,35,127,INK,true,HORIZONTAL_ALIGNMENT_CENTER)
+	if not drill:
+		home.type(self,home_name.left(3).to_upper(),187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+		home.type(self,rival.left(3).to_upper(),454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+		rect(187,112,125,5,BLUE)
+		rect(454,112,125,5,Color.ORANGE)
+		rect(312,54,142,62,Color("264069"))
+		score = home.type(self,"",312,55,40,142,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		score = home.type(self,"",190,61,29,384,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 	notice = label("",760,155,36,LIME,900,true)
 	notice.add_theme_constant_override("outline_size",6)
 	rect(60,927,506,85,INK)
-	status = label("",84,947,28,PAPER,475)
+	status = home.type(self,"",84,942,34,475,PAPER,true)
 	bar = rect(60,1007,506,9,LIME)
 	radar = preload("res://ui/radar.gd").new()
 	radar.game = game
 	put(radar,834,872,252,163)
 	rect(1490,54,365,55,INK)
-	direction = label("Attack  →     /     Esc   Pause",1510,63,23,PAPER)
+	direction = home.type(self,"",1490,60,27,365,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _process(delta):
 	if page == "replay":
@@ -326,8 +282,13 @@ func _process(delta):
 			interval_seen = true
 			pause()
 			return
-		score.text = "%02d:%02d    %s    %d   –   %d    %s"%[int(game.minute),int(game.minute*60)%60,home_name.left(3).to_upper(),game.home,game.away,rival.left(3).to_upper()]
-		direction.text = "Attack  %s     /     Esc   Pause"%("↑" if game.camera_name in ["Chase","Pro"] else "→")
+		if drill:
+			clock_label.text = "%d / 8"%game.attempt
+			score.text = "CROSSES   %d      /      GOALS   %d"%[game.deliveries,game.home]
+		else:
+			clock_label.text = "%02d:%02d"%[int(game.minute),int(game.minute*60)%60]
+			score.text = "%d   –   %d"%[game.home,game.away]
+		direction.text = "ATTACK  %s     /     ESC   PAUSE"%("UP" if game.camera_name in ["Chase","Pro"] else "RIGHT")
 		var nameplate = game.mode.capitalize()
 		if game.lineup.size():
 			nameplate = game.lineup[game.controlled].name
@@ -335,6 +296,8 @@ func _process(delta):
 		status.text = "#%02d    %s    /    %s"%[shirt,nameplate,game.camera_name]
 		bar.size.x = 506*game.stamina
 		notice.text = game.message
+		if drill and game.waiting:
+			notice.text = "L  /  X     Cross into the box"
 		if game.message=="GOAL!" and not game.incidents.is_empty():
 			var incident = game.incidents.back()
 			notice.text = "GOAL!   "+incident.get("name","No. %d"%(incident.player%11+1))
@@ -350,13 +313,13 @@ func _input(event):
 				if event.is_action_pressed("pause_game"):
 					pause()
 			"pause": hud()
-			"preview": leave()
+			"preview","practice_results": leave()
 			"lineups": preview_match()
 			"guide":
 				if game: pause()
 				else: title()
 			"hub","error": title()
-			"club","legacy": hub()
+			"club","legacy","formation","tables": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
 			"bench": pause()

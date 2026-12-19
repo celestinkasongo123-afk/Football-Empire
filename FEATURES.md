@@ -1,6 +1,15 @@
-# Football Empire 0.3.0
+# Football Empire 0.4.0
+
+## Menus and players
+
+- Three illustrated home tiles open Player Career, Kick Off and Manager Career. The top bar includes Crossing Practice, Controls, Settings and Exit. Career cards show the fixture, club crests, the created player's 3D portrait, ratings, news, table and season target.
+- The squad pitch has eleven starter cards and seven reserves. Select a card and move focus to compare player attributes. Manager Career allows compatible starter and reserve swaps.
+- The 3D player generator builds sculpted faces with eyelids, irises, eyebrows, lips, noses and hair. Models have tapered limbs, articulated joints, individual finger shapes, boots, trim and kit graphics. The creator uses denser geometry and two lights.
 
 ## Match day
+
+- From an attacking flank, L or X looks for an onside central target. With no runner, it falls back to a loft. Q + L or LB + X retains the lofted through ball. The flight solver anticipates gravity, drag and spin. Receivers run to the landing zone and the ball loses speed on the bounce.
+- Crossing Practice gives eight opportunities with live defenders and a goalkeeper at four distances from the centre line on each wing. Each attempt starts with movement or a loft input. Retry from the results screen.
 
 - Single-player exhibition, Player Career and Manager Career use 11v11 play on a 105 × 68 metre pitch. The game includes matchday presentation, starting lineups, two compressed halves, added time, halftime stats, score, radar, stamina and a full-time report.
 - Movement includes acceleration, fatigue, sprint, shielding, jockeying, first-touch reception and attribute-based speed. On the ball use directional, driven, lofted and through passes, normal, power, chip and finesse shots, headers and volleys. Call for a pass when a teammate has possession.

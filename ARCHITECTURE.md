@@ -35,3 +35,10 @@ Season impact sums each appearance rating minus five, minutes divided by 180, fi
 | Forward | 2.0 | 1.6 | 0 |
 
 Lifetime impact adds 40% of peak season impact and six points per award to cumulative merit. Annual shortlists use season impact for the overall winner and Rising Star (age 21 or younger), then specialist categories for goals, assists and goalkeeper clean sheets. Ties for awards use average rating then stable ID. Titles count for the last club the player represented that season. The ledger starts on the first recorded round after migration.
+
+## Version 0.4.0
+
+- A common Control inside the CanvasLayer keeps spatial focus navigation on one screen. `ui/home.gd` composes the title, dashboard, team and league information. `ui/tile.gd` handles focus state and actions. `ui/art.gd` crops the four menu illustrations in one atlas. Club order indexes `ui/crest.gd`.
+- `ui/formation.gd` maps career squad slots to pitch positions and routes swaps through the existing career validator. `world/head_model.gd` builds procedural head meshes shared by the preview and on-field rig. The dashboard renders a player portrait once per visit.
+- `game/match.gd` predicts lofted displacement by evolving a unit vector and vertical terms at the match physics step. The same drag and curl decay apply in flight. `try_cross` filters central runners by position and offside status before passing. Reception and scoring use normal match events.
+- `game/crossing_drill.gd` extends the exhibition simulation and resets each attempt with a winger, central runner and live opponents. Its results signal never enters the career save path.

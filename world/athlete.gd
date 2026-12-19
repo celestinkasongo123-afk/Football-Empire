@@ -26,6 +26,7 @@ const DURATIONS := {
 var strike := 0.0
 var striking := false
 var surface := SurfaceTool.new()
+var vertex_cursor := 0
 static var fabric: StandardMaterial3D
 
 func _joint(parent: Node3D, at: Vector3) -> Node3D:
@@ -33,11 +34,11 @@ func _joint(parent: Node3D, at: Vector3) -> Node3D:
 	parent.add_child(pivot)
 	pivot.position = at
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	vertex_cursor = 0
 	return pivot
 
 func _finish(pivot: Node3D):
 	var part := MeshInstance3D.new()
-	surface.index()
 	part.mesh = surface.commit()
 	part.material_override = fabric
 	pivot.add_child(part)
@@ -45,58 +46,53 @@ func _finish(pivot: Node3D):
 # Stack elliptical cross-sections (height, half width, depth radius,
 # optional displacement along Z) into a single mesh per articulated piece.
 func _section(c: Color, rows: Array, offset := Vector3.ZERO, sides := 12):
+	if cinematic:
+		sides *= 2
+	else:
+		sides = mini(sides,10)
 	surface.set_color(c)
-	for r in range(1, rows.size()):
-		var slope: float = (rows[r-1][1]-rows[r][1])/maxf(.001,rows[r][0]-rows[r-1][0])
+	for r in rows.size():
+		var row: Array = rows[r]
+		var before: Array = rows[maxi(0,r-1)]
+		var after: Array = rows[mini(rows.size()-1,r+1)]
+		var z: float = row[3] if row.size()>3 else 0.0
+		var dz: float = (after[3] if after.size()>3 else 0.0) - (before[3] if before.size()>3 else 0.0)
 		for i in sides:
-			for v in [0, 2, 1, 2, 3, 1]:
-				var row = rows[r-1+(v>>1)]
-				var a: float = TAU * (i + (v & 1)) / sides
-				var z: float = row[3] if row.size() > 3 else 0.0
-				var n := Vector3(sin(a),0,cos(a))
-				surface.set_normal(Vector3(n.x,slope,n.z).normalized())
-				surface.add_vertex(offset+Vector3(n.x*row[1],row[0],z+n.z*row[2]))
+			var a := TAU*i/sides
+			var x := sin(a)
+			var depth := cos(a)
+			var tangent := Vector3(depth*maxf(.001,row[1]),0,-x*maxf(.001,row[2]))
+			var up := Vector3(x*(after[1]-before[1]),after[0]-before[0],dz+depth*(after[2]-before[2]))
+			surface.set_normal(tangent.cross(up).normalized())
+			surface.add_vertex(offset+Vector3(x*row[1],row[0],z+depth*row[2]))
+			if r>0:
+				var n := vertex_cursor+i
+				var next := vertex_cursor+(i+1)%sides
+				for idx in [n-sides,n,next-sides,next-sides,n,next]:
+					surface.add_index(idx)
+		vertex_cursor += sides
 
-# Low-poly details are batched into the nearest moving joint.
 func _oval(c: Color, centre: Vector3, x: float, y: float, z: float):
-	_section(c,[[-y,0,0],[0,x,z],[y,0,0]],centre,8)
+	_section(c,[[-y,0,0],[-.72*y,.7*x,.7*z],[0,x,z],[.72*y,.7*x,.7*z],[y,0,0]],centre,8)
+
+var cinematic := false
+static var head_meshes := {}
 
 func _face(skin: Color, style: int, feature: int):
 	head = _joint(torso,Vector3(0,.64,0))
-	var hair := Color(["231b16","55311d","1a1210","30231f"][style])
-	_section(skin,[[0,.048,.05,-.064],[.045,.085,.10,-.026],[.116,.101,.115,-.018],[.185,.099,.113,-.013],[.23,.077,.088],[.252,0,0]])
-	for sign_x in [-1,1]:
-		_oval(skin,Vector3(.098*sign_x,.104,0),.018,.033,.02)
-		_oval(skin.darkened(.24),Vector3(.106*sign_x,.105,-.006),.012,.02,.012)
-		var x: float = .036*sign_x
-		_oval(Color("f5e6dc"),Vector3(x,.119,-.123),.019,.009,.007)
-		_oval(Color("231918"),Vector3(x,.119,-.13),.008,.009,.004)
-		_oval(hair,Vector3(x,.139,-.124),.027,.007,.01)
-	_oval(skin,Vector3(0,.095,-.13),.015,.035,.023)
-	_oval(skin.darkened(.44),Vector3(0,.054,-.127),.027,.005,.005)
-	if feature == 1:
-		for side in [-1,1]:
-			for spot in range(7):
-				var x: float = .029 + .006*spot
-				_oval(skin.darkened(.43),Vector3(side*x,.096+.006*sin(spot*2.4),-.131+x*x*6.2),.0026,.0026,.003)
-	if feature >= 2:
-		for side in [-1,1]:
-			_oval(hair,Vector3(.017*side,.069,-.129),.022,.008,.006)
-	if feature == 3:
-		_section(hair,[[-.006,0,0,-.051],[.005,.065,.078,-.05],[.04,.092,.105,-.026],[.092,.099,.075,-.004]])
-	if style != 3:
-		_section(hair,[[.075,.073,.065,.038],[.16,.106,.112,.003],[.18,.106,.125,-.011],[.222,.093,.109],[.251,.055,.068],[.257,0,0]])
-	match style:
-		0:
-			_section(hair,[[.174,.106,.13,-.008],[.24,.103,.121],[.27,.072,.085],[.275,0,0]])
-		1:
-			_section(hair,[[.175,.10,.13,-.014],[.228,.117,.147,-.014],[.27,.093,.11,-.038],[.292,.075,.093,-.069],[.317,0,0,-.105]])
-		2:
-			for i in 13:
-				var a := i*TAU/13
-				_oval(hair,Vector3(.09*sin(a),.226+.012*sin(3*a),.107*cos(a)-.012),.045,.063,.049)
-			_oval(hair,Vector3(0,.265,0),.108,.057,.12)
-	_finish(head)
+	# Keep the skull proportions stable across different body masses.
+	var skull_scale := lerpf(1.0,body.scale.y,.32)
+	head.scale = Vector3.ONE*skull_scale/body.scale
+	var key := Vector3i(skin.to_rgba32(),style,clampi(feature,0,3))
+	var face := MeshInstance3D.new()
+	if not cinematic and head_meshes.has(key):
+		face.mesh = head_meshes[key]
+	else:
+		face.mesh = preload("res://world/head_model.gd").new().build(skin,style,feature,cinematic)
+		if not cinematic:
+			head_meshes[key] = face.mesh
+	face.material_override = fabric
+	head.add_child(face)
 
 func _patch(c: Color, corners: Array):
 	surface.set_color(c)
@@ -105,7 +101,9 @@ func _patch(c: Color, corners: Array):
 		var ab: Vector3 = corners[i-1]-corners[0]
 		var ac: Vector3 = corners[i]-corners[0]
 		for j in ([0,i-1,i] if ab.cross(ac).z>0 else [0,i,i-1]):
+			surface.add_index(vertex_cursor)
 			surface.add_vertex(corners[j])
+			vertex_cursor += 1
 
 func _kit(shirt: Color, trim: Color):
 	# Inlaid chevron and embroidered shield.
@@ -114,6 +112,27 @@ func _kit(shirt: Color, trim: Color):
 		_patch(trim,[Vector3(.09*side,.503,-.122),Vector3(0,.465,-.139),Vector3(0,.44,-.14),Vector3(.09*side,.48,-.128)])
 	_patch(Color("ffdd64"),[Vector3(.065,.443,-.134),Vector3(.116,.443,-.124),Vector3(.112,.39,-.122),Vector3(.087,.377,-.13),Vector3(.065,.39,-.134)])
 	_oval(shirt,Vector3(.089,.415,-.132),.013,.015,.006)
+	for stripe in 3:
+		var x := -.12 + stripe*.016
+		_patch(trim,[Vector3(x,.392,-.122),Vector3(x+.01,.392,-.122),
+			Vector3(x+.022,.412+stripe*.007,-.128),Vector3(x+.012,.412+stripe*.007,-.128)])
+
+func _hand(skin: Color, side: int, trim: Color):
+	var c := Color.WHITE if keeper else skin
+	var w := 1.24 if keeper else 1.0
+	_section(c,[[-.376,.013*w,.032*w],[-.359,.022*w,.045*w],[-.324,.025*w,.048*w],
+		[-.294,.022*w,.042*w],[-.263,.026*w,.031*w]])
+	if not cinematic:
+		_oval(c,Vector3(0,-.376,0),.021*w,.044,.04*w)
+	for i in (4 if cinematic else 0):
+		var reach := .073 if i in [1,2] else .055
+		var z := (i-1.5)*.02*w
+		_section(c,[[-reach,.002,.004,-.008],[-reach+.007,.009*w,.009*w,-.008],
+			[-.026,.011*w,.01*w,-.004],[.012,.011*w,.011*w]],Vector3(-side*.004,-.347,z),6)
+	_oval(c,Vector3(-side*.016,-.331,-.046*w),.014*w,.041,.016*w)
+	if keeper:
+		_section(trim,[[-.3,.038,.053],[-.25,.038,.046]])
+
 
 func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1,
 		profile: Dictionary = {}, is_keeper: bool = number == 1):
@@ -160,9 +179,11 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	_section(shorts,[[-.1,.17,.11],[0,.195,.133],[.12,.166,.115]])
 	_finish(pelvis)
 	torso = _joint(pelvis,Vector3.ZERO)
-	_section(shirt,[[.08,.18,.123],[.23,.172,.112],[.44,.216,.134],[.55,.226,.113],[.60,.1,.09]])
-	_section(trim,[[.58,.145,.106],[.61,.09,.092]])
-	_section(skin,[[.6,.073,.076],[.72,.071,.07]])
+	_section(shirt,[[.065,.182,.126],[.089,.185,.13],[.12,.179,.12],[.14,.182,.124],
+		[.195,.169,.112],[.24,.174,.116],[.29,.175,.117],[.36,.195,.123],[.426,.214,.133],
+		[.469,.217,.128],[.515,.227,.115],[.545,.205,.099],[.563,.163,.092],[.597,.079,.076]])
+	_section(trim,[[.584,.113,.089],[.593,.099,.083],[.601,.076,.076],[.599,.064,.065]])
+	_section(skin,[[.58,.079,.079],[.607,.062,.064],[.642,.056,.063],[.678,.059,.062],[.729,.066,.063]])
 	_kit(shirt,trim)
 	_finish(torso)
 	_face(skin,hair_index%4,int(profile.get("face",0)))
@@ -182,38 +203,43 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	for side in [-1,1]:
 		var thigh := _joint(pelvis, Vector3(.101*side,0,0))
 		thighs.append(thigh)
-		_section(skin,[[-.46,.059,.066],[-.39,.074,.077],[-.18,.092,.10]])
-		_section(shorts,[[-.245,.097,.108],[-.09,.105,.12],[.035,.094,.115]])
-		_section(shirt,[[-.246,.098,.11],[-.225,.1,.111]])
+		_section(skin,[[-.475,.005,.008],[-.463,.037,.044],[-.431,.054,.062],[-.385,.059,.067],
+			[-.351,.068,.075],[-.282,.078,.092],[-.18,.088,.099]])
+		_section(shorts,[[-.245,.096,.104],[-.201,.094,.101],[-.102,.102,.115],[-.035,.101,.121],[.035,.094,.115]])
+		_section(shirt,[[-.246,.098,.106],[-.231,.098,.107]])
 		_finish(thigh)
 		var shin := _joint(thigh,Vector3(0,-.425,0))
 		knees.append(shin)
-		_section(skin,[[-.105,.064,.069],[.018,.065,.069]])
-		_section(shirt,[[-.42,.043,.052],[-.275,.047,.057,.01],[-.155,.069,.078,.015],[-.081,.065,.071,.006]])
-		_section(trim,[[-.123,.069,.08,.012],[-.097,.068,.075,.009]])
+		_section(skin,[[-.105,.055,.061],[-.05,.052,.055],[-.003,.054,.063],[.025,.046,.046],[.041,0,0]])
+		_section(shirt,[[-.42,.037,.044],[-.377,.035,.041],[-.329,.036,.045,.003],[-.258,.047,.057,.01],
+			[-.181,.059,.072,.015],[-.141,.063,.072,.014],[-.101,.06,.065,.008],[-.079,.056,.061,.005]])
+		_section(trim,[[-.111,.061,.067,.01],[-.098,.061,.067,.008]])
+		_section(trim,[[-.138,.064,.073,.014],[-.132,.064,.073,.014]])
 		_finish(shin)
 		var foot := _joint(shin,Vector3(0,-.41,0))
 		feet.append(foot)
 		_section(Color("252036"),[[-.087,0,0,-.071],[-.085,.062,.141,-.071],[-.067,.064,.143,-.071]])
-		_section(boot,[[-.067,.064,.143,-.071],[-.04,.064,.144,-.071],[.015,.05,.06],[.018,0,0]])
-		for lace in 3:
-			_oval(trim,Vector3(0,.002-lace*.007,-.085-lace*.021),.036,.005,.006)
+		_section(boot,[[-.067,.062,.143,-.071],[-.049,.061,.144,-.071],[-.032,.059,.136,-.064],[-.017,.053,.104,-.04],[.008,.048,.068,-.01],[.026,.044,.051],[.027,.034,.036]])
+		for stud in (4 if cinematic else 0):
+			for stud_side in [-1,1]:
+				_section(Color("abaeb9"),[[-.091,.007,.007],[-.082,.009,.009]],Vector3(.031*stud_side,0,.017-stud*.059),5)
+		for lace in (4 if cinematic else 0):
+			_oval(trim,Vector3(0,.006-lace*.007,-.074-lace*.018),.036,.005,.006)
 		_finish(foot)
-		var arm := _joint(torso,Vector3(.218*side,.497,0))
+		var arm := _joint(torso,Vector3(.202*side,.496,0))
 		shoulders.append(arm)
 		var sleeve := shirt if accessory == 3 else skin
-		_section(sleeve,[[-.33,.046,.046],[-.14,.058,.06]])
-		_section(shirt,[[-.18,.073,.078],[0,.08,.089],[.058,.048,.063],[.064,0,0]])
-		_section(trim,[[-.194,.074,.079],[-.168,.074,.079]])
+		_section(sleeve,[[-.344,0,0],[-.325,.033,.032],[-.303,.041,.042],[-.258,.043,.045],[-.218,.05,.057],[-.161,.053,.06]])
+		_section(shirt,[[-.18,.061,.067],[-.107,.067,.077],[-.046,.072,.081],[.007,.073,.08],[.039,.061,.072],[.057,.038,.047],[.062,0,0]])
+		_section(trim,[[-.19,.061,.066],[-.176,.063,.069]])
+		_section(shirt.darkened(.22),[[-.174,.063,.068],[-.16,.065,.071]])
 		_finish(arm)
 		var hand := _joint(arm,Vector3(0,-.303,0))
 		elbows.append(hand)
-		_section(sleeve,[[-.29,.032,.032],[-.088,.051,.052],[.01,.047,.048]])
+		_section(sleeve,[[-.29,.026,.029],[-.221,.03,.035],[-.167,.034,.041],[-.079,.045,.049],[-.043,.045,.045],[.002,.04,.043],[.022,.031,.031],[.033,0,0]])
 		if accessory in [1,2]:
-			_section(Color.WHITE if accessory == 1 else Color("141525"),[[-.284,.036,.036],[-.22,.042,.043]])
-		var glove := .055 if keeper else .038
-		_section(Color.WHITE if keeper else skin,[[-.4,.022,.035],[-.33,glove,glove*1.4],[-.258,.031,.033]])
-		_oval(Color.WHITE if keeper else skin,Vector3(0,-.319,-.044),.021,.041,.022)
+			_section(Color.WHITE if accessory == 1 else Color("141525"),[[-.284,.028,.032],[-.22,.032,.037]])
+		_hand(skin,side,trim)
 		_finish(hand)
 	animate(0,0,false)
 

@@ -1,30 +1,46 @@
 extends Control
 
-# Screen-printed pitch diagram and a panelled football.
+const ATLAS = preload("res://art/matchday.png")
+const DISPLAY = preload("res://art/Display.ttf")
+const UI = preload("res://art/Interface.ttf")
 const LIME = Color("cbff40")
-const DARK = Color("101d35")
+var dim := false
+
+static func photo(node, index:int, area:Rect2, anchor:=0.5):
+	# Each photograph occupies a quadrant. Crop inside it to prevent edge bleed.
+	var src = Rect2(3+768*(index%2),3+512*(index/2),762,506)
+	var h = src.size.x*area.size.y/area.size.x
+	if h<src.size.y:
+		src.position.y += (src.size.y-h)*anchor
+		src.size.y = h
+	else:
+		var w = src.size.y*area.size.x/area.size.y
+		src.position.x += (src.size.x-w)*0.5
+		src.size.x = w
+	node.draw_texture_rect_region(ATLAS,area,src)
+
+static func fade(node, area:Rect2, a:Color, b:Color, vertical:=false):
+	var p = area.position
+	var u = Vector2(area.size.x,0)
+	var v = Vector2(0,area.size.y)
+	node.draw_polygon([p,p+u,p+u+v,p+v],[a,a,b,b] if vertical else [a,b,b,a])
+
+static func logo(node,x,y):
+	node.draw_set_transform(Vector2(x,y),0)
+	for i in 3:
+		var u = Vector2(12*i,0)
+		node.draw_colored_polygon([u,u+Vector2(7,0),u+Vector2(-8,54),u+Vector2(-15,54)],Color(LIME,.25+i*.25))
+	node.draw_colored_polygon([Vector2(36,0),Vector2(114,0),Vector2(99,54),Vector2(21,54)],LIME)
+	node.draw_string(DISPLAY,Vector2(39,47),"FE",HORIZONTAL_ALIGNMENT_LEFT,-1,60,Color("061533"))
+	node.draw_set_transform(Vector2.ZERO)
+
 func _draw():
-	draw_rect(Rect2(0,0,1920,1080),DARK)
-	draw_colored_polygon([Vector2(1040,0),Vector2(1920,0),Vector2(1920,1080),Vector2(680,1080)],Color("2154ec"))
-	for i in 34:
-		draw_line(Vector2(1040+i*38,0),Vector2(680+i*38,1080),Color("365fee"),2)
-	draw_set_transform(Vector2(1460,540),-0.32)
-	for r in [408,420,552]:
-		draw_arc(Vector2.ZERO,r,0,TAU,140,Color("7098ff"),2,true)
-	for y in [-240,-205,125,175]:
-		draw_line(Vector2(-670,y),Vector2(50,y),LIME,10,true)
-	draw_circle(Vector2(24,38),337,DARK,true,-1,true)
-	draw_circle(Vector2.ZERO,335,Color("f1f5ff"),true,-1,true)
-	for i in 5:
-		var dir = Vector2.from_angle(TAU*i/5-1.57)
-		var side = dir.orthogonal()
-		var points = PackedVector2Array()
-		for p in [Vector2(0,188),Vector2(99,247),Vector2(84,320),Vector2(0,334),Vector2(-84,320),Vector2(-99,247)]:
-			points.append(dir*p.y+side*p.x)
-		draw_colored_polygon(points,DARK)
-		draw_line(dir*90,dir*200,DARK,10,true)
-		draw_line(points[1],points[5].rotated(-TAU/5),DARK,10,true)
-	var center = PackedVector2Array()
-	for i in 5:
-		center.append(Vector2.from_angle(TAU*i/5-1.57)*119)
-	draw_colored_polygon(center,DARK)
+	photo(self,3,Rect2(0,0,1920,1080),0.8)
+	fade(self,Rect2(0,0,1920,1080),Color("02112ae0"),Color("08164f45"),true)
+	if dim:
+		draw_rect(Rect2(0,0,1920,1080),Color("091831cb"))
+	else:
+		fade(self,Rect2(0,795,1920,285),Color("02112900"),Color("020c21ee"),true)
+	for i in 3:
+		var x = 1370+70*i
+		draw_colored_polygon([Vector2(x,0),Vector2(x+53,0),Vector2(x-310,1080),Vector2(x-363,1080)],Color("668aff0a"))

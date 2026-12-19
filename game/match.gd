@@ -49,6 +49,9 @@ var previous := -1
 var last_touch := -1
 var target := -1
 var flight := Vector3.ZERO
+const AIR_DRAG := 0.19
+var lofted := false
+var landing := Vector3.ZERO
 var hold := 0.0
 var delay := 0.0
 var notice := 0.0
@@ -215,6 +218,7 @@ func give(i: int, point: Vector3):
 		elif target >= 0:
 			stats[last_touch].completed += 1
 	dribble_rival = -1
+	lofted = false
 	through = false
 	throw_in = false
 	penalty_kick = false
@@ -344,7 +348,8 @@ func decide():
 		elif Input.is_action_just_pressed("pass_ball") or Input.is_action_just_pressed("lob"):
 			var high := Input.is_action_just_pressed("lob")
 			var lead := high and Input.is_action_pressed("switch")
-			pass_to(i, receiver(i,lead), high, lead, Input.is_action_pressed("sprint"))
+			if not (high and not lead and try_cross(i)):
+				pass_to(i, receiver(i,lead), high, lead, Input.is_action_pressed("sprint"))
 		return
 	if i < 11 and mode == "player" and not stats[STAR].reds and Input.is_action_just_pressed("pass_ball"):
 		pass_to(i, STAR, spot(i).distance_to(spot(STAR)) > 24)
@@ -359,11 +364,8 @@ func decide():
 		else:
 			shoot(i, "finesse" if absf(spot(i).z) > 9 else "standard")
 		return
-	if spot(i).dot(forward(i)) > 29 and absf(spot(i).z) > 17:
-		var centre := nearest(i/11, forward(i)*43, i)
-		if absf(spot(centre).z) < 14 and spot(centre).dot(forward(i)) <= offside_line(i):
-			pass_to(i,centre,true,true)
-			return
+	if try_cross(i):
+		return
 	var opponent: int = chase[1 - i / 11]
 	var pressured := spot(i).distance_to(spot(opponent)) < 3.3
 	if pressured or hold > 3.0 or i % 11 == 0 or (turnover > 0 and hold > 0.85):
@@ -412,7 +414,68 @@ func dispersion(i: int, direction: Vector3, attribute: String) -> float:
 	var difficulty := 1.0 + stress + turn*0.38 + (1-energy[i])*0.48 + (0.25 if weak else 0.0)
 	return difficulty * clampf(1.0 - (attributes[i][attribute]-70) * 0.017, 0.5, 1.8)
 
-func pass_to(i: int, j: int, lob: bool, lead := false, driven := false):
+func try_cross(i: int) -> bool:
+	if possession != i or throw_in or spot(i).dot(forward(i)) < 26 or absf(spot(i).z) < 16:
+		return false
+	var best := INF
+	var runner := -1
+	var line := offside_line(i)
+	var focus := forward(i)*41.5
+	if i == controlled:
+		focus.z = aim.z*4
+	for j in range(i/11*11+1,i/11*11+11):
+		var depth := spot(j).dot(forward(i))
+		if i == j or stats[j].reds or depth < 24 or absf(spot(j).z)>15 or (depth>line and not exempt):
+			continue
+		var marker := nearest(1-i/11,spot(j))
+		var cost := spot(j).distance_to(focus) - minf(5,spot(marker).distance_to(spot(j)))*0.55
+		if cost < best:
+			best = cost
+			runner = j
+	if runner < 0:
+		return false
+	pass_to(i,runner,true,false,false,true)
+	return true
+
+# Solve using exactly the drag, spin decay and gravity of the fixed-step integrator.
+# Rotate an initial unit velocity to obtain the displacement per m/s of launch speed.
+func loft(i: int, j: int, offset: Vector3, crossing: bool):
+	lofted = true
+	var dt := 1.0/Engine.physics_ticks_per_second
+	if crossing:
+		offset = spot(j) + (forward(i)*41.5 - spot(j)).limit_length(3.6) - ground()
+	var end := (ground()+offset).clamp(Vector3(-49,0,-31),Vector3(49,0,31))
+	end = spot(j) + (end-spot(j)).limit_length(clampf(offset.length()*0.22,2,9))
+	var displacement := (end-ground()).limit_length(64)
+	var duration := clampf(0.68 + displacement.length()/28,0.94,2.8)
+	var frames := ceili(duration/dt)
+	spin = signf(ground().z)*forward(i).x*0.21 if crossing else 0.0
+	var curl := spin
+	var unit := Vector3.RIGHT
+	var path := Vector3.ZERO
+	var height := 0.0
+	var down := 0.0
+	var up_factor := 0.0
+	var up := 1.0
+	var drag := exp(-AIR_DRAG*dt)
+	for frame in frames:
+		unit = unit.rotated(Vector3.UP,curl*dt)*drag
+		curl *= exp(-dt*0.3)
+		path += unit*dt
+		down = (down-9.81*dt)*drag
+		height += down*dt
+		up *= drag
+		up_factor += up*dt
+	var spread := minf(0.9,dispersion(i,displacement.normalized(),"passing") * displacement.length()*0.009)
+	displacement += Vector3.UP.cross(displacement.normalized())*randf_range(-spread,spread)
+	var planar := displacement.rotated(Vector3.UP,-Vector3.RIGHT.signed_angle_to(path,Vector3.UP))/path.length()
+	var lift := (RADIUS-ball.position.y-height)/up_factor
+	landing = ground()+displacement
+	release(i,planar+Vector3.UP*lift)
+
+func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing := false):
+	if possession != i or i == j or j < 0 or stats[j].reds:
+		return
 	stats[i].passes += 1
 	spin = 0.0
 	passes[i / 11] += 1
@@ -424,6 +487,9 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false):
 		var run := forward(i) * clampf(offset.length()*0.32, 3.5, 9.5)
 		lead_target = (ground() + offset + run).clamp(Vector3(-49,0,-31),Vector3(49,0,31))
 		offset = lead_target - ground()
+	if lob and not throw_in:
+		loft(i,j,offset,crossing)
+		return
 	var speed := clampf(10 + offset.length() * 0.49, 11, 32)
 	if driven and not lob:
 		speed = minf(37, speed * 1.4)
@@ -435,10 +501,6 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false):
 		if not lob:
 			offset -= velocity[j] * 0.08
 	var lift := 0.4
-	if lob:
-		var duration := clampf(offset.length() / 17, 1.0, 2.25)
-		speed = offset.length() / duration * 1.06
-		lift = duration * 4.9
 	if throw_in:
 		gesture(i,"throw")
 		ball.position.y = 1.85
@@ -449,6 +511,8 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false):
 	release(i, direction * speed + Vector3.UP * lift)
 
 func shoot(i: int, kind := "standard"):
+	if possession != i:
+		return
 	var look := forward(i)*52.5 - ground()
 	var range_m := maxf(0.1,look.length())
 	var difficulty := dispersion(i,look.normalized(),"finishing")
@@ -538,6 +602,8 @@ func destination(i: int) -> Vector3:
 		return -attack * 50 + Vector3.BACK * clampf(p.z * 0.42, -3, 3)
 	if i == pressure[team]:
 		return p - attack * 2.8
+	if i == target and lofted and (landing-p).dot(flight)>0:
+		return landing
 	if i == target and through and flight.length() > 4 and (lead_target-p).dot(flight) > 0:
 		return lead_target
 	if i == target or (chase[team] == i and (possession < 0 or possession / 11 != team)):
@@ -718,12 +784,16 @@ func move_ball(dt: float):
 			flight = flight.rotated(Vector3.UP,spin*dt)
 			spin *= exp(-dt*0.3)
 		flight.y -= 9.81 * dt
-		flight *= exp(-0.065 * dt)
+		flight *= exp(-(AIR_DRAG if lofted else 0.065) * dt)
 		ball.position += flight * dt
 		if ball.position.y < RADIUS:
 			spin *= 0.55
 			ball.position.y = RADIUS
-			flight.y = -flight.y * 0.53 if flight.y < -1.0 else 0.0
+			if lofted and flight.y < -1.0:
+				# Inelastic turf contact also sheds tangential velocity.
+				flight.x *= 0.56
+				flight.z *= 0.56
+			flight.y = -flight.y * (0.38 if lofted else 0.53) if flight.y < -1.0 else 0.0
 			flight = flight.move_toward(Vector3.ZERO, dt * 3.3)
 	rebound(origin)
 	var travel := ground() - before
@@ -738,6 +808,8 @@ func move_ball(dt: float):
 			var keeper := i % 11 == 0 and spot(i).dot(forward(i)) < -36
 			var reach := 1.15 if keeper else (0.59 if flight.length() > 24 else 0.96)
 			reach += ((attributes[i].defending if keeper else attributes[i].control) - 70) * 0.004
+			if i == target and lofted and flight.y < 0:
+				reach += 0.35
 			var aerial := target >= 0 and i / 11 == last_touch/11 and ball.position.y > 0.48 and flight.y < 1
 			var strike := aerial and (Input.is_action_pressed("shoot") if i == controlled else spot(i).distance_to(forward(i)*52.5) < 15)
 			if cooldown[i] <= 0 and ground().distance_to(spot(i)) < reach and ball.position.y < (2.25 if keeper else (2.08 if strike else 1.12)):

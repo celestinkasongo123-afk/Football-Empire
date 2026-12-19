@@ -14,8 +14,13 @@ func _ready():
 	stage.msaa_3d = Viewport.MSAA_4X
 	add_child(stage)
 	stage.add_child(camera)
+	var env := Environment.new()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("ffefe7")
+	env.ambient_light_energy = .5
+	camera.environment = env
 	frame()
-	for settings in [[Vector3(-31,153,0),1.5,Color("ffefde")],[Vector3(-20,-45,0),1.9,Color("b4d9ff")]]:
+	for settings in [[Vector3(-31,145,0),1.1,Color("ffefde")],[Vector3(-20,-45,0),1.58,Color("b4d9ff")]]:
 		var light := DirectionalLight3D.new()
 		light.rotation_degrees = settings[0]
 		light.light_energy = settings[1]
@@ -41,6 +46,7 @@ func show_kit(skin,hair,boots,profile: Dictionary = {}):
 	if not is_instance_valid(model):
 		model = preload("res://world/athlete.gd").new()
 		stage.add_child(model)
+		model.cinematic = true
 	model.setup(0,10,skin,hair,boots,profile,profile.get("position","ST") == "GK")
 	model.rotation.y = yaw
 	frame()

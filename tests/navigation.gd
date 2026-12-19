@@ -1,0 +1,39 @@
+extends SceneTree
+var app
+func _initialize():
+	call_deferred("run")
+
+# Verify directional navigation from initial focus, independent of tab order.
+func check(screen):
+	var seen = []
+	var pending = [root.gui_get_focus_owner()]
+	while not pending.is_empty():
+		var item = pending.pop_back()
+		if not item or item in seen:
+			continue
+		seen.append(item)
+		for direction in 4:
+			pending.append(item.find_valid_focus_neighbor(direction))
+	for child in app.canvas.get_children():
+		if child is Button and not child.disabled and child not in seen:
+			push_error("Unreachable button on ",screen," at ",child.position)
+			assert(false)
+	print(screen,": ",seen.size()," controls reachable")
+
+func run():
+	assert(OS.get_environment("FE_TEST")=="1")
+	app = preload("res://main.tscn").instantiate()
+	root.add_child(app)
+	await process_frame
+	check("Home")
+	app.open_career("player")
+	check("Creation")
+	app.save_name()
+	for tab in ["Central","League","Results","Season","Records","Squad"]:
+		app.hub(tab)
+		check(tab)
+	app.open_career("manager")
+	check("Manager")
+	app.title()
+	await process_frame
+	quit()

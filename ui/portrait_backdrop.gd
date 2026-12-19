@@ -1,11 +1,18 @@
 extends Control
 
+const Art = preload("res://ui/art.gd")
+var compact := false
+
 func _draw():
 	var center = size*0.5
-	draw_rect(Rect2(Vector2.ZERO,size),Color("1543cd"))
-	draw_circle(center,318,Color("2154ec"),true,-1,true)
-	for radius in [282,318,340]:
-		draw_arc(center,radius,0,TAU,120,Color("5889fe"),2,true)
-	draw_set_transform(Vector2(center.x, size.y-63),0,Vector2(1,0.16))
+	Art.fade(self,Rect2(Vector2.ZERO,size),Color("0e2767"),Color("2874f6"),true)
+	for i in 6:
+		var x = size.x*.34+i*size.x*.11
+		draw_colored_polygon([Vector2(x,0),Vector2(x+size.x*.053,0),Vector2(x-size.x*.28,size.y),Vector2(x-size.x*.333,size.y)],Color("7aaeff18"))
+	for radius in [.35,.40,.41]:
+		draw_arc(center,size.y*radius,0,TAU,120,Color("bddaff58"),2,true)
+	if compact:
+		return
+	draw_set_transform(Vector2(center.x,size.y-63),0,Vector2(1,.16))
 	draw_circle(Vector2.ZERO,210,Color("1033a9"),true,-1,true)
 	draw_circle(Vector2.ZERO,186,Color("7095ff"),false,3,true)

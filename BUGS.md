@@ -1,6 +1,8 @@
-# Known limitations in 0.3.0
+# Known limitations in 0.4.0
 
 - No native Windows, physical controller, listening or target-hardware benchmark was performed for this release. The unsigned x64 ZIP was checked using Linux Godot. Cloud software OpenGL lacks VSync. A previous Mobile trial fell back to OpenGL without VK_KHR_surface. Forward+ remains unverified.
+- Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Very long lofts are range limited. Automatic runner selection can differ from your intended target.
+- Player faces remain stylized, with no facial expressions or scanned skin. Formation cards use simplified vector portraits. The created pro uses a real-time 3D render on the dashboard. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
 - Teams keep their ends. Restart placement, offside, foul and card rules are simplified. There are no direct reds, suspensions, injuries, dedicated set-piece controls, extra time or shootouts. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
 - All careers start at Northport and use one stadium. The user's side plays in blue regardless of venue. An age-16 prospect plays in the senior league immediately. No playable goalkeeper career, specialist wingback roles, youth competitions, bench selection by trust, retirement for the user, real-player database or national team call-ups.

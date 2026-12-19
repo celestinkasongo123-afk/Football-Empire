@@ -17,6 +17,9 @@ func run():
 	root.add_child(app)
 	await process_frame
 	await capture("menu")
+	assert(app.first.has_focus())
+	assert(app.first.find_valid_focus_neighbor(SIDE_RIGHT).photo==1)
+	assert(app.first.find_valid_focus_neighbor(SIDE_TOP).tab)
 	app.options.panel(app)
 	app.options.change(app,"quality")
 	await capture("settings")
@@ -58,11 +61,21 @@ func run():
 	app.simulate()
 	app.train()
 	app.tactics()
+	await process_frame
+	await process_frame
 	await capture("career")
+	assert(app.first.has_focus() and app.first.find_valid_focus_neighbor(SIDE_TOP).tab)
+	app.hub("League")
+	await capture("table")
 	app.hub("Season")
 	await capture("season")
 	app.hub("Squad")
+	assert(app.page=="formation" and app.formation.cards[9].has_focus())
 	await capture("club")
+	app.formation.cards[9].pressed.emit()
+	app.formation.cards[15].grab_focus()
+	assert(app.formation.selected==9 and app.formation.cards[9].pinned)
+	await capture("comparison")
 	app.start_game("player",true)
 	await process_frame
 	await capture("stadium")
@@ -132,6 +145,13 @@ func run():
 	app.club_ui.restore(app,false)
 	assert(app.career.club_id==0 and app.career.week==1)
 	app.open_career("manager")
+	await capture("manager")
+	app.hub("Squad")
+	var replacement = app.career.squad()[13].id
+	app.formation.cards[1].pressed.emit()
+	app.formation.cards[13].pressed.emit()
+	app.open_career("manager")
+	assert(app.career.squad()[1].id==replacement)
 	app.lineup_screen(1)
 	var sub = app.career.squad()[12].name
 	assert(not app.career.select_starter(0,12))

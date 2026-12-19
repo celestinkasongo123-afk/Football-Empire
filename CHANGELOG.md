@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Redesigned home, career, standings, player preview, matchday and in-game overlays. Added club crests, live dashboard data and consistent directional navigation.
+- Added a formation view, attribute comparisons and persistent Manager Career swaps.
+- Rebuilt player head geometry, hair, eyes, kits, hands, boots and limb profiles. Added a higher-detail portrait path.
+- Reworked lofted flight, crossing decisions, runner movement and bounce losses. Added an eight-attempt Crossing Practice session.
+- Added tests for aerial delivery, practice, screen navigation, player meshes and squad changes. Save format remains at version 3.
+
 ## 0.3.0
 
 - Added a 2026/27 calendar, persistent player identities, training choices, three starting stages, outfield roles, transfers, contract extensions, club budgets and player development.
