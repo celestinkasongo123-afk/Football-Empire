@@ -1,14 +1,17 @@
-# Football Empire 0.6.2
+# Football Empire 0.6.3
 
-[Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip) · [Crosses](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Crossing.mp4) · [Exhibition](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Gameplay.mp4) · [50 full-resolution screenshots](screenshots/)
+[Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip) · [Crosses](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Crossing.mp4) · [Exhibition](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Gameplay.mp4) · [58 full-resolution screenshots](screenshots/)
 
 Sign in to GitHub if prompted. If the download does not start, select FootballEmpire-Windows.zip from the file list and click **Download raw file**. On Windows choose **Extract All**, then launch **FootballEmpire.exe**. This prototype is unsigned. No Godot installation is required.
 
 Select Player Career or Manager Career and choose **New Career +** to start separately. Choose a numbered save to continue it. Back up old careers before upgrading. Open **World football** to browse other leagues, scouting and the historical player directory. Playable squads are generated.
 
-[Controls and saves](https://github.com/celestinkasongo123-afk/Football-Empire/tree/4982614) · [Tests](https://github.com/celestinkasongo123-afk/Football-Empire/blob/4982614/TESTS.md) · [Limitations](https://github.com/celestinkasongo123-afk/Football-Empire/blob/4982614/BUGS.md)
+[Controls and saves](https://github.com/celestinkasongo123-afk/Football-Empire/tree/c64d86a) · [Tests](https://github.com/celestinkasongo123-afk/Football-Empire/blob/c64d86a/TESTS.md) · [Limitations](https://github.com/celestinkasongo123-afk/Football-Empire/blob/c64d86a/BUGS.md)
 
-Open World football → Cup competitions. Five new captures show German badges and simulated cups. Other screenshots and clips are from 0.6.0 and 0.6.1.
+Play eligible domestic and European cup ties before advancing league rounds 6, 12 and 20. International record shows senior and U18 appearances. The gallery includes older captures and 0.6.0 gameplay recordings.
+
+![Champions League](screenshots/cupentry.png)
+![International](screenshots/international.png)
 
 ![Badges](screenshots/badges.png)
 ![Africa Cup of Nations](screenshots/afcon.png)
