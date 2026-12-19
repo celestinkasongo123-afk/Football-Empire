@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Selection = preload("res://career/selection.gd")
+
 # Simulated and played league matches use the same season and lifetime ledger.
 const PRIZES = ["Player of the Season", "Rising Star", "Top Scorer", "Playmaker", "Golden Glove"]
 const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500]
@@ -26,25 +28,43 @@ static func _choose(roster: Array, rng: RandomNumberGenerator, assist: bool, exc
 	return rng.rand_weighted(weights)
 
 # Separate RNG avoids changing the league sequence when tuning the scoring model.
-static func _simulate(roster: Array, scored: int, conceded: int, personal: int, created: int, seed_value: int) -> Array:
+static func _simulate(roster: Array, scored: int, conceded: int, personal: int, created: int, seed_value: int, decision: Dictionary = {}) -> Array:
 	var rng = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var lines = []
+	var minutes: int = decision.get("minutes",90)
+	if minutes < 90:
+		roster = roster.duplicate()
+		roster[9] = roster[decision.reserve]
+		if minutes == 0:
+			personal = 0
+			created = 0
 	for i in 11:
 		lines.append({"goals":0, "assists":0})
 	for n in scored:
-		var striker = 9 if n < personal else _choose(roster,rng,false,-1,personal >= 0)
+		# For a shared slot, goals outside the user's contributions can
+		# involve the other player during their share of the game.
+		var locked: bool = personal >= 0 and (n < personal+created or minutes == 90 or rng.randf() < minutes/90.0)
+		var striker = 9 if n < personal else _choose(roster,rng,false,-1,locked)
 		lines[striker].goals += 1
 		if n >= personal and n < personal+created:
 			lines[9].assists += 1
 		elif rng.randf() < 0.72:
-			lines[_choose(roster,rng,true,striker,personal >= 0)].assists += 1
+			lines[_choose(roster,rng,true,striker,locked)].assists += 1
+	if minutes < 90:
+		lines[9].goals -= personal
+		lines[9].assists -= created
+		lines[9].minutes = 90-minutes
 	for i in 11:
 		var line = lines[i]
 		var defense = role(roster[i].position) in ["GK","DEF"]
 		var bonus = 0.6 if defense and conceded == 0 else -0.15*conceded if defense else 0.0
 		line.rating = clampf(6.25 + rng.randf_range(-0.6,0.6) + signi(scored-conceded)*0.38 +
 			bonus + line.goals*0.8 + line.assists*0.55 + (roster[i].rating-70)*0.015, 3, 10)
+	if minutes < 90 and minutes > 0:
+		var performance := clampf(6.3 + personal + created*0.75 + signi(scored-conceded)*0.3,1,10)
+		lines[9] = {"goals":personal,"assists":created,"minutes":minutes,"rating":performance,
+			"replaced":lines[9],"reserve":9,"outgoing":decision.reserve}
 	return lines
 
 static func _update(rows: Dictionary, player: Dictionary, club: String, line: Dictionary, conceded: int) -> Dictionary:
@@ -72,7 +92,7 @@ static func _update(rows: Dictionary, player: Dictionary, club: String, line: Di
 
 static func _story(c, text: String):
 	var news = c.legacy.news
-	news.push_front({"season":c.season,"week":mini(c.week,c.ROUNDS),"text":text})
+	news.push_front({"season":c.season,"week":mini(c.week,c.rounds()),"text":text})
 	if news.size()>48:
 		news.pop_back()
 
@@ -83,23 +103,29 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 	var roster = c.rosters[team]
 	var club = c.CLUBS[team]
 	var opponent = c.CLUBS[rival]
+	var participants = roster.slice(0,11)
 	var lines = stats
 	if lines.is_empty():
-		lines = _simulate(roster,scored,conceded,personal,created,c.season*100000+c.week*100+team)
-	var best = 0
-	var participants = roster.slice(0,11)
+		var decision := Selection.plan(c) if team == c.club_id and c.mode == "player" else {}
+		if decision.get("minutes",90) == 0:
+			participants[9] = roster[decision.reserve]
+		lines = _simulate(roster,scored,conceded,personal,created,c.season*100000+c.week*100+team,decision)
+	var best = -1
 	lines = lines.duplicate()
 	for i in 11:
 		if lines[i].has("replaced"):
+			participants[i] = roster[lines[i].get("outgoing",i)]
 			participants.append(roster[lines[i].reserve])
 			lines.append(lines[i])
 			lines[i] = lines[i].replaced
 	for i in lines.size():
 		var p = participants[i]
 		var line = lines[i]
+		if line.get("minutes",90) <= 0:
+			continue
 		var total = _update(store.lifetime,p,club,line,conceded)
 		var season = _update(store.current,p,club,line,conceded)
-		if line.rating > lines[best].rating:
+		if best < 0 or line.rating > lines[best].rating:
 			best = i
 		if line.goals >= 3:
 			_story(c,"%s scores %d against %s for %s." % [p.name,line.goals,opponent,club])
@@ -119,7 +145,7 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 			var old = store.records.get(field,{}).get("value",0)
 			if season[field] > old:
 				store.records[field] = {"value":season[field],"name":p.name,"id":p.id,"season":c.season}
-	if team == c.club_id:
+	if team == c.club_id and best >= 0:
 		_story(c,"%s  %d–%d  %s     •     %s leads %s with a %.1f rating." % [club,scored,conceded,opponent,participants[best].name,club,lines[best].rating])
 
 # Per-appearance production plus availability and title credit. Career rankings

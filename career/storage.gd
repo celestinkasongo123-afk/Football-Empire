@@ -25,7 +25,7 @@ static func read(path: String) -> Dictionary:
 		if digest(bytes) != expected:
 			return {}
 		value = bytes_to_var(bytes)
-		if not value is Dictionary or value.get("version") != 3:
+		if not value is Dictionary or value.get("version") not in [3,4]:
 			return {}
 	else:
 		if header != file.get_length() - 4:

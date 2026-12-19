@@ -2,6 +2,7 @@ extends RefCounted
 
 # Procedural head surface. All landmark coordinates are millimetres from
 # the bottom of the chin, +Y up, -Z forward. No external model or texture.
+var eyes: Array[Vector2i] = []
 var sharp := false
 var skin: Color
 var hair: Color
@@ -118,9 +119,10 @@ func _oval(at: Vector3,radii: Vector3,c: Color,detail := 8):
 
 # Anatomical surfaces following the actual facial relief below them.
 func _features(side: int):
+	var eye_start := vertices.size()
 	var x0 := side*(31.5+sin(feature*2.0)*1.3)
-	var w := 22 if sharp else 9
-	var h := 9 if sharp else 4
+	var w := 35 if sharp else 9
+	var h := 14 if sharp else 4
 	for j in h:
 		var v := float(j)/(h-1)
 		for i in w:
@@ -129,14 +131,18 @@ func _features(side: int):
 			var y := 114+side*t*(1.0+sin(feature*2.23)) + (1-t*t)*lerpf(-4.2,5.4,v)
 			var radius := Vector2(x-x0,y-114.8).length()
 			var tint := Color("d5cbb9")
-			if radius<5.6: tint = Color(["504338","53625a","4a3529","261811"][feature])
+			if radius<6.0: tint = Color("201e1c")
+			if radius<5.3: tint = Color(["504338","53625a","4a3529","261811"][feature])
 			if radius<3.1: tint = Color("171419")
-			if j == h-1: tint = Color("40261c")
+			if j >= h-2: tint = Color("40261c") if sharp else tint.darkened(.2)
+			elif j >= h-4 and sharp: tint = tint.darkened(.2)
 			if j == 0: tint = skin.darkened(.29)
 			_add(x,y,_depth(x,y)-1.7-3.7*(1-t*t),tint)
 	_grid(w,h)
 	if sharp:
 		_oval(Vector3(x0-1.4,116.6,_depth(x0,116.6)-5.9),Vector3(.92,.84,.58),Color.WHITE)
+	eyes.append(Vector2i(eye_start,vertices.size()))
+	if sharp:
 		# Lower eyelid.
 		for j in 3:
 			for i in w:
@@ -203,7 +209,7 @@ func _hair():
 			var p := _profile(y)
 			var margin := 2.1+3.9*front+5*smoothstep(.0,.5,t)
 			var lift := 4.0*t
-			var wave := .5+.5*sin(a*28+t*7)
+			var wave := .5+.31*sin(a*28+t*7)+.19*sin(a*41+t*10)
 			if style == 1:
 				var volume := front*smoothstep(.03,.54,t)
 				lift += 18*t+(16+6*sin(a))*volume*(1-t)
@@ -213,7 +219,7 @@ func _hair():
 				margin += 10*smoothstep(.0,.32,t)
 			var x := sin(a)*(p.x+margin*(1-t))
 			var z := (p.z-p.y)*.5-((p.z+p.y)*.5+margin*(1-t))*cos(a)
-			_add(x,y+lift,z,hair.lightened(.067*wave))
+			_add(x,y+lift,z,hair.lightened(.11*wave).darkened(.1*(1-t)))
 	_grid(w,h,true)
 	if style == 2:
 		var count := 62 if sharp else 18
@@ -223,6 +229,39 @@ func _hair():
 			var loc := Vector3(76*sin(a)*sin(b),190+54*cos(b),-93*cos(a)*sin(b))
 			var r := 18.0+4*sin(i*8.0)
 			_oval(loc,Vector3(r,r*1.22,r),hair.lightened(.049*(1+sin(2.4*i))),10 if sharp else 6)
+
+# Localized displacements keep the topology identical for each emotion.
+# In relative mode a negative smile weight also gives a downturned mouth.
+func _expressions() -> Array:
+	var blink := PackedVector3Array()
+	var smile := PackedVector3Array()
+	var focus := PackedVector3Array()
+	for shape in [blink,smile,focus]:
+		shape.resize(vertices.size())
+	for span in eyes:
+		for i in range(span.x,span.y):
+			var v := vertices[i]
+			var lid := .113+(.0012+sin(feature*2.23)*.001)*(absf(v.x)-.0315)/.015
+			blink[i] = Vector3(0,lid-v.y,.001)
+	for i in vertices.size():
+		var v := vertices[i]*1000
+		if v.z > -50 or v.y > 156: continue
+		var x := absf(v.x)
+		var corner := _bump(x-23,v.y-49,13,15)
+		var cheek := _bump(x-41,v.y-86,22,20)
+		var brow := _bump(x-20,v.y-131,18,9)
+		smile[i] = Vector3(signf(v.x)*corner*.004,.009*corner+.003*cheek,-.001*cheek)
+		focus[i] = Vector3(-signf(v.x)*.002*brow,-.006*brow,.0015*corner)
+	var shapes := []
+	for delta in [blink,smile,focus]:
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = delta
+		var zero := PackedVector3Array()
+		zero.resize(vertices.size())
+		arrays[Mesh.ARRAY_NORMAL] = zero
+		shapes.append(arrays)
+	return shapes
 
 func build(tone: Color, hairstyle: int, details: int, portrait: bool) -> ArrayMesh:
 	skin = tone
@@ -242,5 +281,8 @@ func build(tone: Color, hairstyle: int, details: int, portrait: bool) -> ArrayMe
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_RELATIVE
+	for expression in ["Blink","Smile","Focus"]:
+		mesh.add_blend_shape(expression)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,_expressions())
 	return mesh

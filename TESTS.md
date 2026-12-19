@@ -1,3 +1,17 @@
+# Verification for 0.6.0
+
+Godot 4.7.2 on Linux, Compatibility renderer. Run `tests/run.sh` with isolated user data and `python3 -B tools/test_world.py`. The 21 original and expanded Godot suites passed in the headless run. The added 22nd suite, archive6, passed separately in the packaged headless run. All four offline world data tests passed.
+
+- Both modes created a second career at round one and reopened the first at round two. Cancelling player setup preserved the original. Checkpoints remained separate. Version 0.5.0 saves created at season two round five loaded in the extracted new pack, advanced and reloaded at round six.
+- Nine schedules passed pair and round checks. A manager signed abroad and completed 38 rounds. A player moved to Borussia Dortmund, retained appearances and reloaded while the former league progressed. Tests counted 3,168 unique active IDs in the imported leagues and 648 in the fictional world.
+- Ten fictional seasons covered 1,320 active league matches, 70 transfers and 99 replacements. All eight controlled crosses reached teammates with maximum landing error 0.237 m. The practice run completed seven of eight. Four moving receptions and four uncollected long switches passed.
+- Menu inputs used synthetic controller events. The 22-player match, selection, partial minutes, AI, animation, camera, display settings, kit and save suites passed. The historical directory test checked accent-insensitive lookup, empty results and paging.
+- Captured 43 PNGs at 1920×1080 and two 1280×720 recordings at 20 fps. Recordings use scripted input and fixed simulation steps. The exhibition sample was extended to 720 ticks after stoppages kept a shorter sample below four match minutes.
+- Cloud Mesa llvmpipe software rendering with no VSync, 24 frames per preset at 1080p. Low, medium and high measured 11.60, 3.64 and 2.54 FPS, 159, 187 and 214 draw calls, and 2.168, 2.108 and 2.132 ms per simulation tick respectively. These are short cloud samples. Native Windows, physical controllers and the target GPU have not been tested.
+- `tests/package.sh` checked PE32+ x64, embedded pack, ZIP integrity, extracted bytes, boot and 120 match ticks with 22 players under Linux Godot. The extracted pack also passed migration, directory, independent career and overseas transfer checks.
+
+---
+
 # Verification for 0.5.0
 
 Tested with Godot 4.7.2 on Linux. Run `godot --headless --import` then `tests/run.sh` from the project root. Each suite gets an isolated save directory. The runner fails on engine errors as well as nonzero exits.

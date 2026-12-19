@@ -7,24 +7,27 @@ func calendar(a):
 	a.clear("club")
 	a.header("Calendar    /    "+c.club)
 	a.label("ROUND        MATCH DATE                   FIXTURE",110,235,20,a.DIM)
-	for i in c.ROUNDS:
+	var rows = c.rounds()/2
+	var step = 617/rows
+	var px = mini(24,step-6)
+	for i in c.rounds():
 		var n = i+1
-		var x = 108+866*(i/11)
-		var y = 280+55*(i%11)
+		var x = 108+866*(i/rows)
+		var y = 280+step*(i%rows)
 		var pair = c.fixtures(n)[0]
 		var home = pair[0]==c.club_id
 		var result = "Next" if n==c.week else ""
 		if n<c.week:
-			for j in 6:
-				var item = c.archive[((c.season-1)*22+i)*6+j]
+			for j in c.CLUBS.size()/2:
+				var item = c.archive[((c.season-1)*c.rounds()+i)*(c.CLUBS.size()/2)+j]
 				if item[2]==pair[0] and item[3]==pair[1]:
 					result = "%d – %d"%[item[4],item[5]] if home else "%d – %d"%[item[5],item[4]]
-		a.rect(x,y,840,51,a.BLUE if n==c.week else a.PANEL)
-		a.label("%02d"%n,x+21,y+8,24,a.LIME)
-		a.label(c.match_date(n),x+94,y+8,24)
-		a.label("H" if home else "A",x+318,y+8,24,a.DIM)
-		a.label(c.CLUBS[c.opponent_id(n)],x+371,y+8,24)
-		a.label(result,x+727,y+8,24,a.LIME)
+		a.rect(x,y,840,step-2,a.BLUE if n==c.week else a.PANEL)
+		a.label("%02d"%n,x+21,y+1,px,a.LIME)
+		a.label(c.match_date(n),x+94,y+1,px)
+		a.label("H" if home else "A",x+318,y+1,px,a.DIM)
+		a.label(c.CLUBS[c.opponent_id(n)],x+371,y+1,px,a.PAPER,348)
+		a.label(result,x+727,y+1,px,a.LIME)
 	a.button("Back",924,a.hub)
 	a.label("H   Home     /     A   Away     •     Your score first",975,938,25,a.DIM)
 
@@ -87,7 +90,8 @@ func transfers(a,note=""):
 		a.label("Open the log for completed squad moves.",143,462,27)
 		a.label("Player contracts are managed in Player Career.",967,359,27,a.DIM)
 	a.label(note,110,866,25,a.LIME,1630)
-	a.button("Back",925,a.hub)
+	a.button("Back",925,a.hub,108,440)
+	a.button("World scouting",925,a.global_ui.show_panel.bind(a,1,3),566,383)
 	a.button("Transfer log",925,log_screen.bind(a),970,840)
 
 func review(a,index):
@@ -128,7 +132,7 @@ func saves(a,note=""):
 	a.button("Save checkpoint",351,checkpoint.bind(a))
 	a.button("Load checkpoint…",442,confirm_load.bind(a,false))
 	a.button("Restore backup…",533,confirm_load.bind(a,true))
-	a.button("Start over…",624,a.confirm_reset)
+	a.button("Career saves…",624,a.confirm_reset)
 	a.label(note,108,753,28,a.LIME)
 	a.button("Back",914,a.hub)
 

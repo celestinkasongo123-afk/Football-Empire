@@ -34,12 +34,13 @@ var replay_bar: ColorRect
 var interval_seen := false
 var career = preload("res://career/career.gd").new()
 const Kits = preload("res://game/kits.gd")
+var global_ui = preload("res://ui/global.gd").new()
 var selection = preload("res://ui/selection.gd").new()
 var match_ids = [0,1]
 
 func club_kit():
-	var id = career.league_id*12+career.club_id
-	return Kits.pair(id,(id+1)%36)[0]
+	var id = career.kit_id(career.club_id)
+	return Kits.pair(id,id+1)[0]
 
 var pad = preload("res://ui/pad.gd").new()
 var formation = preload("res://ui/formation.gd").new()
@@ -142,9 +143,10 @@ func guide(back):
 			label(GUIDE[i][j],145+550*j,y+3,24,LIME if j==0 else PAPER)
 	button("Back",935,back)
 
-func open_career(kind):
+func open_career(kind,index=0):
+	career.slot = index
 	if not career.resume(kind):
-		if FileAccess.file_exists("user://"+kind+".career"):
+		if FileAccess.file_exists(career.slot_path(kind,index)):
 			clear("error")
 			header("Cannot open this save. The file has been preserved.")
 			button("Main menu",360,title)
@@ -169,14 +171,7 @@ func hub(tab="Central"):
 	home.dashboard(self,tab)
 
 func confirm_reset():
-	clear("confirm")
-	header("Erase your "+career.mode+" career and start over?")
-	button("Keep career",350,hub)
-	button("Erase and restart",440,reset_slot)
-
-func reset_slot():
-	selection.kind = career.mode
-	selection.panel(self)
+	selection.choose(self,career.mode)
 
 func simulate():
 	career.simulate()
@@ -191,13 +186,16 @@ func tactics():
 	hub()
 
 func start_game(mode,show_intro=false):
+	if mode=="player" and not career.match_plan().minutes:
+		global_ui.absent(self)
+		return
 	interval_seen = false
 	drill = mode=="practice"
 	if drill:
 		mode = "quick"
 	match_ids = selection.sides.duplicate()
 	if mode!="quick":
-		match_ids = [career.league_id*12+career.club_id,career.league_id*12+career.opponent_id()]
+		match_ids = [career.kit_id(career.club_id),career.kit_id(career.opponent_id())]
 	home_name = selection.name_for(match_ids[0])
 	rival = selection.name_for(match_ids[1])
 	if drill:
@@ -214,9 +212,14 @@ func start_game(mode,show_intro=false):
 		game.kits.reverse()
 	else:
 		game.kits = Kits.pair(match_ids[0],match_ids[1])
+	game.set_meta("host",rival if away else home_name)
+	game.set_meta("host_side",1 if away else 0)
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
+	if mode=="player":
+		career.Selection.enter(career,game,career.match_plan())
+		interval_seen = game.second_half
 	if show_intro: preview_match()
 	else: hud()
 
@@ -244,14 +247,18 @@ func preview_match():
 	rect(0,0,1920,96,Color("051632ed"))
 	home.mark(self,84,18)
 	home.type(self,"MATCHDAY",233,17,40,595,PAPER,true)
-	home.type(self,"EMPIRE PARK     /     11 v 11",1250,24,30,570,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	home.type(self,game.get_child(0).venue_name.to_upper()+"     /     11 v 11",1250,24,30,570,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	rect(0,878,1920,202,Color("051632ef"))
 	rect(0,878,1920,6,LIME)
-	home.crest(self,match_ids[0]%12,83,908,123,match_ids[0]/12)
-	home.crest(self,match_ids[1]%12,877,908,123,match_ids[1]/12)
+	var division0 = career.Universe.locate(match_ids[0])
+	home.crest(self,match_ids[0]-career.Universe.offsets[division0],83,908,123,division0)
+	var division1 = career.Universe.locate(match_ids[1])
+	home.crest(self,match_ids[1]-career.Universe.offsets[division1],877,908,123,division1)
 	home.type(self,"EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,222,912,27,641,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	home.type(self,(home_name+"   v   "+rival).to_upper(),222,958,42,641,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-	button("Kick off    →",941,hud,1385,435,84)
+	if game.minute>0:
+		home.type(self,"COMING ON    /    %d′     •     %d – %d"%[game.minute,game.home,game.away],88,790,38,921,LIME,true)
+	button("Enter match    →" if game.minute else "Kick off    →",941,hud,1385,435,84)
 	if game.lineup.size()==22:
 		button("Lineups",941,reports.lineups.bind(self),1049,310,84)
 
@@ -341,8 +348,11 @@ func _input(event):
 			"guide":
 				if game: pause()
 				else: title()
-			"hub","error","select": title()
-			"club","legacy","formation","tables": hub()
+			"hub","error","saves": title()
+			"select":
+				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
+				else: selection.choose(self,selection.kind)
+			"club","legacy","formation","tables","global": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
 			"bench": pause()
@@ -587,24 +597,25 @@ func save_name():
 
 func archive_screen(round_index=-1):
 	clear("archive")
-	var total = career.archive.size()/6
+	var count = career.CLUBS.size()/2
+	var total = career.archive.size()/count
 	if round_index<0:
 		round_index = total-1
 	header("League archive")
 	if total==0:
 		label("Complete a round to see the results.",110,300)
 	else:
-		var start = round_index*6
+		var start = round_index*count
 		var record = career.archive[start]
 		label("SEASON  %02d      /      ROUND  %02d"%[record[0],record[1]],110,249,30,LIME)
-		for i in 6:
+		for i in count:
 			var item = career.archive[start+i]
-			var y = 330+i*80
-			rect(110,y,1635,74,PANEL)
+			var y = 316+i*45
+			rect(110,y,1635,42,PANEL)
 			var color = LIME if career.club_id in [item[2],item[3]] else PAPER
-			label(career.CLUBS[item[2]],150,y+14,30,color)
-			label("%d     –     %d"%[item[4],item[5]],820,y+14,30,color)
-			label(career.CLUBS[item[3]],1170,y+14,30,color)
+			label(career.CLUBS[item[2]],150,y+1,26,color)
+			label("%d     –     %d"%[item[4],item[5]],820,y+1,26,color)
+			label(career.CLUBS[item[3]],1170,y+1,26,color)
 		if round_index>0:
 			button("Previous round",882,archive_screen.bind(round_index-1),110,475)
 		if round_index<total-1:

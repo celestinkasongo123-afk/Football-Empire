@@ -26,8 +26,8 @@ func mark(a,x,y):
 func crest(a,id,x,y,w,league=-1):
 	var badge = preload("res://ui/crest.gd").new()
 	badge.club = id
-	var index = id+12*(a.career.league_id if league<0 else league)
-	badge.primary = a.Kits.pair(index,(index+1)%36)[0].shirt
+	var index = id+a.career.Universe.offsets[a.career.league_id if league<0 else league]
+	badge.primary = a.Kits.pair(index,index+1)[0].shirt
 	if index>=12:
 		badge.code = a.selection.name_for(index).left(3).to_upper()
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,8 +82,8 @@ func title(a):
 	var manager = tile(a,1093,590,733,333,a.selection.choose.bind(a,"manager"),2,.19)
 	nav(a,[["HOME",185,hero.grab_focus],["CROSSING PRACTICE",335,a.start_game.bind("practice")],["CONTROLS",210,a.guide.bind(a.title)],["SETTINGS",197,a.options.panel.bind(a)],["EXIT",134,a.get_tree().quit]])
 	type(a,"PLAY",1638,157,28,155,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	var resume = FileAccess.file_exists("user://player.career")
-	tag(a,"CONTINUE" if resume else "NEW CAREER",143,289,156)
+	var resume = not a.career.slots("player").is_empty()
+	tag(a,"CAREERS" if resume else "NEW CAREER",143,289,156)
 	type(a,"PLAYER",136,497,117,660,WHITE,true)
 	type(a,"CAREER",136,600,117,660,LIME,true)
 	a.rect(147,785,60,5,LIME)
@@ -91,7 +91,7 @@ func title(a):
 	tag(a,"11  v  11",1133,273,106)
 	type(a,"KICK OFF",1127,395,78,635,WHITE,true)
 	type(a,"Play an exhibition match",1134,496,30,633)
-	tag(a,"CONTINUE" if FileAccess.file_exists("user://manager.career") else "NEW CAREER",1133,626,156)
+	tag(a,"CAREERS" if not a.career.slots("manager").is_empty() else "NEW CAREER",1133,626,156)
 	type(a,"MANAGER CAREER",1126,769,62,683,WHITE,true)
 	type(a,"Build your squad and lead the club",1134,851,29,642)
 	footer(a,"FOOTBALL EMPIRE    /    "+ProjectSettings.get_setting("application/config/version"))
@@ -113,26 +113,29 @@ func dashboard(a,tab="Central"):
 		["RESULTS",187,a.hub.bind("Results")],["SEASON",190,a.hub.bind("Season")],["RECORDS",195,a.hub.bind("Records")],
 		["LEGACY",187,a.legacy_ui.show_panel.bind(a,"Legacy")],["SAVES",163,a.club_ui.saves.bind(a)],["MENU",139,a.title]],tab.to_upper())
 	var pair = [c.club_id,c.CLUBS.find(c.opponent())]
-	tag(a,"PLAY MATCH",127,266,166)
+	var decision = c.match_plan()
+	tag(a,"SIMULATE" if not decision.minutes else "COME ON" if decision.role=="Substitute" else "PLAY MATCH",127,266,166)
 	type(a,"ROUND %02d    /    "%c.week+c.match_date().to_upper(),309,265,26,455,WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 2:
 		crest(a,pair[i],202+i*354,334,136)
-		type(a,c.CLUBS[pair[i]].to_upper(),100+i*354,495,40,341,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
+		type(a,c.CLUBS[pair[i]].to_upper(),100+i*354,491,32,341,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
 	type(a,"V",393,351,64,106,LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
-	type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   "+c.LEAGUES[c.league_id].to_upper(),135,563,26,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	if player:
+		type(a,decision.status.to_upper()+"    /    "+decision.role.to_upper()+"    •    TRUST "+str(c.trust),117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   "+c.Universe.titles[c.league_id].to_upper(),135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var actions = [
 		["SIMULATE",a.simulate],["CALENDAR",a.club_ui.calendar.bind(a)],
 		["TRANSFERS"+("   •   %d"%c.offers.size() if player and c.offers.size() else ""),a.club_ui.transfers.bind(a)],
 		["TACTICS   /   "+a.TACTICS[c.tactic+1].to_upper(),a.tactics],
 		["EDIT PLAYER" if player else "STARTING XI",a.profile if player else a.lineup_screen],
-		["RANKINGS",a.legacy_ui.show_panel.bind(a,"Rankings")]]
+		["WORLD FOOTBALL",a.global_ui.show_panel.bind(a)]]
 	for i in actions.size():
 		var x = 94+361*(i%2)
 		var y = 651+97*(i/2)
 		tile(a,x,y,343,80,actions[i][1])
 		type(a,actions[i][0],x+24,y+15,32,307,WHITE,true)
 	var who = c.squad()[9].name if player else c.club
-	footer(a,"SAVE FAILED   •   CHECK DISK" if c.save_error else "AUTOSAVE ON     /     ROUND %02d OF 22"%c.week,c.save_error)
+	footer(a,"SAVE FAILED   •   CHECK DISK" if c.save_error else "AUTOSAVE ON     /     ROUND %02d OF %02d"%[c.week,c.rounds()],c.save_error)
 	a.first = play
 	play.grab_focus()
 	if tab!="Central":
@@ -195,16 +198,18 @@ func tables(a,c,tab):
 			type(a,"CLUB",854,331,22,390,SOFT)
 			var n = 0
 			for row in c.standings():
-				var y = 372+n*45
+				var step = 540/c.CLUBS.size()
+				var px = mini(step-4,26)
+				var y = 372+n*step
 				n+=1
 				var color = LIME if row.name==c.club else WHITE
 				if n%2:
-					a.rect(819,y-2,1005,45,Color("193353"))
-				type(a,"%02d"%n,854,y,26,64,color)
-				crest(a,c.CLUBS.find(row.name),914,y+1,34)
-				type(a,row.name,976,y,27,345,color)
+					a.rect(819,y-2,1005,step,Color("193353"))
+				type(a,"%02d"%n,854,y,px,64,color)
+				crest(a,c.CLUBS.find(row.name),914,y+1,mini(step-4,34))
+				type(a,row.name,976,y,px,345,color)
 				for j in 6:
-					type(a,[row.played,row.wins,row.draws,row.losses,row.gd,row.pts][j],1331+j*78,y,27,68,color,j==5,HORIZONTAL_ALIGNMENT_CENTER)
+					type(a,[row.played,row.wins,row.draws,row.losses,row.gd,row.pts][j],1331+j*78,y,px,68,color,j==5,HORIZONTAL_ALIGNMENT_CENTER)
 		"Season":
 			type(a,c.objective_text(),852,357,32,940)
 			type(a,"TITLES   %d        TARGETS MET   %d"%[c.titles,c.targets_met],852,441,27,923,SOFT)

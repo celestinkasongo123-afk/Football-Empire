@@ -1,6 +1,6 @@
-# Football Empire 0.5.0
+# Football Empire 0.6.0
 
-Single-player 3D football prototype built with Godot 4.7.2 and GDScript. The leagues and players are fictional. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
+Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and generated squads or a fictional league system. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
 
 ## Windows download
 
@@ -12,7 +12,9 @@ On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The
 
 **Crossing Practice** opens eight plays from alternating wings. Use L or X on the starting spot to cross immediately, or move first to pick your angle. Follow the attack for up to seven seconds. Your teammate can attempt a header or volley. The drill counts completed crosses and goals separately and does not change your career.
 
-**New careers** let you select a league and club. Activate either row to cycle its choices. The Crown, Solano and Alpine leagues each contain 12 fictional clubs. Continuing an older save keeps your club in the Crown League. Each career simulates its selected league.
+**Start another career** by choosing Player Career or Manager Career, then **New Career +** above your save list. With no saves you go straight to club selection. Cycle the league and club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
+
+**World football** tracks nine imported leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
 
 **Player Career** follows your created footballer. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
 
@@ -36,11 +38,12 @@ Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in
 | Chip shot | Q + K | LB + B |
 | Header or volley on a high incoming pass | Hold K | Hold B |
 | Sliding tackle | L | X |
+| Assisted positioning or teammate pressure in Player Career | Hold Q | Hold LB |
 | Switch in team modes | Q | LB |
 | Camera | C | View |
 | Pause | Esc | Start |
 
-Before upgrading, copy your existing save folder if you want to keep playing on an older build. Saving in 0.5.0 writes version 3 files. Each career autosaves separately under Godot's user data directory. On Windows this is normally `%APPDATA%\Godot\app_userdata\Football Empire`. Leaving an unfinished match discards that match.
+Before upgrading, copy your existing save folder if you want to keep playing on an older build. Saving in 0.6.0 writes version 4 files. Each career autosaves separately under Godot's user data directory. On Windows this is normally `%APPDATA%\Godot\app_userdata\Football Empire`. Leaving an unfinished match discards that match.
 
 ## Validate and export
 
@@ -59,6 +62,6 @@ mkdir -p build/shots
 XDG_DATA_HOME=$(mktemp -d) FE_TEST=1 FE_CAPTURE="$PWD/build/shots" godot --resolution 1920x1080 --audio-driver Dummy --script tests/flow.gd
 ```
 
-For the crossing drill screenshots, repeat the capture command with `tests/practice.gd`. Use the same clean user data setup with `FE_FRAMES` pointing to an empty folder for `tests/record.gd` or `tests/record_cross.gd`. Encode the resulting numbered JPEGs at 20 frames per second.
+For the crossing drill screenshots, repeat the capture command with `tests/practice.gd`. Use `tests/world6.gd`, `tests/archive6.gd` and `tests/slots6.gd` for the world and career screens. Use the same clean user data setup with `FE_FRAMES` pointing to an empty folder for `tests/record.gd` or `tests/record_cross.gd`. Encode the resulting numbered JPEGs at 20 frames per second.
 
 See [test results](TESTS.md), [data sources](DATA_SOURCES.md), [features](FEATURES.md), [architecture](ARCHITECTURE.md), [limitations](BUGS.md) and [changes](CHANGELOG.md).

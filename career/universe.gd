@@ -1,0 +1,209 @@
+extends RefCounted
+
+# The first three indexes preserve v3 fictional saves. Imported clubs use
+# source identifiers on disk. Numeric offsets are for runtime graphics only.
+static var db := {}
+static var groups := []
+static var ids := []
+static var titles := []
+static var offsets := []
+static var keys := []
+static var lists := []
+static var schedule := []
+
+static func load_data(names,clubs):
+	if not groups.is_empty(): return
+	db = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
+	for i in names.size():
+		var local := []
+		for n in clubs[i].size(): local.append("fiction.%d.%d"%[i,n])
+		register("fiction.%d"%i,names[i],clubs[i],local,[])
+	for item in db.competitions:
+		var teams = item.clubs.map(func(k):return db.clubs[k].name)
+		var matches := []
+		var count = teams.size()/2
+		for fixture in db.fixtures[item.id]:
+			var a = item.clubs.find(fixture[1])
+			var b = item.clubs.find(fixture[2])
+			if matches.is_empty() or matches.back().size()==count: matches.append([])
+			matches.back().append([a,b,fixture[0]])
+		register(item.id,item.name,teams,item.clubs,matches)
+
+static func register(key,title,teams,local,matches):
+	offsets.append(keys.size())
+	keys.append_array(local)
+	ids.append(key)
+	titles.append(title)
+	groups.append(teams)
+	lists.append(local)
+	schedule.append(matches)
+
+static func locate(n):
+	return offsets.bsearch(n,false)-1
+
+static func fixtures(index,week):
+	if not schedule[index].is_empty(): return schedule[index][week-1]
+	var wheel = range(groups[index].size())
+	var count = wheel.size()
+	for i in (week-1)%(count-1): wheel.insert(1,wheel.pop_back())
+	var games := []
+	for i in count/2:
+		var pair = [wheel[i],wheel[-i-1]]
+		if (((week-1)%(count-1)+i)%2==1)!=(week>=count): pair.reverse()
+		games.append(pair)
+	return games
+
+static func day(index,week,team=-1):
+	if schedule[index].is_empty():
+		return 219+14*(week-1)
+	var dates = []
+	for matchday in schedule[index][week-1]:
+		var d = Time.get_unix_time_from_datetime_string(matchday[2]+"T00:00:00")/86400-20454
+		if team in [matchday[0],matchday[1]]: return d
+		dates.append(d)
+	dates.sort()
+	return dates[dates.size()/2]
+
+# Each competition stores the same league state. The user's identity,
+# contract and save slot remain on the career when changing competitions.
+const STATE = ["league_id","competition_key","registrations","season","week",
+	"rosters","table","legacy","archive","budgets","next_id","results","records","seed_state"]
+
+static func snapshot(c):
+	var state = {}
+	c.seed_state = c.rng.state
+	for field in STATE: state[field] = c.get(field)
+	state.round = c.week-1
+	state.honours = c.legacy.get("honours",[])
+	return state
+
+static func install(c,state):
+	for field in STATE: c.set(field,state[field])
+	c.rng.seed = 481516+c.league_id
+	c.rng.state = state.seed_state
+
+static func create(c):
+	var result = {}
+	for i in groups.size():
+		if (c.league_id<3)!=(i<3) or c.league_id==i: continue
+		var other = c.get_script().new()
+		other.background = true
+		other.begin("manager",i,0,false)
+		result[ids[i]] = snapshot(other)
+	return result
+
+static func valid(world,active,seen={}):
+	if world.size()!=(2 if active<3 else groups.size()-4): return false
+	for key in world:
+		var i = ids.find(key)
+		if i<0 or i==active or (i<3)!=(active<3) or not world[key] is Dictionary: return false
+		var w = world[key]
+		for field in STATE:
+			if not w.has(field): return false
+		if w.league_id!=i or w.competition_key!=key or w.registrations!=lists[i]: return false
+		for field in ["table","archive","rosters","budgets","results","records"]:
+			if not w[field] is Array: return false
+		if w.table.size()!=groups[i].size() or w.rosters.size()!=w.table.size() or w.budgets.size()!=w.table.size(): return false
+		if not w.week is int or w.week not in range(1,2*groups[i].size()-1): return false
+		if not w.season is int or w.season<1 or not w.seed_state is int or not w.next_id is int: return false
+		if not w.legacy is Dictionary or not preload("res://career/legacy.gd").valid(w.legacy): return false
+		if w.archive.size()!=((w.season-1)*2*(groups[i].size()-1)+w.week-1)*(groups[i].size()/2): return false
+		for n in w.table.size():
+			var row = w.table[n]
+			if not row is Dictionary or row.get("name")!=groups[i][n]: return false
+			for field in ["pts","gd","gf","ga","wins","losses","draws","played"]:
+				if not row.get(field) is int: return false
+			if not w.rosters[n] is Array or w.rosters[n].size()<18: return false
+			for p in w.rosters[n]:
+				if not p is Dictionary or not p.get("name") is String: return false
+				for field in ["id","age","rating","potential","fitness","number"]:
+					if not p.get(field) is int: return false
+				if seen.has(p.id): return false
+				seen[p.id] = true
+	return true
+
+static func higher(a,b):
+	if a.pts!=b.pts: return a.pts>b.pts
+	if a.gd!=b.gd: return a.gd>b.gd
+	return a.gf>b.gf
+
+static func advance(c):
+	var now = 365*(c.season-1)+day(c.league_id,c.week,c.club_id)
+	for key in c.world:
+		var w = c.world[key]
+		var i = w.league_id
+		if 365*(w.season-1)+day(i,w.week)>now: continue
+		var other = c.get_script().new()
+		other.background = true
+		other.mode = "manager"
+		other.skill = 70
+		install(other,w)
+		while 365*(other.season-1)+day(i,other.week)<=now:
+			other.simulate()
+		c.world[key] = snapshot(other)
+		c.transfers.append_array(other.transfers)
+
+static func fee(p):
+	return maxi(1,p.rating-45)*100000
+
+static func sign_player(c,key,n):
+	if c.mode!="manager" or not c.Market.open(c) or not c.world.has(key): return false
+	var w = c.world[key]
+	if n not in range(w.rosters.size()): return false
+	var p = w.rosters[n][8]
+	var price = fee(p)
+	if c.budgets[c.club_id]<price or p.get("moved",0)==c.season: return false
+	var old = c.squad()[16]
+	p.number = old.number
+	old.number = 9
+	old.moved = c.season
+	w.rosters[n][8] = old
+	c.squad()[16] = p
+	c.budgets[c.club_id]-=price
+	w.budgets[n]+=price
+	c.transfers.append("S%d   %s from %s   /   %s + £%d"%[c.season,p.name,groups[w.league_id][n],old.name,price])
+	c._save()
+	return true
+
+static func terms(c,key,n):
+	if c.mode!="player" or c.signed or not c.Market.open(c) or not c.world.has(key): return {}
+	var w = c.world[key]
+	var p = c.squad()[9]
+	if p.age<18 or n not in range(w.rosters.size()): return {}
+	var rival = w.rosters[n][9]
+	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-4: return {}
+	var wage = maxi(1000,roundi(c.skill*c.skill*(1+c.form/10)))
+	var price = wage*100*c.years
+	if price+wage*4>w.budgets[n]: return {}
+	if (w.season-1)*365+day(w.league_id,w.week,n)<(c.season-1)*365+day(c.league_id,c.week,c.club_id)-10: return {}
+	return {"wage":wage,"fee":price,"bonus":wage*4}
+
+static func move(c,key,n):
+	var deal = terms(c,key,n)
+	if deal.is_empty(): return false
+	var w = c.world[key]
+	var pro = c.squad()[9]
+	var previous = c.club
+	var old = snapshot(c)
+	var replacement = w.rosters[n][9]
+	c.squad()[9] = replacement
+	w.rosters[n][9] = pro
+	c.budgets[c.club_id]+=deal.fee
+	w.budgets[n]-=deal.fee+deal.bonus
+	c.world.erase(key)
+	c.world[c.competition_key] = old
+	install(c,w)
+	c.club_id = n
+	if old.legacy.get("lifetime",{}).has(pro.id):
+		if c.legacy.is_empty():
+			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}
+		c.legacy.lifetime[pro.id] = old.legacy.lifetime[pro.id].duplicate(true)
+	c.signed = true
+	c.wage = deal.wage
+	c.earnings+=deal.bonus
+	c.years = 3
+	c.trust = 50
+	c.offers.clear()
+	c.transfers.append("S%d    %s    %s → %s    £%d"%[c.season,pro.name,previous,c.club,deal.fee])
+	c._save()
+	return true

@@ -1,0 +1,161 @@
+extends RefCounted
+
+# Matchday decisions are pure so previews, reloads and simulation agree.
+const COVER = {
+	"AM":["CM","ST"], "ST":["LW","CM"], "LW":["ST","CM"], "RW":["LW","ST"],
+	"CM":["DM","LW"], "DM":["CM","CB"], "CB":["DM","RB"],
+	"RB":["CB","DM"], "LB":["RB","CB"]
+}
+
+static func _status(c, p: Dictionary) -> String:
+	if p.age < 18 and p.get("stage",1) == 0: return "Academy"
+	if c.trust < 25: return "Reserve"
+	if c.trust < 35: return "Fringe"
+	if c.trust < 45: return "Substitute"
+	if c.trust < 55: return "Rotation"
+	if c.trust < 70: return "Regular starter"
+	if c.trust < 85: return "Important player"
+	if c.trust >= 92 and c.legacy.get("lifetime",{}).get(10,{}).get("apps",0) >= 50:
+		return "Captain"
+	return "Star player"
+
+static func plan(c) -> Dictionary:
+	var roster: Array = c.squad()
+	var p: Dictionary = roster[9]
+	var decision := {"role":"Starter", "status":_status(c,p), "minutes":90,
+		"reserve":14, "reason":"First choice"}
+	if c.mode != "player":
+		return decision
+	var best := -INF
+	for i in range(12,roster.size()):
+		var rival: Dictionary = roster[i]
+		var fit := 0 if rival.position == p.position else 10 if rival.position in COVER.get(p.position,[]) else 14
+		var value: float = rival.rating - fit - (100 - rival.fitness)*0.15
+		if value > best:
+			best = value
+			decision.reserve = i
+	var absent := ""
+	if decision.status == "Academy":
+		absent = "Academy placement until age 18"
+	elif p.get("suspension",0) > 0:
+		absent = "Serving a suspension"
+	elif p.get("injury",0) > 0:
+		absent = "Recovering from injury"
+	elif c.fitness < 55:
+		absent = "Rest needed • choose recovery"
+	elif c.trust < 25:
+		absent = "Train to regain the manager’s trust"
+	if not absent.is_empty():
+		decision.merge({"role":"Omitted","minutes":0,"reason":absent},true)
+		return decision
+
+	var opponent: float = c._strength(c.opponent_id())
+	var attacking: bool = p.position in ["AM","ST","LW","RW"]
+	var fit: float = c.tactic * (1 if attacking else -1)
+	var score: float = p.rating - best + 1.0 + (c.trust-50)*0.25 + (c.form-6.5)*4
+	score += fit + (2 if c.trained else 0) - (100-c.fitness)*0.20
+	score -= clampf((opponent-70.0)/6.0,-2,2)
+	# Established partnerships count most in the run-in. Reduce the
+	# workload for regulars with two fixtures inside four days.
+	var record: Dictionary = c.legacy.get("current",{}).get(p.id,{})
+	var regular: bool = record.get("club","") == c.club and record.get("minutes",0) >= 360
+	if regular:
+		score += 2 if c.week > c.rounds()-3 else 1
+	var congested := false
+	if c.week > 1 and record.get("minutes",0) >= 60:
+		var rest: int = c.Universe.day(c.league_id,c.week,c.club_id) - c.Universe.day(c.league_id,c.week-1,c.club_id)
+		congested = rest in range(0,5)
+		if congested:
+			score -= 4
+	var rival_name: String = roster[decision.reserve].name
+	if score < 0 or c.fitness < 70 or c.trust < 40:
+		decision.role = "Substitute"
+		decision.minutes = clampi(35 + roundi(score*1.6), 8, 40)
+		decision.reason = "%s preferred at %s" % [rival_name,p.position]
+		if c.trust >= 45 and c.trust < 70:
+			decision.status = "Rotation"
+		if congested:
+			decision.reason = "Short turnaround • %s starts" % rival_name
+		if c.trust < 35:
+			decision.minutes = 0
+			decision.reason = "Bench cover only • build trust in training"
+		elif c.fitness < 70:
+			decision.minutes = 15
+			decision.reason = "Limited minutes • low fitness"
+		elif c.form < 6.0:
+			decision.reason = "Recent form • %s starts" % rival_name
+	elif c.fitness < 84 or congested:
+		decision.minutes = 60 if c.fitness < 77 else 75
+		decision.reason = "Start • reduced workload in simulation"
+	else:
+		decision.reason = "Preferred over %s • form %.1f" % [rival_name,c.form]
+	return decision
+
+# Seed the match before the user enters. Only the original XI can contribute
+# to this period. Store the outgoing player's own record beside the entrant.
+static func enter(c, game, decision: Dictionary) -> void:
+	if decision.role != "Substitute" or decision.minutes <= 0:
+		return
+	var elapsed: int = 90 - decision.minutes
+	var starter: Dictionary = c.squad()[decision.reserve]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = c.season*100000 + c.week*100 + c.club_id
+	var incoming: Dictionary = game.stats[9].duplicate()
+	for i in 22:
+		var line: Dictionary = game.stats[i]
+		line.passes = rng.randi_range(3,15)*elapsed/90
+		line.completed = roundi(line.passes*rng.randf_range(0.6,1))
+		line.possession = line.passes*0.65
+		game.passes[i/11] += line.passes
+		game.time_on_ball[i/11] += line.possession
+		if i != 9:
+			game.energy[i] = maxf(0.45,game.energy[i] - elapsed*0.003)
+	var edge: float = (c._strength(c.club_id) - c._strength(c.opponent_id()) + (starter.rating - c.skill)/11.0)*0.003
+	for minute in range(1,elapsed+1):
+		if rng.randf() > 0.16:
+			continue
+		var side := int(rng.randf() > 0.5 + edge)
+		var scorer := side*11 + rng.randi_range(5,10)
+		var row: Dictionary = game.stats[scorer]
+		row.shots += 1
+		game.shots[side] += 1
+		row.xg += 0.19
+		if rng.randf() > 0.48:
+			continue
+		row.on_target += 1
+		if rng.randf() > 0.4:
+			game.stats[(1-side)*11].saves += 1
+			game.saves[1-side] += 1
+			continue
+		row.goals += 1
+		var creator := side*11 + rng.randi_range(1,10)
+		if creator != scorer and game.stats[creator].completed > 0:
+			game.stats[creator].assists += 1
+			game.stats[creator].chances += 1
+			game.stats[creator].xa += 0.19
+		game.home += 1-side
+		game.away += side
+		game.minute = minute
+		game.second_half = minute > 45
+		game.record_event("goal",scorer)
+		if scorer == 9:
+			game.incidents.back().name = starter.name
+	game.minute = elapsed
+	game.second_half = elapsed >= 45
+	game.performance(9)
+	game.stats[9].minutes = elapsed
+	game.stats[9].profile = starter.duplicate()
+	incoming.replaced = game.stats[9]
+	incoming.reserve = 9
+	incoming.outgoing = decision.reserve
+	incoming.minutes = decision.minutes
+	game.stats[9] = incoming
+	game.record_event("substitution",9)
+	game.incidents.back().name = starter.name+" → "+game.lineup[9].name
+	game.kickoff(rng.randi_range(0,1))
+	var objective := "Complete a pass" if decision.minutes <= 15 else "Complete three passes"
+	if game.home < game.away and game.role_slot >= 8:
+		objective = "Get a shot on target"
+	elif game.home > game.away and game.role_slot <= 5:
+		objective = "Protect the lead"
+	game.say("%d min left • %s" % [decision.minutes,objective], 3.0)

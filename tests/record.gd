@@ -17,10 +17,10 @@ func run():
 	seed(26)
 	Input.action_press("up")
 	Input.action_press("sprint")
-	for frame in 200:
-		if frame==27:
+	for frame in 240:
+		if frame==6:
 			Input.action_press("pass_ball")
-		if frame==28:
+		if frame==7:
 			Input.action_release("pass_ball")
 		if frame==40:
 			g.camera_name = "Dynamic"
@@ -48,5 +48,5 @@ func run():
 		await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_jpg(output+"/%04d.jpg"%frame,0.94)==OK)
 	assert(g.minute>4 and g.passes[0]>0)
-	print("Captured 600 ticks • passes ",g.passes," • shots ",g.shots)
+	print("Captured 720 ticks • passes ",g.passes," • shots ",g.shots)
 	quit()

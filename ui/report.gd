@@ -59,6 +59,7 @@ func lineups(a):
 			var i = n+side*11
 			var y = 293+54*n
 			var p = a.game.lineup[i]
+			if i==9 and a.game.stats[i].has("outgoing"): p = a.game.stats[i].replaced.profile
 			a.rect(x,y,833,50,a.BLUE if i==a.game.controlled else a.PANEL)
 			a.label("%02d      %s"%[p.get("shirt",p.number),p.position],x+25,y+6,25,a.DIM)
 			a.label(p.name,x+214,y+6,25,a.PAPER,480)

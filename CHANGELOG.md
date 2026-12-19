@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Fixed career creation reopening the existing save. Added a paginated save picker and independent autosaves, backups and manual checkpoints in both modes.
+- Added a persistent multi-league world, calendar-based simulation, overseas deals, imported fixtures and results, and a searchable historical player archive.
+- Added matchday selection and substitute entry, off-ball requests, defensive coordination, loose touches and goalkeeper decisions.
+- Updated stadiums, weather, spectators, body movement, faces and graphics controls.
+
 ## 0.5.0
 
 - Added dedicated controller menu handling for A, B, D-pad and left stick. A stationary pointer no longer takes focus when a screen changes.

@@ -49,3 +49,10 @@ Lifetime impact adds 40% of peak season impact and six points per award to cumul
 - `ui/selection.gd` combines a league index and local team index into a kit ID using league × 12 + team. Keep the order of DIVISIONS and game/kits.gd aligned. Match kits use fixture venue order, then return to user-first order. Rendering adds kit information to transient profile copies.
 - The saved league_id selects the roster and table namespace. Missing league_id means zero. Career IDs are local to a save. ID 10 follows the created player. New player selection delays its first save until creation is confirmed.
 - Pass targeting iterates over travel time and the runner's projected position. Rolling passes use constant deceleration and trapezoidal integration. Shots and lofted passes retain their own vertical trajectory.
+
+## Version 0.6.0
+
+- `career/universe.gd` reads the offline competition registry once. Club selection uses cumulative offsets for unequal division sizes. Saved registrations use ordered source keys. The first three indexes preserve older fictional career identities.
+- Version 4 stores the active competition on Career and the other leagues in world. Each league snapshot includes squads, budget, table, random state, ledger and archive. Background instances advance through due rounds without recursively starting worlds or writing files. Background player IDs start in separate million-wide ranges. The active player still uses ID 10 and squad index 9. Transfers swap players and switch league snapshots, preserving the user contract context and lifetime record.
+- `career/selection.gd` evaluates availability and minutes for both simulations and playable fixtures. `ui/global.gd` distinguishes simulated results, imported history, generated transfer targets and the separately loaded historical player directory.
+- Slot zero retains the original filenames. Additional slots append a numeric suffix before the extension. Backup and checkpoint paths derive from the same slot. New player setup commits on confirmation. Manager creation commits after club selection. Migration generates missing leagues and advances them on subsequent rounds.
