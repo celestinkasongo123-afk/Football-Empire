@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- Added five leagues, six German club badges, persistent domestic and international knockout results and a cup browser.
+
 ## 0.6.1
 
 - Fixed fresh loading of careers beyond round 22 in longer leagues.

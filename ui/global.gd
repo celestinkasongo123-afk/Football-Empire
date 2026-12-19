@@ -32,6 +32,7 @@ func show_panel(a,index=-1,tab=0,page=0):
 		var b = a.button(tabs[j],y,show_panel.bind(a,index,j),108,389,65)
 		if j==tab: b.grab_focus()
 		y+=78
+	a.button("Cup competitions",548,cups.bind(a,key),108,389,64)
 	a.button("Next league   ›",624,show_panel.bind(a,(index+1)%keys.size()),108,389)
 	a.button("‹   Prior league",710,show_panel.bind(a,posmod(index-1,keys.size())),108,389)
 	a.button("Player archive",798,archive.bind(a),108,389)
@@ -150,3 +151,36 @@ func archive(a,query="",page=0):
 	if page>0: a.button("Previous",920,archive.bind(a,query,page-1),630,300)
 	if rows.size()>(page+1)*10: a.button("Next",920,archive.bind(a,query,page+1),950,300)
 	a.label("Page %d / %d"%[page+1,maxi(1,ceili(rows.size()/10.0))],1440,932,27,a.DIM)
+
+func cups(a,league,year=0,selected=0):
+	var c = a.career
+	if year==0: year=c.season
+	var keys = [league,"Africa Cup of Nations","World Cup"]
+	if c.league_id>=3: keys.insert(1,"Champions League")
+	var key = keys[selected]
+	var edition = c.cups.get(year,{})
+	a.clear("global")
+	a.header("Cup competitions    /    Season %d"%year)
+	for i in keys.size():
+		var b = a.button("National cup" if i==0 else keys[i],237+i*90,cups.bind(a,league,year,i),108,420)
+		if i==selected: b.grab_focus()
+	if year>1 and c.cups.has(year-1): a.button("Previous season",660,cups.bind(a,league,year-1,selected),108,420)
+	if year<c.season: a.button("Next season",750,cups.bind(a,league,year+1,selected),108,420)
+	a.button("World football",920,show_panel.bind(a),108,420)
+	var title = U.titles[U.ids.find(league)]+"   /   Cup" if selected==0 else key
+	a.home.type(a,title,590,225,42,1220,a.LIME,true)
+	a.home.type(a,"SIMULATED KNOCKOUT    /    ROUND 6     •     ROUND 12     •     ROUND 20",590,300,25,1200,a.DIM)
+	if not edition.has(key):
+		a.label("The first results arrive after league round 6.",590,410,32)
+		return
+	var cup = edition[key]
+	for i in cup.games.size():
+		var g = cup.games[i]
+		var y = 375+i*69
+		a.rect(582,y,1226,65,a.PANEL if i%2==0 else a.INK)
+		a.home.type(a,"QF" if i<4 else "SF" if i<6 else "FINAL",598,y+12,25,90,a.DIM)
+		a.home.type(a,g[0],702,y+10,28,440,a.LIME if g[0]==g[4] else a.PAPER)
+		a.home.type(a,"%d – %d"%[g[2],g[3]]+("  PEN" if g[2]==g[3] else ""),1150,y+10,27,155)
+		a.home.type(a,g[1],1320,y+10,28,465,a.LIME if g[1]==g[4] else a.PAPER)
+	if cup.teams.size()==1:
+		a.home.type(a,"WINNER    /    "+cup.teams[0][0],590,907,38,1200,a.LIME,true)

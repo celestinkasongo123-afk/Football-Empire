@@ -24,9 +24,18 @@ func mark(a,x,y):
 	a.put(m,x,y,134,60)
 
 func crest(a,id,x,y,w,league=-1):
+	var index = id+a.career.Universe.offsets[a.career.league_id if league<0 else league]
+	var path = "res://art/"+a.career.Universe.keys[index]+".svg"
+	if ResourceLoader.exists(path):
+		var mark = TextureRect.new()
+		mark.texture = load(path)
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		a.put(mark,x,y,w,w)
+		return
 	var badge = preload("res://ui/crest.gd").new()
 	badge.club = id
-	var index = id+a.career.Universe.offsets[a.career.league_id if league<0 else league]
 	badge.primary = a.Kits.pair(index,index+1)[0].shirt
 	if index>=12:
 		badge.code = a.selection.name_for(index).left(3).to_upper()

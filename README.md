@@ -1,4 +1,6 @@
-# Football Empire 0.6.1
+# Football Empire 0.6.2
+
+Open **World football → Cup competitions** for simulated domestic, European and national team knockouts. Choose the league first to change domestic cups. Quarterfinals, semifinals and finals resolve after league rounds 6, 12 and 20.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 
@@ -16,7 +18,7 @@ On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The
 
 **Start another career** by choosing Player Career or Manager Career, then **New Career +** above your save list. With no saves you go straight to club selection. Cycle the league and club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
 
-**World football** tracks nine imported leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
+**World football** tracks 14 real leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
 
 **Player Career** follows your created footballer. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
 

@@ -60,3 +60,7 @@ Lifetime impact adds 40% of peak season impact and six points per award to cumul
 ## Retirement
 
 Version 4 accepts an optional manager_name. Retirement reloads the saved world in an independent instance, replaces the retiring player with a fresh ID and writes a new manager slot. Save validation derives the round limit from the stored competition.
+
+## Cup simulation
+
+career/cups.gd snapshots ratings and qualification on the first draw. Each bracket uses a separate deterministic seed per season, key and stage. The main career advances all cups. Background leagues never draw their own. Version 4 saves missing cups receive an empty ledger and the five new competition states on load. Appending league indexes preserves earlier IDs.

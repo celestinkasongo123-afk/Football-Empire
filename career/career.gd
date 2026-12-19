@@ -23,6 +23,7 @@ const ROLES := ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB"
 const ROUNDS := 22 # v1–3 fixture count
 const Universe = preload("res://career/universe.gd")
 const Selection = preload("res://career/selection.gd")
+var cups := {}
 var manager_name := ""
 var background := false
 var world := {}
@@ -45,7 +46,7 @@ const FIELDS := ["mode","league_id","world","competition_key","registrations","s
 	"records","results","rosters","table","seed_state","archive",
 	"season_goals","season_assists","targets_met","titles","season_log","target_met",
 	"legacy","club_id","offers","wage","years","earnings","trust","fitness","form","transfers",
-	"deals","signed","next_id","budgets","manager_name"]
+	"deals","signed","next_id","budgets","manager_name","cups"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
 const PLAYMAKER := 0
 const FINISHER := 1
@@ -102,6 +103,7 @@ func begin(kind: String, league: int = 0, team: int = 0, save_now := true) -> vo
 	assert(league in range(Universe.groups.size()) and team in range(Universe.groups[league].size()))
 	mode = kind
 	manager_name = ""
+	cups = {}
 	legacy = {}
 	league_id = league
 	club_id = team
@@ -240,8 +242,8 @@ func opponent() -> String:
 
 func match_date(round_no: int = week) -> String:
 	var start := Time.get_unix_time_from_datetime_dict({"year":2025 + season, "month":8, "day":8})
-	var date := Time.get_date_dict_from_unix_time(start + 14 * 86400 * (round_no - 1))
-	if league_id>=3:
+	var date := Time.get_date_dict_from_unix_time(start + (14 if league_id<3 else 9) * 86400 * (round_no - 1))
+	if not Universe.schedule[league_id].is_empty():
 		var iso = Universe.schedule[league_id][round_no-1].filter(func(f):return club_id in f)[0][2]
 		date = Time.get_datetime_dict_from_datetime_string(iso,false)
 		date.year += season-1
@@ -420,6 +422,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()
 	trained = false
+	if not background: preload("res://career/cups.gd").advance(self)
 	week += 1
 	if week > rounds():
 		_rollover()
@@ -560,6 +563,14 @@ func _load_slot(kind: String, suffix: String) -> bool:
 		for record in data.records:
 			if record is String and "Finished #1   " in record:
 				data.titles += 1
+	if not data.has("cups"):
+		data.cups = {}
+		if data.version==4 and data.league_id in range(3,12) and data.world is Dictionary and data.world.size()==8:
+			for i in range(12,Universe.groups.size()):
+				var other = get_script().new()
+				other.background = true
+				other.begin("manager",i,0,false)
+				data.world[Universe.ids[i]] = Universe.snapshot(other)
 	if not _valid_save(data):
 		return false
 	if kind == "player":

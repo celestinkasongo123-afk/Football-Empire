@@ -29,6 +29,17 @@ static func load_data(names,clubs):
 			matches.back().append([a,b,fixture[0]])
 		register(item.id,item.name,teams,item.clubs,matches)
 
+	# Fixed 2025/26 membership, synthetic double round robin.
+	for key in ["be.1","sco.1","at.1","gr.1","tr.1"]:
+		var members = []
+		for row in db.history[key]:
+			if row[0]<"2025-07" or row[0]>="2026-07": continue
+			for k in [row[1],row[2]]:
+				if k not in members: members.append(k)
+		members.sort()
+		var info = db.archive[key]
+		register(key,info.country+" • "+info.name,members.map(func(k):return db.clubs[k].name),members,[])
+
 static func register(key,title,teams,local,matches):
 	offsets.append(keys.size())
 	keys.append_array(local)
@@ -55,7 +66,7 @@ static func fixtures(index,week):
 
 static func day(index,week,team=-1):
 	if schedule[index].is_empty():
-		return 219+14*(week-1)
+		return 219+(14 if index<3 else 9)*(week-1)
 	var dates = []
 	for matchday in schedule[index][week-1]:
 		var d = Time.get_unix_time_from_datetime_string(matchday[2]+"T00:00:00")/86400-20454

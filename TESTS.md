@@ -1,3 +1,7 @@
+# Verification for 0.6.2
+
+On Linux Godot 4.7.2, world6, travel6 and slots6 passed. The cups test advanced Anderlecht through 17 simulated brackets, reloading after each round. An initial crest node leak was fixed and the corrected test passed at 1080p and headless in the extracted pack. A player save created in 0.6.1 migrated from nine to fourteen leagues and advanced and reloaded in the new pack. The Windows ZIP and 22-player embedded smoke test passed. Native Windows remains untested.
+
 # Verification for 0.6.1
 
 Targeted headless suites slots6, travel6 and retirement passed on Godot 4.7.2 Linux. The retirement test reopens round 24 in a fresh instance, checks the age guard, verifies world and ledger continuity and advances the manager independently. It also passed in a rendered 1080p run and from the extracted Windows pack under Linux Godot. ZIP integrity and the 22-player smoke test passed. Native Windows testing remains outstanding.
