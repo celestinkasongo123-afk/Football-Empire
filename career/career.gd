@@ -23,6 +23,7 @@ const ROLES := ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB"
 const ROUNDS := 22 # v1–3 fixture count
 const Universe = preload("res://career/universe.gd")
 const Selection = preload("res://career/selection.gd")
+var manager_name := ""
 var background := false
 var world := {}
 var competition_key := ""
@@ -44,7 +45,7 @@ const FIELDS := ["mode","league_id","world","competition_key","registrations","s
 	"records","results","rosters","table","seed_state","archive",
 	"season_goals","season_assists","targets_met","titles","season_log","target_met",
 	"legacy","club_id","offers","wage","years","earnings","trust","fitness","form","transfers",
-	"deals","signed","next_id","budgets"]
+	"deals","signed","next_id","budgets","manager_name"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
 const PLAYMAKER := 0
 const FINISHER := 1
@@ -100,6 +101,7 @@ func begin(kind: String, league: int = 0, team: int = 0, save_now := true) -> vo
 	assert(kind in ["manager","player"])
 	assert(league in range(Universe.groups.size()) and team in range(Universe.groups[league].size()))
 	mode = kind
+	manager_name = ""
 	legacy = {}
 	league_id = league
 	club_id = team
@@ -531,6 +533,7 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	var data := Storage.read(slot_path(kind,slot)+suffix)
 	if data.get("mode") != kind:
 		return false
+	if not data.has("manager_name"): data.manager_name = ""
 	if not data.has("league_id"):
 		data.league_id = 0
 	if data.version<4:
@@ -612,7 +615,7 @@ func _valid_save(data: Dictionary) -> bool:
 			return false
 	if data.table.size() != clubs.size() or data.rosters.size() != clubs.size():
 		return false
-	if data.week < 1 or data.week > rounds() or data.season < 1 or absi(data.tactic) > 1:
+	if data.week < 1 or data.week > length or data.season < 1 or absi(data.tactic) > 1:
 		return false
 	if not is_finite(data.skill) or data.skill < 0 or data.skill > 99:
 		return false
@@ -680,3 +683,29 @@ func rename_player(value:String):
 	if mode=="player" and not clean.is_empty():
 		squad()[9].name = clean
 		_save()
+
+# Reload the committed world into a separate instance so a failed write
+# cannot change the active career or share mutable league snapshots.
+func retire_to_management():
+	if mode!="player" or squad()[9].age<18: return null
+	_save()
+	if save_error: return null
+	var coach = get_script().new()
+	coach.slot = slot
+	if not coach.resume("player"): return null
+	coach.use_new_slot("manager")
+	coach.mode = "manager"
+	var pro = coach.squad()[9]
+	coach.manager_name = pro.name
+	var replacement = {"position":pro.position,"number":pro.number,"age":18,
+		"name":FIRST[coach.rng.randi()%FIRST.size()]+" "+LAST[coach.rng.randi()%LAST.size()],
+		"rating":coach.rng.randi_range(58,72)}
+	Development.initialize(replacement,coach.next_id,false)
+	coach.next_id+=1
+	coach.squad()[9] = replacement
+	coach.skill = coach._strength(coach.club_id)
+	coach.offers.clear()
+	coach.signed = false
+	coach.transfers.append("S%d R%d    %s retired and took charge of %s"%[season,week,pro.name,club])
+	coach._save()
+	return null if coach.save_error else coach

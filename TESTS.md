@@ -1,3 +1,7 @@
+# Verification for 0.6.1
+
+Targeted headless suites slots6, travel6 and retirement passed on Godot 4.7.2 Linux. The retirement test reopens round 24 in a fresh instance, checks the age guard, verifies world and ledger continuity and advances the manager independently. It also passed in a rendered 1080p run and from the extracted Windows pack under Linux Godot. ZIP integrity and the 22-player smoke test passed. Native Windows testing remains outstanding.
+
 # Verification for 0.6.0
 
 Godot 4.7.2 on Linux, Compatibility renderer. Run `tests/run.sh` with isolated user data and `python3 -B tools/test_world.py`. The 21 original and expanded Godot suites passed in the headless run. The added 22nd suite, archive6, passed separately in the packaged headless run. All four offline world data tests passed.

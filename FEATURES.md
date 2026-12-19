@@ -1,4 +1,6 @@
-# Football Empire 0.6.0
+# Football Empire 0.6.1
+
+- Adult players can retire and take charge at the same club. An academy graduate takes their squad place. The manager inherits the standings, budget, match history and other leagues.
 
 ## Match presentation and play
 

@@ -133,6 +133,8 @@ func saves(a,note=""):
 	a.button("Load checkpoint…",442,confirm_load.bind(a,false))
 	a.button("Restore backup…",533,confirm_load.bind(a,true))
 	a.button("Career saves…",624,a.confirm_reset)
+	if a.career.mode=="player" and a.career.squad()[9].age>=18:
+		a.button("Retire into management…",351,retirement.bind(a),747,705)
 	a.label(note,108,753,28,a.LIME)
 	a.button("Back",914,a.hub)
 
@@ -186,3 +188,21 @@ func bench(a,slot=-1):
 func make_change(a,slot,reserve):
 	if a.game.replace(slot,reserve,a.career.squad()[reserve]):
 		bench(a)
+
+func retirement(a):
+	var c = a.career
+	a.clear("club")
+	a.header("Retire into management?")
+	a.label(c.squad()[9].name+"    /    "+c.club,108,266,40,a.LIME)
+	a.label("Take charge in season %d, round %d. An academy graduate will take your place."%[c.season,c.week],108,372,31)
+	a.label("Your player career stays available. Management continues in a new save.",108,445,30,a.DIM)
+	a.button("Keep playing",625,saves.bind(a))
+	a.button("Become manager",720,appoint.bind(a))
+
+func appoint(a):
+	var coach = a.career.retire_to_management()
+	if coach==null:
+		saves(a,"Could not create manager save.")
+		return
+	a.career = coach
+	a.hub()

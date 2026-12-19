@@ -107,7 +107,7 @@ func dashboard(a,tab="Central"):
 	base(a)
 	crest(a,c.club_id,1755,41,70)
 	type(a,c.club.to_upper(),1041,28,38,688,WHITE,true,HORIZONTAL_ALIGNMENT_RIGHT)
-	type(a,c.mode.to_upper()+" CAREER     /     %d–%02d"%[2025+c.season,(2026+c.season)%100],1041,82,25,688,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	type(a,("MANAGER   •   "+c.manager_name.to_upper() if not c.manager_name.is_empty() else c.mode.to_upper()+" CAREER")+"     /     %d–%02d"%[2025+c.season,(2026+c.season)%100],1041,82,25,688,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	var play = tile(a,94,237,704,395,a.start_game.bind(c.mode,true),3)
 	nav(a,[["CENTRAL",206,play.grab_focus if tab=="Central" else a.hub],["SQUAD",182,a.hub.bind("Squad")],["LEAGUE",183,a.hub.bind("League")],
 		["RESULTS",187,a.hub.bind("Results")],["SEASON",190,a.hub.bind("Season")],["RECORDS",195,a.hub.bind("Records")],

@@ -1,4 +1,6 @@
-# Football Empire 0.6.0
+# Football Empire 0.6.1
+
+**Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 
 Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and generated squads or a fictional league system. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
 

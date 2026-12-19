@@ -56,3 +56,7 @@ Lifetime impact adds 40% of peak season impact and six points per award to cumul
 - Version 4 stores the active competition on Career and the other leagues in world. Each league snapshot includes squads, budget, table, random state, ledger and archive. Background instances advance through due rounds without recursively starting worlds or writing files. Background player IDs start in separate million-wide ranges. The active player still uses ID 10 and squad index 9. Transfers swap players and switch league snapshots, preserving the user contract context and lifetime record.
 - `career/selection.gd` evaluates availability and minutes for both simulations and playable fixtures. `ui/global.gd` distinguishes simulated results, imported history, generated transfer targets and the separately loaded historical player directory.
 - Slot zero retains the original filenames. Additional slots append a numeric suffix before the extension. Backup and checkpoint paths derive from the same slot. New player setup commits on confirmation. Manager creation commits after club selection. Migration generates missing leagues and advances them on subsequent rounds.
+
+## Retirement
+
+Version 4 accepts an optional manager_name. Retirement reloads the saved world in an independent instance, replaces the retiring player with a fresh ID and writes a new manager slot. Save validation derives the round limit from the stored competition.

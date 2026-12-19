@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Fixed fresh loading of careers beyond round 22 in longer leagues.
+- Added retirement into management at the current club with independent saves.
+
 ## 0.6.0
 
 - Fixed career creation reopening the existing save. Added a paginated save picker and independent autosaves, backups and manual checkpoints in both modes.
