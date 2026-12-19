@@ -11,7 +11,7 @@ const SHAPE = [
 ]
 const STAR = 9
 const RADIUS = 0.11
-const DURATION = 180.0
+var duration_seconds := 180.0
 
 var audio = preload("res://game/audio.gd").new()
 var flagged: Array[int] = []
@@ -285,7 +285,7 @@ func _physics_process(dt: float):
 			restart = -1
 		update_camera(dt)
 		return
-	minute += dt * 90 / DURATION
+	minute += dt * 90 / duration_seconds
 	# Award a capped fraction of interruptions once at the end of each half.
 	var limit := 90 if second_half else 45
 	if minute >= limit and minute < limit + 1 and added_time == 0 and lost_seconds >= 1:
@@ -766,6 +766,16 @@ func move_player(i: int, dt: float):
 	cooldown[i] -= dt
 	var assist := mode == "player" and i == controlled and i == STAR and possession != i and Input.is_action_pressed("switch") and aim.length_squared() < 0.01
 	var drive := aim if i == controlled and not assist else (destination(i) - spot(i)).limit_length()
+	# Keep supporting runs apart without steering a receiver away from a pass.
+	if i!=controlled and i!=target and i!=possession and i!=chase[i/11] and i%11!=0:
+		var space = Vector3.ZERO
+		var first = (i/11)*11
+		for j in range(first,first+11):
+			if j==i or stats[j].reds: continue
+			var gap = spot(i)-spot(j)
+			if gap.length_squared()<6.25:
+				space+=gap.normalized()*(1.0-gap.length()/2.5)
+		drive = (drive+space*0.85).limit_length()
 	var sprint: bool = Input.is_action_pressed("sprint") if i == controlled else i == chase[i/11] or i == target
 	var cautious := i == controlled and Input.is_action_pressed("shield")
 	sprint = sprint and not cautious and energy[i] > 0.08 and drive.length_squared() > 0.1
@@ -814,7 +824,7 @@ func resolve_contacts():
 				continue
 			var offset := spot(i) - spot(j)
 			if offset.length_squared() < 0.64:
-				var shift := offset.normalized() * (0.8 - offset.length()) * 0.5
+				var shift := (offset.normalized() if offset.length_squared()>0.000001 else Vector3.RIGHT) * (0.8 - offset.length()) * 0.5
 				players[i].position += shift
 				players[j].position -= shift
 	for i in 22:

@@ -6,11 +6,13 @@ const SCALES = [100,85,75,67,50]
 const LEVELS = ["Low","Medium","High"]
 const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
-	"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
+	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,
 	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size()
 }
-const KEYS = ["quality","zoom","limit","volume","fullscreen","borderless","vsync",
+const LENGTHS = [3,6,9,12]
+var length = 0
+const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
 	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather"]
 var quality = 1
 var zoom = 1.0
@@ -136,3 +138,5 @@ func panel(a,selected="quality"):
 	a.label("GRAPHICS & MATCHDAY",978,193,24,a.DIM,830,true)
 	a.label(warning,110,868,26,Color.ORANGE_RED)
 	a.button("Back",928,a.pause if a.game else a.title)
+	var length_button = a.button("Next match    /    %d minutes   ›"%LENGTHS[length],928,change.bind(a,"length"),978,830)
+	if selected=="length": length_button.grab_focus()

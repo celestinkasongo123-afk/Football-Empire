@@ -155,6 +155,7 @@ func begin(kind: String, league: int = 0, team: int = 0, save_now := true) -> vo
 		squad()[9].age = 18
 		squad()[9].merge(DEFAULT_PROFILE)
 	_initialize_rosters()
+	preload("res://career/registrations.gd").apply(self)
 	budgets = Market.initial_budgets(self)
 	_reset_table()
 	Market.windows(self)

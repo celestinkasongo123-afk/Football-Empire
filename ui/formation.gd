@@ -220,7 +220,7 @@ func _preview(app,i):
 		var action = "Choose a reserve" if selected<11 else "Choose a starter"
 		hint.text = other.name+" selected   •   "+(action if manager else "Focus another card to compare")+"   •   Select again to clear"
 	_bar(0,0,550,6,app.LIME)
-	_text(app,"STARTING XI" if i<11 else "BENCH",29,28,20,GOLD,302,true)
+	_text(app,("STARTING XI" if i<11 else "BENCH")+("   /   "+p.dob if p.has("uid") else ""),29,28,20,GOLD,398,true)
 	_text(app,p.name,27,72,34,app.PAPER,400,true)
 	_text(app,str(p.rating),431,36,59,app.LIME,110,true)
 	_text(app,"OVR",446,117,20,app.DIM,103,true)

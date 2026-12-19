@@ -206,6 +206,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.session_complete.connect(drill_results)
 	else:
 		game = preload("res://game/match.gd").new()
+	if not drill: game.duration_seconds = options.LENGTHS[options.length]*60.0
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
 		game.lineup = career.match_squads().duplicate(true)
@@ -213,6 +214,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	if not fixture.is_empty():
 		away = fixture.away
 		game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
+	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
 	if away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
 		game.kits.reverse()
@@ -273,6 +275,23 @@ func begin_play():
 	game.update_camera(1.0)
 
 
+func score_codes(left:String,right:String) -> Array:
+	var codes = []
+	for club_name in [left,right]:
+		var words = club_name.to_upper().split(" ",false)
+		var code = club_name.left(3).to_upper()
+		if words.size()>1 and words[0] in ["REAL","FC","AC","AS","SC","SV","RC","RSC","AFC","CF","SSC"]:
+			code = words[0].left(1)+words[1].left(2)
+		if club_name.begins_with("Real Madrid"): code = "RMA"
+		if club_name.begins_with("Real Sociedad"): code = "RSO"
+		codes.append(code)
+	if codes[0]==codes[1]:
+		for i in 2:
+			var words = [left,right][i].to_upper().split(" ",false)
+			if words.size()>1: codes[i]=words[0].left(1)+words[1].left(2)
+	if codes[0]==codes[1]: codes[1]=codes[1].left(2)+"2"
+	return codes
+
 func hud():
 	if page=="preview": begin_play()
 	clear("match")
@@ -281,8 +300,13 @@ func hud():
 	rect(60,54,127,62,LIME)
 	clock_label = home.type(self,"",60,58,35,127,INK,true,HORIZONTAL_ALIGNMENT_CENTER)
 	if not drill:
-		home.type(self,home_name.left(3).to_upper(),187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		home.type(self,rival.left(3).to_upper(),454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+		var banner = "EXHIBITION" if game.mode=="quick" else career.Universe.titles[career.league_id].to_upper()
+		if not cup_fixture.is_empty(): banner = "NATIONAL CUP" if cup_fixture.key==career.competition_key else cup_fixture.key.to_upper()
+		rect(60,117,519,40,Color("061735df"))
+		home.type(self,banner,72,119,23,483,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+		var codes = score_codes(home_name,rival)
+		home.type(self,codes[0],187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+		home.type(self,codes[1],454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 		rect(187,112,125,5,game.kits[0].shirt)
 		rect(454,112,125,5,game.kits[1].shirt)
 		rect(312,54,142,62,Color("264069"))
@@ -355,6 +379,7 @@ func _input(event):
 				if game: pause()
 				else: title()
 			"hub","error","saves": title()
+			"registered": selection.panel(self)
 			"select":
 				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
 				else: selection.choose(self,selection.kind)

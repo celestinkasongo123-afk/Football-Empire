@@ -1,10 +1,14 @@
-# Football Empire 0.6.3
+# Football Empire 0.6.4
+
+**Existing footballers** — Open Player Career, select New Career + if you already have saves, then choose Existing player on the left. Choose from 33 outfield players. The list uses partial December 2025 Wikidata records. Player file shows source history separately from game ratings. To create a custom player instead, cycle the club and choose Continue. Existing saves retain their original players.
+
+**Match duration** — Settings → Next match cycles through 3, 6, 9 and 12 minutes. Changes take effect at the next kickoff.
 
 **Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cup competitions to browse each draw and International record for senior or U18 appearances. National team fixtures are simulated. The World Cup runs at rounds 8, 14 and 22.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 
-Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and generated squads or a fictional league system. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
+Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and mixed squads or a fictional league system. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
 
 ## Windows download
 
@@ -20,7 +24,7 @@ On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The
 
 **World football** tracks 14 real leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
 
-**Player Career** follows your created footballer. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
+**Player Career** follows your selected or created footballer. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
 
 **Manager Career** lets you pick a starting XI. In Squad select a starter and a compatible reserve to swap them. In either career select a card and move to another to compare attributes. During a match, open Pause → Substitutions. Select an available player and a reserve to make one of five changes. **Kick Off** lets you select two clubs across all three leagues. A change strip appears automatically when shirts clash.
 

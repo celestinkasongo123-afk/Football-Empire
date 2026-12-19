@@ -143,6 +143,7 @@ func dashboard(a,tab="Central"):
 		["TACTICS   /   "+a.TACTICS[c.tactic+1].to_upper(),a.tactics],
 		["EDIT PLAYER" if player else "STARTING XI",a.profile if player else a.lineup_screen],
 		cup_screen]
+	if player and c.squad()[9].has("uid"): actions[4]=["PLAYER FILE",a.selection.biography.bind(a)]
 	for i in actions.size():
 		var x = 94+361*(i%2)
 		var y = 651+97*(i/2)

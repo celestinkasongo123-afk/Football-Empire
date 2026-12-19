@@ -1,0 +1,3039 @@
+{
+  "labels": {
+    "Q235411": "Guinea men's national football team",
+    "Q180305": "AS Monaco FC",
+    "Q483020": "Paris Saint-Germain FC",
+    "Q109500422": "AS Monaco FC II",
+    "Q1450568": "France national under-17 association football team",
+    "Q2701714": "France national under-19 association football team",
+    "Q47774": "France men's national association football team",
+    "Q8682": "Real Madrid Club de Fútbol",
+    "Q7156": "FC Barcelona",
+    "Q41420": "Borussia Dortmund",
+    "Q187528": "R.S.C. Anderlecht",
+    "Q1130849": "Liverpool F.C.",
+    "Q19444": "Birmingham City F.C.",
+    "Q47762": "England men's national association football team",
+    "Q42267": "Spain men's national football team",
+    "Q43310": "Germany men's national association football team",
+    "Q83459": "Brazil men's national football team",
+    "Q166776": "Belgium men's national football team",
+    "Q47050": "Netherlands national association football team",
+    "Q134916": "Uruguay men's national football team",
+    "Q207337": "Morocco men's national football team",
+    "Q163534": "Austria men's national football team",
+    "Q184387": "Norway men's national association football team",
+    "Q165141": "Switzerland men's national football team",
+    "Q483856": "Turkey men's national football team",
+    "Q336286": "defender",
+    "Q11681748": "winger",
+    "Q2183543": "left-footedness"
+  },
+  "license": "CC0-1.0",
+  "date": "2025-12-31",
+  "clubs": {
+    "es.real-madrid-cf": [
+      {
+        "uid": "Q73360",
+        "name": "Thibaut Courtois",
+        "dob": "1992-05-11",
+        "nation": "Belgium",
+        "citizenship": [
+          "Q31"
+        ],
+        "positions": [
+          "Q201330"
+        ],
+        "foot_ids": [],
+        "number": 1,
+        "slot": 0,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q8701",
+            "start": "2011-01-01",
+            "end": "2014-01-01",
+            "appearances": "+111",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q9616",
+            "start": "2011-00-00",
+            "end": "2018-08-00",
+            "appearances": "+126",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q166776",
+            "start": "2011-11-15",
+            "end": "",
+            "appearances": "+115",
+            "goals": "+0",
+            "as_of": "2026-07-18"
+          },
+          {
+            "team": "Q15224541",
+            "start": "2009-01-01",
+            "end": "2010-01-01",
+            "appearances": "+4",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q8682",
+            "start": "2018-08-00",
+            "end": "",
+            "appearances": "+240",
+            "goals": "+0",
+            "as_of": "2026-10-10"
+          },
+          {
+            "team": "Q216032",
+            "start": "2009-00-00",
+            "end": "2011-06-30",
+            "appearances": "+41",
+            "goals": "+0",
+            "as_of": ""
+          }
+        ],
+        "revision": 2582232723,
+        "updated": "2026-12-14T02:33:42Z",
+        "claim": "Q73360$0ebed26a-4f25-9d18-bb02-5f66ab8f04dd",
+        "source": "https://www.wikidata.org/wiki/Q73360"
+      },
+      {
+        "uid": "Q27569376",
+        "name": "Trent Alexander-Arnold",
+        "dob": "1998-10-07",
+        "nation": "England",
+        "citizenship": [
+          "Q145"
+        ],
+        "positions": [
+          "Q90173132",
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 12,
+        "slot": 1,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q1130849",
+            "start": "2016-00-00",
+            "end": "2025-00-00",
+            "appearances": "+259",
+            "goals": "+18",
+            "as_of": ""
+          },
+          {
+            "team": "Q4201740",
+            "start": "2013-00-00",
+            "end": "2014-00-00",
+            "appearances": "+6",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2752922",
+            "start": "2014-00-00",
+            "end": "2015-00-00",
+            "appearances": "+12",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1049171",
+            "start": "2016-00-00",
+            "end": "2016-00-00",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2358861",
+            "start": "2016-00-00",
+            "end": "2017-00-00",
+            "appearances": "+10",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q204238",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+3",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q47762",
+            "start": "2018-00-00",
+            "end": "",
+            "appearances": "+36",
+            "goals": "+4",
+            "as_of": "2026-10-06"
+          },
+          {
+            "team": "Q8682",
+            "start": "2025-00-00",
+            "end": "",
+            "appearances": "+26",
+            "goals": "+0",
+            "as_of": "2026-10-10"
+          }
+        ],
+        "revision": 2578262742,
+        "updated": "2026-12-05T17:00:34Z",
+        "claim": "Q27569376$7ebc8a9a-4043-1f9d-1b87-ad5dc3fbefe1",
+        "source": "https://www.wikidata.org/wiki/Q27569376"
+      },
+      {
+        "uid": "Q110001765",
+        "name": "Álvaro Fernández",
+        "dob": "2003-03-23",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q90173132"
+        ],
+        "foot_ids": [],
+        "number": 18,
+        "slot": 2,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q18656",
+            "start": "2022-00-00",
+            "end": "2024-06-00",
+            "appearances": "+0",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q19612",
+            "start": "2022-00-00",
+            "end": "2023-00-00",
+            "appearances": "+39",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q8812",
+            "start": "2023-00-00",
+            "end": "2024-00-00",
+            "appearances": "+14",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2310295",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1129595",
+            "start": "2023-00-00",
+            "end": "",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1322761",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q8760",
+            "start": "2012-00-00",
+            "end": "2017-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q8682",
+            "start": "2017-00-00",
+            "end": "2020-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q18656",
+            "start": "2020-00-00",
+            "end": "2022-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q131499",
+            "start": "2024-01-00",
+            "end": "2024-05-00",
+            "appearances": "+14",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q131499",
+            "start": "2024-06-00",
+            "end": "2025-07-00",
+            "appearances": "+32",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q8682",
+            "start": "2025-07-00",
+            "end": "",
+            "appearances": "+26",
+            "goals": "+1",
+            "as_of": "2025-01-22"
+          }
+        ],
+        "revision": 2546489798,
+        "updated": "2026-09-16T04:06:58Z",
+        "claim": "Q110001765$3ae2f028-4706-060d-0f9e-95903d685703",
+        "source": "https://www.wikidata.org/wiki/Q110001765"
+      },
+      {
+        "uid": "Q29950055",
+        "name": "Éder Militão",
+        "dob": "1998-01-18",
+        "nation": "Brazil",
+        "citizenship": [
+          "Q155"
+        ],
+        "positions": [
+          "Q268258"
+        ],
+        "foot_ids": [],
+        "number": 3,
+        "slot": 3,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q8682",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+134",
+            "goals": "+10",
+            "as_of": "2026-04-22"
+          },
+          {
+            "team": "Q83459",
+            "start": "2018-00-00",
+            "end": "",
+            "appearances": "+38",
+            "goals": "+2",
+            "as_of": "2025-11-18"
+          },
+          {
+            "team": "Q128446",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "+29",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q38568",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+49",
+            "goals": "+5",
+            "as_of": ""
+          },
+          {
+            "team": "Q2402747",
+            "start": "2015-00-00",
+            "end": "2015-00-00",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          }
+        ],
+        "revision": 2574762311,
+        "updated": "2026-11-25T08:46:43Z",
+        "claim": "Q29950055$2ad05949-33c7-43ac-b73e-ac937308dd57",
+        "source": "https://www.wikidata.org/wiki/Q29950055"
+      },
+      {
+        "uid": "Q122583363",
+        "name": "Raúl Asencio",
+        "dob": "2003-02-13",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q336286"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 4,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q113614701",
+            "start": "2022-00-00",
+            "end": "2023-00-00",
+            "appearances": "+29",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q12217",
+            "start": "2023-00-00",
+            "end": "2024-00-00",
+            "appearances": "+45",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q8682",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+43",
+            "goals": "+2",
+            "as_of": ""
+          }
+        ],
+        "revision": 2554252500,
+        "updated": "2026-10-07T00:55:20Z",
+        "claim": "Q122583363$2080eb0d-43bd-5708-a77b-ab2a7eee3d09",
+        "source": "https://www.wikidata.org/wiki/Q122583363"
+      },
+      {
+        "uid": "Q62960177",
+        "name": "Eduardo Camavinga",
+        "dob": "2002-11-10",
+        "nation": "France",
+        "citizenship": [
+          "Q142",
+          "Q974",
+          "Q916"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 6,
+        "slot": 5,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q8682",
+            "start": "2021-00-00",
+            "end": "",
+            "appearances": "+145",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q109507186",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "+13",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q19509",
+            "start": "2019-00-00",
+            "end": "2021-00-00",
+            "appearances": "+71",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q1277549",
+            "start": "2019-00-00",
+            "end": "2022-00-00",
+            "appearances": "+13",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q47774",
+            "start": "2020-00-00",
+            "end": "",
+            "appearances": "+29",
+            "goals": "+2",
+            "as_of": ""
+          }
+        ],
+        "revision": 2578616790,
+        "updated": "2026-12-06T15:47:57Z",
+        "claim": "Q62960177$8a91cb53-4924-45d5-95a3-3e238d3dc984",
+        "source": "https://www.wikidata.org/wiki/Q62960177"
+      },
+      {
+        "uid": "Q42728914",
+        "name": "Rodrygo",
+        "dob": "2001-01-09",
+        "nation": "Brazil",
+        "citizenship": [
+          "Q155",
+          "Q29"
+        ],
+        "positions": [
+          "Q11681748"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 6,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q8682",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+67",
+            "goals": "+33",
+            "as_of": "2026-03-03"
+          },
+          {
+            "team": "Q80955",
+            "start": "2017-00-00",
+            "end": "2019-00-00",
+            "appearances": "+41",
+            "goals": "+9",
+            "as_of": ""
+          },
+          {
+            "team": "Q83459",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+37",
+            "goals": "+9",
+            "as_of": "2025-11-18"
+          }
+        ],
+        "revision": 2584815853,
+        "updated": "2026-12-19T17:03:59Z",
+        "claim": "Q42728914$c2de28bc-3dc7-4f4b-ab0a-a3800db06bfc",
+        "source": "https://www.wikidata.org/wiki/Q42728914"
+      },
+      {
+        "uid": "Q66241169",
+        "name": "Jude Bellingham",
+        "dob": "2003-06-29",
+        "nation": "England",
+        "citizenship": [
+          "Q21"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 5,
+        "slot": 7,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q19444",
+            "start": "2019-00-00",
+            "end": "2020-00-00",
+            "appearances": "+41",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2020-00-00",
+            "end": "2023-00-00",
+            "appearances": "+92",
+            "goals": "+12",
+            "as_of": ""
+          },
+          {
+            "team": "Q4201740",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "+11",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q2752922",
+            "start": "2019-09-06",
+            "end": "2019-09-10",
+            "appearances": "+3",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q204238",
+            "start": "2020-09-04",
+            "end": "2020-10-13",
+            "appearances": "+4",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q47762",
+            "start": "2020-11-12",
+            "end": "",
+            "appearances": "+60",
+            "goals": "+14",
+            "as_of": "2026-10-07"
+          },
+          {
+            "team": "Q8682",
+            "start": "2023-00-00",
+            "end": "",
+            "appearances": "+95",
+            "goals": "+37",
+            "as_of": "2026-10-10"
+          }
+        ],
+        "revision": 2583715052,
+        "updated": "2026-12-16T21:12:10Z",
+        "claim": "Q66241169$b43be997-4b32-fdde-9f49-f04c86c67011",
+        "source": "https://www.wikidata.org/wiki/Q66241169"
+      },
+      {
+        "uid": "Q21621995",
+        "name": "Kylian Mbappé",
+        "dob": "1998-12-20",
+        "nation": "France",
+        "citizenship": [
+          "Q142",
+          "Q1009"
+        ],
+        "positions": [
+          "Q280658"
+        ],
+        "foot_ids": [],
+        "number": 10,
+        "slot": 8,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q109500422",
+            "start": "2015-00-00",
+            "end": "2016-00-00",
+            "appearances": "+12",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q180305",
+            "start": "2015-00-00",
+            "end": "2018-00-00",
+            "appearances": "+41",
+            "goals": "+16",
+            "as_of": ""
+          },
+          {
+            "team": "Q483020",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+27",
+            "goals": "+13",
+            "as_of": ""
+          },
+          {
+            "team": "Q483020",
+            "start": "2018-00-00",
+            "end": "2024-00-00",
+            "appearances": "+178",
+            "goals": "+162",
+            "as_of": ""
+          },
+          {
+            "team": "Q8682",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+79",
+            "goals": "+70",
+            "as_of": "2026-11-28"
+          },
+          {
+            "team": "Q1450568",
+            "start": "2014-00-00",
+            "end": "2014-00-00",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2701714",
+            "start": "2016-00-00",
+            "end": "2016-00-00",
+            "appearances": "+11",
+            "goals": "+7",
+            "as_of": ""
+          },
+          {
+            "team": "Q47774",
+            "start": "2017-00-00",
+            "end": "",
+            "appearances": "+107",
+            "goals": "+67",
+            "as_of": "2026-09-25"
+          }
+        ],
+        "revision": 2582130597,
+        "updated": "2026-12-13T20:09:06Z",
+        "claim": "Q21621995$8c0d23f3-4c23-2743-6d66-3aa42aabc9cc",
+        "source": "https://www.wikidata.org/wiki/Q21621995"
+      },
+      {
+        "uid": "Q28973866",
+        "name": "Vinícius Júnior",
+        "dob": "2000-07-12",
+        "nation": "Brazil",
+        "citizenship": [
+          "Q155",
+          "Q29"
+        ],
+        "positions": [
+          "Q8025128",
+          "Q280658"
+        ],
+        "foot_ids": [],
+        "number": 7,
+        "slot": 10,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q8682",
+            "start": "2018-00-00",
+            "end": "",
+            "appearances": "+250",
+            "goals": "+78",
+            "as_of": "2026-10-10"
+          },
+          {
+            "team": "Q17479",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+50",
+            "goals": "+11",
+            "as_of": ""
+          },
+          {
+            "team": "Q83459",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+57",
+            "goals": "+14",
+            "as_of": "2026-10-04"
+          },
+          {
+            "team": "Q12217",
+            "start": "2018-00-00",
+            "end": "2018-00-00",
+            "appearances": "+5",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q4958687",
+            "start": "2015-00-00",
+            "end": "2016-00-00",
+            "appearances": "+10",
+            "goals": "+7",
+            "as_of": ""
+          },
+          {
+            "team": "Q2402747",
+            "start": "2016-00-00",
+            "end": "2017-00-00",
+            "appearances": "+19",
+            "goals": "+17",
+            "as_of": ""
+          },
+          {
+            "team": "Q2308235",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "+4",
+            "goals": "+0",
+            "as_of": ""
+          }
+        ],
+        "revision": 2579037962,
+        "updated": "2026-12-07T18:44:45Z",
+        "claim": "Q28973866$a04ede37-cbe3-429f-9e82-a48381c326bf",
+        "source": "https://www.wikidata.org/wiki/Q28973866"
+      },
+      {
+        "uid": "Q108159340",
+        "name": "Αrda Güler",
+        "dob": "2005-02-25",
+        "nation": "Turkey",
+        "citizenship": [
+          "Q43"
+        ],
+        "positions": [
+          "Q90326494"
+        ],
+        "foot_ids": [],
+        "number": 15,
+        "slot": 14,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q6601875",
+            "start": "2021-00-00",
+            "end": "2023-07-00",
+            "appearances": "+32",
+            "goals": "+7",
+            "as_of": ""
+          },
+          {
+            "team": "Q3590479",
+            "start": "2021-09-00",
+            "end": "2022-03-00",
+            "appearances": "+10",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q483856",
+            "start": "2022-11-00",
+            "end": "",
+            "appearances": "+38",
+            "goals": "+8",
+            "as_of": "2026-11-15"
+          },
+          {
+            "team": "Q8682",
+            "start": "2023-07-00",
+            "end": "",
+            "appearances": "+85",
+            "goals": "+16",
+            "as_of": "2026-11-28"
+          }
+        ],
+        "revision": 2581954887,
+        "updated": "2026-12-13T09:54:54Z",
+        "claim": "Q108159340$9f95afed-4b16-ab09-8c94-67c0f133674c",
+        "source": "https://www.wikidata.org/wiki/Q108159340"
+      },
+      {
+        "uid": "Q26973015",
+        "name": "Brahim Díaz",
+        "dob": "1999-08-03",
+        "nation": "Morocco",
+        "citizenship": [
+          "Q1028",
+          "Q29"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 21,
+        "slot": 17,
+        "team": "Q8682",
+        "history": [
+          {
+            "team": "Q50602",
+            "start": "2016-00-00",
+            "end": "2019-00-00",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q8682",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+110",
+            "goals": "+14",
+            "as_of": "2026-09-15"
+          },
+          {
+            "team": "Q1543",
+            "start": "2020-00-00",
+            "end": "2023-00-00",
+            "appearances": "+91",
+            "goals": "+13",
+            "as_of": ""
+          },
+          {
+            "team": "Q2310295",
+            "start": "2016-00-00",
+            "end": "2017-00-00",
+            "appearances": "+10",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q2713491",
+            "start": "2016-00-00",
+            "end": "2018-00-00",
+            "appearances": "+10",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q1129595",
+            "start": "2017-00-00",
+            "end": "2021-00-00",
+            "appearances": "+8",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q42267",
+            "start": "2021-00-00",
+            "end": "2021-00-00",
+            "appearances": "+1",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q207337",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+34",
+            "goals": "+15",
+            "as_of": "2026-10-05"
+          }
+        ],
+        "revision": 2575790973,
+        "updated": "2026-11-28T14:02:04Z",
+        "claim": "Q26973015$d2c9992d-4f23-19be-97c3-06febd1228cf",
+        "source": "https://www.wikidata.org/wiki/Q26973015"
+      }
+    ],
+    "es.fc-barcelona": [
+      {
+        "uid": "Q160472",
+        "name": "Marc-André ter Stegen",
+        "dob": "1992-04-30",
+        "nation": "Germany",
+        "citizenship": [
+          "Q183"
+        ],
+        "positions": [
+          "Q201330"
+        ],
+        "foot_ids": [],
+        "number": 1,
+        "slot": 0,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q7156",
+            "start": "2014-01-01",
+            "end": "",
+            "appearances": "+291",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q43310",
+            "start": "2012-05-26",
+            "end": "",
+            "appearances": "+44",
+            "goals": "+0",
+            "as_of": "2026-01-20"
+          },
+          {
+            "team": "Q101959",
+            "start": "2011-01-01",
+            "end": "2014-01-01",
+            "appearances": "+108",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q314851",
+            "start": "2012-01-01",
+            "end": "2015-01-01",
+            "appearances": "+13",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1202759",
+            "start": "2007-01-01",
+            "end": "2008-01-01",
+            "appearances": "+7",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q319699",
+            "start": "2008-01-01",
+            "end": "2009-01-01",
+            "appearances": "+16",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2016992",
+            "start": "2009-01-01",
+            "end": "2010-01-01",
+            "appearances": "+8",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q324854",
+            "start": "2010-01-01",
+            "end": "2011-01-01",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q13397712",
+            "start": "2009-00-00",
+            "end": "2011-00-00",
+            "appearances": "+18",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q101959",
+            "start": "1996-00-00",
+            "end": "2010-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2574246410,
+        "updated": "2026-11-24T01:25:46Z",
+        "claim": "Q160472$5F75A07B-B663-4498-8044-1C152CC25289",
+        "source": "https://www.wikidata.org/wiki/Q160472"
+      },
+      {
+        "uid": "Q47170176",
+        "name": "Jules Koundé",
+        "dob": "1998-11-12",
+        "nation": "France",
+        "citizenship": [
+          "Q142",
+          "Q962"
+        ],
+        "positions": [
+          "Q336286"
+        ],
+        "foot_ids": [],
+        "number": 23,
+        "slot": 1,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q172476",
+            "start": "2017-00-00",
+            "end": "2019-00-00",
+            "appearances": "+55",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q10329",
+            "start": "2019-07-03",
+            "end": "2022-08-27",
+            "appearances": "+95",
+            "goals": "+5",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2022-08-27",
+            "end": "",
+            "appearances": "+131",
+            "goals": "+6",
+            "as_of": "2026-10-10"
+          },
+          {
+            "team": "Q47774",
+            "start": "2021-00-00",
+            "end": "",
+            "appearances": "+58",
+            "goals": "+0",
+            "as_of": "2026-10-06"
+          },
+          {
+            "team": "Q2945334",
+            "start": "2016-00-00",
+            "end": "2017-00-00",
+            "appearances": "+29",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q1277549",
+            "start": "2020-00-00",
+            "end": "2021-00-00",
+            "appearances": "+8",
+            "goals": "+1",
+            "as_of": ""
+          }
+        ],
+        "revision": 2582967965,
+        "updated": "2026-12-15T11:28:02Z",
+        "claim": "Q47170176$b5b4ae32-4272-e7c3-9196-2901e9de8d7f",
+        "source": "https://www.wikidata.org/wiki/Q47170176"
+      },
+      {
+        "uid": "Q105681392",
+        "name": "Alejandro Balde",
+        "dob": "2003-10-18",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29",
+          "Q786"
+        ],
+        "positions": [
+          "Q90173132"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 2,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q7156",
+            "start": "2011-00-00",
+            "end": "2021-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q8780",
+            "start": "2010-00-00",
+            "end": "2011-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q8347106",
+            "start": "2009-00-00",
+            "end": "2010-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2021-00-00",
+            "end": "",
+            "appearances": "+117",
+            "goals": "+1",
+            "as_of": "2026-09-17"
+          },
+          {
+            "team": "Q10467",
+            "start": "2020-00-00",
+            "end": "2022-00-00",
+            "appearances": "+29",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q42267",
+            "start": "2022-00-00",
+            "end": "2023-00-00",
+            "appearances": "+7",
+            "goals": "+0",
+            "as_of": "2023-10-12"
+          }
+        ],
+        "revision": 2557271829,
+        "updated": "2026-10-15T10:45:46Z",
+        "claim": "Q105681392$D8B42F9B-4168-486B-8715-794EEE52D7CE",
+        "source": "https://www.wikidata.org/wiki/Q105681392"
+      },
+      {
+        "uid": "Q118473161",
+        "name": "Pau Cubarsí",
+        "dob": "2007-01-22",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q268258"
+        ],
+        "foot_ids": [],
+        "number": 5,
+        "slot": 3,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q7156",
+            "start": "2023-00-00",
+            "end": "",
+            "appearances": "+94",
+            "goals": "+1",
+            "as_of": "2026-11-08"
+          },
+          {
+            "team": "Q6124177",
+            "start": "2022-00-00",
+            "end": "2022-00-00",
+            "appearances": "+6",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q3873503",
+            "start": "2022-00-00",
+            "end": "2022-00-00",
+            "appearances": "+4",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q2310295",
+            "start": "2022-00-00",
+            "end": "2023-00-00",
+            "appearances": "+18",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q42267",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+25",
+            "goals": "+0",
+            "as_of": "2026-11-15"
+          },
+          {
+            "team": "Q10467",
+            "start": "2023-00-00",
+            "end": "2024-00-00",
+            "appearances": "+9",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1129595",
+            "start": "2024-00-00",
+            "end": "2024-00-00",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2637337",
+            "start": "2024-00-00",
+            "end": "2024-00-00",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q11945",
+            "start": "2014-00-00",
+            "end": "2018-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2582761379,
+        "updated": "2026-12-15T02:11:40Z",
+        "claim": "Q118473161$ad73779b-49f6-01ce-05c9-80980c6196e3",
+        "source": "https://www.wikidata.org/wiki/Q118473161"
+      },
+      {
+        "uid": "Q56332606",
+        "name": "Ronald Araújo",
+        "dob": "1999-03-07",
+        "nation": "Uruguay",
+        "citizenship": [
+          "Q77"
+        ],
+        "positions": [
+          "Q336286",
+          "Q268258"
+        ],
+        "foot_ids": [],
+        "number": 4,
+        "slot": 4,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q1022933",
+            "start": "2016-00-00",
+            "end": "2017-00-00",
+            "appearances": "+17",
+            "goals": "+7",
+            "as_of": ""
+          },
+          {
+            "team": "Q1022910",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+27",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+143",
+            "goals": "+11",
+            "as_of": ""
+          },
+          {
+            "team": "Q2442864",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "+12",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q10467",
+            "start": "2018-00-00",
+            "end": "2020-00-00",
+            "appearances": "+42",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q20831422",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+6",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q134916",
+            "start": "2020-00-00",
+            "end": "",
+            "appearances": "+27",
+            "goals": "+1",
+            "as_of": ""
+          }
+        ],
+        "revision": 2582292810,
+        "updated": "2026-12-14T05:03:54Z",
+        "claim": "Q56332606$03a176ff-4271-4355-9e6c-f22a80007bb5",
+        "source": "https://www.wikidata.org/wiki/Q56332606"
+      },
+      {
+        "uid": "Q19898898",
+        "name": "Frenkie de Jong",
+        "dob": "1997-05-12",
+        "nation": "Netherlands",
+        "citizenship": [
+          "Q29999"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 5,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q332664",
+            "start": "2015-00-00",
+            "end": "2015-01-01",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q514714",
+            "start": "2015-01-01",
+            "end": "2016-00-00",
+            "appearances": "+8",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2019-00-00",
+            "end": "",
+            "appearances": "+202",
+            "goals": "+15",
+            "as_of": "2026-05-23"
+          },
+          {
+            "team": "Q81888",
+            "start": "2016-00-00",
+            "end": "2019-00-00",
+            "appearances": "+57",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q47050",
+            "start": "2018-00-00",
+            "end": "",
+            "appearances": "+70",
+            "goals": "+2",
+            "as_of": "2026-06-30"
+          },
+          {
+            "team": "Q1811026",
+            "start": "2017-00-00",
+            "end": "2017-00-00",
+            "appearances": "+6",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q1770361",
+            "start": "2015-00-00",
+            "end": "2016-00-00",
+            "appearances": "+46",
+            "goals": "+8",
+            "as_of": ""
+          }
+        ],
+        "revision": 2576001536,
+        "updated": "2026-11-29T08:47:37Z",
+        "claim": "Q19898898$e3340b71-4b15-a380-c463-1103e3002b66",
+        "source": "https://www.wikidata.org/wiki/Q19898898"
+      },
+      {
+        "uid": "Q113704154",
+        "name": "Lamine Yamal",
+        "dob": "2007-07-13",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29",
+          "Q983",
+          "Q1028"
+        ],
+        "positions": [
+          "Q11681748"
+        ],
+        "foot_ids": [
+          "Q2183543"
+        ],
+        "number": 10,
+        "slot": 6,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q6124177",
+            "start": "2022-02-01",
+            "end": "2022-05-05",
+            "appearances": "+6",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q3873503",
+            "start": "2021-09-21",
+            "end": "2021-11-26",
+            "appearances": "+4",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q2310295",
+            "start": "2022-10-16",
+            "end": "2023-05-30",
+            "appearances": "+10",
+            "goals": "+8",
+            "as_of": ""
+          },
+          {
+            "team": "Q2713491",
+            "start": "2022-10-25",
+            "end": "2022-10-25",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q42267",
+            "start": "2023-09-08",
+            "end": "",
+            "appearances": "+37",
+            "goals": "+11",
+            "as_of": "2026-10-07"
+          },
+          {
+            "team": "Q7156",
+            "start": "2023-07-01",
+            "end": "",
+            "appearances": "+109",
+            "goals": "+37",
+            "as_of": "2026-10-10"
+          },
+          {
+            "team": "Q10467",
+            "start": "2023-00-00",
+            "end": "2023-00-00",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q6124177",
+            "start": "2021-00-00",
+            "end": "2021-00-00",
+            "appearances": "+6",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q13562063",
+            "start": "2014-00-00",
+            "end": "2023-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2582180131,
+        "updated": "2026-12-13T22:45:48Z",
+        "claim": "Q113704154$2a8f5e2a-4a4a-b6a0-1eee-472b8d8dce02",
+        "source": "https://www.wikidata.org/wiki/Q113704154"
+      },
+      {
+        "uid": "Q66606355",
+        "name": "Pedri",
+        "dob": "2002-11-25",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q1109563"
+        ],
+        "foot_ids": [],
+        "number": 8,
+        "slot": 7,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q11979",
+            "start": "2019-00-00",
+            "end": "2020-00-00",
+            "appearances": "+36",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2020-00-00",
+            "end": "",
+            "appearances": "+173",
+            "goals": "+23",
+            "as_of": "2026-10-10"
+          },
+          {
+            "team": "Q2310295",
+            "start": "2019-00-00",
+            "end": "2019-00-00",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": "2019-00-00"
+          },
+          {
+            "team": "Q3589784",
+            "start": "2019-00-00",
+            "end": "2019-00-00",
+            "appearances": "+2",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q2713491",
+            "start": "2020-00-00",
+            "end": "2020-00-00",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1129595",
+            "start": "2020-00-00",
+            "end": "2020-00-00",
+            "appearances": "+4",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2637337",
+            "start": "2021-00-00",
+            "end": "2021-00-00",
+            "appearances": "+7",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q42267",
+            "start": "2021-03-25",
+            "end": "",
+            "appearances": "+53",
+            "goals": "+6",
+            "as_of": "2026-10-07"
+          },
+          {
+            "team": "Q7864301",
+            "start": "2013-00-00",
+            "end": "2015-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q5010092",
+            "start": "2015-00-00",
+            "end": "2018-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q11979",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2575781727,
+        "updated": "2026-11-28T13:29:10Z",
+        "claim": "Q66606355$1192bec5-48a7-efc0-2f13-e8424eea5eb1",
+        "source": "https://www.wikidata.org/wiki/Q66606355"
+      },
+      {
+        "uid": "Q188997",
+        "name": "Wojciech Szczęsny",
+        "dob": "1990-04-18",
+        "nation": "Poland",
+        "citizenship": [
+          "Q36"
+        ],
+        "positions": [
+          "Q201330"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 11,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q19571",
+            "start": "2009-01-01",
+            "end": "2010-01-01",
+            "appearances": "+28",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q166196",
+            "start": "2009-01-01",
+            "end": "2024-00-00",
+            "appearances": "+84",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2739",
+            "start": "2015-01-01",
+            "end": "2017-05-30",
+            "appearances": "+72",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q3873552",
+            "start": "2007-01-01",
+            "end": "2010-01-01",
+            "appearances": "+4",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1780231",
+            "start": "2009-01-01",
+            "end": "2012-01-01",
+            "appearances": "+7",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q9617",
+            "start": "2006-00-00",
+            "end": "2017-07-00",
+            "appearances": "+132",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1422",
+            "start": "2017-07-00",
+            "end": "2024-06-00",
+            "appearances": "+200",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2024-10-00",
+            "end": "",
+            "appearances": "+24",
+            "goals": "+0",
+            "as_of": "2025-11-09"
+          }
+        ],
+        "revision": 2573206035,
+        "updated": "2026-11-21T13:05:58Z",
+        "claim": "Q188997$8b55d043-4261-246e-3f9f-d86afbecd18d",
+        "source": "https://www.wikidata.org/wiki/Q188997"
+      },
+      {
+        "uid": "Q59938996",
+        "name": "Eric García",
+        "dob": "2001-01-09",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q268258"
+        ],
+        "foot_ids": [],
+        "number": 24,
+        "slot": 12,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q50602",
+            "start": "2018-00-00",
+            "end": "2021-00-00",
+            "appearances": "+19",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2021-00-00",
+            "end": "",
+            "appearances": "+113",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q11945",
+            "start": "2023-00-00",
+            "end": "2024-00-00",
+            "appearances": "+32",
+            "goals": "+5",
+            "as_of": ""
+          },
+          {
+            "team": "Q1129595",
+            "start": "2019-00-00",
+            "end": "2019-00-00",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2637337",
+            "start": "2021-00-00",
+            "end": "2024-00-00",
+            "appearances": "+12",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q42267",
+            "start": "2020-09-06",
+            "end": "",
+            "appearances": "+21",
+            "goals": "+0",
+            "as_of": "2026-07-09"
+          },
+          {
+            "team": "Q17228",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          }
+        ],
+        "revision": 2581800535,
+        "updated": "2026-12-13T00:23:46Z",
+        "claim": "Q59938996$84509d4d-4390-f8d7-9195-3dab50cdf3b4",
+        "source": "https://www.wikidata.org/wiki/Q59938996"
+      },
+      {
+        "uid": "Q108111889",
+        "name": "Gavi",
+        "dob": "2004-08-05",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 6,
+        "slot": 14,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q10467",
+            "start": "2020-00-00",
+            "end": "2021-00-00",
+            "appearances": "+3",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2021-08-00",
+            "end": "",
+            "appearances": "+121",
+            "goals": "+6",
+            "as_of": "2026-09-17"
+          },
+          {
+            "team": "Q42267",
+            "start": "2021-10-06",
+            "end": "",
+            "appearances": "+32",
+            "goals": "+5",
+            "as_of": "2026-07-19"
+          },
+          {
+            "team": "Q6124177",
+            "start": "2018-00-00",
+            "end": "2020-00-00",
+            "appearances": "+4",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q3873503",
+            "start": "2019-00-00",
+            "end": "2020-00-00",
+            "appearances": "+7",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q3589784",
+            "start": "2020-00-00",
+            "end": "2021-00-00",
+            "appearances": "+3",
+            "goals": "+0",
+            "as_of": ""
+          }
+        ],
+        "revision": 2579487136,
+        "updated": "2026-12-08T19:41:08Z",
+        "claim": "Q108111889$9bbd14d6-43ea-2009-2eb6-3aff3862a5c8",
+        "source": "https://www.wikidata.org/wiki/Q108111889"
+      },
+      {
+        "uid": "Q121982284",
+        "name": "Marc Bernal",
+        "dob": "2007-05-26",
+        "nation": "Spain",
+        "citizenship": [
+          "Q29"
+        ],
+        "positions": [
+          "Q18691898"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 15,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q10467",
+            "start": "2023-00-00",
+            "end": "",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q2310295",
+            "start": "2023-00-00",
+            "end": "2023-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2579367110,
+        "updated": "2026-12-08T13:29:10Z",
+        "claim": "Q121982284$8bb317ff-4bfa-160a-c0da-ac61ee8548b7",
+        "source": "https://www.wikidata.org/wiki/Q121982284"
+      },
+      {
+        "uid": "Q109659531",
+        "name": "Roony Bardghji",
+        "dob": "2005-11-15",
+        "nation": "Sweden",
+        "citizenship": [
+          "Q34",
+          "Q858",
+          "Q817"
+        ],
+        "positions": [
+          "Q280658"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 17,
+        "team": "Q7156",
+        "history": [
+          {
+            "team": "Q188430",
+            "start": "2021-00-00",
+            "end": "2025-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q7156",
+            "start": "2025-00-00",
+            "end": "",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q3590410",
+            "start": "2021-00-00",
+            "end": "2022-00-00",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          },
+          {
+            "team": "Q2255267",
+            "start": "2022-00-00",
+            "end": "",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2579410978,
+        "updated": "2026-12-08T16:13:32Z",
+        "claim": "Q109659531$28799024-4d5e-c534-36ab-2e0d23f09706",
+        "source": "https://www.wikidata.org/wiki/Q109659531"
+      }
+    ],
+    "de.borussia-dortmund": [
+      {
+        "uid": "Q36184031",
+        "name": "Gregor Kobel",
+        "dob": "1997-12-06",
+        "nation": "Switzerland",
+        "citizenship": [
+          "Q39"
+        ],
+        "positions": [
+          "Q201330"
+        ],
+        "foot_ids": [],
+        "number": 1,
+        "slot": 0,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q22707",
+            "start": "2016-07-01",
+            "end": "2020-06-30",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q4512",
+            "start": "2019-07-01",
+            "end": "2020-06-30",
+            "appearances": "+31",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2021-07-01",
+            "end": "",
+            "appearances": "+154",
+            "goals": "+0",
+            "as_of": "2026-10-09"
+          },
+          {
+            "team": "Q678582",
+            "start": "2016-00-00",
+            "end": "2018-00-00",
+            "appearances": "+9",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q165141",
+            "start": "2021-00-00",
+            "end": "",
+            "appearances": "+30",
+            "goals": "+0",
+            "as_of": "2026-10-03"
+          },
+          {
+            "team": "Q15755",
+            "start": "2019-00-00",
+            "end": "2019-00-00",
+            "appearances": "+16",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q4512",
+            "start": "2020-00-00",
+            "end": "2021-00-00",
+            "appearances": "+33",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q97905916",
+            "start": "2019-01-03",
+            "end": "2019-06-30",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2575795008,
+        "updated": "2026-11-28T14:16:27Z",
+        "claim": "Q36184031$17d917db-4523-b105-6815-73a9959db145",
+        "source": "https://www.wikidata.org/wiki/Q36184031"
+      },
+      {
+        "uid": "Q28717698",
+        "name": "Julian Ryerson",
+        "dob": "1997-11-17",
+        "nation": "Norway",
+        "citizenship": [
+          "Q20"
+        ],
+        "positions": [
+          "Q336286"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 1,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q211177",
+            "start": "2015-00-00",
+            "end": "2018-00-00",
+            "appearances": "+63",
+            "goals": "+7",
+            "as_of": ""
+          },
+          {
+            "team": "Q2446294",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+13",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q141971",
+            "start": "2018-00-00",
+            "end": "2023-00-00",
+            "appearances": "+87",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q3873528",
+            "start": "2015-00-00",
+            "end": "2016-00-00",
+            "appearances": "+4",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q3873512",
+            "start": "2015-00-00",
+            "end": "2015-00-00",
+            "appearances": "+12",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2023-00-00",
+            "end": "",
+            "appearances": "+78",
+            "goals": "+7",
+            "as_of": ""
+          },
+          {
+            "team": "Q184387",
+            "start": "2020-00-00",
+            "end": "",
+            "appearances": "+39",
+            "goals": "+1",
+            "as_of": ""
+          }
+        ],
+        "revision": 2575404193,
+        "updated": "2026-11-27T06:34:29Z",
+        "claim": "Q28717698$6c7a6742-48e5-9936-dc75-9cbcf279c8e2",
+        "source": "https://www.wikidata.org/wiki/Q28717698"
+      },
+      {
+        "uid": "Q62015814",
+        "name": "Nico Schlotterbeck",
+        "dob": "1999-12-01",
+        "nation": "Germany",
+        "citizenship": [
+          "Q183"
+        ],
+        "positions": [
+          "Q268258"
+        ],
+        "foot_ids": [],
+        "number": 4,
+        "slot": 3,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q20631356",
+            "start": "2018-00-00",
+            "end": "2020-00-00",
+            "appearances": "+25",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q106394",
+            "start": "2019-00-00",
+            "end": "2022-00-00",
+            "appearances": "+49",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q141971",
+            "start": "2020-00-00",
+            "end": "2021-00-00",
+            "appearances": "+16",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2022-00-00",
+            "end": "",
+            "appearances": "+115",
+            "goals": "+12",
+            "as_of": "2026-10-09"
+          },
+          {
+            "team": "Q2016992",
+            "start": "2017-00-00",
+            "end": "2017-00-00",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q324854",
+            "start": "2017-00-00",
+            "end": "2018-00-00",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q316497",
+            "start": "2018-00-00",
+            "end": "2018-00-00",
+            "appearances": "+3",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q314851",
+            "start": "2019-00-00",
+            "end": "2021-00-00",
+            "appearances": "+13",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q43310",
+            "start": "2022-00-00",
+            "end": "",
+            "appearances": "+30",
+            "goals": "+1",
+            "as_of": "2026-09-25"
+          }
+        ],
+        "revision": 2576000539,
+        "updated": "2026-11-29T08:42:23Z",
+        "claim": "Q62015814$8d03d474-4e12-d61e-91fe-be0e0fa30653",
+        "source": "https://www.wikidata.org/wiki/Q62015814"
+      },
+      {
+        "uid": "Q27694",
+        "name": "Emre Can",
+        "dob": "1994-01-12",
+        "nation": "Germany",
+        "citizenship": [
+          "Q183",
+          "Q43"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 23,
+        "slot": 5,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q15789",
+            "start": "2012-01-01",
+            "end": "2013-01-01",
+            "appearances": "+4",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q43310",
+            "start": "2015-01-01",
+            "end": "",
+            "appearances": "+48",
+            "goals": "+2",
+            "as_of": "2024-09-10"
+          },
+          {
+            "team": "Q1130849",
+            "start": "2014-01-01",
+            "end": "2018-00-00",
+            "appearances": "+115",
+            "goals": "+10",
+            "as_of": ""
+          },
+          {
+            "team": "Q994701",
+            "start": "2011-01-01",
+            "end": "2013-01-01",
+            "appearances": "+31",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q104761",
+            "start": "2013-01-01",
+            "end": "2014-01-01",
+            "appearances": "+29",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q314851",
+            "start": "2013-01-01",
+            "end": "2015-00-00",
+            "appearances": "+13",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q113136",
+            "start": "2009-01-01",
+            "end": "2009-01-01",
+            "appearances": "+1",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1202759",
+            "start": "2009-01-01",
+            "end": "2010-01-01",
+            "appearances": "+8",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q319699",
+            "start": "2010-01-01",
+            "end": "2011-01-01",
+            "appearances": "+23",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q324854",
+            "start": "2012-01-01",
+            "end": "2013-01-01",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1422",
+            "start": "2018-00-00",
+            "end": "2020-00-00",
+            "appearances": "+37",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2020-01-00",
+            "end": "2020-06-00",
+            "appearances": "+12",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2020-07-00",
+            "end": "",
+            "appearances": "+144",
+            "goals": "+16",
+            "as_of": "2026-02-28"
+          }
+        ],
+        "revision": 2574641026,
+        "updated": "2026-11-25T01:12:41Z",
+        "claim": "Q27694$4afde3b6-4dfa-807f-e624-a507b3506c9e",
+        "source": "https://www.wikidata.org/wiki/Q27694"
+      },
+      {
+        "uid": "Q472300",
+        "name": "Marcel Sabitzer",
+        "dob": "1994-03-17",
+        "nation": "Austria",
+        "citizenship": [
+          "Q40"
+        ],
+        "positions": [
+          "Q280658"
+        ],
+        "foot_ids": [],
+        "number": 20,
+        "slot": 7,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q131215",
+            "start": "2013-01-01",
+            "end": "2014-01-01",
+            "appearances": "+45",
+            "goals": "+10",
+            "as_of": ""
+          },
+          {
+            "team": "Q698702",
+            "start": "2010-01-01",
+            "end": "2013-00-00",
+            "appearances": "+45",
+            "goals": "+11",
+            "as_of": ""
+          },
+          {
+            "team": "Q702455",
+            "start": "2014-05-30",
+            "end": "2021-00-00",
+            "appearances": "+177",
+            "goals": "+40",
+            "as_of": ""
+          },
+          {
+            "team": "Q994811",
+            "start": "2014-07-01",
+            "end": "2015-01-01",
+            "appearances": "+33",
+            "goals": "+19",
+            "as_of": ""
+          },
+          {
+            "team": "Q24175101",
+            "start": "2009-01-01",
+            "end": "2010-01-01",
+            "appearances": "+7",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q4825450",
+            "start": "2010-01-01",
+            "end": "2011-01-01",
+            "appearances": "+9",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q302954",
+            "start": "2011-01-01",
+            "end": "2011-01-01",
+            "appearances": "+2",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q302977",
+            "start": "2012-04-11",
+            "end": "2013-01-01",
+            "appearances": "+4",
+            "goals": "+5",
+            "as_of": ""
+          },
+          {
+            "team": "Q303033",
+            "start": "2012-09-07",
+            "end": "2013-00-00",
+            "appearances": "+7",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q163534",
+            "start": "2012-06-05",
+            "end": "",
+            "appearances": "+102",
+            "goals": "+27",
+            "as_of": "2026-07-03"
+          },
+          {
+            "team": "Q15789",
+            "start": "2021-08-30",
+            "end": "2023-07-24",
+            "appearances": "+40",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q18656",
+            "start": "2023-02-01",
+            "end": "2023-06-30",
+            "appearances": "+11",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2023-07-24",
+            "end": "",
+            "appearances": "+81",
+            "goals": "+6",
+            "as_of": "2026-10-09"
+          }
+        ],
+        "revision": 2576016362,
+        "updated": "2026-11-29T09:54:20Z",
+        "claim": "Q472300$e8a9306b-4bbe-22b4-1004-1aef0322b61f",
+        "source": "https://www.wikidata.org/wiki/Q472300"
+      },
+      {
+        "uid": "Q18637429",
+        "name": "Serhou Guirassy",
+        "dob": "1996-03-12",
+        "nation": "Guinea",
+        "citizenship": [
+          "Q142",
+          "Q1006"
+        ],
+        "positions": [
+          "Q280658"
+        ],
+        "foot_ids": [],
+        "number": 9,
+        "slot": 8,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q760736",
+            "start": "2013-01-01",
+            "end": "2015-01-01",
+            "appearances": "+33",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q19516",
+            "start": "2015-01-01",
+            "end": "2016-00-00",
+            "appearances": "+8",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q182876",
+            "start": "2016-01-20",
+            "end": "2016-06-30",
+            "appearances": "+16",
+            "goals": "+8",
+            "as_of": ""
+          },
+          {
+            "team": "Q3590033",
+            "start": "2012-01-01",
+            "end": "2012-01-01",
+            "appearances": "+4",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q2701714",
+            "start": "2014-01-01",
+            "end": "2015-01-01",
+            "appearances": "+11",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q1344163",
+            "start": "2015-01-01",
+            "end": "2016-00-00",
+            "appearances": "+9",
+            "goals": "+4",
+            "as_of": ""
+          },
+          {
+            "team": "Q104770",
+            "start": "2016-00-00",
+            "end": "2019-00-00",
+            "appearances": "+37",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q19509",
+            "start": "2020-08-27",
+            "end": "2023-07-01",
+            "appearances": "+65",
+            "goals": "+19",
+            "as_of": ""
+          },
+          {
+            "team": "Q866884",
+            "start": "2019-01-31",
+            "end": "2020-08-27",
+            "appearances": "+37",
+            "goals": "+13",
+            "as_of": ""
+          },
+          {
+            "team": "Q4512",
+            "start": "2022-09-01",
+            "end": "2023-06-30",
+            "appearances": "+22",
+            "goals": "+11",
+            "as_of": ""
+          },
+          {
+            "team": "Q4512",
+            "start": "2023-07-01",
+            "end": "2024-07-18",
+            "appearances": "+28",
+            "goals": "+28",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2024-07-18",
+            "end": "",
+            "appearances": "+61",
+            "goals": "+36",
+            "as_of": "2026-05-03"
+          },
+          {
+            "team": "Q235411",
+            "start": "2022-00-00",
+            "end": "",
+            "appearances": "+28",
+            "goals": "+11",
+            "as_of": "2026-03-31"
+          }
+        ],
+        "revision": 2581882965,
+        "updated": "2026-12-13T05:44:24Z",
+        "claim": "Q18637429$2fae538a-4ab4-054a-47b9-fafd782986bf",
+        "source": "https://www.wikidata.org/wiki/Q18637429"
+      },
+      {
+        "uid": "Q56424307",
+        "name": "Karim Adeyemi",
+        "dob": "2002-01-18",
+        "nation": "Germany",
+        "citizenship": [
+          "Q183"
+        ],
+        "positions": [
+          "Q280658",
+          "Q11681748"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 10,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q1387293",
+            "start": "2018-07-02",
+            "end": "2020-00-00",
+            "appearances": "+35",
+            "goals": "+15",
+            "as_of": ""
+          },
+          {
+            "team": "Q994811",
+            "start": "2018-07-01",
+            "end": "2022-00-00",
+            "appearances": "+68",
+            "goals": "+27",
+            "as_of": ""
+          },
+          {
+            "team": "Q319699",
+            "start": "2018-00-00",
+            "end": "2019-00-00",
+            "appearances": "+7",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q314851",
+            "start": "2021-00-00",
+            "end": "2024-00-00",
+            "appearances": "+5",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q43310",
+            "start": "2021-09-05",
+            "end": "",
+            "appearances": "+11",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2022-00-00",
+            "end": "2026-07-00",
+            "appearances": "+98",
+            "goals": "+23",
+            "as_of": ""
+          }
+        ],
+        "revision": 2579355157,
+        "updated": "2026-12-08T12:39:58Z",
+        "claim": "Q56424307$a10af976-42bb-60b0-7e7d-9493cc2b58f2",
+        "source": "https://www.wikidata.org/wiki/Q56424307"
+      },
+      {
+        "uid": "Q110483835",
+        "name": "Jobe Bellingham",
+        "dob": "2005-09-23",
+        "nation": "England",
+        "citizenship": [
+          "Q145",
+          "Q27"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 7,
+        "slot": 14,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q19444",
+            "start": "2021-00-00",
+            "end": "2023-00-00",
+            "appearances": "+24",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q18739",
+            "start": "2023-00-00",
+            "end": "2025-00-00",
+            "appearances": "+85",
+            "goals": "+11",
+            "as_of": ""
+          },
+          {
+            "team": "Q2752922",
+            "start": "2021-00-00",
+            "end": "2022-00-00",
+            "appearances": "+8",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1049171",
+            "start": "2022-00-00",
+            "end": "2023-00-00",
+            "appearances": "+10",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q2358861",
+            "start": "2023-00-00",
+            "end": "2024-00-00",
+            "appearances": "+5",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q1049176",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+3",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q204238",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+7",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2025-00-00",
+            "end": "",
+            "appearances": "+15",
+            "goals": "+1",
+            "as_of": ""
+          }
+        ],
+        "revision": 2581254100,
+        "updated": "2026-12-11T23:27:45Z",
+        "claim": "Q110483835$7497caf9-46d3-c856-c77c-f888e6bb430d",
+        "source": "https://www.wikidata.org/wiki/Q110483835"
+      },
+      {
+        "uid": "Q80314837",
+        "name": "Maximilian Beier",
+        "dob": "2002-10-17",
+        "nation": "Germany",
+        "citizenship": [
+          "Q183"
+        ],
+        "positions": [
+          "Q280658"
+        ],
+        "foot_ids": [],
+        "number": 14,
+        "slot": 16,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q22707",
+            "start": "2020-00-00",
+            "end": "2024-00-00",
+            "appearances": "+42",
+            "goals": "+16",
+            "as_of": ""
+          },
+          {
+            "team": "Q33748",
+            "start": "2021-00-00",
+            "end": "2023-00-00",
+            "appearances": "+63",
+            "goals": "+10",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+66",
+            "goals": "+18",
+            "as_of": "2026-10-09"
+          },
+          {
+            "team": "Q43310",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+10",
+            "goals": "+0",
+            "as_of": "2026-06-25"
+          }
+        ],
+        "revision": 2576000876,
+        "updated": "2026-11-29T08:44:37Z",
+        "claim": "Q80314837$cb466101-454c-3391-1d68-bae36f3db282",
+        "source": "https://www.wikidata.org/wiki/Q80314837"
+      },
+      {
+        "uid": "Q106915801",
+        "name": "Carney Chukwuemeka",
+        "dob": "2003-10-20",
+        "nation": "Austria",
+        "citizenship": [
+          "Q40"
+        ],
+        "positions": [
+          "Q193592"
+        ],
+        "foot_ids": [],
+        "number": 17,
+        "slot": 15,
+        "team": "Q41420",
+        "history": [
+          {
+            "team": "Q18711",
+            "start": "2021-00-00",
+            "end": "2022-00-00",
+            "appearances": "+14",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q9616",
+            "start": "2022-00-00",
+            "end": "2025-00-00",
+            "appearances": "+23",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q41420",
+            "start": "2025-00-00",
+            "end": "",
+            "appearances": "+28",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q1049171",
+            "start": "2020-00-00",
+            "end": "2021-00-00",
+            "appearances": "+3",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q2358861",
+            "start": "2021-00-00",
+            "end": "2022-00-00",
+            "appearances": "+13",
+            "goals": "+6",
+            "as_of": ""
+          },
+          {
+            "team": "Q1049176",
+            "start": "2022-00-00",
+            "end": "2023-00-00",
+            "appearances": "+7",
+            "goals": "+0",
+            "as_of": ""
+          }
+        ],
+        "revision": 2576016915,
+        "updated": "2026-11-29T09:56:46Z",
+        "claim": "Q106915801$51dec58c-48ad-9b4a-4999-0f5a25988611",
+        "source": "https://www.wikidata.org/wiki/Q106915801"
+      }
+    ],
+    "be.rsc-anderlecht": [
+      {
+        "uid": "Q4806248",
+        "name": "Ludwig Augustinsson",
+        "dob": "1994-04-21",
+        "nation": "Sweden",
+        "citizenship": [
+          "Q34"
+        ],
+        "positions": [
+          "Q90173132"
+        ],
+        "foot_ids": [],
+        "number": 6,
+        "slot": 2,
+        "team": "Q187528",
+        "history": [
+          {
+            "team": "Q201567",
+            "start": "2013-01-01",
+            "end": "2014-01-01",
+            "appearances": "+29",
+            "goals": "+1",
+            "as_of": ""
+          },
+          {
+            "team": "Q754339",
+            "start": "2011-01-01",
+            "end": "2012-01-01",
+            "appearances": "+30",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q188430",
+            "start": "2015-01-01",
+            "end": "2017-07-01",
+            "appearances": "+78",
+            "goals": "+3",
+            "as_of": ""
+          },
+          {
+            "team": "Q3590410",
+            "start": "2009-01-01",
+            "end": "2011-01-01",
+            "appearances": "+12",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2255212",
+            "start": "2011-01-01",
+            "end": "2013-01-01",
+            "appearances": "+9",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q2255267",
+            "start": "2012-01-01",
+            "end": "2015-01-01",
+            "appearances": "+19",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q160826",
+            "start": "2015-01-01",
+            "end": "2024-00-00",
+            "appearances": "+56",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q51976",
+            "start": "2017-07-01",
+            "end": "2021-08-14",
+            "appearances": "+98",
+            "goals": "+2",
+            "as_of": ""
+          },
+          {
+            "team": "Q10329",
+            "start": "2021-08-15",
+            "end": "2024-00-00",
+            "appearances": "+19",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q18711",
+            "start": "2022-07-11",
+            "end": "2023-01-28",
+            "appearances": "+3",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q8835",
+            "start": "2023-01-29",
+            "end": "2023-06-30",
+            "appearances": "+4",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q187528",
+            "start": "2023-08-16",
+            "end": "2024-00-00",
+            "appearances": "+31",
+            "goals": "+0",
+            "as_of": ""
+          },
+          {
+            "team": "Q187528",
+            "start": "2024-00-00",
+            "end": "",
+            "appearances": "+58",
+            "goals": "+1",
+            "as_of": "2026-10-10"
+          }
+        ],
+        "revision": 2574583981,
+        "updated": "2026-11-24T22:12:25Z",
+        "claim": "Q4806248$90f3107a-4a26-32ea-5900-b936859cb354",
+        "source": "https://www.wikidata.org/wiki/Q4806248"
+      },
+      {
+        "uid": "Q64433049",
+        "name": "Moussa N'Diaye",
+        "dob": "2002-06-18",
+        "nation": "Senegal",
+        "citizenship": [
+          "Q1041"
+        ],
+        "positions": [
+          "Q336286"
+        ],
+        "foot_ids": [],
+        "number": 0,
+        "slot": 3,
+        "team": "Q187528",
+        "history": [
+          {
+            "team": "Q187528",
+            "start": "2022-08-25",
+            "end": "",
+            "appearances": "",
+            "goals": "",
+            "as_of": ""
+          }
+        ],
+        "revision": 2553737610,
+        "updated": "2026-10-06T03:05:16Z",
+        "claim": "Q64433049$ca42803b-4e3c-7594-6e9c-233b54737d19",
+        "source": "https://www.wikidata.org/wiki/Q64433049"
+      }
+    ]
+  }
+}

@@ -68,3 +68,7 @@ career/cups.gd snapshots ratings and qualification on the first draw. Each brack
 ## International and live cup matches
 
 The U18 ledger is optional for earlier saves. Senior records attach to each knockout edition. Selection and contribution rolls use isolated seeds. Club ties use the match engine with the qualified opponent roster and kit. Finishing resolves the bracket stage with the actual score before saving. A resolved stage no longer matches its due week, preventing duplicate league or cup progress.
+
+## 0.6.4 identities
+
+career/registrations.gd applies the offline overlay at new-world initialization. Source uid and birth date travel with the player through the regular roster, transfer and retirement paths. Existing-player selection exchanges the chosen outfielder with slot 9 before the first save and preserves the career ID 10 contract. Historical data is looked up by uid outside save files. Loaded squads are never repopulated. Gameplay copies resolve shirt conflicts separately from persistent formation numbers. Match duration is fixed at kickoff.

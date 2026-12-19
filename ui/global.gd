@@ -53,7 +53,7 @@ func show_panel(a,index=-1,tab=0,page=0):
 			note = "REAL RESULTS    /    OPENFOOTBALL     •     "+str(rows.size())+" MATCHES"
 		"Scouting":
 			rows = w.rosters.map(func(team):return team[9 if c.mode=="player" else 8])
-			note = "GENERATED FORWARDS   /   GOALS   /   OVR" if c.mode=="manager" else "CLUB    /    CURRENT PLAYER    /    GOALS    /    OVR    /    CONTRACT"
+			note = "CAREER FORWARDS   /   GOALS   /   OVR" if c.mode=="manager" else "CLUB    /    CURRENT PLAYER    /    GOALS    /    OVR    /    CONTRACT"
 			if c.mode=="manager": note+="     •     £%.1fM AVAILABLE"%(c.budgets[c.club_id]/1e6)
 	a.home.type(a,note,549,237,28,1250,a.LIME)
 	if rows.is_empty(): a.label("No completed fixtures yet.",550,336)
@@ -134,7 +134,7 @@ func archive(a,query="",page=0):
 	a.button("Search",474,search,110,450)
 	a.button("Clear search",563,archive.bind(a),110,450)
 	a.label("%d results"%rows.size(),110,676,34,a.LIME)
-	a.label("Archive only. Career squads use\ngenerated players.",110,750,25,a.DIM)
+	a.label("Historical directory only.\nCareer squads are separate.",110,750,25,a.DIM)
 	a.button("World football",920,show_panel.bind(a),110,450)
 	a.home.type(a,"NAME",650,246,26,470,a.LIME)
 	a.home.type(a,"COUNTRY",1135,246,26,300,a.LIME)

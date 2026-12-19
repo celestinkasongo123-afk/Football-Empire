@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4
+
+- Added partial Wikidata squad overlays, 33 existing outfield career starts, a source history panel and match shirt conflict handling.
+- Added adjustable match lengths, competition labels and spacing for AI support players.
+
 ## 0.6.3
 
 - Added playable domestic and Champions League ties, dashboard shortcuts and upcoming pairings.

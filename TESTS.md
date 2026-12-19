@@ -1,3 +1,9 @@
+# Verification for 0.6.4
+
+Linux Godot 4.7.2. The development run passed 27 headless suites, including 1,320 simulated matches across ten seasons. The extra identities suite passed separately. The final extracted Windows pack passed registered, identities and livecup, a 22-player startup and migration of a 0.6.3 player career from round two through round three. All 33 outfield starts preserved the expected identity through fresh reload and had distinct starter shirt numbers. A rendered Real Madrid career exercised lineup selection, player history and the six-minute setting. No native Windows, physical controller or GTX 1650 test.
+
+Four world data checks and two registration checks passed. Rebuilding the overlay from the cached entity JSON produced identical bytes. Captured 12 new 1920×1080 images and two scripted 1280×720 recordings at 20 fps (12 seconds and 8.7 seconds). The gallery retains previous releases’ captures.
+
 # Verification for 0.6.3
 
 The Linux Godot regression run passed 25 suites. The added livecup test passed separately. The extracted Windows pack passed the 22-player smoke test, international, cups and livecup. Domestic and Champions League tests ran 120 ticks each, forced a 3–1 finish and verified that no league fixture or duplicate tie was recorded. The competition test reloaded 21 brackets and verified five continental champions qualified the following season. International tests covered DR Congo senior and U18 selection and score bounds. The gallery adds 13 current 1080p captures. Native Windows play remains untested.

@@ -1,4 +1,7 @@
-# Football Empire 0.6.3
+# Football Empire 0.6.4
+
+- New real-league careers include 37 dated Wikidata identities across four clubs and 4,427 generated places (including the custom player if created). Thirty-three outfield starts are selectable. Source records appear in Player file.
+- Adjustable match durations, a broadcast competition strip and AI support spacing. Starting shirt clashes are resolved on the match copy.
 
 - Belgium, Scotland, Austria, Greece and Turkey use 2025–26 club lists with generated fixtures.
 - Play domestic and Champions League ties when qualified. Simulated international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. Thirteen clubs have authentic badges.

@@ -1,4 +1,6 @@
-# Known limitations in 0.6.3
+# Known limitations in 0.6.4
+
+- The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
 
 - Eight-team annual knockout formats use the top eight in each division and eight European league leaders at the draw. World Cup fields use previous continental champions plus preset entrants. National ratings use 72 for missing players. No official qualification rules, individual club cup ledger, live internationals or financial rewards. Ties use an automatic winner on penalties. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
 
