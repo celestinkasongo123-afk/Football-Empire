@@ -1,5 +1,10 @@
 extends RefCounted
 
+const Development = preload("res://career/development.gd")
+const Market = preload("res://career/market.gd")
+const Storage = preload("res://career/storage.gd")
+const Legacy = preload("res://career/legacy.gd")
+
 const CLUBS := ["Northport FC", "Eastmere City", "Westbay United", "Redgate", "Kingston Vale",
 	"Hillford", "Haven Athletic", "Stonemill", "Ashfield Town", "Oakbridge", "Riverside", "Crest Albion"]
 const FIRST := ["Andre", "Elias", "Tyler", "Lucas", "Nico", "Mateo", "Rui", "Dan", "Victor",
@@ -11,7 +16,9 @@ const ROLES := ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB"
 const ROUNDS := 22
 const FIELDS := ["mode","season","week","skill","tactic","history","goals","assists","trained",
 	"records","results","rosters","table","seed_state","archive",
-	"season_goals","season_assists","targets_met","titles","season_log","target_met"]
+	"season_goals","season_assists","targets_met","titles","season_log","target_met",
+	"legacy","club_id","offers","wage","years","earnings","trust","fitness","form","transfers",
+	"deals","signed","next_id","budgets"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
 const PLAYMAKER := 0
 const FINISHER := 1
@@ -24,7 +31,23 @@ var titles := 0
 var season_log: Array = []
 var target_met := false
 
-var club: String = CLUBS[0]
+var club: String:
+	get:
+		return CLUBS[club_id]
+var legacy: Dictionary = {}
+var club_id := 0
+var offers: Array = []
+var wage := 5000
+var years := 2
+var earnings := 0
+var trust := 55
+var fitness := 100
+var form := 6.5
+var transfers: Array = []
+var deals: Array = []
+var budgets: Array = []
+var signed := false
+var next_id := 217
 var mode := ""
 var season := 1
 var week := 1
@@ -46,6 +69,18 @@ var rng := RandomNumberGenerator.new()
 func begin(kind: String) -> void:
 	assert(kind in ["manager","player"])
 	mode = kind
+	legacy = {}
+	club_id = 0
+	next_id = 217
+	wage = 5000
+	years = 2
+	earnings = 0
+	trust = 55
+	fitness = 100
+	form = 6.5
+	transfers = []
+	deals = []
+	signed = false
 	season = 1
 	week = 1
 	tactic = 0
@@ -78,8 +113,51 @@ func begin(kind: String) -> void:
 		squad()[9].rating = int(skill)
 		squad()[9].age = 18
 		squad()[9].merge(DEFAULT_PROFILE)
+	_initialize_rosters()
+	budgets = Market.initial_budgets(self)
 	_reset_table()
+	Market.windows(self)
 	_save()
+
+func _initialize_rosters() -> void:
+	for i in rosters.size():
+		for j in rosters[i].size():
+			Development.initialize(rosters[i][j], i * ROLES.size() + j + 1, mode == "player" and i == club_id and j == 9)
+
+func set_origin(stage: int, foot: String, nation: String, position: String = "AM") -> void:
+	if mode != "player" or not history.is_empty() or signed:
+		return
+	var profile: Dictionary = squad()[9]
+	profile.position = position if position in Development.POSITIONS else "AM"
+	profile.stage = clampi(stage, 0, 2)
+	profile.foot = "Left" if foot == "Left" else "Right"
+	profile.nation = nation.strip_edges().left(32) if not nation.strip_edges().is_empty() else "England"
+	profile.age = [16,18,25][profile.stage]
+	profile.potential = [94,91,86][profile.stage]
+	skill = [60.0,67.0,78.0][profile.stage]
+	profile.rating = roundi(skill)
+	Development.attributes(profile)
+	wage = [1000,5000,20000][profile.stage]
+	trust = [35,55,76][profile.stage]
+	Market.recruit(self)
+	_save()
+
+func accept_offer(index: int) -> bool:
+	if not Market.accept(self, index):
+		return false
+	_save()
+	return true
+
+func renew() -> bool:
+	if mode != "player" or signed or years >= 3:
+		return false
+	years = 3
+	wage = maxi(wage, Market.salary(self, club_id))
+	earnings += wage * 2
+	offers = []
+	signed = true
+	_save()
+	return true
 
 func _reset_table() -> void:
 	table = []
@@ -88,7 +166,7 @@ func _reset_table() -> void:
 			"losses":0, "gf":0, "ga":0})
 
 func squad() -> Array:
-	return rosters[0]
+	return rosters[club_id]
 
 func standings() -> Array:
 	var rows := table.duplicate(true)
@@ -100,21 +178,33 @@ func standings() -> Array:
 	return rows
 
 # Rotate all clubs except Northport. Reverse venue on the return leg.
-func fixtures() -> Array:
+func fixtures(round_no: int = week) -> Array:
 	var wheel := range(CLUBS.size())
-	for turn in (week - 1) % (CLUBS.size() - 1):
+	for turn in (round_no - 1) % (CLUBS.size() - 1):
 		wheel.insert(1, wheel.pop_back())
 	var games := []
 	for i in range(CLUBS.size() >> 1):
 		var pair := [wheel[i], wheel[-i - 1]]
-		if (((week - 1) % (CLUBS.size() - 1) + i) % 2 == 1) != (week >= CLUBS.size()):
+		if (((round_no - 1) % (CLUBS.size() - 1) + i) % 2 == 1) != (round_no >= CLUBS.size()):
 			pair.reverse()
-		games.append(pair)
+		if club_id in pair:
+			games.push_front(pair)
+		else:
+			games.append(pair)
 	return games
 
+func opponent_id(round_no: int = week) -> int:
+	var pair: Array = fixtures(round_no)[0]
+	return pair[0] + pair[1] - club_id
+
 func opponent() -> String:
-	var pair: Array = fixtures()[0]
-	return CLUBS[pair[0] + pair[1]]
+	return CLUBS[opponent_id()]
+
+func match_date(round_no: int = week) -> String:
+	var start := Time.get_unix_time_from_datetime_dict({"year":2025 + season, "month":8, "day":8})
+	var date := Time.get_date_dict_from_unix_time(start + 14 * 86400 * (round_no - 1))
+	const MONTHS := ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+	return "%02d %s %d" % [date.day, MONTHS[date.month-1], date.year]
 
 func set_tactic(value: int) -> void:
 	tactic = clampi(value, -1, 1)
@@ -142,11 +232,11 @@ func _reset_objective() -> void:
 # The target stays fixed for the season, even when training improves skill.
 func objective() -> int:
 	if mode == "player":
-		return mini(8 + season * 2, 20)
+		return roundi(mini(8 + season * 2, 20)*Development.goal_share(squad()[9].position))
 	return mini(26 + season * 2, 42)
 
 func progress() -> int:
-	return season_goals + season_assists if mode == "player" else table[0].pts
+	return season_goals + season_assists if mode == "player" else table[club_id].pts
 
 func objective_text() -> String:
 	if target_met:
@@ -160,19 +250,38 @@ func _check_objective() -> void:
 		targets_met += 1
 		skill = minf(99.0, skill + 1.0)
 		if mode == "player":
-			squad()[9].rating = roundi(skill)
+			squad()[9].potential = maxi(squad()[9].potential, ceili(skill))
+			Development.adjust_rating(squad()[9], roundi(skill))
 
-func train() -> void:
-	if trained:
+func train(focus: int = 0) -> void:
+	if trained or focus not in range(5):
 		return
 	trained = true
-	_improve(0.32 if mode == "player" else 0.22)
+	if mode == "player":
+		var p: Dictionary = squad()[9]
+		if focus == 4:
+			fitness = mini(100, fitness + 30)
+		else:
+			fitness = maxi(45, fitness - (5 if focus == 0 else 9))
+			trust = mini(100, trust + 2)
+			if focus != 0:
+				var trait_name: String = ["", "finishing", "passing", "pace"][focus]
+				p[trait_name] = maxi(p[trait_name], mini(mini(99, p.potential + 4), p[trait_name] + 1))
+			_improve(0.32 if focus == 0 else 0.18)
+		p.fitness = fitness
+	else:
+		_improve(0.22)
 	_save()
 
 func _improve(gain: float) -> void:
-	skill = minf(99, skill + gain * clampf((100 - skill) / 30, 0.15, 1.0))
+	var cap := 99.0
 	if mode == "player":
-		squad()[9].rating = roundi(skill)
+		var p: Dictionary = squad()[9]
+		cap = maxf(skill, p.potential)
+		gain *= clampf((32.0 - p.age) / 12.0, 0.15, 1.0) * (0.7 + 0.3 * fitness / 100.0)
+	skill = minf(cap, skill + gain * clampf((100 - skill) / 30, 0.15, 1.0))
+	if mode == "player":
+		Development.adjust_rating(squad()[9], roundi(skill))
 
 func _strength(team: int) -> float:
 	var sum := 0
@@ -183,10 +292,12 @@ func _strength(team: int) -> float:
 func _score(team: int, rival: int, at_home: bool) -> int:
 	var chance := 0.15 if at_home else 0.13
 	chance += (_strength(team) - _strength(rival)) * 0.004
-	if team == 0 or rival == 0:
+	if club_id in [team, rival]:
 		chance += tactic * 0.024
 		if mode == "manager":
-			chance += (skill - 70.0) * (0.002 if team == 0 else -0.002)
+			chance += (skill - 70.0) * (0.002 if team == club_id else -0.002)
+		elif team == club_id:
+			chance += 0.004 * (form - 6.5) + 0.0004 * (fitness - 90)
 	var count := 0
 	for attempt in 10:
 		if rng.randf() < clampf(chance, 0.04, 0.33):
@@ -195,35 +306,53 @@ func _score(team: int, rival: int, at_home: bool) -> int:
 
 func simulate() -> void:
 	var pair: Array = fixtures()[0]
-	var other: int = pair[0] + pair[1]
-	var scored := _score(0, other, pair[0] == 0)
-	var conceded := _score(other, 0, pair[1] == 0)
+	var other: int = opponent_id()
+	var scored := _score(club_id, other, pair[0] == club_id)
+	var conceded := _score(other, club_id, pair[1] == club_id)
 	var personal := 0
 	var created := 0
 	if mode == "player":
 		# Playmakers create more goals, finishers score more, sprinters split the two.
+		var involvement := skill * clampf((trust + 150) / 205.0, 0.75, 1.18) / 175.0
+		involvement *= Development.goal_share(squad()[9].position)
 		var scoring_share: float = [0.35, 0.65, 0.50][squad()[9].style]
 		for i in scored:
 			var roll := rng.randf()
-			if roll < scoring_share * skill / 175:
+			if roll < scoring_share * involvement:
 				personal += 1
-			elif roll < skill / 175:
+			elif roll < involvement:
 				created += 1
 	advance(scored, conceded, personal, created)
 
-func advance(home: int, away: int, personal: int, created: int) -> void:
+func advance(home: int, away: int, personal: int, created: int, stats: Array = []) -> void:
 	results = []
 	history.append("S%d W%02d   %s   %d – %d   %s" % [season, week, club, home, away, opponent()])
 	for pair in fixtures():
 		var a: int = pair[0]
 		var b: int = pair[1]
-		var left := home if a == 0 else (away if b == 0 else _score(a,b,true))
-		var right := home if b == 0 else (away if a == 0 else _score(b,a,false))
+		var left := home if a == club_id else (away if b == club_id else _score(a,b,true))
+		var right := home if b == club_id else (away if a == club_id else _score(b,a,false))
 		_record(a, left, right)
 		_record(b, right, left)
+		for team in [a,b]:
+			var own: bool = team == club_id
+			var user: bool = own and mode == "player"
+			var events := []
+			if club_id in pair and stats.size() == 22:
+				events = stats.slice(0,11) if own else stats.slice(11,22)
+			Legacy.record(self, team, b if team == a else a, left if team == a else right,
+				right if team == a else left, events, personal if user else -1, created if user else -1)
 		results.append("%s   %d – %d   %s" % [CLUBS[a], left, right, CLUBS[b]])
 		archive.append([season, week, a, b, left, right])
 	if mode == "player":
+		earnings += wage * 2 + (wage / 4) * personal + wage / 10
+		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
+		if stats.size() == 22:
+			performance = stats[9].get("rating", performance)
+		form = lerpf(form, performance, 0.3)
+		trust = clampi(trust + roundi((performance - 6.5) * 2), 0, 100)
+		fitness = clampi(fitness + 2, 45, 100)
+		squad()[9].fitness = fitness
 		goals += personal
 		assists += created
 		season_goals += personal
@@ -244,6 +373,7 @@ func advance(home: int, away: int, personal: int, created: int) -> void:
 	week += 1
 	if week > ROUNDS:
 		_rollover()
+	Market.windows(self)
 	_save()
 
 func _record(index: int, scored: int, conceded: int) -> void:
@@ -262,14 +392,16 @@ func _record(index: int, scored: int, conceded: int) -> void:
 		row.losses += 1
 
 func _rollover() -> void:
+	Legacy.finish(self)
 	var rows := standings()
-	var rank := rows.find(table[0]) + 1
+	Market.prize_money(self, rows)
+	var rank := rows.find(table[club_id]) + 1
 	if rank == 1:
 		titles += 1
 		_improve(2.0)
-	var team: Dictionary = table[0]
+	var team: Dictionary = table[club_id]
 	season_log.append({
-		"season":season, "rank":rank, "winner":rows[0].name, "pts":team.pts,
+		"season":season, "rank":rank, "club":club, "winner":rows[0].name, "pts":team.pts,
 		"goals":season_goals, "assists":season_assists, "target_met":target_met,
 		"skill":skill, "wins":team.wins, "draws":team.draws, "losses":team.losses
 	})
@@ -280,47 +412,59 @@ func _rollover() -> void:
 		line += "   •   Target met"
 	records.append(line)
 	_reset_objective()
-	for roster in rosters:
-		for p in roster:
-			p.age += 1
-			if mode == "player" and roster == rosters[0] and p.number == 10:
-				continue
-			if p.age > 36:
-				p.age = 18
-				p.name = FIRST[rng.randi() % FIRST.size()] + " " + LAST[rng.randi() % LAST.size()]
-				p.rating = rng.randi_range(60, 72)
-			else:
-				p.rating = clampi(p.rating + rng.randi_range(-1, 2) - int(p.age > 29) * 2, 50, 94)
+	Development.age_squads(self)
+	if mode == "player":
+		earnings += wage * 8
+		years -= 1
+		if years == 0:
+			years = 1
+			wage = Market.salary(self, club_id)
+		fitness = 100
+		squad()[9].fitness = fitness
 	season += 1
 	week = 1
 	_reset_table()
 
-func _save() -> void:
-	var path := "user://" + mode + ".career"
-	save_error = true
+func _save(suffix: String = "", backup: bool = true) -> void:
+	var path := "user://" + mode + ".career" + suffix
 	seed_state = rng.state
-	var data := {"version":2}
+	var data := {"version":3}
 	for key in FIELDS:
 		data[key] = get(key)
-	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
-	if not file:
-		return
-	file.store_var(data)
-	file.flush()
-	var error := file.get_error()
-	file.close()
-	if error == OK:
-		save_error = DirAccess.rename_absolute(path + ".tmp", path) != OK
+	save_error = not Storage.write(path, data, backup)
+
+func manual_save() -> bool:
+	if mode.is_empty():
+		return false
+	_save(".manual")
+	return not save_error
+
+func load_manual() -> bool:
+	if not _load_slot(mode, ".manual"):
+		return false
+	_save()
+	return not save_error
+
+func restore_backup(kind: String) -> bool:
+	if not _load_slot(kind, ".bak"):
+		return false
+	_save("", false)
+	return not save_error
 
 func resume(kind: String) -> bool:
+	return _load_slot(kind, "")
+
+func _load_slot(kind: String, suffix: String) -> bool:
 	if kind not in ["player", "manager"]:
 		return false
-	var file := FileAccess.open("user://" + kind + ".career", FileAccess.READ)
-	if not file:
+	var data := Storage.read("user://" + kind + ".career" + suffix)
+	if data.get("mode") != kind:
 		return false
-	var data = file.get_var(false)
-	if not data is Dictionary or data.get("version") not in [1,2] or data.get("mode") != kind:
-		return false
+	if not data.has("budgets"):
+		data.budgets = []
+	if data.version < 3:
+		data.merge({"legacy":{}, "club_id":0, "offers":[], "wage":5000, "years":2, "earnings":0,
+			"trust":55, "fitness":100, "form":6.5, "transfers":[], "deals":[], "signed":false, "next_id":217}, true)
 	if data.version == 1:
 		if not data.get("records") is Array:
 			return false
@@ -338,7 +482,7 @@ func resume(kind: String) -> bool:
 	if not _valid_save(data):
 		return false
 	if kind == "player":
-		var profile: Dictionary = data.rosters[0][9]
+		var profile: Dictionary = data.rosters[data.club_id][9]
 		profile.merge(DEFAULT_PROFILE)
 		for key in DEFAULT_PROFILE:
 			if not profile[key] is int:
@@ -347,6 +491,11 @@ func resume(kind: String) -> bool:
 			return false
 	for key in FIELDS:
 		set(key, data[key])
+	if budgets.is_empty():
+		budgets = Market.initial_budgets(self)
+	if data.version < 3:
+		_initialize_rosters()
+		Market.recruit(self)
 	rng.seed = 481516
 	rng.state = seed_state
 	save_error = false
@@ -359,6 +508,24 @@ func _valid_save(data: Dictionary) -> bool:
 	for key in FIELDS:
 		if typeof(data.get(key)) != typeof(get(key)):
 			return false
+	if not data.budgets.is_empty() and data.budgets.size() != CLUBS.size():
+		return false
+	for balance in data.budgets:
+		if not balance is int or balance < 0:
+			return false
+	if not Legacy.valid(data.legacy):
+		return false
+	if data.club_id not in range(CLUBS.size()) or data.years not in [1,2,3]:
+		return false
+	for offer in data.offers:
+		if not offer is Dictionary:
+			return false
+		for key in ["club", "wage", "bonus", "years", "fee"]:
+			if not offer.get(key) is int or offer[key] < 0:
+				return false
+		if offer.years not in [1,2,3] or offer.club not in range(CLUBS.size()) or offer.club == data.club_id:
+			return false
+	var seen := {}
 	if data.table.size() != CLUBS.size() or data.rosters.size() != CLUBS.size():
 		return false
 	if data.week < 1 or data.week > ROUNDS or data.season < 1 or absi(data.tactic) > 1:
@@ -391,7 +558,16 @@ func _valid_save(data: Dictionary) -> bool:
 			for key in ["number","age","rating"]:
 				if not p.get(key) is int:
 					return false
-	for entries in [data.history, data.results, data.records]:
+			if data.version >= 3:
+				for key in Development.TRAITS + ["potential","fitness","id"]:
+					if not p.get(key) is int:
+						return false
+				if p.id in seen or p.id < 1 or p.id >= data.next_id:
+					return false
+				seen[p.id] = true
+	if data.version >= 3 and data.mode == "player" and data.rosters[data.club_id][9].id != 10:
+		return false
+	for entries in [data.history, data.results, data.records, data.transfers]:
 		for entry in entries:
 			if not entry is String:
 				return false
@@ -413,8 +589,7 @@ func select_starter(slot:int, reserve:int) -> bool:
 	return true
 
 func match_squads() -> Array:
-	var pair = fixtures()[0]
-	return squad().slice(0,11)+rosters[pair[0]+pair[1]].slice(0,11)
+	return squad().slice(0,11)+rosters[opponent_id()].slice(0,11)
 
 func rename_player(value:String):
 	var clean = value.strip_edges().left(18)

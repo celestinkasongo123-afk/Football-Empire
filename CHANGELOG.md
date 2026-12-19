@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Added a 2026/27 calendar, persistent player identities, training choices, three starting stages, outfield roles, transfers, contract extensions, club budgets and player development.
+- Added event-based match reports, seasonal and lifetime rankings, league honours, records, milestones and news.
+- Added tactical passing and shooting, aerial actions, shielding, slide tackles, bookings, dismissals, stoppage time and manager substitutions.
+- Added matchday lineups, halftime summaries, six cameras, slow-motion replay, graphics settings, improved character animation, stadium detail and synthesized atmosphere.
+- Added version 3 saves with migration, backup recovery, manual checkpoints and corruption checks.
+
 ## 0.2.0
 
 - Added a player creator with a rotatable 3D preview, appearance options and three playing styles.

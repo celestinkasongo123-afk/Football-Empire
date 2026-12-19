@@ -47,5 +47,98 @@ func run():
 	assert(game.over and game.second_half)
 	assert(game.ball.position.is_finite())
 	assert(game.passes[1] > 0)
+	validate_totals(game)
 	print("Match complete ", game.home, "-", game.away, " shots ", game.shots, " passes ", game.passes)
+	scenarios(game)
 	quit()
+
+func validate_totals(game):
+	var teams := [0,0]
+	for i in 22:
+		var row = game.stats[i]
+		teams[i/11] += row.goals
+		teams[1-i/11] += row.own_goals
+		assert(row.shots >= row.on_target and row.on_target >= row.goals)
+		assert(row.completed <= row.passes)
+		assert(row.xg >= 0 and row.xa >= 0)
+		assert(row.rating >= 1 and row.rating <= 10)
+		if i == game.STAR:
+			assert(row.distance == 0.0) # No human input in this run.
+		else:
+			assert(row.distance > 0.0)
+	assert(teams == [game.home,game.away])
+	for team in 2:
+		for key in ["shots","passes","fouls","saves","possession"]:
+			var sum := 0.0
+			for i in range(team*11,team*11+11):
+				sum += game.stats[i][key]
+			var actual = game.time_on_ball[team] if key=="possession" else game.get(key)[team]
+			assert(is_equal_approx(sum,float(actual)))
+	assert(game.goals == game.stats[9].goals and game.assists == game.stats[9].assists)
+
+func scenarios(game):
+	game.over = false
+	game.second_half = false
+	game.added_time = 0
+	game.minute = 44.999
+	game.lost_seconds = 4.0
+	game.kickoff(0)
+	game._physics_process(1.0/60)
+	assert(not game.second_half and game.added_time == 2)
+	game.kickoff(0)
+	game.pass_to(9,8,false)
+	var speed = game.flight.length()
+	game.kickoff(0)
+	game.pass_to(9,8,false,false,true)
+	assert(game.flight.length() > speed)
+	game.kickoff(0)
+	game.pass_to(9,8,true,true)
+	assert(game.flight.y > 4 and game.through and game.lead_target.x > game.spot(8).x)
+	var intercepts = game.stats[12].interceptions
+	game.give(12,game.spot(12))
+	assert(game.stats[12].interceptions == intercepts+1)
+	var tackles = game.stats[8].tackles
+	game.give(8,game.spot(8))
+	assert(game.stats[8].tackles == tackles+1)
+	game.kickoff(0)
+	var before = game.stats[9].duplicate()
+	var scorer = game.stats[8].duplicate()
+	game.pass_to(9,8,false)
+	game.give(8,Vector3(44,0,1))
+	game.shoot(8,"finesse")
+	assert(absf(game.spin) > 0)
+	game.ball.position = Vector3(52.7,1,-1)
+	game.boundary()
+	assert(game.stats[8].goals == scorer.goals+1)
+	assert(game.stats[8].xg > scorer.xg)
+	assert(game.stats[9].assists == before.assists+1)
+	assert(game.stats[9].completed == before.completed+1)
+	assert(is_equal_approx(game.stats[9].xa - before.xa,game.stats[8].xg - scorer.xg))
+	game.kickoff(0)
+	game.shoot(9,"chip")
+	assert(game.flight.y > 6)
+	game.kickoff(0)
+	game.shoot(9,"power")
+	assert(game.flight.length() > 33 and is_equal_approx(game.flight.y,2.4))
+	for height in [1.6,0.7]:
+		game.kickoff(0)
+		game.players[8].position.x = 30
+		game.pass_to(9,8,true)
+		game.players[8].position = Vector3(42,0,0)
+		game.ball.position = Vector3(42,height,0)
+		game.flight = Vector3(9,-1,0)
+		var attempts = game.stats[8].shots
+		game.move_ball(1.0/60)
+		assert(game.stats[8].shots == attempts + 1)
+		assert(game.players[8].event == ("header" if height>1 else "volley"))
+	game.kickoff(0)
+	game.stats[12].yellows = 0
+	for card in 2:
+		game.slide_player = 12
+		game.sliding = 0.32
+		game.award_foul(12)
+		assert(game.stats[12].yellows == card+1)
+	assert(game.stats[12].reds == 1 and not game.players[12].visible)
+	assert(game.nearest(1,game.spot(12)) != 12)
+	assert(game.stats[12].minutes == 46)
+	print("Added time, stats, shot types, passes, aerial play, cards passed")

@@ -17,6 +17,9 @@ func run():
 	root.add_child(app)
 	await process_frame
 	await capture("menu")
+	app.options.panel(app)
+	app.options.change(app,"quality")
+	await capture("settings")
 	app.open_career("player")
 	assert(app.page=="profile")
 	app.identity.text = "Alex Rivera"
@@ -32,7 +35,25 @@ func run():
 	await process_frame
 	await process_frame
 	await capture("portrait")
+	app.draw_profile(1)
+	app.cycle_option(8)
+	app.cycle_option(10)
+	app.cycle_option(12)
+	await process_frame
+	await process_frame
+	await capture("biography")
 	app.save_name()
+	assert(app.career.squad()[9].foot=="Left")
+	app.club_ui.transfers(app)
+	await capture("transfers")
+	assert(not app.career.offers.is_empty())
+	app.club_ui.checkpoint(app)
+	app.club_ui.sign_offer(app,0)
+	assert(app.career.club_id!=0)
+	app.club_ui.calendar(app)
+	await capture("calendar")
+	app.club_ui.development(app)
+	await capture("development")
 	app.simulate()
 	app.simulate()
 	app.train()
@@ -41,10 +62,14 @@ func run():
 	app.hub("Season")
 	await capture("season")
 	app.hub("Squad")
+	await capture("club")
 	app.start_game("player",true)
 	await process_frame
 	await capture("stadium")
 	assert(app.game.minute==0)
+	app.reports.lineups(app)
+	await capture("lineups")
+	app.preview_match()
 	app.hud()
 	await physics_frame
 	Input.action_press("right")
@@ -52,6 +77,7 @@ func run():
 		await physics_frame
 	Input.action_release("right")
 	assert(app.game.players[9].position.x > -0.6)
+	assert(app.game.stats[9].distance > 0.0)
 	await capture("broadcast")
 	app.game.camera_name = "Chase"
 	app.game.update_camera(1.0)
@@ -61,6 +87,13 @@ func run():
 		app.game._physics_process(1.0/60)
 	await capture("play")
 	app.pause()
+	app.start_replay()
+	assert(app.page=="replay")
+	await capture("replay")
+	app.stop_replay()
+	app.show_stats()
+	await capture("ratings")
+	app.return_from_stats()
 	var initial_plan = app.game.strategy
 	app.change_plan()
 	assert(app.game.strategy != initial_plan)
@@ -68,16 +101,36 @@ func run():
 	await physics_frame
 	assert(app.game.minute == minute)
 	app.hud()
-	app.game.delay = 0
-	app.game.minute = 89.999
-	await physics_frame
-	await physics_frame
+	# Play through full time using the same fixed step as the match.
+	seed(321)
+	for tick in 18000:
+		if app.game.over: break
+		app.game._physics_process(1.0/60)
+		if app.game.message=="Half time" and not app.interval_seen:
+			app._process(0)
+			assert(app.page=="pause")
+			await capture("halftime")
+			app.hud()
+	assert(app.interval_seen)
 	assert(app.page=="result")
+	await capture("result")
+	app.show_stats()
+	await capture("statistics")
+	app.return_from_stats()
+	assert(app.career.week==4)
 	app.leave()
 	app.title()
 	app.open_career("player")
 	assert(app.career.week==4 and app.career.squad()[9].style==1 and app.career.squad()[9].name=="Alex Rivera")
 	app.archive_screen()
+	for n in 19:
+		app.career.simulate()
+	assert(app.career.season==2)
+	for tab in ["Legacy","Rankings","Awards","News"]:
+		app.legacy_ui.show_panel(app,tab)
+		await capture(tab.to_lower())
+	app.club_ui.restore(app,false)
+	assert(app.career.club_id==0 and app.career.week==1)
 	app.open_career("manager")
 	app.lineup_screen(1)
 	var sub = app.career.squad()[12].name
@@ -87,6 +140,14 @@ func run():
 	assert(app.career.match_squads()[1].name==sub)
 	app.simulate()
 	assert(app.career.week==2)
+	app.start_game("manager")
+	app.game.minute = 55.0
+	app.pause()
+	app.club_ui.bench(app,3)
+	await capture("substitutions")
+	app.club_ui.make_change(app,3,13)
+	assert(app.game.used_reserves==[13])
+	app.leave()
 	app.start_game("quick")
 	app.leave()
 	assert(app.page=="title")

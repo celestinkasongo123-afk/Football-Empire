@@ -26,6 +26,15 @@ static func install():
 				var key = InputEventKey.new()
 				key.physical_keycode = keys[index]
 				InputMap.action_add_event(action,key)
+	if not InputMap.has_action("shield"):
+		InputMap.add_action("shield",0.2)
+		var ctrl := InputEventKey.new()
+		ctrl.physical_keycode = KEY_CTRL
+		InputMap.action_add_event("shield",ctrl)
+		var trigger := InputEventJoypadMotion.new()
+		trigger.axis = JOY_AXIS_TRIGGER_LEFT
+		trigger.axis_value = 1
+		InputMap.action_add_event("shield",trigger)
 	for i in 4:
 		var axis = InputEventJoypadMotion.new()
 		axis.axis = JOY_AXIS_LEFT_X if i < 2 else JOY_AXIS_LEFT_Y

@@ -9,7 +9,7 @@ godot --headless --import > "$out/import.log" 2>&1
 godot --headless --export-release 'Windows Desktop' "$out/FootballEmpire.exe" > "$out/export.log" 2>&1
 file "$out/FootballEmpire.exe" | grep 'PE32+.*x86-64'
 objdump -h "$out/FootballEmpire.exe" | grep pck
-zip -9j "$out/$name" "$out/FootballEmpire.exe" licenses/*.txt README.md
+zip -6j "$out/$name" "$out/FootballEmpire.exe" licenses/*.txt README.md FEATURES.md BUGS.md
 unzip -t "$out/$name"
 unzip -q "$out/$name" -d "$out/unpacked"
 cmp "$out/FootballEmpire.exe" "$out/unpacked/FootballEmpire.exe"

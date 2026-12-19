@@ -1,0 +1,113 @@
+extends RefCounted
+
+# Midseason and summer registration windows. Transfer values in pounds.
+static func initial_budgets(c) -> Array:
+	var cash := []
+	for i in c.rosters.size():
+		cash.append(300000 * maxi(10, roundi(c._strength(i)) - 45))
+	return cash
+
+static func prize_money(c, rows: Array) -> void:
+	for i in rows.size():
+		var team: int = c.CLUBS.find(rows[i].name)
+		c.budgets[team] = mini(30000000, c.budgets[team] + 150000 * (rows.size() - i) + 750000)
+
+static func open(c) -> bool:
+	return c.week <= 3 or c.week in [12,13,14]
+
+static func windows(c) -> void:
+	if not open(c):
+		c.offers = []
+	elif c.week == 12 or c.week == 1:
+		c.signed = false
+		if c.week == 12 or c.season > 1:
+			_ai_exchanges(c)
+		recruit(c)
+
+static func salary(c, team: int) -> int:
+	var ability := pow(maxf(1, c.skill - 45), 2)
+	var reputation := clampf((c._strength(team) - 40) / 30.0, 0.6, 1.5)
+	return 50 * roundi(ability * reputation * (0.21 + c.form * 0.015))
+
+static func recruit(c) -> void:
+	c.offers = []
+	if c.mode != "player" or c.signed or not open(c):
+		return
+	var candidates := []
+	for team in c.rosters.size():
+		if team == c.club_id:
+			continue
+		var incumbent: Dictionary = c.rosters[team][9]
+		var prospect: Dictionary = c.squad()[9]
+		var outlook: float = c.skill + (prospect.potential - c.skill) * 0.3 + (c.form - 6.5) * 2
+		var fit: float = outlook - incumbent.rating + 0.5 * (incumbent.age - prospect.age)
+		if fit < -8:
+			continue
+		var wage := salary(c, team)
+		var fee: int = wage * (30 + maxi(0, 32 - prospect.age) * 10) * c.years
+		if fee + wage * 4 > c.budgets[team]:
+			continue
+		candidates.append({"club":team, "wage":wage, "years":3 if prospect.age < 28 else 2,
+			"bonus":wage * 4, "fee":fee,
+			"fit":fit})
+	candidates.sort_custom(func(a,b): return a.fit > b.fit)
+	c.offers = candidates.slice(0, 2)
+
+static func accept(c, index: int) -> bool:
+	if c.mode != "player" or c.signed or not open(c) or index < 0 or index >= c.offers.size():
+		return false
+	var deal: Dictionary = c.offers[index]
+	if c.budgets[deal.club] < deal.fee + deal.bonus:
+		return false
+	c.budgets[deal.club] -= deal.bonus
+	_swap(c, c.club_id, deal.club, 9, deal.fee)
+	c.club_id = deal.club
+	c.wage = deal.wage
+	c.years = deal.years
+	c.earnings += deal.bonus
+	c.trust = 50
+	c.signed = true
+	c.offers = []
+	return true
+
+static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:
+	c.budgets[a] += fee
+	c.budgets[b] -= fee
+	var moving: Dictionary = c.rosters[a][slot]
+	var returning: Dictionary = c.rosters[b][slot]
+	c.rosters[b][slot] = moving
+	c.rosters[a][slot] = returning
+	c.transfers.append("S%d W%02d   %s → %s   /   %s → %s" % [
+		c.season,c.week,moving.name,c.CLUBS[b],returning.name,c.CLUBS[a]])
+	c.deals.append({"season":c.season, "week":c.week, "from":a, "to":b,
+		"incoming":moving.id, "outgoing":returning.id, "fee":fee})
+
+# A stronger club seeks a young successor, the other gets an immediate upgrade.
+static func _ai_exchanges(c) -> void:
+	var involved := [c.club_id]
+	for iteration in 3:
+		var best := 0
+		var deal := []
+		for a in c.rosters.size():
+			if a in involved:
+				continue
+			for b in c.rosters.size():
+				if a == b or b in involved:
+					continue
+				for slot in 11:
+					var veteran: Dictionary = c.rosters[a][slot]
+					var youth: Dictionary = c.rosters[b][slot]
+					if veteran.age < 28 or youth.age > 23 or veteran.rating <= youth.rating:
+						continue
+					var upside: int = youth.potential - veteran.rating
+					if upside <= 0:
+						continue
+					var score: int = mini(upside, veteran.rating - youth.rating) * 4 + veteran.age - youth.age
+					var fee: int = 50000 * (veteran.rating - youth.rating)
+					if score > best and c.budgets[b] >= fee:
+						best = score
+						deal = [a,b,slot,fee]
+		if deal.is_empty():
+			break
+		_swap(c, deal[0], deal[1], deal[2], deal[3])
+		involved.append_array(deal.slice(0,2))

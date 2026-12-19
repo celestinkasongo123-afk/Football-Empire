@@ -1,6 +1,8 @@
 extends Node3D
 
 # Joint origins and limb lengths in metres. Local forward is -Z.
+# Visual scale and stunt offsets never affect match heading or collision tests.
+var body: Node3D
 var pelvis: Node3D
 var torso: Node3D
 var head: Node3D
@@ -10,6 +12,17 @@ var knees: Array[Node3D] = []
 var shoulders: Array[Node3D] = []
 var elbows: Array[Node3D] = []
 var phase := 0.0
+var celebration := 0
+var keeper := false
+var kicking_leg := 0
+var gait_speed := 0.0
+var event := ""
+var elapsed := 0.0
+var lateral := 1.0
+const DURATIONS := {
+	"tackle": 0.46, "slide": 0.91, "dive": 0.88, "catch": 0.58,
+	"celebrate": 1.85, "header": 0.54, "volley": 0.48, "throw": 0.78
+}
 var strike := 0.0
 var striking := false
 var surface := SurfaceTool.new()
@@ -24,6 +37,7 @@ func _joint(parent: Node3D, at: Vector3) -> Node3D:
 
 func _finish(pivot: Node3D):
 	var part := MeshInstance3D.new()
+	surface.index()
 	part.mesh = surface.commit()
 	part.material_override = fabric
 	pivot.add_child(part)
@@ -33,13 +47,13 @@ func _finish(pivot: Node3D):
 func _section(c: Color, rows: Array, offset := Vector3.ZERO, sides := 12):
 	surface.set_color(c)
 	for r in range(1, rows.size()):
+		var slope: float = (rows[r-1][1]-rows[r][1])/maxf(.001,rows[r][0]-rows[r-1][0])
 		for i in sides:
 			for v in [0, 2, 1, 2, 3, 1]:
 				var row = rows[r-1+(v>>1)]
 				var a: float = TAU * (i + (v & 1)) / sides
 				var z: float = row[3] if row.size() > 3 else 0.0
 				var n := Vector3(sin(a),0,cos(a))
-				var slope: float = (rows[r-1][1]-rows[r][1])/maxf(.001,rows[r][0]-rows[r-1][0])
 				surface.set_normal(Vector3(n.x,slope,n.z).normalized())
 				surface.add_vertex(offset+Vector3(n.x*row[1],row[0],z+n.z*row[2]))
 
@@ -47,7 +61,7 @@ func _section(c: Color, rows: Array, offset := Vector3.ZERO, sides := 12):
 func _oval(c: Color, centre: Vector3, x: float, y: float, z: float):
 	_section(c,[[-y,0,0],[0,x,z],[y,0,0]],centre,8)
 
-func _face(skin: Color, style: int):
+func _face(skin: Color, style: int, feature: int):
 	head = _joint(torso,Vector3(0,.64,0))
 	var hair := Color(["231b16","55311d","1a1210","30231f"][style])
 	_section(skin,[[0,.048,.05,-.064],[.045,.085,.10,-.026],[.116,.101,.115,-.018],[.185,.099,.113,-.013],[.23,.077,.088],[.252,0,0]])
@@ -60,6 +74,16 @@ func _face(skin: Color, style: int):
 		_oval(hair,Vector3(x,.139,-.124),.027,.007,.01)
 	_oval(skin,Vector3(0,.095,-.13),.015,.035,.023)
 	_oval(skin.darkened(.44),Vector3(0,.054,-.127),.027,.005,.005)
+	if feature == 1:
+		for side in [-1,1]:
+			for spot in range(7):
+				var x: float = .029 + .006*spot
+				_oval(skin.darkened(.43),Vector3(side*x,.096+.006*sin(spot*2.4),-.131+x*x*6.2),.0026,.0026,.003)
+	if feature >= 2:
+		for side in [-1,1]:
+			_oval(hair,Vector3(.017*side,.069,-.129),.022,.008,.006)
+	if feature == 3:
+		_section(hair,[[-.006,0,0,-.051],[.005,.065,.078,-.05],[.04,.092,.105,-.026],[.092,.099,.075,-.004]])
 	if style != 3:
 		_section(hair,[[.075,.073,.065,.038],[.16,.106,.112,.003],[.18,.106,.125,-.011],[.222,.093,.109],[.251,.055,.068],[.257,0,0]])
 	match style:
@@ -91,9 +115,10 @@ func _kit(shirt: Color, trim: Color):
 	_patch(Color("ffdd64"),[Vector3(.065,.443,-.134),Vector3(.116,.443,-.124),Vector3(.112,.39,-.122),Vector3(.087,.377,-.13),Vector3(.065,.39,-.134)])
 	_oval(shirt,Vector3(.089,.415,-.132),.013,.015,.006)
 
-func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1):
+func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1,
+		profile: Dictionary = {}, is_keeper: bool = number == 1):
 	if pelvis:
-		pelvis.free()
+		body.free()
 		for joints in [thighs,knees,feet,shoulders,elbows]:
 			joints.clear()
 	if not fabric:
@@ -101,6 +126,19 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		fabric.vertex_color_use_as_albedo = true
 		fabric.cull_mode = BaseMaterial3D.CULL_DISABLED
 		fabric.roughness = 0.83
+	event = ""
+	strike = 0.0
+	gait_speed = 0.0
+	body = Node3D.new()
+	add_child(body)
+	var height := clampf(float(profile.get("height_cm",182)),145,220)
+	var weight := clampf(float(profile.get("weight_kg",76)),40,140)
+	# Body volume is approximately proportional to mass at equal density.
+	var width := clampf(sqrt((weight/76.0)/(height/182.0)),.8,1.24)
+	body.scale = Vector3(width,height/182.0,width)
+	var accessory := int(profile.get("accessory",0))
+	celebration = int(profile.get("celebration",0))
+	kicking_leg = 0 if str(profile.get("foot","Right")).to_lower() == "left" else 1
 	var seed_id := number * 7 + team * 13
 	phase = seed_id * 1.4
 	if skin_index < 0:
@@ -110,7 +148,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	if boots_index < 0:
 		boots_index = (seed_id / 5) % 4
 	var skin := Color(["f0b28d","d48b58","995438","542f26"][skin_index%4])
-	var keeper := number == 1
+	keeper = is_keeper
 	var shirt := Color("1751ff" if team == 0 else "ff590c")
 	var shorts := Color("edf3ff" if team == 0 else "182239")
 	if keeper:
@@ -118,7 +156,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		shorts = Color("182239")
 	var trim := Color.WHITE if team == 0 and not keeper else Color("10172b")
 	var boot := Color(["18192b","fffbea","d9ff4e","ff5644"][boots_index%4])
-	pelvis = _joint(self, Vector3.UP * 0.92)
+	pelvis = _joint(body, Vector3.UP * 0.92)
 	_section(shorts,[[-.1,.17,.11],[0,.195,.133],[.12,.166,.115]])
 	_finish(pelvis)
 	torso = _joint(pelvis,Vector3.ZERO)
@@ -127,9 +165,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	_section(skin,[[.6,.073,.076],[.72,.071,.07]])
 	_kit(shirt,trim)
 	_finish(torso)
-	_face(skin,hair_index%4)
+	_face(skin,hair_index%4,int(profile.get("face",0)))
 	var label := Label3D.new()
-	label.text = str(number)
+	label.text = str(profile.get("shirt",number))
 	label.font_size = 80
 	label.outline_size = 0
 	label.modulate = trim
@@ -163,39 +201,141 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		_finish(foot)
 		var arm := _joint(torso,Vector3(.218*side,.497,0))
 		shoulders.append(arm)
-		_section(skin,[[-.33,.046,.046],[-.14,.058,.06]])
+		var sleeve := shirt if accessory == 3 else skin
+		_section(sleeve,[[-.33,.046,.046],[-.14,.058,.06]])
 		_section(shirt,[[-.18,.073,.078],[0,.08,.089],[.058,.048,.063],[.064,0,0]])
 		_section(trim,[[-.194,.074,.079],[-.168,.074,.079]])
 		_finish(arm)
 		var hand := _joint(arm,Vector3(0,-.303,0))
 		elbows.append(hand)
-		_section(skin,[[-.29,.032,.032],[-.088,.051,.052],[.01,.047,.048]])
+		_section(sleeve,[[-.29,.032,.032],[-.088,.051,.052],[.01,.047,.048]])
+		if accessory in [1,2]:
+			_section(Color.WHITE if accessory == 1 else Color("141525"),[[-.284,.036,.036],[-.22,.042,.043]])
 		var glove := .055 if keeper else .038
 		_section(Color.WHITE if keeper else skin,[[-.4,.022,.035],[-.33,glove,glove*1.4],[-.258,.031,.033]])
 		_oval(Color.WHITE if keeper else skin,Vector3(0,-.319,-.044),.021,.041,.022)
 		_finish(hand)
 	animate(0,0,false)
 
+# Direction denotes local X. Positive dives go to the model's right.
+func action(kind: String, direction := 1.0):
+	if not DURATIONS.has(kind):
+		return
+	event = kind
+	elapsed = 0.0
+	lateral = -1.0 if direction < 0.0 else 1.0
+
 func animate(speed: float, delta: float, kicking: bool):
-	var run := clampf(speed / 7.6,0,1)
-	var stride := clampf(speed / 2.8,0,1)
-	phase += delta * lerpf(2.0, 8.2 + 6.0*run, stride)
-	if kicking and not striking:
+	gait_speed = move_toward(gait_speed,speed,32*delta)
+	var run := clampf(gait_speed/8,0,1)
+	var stride := clampf(gait_speed/2,0,1)
+	phase = fmod(phase + delta * lerpf(2.0,7.0 + 7.4*run,stride),TAU*2)
+	if kicking and not striking and event == "":
 		strike = .38
 	striking = kicking
 	strike = maxf(0,strike-delta)
 	var kick := sin(PI*strike/.38)
-	pelvis.position.y = .913 + .004*sin(phase) + .055*stride*absf(sin(phase))
-	torso.rotation = Vector3(-.05-.23*run,.24*sin(phase)*stride,.11*kick)
-	head.rotation = Vector3(.053+.19*run,-torso.rotation.y+.16*sin(phase*.53)*(1-stride),0)
+	var breath := sin(phase)
+	var crouch := (1-stride)*.084 if keeper else 0.0
+	pelvis.position = Vector3(.018*stride*breath,.907 + .005*breath + .038*stride*absf(breath) - crouch,0)
+	pelvis.rotation = Vector3(0,.092*stride*breath,0)
+	torso.rotation = Vector3(-.05-.23*run-crouch*2,.24*breath*stride,.11*kick)
+	head.rotation = Vector3(.053+.19*run+crouch*2,-torso.rotation.y+.16*sin(phase*.5)*(1-stride),0)
 	for i in 2:
 		var side := i*2-1
-		var swing := side*sin(phase)*stride
-		thighs[i].rotation = Vector3(.127 + .23*run + swing*(.43+.4*run),0,side*.078)
-		knees[i].rotation.x = -.24 - maxf(0,side*cos(phase))*stride*(.52+.95*run)
-		if i == 0:
+		var swing := side*breath*stride
+		_step(i,side,swing,run,stride)
+		if i == kicking_leg:
 			thighs[i].rotation.x = lerpf(thighs[i].rotation.x,1.24,kick)
 			knees[i].rotation.x = lerpf(knees[i].rotation.x,-.08,kick)
-		feet[i].rotation.x = -.11 + .15*run + swing*.19
-		shoulders[i].rotation = Vector3(-.15-.36*run-.74*swing,0,side*(.18+.17*run+.47*kick))
-		elbows[i].rotation.x = .29+run
+			feet[i].rotation.x = lerpf(feet[i].rotation.x,-.37,kick)
+		shoulders[i].rotation = Vector3(-.15-.36*run-.74*swing,0,side*(.18+.17*run+.47*kick+crouch*4))
+		elbows[i].rotation = Vector3(.29+run+crouch*5,0,0)
+	if event != "":
+		elapsed += delta
+		var t: float = elapsed / DURATIONS[event]
+		if t >= 1.0:
+			event = ""
+		else:
+			_overlay(t)
+
+# Two-bone inverse kinematics. The stance foot travels backwards relative to
+# the hips while planted. The recovering foot rises behind the runner.
+func _step(i: int, side: int, swing: float, run: float, stride: float):
+	var reach := swing*(.22+.33*run)
+	var recovery := maxf(0,side*cos(phase))*stride
+	var lift := recovery*(.117+.29*run)
+	var ankle_height := pelvis.position.y-.088-lift
+	var length := clampf(Vector2(reach,ankle_height).length(),.19,.834)
+	var hip := atan2(reach,ankle_height) + acos(clampf((.425*.425+length*length-.41*.41)/(.85*length),-1,1))
+	var bend := acos(clampf((.425*.425+.41*.41-length*length)/(.85*.41),-1,1))-PI
+	thighs[i].rotation = Vector3(hip,0,side*.078)
+	knees[i].rotation.x = bend
+	feet[i].rotation.x = clampf(-hip-bend-.66*recovery,-.63,.56)
+
+func _overlay(t: float):
+	var w := smoothstep(0,.22,t)*(1.0-smoothstep(.64,1,t))
+	var lift := sin(PI*t)
+	match event:
+		"slide", "tackle":
+			var slide := event == "slide"
+			pelvis.position.y = lerpf(pelvis.position.y,.205 if slide else .663,w)
+			pelvis.rotation.z = -.16*w
+			torso.rotation.x = lerpf(torso.rotation.x,.54 if slide else -.24,w)
+			for i in 2:
+				var lead := i == kicking_leg
+				var angle := (1.48 if slide else .92) if lead else (2.34 if slide else .62)
+				thighs[i].rotation.x = lerpf(thighs[i].rotation.x,angle,w)
+				knees[i].rotation.x = lerpf(knees[i].rotation.x,-.06 if lead else (-1.9 if slide else -1.43),w)
+				feet[i].rotation.x = lerpf(feet[i].rotation.x,-.26,w)
+				shoulders[i].rotation.z = lerpf(shoulders[i].rotation.z,(i*2-1)*1.03,w)
+		"dive":
+			pelvis.position.x = .46*lateral*w
+			pelvis.position.y = lerpf(pelvis.position.y,.29+.67*(1-smoothstep(.18,.61,t)),w)
+			pelvis.rotation.z = -lateral*w*1.48
+			torso.rotation.x = lerpf(torso.rotation.x,-.12,w)
+			for i in 2:
+				shoulders[i].rotation = shoulders[i].rotation.lerp(Vector3(2.93,0,0),w)
+				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,.083,w)
+				thighs[i].rotation.x = lerpf(thighs[i].rotation.x,.31*i,w)
+				knees[i].rotation.x = lerpf(knees[i].rotation.x,-.48,w)
+		"catch", "throw":
+			var pitch := 1.11 if event == "catch" else lerpf(3.12,1.04,smoothstep(.3,.6,t))
+			for i in 2:
+				shoulders[i].rotation = shoulders[i].rotation.lerp(Vector3(pitch,(1-i*2)*-.18,0),w)
+				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,.66,w)
+		"header", "volley":
+			pelvis.position.y += lift*(.39 if event == "header" else .18)
+			torso.rotation.x = lerpf(torso.rotation.x,.28-.73*smoothstep(.28,.59,t),w)
+			head.rotation.x = -.22*w
+			for i in 2:
+				shoulders[i].rotation.z = lerpf(shoulders[i].rotation.z,(i*2-1)*1.16,w)
+				thighs[i].rotation.x = lerpf(thighs[i].rotation.x,.42+.37*i,w)
+				knees[i].rotation.x = lerpf(knees[i].rotation.x,-1.14,w)
+				if event == "volley" and i == kicking_leg:
+					thighs[i].rotation.x = lerpf(thighs[i].rotation.x,1.88,w)
+					knees[i].rotation.x = lerpf(knees[i].rotation.x,-.16,w)
+					torso.rotation.x = lerpf(torso.rotation.x,.35,w)
+		"celebrate":
+			head.rotation.x = .22*w
+			torso.rotation.x = .08*w
+			for i in 2:
+				var arm := Vector3(-.16,0,(i*2-1)*.37)
+				var elbow := .21
+				if celebration == 1:
+					arm = Vector3(0,0,(i*2-1)*(1.55+.15*sin(t*TAU)))
+				elif i == 1:
+					if celebration == 2:
+						arm = Vector3(2.11+.54*sin(t*TAU*3),0,.3)
+						elbow = .68
+					else:
+						# Orient the forearm from the elbow towards the right temple.
+						var upper := Vector3(.143,.076,-.257).normalized()
+						var lower := Vector3(-.284,.204,.102).normalized()
+						var salute := Quaternion(Vector3.DOWN,upper)
+						var forearm := Quaternion(Vector3.DOWN,salute.inverse()*lower)
+						shoulders[i].quaternion = shoulders[i].quaternion.slerp(salute,w)
+						elbows[i].quaternion = elbows[i].quaternion.slerp(forearm,w)
+						continue
+				shoulders[i].rotation = shoulders[i].rotation.lerp(arm,w)
+				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,elbow,w)

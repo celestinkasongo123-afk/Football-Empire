@@ -1,4 +1,4 @@
-# Football Empire
+# Football Empire 0.3.0
 
 Single-player 3D football prototype built with Godot 4.7.2 and GDScript. All clubs, player data, kit designs, models, stadium geometry, menu graphics and synthesized cues are original procedural content.
 
@@ -10,7 +10,11 @@ Single-player 3D football prototype built with Godot 4.7.2 and GDScript. All clu
 
 On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The executable is unsigned. From source run `godot --path .` at the repository root. Use F11 for fullscreen. Navigate with arrows or D-pad and Enter or A.
 
-Choose **Player Career** to play as Northport FC's No. 10. Create a player with a name, complexion, hairstyle, boots and play style. Choose Playmaker for passes, Finisher for shooting or Sprinter for speed. Train once each round, then play or simulate. Press pass while a teammate has possession to request the ball. **Manager Career** allows starting XI changes and control of the blue team. **Kick Off** launches an exhibition. Blue attacks right in Broadcast and forward in Chase. Each half lasts about 90 seconds of active play. The pause screen shows live statistics and lets you change tactics until the end of the match. The Season tab tracks your target and rewards.
+**Player Career** starts at Northport FC. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
+
+**Manager Career** lets you pick a starting XI. During a match, open Pause → Substitutions. Select an available player and a reserve to make one of five changes. **Kick Off** launches an exhibition.
+
+Blue attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in Chase and Pro. Each half lasts about 90 seconds of active play plus stoppages. Pause for tactical changes, the individual match report, an instant replay or settings. Use C or View to cycle replay angles.
 
 | Action | Keyboard | Xbox layout |
 |---|---|---|
@@ -19,12 +23,20 @@ Choose **Player Career** to play as Northport FC's No. 10. Create a player with 
 | Pass or call | J | A |
 | Shoot | K | B |
 | Lofted pass | L | X |
-| Tackle | Space | Y |
+| Through ball or tackle | Space | Y |
+| Lofted through ball | Q + L | LB + X |
+| Driven pass | Shift + J | RB + A |
+| Power shot | Shift + K | RB + B |
+| Shield or jockey | Ctrl | LT |
+| Finesse shot | Ctrl + K | LT + B |
+| Chip shot | Q + K | LB + B |
+| Header or volley on a high incoming pass | Hold K | Hold B |
+| Sliding tackle | L | X |
 | Switch in team modes | Q | LB |
 | Camera | C | View |
 | Pause | Esc | Start |
 
-Each career autosaves separately under Godot's user data directory. On Windows this is normally `%APPDATA%\Godot\app_userdata\Football Empire`. Leaving an unfinished match discards that match.
+Before upgrading, copy your existing save folder if you want to keep playing on an older build. Saving in 0.3.0 writes version 3 files. Each career autosaves separately under Godot's user data directory. On Windows this is normally `%APPDATA%\Godot\app_userdata\Football Empire`. Leaving an unfinished match discards that match.
 
 ## Validate and export
 
@@ -43,4 +55,4 @@ mkdir -p build/shots
 XDG_DATA_HOME=$(mktemp -d) FE_TEST=1 FE_CAPTURE="$PWD/build/shots" godot --resolution 1920x1080 --audio-driver Dummy --script tests/flow.gd
 ```
 
-See [features](FEATURES.md), [architecture](ARCHITECTURE.md), [limitations](BUGS.md) and [changes](CHANGELOG.md).
+See [test results](TESTS.md), [data sources](DATA_SOURCES.md), [features](FEATURES.md), [architecture](ARCHITECTURE.md), [limitations](BUGS.md) and [changes](CHANGELOG.md).

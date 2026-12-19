@@ -11,6 +11,7 @@ func _draw():
 	for x in [0,212]:
 		draw_rect(Rect2(x,33,40,97),Color.WHITE,false)
 	for i in game.players.size():
+		if not game.players[i].visible: continue
 		var color = Color("54beff") if i<11 else Color("ff8337")
 		var loc = point(game.players[i])
 		if i == game.controlled:

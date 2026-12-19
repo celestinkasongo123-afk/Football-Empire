@@ -1,15 +1,37 @@
 # Architecture
 
 - `main.tscn` loads `main.gd`. The root owns a persistent CanvasLayer, the current career and one optional match. Screen transitions replace the controls. Pausing disables the match subtree while keeping menus active. A finished signal advances a career once, before displaying results.
-- `career/career.gd` implements a seeded roster generator, rotating league schedule, round simulation and versioned Variant data in user://. Saves write to a temporary file before rename. Object deserialization is disabled. Keep the FIELDS schema compatible or migrate it explicitly. Fixture order follows the calendar. Live result arguments always put Northport first.
+- `career/career.gd` implements a seeded roster generator, rotating league schedule, round simulation and versioned Variant data in user://. Saves write to a temporary file before rename. Object deserialization is disabled. Keep the FIELDS schema compatible or migrate it explicitly. Fixture order follows the calendar. Live result arguments put the user club first, even when away.
 - `game/match.gd` owns a fixed-step simulation in metres on the XZ plane. Indices 0–10 attack +X and 11–21 attack −X. Each side begins with a keeper. Possession identifies a dribbler or uses −1 for free flight. The controller evaluates movement, contact, ball motion and camera position in that order. Roster order supplies the starting XI. Team indices also drive the radar.
 - `game/controls.gd` registers keyboard, stick and button actions at startup. `game/audio.gd` builds short mono PCM samples.
 - `world/` generates the stadium, articulated footballers and panelled ball in code. Static batches use MultiMesh. The stadium owns lighting. `ui/` draws menu artwork and radar.
 - `tests/run.sh` runs isolated SceneTree suites. Build products are excluded from Git. The Windows export preset embeds the game pack and excludes tests.
 
-## Version 0.2.0
+## Save and presentation foundations
 
 - Player creation uses an isolated transparent SubViewport in ui/player_preview.gd. The preview and match use the same athlete generator. Cosmetic and play-style indices are saved on the No. 10 roster entry.
 - The matchday preview keeps the match subtree disabled until kickoff. A pause-menu tactic overrides the live strategy without changing the career default. Match statistics track fouls and saves by team.
-- Save version 2 includes season objectives, title counters and season logs. The loader migrates version 1, validates rosters and restores the RNG before resuming.
+- Save version 2 introduced season objectives, title counters and season logs. The loader migrates version 1, validates rosters and restores the RNG before resuming.
 - tests/package.sh creates an unsigned x64 Windows ZIP, extracts it and runs tests/packtest.gd against the embedded pack using Linux Godot. The downloads branch holds distribution files separately from the source on main.
+
+## Version 0.3.0
+
+- `career/development.gd` generates persistent player attributes, sets potential and handles age progression. Career player ID 10 occupies roster index 9. The shirt is cosmetic. Role selection swaps formation responsibilities at kickoff. Outfield roles have different attribute distributions and objectives.
+- `career/market.gd` examines alternative clubs at transfer-window opening. A permanent move exchanges players, adjusts budgets and changes the user club ID. League results remain attached to the original clubs. Match arguments use the user first and calendar entries retain venue order.
+- `career/legacy.gd` consumes live player lines or generates seeded statistical lines for simulated teams. Substitution lines split two appearances across a formation slot. Career totals follow player IDs. New generations receive new IDs. Annual honours and records are stored separately from current-season totals.
+- `career/storage.gd` writes a format marker, SHA-256 checksum and Variant bytes. This detects corruption and is not authentication. Version 1 and 2 saves have a separate read path. Backups preserve the previous autosave. The manual checkpoint lives in a separate file.
+- `game/cameras.gd` records up to 181 transform samples at 30 Hz. The match subtree is paused during playback. Returning restores the original player poses, visibility, ball and camera. A replacement invalidates the old pose buffer.
+- `ui/club.gd` handles development, transfers, scheduling, saves and substitutions. `ui/legacy.gd` presents the history ledger. `ui/report.gd` presents starting teams, individual performance and incidents. `ui/settings.gd` persists rendering, zoom, volume, fullscreen and frame caps.
+
+### Ranking rules
+
+Season impact sums each appearance rating minus five, minutes divided by 180, five points per league title and the following role contributions. Clean sheets require 60 minutes and no goals conceded by the team.
+
+| Role | Goal | Assist | Clean sheet |
+|---|---:|---:|---:|
+| Goalkeeper | 0 | 0 | 3.8 |
+| Defender | 1.2 | 1.2 | 2.9 |
+| Midfielder | 1.8 | 2.4 | 0.7 |
+| Forward | 2.0 | 1.6 | 0 |
+
+Lifetime impact adds 40% of peak season impact and six points per award to cumulative merit. Annual shortlists use season impact for the overall winner and Rising Star (age 21 or younger), then specialist categories for goals, assists and goalkeeper clean sheets. Ties for awards use average rating then stable ID. Titles count for the last club the player represented that season. The ledger starts on the first recorded round after migration.

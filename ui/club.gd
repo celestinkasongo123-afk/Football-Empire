@@ -1,0 +1,184 @@
+extends RefCounted
+
+const DRILLS = ["Balanced","Finishing","Passing","Pace","Recovery"]
+
+func calendar(a):
+	var c = a.career
+	a.clear("club")
+	a.header("Calendar    /    "+c.club)
+	a.label("ROUND        MATCH DATE                   FIXTURE",110,235,20,a.DIM)
+	for i in c.ROUNDS:
+		var n = i+1
+		var x = 108+866*(i/11)
+		var y = 280+55*(i%11)
+		var pair = c.fixtures(n)[0]
+		var home = pair[0]==c.club_id
+		var result = "Next" if n==c.week else ""
+		if n<c.week:
+			for j in 6:
+				var item = c.archive[((c.season-1)*22+i)*6+j]
+				if item[2]==pair[0] and item[3]==pair[1]:
+					result = "%d – %d"%[item[4],item[5]] if home else "%d – %d"%[item[5],item[4]]
+		a.rect(x,y,840,51,a.BLUE if n==c.week else a.PANEL)
+		a.label("%02d"%n,x+21,y+8,24,a.LIME)
+		a.label(c.match_date(n),x+94,y+8,24)
+		a.label("H" if home else "A",x+318,y+8,24,a.DIM)
+		a.label(c.CLUBS[c.opponent_id(n)],x+371,y+8,24)
+		a.label(result,x+727,y+8,24,a.LIME)
+	a.button("Back",924,a.hub)
+	a.label("H   Home     /     A   Away     •     Your score first",975,938,25,a.DIM)
+
+func development(a):
+	var c = a.career
+	var p = c.squad()[9]
+	a.clear("club")
+	a.header("Development    /    "+p.name)
+	a.rect(108,240,830,630,a.PANEL)
+	a.label("%s     /     %s foot     /     Age %d"%[p.nation,p.foot,p.age],146,275,26,a.DIM,730)
+	a.label("%.1f OVR     /     %d potential"%[c.skill,p.potential],146,338,39,a.LIME,780,true)
+	var attributes = ["pace","finishing","passing","control","defending","stamina"]
+	for i in attributes.size():
+		var y = 448+64*i
+		var value = p[attributes[i]]
+		a.label(attributes[i].capitalize(),147,y,26)
+		a.rect(381,y+14,410,10,a.INK)
+		a.rect(381,y+14,410*value/100.0,10,a.LIME)
+		a.label(value,838,y,25)
+	a.label("Fitness  %d     /     Trust  %d     /     Form  %.1f"%[c.fitness,c.trust,c.form],986,245,27,a.LIME)
+	a.label("Session complete" if c.trained else "Choose one session this round",986,318,34,a.PAPER,830,true)
+	if not c.trained:
+		for i in DRILLS.size():
+			a.button(DRILLS[i],416+86*i,drill.bind(a,i),986,808)
+	else:
+		a.label("Next session available after the match.",986,415,28,a.DIM)
+	a.button("Back",927,a.hub)
+
+func drill(a,index):
+	a.career.train(index)
+	development(a)
+
+func transfers(a,note=""):
+	var c = a.career
+	a.clear("club")
+	a.header("Transfer centre    /    "+c.club)
+	var player = c.mode=="player"
+	a.rect(108,240,806,619,a.PANEL)
+	a.label("CONTRACT" if player else "LEAGUE BUSINESS",142,274,23,a.LIME)
+	if player:
+		a.label(c.squad()[9].name,142,331,46,a.PAPER,726,true)
+		a.label("£%d   /   week      •      %d seasons left"%[c.wage,c.years],142,432,30)
+		a.label("Career earnings     £%d"%c.earnings,142,502,29,a.DIM)
+		a.label("Manager trust    %d     /     Form    %.1f"%[c.trust,c.form],142,571,27,a.DIM)
+		a.label("Club budget    £%d"%c.budgets[c.club_id],142,636,26,a.DIM)
+		a.button("Extend contract",721,renew.bind(a),142,728)
+		a.label("OFFERS     /     WINDOWS   01–03   &   12–14",970,274,22,a.LIME)
+		for i in c.offers.size():
+			var offer = c.offers[i]
+			var y = 340+i*257
+			a.rect(970,y,840,239,a.PANEL)
+			a.label(c.CLUBS[offer.club],998,y+14,34,a.PAPER,770,true)
+			a.label("£%d / wk    •    %d years    •    £%d signing bonus"%[offer.wage,offer.years,offer.bonus],998,y+75,24,a.DIM)
+			a.button("Review offer",y+137,review.bind(a,i),998,780)
+		if c.offers.is_empty():
+			a.label("No active offers",970,363,36)
+	else:
+		a.label("League transfers",143,362,40)
+		a.label("Budget     £%d"%c.budgets[c.club_id],143,553,30,a.LIME)
+		a.label("Open the log for completed squad moves.",143,462,27)
+		a.label("Player contracts are managed in Player Career.",967,359,27,a.DIM)
+	a.label(note,110,866,25,a.LIME,1630)
+	a.button("Back",925,a.hub)
+	a.button("Transfer log",925,log_screen.bind(a),970,840)
+
+func review(a,index):
+	var c = a.career
+	var offer = c.offers[index]
+	a.clear("offer")
+	a.header("Join "+c.CLUBS[offer.club]+"?")
+	a.label("Permanent move    /    Transfer fee   £%d"%offer.fee,110,287,37,a.LIME)
+	a.label("£%d weekly    •    %d years    •    £%d signing bonus"%[offer.wage,offer.years,offer.bonus],110,385,30)
+	a.label("Accepting changes your squad and fixtures immediately.",110,483,30,a.DIM)
+	a.button("Back to offers",655,transfers.bind(a))
+	a.button("Sign contract",747,sign_offer.bind(a,index))
+
+func sign_offer(a,index):
+	if a.career.accept_offer(index):
+		transfers(a,"Contract signed. Your new teammates are listed in Squad.")
+	else:
+		transfers(a,"This offer has expired.")
+
+func renew(a):
+	transfers(a,"Contract extended." if a.career.renew() else "An extension is unavailable under the current contract.")
+
+func log_screen(a):
+	a.clear("offer")
+	a.header("Transfer log")
+	var entries = a.career.transfers
+	if entries.is_empty():
+		a.label("No completed transfers yet.",110,310,29,a.DIM)
+	for i in mini(entries.size(),11):
+		a.rect(108,238+59*i,1702,55,a.PANEL)
+		a.label(entries[-1-i],134,247+59*i,24,a.PAPER,1650)
+	a.button("Back",937,transfers.bind(a))
+
+func saves(a,note=""):
+	a.clear("club")
+	a.header("Save management    /    "+a.career.mode.capitalize())
+	a.label("Manual checkpoints are separate from the automatic save.",108,249,29,a.DIM)
+	a.button("Save checkpoint",351,checkpoint.bind(a))
+	a.button("Load checkpoint…",442,confirm_load.bind(a,false))
+	a.button("Restore backup…",533,confirm_load.bind(a,true))
+	a.button("Start over…",624,a.confirm_reset)
+	a.label(note,108,753,28,a.LIME)
+	a.button("Back",914,a.hub)
+
+func checkpoint(a):
+	saves(a,"Checkpoint saved." if a.career.manual_save() else "Checkpoint could not be written.")
+
+func confirm_load(a,backup):
+	a.clear("club")
+	a.header("Replace current progress with the "+("backup" if backup else "checkpoint")+"?")
+	a.button("Keep current progress",351,saves.bind(a))
+	a.button("Restore",442,restore.bind(a,backup))
+
+func restore(a,backup):
+	var c = a.career
+	var ok = c.restore_backup(c.mode) if backup else c.load_manual()
+	if ok:
+		a.hub()
+	else:
+		saves(a,"No valid save found.")
+
+func bench(a,slot=-1):
+	var g = a.game
+	a.clear("bench")
+	a.header("Substitutions     /     %d of 5 used"%g.used_reserves.size())
+	a.label("Choose an available starter, then a reserve. Players involved in the current move cannot leave.",110,213,25,a.DIM)
+	var focus
+	for i in 11:
+		var p = g.lineup[i]
+		var text = "%02d    %s    %s     •     %d%% energy"%[p.number,p.position,p.name,roundi(g.energy[i]*100)]
+		var y = 288+i*62
+		if g.can_replace(i):
+			a.button(text,y,bench.bind(a,i),110,844,56)
+			if slot==i:
+				a.rect(98,y,8,56,a.LIME)
+		else:
+			a.label(text,139,y+10,25,a.DIM,808)
+	for i in range(11,18):
+		var p = a.career.squad()[i]
+		var text = "%02d    %s    %s     •     %d OVR"%[p.number,p.position,p.name,p.rating]
+		var y = 288+(i-11)*63
+		if slot>=0 and not i in g.used_reserves and (slot==0)==(p.position=="GK"):
+			var option = a.button(text,y,make_change.bind(a,slot,i),996,810,56)
+			if not focus: focus = option
+		else:
+			a.label(text,1020,y+11,25,a.DIM,750)
+	if focus: focus.grab_focus()
+	if g.minute<1 or g.minute>=89:
+		a.label("Available from minute 1 until minute 89.",998,782,26,a.LIME)
+	a.button("Back to pause",900,a.pause,996,810)
+
+func make_change(a,slot,reserve):
+	if a.game.replace(slot,reserve,a.career.squad()[reserve]):
+		bench(a)

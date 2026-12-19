@@ -24,20 +24,33 @@ func _ready():
 
 func frame():
 	camera.fov = 31
-	camera.position = Vector3(0,1.64,-1.25) if close_up else Vector3(0.55,1.14,-3.83)
-	camera.look_at(Vector3(0,1.56 if close_up else 0.94,0))
+	var scale_y: float = model.body.scale.y if model else 1.0
+	var cheering: bool = model != null and model.event == "celebrate"
+	var offset := Vector3(.55,1.14,-3.83)
+	var aim := .94
+	if cheering:
+		offset = Vector3(.35,1.16,-4.47)
+		aim = 1.07
+	elif close_up:
+		offset = Vector3(0,1.64,-1.05)
+		aim = 1.58
+	camera.position = offset*scale_y
+	camera.look_at(Vector3(0,aim*scale_y,0))
 
-func show_kit(skin,hair,boots):
-	if is_instance_valid(model):
-		model.queue_free()
-	model = preload("res://world/athlete.gd").new()
-	stage.add_child(model)
-	model.setup(0,10,skin,hair,boots)
+func show_kit(skin,hair,boots,profile: Dictionary = {}):
+	if not is_instance_valid(model):
+		model = preload("res://world/athlete.gd").new()
+		stage.add_child(model)
+	model.setup(0,10,skin,hair,boots,profile,profile.get("position","ST") == "GK")
 	model.rotation.y = yaw
+	frame()
+
+func celebrate():
+	model.action("celebrate")
+	frame()
 
 func turn():
 	yaw += PI/2
-	model.rotation.y = yaw
 
 func zoom():
 	close_up = not close_up
@@ -45,4 +58,8 @@ func zoom():
 
 func _process(delta):
 	if model:
+		var cheering: bool = model.event == "celebrate"
 		model.animate(0.0,delta,false)
+		model.rotation.y = lerp_angle(model.rotation.y,yaw,1.0-exp(-11*delta))
+		if cheering and model.event == "":
+			frame()
