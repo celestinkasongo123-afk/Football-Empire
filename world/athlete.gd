@@ -185,6 +185,50 @@ func _patch(c: Color, corners: Array):
 			surface.add_vertex(corners[j])
 			vertex_cursor += 1
 
+# Sew adjacent panels into the same skinned surface. The angular seams
+# follow each elliptical body ring, including sloped stripes on the torso.
+func _panels(rows,base:Color,accent:Color,style:String,leg:=0,cut:=0):
+	var count = 24 if leg==0 else 16
+	var shadow = base.lerp(accent,.24)
+	for i in count:
+		var column = i-count/2
+		var x = absf(column+.5)
+		var outside = absf(column+.5+leg*4)
+		for r in range(rows.size()-1):
+			var tone = base
+			if leg:
+				match cut:
+					0: if outside<1: tone = accent
+					1: if outside<2 and r<2: tone = accent if r==0 else shadow
+					2: if outside<2: tone = accent if outside<1 else shadow
+					3: if r==1 or (outside<1 and r>=2): tone = accent
+					4: if outside<3 and r<3: tone = accent if (i+r)%2 else shadow
+			elif r<11:
+				match style:
+					"rails": if x<6 and (int(x)+1)%4<2: tone = accent
+					"sash": if x<7 and column in [-1,0]: tone = accent
+					"halves": if column>=0 and x<6: tone = accent
+					"check": if x<6 and (i/2+r/2)%2: tone = accent if r<5 else shadow
+					"pinstripe": if i%3==0: tone = shadow
+					"arrows": if x<6 and (int(x)+10-r)%5<2: tone = accent if r<7 else shadow
+					"racing": if column in [-4,-2]: tone = accent
+					"fade": tone = base.lerp(accent,pow(1.0-r/11.0,3.0)*.85)
+					"quarters": if x<6 and (column>=0)!=(r<6): tone = accent
+					"ribs": if r%2==1: tone = shadow if r>3 else accent
+			surface.set_color(tone)
+			for j in 4:
+				var k = r+j/2
+				var row = rows[k]
+				var angle = TAU*(i+j%2)/count
+				if style=="sash": angle+=(row[0]-.32)*4.1
+				if leg and cut==1: angle+=leg*row[0]*2.4
+				var normal = Vector3(sin(angle),0,cos(angle))
+				_bind_row(row[0])
+				surface.set_normal(normal)
+				surface.add_vertex(Vector3(normal.x*row[1],row[0],normal.z*row[2]))
+			for n in [0,2,1,1,2,3]: surface.add_index(vertex_cursor+n)
+			vertex_cursor+=4
+
 func _kit(shirt: Color, trim: Color, pattern: String, rows: Array, badge):
 	# Split only at colour boundaries to keep the shirt in one draw call.
 	var start := 0
@@ -197,7 +241,9 @@ func _kit(shirt: Color, trim: Color, pattern: String, rows: Array, badge):
 		_section(shirt,rows.slice(start,band[0]+1))
 		_section(trim,rows.slice(band[0],band[1]+1))
 		start = band[1]
-	if start < rows.size()-1:
+	if pattern in preload("res://game/kits.gd").CUTS:
+		_panels(rows,shirt,trim,pattern)
+	elif start < rows.size()-1:
 		_section(shirt,rows.slice(start))
 	if pattern == "stripe":
 		# Follow the curved front, leaving the rear clear for the number.
@@ -294,7 +340,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		socks = shirt
 		trim = Color("10172b") if shirt.srgb_to_linear().get_luminance() > .18 else Color.WHITE
 		pattern = "chevron"
-	var sleeve_color := trim if pattern == "sleeves" or pattern == "yoke" else shirt
+	var sleeve_color := trim if pattern in ["sleeves","yoke","racing","quarters"] else shirt
 	var cuff := shirt if sleeve_color == trim else trim
 	var sock_ring := shirt if socks == trim else trim
 	var boot := Color(["18192b","fffbea","d9ff4e","ff5644"][boots_index%4])
@@ -337,16 +383,33 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	front.position = Vector3(0,.346,-.135)
 	front.rotation.y = PI
 	front.pixel_size = .0015
-	torso.add_child(front)
+	if not kit.has("cut"): torso.add_child(front)
 	for side in [-1,1]:
 		var prefix := "Left" if side < 0 else "Right"
 		var thigh := _joint(pelvis, Vector3(.101*side,0,0),prefix+"UpperLeg",.075)
 		thighs.append(thigh)
 		_section(skin,[[-.475,.005,.008],[-.463,.037,.044],[-.431,.054,.062],[-.385,.059,.067],
 			[-.351,.068,.075],[-.282,.078,.092],[-.18,.088,.099]])
-		_section(shorts,[[-.245,.096,.104],[-.201,.094,.101],[-.102,.102,.115],[-.035,.101,.121],[.035,.094,.115]])
+		var legs = [[-.245,.096,.104],[-.201,.094,.101],[-.155,.098,.108],[-.102,.102,.115],[-.035,.101,.121],[.035,.094,.115]]
+		if kit.has("cut"):
+			_panels(legs,shorts,trim if shorts==shirt else shirt,"",side,kit.cut)
+		else: _section(shorts,legs)
 		_section(trim if shorts == shirt else shirt,[[-.246,.098,.106],[-.231,.098,.107]])
 		_finish(thigh)
+		if kit.has("cut"):
+			if side<0:
+				front.name = "ShortsNumber"
+				front.position = Vector3(0,-.151,-.116)
+				front.pixel_size = .00099
+				front.modulate = Color.BLACK if shorts.srgb_to_linear().get_luminance()>.18 else Color.WHITE
+				front.outline_modulate = Color.WHITE if front.modulate==Color.BLACK else Color.BLACK
+				thigh.add_child(front)
+			elif badge:
+				var seal = torso.get_node("ClubBadge").duplicate()
+				seal.position = Vector3(0,-.152,-.116)
+				seal.rotation.y = PI
+				seal.pixel_size *= .86
+				thigh.add_child(seal)
 		var shin := _joint(thigh,Vector3(0,-.425,0),prefix+"LowerLeg",.062)
 		knees.append(shin)
 		_section(skin,[[-.105,.055,.061],[-.05,.052,.055],[-.003,.054,.063],[.025,.046,.046],[.041,0,0]])

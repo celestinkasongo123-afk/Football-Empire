@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 private
+
+- Redesigned shirts, shorts and change kits. Introduced league-specific career colours and match scoreboards with crests and shirt colours.
+
 ## 0.7.0 private
 
 - New games select from 24 real leagues and 442 clubs. Added a direct league grid and kept old saves playable.

@@ -8,8 +8,9 @@ const SOFT = Color("bbd6fc")
 const NAVY = Color("061735")
 
 class Mark extends Control:
+	var accent = Art.LIME
 	func _draw():
-		Art.logo(self,16,2)
+		Art.logo(self,16,2,accent)
 
 func type(a,value,x,y,px,w,tone=WHITE,display=false,align=HORIZONTAL_ALIGNMENT_LEFT):
 	var l = a.label(value,x,y,px,tone,w)
@@ -20,6 +21,7 @@ func type(a,value,x,y,px,w,tone=WHITE,display=false,align=HORIZONTAL_ALIGNMENT_L
 
 func mark(a,x,y):
 	var m = Mark.new()
+	m.accent = a.themed(LIME)
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	a.put(m,x,y,134,60)
 
@@ -44,6 +46,7 @@ func crest(a,id,x,y,w,league=-1):
 
 func base(a,sub=false):
 	var art = Art.new()
+	art.brand = a.brand
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.dim = sub
 	a.put(art,0,0,1920,1080)
@@ -52,6 +55,7 @@ func base(a,sub=false):
 
 func tile(a,x,y,w,h,callback,photo=-1,anchor=.5):
 	var b = Tile.new()
+	b.brand = a.brand
 	b.photo = photo
 	b.anchor = anchor
 	b.pressed.connect(preload("res://game/audio.gd").menu.bind(a))
@@ -114,6 +118,10 @@ func dashboard(a,tab="Central"):
 	var player = c.mode=="player"
 	a.clear("hub" if tab=="Central" else "tables")
 	base(a)
+	if not a.brand.is_empty():
+		a.rect(659,51,375,56,a.brand.panel)
+		a.rect(659,51,7,56,a.brand.stripe)
+		type(a,a.brand.title,677,60,26,348,a.brand.accent,true,HORIZONTAL_ALIGNMENT_CENTER)
 	crest(a,c.club_id,1755,41,70)
 	type(a,c.club.to_upper(),1041,28,38,688,WHITE,true,HORIZONTAL_ALIGNMENT_RIGHT)
 	type(a,("MANAGER   •   "+c.manager_name.to_upper() if not c.manager_name.is_empty() else c.mode.to_upper()+" CAREER")+"     /     %d–%02d"%[2025+c.season,(2026+c.season)%100],1041,82,25,688,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)

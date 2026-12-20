@@ -1,4 +1,6 @@
-# Known limitations in 0.7.0
+# Known limitations in 0.7.1
+
+- League graphics and kits are original concepts. Four scoreboard structures are shared across leagues. Player career and manager cup games retain the active league theme and display the tournament name. Some abbreviations are generated.
 
 - The new league lists are historical snapshots. Formats are double round robins without official split phases, promotion or relegation. Some crest versions are historical. A migrated career retains its current cup draws until next season.
 

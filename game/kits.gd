@@ -72,6 +72,13 @@ static func crest(id:int):
 		marks[key] = badge
 	return marks[key]
 
+const CUTS = ["rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
+const SIGNATURE = {
+	"de.borussia-dortmund":"arrows","de.fc-bayern-munchen":"pinstripe",
+	"en.arsenal-fc":"racing","en.afc-bournemouth":"rails","it.ac-milan":"rails",
+	"it.juventus-fc":"rails","it.fc-internazionale-milano":"rails","nl.feyenoord-rotterdam":"halves"
+}
+
 static func _club(id: int) -> Dictionary:
 	if id>=36 and id<Universe.keys.size():
 		var seed = Universe.keys[id].hash()
@@ -82,8 +89,12 @@ static func _club(id: int) -> Dictionary:
 		if sources.has(key): shirt = Color(sources[key].color)
 		if COLOURS.has(key): shirt = Color(COLOURS[key])
 		var trim = Color("101d34") if shirt.get_luminance()>0.65 else Color("fff6db")
-		var pattern = ["chevron","yoke","sleeves","stripe","band","hoops"][seed/73%6]
-		return {"shirt":shirt,"trim":trim,"shorts":trim if seed%2 else shirt,
+		if key in ["en.afc-bournemouth","it.ac-milan","it.fc-internazionale-milano"]: trim = Color("131826")
+		var pattern = SIGNATURE.get(key,CUTS[seed/73%CUTS.size()])
+		var cut = seed/11%5
+		var shorts = trim if seed%2 or pattern=="rails" else shirt
+		if key in ["de.borussia-dortmund","de.fc-bayern-munchen","en.arsenal-fc"]: shorts = trim
+		return {"shirt":shirt,"trim":trim,"shorts":shorts,"cut":cut,
 			"socks":shirt,"pattern":pattern,"badge_id":id}
 	var row: Array = CLUBS[posmod(id,CLUBS.size())]
 	return {"shirt":Color(row[0]), "trim":Color(row[1]), "shorts":Color(row[2]),
@@ -119,6 +130,9 @@ static func separate(home:Dictionary,away:Dictionary) -> Array:
 		# Keep club colours as trim on the change strip.
 		away.trim = away.shirt
 		away.shirt = Color("111328") if distance(home.shirt,Color("111328")) > distance(home.shirt,Color.WHITE) else Color.WHITE
+		if away.has("cut"):
+			away.cut = (away.cut+2)%5
+			away.pattern = CUTS[(CUTS.find(away.pattern)+3)%CUTS.size()]
 		away.shorts = away.shirt
 		away.socks = away.shirt
 	# Maximise separation from both outfield sides and the other keeper.

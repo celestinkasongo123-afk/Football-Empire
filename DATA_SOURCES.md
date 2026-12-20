@@ -92,3 +92,5 @@ Version 0.6.9 uses existing club identifiers and artwork. Contract figures and e
 The existing OpenFootball snapshot supplies club and competition names. Austria 2 and England League Two use 2025–26 archive participants. Argentina, Japan, Colombia, China, Mexico, Morocco, Algeria and Egypt use participants in archived 2025 matches. These are mixed-season snapshots with generated fixtures and simplified formats.
 
 12 existing SVG marks match active clubs. The private atlas contains 381 additional sourced badges and 49 original monograms. data/club_art.json lists each additional match and source URL from ESPN team imagery, TheSportsDB or luukhopman/football-logos revision 2a3978f0b4730645c205d855a4bda54c161183e9. Some colours derive from source palettes. Shirt designs are fictional. Source availability does not grant a club or league license. All marks belong to their respective owners.
+
+0.7.1 uses original procedural patterns and broadcast graphics with the existing club artwork. No additional third-party assets.

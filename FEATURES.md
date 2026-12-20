@@ -1,4 +1,6 @@
-# Football Empire 0.7.0
+# Football Empire 0.7.1
+
+- Ten club shirt patterns and five shorts designs, with matching crests, leg numbers and automatic change kits. All 24 real leagues have distinct palettes across four broadcast layouts.
 
 - Scouting shows overseas transfer restrictions. Contract previews include the receiving club badge, current and offered pay, signing bonus and fee. Overseas wages reflect club budgets and the ability gap to the incumbent forward.
 

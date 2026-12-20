@@ -1,3 +1,7 @@
+# Verification for 0.7.1 private
+
+Twelve targeted suites passed across development runs in Linux Godot 4.7.2. Athlete, kits, club kits, pad, navigation, practice, shootout, live cup, national, registered, flow and presentation were checked. Presentation checks all 24 palette keys, ten shirt patterns and five shorts cuts, then exercises four league layouts and their manager dashboards. A scripted score verifies label updates. The extracted Windows pack loaded 22 players in Linux Godot. Native Windows, hardware controllers and 1080p60 on the target GPU remain untested.
+
 # Verification for 0.7.0 private
 
 All 33 suites passed across runs on Linux Godot 4.7.2. Updated the initial slot and season-length expectations for a real league. Controlled selection form and fitness in the international test with the larger player pool. Checked 24 divisions, 442 clubs, 7,956 players, 31 brackets, controller navigation, 14-league migration, a Japan career reload and 22 shirt badges. Inspected 1080p selection screens on Mesa llvmpipe. Windows pack smoke tests use Linux Godot. Native Windows and hardware controller checks remain open.

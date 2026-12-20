@@ -49,6 +49,15 @@ var canvas = Control.new()
 var game
 var first: Button
 var page = "title"
+const LeagueStyle = preload("res://ui/league_style.gd")
+var brand = {}
+
+func themed(color):
+	if brand.is_empty(): return color
+	if color==LIME: return brand.accent
+	if color==PANEL: return brand.panel
+	if color==INK: return brand.base
+	return color
 var score: Label
 var clock_label: Label
 var drill := false
@@ -81,7 +90,7 @@ func put(node,x,y,w,h):
 
 func rect(x,y,w,h,color):
 	var r = ColorRect.new()
-	r.color = color
+	r.color = themed(color)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return put(r,x,y,w,h)
 
@@ -91,7 +100,7 @@ func label(value,x,y,size_px=30,color=PAPER,width=1400,heavy=false):
 	l.add_theme_font_size_override("font_size",size_px)
 	if heavy:
 		l.add_theme_font_override("font",bold)
-	l.add_theme_color_override("font_color",color)
+	l.add_theme_color_override("font_color",themed(color))
 	l.clip_text = true
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return put(l,x,y,width,size_px*1.5)
@@ -104,9 +113,9 @@ func button(value,y,callback,x=108,w=548,h=74):
 	b.add_theme_font_override("font",bold)
 	for state in ["normal","hover","focus","pressed"]:
 		var style = StyleBoxFlat.new()
-		style.bg_color = PANEL if state in ["normal","hover"] else LIME
+		style.bg_color = themed(PANEL if state in ["normal","hover"] else LIME)
 		style.set_border_width(SIDE_LEFT,4)
-		style.border_color = Color("5282c3") if state in ["normal","hover"] else LIME
+		style.border_color = brand.get("stripe",Color("5282c3")) if state in ["normal","hover"] else themed(LIME)
 		b.add_theme_stylebox_override(state,style)
 		b.add_theme_color_override("font_"+state+"_color",PAPER if state in ["normal","hover"] else INK)
 	b.pressed.connect(preload("res://game/audio.gd").menu.bind(self))
@@ -121,6 +130,7 @@ func button(value,y,callback,x=108,w=548,h=74):
 func clear(next):
 	pad.reset()
 	page = next
+	brand = {} if next in ["title","select","saves","leagues","registered","guide","settings"] else LeagueStyle.resolve(self)
 	first = null
 	for child in canvas.get_children():
 		canvas.remove_child(child)
@@ -290,46 +300,44 @@ func begin_play():
 	game.update_camera(1.0)
 
 
+const SCORE_NAMES = {
+	"AFC Bournemouth":"BOU","FC Bayern München":"BAY","Borussia Dortmund":"BVB",
+	"Manchester City FC":"MCI","Manchester United FC":"MUN","Brighton & Hove Albion FC":"BHA",
+	"FC Internazionale Milano":"INT","AC Milan":"MIL","Paris Saint-Germain FC":"PSG",
+	"FC Barcelona":"BAR","Tottenham Hotspur FC":"TOT","Nottingham Forest FC":"NFO",
+	"Atlético de Madrid":"ATM","Athletic Club":"ATH","RSC Anderlecht":"AND"
+}
+
 func score_codes(left:String,right:String) -> Array:
 	var codes = []
 	for club_name in [left,right]:
 		var words = club_name.to_upper().split(" ",false)
-		var code = club_name.left(3).to_upper()
-		if words.size()>1 and words[0] in ["REAL","FC","AC","AS","SC","SV","RC","RSC","AFC","CF","SSC"]:
-			code = words[0].left(1)+words[1].left(2)
+		var code = words[0].left(3)
+		if words.size()>1 and words[0] in ["REAL","FC","AC","AS","SC","SV","RC","RSC","AFC","CF","SSC","CA","CD","FK","SK","1.","VFL","VFB","TSV","UD"]:
+			code = words[1].left(3)
+		if code.length()<3: code = club_name.replace(" ","").left(3).to_upper()
 		if club_name.begins_with("Real Madrid"): code = "RMA"
 		if club_name.begins_with("Real Sociedad"): code = "RSO"
-		codes.append(code)
+		codes.append(SCORE_NAMES.get(club_name,code))
 	if codes[0]==codes[1]:
 		for i in 2:
 			var words = [left,right][i].to_upper().split(" ",false)
 			if words.size()>1: codes[i]=words[0].left(1)+words[1].left(2)
-	if codes[0]==codes[1]: codes[1]=codes[1].left(2)+"2"
+	if codes[0]==codes[1]: codes[1]=codes[1].left(2)+("1" if codes[0].ends_with("2") else "2")
 	return codes
 
 func hud():
 	if page=="preview": begin_play()
 	clear("match")
 	game.process_mode = Node.PROCESS_MODE_INHERIT
-	rect(60,54,519,62,Color("051632ee"))
-	rect(60,54,127,62,LIME)
-	clock_label = home.type(self,"",60,58,35,127,INK,true,HORIZONTAL_ALIGNMENT_CENTER)
-	if not drill:
-		var banner = "EXHIBITION" if game.mode=="quick" else career.Universe.titles[career.league_id].to_upper()
-		if not cup_fixture.is_empty(): banner = "NATIONAL CUP" if cup_fixture.key==career.competition_key else cup_fixture.key.to_upper()
-		rect(60,117,519,40,Color("061735df"))
-		home.type(self,banner,72,119,23,483,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		var codes = score_codes(home_name,rival)
-		if cup_fixture.has("country"): codes = [Kits.NATIONAL[home_name].left(3),Kits.NATIONAL[rival].left(3)]
-		home.type(self,codes[0],187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		home.type(self,codes[1],454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		rect(187,112,125,5,game.kits[0].shirt)
-		rect(454,112,125,5,game.kits[1].shirt)
-		rect(312,54,142,62,Color("264069"))
-		score = home.type(self,"",312,55,40,142,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-	else:
+	if drill:
+		rect(60,54,519,62,INK)
+		rect(60,54,127,62,LIME)
+		clock_label = home.type(self,"",60,58,35,127,INK,true,HORIZONTAL_ALIGNMENT_CENTER)
 		score = home.type(self,"",190,61,29,384,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
-	notice = label("",760,155,36,LIME,900,true)
+	else:
+		LeagueStyle.broadcast(self)
+	notice = label("",760,195,36,LIME,900,true)
 	notice.add_theme_constant_override("outline_size",6)
 	rect(60,927,506,85,INK)
 	status = home.type(self,"",84,942,34,475,PAPER,true)
@@ -362,7 +370,7 @@ func _process(delta):
 			score.text = "CROSSES   %d      /      GOALS   %d"%[game.deliveries,game.home]
 		else:
 			clock_label.text = "%02d:%02d"%[int(game.minute),int(game.minute*60)%60]
-			score.text = "%d   –   %d"%[game.home,game.away]
+			score.text = "%d  –  %d"%[game.home,game.away]
 		direction.text = "ATTACK  %s     /     ESC   PAUSE"%("UP" if game.camera_name in ["Chase","Pro"] else "RIGHT")
 		var nameplate = game.mode.capitalize()
 		if game.lineup.size():

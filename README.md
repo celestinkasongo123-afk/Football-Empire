@@ -1,4 +1,6 @@
-# Football Empire 0.7.0
+# Football Empire 0.7.1
+
+**League presentation** — The career dashboard and live scoreboard use the current league’s colours. Exhibitions use the home team’s league. Preview shirts and shorts together on the team selection screen.
 
 **Private build** — Select the league button to open all 24 competitions. Choose a club to preview its original kit. This build contains third-party club artwork without an official endorsement or verified redistribution rights. Keep it private.
 
