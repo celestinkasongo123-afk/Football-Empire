@@ -72,3 +72,7 @@ The U18 ledger is optional for earlier saves. Senior records attach to each knoc
 ## 0.6.4 identities
 
 career/registrations.gd applies the offline overlay at new-world initialization. Source uid and birth date travel with the player through the regular roster, transfer and retirement paths. Existing-player selection exchanges the chosen outfielder with slot 9 before the first save and preserves the career ID 10 contract. Historical data is looked up by uid outside save files. Loaded squads are never repopulated. Gameplay copies resolve shirt conflicts separately from persistent formation numbers. Match duration is fixed at kickoff.
+
+## Senior international matches
+
+The dashboard checks the existing draw and selection rules. Live national teams copy eligible players by position and rating, reserve index 9 for the career player and synthesize missing roles. The same cup resolver handles simulated results and full-time signals. Played contributions go to the international ledger only. The existing bracket state prevents replaying completed ties.

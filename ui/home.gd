@@ -137,6 +137,13 @@ func dashboard(a,tab="Central"):
 		if not preload("res://career/cups.gd").fixture(c,key).is_empty():
 			cup_screen = ["PLAY CUP MATCH",a.global_ui.cups.bind(a,c.competition_key,c.season,0 if key==c.competition_key else 1)]
 			break
+	if player:
+		var cups = preload("res://career/cups.gd")
+		for key in cups.NATIONAL:
+			if not cups.fixture(c,key).is_empty():
+				var index = cups.NATIONAL.keys().find(key)+(2 if c.league_id>=3 else 1)
+				cup_screen = ["INTERNATIONAL",a.global_ui.cups.bind(a,c.competition_key,c.season,index)]
+				break
 	var actions = [
 		["SIMULATE",a.simulate],["CALENDAR",a.club_ui.calendar.bind(a)],
 		["TRANSFERS"+("   •   %d"%c.offers.size() if player and c.offers.size() else ""),a.club_ui.transfers.bind(a)],

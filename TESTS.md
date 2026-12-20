@@ -1,3 +1,7 @@
+# Verification for 0.6.5
+
+Seven targeted suites passed on Linux Godot 4.7.2 (national, country_transfer, international, kits, livecup, registered, travel6). The rendered DR Congo test checked 22 national players, ran 150 ticks, injected a 3–1 result and verified two goals, an assist, unchanged club squad and one cap after reload. The imported-player test moved from Madrid to Köln, retained identity, and checked European Championship and World Cup selection. Both new tests passed using the extracted Windows pack, alongside ZIP checks and a 22-player smoke test. No native Windows test. Three new 1080p images and one five-second scripted gameplay capture accompany older media.
+
 # Verification for 0.6.4
 
 Linux Godot 4.7.2. The development run passed 27 headless suites, including 1,320 simulated matches across ten seasons. The extra identities suite passed separately. The final extracted Windows pack passed registered, identities and livecup, a 22-player startup and migration of a 0.6.3 player career from round two through round three. All 33 outfield starts preserved the expected identity through fresh reload and had distinct starter shirt numbers. A rendered Real Madrid career exercised lineup selection, player history and the six-minute setting. No native Windows, physical controller or GTX 1650 test.

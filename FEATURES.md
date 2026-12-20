@@ -1,11 +1,11 @@
-# Football Empire 0.6.4
+# Football Empire 0.6.5
 
 - New real-league careers include 37 dated Wikidata identities across four clubs and 4,427 generated places (including the custom player if created). Thirty-three outfield starts are selectable. Source records appear in Player file.
 - Adjustable match durations, a broadcast competition strip and AI support spacing. Starting shirt clashes are resolved on the match copy.
 
 - Belgium, Scotland, Austria, Greece and Turkey use 2025–26 club lists with generated fixtures.
-- Play domestic and Champions League ties when qualified. Simulated international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. Thirteen clubs have authentic badges.
-- Player Career tracks senior call-ups and separate U18 friendlies. Review simulated caps, goals, assists and senior titles. Youth appearances and contributions increase manager trust.
+- Play domestic and Champions League ties when qualified. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. Thirteen clubs have authentic badges.
+- Player Career tracks senior call-ups and separate U18 friendlies. Review played and simulated caps, goals, assists and senior titles. Youth appearances and contributions increase manager trust.
 
 - Adult players can retire and take charge at the same club. An academy graduate takes their squad place. The manager inherits the standings, budget, match history and other leagues.
 

@@ -1,10 +1,10 @@
-# Football Empire 0.6.4
+# Football Empire 0.6.5
 
 **Existing footballers** — Open Player Career, select New Career + if you already have saves, then choose Existing player on the left. Choose from 33 outfield players. The list uses partial December 2025 Wikidata records. Player file shows source history separately from game ratings. To create a custom player instead, cycle the club and choose Continue. Existing saves retain their original players.
 
 **Match duration** — Settings → Next match cycles through 3, 6, 9 and 12 minutes. Changes take effect at the next kickoff.
 
-**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cup competitions to browse each draw and International record for senior or U18 appearances. National team fixtures are simulated. The World Cup runs at rounds 8, 14 and 22.
+**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cup competitions to browse each draw and International record for senior or U18 appearances. When selected, choose International on the dashboard, then Play cup match before advancing the league. The game simulates skipped matches and U18 fixtures. The World Cup runs at rounds 8, 14 and 22.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 

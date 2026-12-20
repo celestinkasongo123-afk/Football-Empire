@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5
+
+- Added live senior international knockout matches, national colours and scoreboard codes for 40 countries. Saved international contributions now distinguish played fixtures.
+
 ## 0.6.4
 
 - Added partial Wikidata squad overlays, 33 existing outfield career starts, a source history panel and match shirt conflict handling.

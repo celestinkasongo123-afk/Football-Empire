@@ -51,8 +51,28 @@ static func distance(a: Color, b: Color) -> float:
 	return Vector3(a.r-b.r,a.g-b.g,a.b-b.b).length()
 
 static func pair(home_id: int, away_id: int) -> Array:
-	var home := _club(home_id)
-	var away := _club(away_id)
+	return separate(_club(home_id),_club(away_id))
+
+# Original national palettes use broad traditional colours, without federation marks.
+const NATIONAL = {
+	"DR Congo":"COD 149eea ffce20","Nigeria":"NGA 009961 ffffff","Morocco":"MAR ce1632 057350","Senegal":"SEN ffffff 00804f",
+	"Ghana":"GHA ffffff 181818","Egypt":"EGY d91030 171717","Algeria":"ALG ffffff 00774d","Cameroon":"CMR 008054 efce18",
+	"England":"ENG ffffff 17254c","France":"FRA 12317f ffffff","Germany":"GER ffffff 111111","Italy":"ITA 1866df ffffff",
+	"Portugal":"POR b40e32 127251","Spain":"ESP e21124 ffd339","Netherlands":"NED ff7416 142446","Belgium":"BEL 9f1331 ffcd49",
+	"Brazil":"BRA ffdd19 168254","Argentina":"ARG 80c9fa ffffff","Colombia":"COL ffdb22 163991","Uruguay":"URU 71bcfb 152138",
+	"Peru":"PER ffffff d51323","Chile":"CHI de1735 ffffff","Ecuador":"ECU ffdf33 193185","Paraguay":"PAR e21629 ffffff",
+	"Japan":"JPN 1539be ffffff","South Korea":"KOR ed2545 182542","Australia":"AUS ffd335 006b52","Iran":"IRN ffffff dc1632",
+	"Qatar":"QAT 901034 ffffff","Saudi Arabia":"KSA 006645 ffffff","Iraq":"IRQ 128953 ffffff","Uzbekistan":"UZB ffffff 3586ff",
+	"USA":"USA ffffff 142853","Canada":"CAN e3122d ffffff","Mexico":"MEX 10754c ffffff","Jamaica":"JAM ffdf17 128046",
+	"Panama":"PAN e11028 ffffff","Costa Rica":"CRC d81730 283979","Honduras":"HON ffffff 154dd8","Guatemala":"GUA ffffff 67bbee"
+}
+
+static func national(name):
+	var data = NATIONAL[name].split(" ")
+	return {"shirt":Color(data[1]),"trim":Color(data[2]),"shorts":Color(data[1]),
+		"socks":Color(data[1]),"pattern":"stripe" if name in ["Argentina","Paraguay"] else "sleeves"}
+
+static func separate(home:Dictionary,away:Dictionary) -> Array:
 	if distance(home.shirt,away.shirt) < .65:
 		# Keep club colours as trim on the change strip.
 		away.trim = away.shirt

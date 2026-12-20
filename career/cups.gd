@@ -70,6 +70,7 @@ static func advance(c):
 			resolve(c,key,cup)
 
 static func fixture(c,key):
+	if key in NATIONAL: return national_fixture(c,key)
 	if key not in [c.competition_key,"Champions League"]: return {}
 	var cup = c.cups.get(c.season,{}).get(key,{})
 	if cup.is_empty() or cup.teams.size()<2: return {}
@@ -86,6 +87,7 @@ static func fixture(c,key):
 	return {}
 
 static func resolve(c,key,cup,score=[]):
+	var participant = c.squad()[9].nation if key in NATIONAL else c.club
 	var winners = []
 	var rng = RandomNumberGenerator.new()
 	rng.seed = hash([key,c.season,cup.teams.size()])
@@ -97,26 +99,23 @@ static func resolve(c,key,cup,score=[]):
 		for shot in 6:
 			if rng.randf()<clampf(0.23+(a[1]-b[1])*0.009,0.08,0.6): home+=1
 			if rng.randf()<clampf(0.23+(b[1]-a[1])*0.009,0.08,0.6): away+=1
-		if not score.is_empty() and c.club in [a[0],b[0]]:
-			home = score[0 if a[0]==c.club else 1]
-			away = score[1 if a[0]==c.club else 0]
+		if not score.is_empty() and participant in [a[0],b[0]]:
+			home = score[0 if a[0]==participant else 1]
+			away = score[1 if a[0]==participant else 0]
 		var winner = a if home>away or (home==away and rng.randf()<0.5) else b
 		winners.append(winner)
-		international(c,key,cup,a,b,home,away,winner[0])
+		international(c,key,cup,a,b,home,away,winner[0],score)
 		cup.games.append([a[0],b[0],home,away,winner[0]])
 	cup.teams = winners
 
-static func international(c,key,cup,a,b,home,away,winner):
+static func international(c,key,cup,a,b,home,away,winner,score):
 	if c.mode!="player" or key not in NATIONAL: return
 	var p = c.squad()[9]
 	if p.nation not in [a[0],b[0]]: return
 	var opponent = b if p.nation==a[0] else a
 	var team = a if p.nation==a[0] else b
 	var goals = home if team==a else away
-	var status = "Selected"
-	if p.age<18: status = "Youth prospect"
-	elif c.fitness<60: status = "Fitness"
-	elif c.skill+2*(c.form-6.5)<maxf(69,team[1]-5): status = "Outside squad"
+	var status = "Selected" if score.size()==4 else selection_status(c,team)
 	var line = {"nation":p.nation,"opponent":opponent[0],"week":c.week,"status":status,
 		"goals":0,"assists":0,"title":false,"season":c.season,"competition":key}
 	if not cup.has("internationals"): cup.internationals = []
@@ -129,6 +128,10 @@ static func international(c,key,cup,a,b,home,away,winner):
 		var scoring = 0.33 if p.position=="ST" else 0.18 if p.position in ["LW","RW","AM"] else 0.07
 		if roll<scoring: line.goals+=1
 		elif roll<scoring+0.16: line.assists+=1
+	if score.size()==4:
+		line.goals = score[2]
+		line.assists = score[3]
+		line.played = true
 	line.title = cup.teams.size()==2 and winner==p.nation
 	var headline = "%s called up for %s against %s in the %s."%[p.name,p.nation,opponent[0],key]
 	if line.title: headline = "%s wins the %s with %s!"%[p.name,key,p.nation]
@@ -173,3 +176,51 @@ static func youth_fixture(c):
 	if selected:
 		c.Legacy._story(c,"%s represents %s U18 against %s. Final score %d–%d."%[p.name,p.nation,rival,home,away])
 		c.trust = mini(100,c.trust+1+goals+assists)
+
+static func selection_status(c,team):
+	if c.squad()[9].age<18: return "Youth prospect"
+	if c.fitness<60: return "Fitness"
+	if c.skill+2*(c.form-6.5)<maxf(69,team[1]-5): return "Outside squad"
+	return "Selected"
+
+static func national_fixture(c,key):
+	if c.mode!="player": return {}
+	var cup = c.cups.get(c.season,{}).get(key,{})
+	if cup.is_empty() or cup.teams.size()<2: return {}
+	var due = {8:6,4:12,2:20}[cup.teams.size()]+(2 if key=="World Cup" else 0)
+	if c.week!=due: return {}
+	for i in cup.teams.size():
+		var team = cup.teams[i]
+		if team[0]!=c.squad()[9].nation or selection_status(c,team)!="Selected": continue
+		var rival = cup.teams[-1-i]
+		return {"key":key,"country":team[0],"opponent":rival[0],"away":i>=cup.teams.size()/2,
+			"id":posmod(hash(rival[0]),36),"home_id":posmod(hash(team[0]),36)}
+	return {}
+
+static func national_side(c,nation,own):
+	var pool = []
+	for league in [c]+c.world.values():
+		for squad in league.rosters:
+			for p in squad:
+				if p.id!=10 and p.nation==nation and p.age>=18 and p.fitness>=60 and p.get("injury",0)<=0:
+					pool.append(p)
+	pool.sort_custom(func(a,b):return a.rating>b.rating if a.rating!=b.rating else a.id<b.id)
+	var side = []
+	var seed_id = posmod(hash(nation),100000)
+	for i in 11:
+		if i==9 and own:
+			side.append(c.squad()[9].duplicate(true))
+			continue
+		var role = c.ROLES[i]
+		var index = pool.find_custom(func(p):return p.position==role)
+		if index>=0:
+			side.append(pool.pop_at(index).duplicate(true))
+		else:
+			var p = {"position":role,"nation":nation,"rating":69+(seed_id+i)%7,"age":24,
+				"name":c.FIRST[(seed_id+i)%c.FIRST.size()]+" "+c.LAST[(seed_id+7*i)%c.LAST.size()]}
+			c.Development.initialize(p,20000000+seed_id*11+i,false)
+			p.nation = nation
+			side.append(p)
+		side[i].number = i+1
+		side[i].erase("shirt")
+	return side

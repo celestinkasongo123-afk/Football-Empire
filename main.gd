@@ -188,7 +188,8 @@ func tactics():
 var cup_fixture = {}
 func start_game(mode,show_intro=false,fixture={}):
 	cup_fixture = fixture
-	if mode=="player" and not career.match_plan().minutes:
+	var national = fixture.has("country")
+	if mode=="player" and not national and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
 	interval_seen = false
@@ -201,6 +202,10 @@ func start_game(mode,show_intro=false,fixture={}):
 	if not fixture.is_empty(): match_ids[1] = fixture.id
 	home_name = selection.name_for(match_ids[0])
 	rival = selection.name_for(match_ids[1])
+	if national:
+		match_ids[0] = fixture.home_id
+		home_name = fixture.country
+		rival = fixture.opponent
 	if drill:
 		game = preload("res://game/crossing_drill.gd").new()
 		game.session_complete.connect(drill_results)
@@ -213,19 +218,26 @@ func start_game(mode,show_intro=false,fixture={}):
 	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
 	if not fixture.is_empty():
 		away = fixture.away
-		game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
+		if national:
+			var cups = preload("res://career/cups.gd")
+			game.lineup = cups.national_side(career,home_name,true)+cups.national_side(career,rival,false)
+		else:
+			game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
 	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
 	if away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
 		game.kits.reverse()
 	else:
 		game.kits = Kits.pair(match_ids[0],match_ids[1])
+	if national:
+		game.kits = Kits.separate(Kits.national(rival if away else home_name),Kits.national(home_name if away else rival))
+		if away: game.kits.reverse()
 	game.set_meta("host",rival if away else home_name)
 	game.set_meta("host_side",1 if away else 0)
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
-	if mode=="player":
+	if mode=="player" and not national:
 		career.Selection.enter(career,game,career.match_plan())
 		interval_seen = game.second_half
 	if show_intro: preview_match()
@@ -305,6 +317,7 @@ func hud():
 		rect(60,117,519,40,Color("061735df"))
 		home.type(self,banner,72,119,23,483,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 		var codes = score_codes(home_name,rival)
+		if cup_fixture.has("country"): codes = [Kits.NATIONAL[home_name].left(3),Kits.NATIONAL[rival].left(3)]
 		home.type(self,codes[0],187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 		home.type(self,codes[1],454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 		rect(187,112,125,5,game.kits[0].shirt)
@@ -450,9 +463,9 @@ func result(home,away,goals,assists):
 	if not cup_fixture.is_empty():
 		if cup_fixture.has("winner"): return
 		var cup = career.cups[career.season][cup_fixture.key]
-		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away])
+		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away,goals,assists])
 		for row in cup.games:
-			if career.club in row.slice(0,2) and rival in row.slice(0,2): cup_fixture.winner = row[4]
+			if home_name in row.slice(0,2) and rival in row.slice(0,2): cup_fixture.winner = row[4]
 		career._save()
 	elif game.mode!="quick":
 		career.advance(home,away,goals,assists,game.stats)

@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 export FE_TEST=1
-for suite in career_test legacy_test athlete_test match_test cross_test practice navigation cameras_test inputs roles_test pad kits leagues long_pass selection6 gameplay6 settings6 world6 travel6 archive6 slots6 retirement cups international livecup registered identities flow; do
+for suite in career_test legacy_test athlete_test match_test cross_test practice navigation cameras_test inputs roles_test pad kits leagues long_pass selection6 gameplay6 settings6 world6 travel6 archive6 slots6 retirement cups international livecup registered identities national country_transfer flow; do
   export XDG_DATA_HOME="$(mktemp -d)"
   log="$XDG_DATA_HOME/$suite.log"
   timeout 180 godot --headless --script "tests/$suite.gd" >"$log" 2>&1 || { cat "$log"; exit 1; }

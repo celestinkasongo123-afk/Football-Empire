@@ -210,7 +210,7 @@ func international(a,league,page=0,youth=false):
 		a.rect(x,230,411,133,a.PANEL)
 		a.home.type(a,["U18 CAPS" if youth else "SENIOR CAPS","GOALS","ASSISTS","TITLES"][i],x+26,244,25,348,a.DIM)
 		a.home.type(a,str(totals[i]),x+26,276,55,348,a.LIME,true)
-	a.home.type(a,"SIMULATED CALL-UPS    /    SELECTION DEPENDS ON AGE, FITNESS, FORM AND ABILITY",108,392,26,1688,a.DIM)
+	a.home.type(a,"NATIONAL SELECTION    /    SELECTION DEPENDS ON AGE, FITNESS, FORM AND ABILITY",108,392,26,1688,a.DIM)
 	if rows.is_empty(): a.label("No national team fixtures recorded yet.",108,510,32)
 	for i in mini(6,rows.size()-page*6):
 		var row = rows[page*6+i]
@@ -219,7 +219,7 @@ func international(a,league,page=0,youth=false):
 		a.home.type(a,"S%d   R%d"%[row.season,row.week],136,y+10,27,150,a.DIM)
 		a.home.type(a,row.competition,312,y+10,27,396)
 		a.home.type(a,"vs  "+row.opponent,739,y+10,27,330)
-		a.home.type(a,"Champion" if row.title else row.status,1090,y+10,27,290,a.LIME)
+		a.home.type(a,"Champion" if row.title else "Played" if row.get("played",false) else row.status,1090,y+10,27,290,a.LIME)
 		if row.status=="Selected": a.home.type(a,"%d goals     %d assists"%[row.goals,row.assists],1410,y+10,27,378)
 	a.button("Cup competitions",915,cups.bind(a,league),108,365)
 	a.button("Senior record" if youth else "U18 record",915,international.bind(a,league,0,not youth),490,350)
