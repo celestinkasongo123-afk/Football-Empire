@@ -1,14 +1,16 @@
-# Football Empire 0.6.5
+# Football Empire 0.6.6
 
-[Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip) · [Crosses](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Crossing.mp4) · [Exhibition](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Gameplay.mp4) · [73 full-resolution screenshots](screenshots/)
+[Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip) · [Crosses](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Crossing.mp4) · [Exhibition](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Gameplay.mp4) · [76 full-resolution screenshots](screenshots/)
 
 Sign in to GitHub if prompted. If the download does not start, select FootballEmpire-Windows.zip from the file list and click **Download raw file**. On Windows choose **Extract All**, then launch **FootballEmpire.exe**. This prototype is unsigned. No Godot installation is required.
 
 Select Player Career or Manager Career and choose **New Career +** to start separately. Choose a numbered save to continue it. Back up old careers before upgrading. Open **World football** to browse other leagues, scouting and the historical player directory. Select Existing player in Player Career to use one of 33 imported outfield players. Four clubs have partial December 2025 squads.
 
-[Controls and saves](https://github.com/celestinkasongo123-afk/Football-Empire/tree/52034ea) · [Tests](https://github.com/celestinkasongo123-afk/Football-Empire/blob/52034ea/TESTS.md) · [Limitations](https://github.com/celestinkasongo123-afk/Football-Empire/blob/52034ea/BUGS.md)
+[Controls and saves](https://github.com/celestinkasongo123-afk/Football-Empire/tree/3a79a8d) · [Tests](https://github.com/celestinkasongo123-afk/Football-Empire/blob/3a79a8d/TESTS.md) · [Limitations](https://github.com/celestinkasongo123-afk/Football-Empire/blob/3a79a8d/BUGS.md)
 
-Select International on the career dashboard when called up. The new national team screenshots and [DR Congo gameplay](International.mp4) are from 0.6.5. Other media are from earlier builds.
+Played cup draws continue into extra time. Choose a direction for each shot or dive. [Recorded shootout sequence](Shootout.mp4) and three knockout screenshots are new. Other media are from prior builds.
+
+![Shootout](screenshots/shootout.png)
 
 ![International match](screenshots/national.png)
 ![Caps](screenshots/caps.png)
