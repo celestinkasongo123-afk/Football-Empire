@@ -185,8 +185,10 @@ func tactics():
 	career.set_tactic((career.tactic+2)%3-1)
 	hub()
 
+var shootout
 var cup_fixture = {}
 func start_game(mode,show_intro=false,fixture={}):
+	shootout = null
 	cup_fixture = fixture
 	var national = fixture.has("country")
 	if mode=="player" and not national and not career.match_plan().minutes:
@@ -234,6 +236,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		if away: game.kits.reverse()
 	game.set_meta("host",rival if away else home_name)
 	game.set_meta("host_side",1 if away else 0)
+	game.knockout = not fixture.is_empty()
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
@@ -459,11 +462,15 @@ func leave():
 	else: hub()
 
 func result(home,away,goals,assists):
-	clear("result")
 	if not cup_fixture.is_empty():
 		if cup_fixture.has("winner"): return
+		if home==away and shootout==null:
+			shootout = preload("res://game/shootout.gd").new()
+			shootout.setup(game)
+			shootout.panel(self)
+			return
 		var cup = career.cups[career.season][cup_fixture.key]
-		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away,goals,assists])
+		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away,goals,assists],shootout.scores if shootout else [])
 		for row in cup.games:
 			if home_name in row.slice(0,2) and rival in row.slice(0,2): cup_fixture.winner = row[4]
 		career._save()
@@ -473,7 +480,7 @@ func result(home,away,goals,assists):
 
 func result_screen():
 	clear("result")
-	header("Full time" if cup_fixture.is_empty() else "Cup winner   /   "+cup_fixture.winner+("   •   Penalties" if game.home==game.away else ""))
+	header("Full time" if cup_fixture.is_empty() else "Tie winner   /   "+cup_fixture.winner+("   •   Penalties %d–%d"%shootout.scores if shootout else "   •   AET" if game.extra_period else ""))
 	label("%s     %d   –   %d     %s"%[home_name,game.home,game.away,rival],108,282,62,LIME,1700,true)
 	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball,"Saves":game.saves,"Fouls":game.fouls}
 	var y = 407

@@ -86,7 +86,7 @@ static func fixture(c,key):
 					"id":c.Universe.offsets[league.league_id]+n,"roster":league.rosters[n]}
 	return {}
 
-static func resolve(c,key,cup,score=[]):
+static func resolve(c,key,cup,score=[],pens=[]):
 	var participant = c.squad()[9].nation if key in NATIONAL else c.club
 	var winners = []
 	var rng = RandomNumberGenerator.new()
@@ -103,9 +103,16 @@ static func resolve(c,key,cup,score=[]):
 			home = score[0 if a[0]==participant else 1]
 			away = score[1 if a[0]==participant else 0]
 		var winner = a if home>away or (home==away and rng.randf()<0.5) else b
+		var row = [a[0],b[0],home,away,winner[0]]
+		if not pens.is_empty() and participant in [a[0],b[0]]:
+			var kicks = pens.duplicate()
+			if b[0]==participant: kicks.reverse()
+			winner = a if kicks[0]>kicks[1] else b
+			row[4] = winner[0]
+			row.append(kicks)
 		winners.append(winner)
 		international(c,key,cup,a,b,home,away,winner[0],score)
-		cup.games.append([a[0],b[0],home,away,winner[0]])
+		cup.games.append(row)
 	cup.teams = winners
 
 static func international(c,key,cup,a,b,home,away,winner,score):

@@ -188,7 +188,7 @@ func cups(a,league,year=0,selected=0):
 		a.rect(582,y,1226,65,a.PANEL if i%2==0 else a.INK)
 		a.home.type(a,"QF" if i<4 else "SF" if i<6 else "FINAL",598,y+12,25,90,a.DIM)
 		a.home.type(a,g[0],702,y+10,28,440,a.LIME if g[0]==g[4] else a.PAPER)
-		a.home.type(a,"VS" if g[4]=="" else "%d – %d"%[g[2],g[3]]+("  PEN" if g[2]==g[3] else ""),1150,y+10,27,155)
+		a.home.type(a,"%d–%d P"%g[5] if g.size()>5 else "VS" if g[4]=="" else "%d – %d"%[g[2],g[3]]+("  PEN" if g[2]==g[3] else ""),1150,y+10,27,155)
 		a.home.type(a,g[1],1320,y+10,28,465,a.LIME if g[1]==g[4] else a.PAPER)
 	if cup.teams.size()==1:
 		a.home.type(a,"WINNER    /    "+cup.teams[0][0],590,907,38,1200,a.LIME,true)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.6
+
+- Added extra time and playable directional shootouts for live club and international knockout ties. Penalty decisions are saved with the bracket.
+
 ## 0.6.5
 
 - Added live senior international knockout matches, national colours and scoreboard codes for 40 countries. Saved international contributions now distinguish played fixtures.

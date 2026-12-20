@@ -64,6 +64,8 @@ var hold := 0.0
 var delay := 0.0
 var notice := 0.0
 var restart := -1
+var knockout := false
+var extra_period := 0
 var second_half := false
 var over := false
 var aim := Vector3.ZERO
@@ -287,12 +289,22 @@ func _physics_process(dt: float):
 		return
 	minute += dt * 90 / duration_seconds
 	# Award a capped fraction of interruptions once at the end of each half.
-	var limit := 90 if second_half else 45
+	var limit := 90+15*extra_period if second_half else 45
 	if minute >= limit and minute < limit + 1 and added_time == 0 and lost_seconds >= 1:
 		added_time = clampi(roundi(lost_seconds * 0.5), 1, 5)
 		say("+%d min" % added_time)
-	if minute >= 90 + added_time:
-		minute = 90 + added_time
+	if second_half and minute >= limit + added_time:
+		if knockout and ((extra_period==0 and home==away) or extra_period==1):
+			minute = limit
+			extra_period+=1
+			added_time = 0
+			lost_seconds = 0
+			for i in 22:
+				if not stats[i].reds: stats[i].minutes+=15
+			audio.cue("whistle")
+			stop_play("Extra time" if extra_period==1 else "Extra time • second half",extra_period-1)
+			return
+		minute = limit + added_time
 		for i in 22:
 			performance(i)
 		over = true
@@ -873,7 +885,7 @@ func award_foul(offender: int):
 		record_event("yellow",offender)
 		if row.yellows == 2:
 			row.reds = 1
-			row.minutes = clampi(ceili(minute),1,90)
+			row.minutes = clampi(ceili(minute),1,90+15*extra_period)
 			card = "   /   Sent off"
 			record_event("red",offender)
 			players[offender].visible = false

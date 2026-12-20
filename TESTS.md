@@ -1,3 +1,7 @@
+# Verification for 0.6.6
+
+Five targeted suites passed on Godot 4.7.2 Linux. Match, livecup, national and cups ran headlessly. Shootout passed at 1080p and headlessly from the extracted Windows pack. It jumps the clock to period boundaries, tests regulation and extra-time wins, league draws, early clinches, sudden death, synthetic controller confirmation, saved winner and exclusion of kicks from international goals. The ZIP and 22-player smoke check passed. Native Windows and physical controller testing remain outstanding. The shootout clip samples one frame per scripted decision.
+
 # Verification for 0.6.5
 
 Seven targeted suites passed on Linux Godot 4.7.2 (national, country_transfer, international, kits, livecup, registered, travel6). The rendered DR Congo test checked 22 national players, ran 150 ticks, injected a 3–1 result and verified two goals, an assist, unchanged club squad and one cap after reload. The imported-player test moved from Madrid to Köln, retained identity, and checked European Championship and World Cup selection. Both new tests passed using the extracted Windows pack, alongside ZIP checks and a 22-player smoke test. No native Windows test. Three new 1080p images and one five-second scripted gameplay capture accompany older media.

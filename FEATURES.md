@@ -1,4 +1,6 @@
-# Football Empire 0.6.5
+# Football Empire 0.6.6
+
+- Played cup ties allow extra time and interactive directional shootouts. Brackets retain penalty scores and winners across reloads.
 
 - New real-league careers include 37 dated Wikidata identities across four clubs and 4,427 generated places (including the custom player if created). Thirty-three outfield starts are selectable. Source records appear in Player file.
 - Adjustable match durations, a broadcast competition strip and AI support spacing. Starting shirt clashes are resolved on the match copy.

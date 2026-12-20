@@ -76,3 +76,7 @@ career/registrations.gd applies the offline overlay at new-world initialization.
 ## Senior international matches
 
 The dashboard checks the existing draw and selection rules. Live national teams copy eligible players by position and rating, reserve index 9 for the career player and synthesize missing roles. The same cup resolver handles simulated results and full-time signals. Played contributions go to the international ledger only. The existing bracket state prevents replaying completed ties.
+
+## Knockout resolution
+
+The match clock checks knockout at the end of regulation. Two extra periods use separate stoppage counters. The shootout controller in game/shootout.gd selects eligible players and tracks alternating attempts independently of match stats. The optional sixth field on a bracket result stores shootout scores in draw order. Older five-field results remain readable.

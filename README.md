@@ -1,4 +1,6 @@
-# Football Empire 0.6.5
+# Football Empire 0.6.6
+
+**Knockout matches** tied after regulation continue through two 15-minute periods. If still level, choose Left, Centre or Right to shoot and dive on alternating kicks. Use arrows or the D-pad and confirm with Enter or A. Five kicks per side are followed by sudden death if necessary. Shootout goals are separate from player totals.
 
 **Existing footballers** — Open Player Career, select New Career + if you already have saves, then choose Existing player on the left. Choose from 33 outfield players. The list uses partial December 2025 Wikidata records. Player file shows source history separately from game ratings. To create a custom player instead, cycle the club and choose Continue. Existing saves retain their original players.
 
