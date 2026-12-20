@@ -1,3 +1,7 @@
+# Verification for 0.7.4 private
+
+Eight targeted suites passed across development runs on Linux Godot 4.7.2. Youth, international, national, livecup, shootout, wardrobe, country transfer and presentation. The academy test starts in Belgium, checks fitness exclusion and 22 youth players, runs 200 ticks, sets a 2–2 draw and tests trust, reload, duplicate protection and a skipped fixture. The extracted pack passed the 22-player smoke test and academy test under Linux Godot. Inspected 1080p Mesa llvmpipe captures. Native Windows and physical controllers remain untested.
+
 # Verification for 0.7.3 private
 
 Eight targeted suites passed across runs on Linux Godot 4.7.2. National, livecup, presentation, wardrobe, club kits, pad, shootout and country transfer. National tests check three shirt colours and flag availability for 40 teams. The AFCON case opens the bracket, previews and applies kits, checks player identity and flags, advances 150 ticks, forces a result and verifies reload. Extracted Windows pack passed the 22-player smoke test and AFCON test on Linux Godot. Inspected 1080p Mesa llvmpipe renders. Native Windows and physical gamepad testing remain open.

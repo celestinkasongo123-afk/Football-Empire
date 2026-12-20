@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4 private
+
+- Made academy international friendlies playable from the career dashboard, including kit selection, player contributions and trust gains.
+
 ## 0.7.3 private
 
 - Added national kit selection, flags on uniforms and scoreboards, cup stadium previews and tournament-specific colours.

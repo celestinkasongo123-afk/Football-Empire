@@ -1,4 +1,6 @@
-# Football Empire 0.7.3
+# Football Empire 0.7.4
+
+**Academy internationals** — Start Player Career at 16. In rounds 3, 9 and 15, eligible players see Play U18 on the main match tile. Play before advancing the league round. Skipped friendlies resolve automatically. Check International record → U18 record for appearances.
 
 **Choose kits** — At the stadium preview, press Up from Kick off and confirm with A or Enter. Cycle either team through Matchday (automatic), Home, Away and Third. Rotate both models or view the goalkeeper colours. Choose Apply kits when the shirts contrast. Cancel discards changes.
 

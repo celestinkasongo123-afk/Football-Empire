@@ -29,6 +29,7 @@ const PALETTES = {
 }
 
 const CUPS = {
+	"U18 friendly":"0b213e 164968 5cffe0 507dff 3",
 	"Africa Cup of Nations":"06251f 075844 ffce51 e94030 0",
 	"Champions League":"080d3d 162b95 8cfaff 6752ff 2",
 	"World Cup":"26152a 52233b ffdb89 c69245 2",

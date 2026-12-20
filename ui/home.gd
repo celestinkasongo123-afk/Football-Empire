@@ -125,21 +125,32 @@ func dashboard(a,tab="Central"):
 	crest(a,c.club_id,1755,41,70)
 	type(a,c.club.to_upper(),1041,28,38,688,WHITE,true,HORIZONTAL_ALIGNMENT_RIGHT)
 	type(a,("MANAGER   •   "+c.manager_name.to_upper() if not c.manager_name.is_empty() else c.mode.to_upper()+" CAREER")+"     /     %d–%02d"%[2025+c.season,(2026+c.season)%100],1041,82,25,688,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	var play = tile(a,94,237,704,395,a.start_game.bind(c.mode,true),3)
+	var youth = preload("res://career/cups.gd").youth_call(c)
+	var called = not youth.is_empty()
+	var play = tile(a,94,237,704,395,a.start_game.bind(c.mode,true,youth),3)
 	nav(a,[["CENTRAL",206,play.grab_focus if tab=="Central" else a.hub],["SQUAD",182,a.hub.bind("Squad")],["LEAGUE",183,a.hub.bind("League")],
 		["RESULTS",187,a.hub.bind("Results")],["SEASON",190,a.hub.bind("Season")],["RECORDS",195,a.hub.bind("Records")],
 		["LEGACY",187,a.legacy_ui.show_panel.bind(a,"Legacy")],["SAVES",163,a.club_ui.saves.bind(a)],["MENU",139,a.title]],tab.to_upper())
 	var pair = [c.club_id,c.CLUBS.find(c.opponent())]
 	var decision = c.match_plan()
-	tag(a,"SIMULATE" if not decision.minutes else "COME ON" if decision.role=="Substitute" else "PLAY MATCH",127,266,166)
+	tag(a,"PLAY U18" if called else "SIMULATE" if not decision.minutes else "COME ON" if decision.role=="Substitute" else "PLAY MATCH",127,266,166)
 	type(a,"ROUND %02d    /    "%c.week+c.match_date().to_upper(),309,265,26,455,WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 2:
-		crest(a,pair[i],202+i*354,334,136)
-		type(a,c.CLUBS[pair[i]].to_upper(),100+i*354,491,32,341,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
+		var name = c.CLUBS[pair[i]]
+		if called:
+			name = youth.country if i==0 else youth.opponent
+			a.show_flag(name,202+i*354,334,136)
+		else:
+			crest(a,pair[i],202+i*354,334,136)
+		type(a,name.to_upper(),100+i*354,491,32,341,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
 	type(a,"V",393,351,64,106,LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
-	if player:
-		type(a,decision.status.to_upper()+"    /    "+decision.role.to_upper()+"    •    TRUST "+str(c.trust),117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
-	type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   "+c.Universe.titles[c.league_id].to_upper(),135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	if called:
+		type(a,"U18 INTERNATIONAL FRIENDLY",135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+		type(a,"CALLED UP   /   STARTING XI     •     PLAY BEFORE ADVANCING",117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	else:
+		if player:
+			type(a,decision.status.to_upper()+"    /    "+decision.role.to_upper()+"    •    TRUST "+str(c.trust),117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+		type(a,("HOME" if c.fixtures()[0][0]==c.club_id else "AWAY")+"   •   "+c.Universe.titles[c.league_id].to_upper(),135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var cup_screen = ["WORLD FOOTBALL",a.global_ui.show_panel.bind(a)]
 	for key in [c.competition_key,"Champions League"]:
 		if not preload("res://career/cups.gd").fixture(c,key).is_empty():
@@ -152,6 +163,7 @@ func dashboard(a,tab="Central"):
 				var index = cups.NATIONAL.keys().find(key)+(2 if c.league_id>=3 else 1)
 				cup_screen = ["INTERNATIONAL",a.global_ui.cups.bind(a,c.competition_key,c.season,index)]
 				break
+
 	var actions = [
 		["SIMULATE",a.simulate],["CALENDAR",a.club_ui.calendar.bind(a)],
 		["TRANSFERS"+("   •   %d"%c.offers.size() if player and c.offers.size() else ""),a.club_ui.transfers.bind(a)],

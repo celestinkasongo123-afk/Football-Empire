@@ -1,4 +1,6 @@
-# Football Empire 0.7.3
+# Football Empire 0.7.4
+
+- Play U18 international friendlies with age-eligible lineups, national kits and a separate record. A played draw ends at full time.
 
 - National teams have three kit variants and flag patches. Six national tournaments and the Champions League use competition-specific colours for brackets and matches.
 

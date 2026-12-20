@@ -96,3 +96,5 @@ LeagueStyle resolves palettes when the page changes. Quick matches use the first
 Wardrobe works on copies of the matchday kits. Only Apply updates match.kits and rebuilds the existing 22 players through Match.dress. Each start resets draft state.
 
 National kits use country keys independent of club IDs. Matchday flags load through Kits.flag. LeagueStyle checks tournament identity before league identity for live cup games.
+
+Youth selection and opponent lookup are read-only. Playing and skipping both use Cups.youth_fixture, with a season and week guard. Friendly scores bypass the knockout resolver and league progression.

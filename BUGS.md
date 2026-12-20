@@ -1,4 +1,4 @@
-# Known limitations in 0.7.3
+# Known limitations in 0.7.4
 
 - Kit selection requires a stadium preview. Direct starts, drills and legacy fictional clubs use automatic kits. The clash check compares base shirt colours. Chosen kits apply only to this match.
 
@@ -8,7 +8,7 @@
 
 - Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
-- National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench or youth gameplay.
+- National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench. Youth matches are friendlies only, with generated replacements for missing positions.
 - The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
 
 - Eight-team annual knockout formats use the top eight in each division and eight European league leaders at the draw. World Cup fields use previous continental champions plus preset entrants. National ratings use 72 for missing players. No official qualification rules or financial rewards. Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
@@ -18,7 +18,7 @@
 - Player faces remain stylized, with simple expressions and no scanned skin. Formation cards use simplified vector portraits. The created pro uses a real-time 3D render on the dashboard. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
 - Teams keep their ends. Restart placement, offside, foul and card rules are simplified. There are no direct reds, suspensions, injuries or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
-- Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, live youth matches or external manager job offers.
+- Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, youth tournaments or external manager job offers.
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No loans, negotiated offers, work permits, free agency or full financial accounts. Expiring player deals automatically renew for one year. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.

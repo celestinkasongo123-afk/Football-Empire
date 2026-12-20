@@ -154,24 +154,45 @@ static func record(c):
 	rows.sort_custom(func(a,b):return a.season>b.season if a.season!=b.season else a.week>b.week)
 	return rows
 
-static func youth_fixture(c):
+static func youth_call(c):
+	if c.mode!="player" or c.week not in [3,9,15]: return {}
 	var p = c.squad()[9]
-	if p.age>=18: return
+	if not preload("res://game/kits.gd").NATIONAL.has(p.nation): return {}
+	if not youth_available(c) or not youth_selected(c): return {}
+	var rival = youth_rival(c)
+	return {"key":"U18 friendly","country":p.nation,"opponent":rival,"youth":true,
+		"home_id":posmod(hash(p.nation),36),"id":posmod(hash(rival),36),"away":false}
+
+static func youth_selected(c):
+	return c.fitness>=60 and c.skill+2*(c.form-6.5)>=59 and c.squad()[9].get("injury",0)<=0
+
+static func youth_available(c):
+	var p = c.squad()[9]
+	if p.age>=18: return false
 	for row in c.youth:
-		if row.season==c.season and row.week==c.week: return
+		if row.season==c.season and row.week==c.week: return false
+	return true
+
+static func youth_rival(c):
+	var p = c.squad()[9]
 	var rivals = WORLD.duplicate()
 	for title in NATIONAL:
 		if title!="World Cup" and p.nation in NATIONAL[title]: rivals = NATIONAL[title].duplicate()
 	rivals.erase(p.nation)
-	var rival = rivals[(c.season*3+[3,9,15].find(c.week))%rivals.size()]
+	return rivals[(c.season*3+[3,9,15].find(c.week))%rivals.size()]
+
+static func youth_fixture(c,score=[]):
+	if not youth_available(c): return
+	var p = c.squad()[9]
+	var rival = youth_rival(c)
 	var rng = RandomNumberGenerator.new()
 	rng.seed = hash([p.nation,rival,c.season,c.week])
-	var selected = c.fitness>=60 and c.skill+2*(c.form-6.5)>=59
+	var selected = not score.is_empty() or youth_selected(c)
 	var home = 0
 	var away = 0
 	var goals = 0
 	var assists = 0
-	for i in 6:
+	for i in (6 if score.is_empty() else 0):
 		if rng.randf()<0.22: away+=1
 		if rng.randf()<0.22+((c.skill-60)/400 if selected else 0.0):
 			home+=1
@@ -179,8 +200,13 @@ static func youth_fixture(c):
 				var roll = rng.randf()
 				if roll<(0.30 if p.position in ["ST","LW","RW"] else 0.10): goals+=1
 				elif roll>0.82: assists+=1
+	if not score.is_empty():
+		home = score[0]
+		away = score[1]
+		goals = score[2]
+		assists = score[3]
 	var result = "U18 friendly    %d – %d"%[home,away]
-	c.youth.push_front({"nation":p.nation,"opponent":rival,"week":c.week,"status":"Selected" if selected else "Outside squad",
+	c.youth.push_front({"played":not score.is_empty(),"nation":p.nation,"opponent":rival,"week":c.week,"status":"Selected" if selected else "Outside squad",
 		"goals":goals,"assists":assists,"title":false,"season":c.season,"competition":result})
 	if selected:
 		c.Legacy._story(c,"%s represents %s U18 against %s. Final score %d–%d."%[p.name,p.nation,rival,home,away])
@@ -206,12 +232,12 @@ static func national_fixture(c,key):
 			"id":posmod(hash(rival[0]),36),"home_id":posmod(hash(team[0]),36)}
 	return {}
 
-static func national_side(c,nation,own):
+static func national_side(c,nation,own,youth=false):
 	var pool = []
 	for league in [c]+c.world.values():
 		for squad in league.rosters:
 			for p in squad:
-				if p.id!=10 and p.nation==nation and p.age>=18 and p.fitness>=60 and p.get("injury",0)<=0:
+				if p.id!=10 and p.nation==nation and (p.age<18 if youth else p.age>=18) and p.fitness>=60 and p.get("injury",0)<=0:
 					pool.append(p)
 	pool.sort_custom(func(a,b):return a.rating>b.rating if a.rating!=b.rating else a.id<b.id)
 	var side = []
@@ -225,7 +251,7 @@ static func national_side(c,nation,own):
 		if index>=0:
 			side.append(pool.pop_at(index).duplicate(true))
 		else:
-			var p = {"position":role,"nation":nation,"rating":69+(seed_id+i)%7,"age":24,
+			var p = {"position":role,"nation":nation,"rating":(55 if youth else 69)+(seed_id+i)%7,"age":16+i%2 if youth else 24,
 				"name":c.FIRST[(seed_id+i)%c.FIRST.size()]+" "+c.LAST[(seed_id+7*i)%c.LAST.size()]}
 			c.Development.initialize(p,20000000+seed_id*11+i,false)
 			p.nation = nation

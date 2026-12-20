@@ -234,7 +234,8 @@ func start_game(mode,show_intro=false,fixture={}):
 		away = fixture.away
 		if national:
 			var cups = preload("res://career/cups.gd")
-			game.lineup = cups.national_side(career,home_name,true)+cups.national_side(career,rival,false)
+			var youth = fixture.get("youth",false)
+			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
 		else:
 			game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
 	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
@@ -248,7 +249,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		if away: game.kits.reverse()
 	game.set_meta("host",rival if away else home_name)
 	game.set_meta("host_side",1 if away else 0)
-	game.knockout = not fixture.is_empty()
+	game.knockout = not fixture.is_empty() and not fixture.get("youth",false)
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
@@ -277,8 +278,11 @@ func team_mark(i,x,y,w):
 		var d = career.Universe.locate(match_ids[i])
 		home.crest(self,match_ids[i]-career.Universe.offsets[d],x,y,w,d)
 		return
+	show_flag([home_name,rival][i],x,y,w)
+
+func show_flag(country,x,y,w):
 	var flag = TextureRect.new()
-	flag.texture = Kits.flag([home_name,rival][i])
+	flag.texture = Kits.flag(country)
 	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -490,7 +494,12 @@ func leave():
 	else: hub()
 
 func result(home,away,goals,assists):
-	if not cup_fixture.is_empty():
+	if cup_fixture.get("youth",false):
+		if cup_fixture.get("recorded",false): return
+		cup_fixture.recorded = true
+		preload("res://career/cups.gd").youth_fixture(career,[home,away,goals,assists])
+		career._save()
+	elif not cup_fixture.is_empty():
 		if cup_fixture.has("winner"): return
 		if home==away and shootout==null:
 			shootout = preload("res://game/shootout.gd").new()
@@ -508,7 +517,7 @@ func result(home,away,goals,assists):
 
 func result_screen():
 	clear("result")
-	header("Full time" if cup_fixture.is_empty() else "Tie winner   /   "+cup_fixture.winner+("   •   Penalties %d–%d"%shootout.scores if shootout else "   •   AET" if game.extra_period else ""))
+	header("U18 friendly   /   Full time" if cup_fixture.get("youth",false) else "Full time" if cup_fixture.is_empty() else "Tie winner   /   "+cup_fixture.winner+("   •   Penalties %d–%d"%shootout.scores if shootout else "   •   AET" if game.extra_period else ""))
 	label("%s     %d   –   %d     %s"%[home_name,game.home,game.away,rival],108,282,62,LIME,1700,true)
 	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball,"Saves":game.saves,"Fouls":game.fouls}
 	var y = 407
