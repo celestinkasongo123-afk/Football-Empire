@@ -84,3 +84,5 @@ National sides use simulated roster eligibility and procedural replacements. Nat
 Version 0.6.7 reuses the project’s procedural athletes, stadium, ball and audio for penalties. No external assets or roster changes.
 
 Version 0.6.8 uses in-game results and simulated contributions for club cup records. No new external data or assets.
+
+Version 0.6.9 uses existing club identifiers and artwork. Contract figures and eligibility are simulated.

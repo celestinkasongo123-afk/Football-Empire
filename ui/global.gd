@@ -70,9 +70,9 @@ func show_panel(a,index=-1,tab=0,page=0):
 			a.label(U.groups[i][n]+"   /   "+row.name,560,line+9,24,a.PAPER,717)
 			a.label("%d G     %d OVR"%[w.legacy.get("current",{}).get(row.id,{}).get("goals",0),row.rating],1292,line+9,24,a.LIME,201)
 			if c.mode=="player":
-				var deal = U.terms(c,key,n)
-				if deal.is_empty(): a.label("Unavailable",1532,line+9,24,a.DIM)
-				else: a.button("Join  £%d/wk"%deal.wage,line+2,offer.bind(a,index,n,tab),1510,291,52)
+				var check = U.assessment(c,key,n)
+				if check.has("reason"): a.label(check.reason,1532,line+9,24,a.DIM,273)
+				else: a.button("Join  £%d/wk"%check.deal.wage,line+2,offer.bind(a,index,n,tab),1510,291,52)
 			elif c.mode=="manager" and c.Market.open(c) and row.get("moved",0)!=c.season and c.budgets[c.club_id]>=U.fee(row):
 				a.button("Offer   ›",line+2,offer.bind(a,index,n,tab),1510,291,52)
 			else: a.label("£%.1fM"%(U.fee(row)/1e6),1532,line+9,24,a.DIM)
@@ -96,9 +96,19 @@ func offer(a,index,n,tab):
 	if c.mode=="player":
 		var terms = U.terms(c,key,n)
 		a.clear("global")
-		a.header("Join "+U.groups[U.ids.find(key)][n]+"?")
-		a.label("Three years    /    £%d per week    /    £%d signing bonus"%[terms.wage,terms.bonus],110,324,34,a.LIME)
-		a.label("Your career, player and both leagues continue in this save.",110,417,27)
+		var i = U.ids.find(key)
+		a.header("Contract offer    /    "+U.titles[i])
+		a.rect(108,232,1700,160,a.INK)
+		a.home.crest(a,n,128,249,124,i)
+		a.home.type(a,U.groups[i][n],285,245,49,1420,a.PAPER,true)
+		a.home.type(a,"FROM   /   "+c.club+"      •      THREE SEASONS",287,325,26,1410,a.LIME)
+		for j in 3:
+			var x = 108+570*j
+			a.rect(x,407,560,152,a.PANEL)
+			a.home.type(a,["WEEKLY WAGE","SIGNING BONUS","TRANSFER FEE"][j],x+25,424,26,500,a.DIM)
+			a.home.type(a,"£%d"%[terms.wage,terms.bonus,terms.fee][j],x+25,460,52,500,a.LIME,true)
+		var change = terms.wage-c.wage
+		a.label("Current wage   £%d/week     •     Change   %s£%d/week     •     Fee paid to your club"%[c.wage,"+" if change>=0 else "−",abs(change)],110,584,27)
 		a.button("Cancel",665,show_panel.bind(a,index,tab,n/10))
 		a.button("Sign contract",760,func():
 			if U.move(c,key,n): a.hub())

@@ -1,4 +1,6 @@
-# Football Empire 0.6.8
+# Football Empire 0.6.9
+
+- Scouting shows overseas transfer restrictions. Contract previews include the receiving club badge, current and offered pay, signing bonus and fee. Overseas wages reflect club budgets and the ability gap to the incumbent forward.
 
 - Player Career tracks played and simulated club cup appearances, goals, assists and winning final appearances. Each row preserves club, opponent, competition, round and result.
 

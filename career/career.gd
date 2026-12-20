@@ -429,6 +429,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	week += 1
 	if week > rounds():
 		_rollover()
+		Universe.preseason(self)
 	Market.windows(self)
 	_save()
 
@@ -595,6 +596,7 @@ func _load_slot(kind: String, suffix: String) -> bool:
 		Market.recruit(self)
 	rng.seed = 481516 + league_id
 	rng.state = seed_state
+	Universe.preseason(self)
 	save_error = false
 	_check_objective()
 	return true

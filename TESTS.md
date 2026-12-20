@@ -1,3 +1,7 @@
+# Verification for 0.6.9
+
+All 32 suites passed on Linux Godot 4.7.2. The expanded club record case restores a simulated older opening-round save, compares German results after two reloads, checks eligibility and varied wages, signs with Köln and verifies pay, bonus and five club cup records. The extracted Windows pack passed that case and a 22-player smoke check in Linux Godot. Inspected 1080p scouting and contract views with Mesa llvmpipe. Native Windows, physical controllers and target GPU performance remain unverified.
+
 # Verification for 0.6.8
 
 All 32 suites passed across runs on Linux Godot 4.7.2. The first 29 passed in tests/run.sh. The initial club record test assumed Germany was ready for a transfer immediately after Belgian rollover. The corrected test advances one round to synchronize calendars. It passed separately, as did shootout and flow. Five records survived a move to 1. FC Köln and reload. Club scores use scripted results, including a penalty final. Verified the 22-player smoke test and club history against the extracted Windows pack with Linux Godot. Inspected both new 1080p screens on Mesa llvmpipe. Native Windows and physical controllers remain untested.

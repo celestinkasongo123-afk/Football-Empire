@@ -51,13 +51,45 @@ func run():
 	c.trust=0
 	Cup.resolve(c,"be.1",old)
 	assert(not old.club_results[0].appeared and not old.club_results[0].title)
-	while c.season==1: c.simulate()
-	# Synchronize the other leagues after the Belgian season rolls over.
+	while c.week<c.rounds(): c.simulate()
+	var previous = c.world["de.1"].duplicate(true)
 	c.simulate()
+	assert(c.week==1 and c.world["de.1"].season==2)
+	var calendar = c.world["de.1"].archive.duplicate(true)
+	# Reproduce an older opening-round save with Germany still in season one.
+	c.world["de.1"] = previous
+	c._save()
+	assert(c.resume("player") and c.world["de.1"].archive==calendar)
+	c._save()
+	assert(c.resume("player") and c.world["de.1"].archive==calendar)
 	c.skill=90
 	var moved = false
+	var index = c.world.keys().find("de.1")+1
+	var U = c.Universe
+	c.signed = true
+	assert(U.assessment(c,"de.1",0).reason=="Already signed")
+	c.signed = false
+	var budget = c.world["de.1"].budgets[0]
+	c.world["de.1"].budgets[0]=0
+	assert(U.assessment(c,"de.1",0).reason=="Club budget")
+	c.world["de.1"].budgets[0]=budget
+	var offers = {}
+	for team in c.world["de.1"].rosters.size():
+		var quote = U.terms(c,"de.1",team)
+		if not quote.is_empty(): offers[quote.wage] = true
+	assert(offers.size()>1)
+	print("Distinct wage offers ",offers.size())
+	a.global_ui.show_panel(a,index,3)
+	await capture("window")
+	var cash = c.earnings
 	for n in c.world["de.1"].rosters.size():
+		var deal = U.terms(c,"de.1",n)
+		if deal.is_empty(): continue
+		a.global_ui.offer(a,index,n,3)
+		await capture("contract")
+
 		if c.Universe.move(c,"de.1",n):
+			assert(c.earnings==cash+deal.bonus and c.wage==deal.wage)
 			moved = true
 			break
 	print("Transfer to ",c.club," with ",rows.size()," cup records")

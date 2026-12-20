@@ -138,8 +138,15 @@ static func higher(a,b):
 	if a.gd!=b.gd: return a.gd>b.gd
 	return a.gf>b.gf
 
+static func preseason(c):
+	if c.background or c.season<=1 or c.week!=1: return
+	# Stop before opening day so same-day fixtures remain playable.
+	_advance_until(c,365*(c.season-1)+day(c.league_id,1,c.club_id)-1)
+
 static func advance(c):
-	var now = 365*(c.season-1)+day(c.league_id,c.week,c.club_id)
+	_advance_until(c,365*(c.season-1)+day(c.league_id,c.week,c.club_id))
+
+static func _advance_until(c,now):
 	for key in c.world:
 		var w = c.world[key]
 		var i = w.league_id
@@ -177,17 +184,27 @@ static func sign_player(c,key,n):
 	return true
 
 static func terms(c,key,n):
-	if c.mode!="player" or c.signed or not c.Market.open(c) or not c.world.has(key): return {}
+	return assessment(c,key,n).get("deal",{})
+
+static func assessment(c,key,n):
+	if c.mode!="player" or not c.world.has(key): return {"reason":"Unavailable"}
+	if c.signed: return {"reason":"Already signed"}
+	if not c.Market.open(c): return {"reason":"Window closed"}
 	var w = c.world[key]
 	var p = c.squad()[9]
-	if p.age<18 or n not in range(w.rosters.size()): return {}
+	if n not in range(w.rosters.size()): return {"reason":"Unavailable"}
+	if p.age<18: return {"reason":"Eligible at 18"}
 	var rival = w.rosters[n][9]
-	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-4: return {}
-	var wage = maxi(1000,roundi(c.skill*c.skill*(1+c.form/10)))
-	var price = wage*100*c.years
-	if price+wage*4>w.budgets[n]: return {}
-	if (w.season-1)*365+day(w.league_id,w.week,n)<(c.season-1)*365+day(c.league_id,c.week,c.club_id)-10: return {}
-	return {"wage":wage,"fee":price,"bonus":wage*4}
+	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-4: return {"reason":"Rating / form"}
+	var base = maxi(1000,roundi(c.skill*c.skill*(1+c.form/10)))
+	# The selling club values the remaining contract independently of the buyer.
+	var price = base*100*c.years
+	var resources = clampf(w.budgets[n]/10000000.0,0.4,2.0)
+	var need = clampf((c.skill-rival.rating)/20.0,-0.5,1.0)
+	var wage = maxi(1000,50*roundi(base*(0.6+0.4*resources+0.25*need)/50.0))
+	if price+wage*4>w.budgets[n]: return {"reason":"Club budget"}
+	if (w.season-1)*365+day(w.league_id,w.week,n)<(c.season-1)*365+day(c.league_id,c.week,c.club_id)-10: return {"reason":"Calendar gap"}
+	return {"deal":{"wage":wage,"fee":price,"bonus":wage*4}}
 
 static func move(c,key,n):
 	var deal = terms(c,key,n)

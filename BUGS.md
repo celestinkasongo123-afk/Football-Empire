@@ -1,4 +1,6 @@
-# Known limitations in 0.6.8
+# Known limitations in 0.6.9
+
+- Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
 - National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench or youth gameplay.
 - The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.

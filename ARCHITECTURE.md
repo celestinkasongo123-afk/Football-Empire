@@ -84,3 +84,5 @@ The match clock checks knockout at the end of regulation. Two extra periods use 
 During a shootout the match clock stops. The root advances game/shootout.gd on the kick page. Each confirmation resolves the outcome once, animates the two eligible athletes and the ball, then records the attempt before changing screens.
 
 Club cup history lives in optional club_results arrays inside season brackets. Resolution snapshots the club, score and personal contributions in player perspective. The history view filters by player ID across competitions and seasons. Simulated contributions use a separate seeded generator so bracket outcomes remain unchanged.
+
+Universe.preseason advances background schedules through the day before the new opening fixture. Both rollover and week-one reload use the same date cutoff. Universe.assessment supplies one blocking reason or a deal. The contract preview and signing use the same calculation.

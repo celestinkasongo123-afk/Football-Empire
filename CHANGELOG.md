@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.9
+
+- Synchronized background leagues before the new season opener and when loading an older opening-round save. Improved overseas offer details and scouting feedback.
+- Varied overseas salary offers by available funds and squad needs. Contract previews show the weekly pay change.
+
 ## 0.6.8
 
 - Added persistent club cup records to Player Career and a news item for winning a final. Shootout scores are separate from match goals.

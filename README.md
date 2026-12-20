@@ -1,4 +1,6 @@
-# Football Empire 0.6.8
+# Football Empire 0.6.9
+
+**Overseas transfers** — Open World football, select another league and choose Scouting. Check why a club is unavailable or open its wage offer to compare terms before signing. Overseas leagues now catch up before your new season opener.
 
 **Player Career** — Open World football → Cup competitions → Club cup record to review domestic and Champions League ties across seasons and transfers. G and A track goals and assists. Older saves start tracking from the next tie.
 
