@@ -1,4 +1,6 @@
-# Football Empire 0.6.7
+# Football Empire 0.6.8
+
+**Player Career** — Open World football → Cup competitions → Club cup record to review domestic and Champions League ties across seasons and transfers. G and A track goals and assists. Older saves start tracking from the next tie.
 
 **Knockout matches** tied after regulation continue through two 15-minute periods. If still level, the camera moves behind the taker for a 3D shootout. Choose Left, Centre or Right to shoot and dive on alternating kicks. Use arrows or the D-pad and confirm with Enter or A. Five kicks per side are followed by sudden death if necessary. Shootout goals are separate from player totals.
 

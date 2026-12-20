@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.8
+
+- Added persistent club cup records to Player Career and a news item for winning a final. Shootout scores are separate from match goals.
+
 ## 0.6.7
 
 - Animated shootouts in the match stadium and locked out repeat kicks during playback. Centre misses now read “Over”.

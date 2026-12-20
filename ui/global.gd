@@ -167,6 +167,7 @@ func cups(a,league,year=0,selected=0):
 	if year>1 and c.cups.has(year-1): a.button("Previous season",692,cups.bind(a,league,year-1,selected),108,420,60)
 	if year<c.season: a.button("Next season",761,cups.bind(a,league,year+1,selected),108,420,60)
 	if c.mode=="player": a.button("International record",839,international.bind(a,league),108,420,65)
+	if c.mode=="player": a.button("Club cup record",286,club_record.bind(a,league),1380,428,64)
 	a.button("World football",920,show_panel.bind(a),108,420)
 	var title = U.titles[U.ids.find(league)]+"   /   Cup" if selected==0 else key
 	a.home.type(a,title,590,225,42,1220,a.LIME,true)
@@ -225,3 +226,42 @@ func international(a,league,page=0,youth=false):
 	a.button("Senior record" if youth else "U18 record",915,international.bind(a,league,0,not youth),490,350)
 	if page>0: a.button("Newer",915,international.bind(a,league,page-1,youth),865,380)
 	if rows.size()>(page+1)*6: a.button("Older",915,international.bind(a,league,page+1,youth),1270,380)
+
+func club_record(a,league,page=0):
+	var c = a.career
+	var rows = preload("res://career/cups.gd").club_record(c)
+	a.clear("global")
+	a.header("Club cup record   /   "+c.squad()[9].name)
+	var totals = [0,0,0,0]
+	for row in rows:
+		if row.appeared: totals[0]+=1
+		totals[1]+=row.goals
+		totals[2]+=row.assists
+		if row.title: totals[3]+=1
+	for i in 4:
+		var x = 108+430*i
+		a.rect(x,230,411,133,a.PANEL)
+		a.home.type(a,["APPEARANCES","GOALS","ASSISTS","FINALS WON"][i],x+26,244,25,348,a.DIM)
+		a.home.type(a,str(totals[i]),x+26,276,55,348,a.LIME,true)
+	a.home.type(a,"DOMESTIC CUP   /   CHAMPIONS LEAGUE      •      SHOOTOUT KICKS EXCLUDED",108,390,25,1688,a.DIM)
+	if rows.is_empty(): a.label("Your next club cup result will appear here.",108,510,32)
+	for i in mini(5,rows.size()-page*5):
+		var r = rows[page*5+i]
+		var y = 445+87*i
+		var colour = a.LIME if r.won else a.PAPER
+		a.rect(108,y,1701,82,a.PANEL if i%2==0 else a.INK)
+		a.home.type(a,"S%d   /   R%d"%[r.season,r.week],128,y+8,24,180,a.DIM)
+		a.home.type(a,{8:"QF",4:"SF",2:"FINAL"}[r.stage],128,y+39,24,180,colour,true)
+		a.home.type(a,"Champions League" if r.competition=="Champions League" else "Domestic cup",323,y+8,25,405,a.DIM)
+		a.home.type(a,r.club,323,y+39,26,405)
+		a.home.type(a,"vs  "+r.opponent,742,y+23,27,430)
+		var result = ("W" if r.won else "L")+"   %d–%d"%[r.gf,r.ga]
+		var tied = r.gf==r.ga
+		a.home.type(a,result,1190,y+(7 if tied else 23),28,210,colour,true)
+		if tied: a.home.type(a,"Pens  %d–%d"%r.kicks if r.has("kicks") else "On penalties",1190,y+41,23,210,a.DIM)
+		var status = "Played" if r.played else "Simulated" if r.appeared else "Did not play"
+		a.home.type(a,status,1420,y+8,24,360,a.DIM)
+		if r.appeared: a.home.type(a,"G   %d      A   %d"%[r.goals,r.assists],1420,y+39,25,360)
+	a.button("Cup competitions",915,cups.bind(a,league),108,410)
+	if page>0: a.button("Newer",915,club_record.bind(a,league,page-1),865,380)
+	if rows.size()>(page+1)*5: a.button("Older",915,club_record.bind(a,league,page+1),1270,380)

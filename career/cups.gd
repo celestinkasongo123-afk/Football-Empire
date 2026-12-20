@@ -112,6 +112,8 @@ static func resolve(c,key,cup,score=[],pens=[]):
 			row.append(kicks)
 		winners.append(winner)
 		international(c,key,cup,a,b,home,away,winner[0],score)
+		if c.mode=="player" and key not in NATIONAL and c.club in [a[0],b[0]]:
+			club_result(c,key,cup,row,score)
 		cup.games.append(row)
 	cup.teams = winners
 
@@ -231,3 +233,45 @@ static func national_side(c,nation,own):
 		side[i].number = i+1
 		side[i].erase("shirt")
 	return side
+
+static func club_result(c,key,cup,row,score):
+	var player = c.squad()[9]
+	var side = 0 if row[0]==c.club else 1
+	var played = score.size()==4
+	var minutes = c.match_plan().minutes
+	var won = row[4]==c.club
+	var line = {"player_id":player.id,"club":c.club,"opponent":row[1-side],
+		"competition":key,"season":c.season,"week":c.week,"stage":cup.teams.size(),
+		"gf":row[2+side],"ga":row[3-side],"won":won,"played":played,
+		"appeared":played or minutes>0,"goals":0,"assists":0,
+		"title":won and cup.teams.size()==2 and (played or minutes>0)}
+	if row.size()>5: line.kicks = [row[5][side],row[5][1-side]]
+	if played:
+		line.goals = score[2]
+		line.assists = score[3]
+	elif minutes>0:
+		var rng = RandomNumberGenerator.new()
+		rng.seed = hash([key,c.season,c.week,player.id,line.opponent])
+		var share = 0.33 if player.position=="ST" else 0.18 if player.position in ["LW","RW","AM"] else 0.07
+		for i in line.gf:
+			var roll = rng.randf()*90.0/minutes
+			if roll<share: line.goals+=1
+			elif roll<share+0.16: line.assists+=1
+	if not cup.has("club_results"): cup.club_results = []
+	cup.club_results.append(line)
+	if line.title:
+		var name = "Champions League" if key=="Champions League" else "domestic cup"
+		c.Legacy._story(c,"%s lifts the %s with %s!"%[player.name,name,c.club])
+
+static func club_record(c):
+	var rows = []
+	var id = c.squad()[9].id
+	for edition in c.cups.values():
+		for cup in edition.values():
+			for line in cup.get("club_results",[]):
+				if line.player_id==id: rows.append(line)
+	rows.sort_custom(func(a,b):
+		if a.season!=b.season: return a.season>b.season
+		if a.week!=b.week: return a.week>b.week
+		return a.competition<b.competition)
+	return rows

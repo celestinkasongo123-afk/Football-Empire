@@ -1,3 +1,7 @@
+# Verification for 0.6.8
+
+All 32 suites passed across runs on Linux Godot 4.7.2. The first 29 passed in tests/run.sh. The initial club record test assumed Germany was ready for a transfer immediately after Belgian rollover. The corrected test advances one round to synchronize calendars. It passed separately, as did shootout and flow. Five records survived a move to 1. FC Köln and reload. Club scores use scripted results, including a penalty final. Verified the 22-player smoke test and club history against the extracted Windows pack with Linux Godot. Inspected both new 1080p screens on Mesa llvmpipe. Native Windows and physical controllers remain untested.
+
 # Verification for 0.6.7
 
 Godot 4.7.2 on Linux rendered the shootout test at 1920×1080 with Mesa llvmpipe. The test jumps to period boundaries, confirms via synthetic A, rejects a second kick, checks the ball before and after contact, finishes the shootout and reloads the bracket. The extracted Windows x64 pack passed that test headlessly in Linux Godot and loaded a 22-player match. ZIP integrity and extracted executable comparison passed. Native Windows, real controllers and target GPU performance remain unverified. Penalties.mp4 samples two scripted attempts at 20 fps from a 60 Hz simulation, without sound.

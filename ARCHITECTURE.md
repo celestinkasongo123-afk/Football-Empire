@@ -82,3 +82,5 @@ The dashboard checks the existing draw and selection rules. Live national teams 
 The match clock checks knockout at the end of regulation. Two extra periods use separate stoppage counters. The shootout controller in game/shootout.gd selects eligible players and tracks alternating attempts independently of match stats. The optional sixth field on a bracket result stores shootout scores in draw order. Older five-field results remain readable.
 
 During a shootout the match clock stops. The root advances game/shootout.gd on the kick page. Each confirmation resolves the outcome once, animates the two eligible athletes and the ball, then records the attempt before changing screens.
+
+Club cup history lives in optional club_results arrays inside season brackets. Resolution snapshots the club, score and personal contributions in player perspective. The history view filters by player ID across competitions and seasons. Simulated contributions use a separate seeded generator so bracket outcomes remain unchanged.

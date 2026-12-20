@@ -1,4 +1,6 @@
-# Football Empire 0.6.7
+# Football Empire 0.6.8
+
+- Player Career tracks played and simulated club cup appearances, goals, assists and winning final appearances. Each row preserves club, opponent, competition, round and result.
 
 - A dedicated 3D camera follows alternating penalty attempts with a run-up, strike, dive, ball flight and rebound.
 
