@@ -245,7 +245,7 @@ func opponent() -> String:
 
 func match_date(round_no: int = week) -> String:
 	var start := Time.get_unix_time_from_datetime_dict({"year":2025 + season, "month":8, "day":8})
-	var date := Time.get_date_dict_from_unix_time(start + (14 if league_id<3 else 9) * 86400 * (round_no - 1))
+	var date := Time.get_date_dict_from_unix_time(start + Universe.spacing(league_id) * 86400 * (round_no - 1))
 	if not Universe.schedule[league_id].is_empty():
 		var iso = Universe.schedule[league_id][round_no-1].filter(func(f):return club_id in f)[0][2]
 		date = Time.get_datetime_dict_from_datetime_string(iso,false)
@@ -576,6 +576,13 @@ func _load_slot(kind: String, suffix: String) -> bool:
 				other.background = true
 				other.begin("manager",i,0,false)
 				data.world[Universe.ids[i]] = Universe.snapshot(other)
+	# Old 14-league careers keep their clubs, transfers and existing cup draws.
+	if data.version==4 and data.league_id in range(3,17) and data.world is Dictionary and data.world.size()==13:
+		for i in range(17,Universe.groups.size()):
+			var added = get_script().new()
+			added.background = true
+			added.begin("manager",i,0,false)
+			data.world[Universe.ids[i]] = Universe.snapshot(added)
 	if not _valid_save(data):
 		return false
 	if kind == "player":

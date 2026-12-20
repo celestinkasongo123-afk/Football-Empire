@@ -1,4 +1,6 @@
-# Football Empire 0.6.9
+# Football Empire 0.7.0
+
+**Private build** — Select the league button to open all 24 competitions. Choose a club to preview its original kit. This build contains third-party club artwork without an official endorsement or verified redistribution rights. Keep it private.
 
 **Overseas transfers** — Open World football, select another league and choose Scouting. Check why a club is unavailable or open its wage offer to compare terms before signing. Overseas leagues now catch up before your new season opener.
 
@@ -14,7 +16,7 @@
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 
-Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and mixed squads or a fictional league system. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
+Single-player 3D football prototype built with Godot 4.7.2 and GDScript. New games use real clubs and mixed squads. Older fictional careers remain loadable. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
 
 ## Windows download
 
@@ -28,7 +30,7 @@ On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The
 
 **Start another career** by choosing Player Career or Manager Career, then **New Career +** above your save list. With no saves you go straight to club selection. Cycle the league and club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
 
-**World football** tracks 14 real leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
+**World football** tracks 24 real leagues together in new careers. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
 
 **Player Career** follows your selected or created footballer. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
 

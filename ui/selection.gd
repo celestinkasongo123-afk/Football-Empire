@@ -3,7 +3,7 @@ const Registry = preload("res://career/registrations.gd")
 const Kits = preload("res://game/kits.gd")
 const U = preload('res://career/universe.gd')
 const Career = preload("res://career/career.gd")
-var sides = [0,1]
+var sides = [36,37]
 var kind = "quick"
 
 func name_for(id):
@@ -54,13 +54,13 @@ func panel(a,focus_index=0):
 		a.home.crest(a,id-U.offsets[division],x+37,338,166,division)
 		a.home.type(a,name_for(id).to_upper(),x+29,550,36,429,a.PAPER,true)
 		var count = Registry.rows(U.keys[id]).size()
-		a.home.type(a,("%d IMPORTED   •   %d GENERATED"%[count,18-count]) if count and not quick else "GENERATED PLAYERS" if division>=3 else "FICTIONAL LEAGUE",x+32,623,23,395,a.DIM)
+		a.home.type(a,("%d IMPORTED   •   %d GENERATED"%[count,18-count]) if count and not quick else "GENERATED PLAYERS",x+32,623,23,395,a.DIM)
 		var model = a.put(preload("res://ui/player_preview.gd").new(),x+423,215,407,474)
 		model.show_kit((id+1)%4,id%4,0,{"kit":kit,"shirt":10})
 		if i==1 and kit.shirt!=Kits.pair(id,sides[0])[0].shirt:
 			a.home.type(a,"CHANGE KIT",x+277,245,27,209,a.LIME)
 		a.rect(x,684,830,7,kit.shirt)
-		controls.append(a.button(U.titles[division]+"   ›",705,cycle.bind(a,i,true),x,830))
+		controls.append(a.button(U.titles[division]+"   ›",705,leagues.bind(a,i),x,830))
 		controls.append(a.button(name_for(id)+"   ›",790,cycle.bind(a,i,false),x,830))
 	if kind=="player":
 		a.button("Existing player   ›",316,players.bind(a),97,404)
@@ -69,11 +69,30 @@ func panel(a,focus_index=0):
 	a.button("Back",909,a.title,1097,273)
 	controls[focus_index].grab_focus()
 
+func leagues(a,side):
+	a.clear("leagues")
+	a.header("Select league    /    "+("Home" if side==0 else "Away") if kind=="quick" else "Select league")
+	for d in range(3,U.groups.size()):
+		var pos = d-3
+		var x = 108+pos%3*572
+		var y = 219+pos/3*84
+		var b = a.button(U.titles[d],y,select_league.bind(a,side,d),x,555,75)
+		b.add_theme_font_size_override("font_size",25)
+		if d==U.locate(sides[side]): b.grab_focus()
+	a.button("Back",914,panel.bind(a,side*2),108,390)
+	a.home.type(a,"24 LEAGUES    /    442 CLUBS",1010,930,28,790,a.LIME,true,HORIZONTAL_ALIGNMENT_RIGHT)
+
+func select_league(a,side,d):
+	var id = U.offsets[d]
+	if id==sides[1-side]: id+=1
+	sides[side] = id
+	panel(a,side*2)
+
 func cycle(a,i,league):
 	var id = sides[i]
 	var division = U.locate(id)
 	var offset = U.offsets[division]
-	var destination = (division+1)%U.groups.size()
+	var destination = 3+(division-2)%(U.groups.size()-3)
 	var next = U.offsets[destination]+(id-offset)%U.groups[destination].size() if league else offset+(id-offset+1)%U.groups[division].size()
 	if next==sides[1-i]:
 		if kind=="quick":

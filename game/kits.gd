@@ -42,7 +42,49 @@ const CLUBS := [
 	["233751","ffffff","ffffff","233751","sleeves"]
 ]
 
+const Universe = preload("res://career/universe.gd")
+static var marks = {}
+static var sources = {}
+const COLOURS = {
+	"de.borussia-dortmund":"ffe11b","de.fc-bayern-munchen":"d7163b","de.borussia-monchengladbach":"f7faf5",
+	"de.fc-schalke-04":"1344c8","de.hamburger-sv":"f5f6fc","de.sv-werder-bremen":"138853",
+	"fr.olympique-de-marseille":"eafaff","it.ac-milan":"c81b36","it.fc-internazionale-milano":"153eba",
+	"it.juventus-fc":"f5f4ef","it.ssc-napoli":"31b5ee","nl.feyenoord-rotterdam":"d42736"
+}
+static var atlas_keys = []
+
+static func crest(id:int):
+	if id<36 or id>=Universe.keys.size(): return null
+	var key = Universe.keys[id]
+	if marks.has(key): return marks[key]
+	var path = "res://art/"+key+".svg"
+	if ResourceLoader.exists(path):
+		marks[key] = load(path)
+	else:
+		if atlas_keys.is_empty():
+			atlas_keys = JSON.parse_string(FileAccess.get_file_as_string("res://data/club_marks.json"))
+		var slot = atlas_keys.find(key)
+		if slot<0: return null
+		var badge = AtlasTexture.new()
+		badge.atlas = load("res://art/club_marks.png")
+		badge.region = Rect2(slot%22*160,slot/22*160,160,160)
+		badge.filter_clip = true
+		marks[key] = badge
+	return marks[key]
+
 static func _club(id: int) -> Dictionary:
+	if id>=36 and id<Universe.keys.size():
+		var seed = Universe.keys[id].hash()
+		var shirt = Color.from_hsv((seed%360)/360.0,0.68+(seed%28)*0.01,0.48+(seed/97%50)*0.01)
+		if sources.is_empty():
+			sources = JSON.parse_string(FileAccess.get_file_as_string("res://data/club_art.json"))
+		var key = Universe.keys[id]
+		if sources.has(key): shirt = Color(sources[key].color)
+		if COLOURS.has(key): shirt = Color(COLOURS[key])
+		var trim = Color("101d34") if shirt.get_luminance()>0.65 else Color("fff6db")
+		var pattern = ["chevron","yoke","sleeves","stripe","band","hoops"][seed/73%6]
+		return {"shirt":shirt,"trim":trim,"shorts":trim if seed%2 else shirt,
+			"socks":shirt,"pattern":pattern,"badge_id":id}
 	var row: Array = CLUBS[posmod(id,CLUBS.size())]
 	return {"shirt":Color(row[0]), "trim":Color(row[1]), "shorts":Color(row[2]),
 		"socks":Color(row[3]), "pattern":row[4]}

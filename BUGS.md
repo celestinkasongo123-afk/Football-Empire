@@ -1,4 +1,6 @@
-# Known limitations in 0.6.9
+# Known limitations in 0.7.0
+
+- The new league lists are historical snapshots. Formats are double round robins without official split phases, promotion or relegation. Some crest versions are historical. A migrated career retains its current cup draws until next season.
 
 - Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
@@ -12,7 +14,7 @@
 - Player faces remain stylized, with simple expressions and no scanned skin. Formation cards use simplified vector portraits. The created pro uses a real-time 3D render on the dashboard. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
 - Teams keep their ends. Restart placement, offside, foul and card rules are simplified. There are no direct reds, suspensions, injuries or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
-- Stadiums use shared procedural components. Imported clubs use original kits and mostly generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, live youth matches or external manager job offers.
+- Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, live youth matches or external manager job offers.
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No loans, negotiated offers, work permits, free agency or full financial accounts. Expiring player deals automatically renew for one year. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.

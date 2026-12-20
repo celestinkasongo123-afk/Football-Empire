@@ -136,7 +136,7 @@ func run():
 	app.open_career("player")
 	assert(app.career.week==4 and app.career.squad()[9].style==1 and app.career.squad()[9].name=="Alex Rivera")
 	app.archive_screen()
-	for n in 19:
+	for n in range(app.career.week,app.career.rounds()+1):
 		app.career.simulate()
 	assert(app.career.season==2)
 	for tab in ["Legacy","Rankings","Awards","News"]:
@@ -176,7 +176,7 @@ func run():
 	await process_frame
 	await capture("kits")
 	app.selection.confirm(app)
-	assert(app.match_ids==[12,25])
+	assert(app.match_ids==[56,81])
 	app.hud()
 	await physics_frame
 	await capture("exhibition")

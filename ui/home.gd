@@ -25,10 +25,10 @@ func mark(a,x,y):
 
 func crest(a,id,x,y,w,league=-1):
 	var index = id+a.career.Universe.offsets[a.career.league_id if league<0 else league]
-	var path = "res://art/"+a.career.Universe.keys[index]+".svg"
-	if ResourceLoader.exists(path):
+	var texture = a.Kits.crest(index)
+	if texture:
 		var mark = TextureRect.new()
-		mark.texture = load(path)
+		mark.texture = texture
 		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE

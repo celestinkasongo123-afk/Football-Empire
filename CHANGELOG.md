@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 private
+
+- New games select from 24 real leagues and 442 clubs. Added a direct league grid and kept old saves playable.
+- Added shirt crests for outfield and goalkeeper kits, including change strips. Added 194 clubs and 10 domestic cups.
+
 ## 0.6.9
 
 - Synchronized background leagues before the new season opener and when loading an older opening-round save. Improved overseas offer details and scouting feedback.

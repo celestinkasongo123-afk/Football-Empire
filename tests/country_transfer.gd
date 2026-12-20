@@ -17,6 +17,9 @@ func _initialize():
 		if moved: break
 	assert(moved and c.resume("player") and c.squad()[9].uid=="Q21621995")
 	while c.week<6: c.simulate()
+	# Control selection form in the expanded national talent pool.
+	c.form = 9.5
+	c.fitness = 100
 	var f = Cup.fixture(c,"European Championship")
 	assert(f.country=="France")
 	var side = Cup.national_side(c,f.country,true)
@@ -24,6 +27,8 @@ func _initialize():
 	assert(side.filter(func(p):return p.get("uid","")=="Q21621995").size()==1)
 	c.simulate()
 	c.simulate()
+	c.form = 9.5
+	c.fitness = 100
 	assert(Cup.fixture(c,"World Cup").country=="France")
 	c.simulate()
 	assert(c.resume("player") and Cup.record(c).size()==2)

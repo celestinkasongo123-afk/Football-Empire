@@ -185,7 +185,7 @@ func _patch(c: Color, corners: Array):
 			surface.add_vertex(corners[j])
 			vertex_cursor += 1
 
-func _kit(shirt: Color, trim: Color, pattern: String, rows: Array):
+func _kit(shirt: Color, trim: Color, pattern: String, rows: Array, badge):
 	# Split only at colour boundaries to keep the shirt in one draw call.
 	var start := 0
 	var bands := []
@@ -212,8 +212,9 @@ func _kit(shirt: Color, trim: Color, pattern: String, rows: Array):
 	for side in ([-1,1] if pattern == "chevron" else []):
 		_patch(trim,[Vector3(.168*side,.544,-.091),Vector3(.09*side,.503,-.122),Vector3(.09*side,.48,-.128),Vector3(.168*side,.524,-.1)])
 		_patch(trim,[Vector3(.09*side,.503,-.122),Vector3(0,.465,-.139),Vector3(0,.44,-.14),Vector3(.09*side,.48,-.128)])
-	_patch(Color("ffdd64"),[Vector3(.065,.443,-.134),Vector3(.116,.443,-.124),Vector3(.112,.39,-.122),Vector3(.087,.377,-.13),Vector3(.065,.39,-.134)])
-	_oval(shirt,Vector3(.089,.415,-.132),.013,.015,.006)
+	if badge==null:
+		_patch(Color("ffdd64"),[Vector3(.065,.443,-.134),Vector3(.116,.443,-.124),Vector3(.112,.39,-.122),Vector3(.087,.377,-.13),Vector3(.065,.39,-.134)])
+		_oval(shirt,Vector3(.089,.415,-.132),.013,.015,.006)
 	for stripe in 3:
 		var x := -.12 + stripe*.016
 		_patch(trim,[Vector3(x,.392,-.122),Vector3(x+.01,.392,-.122),
@@ -301,12 +302,23 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	_section(shorts,[[-.1,.17,.11],[0,.195,.133],[.12,.166,.115]])
 	_finish(pelvis)
 	torso = _joint(pelvis,Vector3.ZERO,"Chest")
+	var badge = preload("res://game/kits.gd").crest(kit.get("badge_id",-1))
 	_kit(shirt,trim,pattern,[[.065,.182,.126],[.089,.185,.13],[.12,.179,.12],[.14,.182,.124],
 		[.195,.169,.112],[.24,.174,.116],[.29,.175,.117],[.36,.195,.123],[.426,.214,.133],
-		[.469,.217,.128],[.515,.227,.115],[.545,.205,.099],[.563,.163,.092],[.597,.079,.076]])
+		[.469,.217,.128],[.515,.227,.115],[.545,.205,.099],[.563,.163,.092],[.597,.079,.076]],badge)
 	_section(trim,[[.584,.113,.089],[.593,.099,.083],[.601,.076,.076],[.599,.064,.065]])
 	_section(skin,[[.58,.079,.079],[.607,.062,.064],[.642,.056,.063],[.678,.059,.062],[.729,.066,.063]])
 	_finish(torso)
+	if badge:
+		var patch = Sprite3D.new()
+		patch.name = "ClubBadge"
+		patch.texture = badge
+		patch.pixel_size = 0.085/maxf(badge.get_width(),badge.get_height())
+		patch.position = Vector3(.087,.417,-.131)
+		patch.rotation.y = PI-.29
+		patch.shaded = true
+		patch.double_sided = false
+		torso.add_child(patch)
 	_face(skin,hair_index%4,int(profile.get("face",0)))
 	var label := Label3D.new()
 	label.text = str(profile.get("shirt",number))

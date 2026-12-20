@@ -36,7 +36,7 @@ var career = preload("res://career/career.gd").new()
 const Kits = preload("res://game/kits.gd")
 var global_ui = preload("res://ui/global.gd").new()
 var selection = preload("res://ui/selection.gd").new()
-var match_ids = [0,1]
+var match_ids = [36,37]
 
 func club_kit():
 	var id = career.kit_id(career.club_id)
@@ -152,7 +152,7 @@ func open_career(kind,index=0):
 			button("Main menu",360,title)
 			button("Recover backup",449,recover.bind(kind))
 			return
-		career.begin(kind)
+		career.begin(kind,3)
 	if kind=="player" and not career.squad()[9].get("created",false) and career.history.is_empty():
 		profile(true)
 		return
@@ -399,6 +399,7 @@ func _input(event):
 				else: title()
 			"hub","error","saves": title()
 			"registered": selection.panel(self)
+			"leagues": selection.panel(self)
 			"select":
 				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
 				else: selection.choose(self,selection.kind)

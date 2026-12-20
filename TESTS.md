@@ -1,3 +1,7 @@
+# Verification for 0.7.0 private
+
+All 33 suites passed across runs on Linux Godot 4.7.2. Updated the initial slot and season-length expectations for a real league. Controlled selection form and fitness in the international test with the larger player pool. Checked 24 divisions, 442 clubs, 7,956 players, 31 brackets, controller navigation, 14-league migration, a Japan career reload and 22 shirt badges. Inspected 1080p selection screens on Mesa llvmpipe. Windows pack smoke tests use Linux Godot. Native Windows and hardware controller checks remain open.
+
 # Verification for 0.6.9
 
 All 32 suites passed on Linux Godot 4.7.2. The expanded club record case restores a simulated older opening-round save, compares German results after two reloads, checks eligibility and varied wages, signs with Köln and verifies pay, bonus and five club cup records. The extracted Windows pack passed that case and a 22-player smoke check in Linux Godot. Inspected 1080p scouting and contract views with Mesa llvmpipe. Native Windows, physical controllers and target GPU performance remain unverified.

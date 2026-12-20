@@ -86,3 +86,7 @@ During a shootout the match clock stops. The root advances game/shootout.gd on t
 Club cup history lives in optional club_results arrays inside season brackets. Resolution snapshots the club, score and personal contributions in player perspective. The history view filters by player ID across competitions and seasons. Simulated contributions use a separate seeded generator so bracket outcomes remain unchanged.
 
 Universe.preseason advances background schedules through the day before the new opening fixture. Both rollover and week-one reload use the same date cutoff. Universe.assessment supplies one blocking reason or a deal. The contract preview and signing use the same calculation.
+
+The first 36 club IDs are reserved for old saves. New team selection starts at ID 36. The 10 additional divisions append after the original 14 real ones. Older real-world careers gain the missing league snapshots on load. Synthetic league spacing shortens for long seasons.
+
+Menus and 3D bodies use the same Kits.crest lookup. Local SVG files take priority. Other clubs use a 160-pixel region from art/club_marks.png indexed by stable IDs in data/club_marks.json. The texture follows the animated torso. The fallback generator in tools/club_marks.py produces only the original monograms and will overwrite private artwork if run in place.

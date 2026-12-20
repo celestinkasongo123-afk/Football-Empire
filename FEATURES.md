@@ -1,4 +1,4 @@
-# Football Empire 0.6.9
+# Football Empire 0.7.0
 
 - Scouting shows overseas transfer restrictions. Contract previews include the receiving club badge, current and offered pay, signing bonus and fee. Overseas wages reflect club budgets and the ability gap to the incumbent forward.
 
@@ -12,7 +12,7 @@
 - Adjustable match durations, a broadcast competition strip and AI support spacing. Starting shirt clashes are resolved on the match copy.
 
 - Belgium, Scotland, Austria, Greece and Turkey use 2025–26 club lists with generated fixtures.
-- Play domestic and Champions League ties when qualified. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. Thirteen clubs have authentic badges.
+- Play domestic and Champions League ties when qualified. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. 393 clubs have sourced badges and 49 use original monograms.
 - Player Career tracks senior call-ups and separate U18 friendlies. Review played and simulated caps, goals, assists and senior titles. Youth appearances and contributions increase manager trust.
 
 - Adult players can retire and take charge at the same club. An academy graduate takes their squad place. The manager inherits the standings, budget, match history and other leagues.
@@ -54,7 +54,7 @@
 - Train once per round with balanced, finishing, passing, pace or recovery sessions. Growth uses age, performance, fitness and potential. Form and manager trust respond to performance. Older players decline.
 - Permanent transfer offers in rounds 1–3 and 12–14, fees and club budgets, wages and bonuses, contract extensions, player swaps, AI recruitment, standings prize money and a transfer log. Moving changes teammates and the next opponent.
 - Manager Career uses the same simulation, tactical settings, team training and starting XI selection. Up to five live changes split playing time and contributions in the league ledger.
-- Choose from 248 real clubs in 14 leagues or 36 fictional clubs in three leagues. All leagues in the selected world advance. Squads start with 18 players. AI players grow, decline and retire, with replacements assigned fresh IDs.
+- Choose from 442 real clubs in 24 leagues. All leagues in the selected world advance. Squads start with 18 players. AI players grow, decline and retire, with replacements assigned fresh IDs.
 - World football shows simulated tables and results, imported match history and a separate historical player directory. Managers can exchange a reserve and cash for an overseas forward. Players can move abroad when eligible.
 - Each career has its own save slot, backup and manual checkpoint. The save browser shows club, league, season and round.
 - Match selection uses age, fitness, trust, form and competition for places. Academy players can miss selection. Substitutes enter with partial minutes.
