@@ -1,3 +1,7 @@
+# Verification for 0.7.2 private
+
+Seven targeted suites passed on Linux Godot 4.7.2. Wardrobe, kits, pad, club kits, presentation, livecup and national. Tested three shirt colours per club, synthetic controller access, clash prevention, keeper previews, applying and discarding selections, fixture reset and career lineup preservation. Captured 1080p images using Mesa llvmpipe. Extracted Windows pack passed wardrobe and 22-player smoke checks under Linux Godot. Native Windows and physical controller tests remain open.
+
 # Verification for 0.7.1 private
 
 Twelve targeted suites passed across development runs in Linux Godot 4.7.2. Athlete, kits, club kits, pad, navigation, practice, shootout, live cup, national, registered, flow and presentation were checked. Presentation checks all 24 palette keys, ten shirt patterns and five shorts cuts, then exercises four league layouts and their manager dashboards. A scripted score verifies label updates. The extracted Windows pack loaded 22 players in Linux Godot. Native Windows, hardware controllers and 1080p60 on the target GPU remain untested.

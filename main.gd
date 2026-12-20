@@ -44,6 +44,7 @@ func club_kit():
 
 var pad = preload("res://ui/pad.gd").new()
 var formation = preload("res://ui/formation.gd").new()
+var wardrobe = preload("res://ui/wardrobe.gd").new()
 var home = preload("res://ui/home.gd").new()
 var canvas = Control.new()
 var game
@@ -198,6 +199,7 @@ func tactics():
 var shootout
 var cup_fixture = {}
 func start_game(mode,show_intro=false,fixture={}):
+	wardrobe.reset()
 	shootout = null
 	cup_fixture = fixture
 	var national = fixture.has("country")
@@ -292,6 +294,8 @@ func preview_match():
 	if game.minute>0:
 		home.type(self,"COMING ON    /    %d′     •     %d – %d"%[game.minute,game.home,game.away],88,790,38,921,LIME,true)
 	button("Enter match    →" if game.minute else "Kick off    →",941,hud,1385,435,84)
+	if not drill and not cup_fixture.has("country") and match_ids[0]>=36 and match_ids[1]>=36:
+		button("Choose kits",792,wardrobe.open.bind(self),1385,435,70)
 	if game.lineup.size()==22:
 		button("Lineups",941,reports.lineups.bind(self),1049,310,84)
 
@@ -401,7 +405,7 @@ func _input(event):
 					pause()
 			"pause": hud()
 			"preview","practice_results": leave()
-			"lineups": preview_match()
+			"lineups","wardrobe": preview_match()
 			"guide":
 				if game: pause()
 				else: title()

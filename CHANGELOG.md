@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 private
+
+- Added pre-match kit selection, alternate shorts and socks, rotating previews and goalkeeper comparisons for 442 clubs.
+
 ## 0.7.1 private
 
 - Redesigned shirts, shorts and change kits. Introduced league-specific career colours and match scoreboards with crests and shirt colours.

@@ -1,4 +1,6 @@
-# Known limitations in 0.7.1
+# Known limitations in 0.7.2
+
+- Kit selection requires a stadium preview. Direct starts, national teams, drills and legacy fictional clubs use automatic kits. The clash check compares base shirt colours. Chosen kits apply only to this match.
 
 - League graphics and kits are original concepts. Four scoreboard structures are shared across leagues. Player career and manager cup games retain the active league theme and display the tournament name. Some abbreviations are generated.
 

@@ -92,3 +92,5 @@ The first 36 club IDs are reserved for old saves. New team selection starts at I
 Menus and 3D bodies use the same Kits.crest lookup. Local SVG files take priority. Other clubs use a 160-pixel region from art/club_marks.png indexed by stable IDs in data/club_marks.json. The texture follows the animated torso. The fallback generator in tools/club_marks.py produces only the original monograms and will overwrite private artwork if run in place.
 
 LeagueStyle resolves palettes when the page changes. Quick matches use the first club ID. Career games use the active division. Score labels remain live references in main.gd. Athlete panels use the existing skinned surface and attach shorts numbers and crests to the upper legs.
+
+Wardrobe works on copies of the matchday kits. Only Apply updates match.kits and rebuilds the existing 22 players through Match.dress. Each start resets draft state.

@@ -1,4 +1,6 @@
-# Football Empire 0.7.1
+# Football Empire 0.7.2
+
+**Choose kits** — At the stadium preview, press Up from Kick off and confirm with A or Enter. Cycle either club through Matchday (automatic), Home, Away and Third. Rotate both models or view the goalkeeper colours. Choose Apply kits when the shirts contrast. Cancel discards changes.
 
 **League presentation** — The career dashboard and live scoreboard use the current league’s colours. Exhibitions use the home team’s league. Preview shirts and shorts together on the team selection screen.
 

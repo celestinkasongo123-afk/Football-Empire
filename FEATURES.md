@@ -1,4 +1,6 @@
-# Football Empire 0.7.1
+# Football Empire 0.7.2
+
+- Three selectable club strips per real club. The pre-match dressing room shows shirts, shorts and socks, goalkeeper colours and clash warnings.
 
 - Ten club shirt patterns and five shorts designs, with matching crests, leg numbers and automatic change kits. All 24 real leagues have distinct palettes across four broadcast layouts.
 

@@ -135,6 +135,9 @@ static func separate(home:Dictionary,away:Dictionary) -> Array:
 			away.pattern = CUTS[(CUTS.find(away.pattern)+3)%CUTS.size()]
 		away.shorts = away.shirt
 		away.socks = away.shirt
+	return keepers(home,away)
+
+static func keepers(home,away):
 	# Maximise separation from both outfield sides and the other keeper.
 	var used := [home.shirt,away.shirt]
 	for kit in [home,away]:
@@ -149,3 +152,31 @@ static func separate(home:Dictionary,away:Dictionary) -> Array:
 				kit.keeper = option
 		used.append(kit.keeper)
 	return [home,away]
+
+# Fixed club strips independent of the opponent. Automatic clash handling
+# remains available as the matchday default.
+static func strip(id:int,index:int):
+	var kit = _club(id)
+	if index==0: return kit
+	var primary = kit.shirt
+	var dark = Color("101831")
+	var pale = Color("f6f7ef")
+	var change = dark if distance(primary,dark)>distance(primary,pale) else pale
+	var accent = primary
+	if index==2:
+		var best = -1.0
+		for j in 12:
+			var ink = Color.from_hsv(((id*37+j*30)%360)/360.0,.8,.98)
+			var gap = minf(distance(ink,primary),distance(ink,change))
+			if gap>best:
+				best = gap
+				kit.shirt = ink
+		accent = dark if kit.shirt.get_luminance()>.45 else pale
+	else:
+		kit.shirt = change
+	kit.trim = accent
+	kit.pattern = CUTS[(CUTS.find(kit.pattern)+3*index)%CUTS.size()]
+	kit.cut = (kit.cut+2*index)%5
+	kit.shorts = accent if index==2 or id%2 else change
+	kit.socks = kit.shirt if index==1 else accent
+	return kit
