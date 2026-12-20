@@ -94,3 +94,5 @@ Menus and 3D bodies use the same Kits.crest lookup. Local SVG files take priorit
 LeagueStyle resolves palettes when the page changes. Quick matches use the first club ID. Career games use the active division. Score labels remain live references in main.gd. Athlete panels use the existing skinned surface and attach shorts numbers and crests to the upper legs.
 
 Wardrobe works on copies of the matchday kits. Only Apply updates match.kits and rebuilds the existing 22 players through Match.dress. Each start resets draft state.
+
+National kits use country keys independent of club IDs. Matchday flags load through Kits.flag. LeagueStyle checks tournament identity before league identity for live cup games.

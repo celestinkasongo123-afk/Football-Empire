@@ -1,4 +1,6 @@
-# Football Empire 0.7.2
+# Football Empire 0.7.3
+
+- National teams have three kit variants and flag patches. Six national tournaments and the Champions League use competition-specific colours for brackets and matches.
 
 - Three selectable club strips per real club. The pre-match dressing room shows shirts, shorts and socks, goalkeeper colours and clash warnings.
 

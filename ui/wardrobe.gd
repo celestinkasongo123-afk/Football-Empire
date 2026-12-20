@@ -1,6 +1,5 @@
 extends RefCounted
 const Kits = preload("res://game/kits.gd")
-const U = preload("res://career/universe.gd")
 const TITLES = ["Matchday","Home","Away","Third"]
 var initial = []
 var chosen = [-1,-1]
@@ -43,19 +42,19 @@ func show(a,focus):
 	models.clear()
 	var options = []
 	for i in 2:
-		options.append(initial[i].duplicate() if draft[i]<0 else Kits.strip(a.match_ids[i],draft[i]))
+		if draft[i]<0: options.append(initial[i].duplicate())
+		elif initial[i].has("country"): options.append(Kits.national(initial[i].country,draft[i]))
+		else: options.append(Kits.strip(a.match_ids[i],draft[i]))
 	pair = Kits.keepers(options[0],options[1])
 	var clash = Kits.distance(pair[0].shirt,pair[1].shirt)<.65
 	var buttons = []
 	for i in 2:
 		var x = 100+i*870
-		var id = a.match_ids[i]
-		var d = U.locate(id)
 		var kit = pair[i]
 		var bg = preload("res://ui/portrait_backdrop.gd").new()
 		bg.plinth_x = .72
 		a.put(bg,x,218,842,542)
-		a.home.crest(a,id-U.offsets[d],x+40,262,135,d)
+		a.team_mark(i,x+40,262,135)
 		a.home.type(a,["HOST","VISITOR"][int(i!=a.game.get_meta("host_side"))],x+40,420,25,360,a.LIME,true)
 		a.home.type(a,[a.home_name,a.rival][i],x+40,464,38,353,a.PAPER,true)
 		a.home.type(a,"GOALKEEPER" if keepers else kit.pattern.to_upper(),x+40,555,25,360,a.DIM)

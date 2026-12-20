@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3 private
+
+- Added national kit selection, flags on uniforms and scoreboards, cup stadium previews and tournament-specific colours.
+
 ## 0.7.2 private
 
 - Added pre-match kit selection, alternate shorts and socks, rotating previews and goalkeeper comparisons for 442 clubs.

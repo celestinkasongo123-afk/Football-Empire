@@ -120,10 +120,60 @@ const NATIONAL = {
 	"Panama":"PAN e11028 ffffff","Costa Rica":"CRC d81730 283979","Honduras":"HON ffffff 154dd8","Guatemala":"GUA ffffff 67bbee"
 }
 
-static func national(name):
-	var data = NATIONAL[name].split(" ")
-	return {"shirt":Color(data[1]),"trim":Color(data[2]),"shorts":Color(data[1]),
-		"socks":Color(data[1]),"pattern":"stripe" if name in ["Argentina","Paraguay"] else "sleeves"}
+const FLAGS = {
+	"DR Congo":"cd",
+	"Nigeria":"ng",
+	"Morocco":"ma",
+	"Senegal":"sn",
+	"Ghana":"gh",
+	"Egypt":"eg",
+	"Algeria":"dz",
+	"Cameroon":"cm",
+	"England":"gb-eng",
+	"France":"fr",
+	"Germany":"de",
+	"Italy":"it",
+	"Portugal":"pt",
+	"Spain":"es",
+	"Netherlands":"nl",
+	"Belgium":"be",
+	"Brazil":"br",
+	"Argentina":"ar",
+	"Colombia":"co",
+	"Uruguay":"uy",
+	"Peru":"pe",
+	"Chile":"cl",
+	"Ecuador":"ec",
+	"Paraguay":"py",
+	"Japan":"jp",
+	"South Korea":"kr",
+	"Australia":"au",
+	"Iran":"ir",
+	"Qatar":"qa",
+	"Saudi Arabia":"sa",
+	"Iraq":"iq",
+	"Uzbekistan":"uz",
+	"USA":"us",
+	"Canada":"ca",
+	"Mexico":"mx",
+	"Jamaica":"jm",
+	"Panama":"pa",
+	"Costa Rica":"cr",
+	"Honduras":"hn",
+	"Guatemala":"gt",
+}
+
+static func flag(country):
+	return load("res://art/flags/"+FLAGS[country]+".png")
+
+static func national(country,index=0):
+	var data = NATIONAL[country].split(" ")
+	var seed = country.hash()
+	var pattern = {"DR Congo":"sash","Argentina":"rails","Paraguay":"rails","Peru":"sash",
+		"Japan":"arrows","France":"pinstripe","Brazil":"racing"}.get(country,CUTS[seed%CUTS.size()])
+	var kit = {"shirt":Color(data[1]),"trim":Color(data[2]),"shorts":Color(data[2]) if seed%2 else Color(data[1]),
+		"socks":Color(data[1]),"pattern":pattern,"cut":seed%5,"country":country}
+	return variant(kit,seed,index)
 
 static func separate(home:Dictionary,away:Dictionary) -> Array:
 	if distance(home.shirt,away.shirt) < .65:
@@ -156,7 +206,9 @@ static func keepers(home,away):
 # Fixed club strips independent of the opponent. Automatic clash handling
 # remains available as the matchday default.
 static func strip(id:int,index:int):
-	var kit = _club(id)
+	return variant(_club(id),id,index)
+
+static func variant(kit,id,index):
 	if index==0: return kit
 	var primary = kit.shirt
 	var dark = Color("101831")

@@ -170,6 +170,7 @@ func cups(a,league,year=0,selected=0):
 	var key = keys[selected]
 	var edition = c.cups.get(year,{})
 	a.clear("global")
+	if key in a.LeagueStyle.CUPS: a.brand = a.LeagueStyle.tournament(key)
 	a.header("Cup competitions    /    Season %d"%year)
 	for i in keys.size():
 		var b = a.button("National cup" if i==0 else keys[i],218+i*58,cups.bind(a,league,year,i),108,420,53)
@@ -185,7 +186,7 @@ func cups(a,league,year=0,selected=0):
 	if year==c.season:
 		var fixture = preload("res://career/cups.gd").fixture(c,key)
 		if not fixture.is_empty():
-			a.button("Play cup match   /   "+fixture.opponent,890,a.start_game.bind(c.mode,false,fixture),588,1180)
+			a.button("Play cup match   /   "+fixture.opponent,890,a.start_game.bind(c.mode,true,fixture),588,1180)
 	if not edition.has(key):
 		a.label("No results for this edition yet.",590,410,32)
 		return

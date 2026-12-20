@@ -1,8 +1,8 @@
-# Known limitations in 0.7.2
+# Known limitations in 0.7.3
 
-- Kit selection requires a stadium preview. Direct starts, national teams, drills and legacy fictional clubs use automatic kits. The clash check compares base shirt colours. Chosen kits apply only to this match.
+- Kit selection requires a stadium preview. Direct starts, drills and legacy fictional clubs use automatic kits. The clash check compares base shirt colours. Chosen kits apply only to this match.
 
-- League graphics and kits are original concepts. Four scoreboard structures are shared across leagues. Player career and manager cup games retain the active league theme and display the tournament name. Some abbreviations are generated.
+- League graphics and kits are original concepts. Four scoreboard structures are shared across leagues. Domestic cup games retain the active league theme and display the tournament name. Some abbreviations are generated.
 
 - The new league lists are historical snapshots. Formats are double round robins without official split phases, promotion or relegation. Some crest versions are historical. A migrated career retains its current cup draws until next season.
 

@@ -28,15 +28,33 @@ const PALETTES = {
 	"eg.1":"291421 5f2230 ffc66e d52a38 1"
 }
 
+const CUPS = {
+	"Africa Cup of Nations":"06251f 075844 ffce51 e94030 0",
+	"Champions League":"080d3d 162b95 8cfaff 6752ff 2",
+	"World Cup":"26152a 52233b ffdb89 c69245 2",
+	"European Championship":"0d205b 0a43a3 acffda fc4643 1",
+	"Copa América":"131d45 253c84 a2eaff d33249 3",
+	"Asian Cup":"281837 5c2860 ffcbda e75c43 1",
+	"Gold Cup":"17182c 3c3449 ffde76 d79427 3"
+}
+
+static func tournament(key):
+	return palette(key,key.to_upper(),CUPS[key])
+
 static func resolve(a):
+	if is_instance_valid(a.game) and a.cup_fixture.get("key","") in CUPS:
+		return tournament(a.cup_fixture.key)
 	var u = a.career.Universe
 	var id = a.career.league_id
 	if is_instance_valid(a.game) and a.game.mode=="quick":
 		id = u.locate(a.match_ids[0])
 	if id<3 or id>=u.ids.size(): return {}
 	var key = u.ids[id]
-	var t = PALETTES[key].split(" ")
-	return {"key":key,"title":u.titles[id].to_upper(),"base":Color(t[0]),"panel":Color(t[1]),
+	return palette(key,u.titles[id].to_upper(),PALETTES[key])
+
+static func palette(key,title,values):
+	var t = values.split(" ")
+	return {"key":key,"title":title,"base":Color(t[0]),"panel":Color(t[1]),
 		"accent":Color(t[2]),"stripe":Color(t[3]),"layout":int(t[4])}
 
 static func broadcast(a):
@@ -64,13 +82,10 @@ static func broadcast(a):
 	a.score = a.home.type(a,"",center-width/2,y+2,38,width,a.PAPER if mode==1 else base,true,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in 2:
 		var x = left if i==0 else right
-		var shift = 0 if national else (24 if i==0 else -24)
+		var shift = 24 if i==0 else -24
 		a.rect(x,y+57,wing,5,a.game.kits[i].shirt)
 		a.home.type(a,codes[i],x+shift,y+4,33,wing,a.PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		if not national:
-			var id = a.match_ids[i]
-			var d = a.career.Universe.locate(id)
-			a.home.crest(a,id-a.career.Universe.offsets[d],x+(10 if i==0 else 106),7+y,44,d)
+		a.team_mark(i,x+(10 if i==0 else 106),7+y,44)
 	var tx = center-66
 	var ty = y+62
 	var by = y-36

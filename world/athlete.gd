@@ -348,7 +348,8 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	_section(shorts,[[-.1,.17,.11],[0,.195,.133],[.12,.166,.115]])
 	_finish(pelvis)
 	torso = _joint(pelvis,Vector3.ZERO,"Chest")
-	var badge = preload("res://game/kits.gd").crest(kit.get("badge_id",-1))
+	var kits = preload("res://game/kits.gd")
+	var badge = kits.flag(kit.country) if kit.has("country") else kits.crest(kit.get("badge_id",-1))
 	_kit(shirt,trim,pattern,[[.065,.182,.126],[.089,.185,.13],[.12,.179,.12],[.14,.182,.124],
 		[.195,.169,.112],[.24,.174,.116],[.29,.175,.117],[.36,.195,.123],[.426,.214,.133],
 		[.469,.217,.128],[.515,.227,.115],[.545,.205,.099],[.563,.163,.092],[.597,.079,.076]],badge)

@@ -272,6 +272,18 @@ func retry_drill():
 	game.queue_free()
 	start_game("practice")
 
+func team_mark(i,x,y,w):
+	if not cup_fixture.has("country"):
+		var d = career.Universe.locate(match_ids[i])
+		home.crest(self,match_ids[i]-career.Universe.offsets[d],x,y,w,d)
+		return
+	var flag = TextureRect.new()
+	flag.texture = Kits.flag([home_name,rival][i])
+	flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	put(flag,x,y,w,w)
+
 func preview_match():
 	clear("preview")
 	game.process_mode = Node.PROCESS_MODE_DISABLED
@@ -285,16 +297,16 @@ func preview_match():
 	home.type(self,game.get_child(0).venue_name.to_upper()+"     /     11 v 11",1250,24,30,570,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	rect(0,878,1920,202,Color("051632ef"))
 	rect(0,878,1920,6,LIME)
-	var division0 = career.Universe.locate(match_ids[0])
-	home.crest(self,match_ids[0]-career.Universe.offsets[division0],83,908,123,division0)
-	var division1 = career.Universe.locate(match_ids[1])
-	home.crest(self,match_ids[1]-career.Universe.offsets[division1],877,908,123,division1)
-	home.type(self,"EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,222,912,27,641,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	for i in 2: team_mark(i,83+i*794,908,123)
+	var banner = "EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week
+	if not cup_fixture.is_empty():
+		banner = "NATIONAL CUP" if cup_fixture.key==career.competition_key else cup_fixture.key.to_upper()
+	home.type(self,banner,222,912,27,641,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	home.type(self,(home_name+"   v   "+rival).to_upper(),222,958,42,641,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
 	if game.minute>0:
 		home.type(self,"COMING ON    /    %d′     •     %d – %d"%[game.minute,game.home,game.away],88,790,38,921,LIME,true)
 	button("Enter match    →" if game.minute else "Kick off    →",941,hud,1385,435,84)
-	if not drill and not cup_fixture.has("country") and match_ids[0]>=36 and match_ids[1]>=36:
+	if not drill and (cup_fixture.has("country") or (match_ids[0]>=36 and match_ids[1]>=36)):
 		button("Choose kits",792,wardrobe.open.bind(self),1385,435,70)
 	if game.lineup.size()==22:
 		button("Lineups",941,reports.lineups.bind(self),1049,310,84)

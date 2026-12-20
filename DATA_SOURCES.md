@@ -96,3 +96,7 @@ The existing OpenFootball snapshot supplies club and competition names. Austria 
 0.7.1 uses original procedural patterns and broadcast graphics with the existing club artwork. No additional third-party assets.
 
 0.7.2 generates alternative club strips in GDScript with existing badges and no new external media.
+
+## 0.7.3 private
+
+Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis/flag-icons/tree/v7.3.2/flags/4x3) with librsvg. Copyright 2013 Panayiotis Lipiridis. MIT license in licenses/flag-icons.txt. Tournament graphics and shirt designs are original.

@@ -1,3 +1,7 @@
+# Verification for 0.7.3 private
+
+Eight targeted suites passed across runs on Linux Godot 4.7.2. National, livecup, presentation, wardrobe, club kits, pad, shootout and country transfer. National tests check three shirt colours and flag availability for 40 teams. The AFCON case opens the bracket, previews and applies kits, checks player identity and flags, advances 150 ticks, forces a result and verifies reload. Extracted Windows pack passed the 22-player smoke test and AFCON test on Linux Godot. Inspected 1080p Mesa llvmpipe renders. Native Windows and physical gamepad testing remain open.
+
 # Verification for 0.7.2 private
 
 Seven targeted suites passed on Linux Godot 4.7.2. Wardrobe, kits, pad, club kits, presentation, livecup and national. Tested three shirt colours per club, synthetic controller access, clash prevention, keeper previews, applying and discarding selections, fixture reset and career lineup preservation. Captured 1080p images using Mesa llvmpipe. Extracted Windows pack passed wardrobe and 22-player smoke checks under Linux Godot. Native Windows and physical controller tests remain open.
