@@ -9,6 +9,14 @@ func capture(name):
 	await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(path+"/"+name+".png")
+var frames = OS.get_environment("FE_FRAMES")
+var index = 0
+func movie():
+	await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_jpg(frames+"/%04d.jpg"%index,0.94)
+	index+=1
+
 func run():
 	assert(OS.get_environment("FE_TEST")=="1")
 	var s = Shootout.new()
@@ -38,14 +46,30 @@ func run():
 			assert(g.extra_period==n+1 and not g.over)
 			if n==1: await capture("extra")
 	assert(g.over and a.page=="shootout" and g.stats[9].minutes==120)
+	a.set_process(false)
+	await capture("spot")
 	a.shootout.rng.seed=411
 	var event = InputEventJoypadButton.new()
 	event.pressed = true
 	event.button_index = JOY_BUTTON_A
-	assert(a.pad.handle(a,event) and a.shootout.side==1)
+	assert(a.pad.handle(a,event) and a.shootout.active)
+	a.shootout.kick(a,2)
+	assert(a.shootout.aim==1)
+	for i in 150:
+		if i%3==0 and frames!="": await movie()
+		if i==58: assert(is_equal_approx(g.ball.position.x,41.5))
+		if a.shootout.active: a._process(1.0/60)
+		if i==83:
+			assert(g.ball.position.x>41.5 and a.shootout.active)
+			await capture("strike")
+	assert(a.shootout.side==1)
 	await capture("shootout")
-	while not a.shootout.complete:
-		a.shootout.kick(a,1)
+	for attempt in 100:
+		if a.shootout.complete: break
+		a.shootout.kick(a,0)
+		for i in 150:
+			if i%3==0 and frames!="" and index<100: await movie()
+			if a.shootout.active: a._process(1.0/60)
 	assert(a.page=="result")
 	await capture("penalties")
 	var winner = a.cup_fixture.winner

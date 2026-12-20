@@ -1,3 +1,7 @@
+# Verification for 0.6.7
+
+Godot 4.7.2 on Linux rendered the shootout test at 1920×1080 with Mesa llvmpipe. The test jumps to period boundaries, confirms via synthetic A, rejects a second kick, checks the ball before and after contact, finishes the shootout and reloads the bracket. The extracted Windows x64 pack passed that test headlessly in Linux Godot and loaded a 22-player match. ZIP integrity and extracted executable comparison passed. Native Windows, real controllers and target GPU performance remain unverified. Penalties.mp4 samples two scripted attempts at 20 fps from a 60 Hz simulation, without sound.
+
 # Verification for 0.6.6
 
 Five targeted suites passed on Godot 4.7.2 Linux. Match, livecup, national and cups ran headlessly. Shootout passed at 1080p and headlessly from the extracted Windows pack. It jumps the clock to period boundaries, tests regulation and extra-time wins, league draws, early clinches, sudden death, synthetic controller confirmation, saved winner and exclusion of kicks from international goals. The ZIP and 22-player smoke check passed. Native Windows and physical controller testing remain outstanding. The shootout clip samples one frame per scripted decision.

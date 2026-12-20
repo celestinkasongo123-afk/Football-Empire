@@ -1,5 +1,14 @@
 extends RefCounted
 
+var active = false
+var time = 0.0
+var aim = 0
+var dive = 0
+var saved = false
+var miss = false
+var keeper = 0
+const CONTACT = 1.0
+const FLIGHT = 0.51
 var scores = [0,0]
 var attempts = [[],[]]
 var order = [[],[]]
@@ -34,17 +43,58 @@ func record(scored):
 	side = 1-side
 
 func kick(app,choice):
-	if complete: return
+	if complete or active: return
 	var g = app.game
 	var other = rng.randi_range(0,2)
-	var aim = choice if side==0 else other
+	aim = choice if side==0 else other
+	dive = other if side==0 else choice
 	var skill = g.attributes[taker()].finishing
-	var miss = rng.randf()<clampf(0.10+(70-skill)*0.003,0.03,0.25)
-	var saved = choice==other and rng.randf()<0.79
+	miss = rng.randf()<clampf(0.10+(70-skill)*0.003,0.03,0.25)
+	saved = not miss and choice==other and rng.randf()<0.79
 	var scored = not miss and not saved
-	var result = "Goal" if scored else "Wide" if miss else "Saved"
+	var result = "Goal" if scored else "Over" if miss and aim==1 else "Wide" if miss else "Saved"
 	last = "%s    •    %s    •    %s"%[g.lineup[taker()].name,["Left","Centre","Right"][aim],result]
-	record(scored)
+	active = true
+	time = 0.0
+	app.clear("kick")
+	app.rect(60,54,770,76,app.INK)
+	app.home.type(app,"%s    %d – %d    %s"%[app.home_name,scores[0],scores[1],app.rival],78,66,31,730,app.PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+	app.rect(60,913,745,72,app.INK)
+	app.home.type(app,("SHOOT    /    " if side==0 else "SAVE    /    ")+g.lineup[taker()].name,84,925,30,690,app.LIME,true)
+
+func tick(app,dt):
+	if not active: return
+	var g = app.game
+	var previous = time
+	time += dt
+	var striker = g.players[taker()]
+	var goalie = g.players[keeper]
+	var run = minf(1,time/CONTACT)
+	striker.position = Vector3(38.0+3.05*run,0,-1.0+1.0*run)
+	striker.animate(3.2 if run<1.0 else 0.0,dt,false)
+	if previous<CONTACT and time>=CONTACT: g.gesture(taker(),"instep")
+	if previous<CONTACT and time>=CONTACT: g.audio.cue("kick")
+	if previous<1.10 and time>=1.10: g.gesture(keeper,"catch" if dive==1 else "dive",1-dive)
+	goalie.position.z = (dive-1)*1.78*smoothstep(1.1,1.54,time)
+	goalie.animate(0.0,dt,false)
+	var t = maxf(0,time-CONTACT)
+	var reach = 10.45 if saved else 11.0
+	var height = 3.15 if miss and aim==1 else 1.05 if saved else 1.64
+	var lateral = (aim-1)*(4.3 if miss else 2.65 if saved else 3.14)
+	var u = minf(1,t/FLIGHT)
+	var ball = Vector3(41.5+reach*u,0.11+(height-0.11)*u+4.905*FLIGHT*FLIGHT*u*(1-u),lateral*u)
+	if t>FLIGHT:
+		var after = t-FLIGHT
+		if previous<=CONTACT+FLIGHT: g.audio.cue("save" if saved else "whistle" if miss else "crowd")
+		ball.x+= -5.0*after if saved else minf(6.0,after*18) if miss else 1.32*(1-exp(-after*16))
+		ball.y=maxf(0.11,height-4.905*after*after)
+		if saved: ball.z+=after*(aim-1)*2.0
+		if not saved and not miss: ball.x-=maxf(0,after-0.24)*1.35
+	g.ball.position = ball
+	if t>0: g.ball.rotate_z(-dt*18)
+	if time<2.48: return
+	active = false
+	record(not miss and not saved)
 	if complete:
 		app.result(g.home,g.away,g.goals,g.assists)
 	else:
@@ -52,26 +102,39 @@ func kick(app,choice):
 
 func panel(app):
 	app.clear("shootout")
-	app.header("Penalty shootout")
-	app.home.type(app,app.home_name,110,232,39,645,app.PAPER,true)
-	app.home.type(app,app.rival,1155,232,39,646,app.PAPER,true,HORIZONTAL_ALIGNMENT_RIGHT)
-	app.home.type(app,"%d   –   %d"%scores,700,216,56,520,app.LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
+	var g = app.game
+	keeper = 11*(1-side)
+	if g.stats[keeper].reds: keeper = order[1-side].back()
+	g.cursor.visible = false
+	for i in 22:
+		var p = g.players[i]
+		p.visible = i==taker() or i==keeper
+		if not p.visible: continue
+		p.event = ""
+		p.locomotion(false,i==keeper)
+		p.position = Vector3(52.2,0,0) if i==keeper else Vector3(38,0,-1)
+		p.rotation = Vector3(0,PI/2 if i==keeper else -PI/2,0)
+		p.animate(0,0.016,false)
+	g.ball.position = Vector3(41.5,0.11,0)
+	g.view.position = Vector3(33,2.15,0.55)
+	g.view.fov = 32
+	g.view.look_at(Vector3(48,0.46,0))
+	app.rect(60,54,1800,116,app.INK)
+	app.home.type(app,app.home_name,96,64,37,610,app.PAPER,true)
+	app.home.type(app,app.rival,1190,64,38,630,app.PAPER,true,HORIZONTAL_ALIGNMENT_RIGHT)
+	app.home.type(app,"%d   –   %d"%scores,700,72,52,520,app.LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
 	for t in 2:
-		var start = maxi(0,attempts[1].size()-4) if attempts[0].size()>5 else 0
+		var start = maxi(0,attempts[0].size()-5)
 		for k in 5:
 			var idx = start+k
 			var colour = Color("385471")
 			if idx<attempts[t].size(): colour = app.LIME if attempts[t][idx] else Color("fc605c")
-			app.rect(112+t*1170+k*106,322,94,12,colour)
+			app.rect(98+t*1210+k*105,136,91,10,colour)
 	var phase = "SUDDEN DEATH" if attempts[1].size()>=5 else "KICK %d OF 5"%(attempts[side].size()+1)
-	app.home.type(app,phase+"     /     "+app.game.lineup[taker()].name,110,378,32,1690,app.LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
-	app.home.type(app,"Choose where to shoot" if side==0 else "Choose where to dive",110,432,44,1690,app.PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-	app.rect(345,548,1230,292,app.PAPER)
-	app.rect(355,558,1210,282,app.INK)
-	for i in 30: app.rect(357+i*41,558,2,282,Color("315071"))
-	for i in 7: app.rect(355,560+i*41,1210,2,Color("315071"))
+	app.rect(0,814,1920,266,app.INK)
+	app.home.type(app,phase+"   /   "+app.game.lineup[taker()].name+("   •   Choose your shot" if side==0 else "   •   Choose your dive"),110,827,32,1690,app.LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in 3:
-		var b = app.button(["Left","Centre","Right"][i],640,kick.bind(app,i),392+i*390,355,104)
+		var b = app.button(["Left","Centre","Right"][i],889,kick.bind(app,i),392+i*390,355,76)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if i==1: b.grab_focus()
-	app.home.type(app,last if last!="" else "Five kicks each   •   Sudden death if level",100,900,32,1720,app.DIM,false,HORIZONTAL_ALIGNMENT_CENTER)
+	app.home.type(app,last if last!="" else "Five kicks each   •   Sudden death if level",100,987,28,1720,app.DIM,false,HORIZONTAL_ALIGNMENT_CENTER)

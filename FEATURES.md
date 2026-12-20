@@ -1,4 +1,6 @@
-# Football Empire 0.6.6
+# Football Empire 0.6.7
+
+- A dedicated 3D camera follows alternating penalty attempts with a run-up, strike, dive, ball flight and rebound.
 
 - Played cup ties allow extra time and interactive directional shootouts. Brackets retain penalty scores and winners across reloads.
 

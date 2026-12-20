@@ -80,3 +80,5 @@ To rebuild, place each entity in a directory as QID.json. For the recorded revis
 Game estimates use 72 plus up to six years since the earliest recorded start with this club, four points for an assigned starter, minus one per year under 21 or over 31. Clamp to 62–86. Potential adds one per year under 27 up to 92. Role offsets and seeded variation produce individual skills. No performance calibration or likeness is implied.
 
 National sides use simulated roster eligibility and procedural replacements. National colours are original approximations. The game includes no federation crests.
+
+Version 0.6.7 reuses the project’s procedural athletes, stadium, ball and audio for penalties. No external assets or roster changes.

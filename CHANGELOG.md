@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.7
+
+- Animated shootouts in the match stadium and locked out repeat kicks during playback. Centre misses now read “Over”.
+
 ## 0.6.6
 
 - Added extra time and playable directional shootouts for live club and international knockout ties. Penalty decisions are saved with the bracket.

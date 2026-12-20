@@ -341,6 +341,9 @@ func hud():
 	direction = home.type(self,"",1490,60,27,365,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _process(delta):
+	if page=="kick":
+		shootout.tick(self,delta)
+		return
 	pad.tick(self,delta)
 	if page == "replay":
 		if Input.is_action_just_pressed("camera"): game.rig.cycle(game)
