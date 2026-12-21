@@ -9,6 +9,7 @@ const TRACKS = [
 ]
 
 static func cohort(c,r):
+	r.origin = c.competition_key
 	if r.get("intake",0)==c.season: return r.teams
 	var old = r.get("teams",[])
 	var teams = []
@@ -33,10 +34,10 @@ static func cohort(c,r):
 	r.base = c.squad()[9].rating
 	return teams
 
-static func strength(c,r,team):
+static func strength(c,r,team,include_user=true):
 	var total = 0
 	for i in 11:
-		total+=c.skill if team==c.club_id and i==9 else r.teams[team][i].rating
+		total+=c.skill if include_user and team==c.club_id and i==9 else r.teams[team][i].rating
 	return total/11.0
 
 static func score(rng,edge):

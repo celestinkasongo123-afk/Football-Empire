@@ -1,3 +1,7 @@
+# Verification for 0.7.8 private
+
+Linux Godot 4.7.2 passed seven targeted suites during development (graduates, academy, prospects, grounds, career_test, world6 and retirement). The exported Windows pack loaded under Linux Godot and passed the 22-player smoke test and graduates test. The Belgian scenario uses scripted opening scores and simulated league rounds. It verified 16 first-class graduates, 16 league debuts by round six, two intakes, preserved registered IDs and reload. Captured 1080p with Mesa llvmpipe. Native Windows and target hardware remain unverified.
+
 # Verification for 0.7.7 private
 
 23 targeted suites passed across development runs using Godot 4.7.2 on Linux. The suites were academy, cameras_test, career_test, country_transfer, flow, gameplay6, grounds, inputs, international, livecup, match_test, navigation, pad, presentation, prospects, retirement, selection6, settings6, shootout, slots6, wardrobe, world6, youth.

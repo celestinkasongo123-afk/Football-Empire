@@ -157,7 +157,12 @@ static func update(row,gf,ga):
 	row.pts+=3 if gf>ga else 1 if gf==ga else 0
 
 static func advance(c,score):
-	if not active(c): return
+	if not active(c):
+		if c.mode=="player":
+			var previous = c.squad()[9].get("academy",{})
+			if previous.has("teams") and previous.get("origin",c.competition_key)==c.competition_key:
+				preload("res://career/graduates.gd").background_round(c,previous,games(c,c.week))
+		return
 	var r = record(c)
 	standings(c,c.season)
 	var table = r.tables[c.season]

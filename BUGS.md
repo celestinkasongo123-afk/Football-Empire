@@ -1,6 +1,8 @@
-# Known limitations in 0.7.7
+# Known limitations in 0.7.8
 
-- Youth cohorts run in your division while enrolled. Graduating teammates leave the pool without joining senior rosters. Simulation uses generated talent, approximate event attribution and simplified transfers. Existing saves start tracking other youth players when the new system loads. Prior seasons cannot be reconstructed.
+- Up to one prospect per club enters an 18-player squad each season by replacing a generated reserve. Released players have no free-agent pool. Rotation uses simplified five-round cycles. New intakes run while you remain in your original division in Player Career. Moving abroad retains the existing graduation archive.
+
+- Simulation uses generated talent, approximate event attribution and simplified transfers. Existing saves start tracking other youth players when the new system loads. Prior seasons cannot be reconstructed.
 - Stadium geometry, seating and attendance are illustrative. Venue names include historical associations. Current sponsorships, ground sharing and temporary moves are unverified. The four views are available during preview only.
 
 - Existing 0.7.5 academy seasons keep their previous league pairings until the season rolls over. Cup qualification uses the in-game table and format.

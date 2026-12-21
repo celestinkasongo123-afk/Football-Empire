@@ -88,6 +88,8 @@ static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:
 	c.budgets[b] -= fee
 	var moving: Dictionary = c.rosters[a][slot]
 	var returning: Dictionary = c.rosters[b][slot]
+	moving.erase("cover_slot")
+	returning.erase("cover_slot")
 	c.rosters[b][slot] = moving
 	c.rosters[a][slot] = returning
 	c.transfers.append("S%d W%02d   %s → %s   /   %s → %s" % [

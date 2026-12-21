@@ -1,4 +1,6 @@
-# Football Empire 0.7.7
+# Football Empire 0.7.8
+
+- Clubs can sign a standout U18 graduate, develop them in senior matches and track their league debut, career totals and rating growth after your own promotion.
 
 - Three mentor tracks, performance-based domestic scouting, senior trials, contract choices, youth match reviews, individual development, annual intakes, squad reports and an U18 Golden Boot.
 - All 442 playable database clubs have mapped venue names. Four preview cameras, connected tiers, supporter displays, academy clubhouse and open lower-league terraces.

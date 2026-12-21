@@ -179,6 +179,7 @@ static func sign_player(c,key,n):
 	var price = fee(p)
 	if c.budgets[c.club_id]<price or p.get("moved",0)==c.season: return false
 	var old = c.squad()[16]
+	p.erase("cover_slot")
 	p.number = old.number
 	old.number = 9
 	old.moved = c.season

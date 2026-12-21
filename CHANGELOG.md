@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.8 private
+
+Added youth recruitment at season rollover, staggered senior starts, debut news and a Graduates browser. Academy development continues after the controlled player joins the first team.
+
 ## 0.7.7 private
 
 Reworked the academy hub, mentor goals, transfer interest, contract decisions, squad development and awards. Added a playable trial and U18 simulation review. Expanded the venue directory, seating, club-specific ends, academy grounds and matchday cameras.

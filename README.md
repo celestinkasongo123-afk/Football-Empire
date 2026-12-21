@@ -1,4 +1,6 @@
-# Football Empire 0.7.7
+# Football Empire 0.7.8
+
+Open Academy Progress → Graduates or Academy History → Graduates. Browse former U18 players, their first senior league fixture and their senior league totals. First classes appear after season rollover.
 
 **Academy career** — Start at 16 and open Academy Progress from Central. Choose a senior mentor and complete a target within three club appearances. Each successful programme adds two points to the chosen attribute and four trust, subject to caps. Scout club XIs or follow the U18 Golden Boot race. League and cup goals count. Assists, then fewer appearances, then player ID break ties.
 

@@ -66,6 +66,7 @@ func show(a,table=false,page=0):
 	if ready: a.button("Review contract",875,contract.bind(a),108,510,81)
 	else: a.button("Match history",875,details.bind(a),108,510,81)
 	a.button("Trial invite" if Academy.trial_available(c) else "Senior trial",109,trial.bind(a),566,323,74)
+	a.button("Graduates",109,graduates.bind(a),903,292,74)
 	a.button("Mentor programmes",759,mentors.bind(a),668,520,72)
 	a.button("Squads",759,scouts.bind(a),1263,220,72)
 	a.button("Golden Boot",759,leaders.bind(a),1498,288,72)
@@ -178,6 +179,7 @@ func details(a,table=false,page=0):
 	a.button("Match history" if table else "League table",811,details.bind(a,not table,0),108,419)
 	a.button("Back to club",907,a.hub,108,419)
 	if active: a.button("Fixtures",110,calendar.bind(a),1460,350,74)
+	a.button("Graduates",110,graduates.bind(a),1110,326,74)
 	var season = c.season if active or r.history.is_empty() else r.history[0].season
 	var rows = Academy.standings(c,season) if table else r.history
 	a.home.type(a,"U18    /    SEASON %d"%season if table else "MATCH HISTORY",555,464,26,700,a.LIME)
@@ -348,3 +350,44 @@ func leaders(a,page=0):
 	a.button("Scout reports",902,scouts.bind(a),495,405)
 	if page>0: a.button("Previous",902,leaders.bind(a,page-1),1038,378)
 	if (page+1)*9<rows.size(): a.button("Next",902,leaders.bind(a,page+1),1434,378)
+
+func graduates(a,index=0):
+	var c = a.career
+	var r = Academy.record(c)
+	var rows = preload("res://career/graduates.gd").report(c,r)
+	a.clear("academy_sub")
+	a.header("Academy   /   Graduates")
+	a.home.type(a,"SENIOR LEAGUE RECORDS",110,222,24,690,a.LIME)
+	if rows.is_empty():
+		a.label("The first class is announced at the end of the season.",109,341,38,a.PAPER,1550)
+		a.label("Clubs scout 17-year-olds with five appearances and a suitable opening in the squad.",109,433,28,a.DIM,1650)
+		a.button("Academy",883,show.bind(a))
+		return
+	var p = rows[index]
+	var league = c.Universe.ids.find(r.get("origin",c.competition_key))
+	var team = c.Universe.groups[league].find(p.club)
+	a.rect(108,286,536,571,a.PANEL)
+	a.rect(108,286,536,6,a.LIME)
+	if team>=0: a.home.crest(a,team,301,314,150,league)
+	a.home.type(a,p.name.to_upper(),128,484,40,496,a.PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+	a.home.type(a,"%s     /     CLASS OF %d"%[p.position,2026+p.year],132,549,25,488,a.LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	a.home.type(a,p.club+" U18",132,600,26,488,a.PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	a.home.type(a,"%d APP     %d G     %d A"%[p.apps,p.goals,p.assists],127,651,24,498,a.DIM,false,HORIZONTAL_ALIGNMENT_CENTER)
+	a.home.type(a,"OVR   %d    →    %d"%[p.rating,p.overall] if p.overall else "Left the division",133,718,29,480,a.PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
+	a.home.type(a,p.debut,133,787,22,487,a.LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var start = (index/8)*8
+	for j in 5:
+		a.home.type(a,["PLAYER","CLUB","APP","G","A"][j],[697,1134,1537,1631,1726][j],222,23,410 if j<2 else 80,a.DIM)
+	for n in mini(8,rows.size()-start):
+		var row = rows[start+n]
+		var y = 286+n*72
+		a.rect(668,y,1144,68,a.PANEL if n%2==0 else a.INK)
+		var color = a.LIME if index==start+n else a.PAPER
+		if index==start+n: a.rect(668,y,6,68,a.LIME)
+		a.home.type(a,row.name,697,y+14,27,417,color,true)
+		a.home.type(a,row.current,1134,y+16,24,379,color)
+		for j in 3: a.home.type(a,[row.senior,row.scored,row.created][j],1537+j*95,y+15,25,79,color)
+	a.button("Next player",901,graduates.bind(a,(index+1)%rows.size()),108,360)
+	a.button("Previous",901,graduates.bind(a,posmod(index-1,rows.size())),487,320)
+	a.button("Next page",901,graduates.bind(a,start+8 if start+8<rows.size() else 0),826,330)
+	a.button("Academy",901,show.bind(a),1440,372)
