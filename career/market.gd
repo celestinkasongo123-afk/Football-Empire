@@ -33,6 +33,11 @@ static func recruit(c) -> void:
 	c.offers = []
 	if c.mode != "player" or c.signed or not open(c):
 		return
+	var youth = c.squad()[9].age<18 and c.squad()[9].get("stage",1)==0
+	var record = c.squad()[9].get("academy",{})
+	var tracked = youth and (c.week==12 or c.season>1)
+	var reports = record.get("merit",0)+4*record.get("completed",0)
+	if youth and (not tracked or reports<18): return
 	var candidates := []
 	for team in c.rosters.size():
 		if team == c.club_id:
@@ -41,6 +46,8 @@ static func recruit(c) -> void:
 		var prospect: Dictionary = c.squad()[9]
 		var outlook: float = c.skill + (prospect.potential - c.skill) * 0.3 + (c.form - 6.5) * 2
 		var fit: float = outlook - incumbent.rating + 0.5 * (incumbent.age - prospect.age)
+		if tracked:
+			fit+=minf(14,reports*.28)
 		if fit < -8:
 			continue
 		var wage := salary(c, team)
@@ -49,9 +56,11 @@ static func recruit(c) -> void:
 			continue
 		candidates.append({"club":team, "wage":wage, "years":3 if prospect.age < 28 else 2,
 			"bonus":wage * 4, "fee":fee,
-			"fit":fit})
+			"fit":fit,"academy":tracked})
 	candidates.sort_custom(func(a,b): return a.fit > b.fit)
-	c.offers = candidates.slice(0, 2)
+	c.offers = candidates.slice(0, 1 if tracked and reports<28 else 2)
+	if tracked and not c.offers.is_empty() and not c.legacy.is_empty():
+		c.Legacy._story(c,"%s are tracking %s after %d academy appearances."%[c.CLUBS[c.offers[0].club],c.squad()[9].name,record.apps])
 
 static func accept(c, index: int) -> bool:
 	if c.mode != "player" or c.signed or not open(c) or index < 0 or index >= c.offers.size():
@@ -61,6 +70,10 @@ static func accept(c, index: int) -> bool:
 		return false
 	c.budgets[deal.club] -= deal.bonus
 	_swap(c, c.club_id, deal.club, 9, deal.fee)
+	if deal.get("academy",false):
+		var r = c.rosters[deal.club][9].academy
+		r.erase("session")
+		r.moved = c.week
 	c.club_id = deal.club
 	c.wage = deal.wage
 	c.years = deal.years

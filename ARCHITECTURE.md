@@ -102,3 +102,7 @@ Youth selection and opponent lookup are read-only. Playing and skipping both use
 Academy.advance resolves one youth round before Universe.advance. Played scores pass through Career.simulate so the senior fixture still runs. The controlled player stores academy records separately from senior and international totals. UI entry points live in ui/home.gd and ui/academy.gd.
 
 Academy.games rotates the U18 league independently. The academy record stores the cutoff season for calendar migration, cup draws, results and winners. Cup matches resolve before their league week without advancing senior fixtures. Grounds.profile uses stable club IDs for venue lookup and venue names for procedural variations. Match setup supplies the host metadata before Stadium enters the tree.
+
+The academy profile owns the current intake, programme, trials by season, award snapshots and signed terms. Prospects builds the division once per season, retains underage players and uses isolated RNG streams for simulated individual contributions. Game lineups exclude the nested academy record. Trial results bypass both league progression and cup resolution. Market gates domestic youth recruitment on performance and existing club finances.
+
+Grounds resolves a home club key to a venue. Stadium uses the original modular stands for open terraces and manual overrides. Arena builds connected blocks and radial corners, batches supporters by allegiance and adds the academy campus. Preview cameras update on the menu while match processing is disabled.

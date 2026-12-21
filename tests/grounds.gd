@@ -19,6 +19,7 @@ func run():
 		var profile = Grounds.profile(u.keys[i],a.selection.name_for(i))
 		assert(profile.style in [1,2,3,4,5] and not profile.name.is_empty())
 		if not profile.generated: mapped+=1
+	assert(mapped==442)
 	print("Club profiles ",u.keys.size()-36," mapped names ",mapped)
 	a.options.venue = 0
 	for venue in ["Lotto Park","Signal Iduna Park","Santiago Bernabéu","Anfield"]:
@@ -30,6 +31,13 @@ func run():
 		assert(arena.venue_name==venue and arena.capacity>0)
 		if venue=="Santiago Bernabéu": assert(arena.colours[0].get_luminance()>.9)
 		await capture(venue.replace(" ","_"))
+		if venue=="Signal Iduna Park":
+			for i in 4:
+				a.tour_button.pressed.emit()
+				assert(a.match_angle==(i+1)%4 and a.game.minute==0)
+				if i==0: await capture("Yellow_Wall")
+			a.hud()
+			assert(a.page=="match" and a.game.cursor.visible)
 		a.leave()
 		await process_frame
 	c.begin("player",12,u.lists[12].find("be.rsc-anderlecht"))

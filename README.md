@@ -1,4 +1,12 @@
-# Football Empire 0.7.6
+# Football Empire 0.7.7
+
+**Academy career** — Start at 16 and open Academy Progress from Central. Choose a senior mentor and complete a target within three club appearances. Each successful programme adds two points to the chosen attribute and four trust, subject to caps. Scout club XIs or follow the U18 Golden Boot race. League and cup goals count. Assists, then fewer appearances, then player ID break ties.
+
+Three appearances and six merit unlock a 30-minute trial against the senior squad. Enter from Senior trial when fit. Complete five passes, make two tackles or interceptions combined, or score or assist. Avoid a red card. A completed trial counts once a season and leaves the league week unchanged.
+
+Clubs review youth players in round 12 and at the start of a new season. Interest is merit plus four per completed programme. At 18 interest you can attract one domestic offer, at 28 up to two. Club finances and squad needs still matter. Transferring ends the current mentor programme. Review contract lets you stay in the academy, take a higher weekly wage for one season or sign for three with a bonus.
+
+**Matchday** — Set Next venue to Club default. On the preview use View to cycle the wide, home end, touchline and tunnel cameras. Play starts when you choose Kick off or Enter match.
 
 Open Academy Progress → Fixtures for the U18 calendar. Finish in the top four with three league rounds left to enter the Academy Cup. Play each tie before advancing that league round. Simulation resolves skipped ties. Set Next venue to Club default for automatic home grounds and smaller academy pitches.
 

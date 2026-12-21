@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.7 private
+
+Reworked the academy hub, mentor goals, transfer interest, contract decisions, squad development and awards. Added a playable trial and U18 simulation review. Expanded the venue directory, seating, club-specific ends, academy grounds and matchday cameras.
+
 ## 0.7.6 private
 
 Added the Academy Cup, U18 fixture browser, independent round robin and club-specific procedural grounds. Updated home ends for Liverpool and Dortmund and tier bands for Madrid.

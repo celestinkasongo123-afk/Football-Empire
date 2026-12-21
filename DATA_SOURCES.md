@@ -106,3 +106,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.7.5 generates club U18 teammates and rivals from existing name pools and season and club seeds. Fixtures mirror senior pairings. Results, merit thresholds and offers are game simulations.
 
 0.7.6 ground names in world/grounds.gd are manually curated common stadium names supplemented by existing world.json historical match ground fields. Sponsor names may be historical. Unmapped clubs use generated names. All geometry, academy grounds, fixture formats and crowds are original simulations.
+
+0.7.7 extends the manually curated home-ground directory to 442 active clubs using common or historical club associations. It is not an official fixture or stadium dataset. Buildings, crowd mosaics, attendance and capacity are original procedural approximations. Prospect abilities, coaching roles, scouting interest, trial performance targets and contract terms are simulated.

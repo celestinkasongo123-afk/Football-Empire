@@ -98,10 +98,10 @@ func review(a,index):
 	var c = a.career
 	var offer = c.offers[index]
 	a.clear("offer")
-	a.header("Join "+c.CLUBS[offer.club]+"?")
+	a.header("Join "+c.CLUBS[offer.club]+(" U18?" if offer.get("academy",false) else "?"))
 	a.label("Permanent move    /    Transfer fee   £%d"%offer.fee,110,287,37,a.LIME)
 	a.label("£%d weekly    •    %d years    •    £%d signing bonus"%[offer.wage,offer.years,offer.bonus],110,385,30)
-	a.label("Accepting changes your squad and fixtures immediately.",110,483,30,a.DIM)
+	a.label("Stay in the U18 league with a new squad. Your current mentor programme ends." if offer.get("academy",false) else "Accepting changes your squad and fixtures immediately.",110,483,30,a.DIM,1670)
 	a.button("Back to offers",655,transfers.bind(a))
 	a.button("Sign contract",747,sign_offer.bind(a,index))
 

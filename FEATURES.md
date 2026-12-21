@@ -1,4 +1,7 @@
-# Football Empire 0.7.6
+# Football Empire 0.7.7
+
+- Three mentor tracks, performance-based domestic scouting, senior trials, contract choices, youth match reviews, individual development, annual intakes, squad reports and an U18 Golden Boot.
+- All 442 playable database clubs have mapped venue names. Four preview cameras, connected tiers, supporter displays, academy clubhouse and open lower-league terraces.
 
 - Separate U18 schedule, cup qualification, semifinals, final, shootouts and season honours.
 - Home venue profiles for all 442 playable database clubs. Roof shape, end height, team colours and seating vary by ground. Club default respects the fixture host and manual venue choices take priority.

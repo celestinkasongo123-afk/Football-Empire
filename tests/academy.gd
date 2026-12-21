@@ -53,6 +53,18 @@ func run():
 	await capture("table")
 	a.academy_ui.show(a)
 	a.first.pressed.emit()
+	assert(a.page=="academy_sub" and a.Academy.active(c))
+	await capture("contract")
+	a.first.pressed.emit()
+	assert(a.page=="academy" and a.Academy.active(c))
+	var before = c.earnings
+	var deal = a.Academy.terms(c,3)
+	a.academy_ui.contract(a)
+	for child in a.canvas.get_children():
+		if child is Button and "Sign for three" in child.text:
+			child.pressed.emit()
+			break
+	assert(c.earnings==before+deal.bonus and c.years==3 and c.wage==deal.weekly)
 	assert(c.resume("player") and not a.Academy.active(c) and c.match_plan().minutes>0)
 	assert(c.squad()[9].id==10 and a.Academy.record(c).apps==6)
 	a.hub()

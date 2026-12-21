@@ -1,3 +1,9 @@
+# Verification for 0.7.7 private
+
+23 targeted suites passed across development runs using Godot 4.7.2 on Linux. The suites were academy, cameras_test, career_test, country_transfer, flow, gameplay6, grounds, inputs, international, livecup, match_test, navigation, pad, presentation, prospects, retirement, selection6, settings6, shootout, slots6, wardrobe, world6, youth.
+
+The final Windows export passed the embedded 22-player smoke test and the prospects, grounds and academy suites via Linux Godot. All 442 imported club keys resolved. Four senior grounds and the academy campus were rendered. The trial test plays 150 physics ticks and injects five completions before full time. Promotion, the academy transfer, growth, season rollover, cup results, penalty kicks and Golden Boot checks use scripted outcomes. An initial Golden Boot test incorrectly assumed 11 league goals would win. The saved winner had 16 and the user had 12 including the cup. The revised test drives a high-scoring season and checks the saved winner and goal total after transfer and reload. Captures are 1920×1080 with Mesa llvmpipe. No native Windows, target GPU or physical gamepad verification.
+
 # Verification for 0.7.6 private
 
 Fourteen targeted suites passed on Linux Godot 4.7.2 during development. Academy, grounds, youth, livecup, shootout, pad, settings6, wardrobe, club_kits, presentation, kits, international, selection6 and world6. Grounds checks every active imported profile, four senior previews, an away fixture, a double round robin, migration, missing qualification, simulation and a played cup path with injected results and scripted penalties. Windows export tested via Linux Godot loading the embedded pack. Renderer is Mesa llvmpipe. Native Windows, physical controllers and target frame rates remain unverified.

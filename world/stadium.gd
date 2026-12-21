@@ -74,8 +74,11 @@ func _ready() -> void:
 		_stand(Vector3(0,0,side*41), Vector3(0,0,side), 122)
 		_stand(Vector3(side*61,0,0), Vector3(side,0,0), 82)
 		for z: int in [-1,1]:
-			if venue >= 6: continue
+			if venue >= 6 or (not profile.is_empty() and venue!=3): continue
 			_corner(Vector3(side*61,0,z*41), Vector3(side,0,z).normalized())
+	if not profile.is_empty() and venue<6 and venue!=3:
+		preload("res://world/arena.gd").new().build(self)
+	if venue==7: preload("res://world/arena.gd").campus(self)
 	_technical_area()
 	_skyline()
 	apply_quality(quality)
@@ -295,6 +298,7 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 				_box(board+Vector3.UP*(.31+j*.23)-out*.12,Vector3(length*(.9-.13*j),.09,.03),accent,yaw)
 
 	_flush("Boards")
+	if not profile.is_empty() and venue<6 and venue!=3: return
 	if rows == 0:
 		_box(center+Vector3.UP*.52,Vector3(span,1.04,.12),STEEL,yaw)
 		_box(center+Vector3.UP*1.04,Vector3(span,.09,.18),team_color,yaw)
@@ -569,7 +573,7 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	environment.ambient_light_energy = [.68,.91,.8,.64,.48][weather]
 	grass.set_shader_parameter("detailed",turf > 0)
 	grass.set_shader_parameter("fine",turf == 2)
-	grass.set_shader_parameter("rings",venue in [4,5])
+	grass.set_shader_parameter("rings",venue==5 or (profile.is_empty() and venue==4))
 	grass.set_shader_parameter("wet",weather == 2)
 	if weather == 2 and rain == null:
 		_rain()
