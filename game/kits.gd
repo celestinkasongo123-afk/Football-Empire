@@ -46,6 +46,7 @@ const Universe = preload("res://career/universe.gd")
 static var marks = {}
 static var sources = {}
 const COLOURS = {
+	"es.real-madrid-cf":"f8f9ff",
 	"de.borussia-dortmund":"ffe11b","de.fc-bayern-munchen":"d7163b","de.borussia-monchengladbach":"f7faf5",
 	"de.fc-schalke-04":"1344c8","de.hamburger-sv":"f5f6fc","de.sv-werder-bremen":"138853",
 	"fr.olympique-de-marseille":"eafaff","it.ac-milan":"c81b36","it.fc-internazionale-milano":"153eba",
@@ -74,6 +75,7 @@ static func crest(id:int):
 
 const CUTS = ["rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
 const SIGNATURE = {
+	"es.real-madrid-cf":"pinstripe",
 	"de.borussia-dortmund":"arrows","de.fc-bayern-munchen":"pinstripe",
 	"en.arsenal-fc":"racing","en.afc-bournemouth":"rails","it.ac-milan":"rails",
 	"it.juventus-fc":"rails","it.fc-internazionale-milano":"rails","nl.feyenoord-rotterdam":"halves"
@@ -93,6 +95,7 @@ static func _club(id: int) -> Dictionary:
 		var pattern = SIGNATURE.get(key,CUTS[seed/73%CUTS.size()])
 		var cut = seed/11%5
 		var shorts = trim if seed%2 or pattern=="rails" else shirt
+		if key=="es.real-madrid-cf": shorts = shirt
 		if key in ["de.borussia-dortmund","de.fc-bayern-munchen","en.arsenal-fc"]: shorts = trim
 		return {"shirt":shirt,"trim":trim,"shorts":shorts,"cut":cut,
 			"socks":shirt,"pattern":pattern,"badge_id":id}

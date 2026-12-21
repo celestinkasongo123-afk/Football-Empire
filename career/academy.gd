@@ -26,10 +26,91 @@ static func promote(c):
 static func available(c):
 	return active(c) and c.fitness>=55 and c.squad()[9].get("injury",0)<=0
 
+# Freeze the original calendar for seasons already in progress on v0.7.5.
+static func games(c,week):
+	var r = record(c)
+	if not r.has("calendar_from"):
+		r.calendar_from = c.season+int(not r.history.is_empty() and r.history[0].season==c.season)
+	if c.season<r.calendar_from: return c.fixtures(week)
+	var wheel = range(c.CLUBS.size())
+	var half = wheel.size()-1
+	var day = (week-1+c.season+2)%half
+	for i in day: wheel.insert(1,wheel.pop_back())
+	var pairs = []
+	for i in wheel.size()/2:
+		var pair = [wheel[i],wheel[-i-1]]
+		if (week>half)!=((day if i==0 else i)%2==1): pair.reverse()
+		if c.club_id in pair: pairs.push_front(pair)
+		else: pairs.append(pair)
+	return pairs
+
+static func cup_pairs(c):
+	var r = record(c)
+	if not r.has("cups"): r.cups = {}
+	var stage = c.week-c.rounds()+2
+	if stage<0 or stage>1: return []
+	if not r.cups.has(c.season):
+		if stage!=0: return []
+		var top = standings(c,c.season).slice(0,4).map(func(row):return c.CLUBS.find(row.name))
+		r.cups[c.season] = {"draw":[[top[0],top[3]],[top[1],top[2]]],"results":[]}
+	var cup = r.cups[c.season]
+	return cup.draw if cup.results.size()==stage else []
+
+static func resolve_cup(c,score=[],pens=[]):
+	var draw = cup_pairs(c)
+	if draw.is_empty(): return
+	var r = record(c)
+	var cup = r.cups[c.season]
+	var winners = []
+	var results = []
+	for pair in draw:
+		var rng = RandomNumberGenerator.new()
+		rng.seed = hash([c.competition_key,c.season,c.week,pair,"Youth Cup"])
+		var own = c.club_id in pair
+		var left = c.club_id if own else pair[0]
+		var right = pair[0]+pair[1]-left
+		var live = own and not score.is_empty()
+		var gf = score[0] if live else rng.randi_range(0,3)
+		var ga = score[1] if live else rng.randi_range(0,3)
+		var win = gf>ga
+		if gf==ga: win = pens[0]>pens[1] if live else rng.randf()<.5
+		winners.append(left if win else right)
+		results.append([left,right,gf,ga,winners.back(),pens.duplicate() if live else []])
+		if own:
+			var fit = available(c)
+			var goals = score[2] if live else int(fit and gf>0 and rng.randf()<.35)
+			var assists = score[3] if live else int(fit and gf>goals and rng.randf()<.25)
+			var points = reward(c,r,fit,win,goals,assists,false)
+			r.history.push_front({"season":c.season,"week":c.week,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
+				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win})
+	cup.results.append(results)
+	cup.draw = [winners] if winners.size()==2 else []
+	if winners.size()==1:
+		cup.champion = c.CLUBS[winners[0]]
+		c.Legacy._story(c,cup.champion+" win the Academy Cup!")
+
+static func reward(c,r,fit,win,goals,assists,league):
+	if not fit: return 0
+	var points = 1+int(league and c.trained)+int(win)+mini(2,goals+assists)
+	r.apps+=1
+	r.goals+=goals
+	r.assists+=assists
+	r.merit+=points
+	c.trust = mini(100,c.trust+mini(2,points-1))
+	c._improve(.12*points)
+	return points
+
 static func fixture(c):
 	if not available(c): return {}
-	return {"academy":true,"key":"Academy League","away":c.fixtures()[0][0]!=c.club_id,
-		"id":c.kit_id(c.opponent_id()),"opponent":c.opponent()}
+	var pair = games(c,c.week)[0]
+	var key = "Academy League"
+	for tie in cup_pairs(c):
+		if c.club_id in tie:
+			pair = tie
+			key = "Academy Cup • "+("Final" if c.week==c.rounds()-1 else "Semi-final")
+	var other = pair[0]+pair[1]-c.club_id
+	return {"academy":true,"cup":key!="Academy League","key":key,"away":pair[0]!=c.club_id,
+		"id":c.kit_id(other),"other":other,"opponent":c.CLUBS[other]}
 
 static func side(c,club):
 	var players = []
@@ -69,10 +150,11 @@ static func advance(c,score):
 	var rng = RandomNumberGenerator.new()
 	rng.seed = hash(["academy",c.competition_key,c.season,c.week])
 	var fit = available(c)
-	for game in c.fixtures():
+	resolve_cup(c)
+	for game in games(c,c.week):
 		var own = c.club_id in game
 		var left = c.club_id if own else game[0]
-		var right = c.opponent_id() if own else game[1]
+		var right = game[0]+game[1]-left
 		var gf = 0
 		var ga = 0
 		for i in 6:
@@ -94,16 +176,8 @@ static func advance(c,score):
 				var roll = rng.randf()
 				if roll<.22*c.Development.goal_share(c.squad()[9].position): goals+=1
 				elif roll>.78: assists+=1
-		var points = 0
-		if fit:
-			points = 1+int(c.trained)+int(gf>ga)+mini(2,goals+assists)
-			r.apps+=1
-			r.goals+=goals
-			r.assists+=assists
-			r.merit+=points
-			c.trust = mini(100,c.trust+mini(2,points-1))
-			c._improve(.12*points)
-		r.history.push_front({"season":c.season,"week":c.week,"rival":c.opponent(),"gf":gf,"ga":ga,
+		var points = reward(c,r,fit,gf>ga,goals,assists,true)
+		r.history.push_front({"season":c.season,"week":c.week,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty()})
 	if c.week==c.rounds() and standings(c,c.season)[0].name==c.club and table[c.club_id].played==c.rounds():
 		r.titles.append(c.season)

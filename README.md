@@ -1,4 +1,6 @@
-# Football Empire 0.7.5
+# Football Empire 0.7.6
+
+Open Academy Progress → Fixtures for the U18 calendar. Finish in the top four with three league rounds left to enter the Academy Cup. Play each tie before advancing that league round. Simulation resolves skipped ties. Set Next venue to Club default for automatic home grounds and smaller academy pitches.
 
 Start Player Career at 16. Play or simulate academy fixtures from Central. Play any U18 international first to return to the club fixture. Open Academy Progress to review matches and standings. Reach 6 appearances, 12 merit and 45 trust to earn a first-team offer. Earn one merit per appearance, one for training that round, one for winning and up to two for goals and assists combined. Accept the offer or stay for the title and graduate at 18. Senior minutes depend on selection.
 

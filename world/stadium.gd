@@ -22,6 +22,7 @@ var grass := ShaderMaterial.new()
 const VENUES = ["Club default","Empire Park","Union Road","Riverside Ground","World Arena","Estadio del Sol","Training Centre","Academy Field"]
 const WEATHER = ["Sunny","Overcast","Rain","Evening","Night"]
 const ROWS = [0,18,14,8,25,20,0,4]
+var profile := {}
 var venue := 1
 var venue_name := "Empire Park"
 var club := "EMPIRE"
@@ -56,8 +57,10 @@ func _ready() -> void:
 		if game.has_signal("session_complete"):
 			venue = 6
 		elif venue == 0:
-			venue = 1+club.hash()%5
-	venue_name = VENUES[venue]
+			profile = game.get_meta("ground_profile",{})
+			venue = profile.get("style",1+club.hash()%5)
+			colours[0] = game.get_meta("home_colour",colours[0])
+	venue_name = profile.get("name",VENUES[venue])
 	rng.seed = club.hash()+venue
 	fill = rng.randf_range(.67,.97) if venue < 6 else .24
 	_crowd_material()
@@ -266,9 +269,12 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 	var yaw := atan2(out.x,out.z)
 	var palette := [Color("#1474d3"),Color("#144897"),WHITE,NAVY,STEEL,Color("#fca637"),RED]
 	var tunnel := center.z < 0
-	var away_end := out.x > 0
+	var kop := venue_name in ["Anfield","Signal Iduna Park"] and out.x>0
+	var away_end := out.x<0 if venue_name in ["Anfield","Signal Iduna Park"] else out.x>0
 	var team_color: Color = colours[int(away_end)]
-	var rows: int = ROWS[venue]
+	var rows: int = ROWS[venue]+profile.get("rows",0)
+	if out.x<0: rows+=profile.get("end",0)
+	if kop: rows = 35 if venue_name=="Signal Iduna Park" else 30
 	if venue in [3,7] and !tunnel: rows = rows/2
 	var fans: Array[Transform3D] = []
 	var shirts: Array[Color] = []
@@ -297,13 +303,17 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 	for row in rows:
 		var depth := row*.85
 		var h := 1.1+row*.49
+		var concrete := NAVY
+		if not profile.is_empty():
+			concrete = colours[0].darkened(.38)
+			if (row+profile.stripe)%8==0: concrete = WHITE.darkened(.28)
 		var origin := center+out*depth
 		if tunnel and row < 5:
 			var half := span*.5-2.75
 			for side: int in [-1,1]:
-				_box(origin+Vector3.UP*h*.5+Vector3.RIGHT*side*(2.75+half*.5),Vector3(half,h,.86),NAVY)
+				_box(origin+Vector3.UP*h*.5+Vector3.RIGHT*side*(2.75+half*.5),Vector3(half,h,.86),concrete)
 		else:
-			_box(origin+Vector3.UP*h*.5,Vector3(span,h,.86),NAVY,yaw)
+			_box(origin+Vector3.UP*h*.5,Vector3(span,h,.86),concrete,yaw)
 		for i in seats:
 			var base := origin+Vector3.UP*h+right*((i+.5)*span/seats-span*.5)
 			if tunnel and row < 5 and absf(base.x)<3.:
@@ -312,10 +322,10 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 				_box(base,Vector3(.73,.04,.86),STEEL,yaw)
 				continue
 			capacity += 1
-			if rng.randf()>fill:
+			if rng.randf()>(.985 if kop else fill):
 				continue
 			var tint: Color = palette[rng.randi_range(0,6)]
-			if rng.randf() < .48:
+			if rng.randf() < (.93 if kop else .48):
 				tint = team_color
 			shirts.append(tint.darkened(rng.randf_range(.09,.49)))
 			var size := Vector3(rng.randf_range(.44,.59),rng.randf_range(.95,1.28),1.)
@@ -328,6 +338,11 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 	var height := roof_height if covered else roof_height-3.2
 	_box(rear+Vector3.UP*height*.5,Vector3(span+rows*1.7,height,.4),NAVY,yaw)
 	_box(rear+Vector3.UP*(height-.25)-out*.23,Vector3(span+rows*1.7,.45,.1),team_color,yaw)
+	if venue_name=="Santiago Bernabéu":
+		for tier: int in [10,20]:
+			var ribbon := center+out*(tier*.85-.5)+Vector3.UP*(tier*.49+1.)
+			_box(ribbon,Vector3(span,.82,.45),WHITE,yaw)
+			_box(ribbon-out*.24,Vector3(span,.32,.08),BLUE,yaw)
 	_flush("Terrace")
 	for i in blocks:
 		var banner := center+right*((i+.5)*length-span*.5)+Vector3.UP*.66-out*.52
@@ -336,6 +351,7 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 		var ink := NAVY if team_color.get_luminance()>.57 else WHITE
 		if i%2==0:
 			var title := "AWAY END" if away_end else club.left(19)
+			if kop: title = "THE KOP" if venue_name=="Anfield" else "SÜDTRIBÜNE"
 			extras.append(_sign(banner-out*.07,yaw,title,.72,ink))
 		else:
 			for j in 2:
@@ -348,7 +364,18 @@ func _stand(center: Vector3, out: Vector3, span: int) -> void:
 	_box(lip,Vector3(span+15,.13,.18),LIME,yaw)
 	_box(lip+Vector3.UP*.38,Vector3(span+15,.32,.3),team_color,yaw)
 	_box(lip+Vector3.UP*1.8,Vector3(span+15,.15,.15),STEEL,yaw)
-	var sections := blocks*3+4
+	var sections: int = blocks*3+4+profile.get("sections",0)
+	if not profile.is_empty() and venue!=7:
+		var previous := lip-right*(span+15)*.5+Vector3.UP*2
+		for i in range(1,sections+1):
+			var t := float(i)/sections
+			var lift := 2.0
+			if profile.roof==1: lift+=sin(t*PI)*6.
+			if profile.roof==2: lift+=absf(sin(t*TAU))*4.
+			var point := lip+right*((t-.5)*(span+15))+Vector3.UP*lift
+			_beam(previous,point,.49,colours[0].lightened(.2))
+			_beam(point,point+out*reach-Vector3.UP*(lift-.4),.14,WHITE)
+			previous = point
 	for i in sections:
 		var a := lip + right*((float(i)/sections-.5)*(span+15))
 		var b := a+right*(float(span+15)/sections)
@@ -386,7 +413,7 @@ func _corner(at: Vector3, out: Vector3) -> void:
 	_box(screen,Vector3(13.5,6,.9),NAVY,yaw)
 	_box(screen-out*.5,Vector3(13,5.5,.18),BLUE,yaw)
 	_box(screen-out*.62-Vector3.UP*2.4,Vector3(13,.25,.08),LIME,yaw)
-	_sign(screen-out*.63+Vector3.UP*1.3,yaw,venue_name.to_upper(),1.,WHITE)
+	_sign(screen-out*.63+Vector3.UP*1.3,yaw,venue_name.to_upper(),minf(.99,19./venue_name.length()),WHITE)
 	screens.append(_sign(screen-out*.63-Vector3.UP*.86,yaw,"0   –   0",2.65,LIME))
 	var mast := at+out*7.2
 	for side: int in [-1,1]:

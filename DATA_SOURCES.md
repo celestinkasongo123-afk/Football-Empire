@@ -104,3 +104,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.7.4 draws U18 players from simulated squads, fills missing roles procedurally and reuses the national flags and original kits.
 
 0.7.5 generates club U18 teammates and rivals from existing name pools and season and club seeds. Fixtures mirror senior pairings. Results, merit thresholds and offers are game simulations.
+
+0.7.6 ground names in world/grounds.gd are manually curated common stadium names supplemented by existing world.json historical match ground fields. Sponsor names may be historical. Unmapped clubs use generated names. All geometry, academy grounds, fixture formats and crowds are original simulations.

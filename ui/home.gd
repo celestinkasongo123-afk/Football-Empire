@@ -134,7 +134,7 @@ func dashboard(a,tab="Central"):
 	nav(a,[["CENTRAL",206,play.grab_focus if tab=="Central" else a.hub],["SQUAD",182,a.hub.bind("Squad")],["LEAGUE",183,a.hub.bind("League")],
 		["RESULTS",187,a.hub.bind("Results")],["SEASON",190,a.hub.bind("Season")],["RECORDS",195,a.hub.bind("Records")],
 		["LEGACY",187,a.legacy_ui.show_panel.bind(a,"Legacy")],["SAVES",163,a.club_ui.saves.bind(a)],["MENU",139,a.title]],tab.to_upper())
-	var pair = [c.club_id,c.CLUBS.find(c.opponent())]
+	var pair = [c.club_id,academy.other if junior else c.opponent_id()]
 	var decision = c.match_plan()
 	tag(a,"PLAY U18" if called else "ACADEMY" if junior else "SIMULATE" if not decision.minutes else "COME ON" if decision.role=="Substitute" else "PLAY MATCH",127,266,166)
 	type(a,"ROUND %02d    /    "%c.week+c.match_date().to_upper(),309,265,26,455,WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -151,7 +151,7 @@ func dashboard(a,tab="Central"):
 		type(a,"U18 INTERNATIONAL FRIENDLY",135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 		type(a,"CALLED UP   /   STARTING XI     •     PLAY BEFORE ADVANCING",117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	elif junior:
-		type(a,"ACADEMY LEAGUE    /    U18",135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+		type(a,academy.key.to_upper()+("    /    AWAY" if academy.away else "    /    HOME"),135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 		var r = a.Academy.record(c)
 		type(a,"FIRST TEAM OFFER   •   OPEN ACADEMY" if a.Academy.ready(c) else "%d APPS    /    %d MERIT    /    %d TRUST"%[r.apps,r.merit,c.trust],117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	else:

@@ -1,4 +1,7 @@
-# Football Empire 0.7.5
+# Football Empire 0.7.6
+
+- Separate U18 schedule, cup qualification, semifinals, final, shootouts and season honours.
+- Home venue profiles for all 442 playable database clubs. Roof shape, end height, team colours and seating vary by ground. Club default respects the fixture host and manual venue choices take priority.
 
 - Academy League with playable 11v11 fixtures, separate U18 standings, titles, match history and an optional early promotion. Check Academy History after graduation.
 

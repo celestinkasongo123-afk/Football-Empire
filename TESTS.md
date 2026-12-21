@@ -1,3 +1,7 @@
+# Verification for 0.7.6 private
+
+Fourteen targeted suites passed on Linux Godot 4.7.2 during development. Academy, grounds, youth, livecup, shootout, pad, settings6, wardrobe, club_kits, presentation, kits, international, selection6 and world6. Grounds checks every active imported profile, four senior previews, an away fixture, a double round robin, migration, missing qualification, simulation and a played cup path with injected results and scripted penalties. Windows export tested via Linux Godot loading the embedded pack. Renderer is Mesa llvmpipe. Native Windows, physical controllers and target frame rates remain unverified.
+
 # Verification for 0.7.5 private
 
 Godot 4.7.2 on Linux passed academy, selection6, youth, international, national, pad, livecup, presentation and world6 during development. Academy runs 180 physics ticks then injects a 2–1 result to verify separate totals, duplicate protection, reload, promotion and senior selection. Two additional simulated seasons cover a title and graduation at 18. Linux Godot loaded the exported Windows pack and passed the 22-player smoke test and academy suite. Inspected six 1080p llvmpipe captures. Native Windows and physical gamepad unverified.

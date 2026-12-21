@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.6 private
+
+Added the Academy Cup, U18 fixture browser, independent round robin and club-specific procedural grounds. Updated home ends for Liverpool and Dortmund and tier bands for Madrid.
+
 ## 0.7.5 private
 
 Added club academy matches, development rewards, U18 standings and a choice to join the first team early or keep playing youth football.
