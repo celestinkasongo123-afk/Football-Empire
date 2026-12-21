@@ -102,3 +102,5 @@ The existing OpenFootball snapshot supplies club and competition names. Austria 
 Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis/flag-icons/tree/v7.3.2/flags/4x3) with librsvg. Copyright 2013 Panayiotis Lipiridis. MIT license in licenses/flag-icons.txt. Tournament graphics and shirt designs are original.
 
 0.7.4 draws U18 players from simulated squads, fills missing roles procedurally and reuses the national flags and original kits.
+
+0.7.5 generates club U18 teammates and rivals from existing name pools and season and club seeds. Fixtures mirror senior pairings. Results, merit thresholds and offers are game simulations.

@@ -126,14 +126,17 @@ func dashboard(a,tab="Central"):
 	type(a,c.club.to_upper(),1041,28,38,688,WHITE,true,HORIZONTAL_ALIGNMENT_RIGHT)
 	type(a,("MANAGER   •   "+c.manager_name.to_upper() if not c.manager_name.is_empty() else c.mode.to_upper()+" CAREER")+"     /     %d–%02d"%[2025+c.season,(2026+c.season)%100],1041,82,25,688,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	var youth = preload("res://career/cups.gd").youth_call(c)
+	var in_academy = a.Academy.active(c)
 	var called = not youth.is_empty()
-	var play = tile(a,94,237,704,395,a.start_game.bind(c.mode,true,youth),3)
+	var academy = a.Academy.fixture(c) if not called else {}
+	var junior = not academy.is_empty()
+	var play = tile(a,94,237,704,395,a.start_game.bind(c.mode,true,academy if junior else youth),3)
 	nav(a,[["CENTRAL",206,play.grab_focus if tab=="Central" else a.hub],["SQUAD",182,a.hub.bind("Squad")],["LEAGUE",183,a.hub.bind("League")],
 		["RESULTS",187,a.hub.bind("Results")],["SEASON",190,a.hub.bind("Season")],["RECORDS",195,a.hub.bind("Records")],
 		["LEGACY",187,a.legacy_ui.show_panel.bind(a,"Legacy")],["SAVES",163,a.club_ui.saves.bind(a)],["MENU",139,a.title]],tab.to_upper())
 	var pair = [c.club_id,c.CLUBS.find(c.opponent())]
 	var decision = c.match_plan()
-	tag(a,"PLAY U18" if called else "SIMULATE" if not decision.minutes else "COME ON" if decision.role=="Substitute" else "PLAY MATCH",127,266,166)
+	tag(a,"PLAY U18" if called else "ACADEMY" if junior else "SIMULATE" if not decision.minutes else "COME ON" if decision.role=="Substitute" else "PLAY MATCH",127,266,166)
 	type(a,"ROUND %02d    /    "%c.week+c.match_date().to_upper(),309,265,26,455,WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 2:
 		var name = c.CLUBS[pair[i]]
@@ -147,6 +150,10 @@ func dashboard(a,tab="Central"):
 	if called:
 		type(a,"U18 INTERNATIONAL FRIENDLY",135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 		type(a,"CALLED UP   /   STARTING XI     •     PLAY BEFORE ADVANCING",117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
+	elif junior:
+		type(a,"ACADEMY LEAGUE    /    U18",135,543,23,620,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+		var r = a.Academy.record(c)
+		type(a,"FIRST TEAM OFFER   •   OPEN ACADEMY" if a.Academy.ready(c) else "%d APPS    /    %d MERIT    /    %d TRUST"%[r.apps,r.merit,c.trust],117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		if player:
 			type(a,decision.status.to_upper()+"    /    "+decision.role.to_upper()+"    •    TRUST "+str(c.trust),117,580,22,645,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
@@ -197,12 +204,16 @@ func dashboard(a,tab="Central"):
 	type(a,"%.1f"%c.skill,848,265,77,238,LIME,true)
 	type(a,"OVERALL",852,363,26,233)
 	type(a,who.to_upper(),847,448,45,436,WHITE,true)
-	type(a,("GOALS   %d    /    ASSISTS   %d"%[c.season_goals,c.season_assists]) if player else ("TITLES   %d"%c.titles),851,511,26,423,SOFT)
+	if in_academy:
+		var youth_stats = a.Academy.record(c)
+		type(a,"U18    %d G     /     %d A"%[youth_stats.goals,youth_stats.assists],851,511,26,423,SOFT)
+	else:
+		type(a,("GOALS   %d    /    ASSISTS   %d"%[c.season_goals,c.season_assists]) if player else ("TITLES   %d"%c.titles),851,511,26,423,SOFT)
 	type(a,"DEVELOPMENT   ›" if player else ("SQUAD TRAINED" if c.trained else "TRAIN SQUAD   ›"),851,566,30,414,LIME)
-	tile(a,1326,237,500,395,a.hub.bind("League"))
-	type(a,"LEAGUE TABLE",1354,251,38,320,WHITE,true)
+	tile(a,1326,237,500,395,a.academy_ui.show.bind(a,true) if in_academy else a.hub.bind("League"))
+	type(a,"U18 TABLE" if in_academy else "LEAGUE TABLE",1354,251,38,320,WHITE,true)
 	type(a,"P       PTS",1690,263,24,126,SOFT)
-	var table = c.standings()
+	var table = a.Academy.standings(c,c.season) if in_academy else c.standings()
 	var rank = table.map(func(r):return r.name).find(c.club)
 	for i in 6:
 		var n = rank if i==5 and rank>5 else i
@@ -222,6 +233,12 @@ func dashboard(a,tab="Central"):
 	var headline = type(a,text,848,711,31,742)
 	headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	headline.size.y = 87
+	if player and (in_academy or c.squad()[9].has("academy")):
+		var youth_record = a.Academy.record(c)
+		tile(a,817,824,1009,101,a.academy_ui.show.bind(a))
+		type(a,"FIRST TEAM OFFER   ›" if a.Academy.ready(c) else "ACADEMY PROGRESS   ›" if in_academy else "ACADEMY HISTORY   ›",847,851,30,530,WHITE,true)
+		type(a,"%d APPS   /   %d MERIT"%[youth_record.apps,youth_record.merit],1370,851,28,420,LIME,true,HORIZONTAL_ALIGNMENT_RIGHT)
+		return
 	tile(a,817,824,1009,101,a.hub.bind("Season"))
 	type(a,"SEASON TARGET",847,851,30,275,WHITE,true)
 	var ratio = clampf(float(c.progress())/c.objective(),0,1)

@@ -1,4 +1,6 @@
-# Known limitations in 0.7.4
+# Known limitations in 0.7.5
+
+- The academy mirrors the domestic schedule in your division while enrolled. Generated youth lineups do not progress as independent careers. The table freezes on early promotion. Existing midseason saves start tracking from their next round and cannot claim a partial-season title.
 
 - Kit selection requires a stadium preview. Direct starts, drills and legacy fictional clubs use automatic kits. The clash check compares base shirt colours. Chosen kits apply only to this match.
 

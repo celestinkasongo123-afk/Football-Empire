@@ -44,6 +44,8 @@ func club_kit():
 
 var pad = preload("res://ui/pad.gd").new()
 var formation = preload("res://ui/formation.gd").new()
+const Academy = preload("res://career/academy.gd")
+var academy_ui = preload("res://ui/academy.gd").new()
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 var home = preload("res://ui/home.gd").new()
 var canvas = Control.new()
@@ -203,7 +205,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	shootout = null
 	cup_fixture = fixture
 	var national = fixture.has("country")
-	if mode=="player" and not national and not career.match_plan().minutes:
+	if mode=="player" and not national and not fixture.get("academy",false) and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
 	interval_seen = false
@@ -232,7 +234,9 @@ func start_game(mode,show_intro=false,fixture={}):
 	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
 	if not fixture.is_empty():
 		away = fixture.away
-		if national:
+		if fixture.get("academy",false):
+			game.lineup = Academy.side(career,career.club_id)+Academy.side(career,career.opponent_id())
+		elif national:
 			var cups = preload("res://career/cups.gd")
 			var youth = fixture.get("youth",false)
 			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
@@ -249,11 +253,11 @@ func start_game(mode,show_intro=false,fixture={}):
 		if away: game.kits.reverse()
 	game.set_meta("host",rival if away else home_name)
 	game.set_meta("host_side",1 if away else 0)
-	game.knockout = not fixture.is_empty() and not fixture.get("youth",false)
+	game.knockout = not fixture.is_empty() and not fixture.get("academy",false) and not fixture.get("youth",false)
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
-	if mode=="player" and not national:
+	if mode=="player" and not national and not fixture.get("academy",false):
 		career.Selection.enter(career,game,career.match_plan())
 		interval_seen = game.second_half
 	if show_intro: preview_match()
@@ -431,7 +435,7 @@ func _input(event):
 			"select":
 				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
 				else: selection.choose(self,selection.kind)
-			"club","legacy","formation","tables","global": hub()
+			"academy","club","legacy","formation","tables","global": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
 			"bench": pause()
@@ -494,7 +498,11 @@ func leave():
 	else: hub()
 
 func result(home,away,goals,assists):
-	if cup_fixture.get("youth",false):
+	if cup_fixture.get("academy",false):
+		if cup_fixture.get("recorded",false): return
+		cup_fixture.recorded = true
+		career.simulate([home,away,goals,assists])
+	elif cup_fixture.get("youth",false):
 		if cup_fixture.get("recorded",false): return
 		cup_fixture.recorded = true
 		preload("res://career/cups.gd").youth_fixture(career,[home,away,goals,assists])
@@ -517,7 +525,7 @@ func result(home,away,goals,assists):
 
 func result_screen():
 	clear("result")
-	header("U18 friendly   /   Full time" if cup_fixture.get("youth",false) else "Full time" if cup_fixture.is_empty() else "Tie winner   /   "+cup_fixture.winner+("   •   Penalties %d–%d"%shootout.scores if shootout else "   •   AET" if game.extra_period else ""))
+	header("Academy League   /   Full time" if cup_fixture.get("academy",false) else "U18 friendly   /   Full time" if cup_fixture.get("youth",false) else "Full time" if cup_fixture.is_empty() else "Tie winner   /   "+cup_fixture.winner+("   •   Penalties %d–%d"%shootout.scores if shootout else "   •   AET" if game.extra_period else ""))
 	label("%s     %d   –   %d     %s"%[home_name,game.home,game.away,rival],108,282,62,LIME,1700,true)
 	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball,"Saves":game.saves,"Fouls":game.fouls}
 	var y = 407
@@ -527,6 +535,9 @@ func result_screen():
 		y+=63
 	if game.mode=="player":
 		label("Your goals   %d     /     Assists   %d     /     Rating   %.1f"%[game.goals,game.assists,game.stats[9].rating],110,752,32,LIME)
+	if cup_fixture.get("academy",false):
+		var line = Academy.record(career).history[0]
+		label("Academy merit   +%d     •     %s"%[line.points,"First team offer available" if Academy.ready(career) else "Open Academy for your review"],108,684,30,PAPER,1650)
 	button("Continue",845,leave)
 	button("Match report",845,show_stats,700)
 

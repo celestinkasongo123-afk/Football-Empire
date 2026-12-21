@@ -1,4 +1,6 @@
-# Football Empire 0.7.4
+# Football Empire 0.7.5
+
+- Academy League with playable 11v11 fixtures, separate U18 standings, titles, match history and an optional early promotion. Check Academy History after graduation.
 
 - Play U18 international friendlies with age-eligible lineups, national kits and a separate record. A played draw ends at full time.
 

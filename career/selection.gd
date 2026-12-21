@@ -36,7 +36,7 @@ static func plan(c) -> Dictionary:
 			decision.reserve = i
 	var absent := ""
 	if decision.status == "Academy":
-		absent = "Academy placement until age 18"
+		absent = "Earn a first team offer through Academy or graduate at 18"
 	elif p.get("suspension",0) > 0:
 		absent = "Serving a suspension"
 	elif p.get("injury",0) > 0:

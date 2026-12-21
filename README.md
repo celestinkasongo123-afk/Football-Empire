@@ -1,4 +1,6 @@
-# Football Empire 0.7.4
+# Football Empire 0.7.5
+
+Start Player Career at 16. Play or simulate academy fixtures from Central. Play any U18 international first to return to the club fixture. Open Academy Progress to review matches and standings. Reach 6 appearances, 12 merit and 45 trust to earn a first-team offer. Earn one merit per appearance, one for training that round, one for winning and up to two for goals and assists combined. Accept the offer or stay for the title and graduate at 18. Senior minutes depend on selection.
 
 **Academy internationals** — Start Player Career at 16. In rounds 3, 9 and 15, eligible players see Play U18 on the main match tile. Play before advancing the league round. Skipped friendlies resolve automatically. Check International record → U18 record for appearances.
 

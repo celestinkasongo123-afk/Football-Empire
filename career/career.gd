@@ -351,7 +351,7 @@ func _score(team: int, rival: int, at_home: bool) -> int:
 			count += 1
 	return count
 
-func simulate() -> void:
+func simulate(academy_score:Array=[]) -> void:
 	var pair: Array = fixtures()[0]
 	var other: int = opponent_id()
 	var scored := _score(club_id, other, pair[0] == club_id)
@@ -369,14 +369,16 @@ func simulate() -> void:
 				personal += 1
 			elif roll < involvement:
 				created += 1
-	advance(scored, conceded, personal, created)
+	advance(scored, conceded, personal, created, [], academy_score)
 
-func advance(home: int, away: int, personal: int, created: int, stats: Array = []) -> void:
+func advance(home: int, away: int, personal: int, created: int, stats: Array = [], academy_score:Array=[]) -> void:
 	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else match_plan().minutes
 	if mode=="player" and minutes==0:
 		personal = 0
 		created = 0
-	if not background: Universe.advance(self)
+	if not background:
+		preload("res://career/academy.gd").advance(self,academy_score)
+		Universe.advance(self)
 	results = []
 	history.append("S%d W%02d   %s   %d – %d   %s" % [season, week, club, home, away, opponent()])
 	for pair in fixtures():

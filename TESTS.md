@@ -1,3 +1,7 @@
+# Verification for 0.7.5 private
+
+Godot 4.7.2 on Linux passed academy, selection6, youth, international, national, pad, livecup, presentation and world6 during development. Academy runs 180 physics ticks then injects a 2–1 result to verify separate totals, duplicate protection, reload, promotion and senior selection. Two additional simulated seasons cover a title and graduation at 18. Linux Godot loaded the exported Windows pack and passed the 22-player smoke test and academy suite. Inspected six 1080p llvmpipe captures. Native Windows and physical gamepad unverified.
+
 # Verification for 0.7.4 private
 
 Eight targeted suites passed across development runs on Linux Godot 4.7.2. Youth, international, national, livecup, shootout, wardrobe, country transfer and presentation. The academy test starts in Belgium, checks fitness exclusion and 22 youth players, runs 200 ticks, sets a 2–2 draw and tests trust, reload, duplicate protection and a skipped fixture. The extracted pack passed the 22-player smoke test and academy test under Linux Godot. Inspected 1080p Mesa llvmpipe captures. Native Windows and physical controllers remain untested.

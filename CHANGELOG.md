@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.5 private
+
+Added club academy matches, development rewards, U18 standings and a choice to join the first team early or keep playing youth football.
+
 ## 0.7.4 private
 
 - Made academy international friendlies playable from the career dashboard, including kit selection, player contributions and trust gains.

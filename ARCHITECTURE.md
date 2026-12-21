@@ -98,3 +98,5 @@ Wardrobe works on copies of the matchday kits. Only Apply updates match.kits and
 National kits use country keys independent of club IDs. Matchday flags load through Kits.flag. LeagueStyle checks tournament identity before league identity for live cup games.
 
 Youth selection and opponent lookup are read-only. Playing and skipping both use Cups.youth_fixture, with a season and week guard. Friendly scores bypass the knockout resolver and league progression.
+
+Academy.advance resolves one youth round before Universe.advance. Played scores pass through Career.simulate so the senior fixture still runs. The controlled player stores academy records separately from senior and international totals. UI entry points live in ui/home.gd and ui/academy.gd.
