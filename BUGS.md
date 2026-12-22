@@ -1,6 +1,7 @@
-# Known limitations in 0.8.0
+# Known limitations in 0.8.1
 
-- Domestic loans exchange two squad players through season end. No recalls, wage splits or foreign loans. Retirement and other transfers are unavailable on loan.
+- Negotiated durations and incentives apply to incoming domestic offers only. Unused rounds count against the bonus. An extension must be accepted before the final short-loan fixture. Existing contracts still renew automatically at expiry.
+- Domestic loans exchange two squad players for six rounds or through season end. No early recalls, wage splits or foreign loans. Retirement and other transfers are unavailable on loan.
 - Only one fixed wage counter per domestic offer. Conversations adjust trust once per round. International pathways depend on the simulated tournament fields. Older saves recover caps from available cup records. The journal records new events only.
 - Coach reviews exclude cups and internationals. Starting another target replaces the previous result.
 - Shortlist entries expire when a player signs or retires. No alerts for departing targets.

@@ -1,4 +1,5 @@
 extends RefCounted
+const Terms=preload("res://career/terms.gd")
 const Pathway=preload("res://career/pathway.gd")
 
 const Development = preload("res://career/development.gd")
@@ -193,8 +194,8 @@ func set_origin(stage: int, foot: String, nation: String, position: String = "AM
 	Market.recruit(self)
 	_save()
 
-func accept_offer(index: int) -> bool:
-	if not Market.accept(self, index):
+func accept_offer(index: int,years_requested=0,incentive=false) -> bool:
+	if not Market.accept(self,index,years_requested,incentive):
 		return false
 	_save()
 	return true
@@ -405,6 +406,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
+		Terms.advance(self,minutes,performance)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
 			form = lerpf(form, performance, 0.3)
@@ -432,6 +434,8 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	_check_objective()
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
+	if mode=="player" and week<rounds() and squad()[9].get("loan",{}).get("end",-1)==week:
+		Pathway.recall(self)
 	week += 1
 	if week > rounds():
 		_rollover()

@@ -74,7 +74,9 @@ func transfers(a,note=""):
 		a.label("£%d   /   week      •      %d seasons left"%[c.wage,c.years],142,432,30)
 		a.label("Career earnings     £%d"%c.earnings,142,502,29,a.DIM)
 		a.label("Manager trust    %d     /     Form    %.1f"%[c.trust,c.form],142,571,27,a.DIM)
-		a.label("Club budget    £%d"%c.budgets[c.club_id],142,636,26,a.DIM)
+		var b=c.squad()[9].get("incentive",{})
+		if b.is_empty(): a.label("Club budget    £%d"%c.budgets[c.club_id],142,636,26,a.DIM)
+		else: a.label("£%d  •  %s   /   6.5+ ratings %d/3   •   Rounds %d/6"%[b.reward,b.status,b.hits,b.rounds],142,636,24,a.LIME,735)
 		a.button("Extend contract",721,renew.bind(a),142,728)
 		a.label("OFFERS     /     WINDOWS   01–03   &   12–14",970,274,22,a.LIME)
 		for i in c.offers.size():
@@ -97,21 +99,37 @@ func transfers(a,note=""):
 	a.button("Transfer log",925,log_screen.bind(a),970,400)
 	a.button("Free agents",925,agents.bind(a),1390,420)
 
-func review(a,index):
-	var c = a.career
-	var offer = c.offers[index]
+func review(a,index,years=0,incentive=false):
+	var c=a.career
+	var offer=c.offers[index]
+	if years==0: years=offer.years
+	var deal=c.Terms.quote(offer,years,incentive)
 	a.clear("offer")
-	a.header("Join "+c.CLUBS[offer.club]+(" U18?" if offer.get("academy",false) else "?"))
-	a.label("Permanent move    /    Transfer fee   £%d"%offer.fee,110,287,37,a.LIME)
-	a.label("£%d weekly    •    %d years    •    £%d signing bonus"%[offer.wage,offer.years,offer.bonus],110,385,30)
-	a.label("Stay in the U18 league with a new squad. Your current mentor programme ends." if offer.get("academy",false) else "Accepting changes your squad and fixtures immediately.",110,483,30,a.DIM,1670)
-	a.button("Back to offers",655,transfers.bind(a))
-	a.button("Sign contract",747,sign_offer.bind(a,index))
-	if offer.has("reply"): a.label(offer.reply,800,656,28,a.LIME,990)
-	else: a.button("Ask for 12% more",655,counter.bind(a,index),800,800)
+	a.header("Contract talks    /    "+c.CLUBS[offer.club])
+	a.rect(108,225,1700,264,a.PANEL)
+	a.label("£%d per week     •     £%d on signing     •     £%d transfer fee"%[deal.wage,deal.bonus,deal.fee],145,262,37,a.LIME,1620,true)
+	a.label("Earn £%d extra with a 6.50 rating in three of your first six league rounds."%deal.reward if incentive else "Guaranteed signing payment. No performance conditions.",145,348,29,a.PAPER,1620)
+	a.label("U18 move ends your current mentor programme." if offer.get("academy",false) else "Each extra year adds 5% of the offered wage. Each year removed costs 5%.",145,411,26,a.DIM,1620)
+	for i in [1,2,3]:
+		var term_button=a.button(("•  " if years==i else "")+str(i)+(" year" if i==1 else " years"),528,review.bind(a,index,i,incentive),108+(i-1)*574,554)
+		if years==i: term_button.grab_focus()
+	if not offer.get("academy",false):
+		a.button("Switch to guaranteed pay" if incentive else "Compare performance bonus",633,review.bind(a,index,years,not incentive),108,820)
+	if offer.has("reply"): a.label(offer.reply,973,646,28,a.LIME,830)
+	else: a.button("Ask for 12% more",633,counter.bind(a,index,years,incentive),973,835)
+	a.button("Back to offers",812,transfers.bind(a),108,540)
+	a.button("Reject offer",812,reject_offer.bind(a,index),682,540)
+	if c.budgets[offer.club]>=deal.fee+deal.bonus+deal.reward:
+		a.button("Sign contract",812,sign_offer.bind(a,index,years,incentive),1256,552)
+	else: a.label("Outside club budget",1256,825,28,a.DIM)
 
-func sign_offer(a,index):
-	if a.career.accept_offer(index):
+func reject_offer(a,index):
+	a.career.offers.remove_at(index)
+	a.career._save()
+	transfers(a,"Offer declined.")
+
+func sign_offer(a,index,years=0,incentive=false):
+	if a.career.accept_offer(index,years,incentive):
 		transfers(a,"Contract signed. Your new teammates are listed in Squad.")
 	else:
 		transfers(a,"This offer has expired.")
@@ -320,9 +338,9 @@ func act(a,callback,tab):
 	callback.call()
 	pathway(a,tab)
 
-func counter(a,index):
+func counter(a,index,years=0,incentive=false):
 	Pathway.negotiate(a.career,index)
-	review(a,index)
+	review(a,index,years,incentive)
 
 func pathway(a,tab=0,page=0):
 	var c=a.career
@@ -365,7 +383,13 @@ func pathway(a,tab=0,page=0):
 			a.label("£%d per week    /    %d seasons left"%[c.wage,c.years],149,350,37,a.LIME,1570,true)
 			a.button("Transfer centre",915,transfers.bind(a),1164,644)
 			if p.has("loan"):
-				a.home.type(a,"On loan from "+c.CLUBS[p.loan.parent]+" until season end.",149,470,33,1550)
+				var expiry="through round %d"%p.loan.end if p.loan.has("end") else "until season end"
+				a.home.type(a,"On loan from "+c.CLUBS[p.loan.parent]+" "+expiry,149,470,33,1550)
+				a.label("%d league minutes played"%p.loan.get("minutes",0),149,557,31,a.LIME)
+				if p.loan.has("end"):
+					if p.loan.minutes>=180:
+						a.button("Extend to season end",670,act.bind(a,c.Terms.extend.bind(c),2),149,820)
+					else: a.label("Play 180 minutes before your final loan match to unlock an extension.",149,666,27,a.DIM)
 			elif c.signed or a.Academy.active(c):
 				a.label("Requests unavailable during academy development or after signing.",149,470,29)
 			else:
@@ -373,11 +397,14 @@ func pathway(a,tab=0,page=0):
 					a.button("Request transfer   /   −4 trust",442,act.bind(a,Pathway.request.bind(c),2),149,775)
 				else: a.label("Listed for transfer",149,452,30,a.LIME)
 				a.label("Review offers in Transfer centre",965,457,28,a.DIM)
-				a.label("Season loans    /    Select to join immediately. Return automatically at season end.",149,558,28,a.PAPER,1580)
+				a.label("Select a loan to join immediately. Reach 180 minutes to extend a short loan.",149,558,28,a.PAPER,1580)
 				var hosts=Pathway.hosts(c)
 				if hosts.is_empty(): a.label("No suitable hosts. Windows open in rounds 1–3 and 12–14.",149,665,27,a.DIM)
 				for i in hosts.size():
-					a.button("Join "+c.CLUBS[hosts[i]],624+i*76,act.bind(a,Pathway.loan.bind(c,hosts[i]),2),149,1590,66)
+					var y=624+i*76
+					a.home.type(a,c.CLUBS[hosts[i]],149,y+10,28,755,a.PAPER,true)
+					a.button("Six rounds",y,act.bind(a,Pathway.loan.bind(c,hosts[i],true),2),930,390,66)
+					a.button("Season",y,act.bind(a,Pathway.loan.bind(c,hosts[i]),2),1340,400,66)
 		3:
 			var youth=c.youth.filter(func(r):return r.status=="Selected").size()
 			var caps=p.get("caps",0)

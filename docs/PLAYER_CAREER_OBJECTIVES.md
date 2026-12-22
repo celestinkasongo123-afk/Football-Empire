@@ -1,0 +1,17 @@
+# Player Career objectives
+
+Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
+
+## Delivered in 0.8.1
+
+- [x] Compare one, two and three year domestic contracts. Keep wage counters independent of duration. Test directional access and rejection in navigation.gd.
+- [x] Choose guaranteed money or a six-round target. In terms.gd check that the club reserves funds, that an earned bonus pays once after reload and that missed targets refund the club.
+- [x] Try a six-round domestic loan. Test automatic return and an extension for reaching 180 league minutes in terms.gd. Preserve season-long loans in pathway.gd.
+
+## Open objectives
+
+- [ ] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.
+- [ ] Add an agent inbox for expiring offers, extension eligibility and selection feedback. Keep messages across reloads without duplicates.
+- [ ] Agree on playing time before joining. Compare promised minutes with actual minutes and allow the player to request a review.
+- [ ] Let a loan host make a permanent bid. Test rejection, acceptance, affordability and the fate of both players.
+- [ ] Add position-specific match challenges. Reward defending, chance creation and finishing in proportion to minutes available.

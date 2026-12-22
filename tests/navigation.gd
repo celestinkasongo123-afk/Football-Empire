@@ -37,6 +37,13 @@ func run():
 	for section in 5:
 		app.club_ui.pathway(app,section)
 		check("My career %d"%section)
+	app.career.begin("player",12,0)
+	app.career.set_origin(2,"Right","DR Congo","ST")
+	for years in [1,2,3]:
+		app.club_ui.review(app,0,years,true)
+		check("Contract %d"%years)
+	app.club_ui.reject_offer(app,0)
+	check("Offers after rejection")
 	app.open_career("manager")
 	check("Manager")
 	app.career.begin("manager",12,0)

@@ -220,6 +220,7 @@ static func move(c,key,n):
 	var w = c.world[key]
 	var pro = c.squad()[9]
 	var previous = c.club
+	c.Terms.release(c)
 	var old = snapshot(c)
 	var replacement = w.rosters[n][9]
 	c.squad()[9] = replacement

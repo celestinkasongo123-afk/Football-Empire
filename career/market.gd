@@ -63,19 +63,24 @@ static func recruit(c) -> void:
 	if tracked and not c.offers.is_empty() and not c.legacy.is_empty():
 		c.Legacy._story(c,"%s are tracking %s after %d academy appearances."%[c.CLUBS[c.offers[0].club],c.squad()[9].name,record.apps])
 
-static func accept(c, index: int) -> bool:
+static func accept(c, index: int,years=0,incentive=false) -> bool:
 	if c.mode != "player" or c.signed or not open(c) or index < 0 or index >= c.offers.size():
 		return false
-	var deal: Dictionary = c.offers[index]
-	if c.budgets[deal.club] < deal.fee + deal.bonus:
+	var offer=c.offers[index]
+	if years==0: years=offer.years
+	if years not in [1,2,3] or (incentive and offer.get("academy",false)): return false
+	var deal=c.Terms.quote(offer,years,incentive)
+	if c.budgets[deal.club] < deal.fee + deal.bonus + deal.reward:
 		return false
-	c.budgets[deal.club] -= deal.bonus
+	c.Terms.release(c)
+	c.budgets[deal.club] -= deal.bonus + deal.reward
 	_swap(c, c.club_id, deal.club, 9, deal.fee)
 	if deal.get("academy",false):
 		var r = c.rosters[deal.club][9].academy
 		r.erase("session")
 		r.moved = c.week
 	c.club_id = deal.club
+	c.Terms.install(c,deal)
 	c.squad()[9].erase("coach_review")
 	c.squad()[9].erase("listed")
 	c.wage = deal.wage

@@ -1,4 +1,6 @@
-# Football Empire 0.8.0
+# Football Empire 0.8.1
+
+Transfer centre → Review offer lets you change contract length, compare bonus packages or decline. My career → Agent offers six-round loans. Return before your final loan fixture to extend after 180 minutes.
 
 Player Career → Development → My career opens Training, Manager, Agent, Country and Milestones. Use Agent to request a transfer or join a domestic loan immediately. In Transfer centre → Review offer you can counter once for a 12% weekly raise.
 

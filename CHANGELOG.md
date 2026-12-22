@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 private
+
+Added one to three year terms, offer rejection, guaranteed or performance pay, six-round loans and earned extensions. The transfer centre tracks progress and settlement.
+
 ## 0.8.0 private
 
 Added My career, six attribute drills, weekly manager discussions, transfer listing, wage negotiation, domestic loans and automatic returns. International experience now affects selection. Personal award and milestone records feed into a reputation score used for wage talks.

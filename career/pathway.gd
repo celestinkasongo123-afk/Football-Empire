@@ -65,10 +65,11 @@ static func hosts(c):
 	result.sort_custom(func(a,b): return c.rosters[a][9].rating<c.rosters[b][9].rating)
 	return result.slice(0,3)
 
-static func loan(c,host):
+static func loan(c,host,short_term=false):
 	if host not in hosts(c): return
 	var p=c.squad()[9]
-	p.loan={"parent":c.club_id,"trust":c.trust}
+	p.loan={"parent":c.club_id,"trust":c.trust,"minutes":0}
+	if short_term: p.loan.end=c.week+5
 	p.erase("listed")
 	p.erase("coach_review")
 	c.Market._swap(c,c.club_id,host,9,0)

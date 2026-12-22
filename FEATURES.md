@@ -1,5 +1,6 @@
-# Football Empire 0.8.0
+# Football Empire 0.8.1
 
+- Domestic negotiations include duration, rejection and optional senior performance bonuses. Six-round loans can be extended after 180 minutes.
 - Six targeted drills, weekly manager conversations and direct squad comparisons.
 - Domestic transfer requests, wage counters and season loans with automatic returns.
 - Youth and senior experience improves selection. A personal journal tracks milestones, awards and reputation.

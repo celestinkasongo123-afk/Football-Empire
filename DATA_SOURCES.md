@@ -118,3 +118,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.7.11 coach targets use in-game performances and original reward rules.
 
 0.8.0 uses original simulation rules for negotiation, loans, reputation and international experience. No new external assets.
+
+0.8.1 uses original simulated wage adjustments, performance awards and loan rules.

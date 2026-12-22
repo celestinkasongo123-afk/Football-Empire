@@ -1,3 +1,7 @@
+# Verification for 0.8.1 private
+
+Godot 4.7.2 on Linux passed terms, navigation, flow, pathway and career_test. The ten-season run simulated 1,320 matches. The Windows pack passed the 22-player smoke check and terms suite in Linux Godot. Both 1080p screenshots were inspected using Mesa llvmpipe. Native Windows and physical controller testing remain outstanding.
+
 # Verification for 0.8.0 private
 
 Linux Godot 4.7.2 passed pathway, pathway_awards, navigation, international, travel6, selection6, coach, academy, career_test and retirement during development. The Windows pack passed the 22-player smoke test and full loan season under Linux Godot. Reviewed five 1080p Mesa llvmpipe captures. Native Windows and physical controller untested.
