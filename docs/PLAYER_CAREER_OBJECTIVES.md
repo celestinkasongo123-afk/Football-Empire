@@ -2,6 +2,13 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.8.2
+
+- [x] Add an agent inbox for expiring offers, extension eligibility and selection feedback. Keep messages across reloads without duplicates.
+- [x] Agree on playing time before joining. Compare promised minutes with actual minutes and allow the player to request a review.
+
+Covered by tests/inbox.gd and tests/navigation.gd.
+
 ## Delivered in 0.8.1
 
 - [x] Compare one, two and three year domestic contracts. Keep wage counters independent of duration. Test directional access and rejection in navigation.gd.
@@ -11,7 +18,5 @@ Use the master directive and player feedback to pick a playable change for each 
 ## Open objectives
 
 - [ ] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.
-- [ ] Add an agent inbox for expiring offers, extension eligibility and selection feedback. Keep messages across reloads without duplicates.
-- [ ] Agree on playing time before joining. Compare promised minutes with actual minutes and allow the player to request a review.
 - [ ] Let a loan host make a permanent bid. Test rejection, acceptance, affordability and the fate of both players.
 - [ ] Add position-specific match challenges. Reward defending, chance creation and finishing in proportion to minutes available.

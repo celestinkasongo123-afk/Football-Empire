@@ -1,5 +1,6 @@
-# Football Empire 0.8.1
+# Football Empire 0.8.2
 
+- Agent messages with unread counts and links to offers, selection and loans. Optional playing-time clauses affect selection and support shortfall reviews.
 - Domestic negotiations include duration, rejection and optional senior performance bonuses. Six-round loans can be extended after 180 minutes.
 - Six targeted drills, weekly manager conversations and direct squad comparisons.
 - Domestic transfer requests, wage counters and season loans with automatic returns.

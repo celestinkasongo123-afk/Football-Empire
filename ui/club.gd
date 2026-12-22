@@ -36,6 +36,7 @@ func development(a):
 	var p = c.squad()[9]
 	a.clear("club")
 	a.header("Development    /    "+p.name)
+	a.button("Inbox   /   %d"%c.Inbox.unread(c),927,inbox.bind(a),108,310)
 	a.button("My career",927,pathway.bind(a),675,263)
 	if not a.Academy.active(c): a.button("Coach review",927,coach_review.bind(a),986,808)
 	a.rect(108,240,830,630,a.PANEL)
@@ -56,7 +57,7 @@ func development(a):
 			a.button(DRILLS[i],416+86*i,drill.bind(a,i),986,808)
 	else:
 		a.label("Next session available after the match.",986,415,28,a.DIM)
-	a.button("Back",927,a.hub)
+	a.button("Back",927,a.hub,435,215)
 
 func drill(a,index):
 	a.career.train(index)
@@ -117,6 +118,11 @@ func review(a,index,years=0,incentive=false):
 		a.button("Switch to guaranteed pay" if incentive else "Compare performance bonus",633,review.bind(a,index,years,not incentive),108,820)
 	if offer.has("reply"): a.label(offer.reply,973,646,28,a.LIME,830)
 	else: a.button("Ask for 12% more",633,counter.bind(a,index,years,incentive),973,835)
+	if not offer.get("academy",false):
+		var choice=offer.get("minutes",0)
+		for i in 3:
+			var caption=["No minutes clause","180 min   /   6 rounds","360 min   /   −5% wage"][i]
+			a.button(("•  " if choice==180*i else "")+caption,722,set_minutes.bind(a,index,years,incentive,i*180),108+i*574,550,65)
 	a.button("Back to offers",812,transfers.bind(a),108,540)
 	a.button("Reject offer",812,reject_offer.bind(a,index),682,540)
 	if c.budgets[offer.club]>=deal.fee+deal.bonus+deal.reward:
@@ -379,6 +385,11 @@ func pathway(a,tab=0,page=0):
 				a.label("Ask for minutes at 6.80 form or better for +3 trust. Below that you lose 2.",149,595,27,a.DIM,1580)
 				a.button("Ask for more minutes",699,act.bind(a,Pathway.talk.bind(c,true),1),149,775)
 				a.button("Commit to training   /   +1 trust",699,act.bind(a,Pathway.talk.bind(c,false),1),965,775)
+			var r=p.get("promise",{})
+			if not r.is_empty():
+				a.label("%d/%d min   •   %d/6 rounds   •   %s"%[r.played,r.target,r.rounds,"Paused on loan" if p.has("loan") else r.status],144,794,27,a.LIME)
+				if r.status=="Shortfall" and not p.has("loan"):
+					a.button("Request review",785,act.bind(a,c.Inbox.review.bind(c),1),1164,555,65)
 		2:
 			a.label("£%d per week    /    %d seasons left"%[c.wage,c.years],149,350,37,a.LIME,1570,true)
 			a.button("Transfer centre",915,transfers.bind(a),1164,644)
@@ -422,3 +433,38 @@ func pathway(a,tab=0,page=0):
 				a.home.type(a,log[page*6+i],149,448+i*63,29,1580)
 			if page>0: a.button("Newer",915,pathway.bind(a,4,page-1),1164,310)
 			if log.size()>6*(page+1): a.button("Older",915,pathway.bind(a,4,page+1),1490,318)
+
+func set_minutes(a,index,years,incentive,minutes):
+	a.career.offers[index].minutes=minutes
+	a.career._save()
+	review(a,index,years,incentive)
+
+func inbox(a,page=0):
+	var c=a.career
+	var mail=c.Inbox.rows(c)
+	a.clear("club")
+	a.header("Agent inbox    /    %d unread"%c.Inbox.unread(c))
+	a.button("Development",910,development.bind(a),108,430)
+	if mail.is_empty(): a.label("Selection and contract updates will appear here after your next match.",112,270,31)
+	for i in mini(5,mail.size()-page*5):
+		var m=mail[page*5+i]
+		var y=223+i*130
+		a.rect(108,y,1700,119,a.PANEL)
+		a.label(m.date,136,y+18,24,a.DIM)
+		a.home.type(a,("•   " if not m.read else "")+m.title,325,y+10,32,1030,a.LIME if not m.read else a.PAPER,true)
+		a.home.type(a,m.body,136,y+64,25,1250,a.PAPER)
+		a.button(m.link,y+22,open_mail.bind(a,m),1410,370)
+	if page>0: a.button("Newer",910,inbox.bind(a,page-1),573,340)
+	if mail.size()>5*(page+1): a.button("Older",910,inbox.bind(a,page+1),940,340)
+	if c.Inbox.unread(c)>0: a.button("Mark all read",910,read_all.bind(a,page),1310,498)
+
+func read_all(a,page):
+	for m in a.career.Inbox.rows(a.career): m.read=true
+	a.career._save()
+	inbox(a,page)
+
+func open_mail(a,m):
+	m.read=true
+	a.career._save()
+	if m.link=="Offers": transfers(a)
+	else: pathway(a,2 if m.link=="Agent" else 1)

@@ -1,4 +1,6 @@
-# Football Empire 0.8.1
+# Football Empire 0.8.2
+
+Open Development → Inbox to see agent updates. Choose 180 or 360 minutes in a senior domestic offer. The 360-minute option costs 5% of weekly pay. Track six league rounds in My career → Manager and request a review after a shortfall.
 
 Transfer centre → Review offer lets you change contract length, compare bonus packages or decline. My career → Agent offers six-round loans. Return before your final loan fixture to extend after 180 minutes.
 

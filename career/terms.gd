@@ -5,6 +5,7 @@ static func quote(offer,years,incentive):
 	var deal=offer.duplicate(true)
 	deal.years=years
 	deal.wage=roundi(offer.wage*(1.0+0.05*(years-offer.years)))
+	if offer.get("minutes",0)==360: deal.wage=roundi(deal.wage*0.95)
 	deal.reward=0
 	if incentive:
 		deal.bonus=offer.bonus/2

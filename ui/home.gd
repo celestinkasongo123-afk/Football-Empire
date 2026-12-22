@@ -184,7 +184,7 @@ func dashboard(a,tab="Central"):
 		tile(a,x,y,343,80,actions[i][1])
 		type(a,actions[i][0],x+24,y+15,32,307,WHITE,true)
 	var who = c.squad()[9].name if player else c.club
-	footer(a,"SAVE FAILED   •   CHECK DISK" if c.save_error else "AUTOSAVE ON     /     ROUND %02d OF %02d"%[c.week,c.rounds()],c.save_error)
+	footer(a,"SAVE FAILED   •   CHECK DISK" if c.save_error else (("INBOX  %d     /     "%c.Inbox.unread(c)) if player and c.Inbox.unread(c)>0 else "")+"AUTOSAVE ON     /     ROUND %02d OF %02d"%[c.week,c.rounds()],c.save_error)
 	a.first = play
 	play.grab_focus()
 	if tab!="Central":

@@ -81,6 +81,7 @@ static func accept(c, index: int,years=0,incentive=false) -> bool:
 		r.moved = c.week
 	c.club_id = deal.club
 	c.Terms.install(c,deal)
+	c.Inbox.install(c,deal)
 	c.squad()[9].erase("coach_review")
 	c.squad()[9].erase("listed")
 	c.wage = deal.wage

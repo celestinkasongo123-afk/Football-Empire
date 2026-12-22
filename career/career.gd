@@ -1,4 +1,5 @@
 extends RefCounted
+const Inbox=preload("res://career/inbox.gd")
 const Terms=preload("res://career/terms.gd")
 const Pathway=preload("res://career/pathway.gd")
 
@@ -407,6 +408,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
 		Terms.advance(self,minutes,performance)
+		Inbox.advance(self,minutes)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
 			form = lerpf(form, performance, 0.3)
@@ -443,6 +445,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Market.windows(self)
 	preload("res://career/free_agents.gd").advance(self)
 	preload("res://career/graduates.gd").rotate(self)
+	Inbox.update(self)
 	_save()
 
 func _record(index: int, scored: int, conceded: int) -> void:

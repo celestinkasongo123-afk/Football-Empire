@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2 private
+
+Added a saved agent inbox, transfer deadline alerts, selection feedback and loan extension notices. Senior domestic contract talks now include playing-time targets and a manager review after six rounds.
+
 ## 0.8.1 private
 
 Added one to three year terms, offer rejection, guaranteed or performance pay, six-round loans and earned extensions. The transfer centre tracks progress and settlement.

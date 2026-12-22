@@ -1,3 +1,7 @@
+# Verification for 0.8.2 private
+
+Godot 4.7.2 on Linux passed inbox, navigation, terms, pathway, coach and career_test. Ten seasons covered 1,320 matches. Directional checks reached all eleven contract controls and both inbox pages. The Windows pack passed the 22-player smoke and inbox tests in Linux Godot. Reviewed three 1080p captures with Mesa llvmpipe. Native Windows and physical controller untested.
+
 # Verification for 0.8.1 private
 
 Godot 4.7.2 on Linux passed terms, navigation, flow, pathway and career_test. The ten-season run simulated 1,320 matches. The Windows pack passed the 22-player smoke check and terms suite in Linux Godot. Both 1080p screenshots were inspected using Mesa llvmpipe. Native Windows and physical controller testing remain outstanding.

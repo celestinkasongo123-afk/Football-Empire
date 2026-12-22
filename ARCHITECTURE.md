@@ -118,3 +118,5 @@ career/coach.gd stores the optional coach_review on the controlled player. Caree
 career/pathway.gd uses optional fields on the controlled player for loan terms, journal, transfer requests and weekly talks. The parent squad is protected during AI exchanges. Rollover credits the host season before recalling both players. Senior appearances are counted in cups.gd and restored from previous tournament records on load.
 
 career/terms.gd quotes from the original domestic offer. Market reserves the full incentive at signing and settles once after three qualifying ratings or six league rounds. Loan minutes and the optional final round live on the player. Short recalls run after cup processing before the next week.
+
+career/inbox.gd stores mail and playing-time agreements on the player. Messages deduplicate by season, round, division, club and event. Advance counts league minutes before rollover and updates selection after roster rotation. A new permanent move replaces the agreement.

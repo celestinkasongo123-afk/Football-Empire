@@ -42,6 +42,14 @@ func run():
 	for years in [1,2,3]:
 		app.club_ui.review(app,0,years,true)
 		check("Contract %d"%years)
+	for i in 8:
+		app.career.Inbox.send(app.career,str(i),"Selection","Test","Manager")
+	app.hub("Central")
+	check("Hub with unread mail")
+	app.club_ui.inbox(app)
+	check("Inbox")
+	app.club_ui.inbox(app,1)
+	check("Older messages")
 	app.club_ui.reject_offer(app,0)
 	check("Offers after rejection")
 	app.open_career("manager")
