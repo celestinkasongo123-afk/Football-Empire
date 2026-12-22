@@ -1,5 +1,6 @@
-# Football Empire 0.7.10
+# Football Empire 0.7.11
 
+- Player Career coach reviews track consistency or attacking impact over three appearances.
 - Saved free-agent shortlist, upgrade and youth filters, and reserve rating comparisons.
 - Persistent free agents, reserve releases, manager recruitment and AI free transfers. Unattached players age and retire.
 

@@ -1,5 +1,6 @@
-# Known limitations in 0.7.10
+# Known limitations in 0.7.11
 
+- Coach reviews exclude cups and internationals. Starting another target replaces the previous result.
 - Shortlist entries expire when a player signs or retires. No alerts for departing targets.
 - Free agents stay within a single division. Clubs use fixed squad sizes and exact reserve positions. Signing costs are simplified and no bidding or wage negotiation is modelled.
 

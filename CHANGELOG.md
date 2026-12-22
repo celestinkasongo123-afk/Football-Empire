@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.11 private
+
+Player Career now offers coach targets, individual league appearance reports, dashboard progress and trust rewards.
+
 ## 0.7.10 private
 
 Added persistent scouting shortlists and free-agent filters in both careers. Managers can compare overall and potential before releasing a reserve.

@@ -406,6 +406,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if minutes>0:
 			form = lerpf(form, performance, 0.3)
 			trust = clampi(trust + roundi((performance - 6.5) * 2), 0, 100)
+			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
 		var pro = squad()[9]
 		pro.suspension = 1 if stats.size()==22 and stats[9].get("reds",0)>0 else maxi(0,pro.get("suspension",0)-1)
 		fitness = clampi(fitness + 2, 45, 100)

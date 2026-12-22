@@ -209,7 +209,12 @@ func dashboard(a,tab="Central"):
 		type(a,"U18    %d G     /     %d A"%[youth_stats.goals,youth_stats.assists],851,511,26,423,SOFT)
 	else:
 		type(a,("GOALS   %d    /    ASSISTS   %d"%[c.season_goals,c.season_assists]) if player else ("TITLES   %d"%c.titles),851,511,26,423,SOFT)
-	type(a,"DEVELOPMENT   ›" if player else ("SQUAD TRAINED" if c.trained else "TRAIN SQUAD   ›"),851,566,30,414,LIME)
+	var dev_title="DEVELOPMENT   ›"
+	if player:
+		var review=preload("res://career/coach.gd").report(c)
+		if not review.is_empty():
+			dev_title="DEV   /   TARGET %d OF 2   ›"%review.hits if review.active else "DEV   /   REVIEW READY   ›"
+	type(a,dev_title if player else ("SQUAD TRAINED" if c.trained else "TRAIN SQUAD   ›"),851,566,30,414,LIME)
 	tile(a,1326,237,500,395,a.academy_ui.show.bind(a,true) if in_academy else a.hub.bind("League"))
 	type(a,"U18 TABLE" if in_academy else "LEAGUE TABLE",1354,251,38,320,WHITE,true)
 	type(a,"P       PTS",1690,263,24,126,SOFT)

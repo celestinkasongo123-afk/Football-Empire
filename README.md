@@ -1,4 +1,6 @@
-# Football Empire 0.7.10
+# Football Empire 0.7.11
+
+Player Career → Development → Coach review. After promotion, pick a target for three senior league appearances. Meet it twice for extra trust. Open Development again to see the result and choose a new focus.
 
 In Transfers → Free agents, shortlist targets for later. Upgrades shows affordable improvements at matching reserve positions, even outside a signing window. Under 23 ranks young players by potential.
 

@@ -36,6 +36,7 @@ func development(a):
 	var p = c.squad()[9]
 	a.clear("club")
 	a.header("Development    /    "+p.name)
+	if not a.Academy.active(c): a.button("Coach review",927,coach_review.bind(a),986,808)
 	a.rect(108,240,830,630,a.PANEL)
 	a.label("%s     /     %s foot     /     Age %d"%[p.nation,p.foot,p.age],146,275,26,a.DIM,730)
 	a.label("%.1f OVR     /     %d potential"%[c.skill,p.potential],146,338,39,a.LIME,780,true)
@@ -273,3 +274,39 @@ func sign_free(a,id):
 		a.career._save()
 		transfers(a,"Signed on a free transfer. Check the log for squad changes.")
 	else: agents(a)
+
+const Coach=preload("res://career/coach.gd")
+
+func accept_target(a,impact):
+	Coach.start(a.career,impact)
+	coach_review(a)
+
+func coach_review(a):
+	var c=a.career
+	var r=Coach.report(c)
+	var plan=c.match_plan()
+	a.clear("club")
+	a.header("Coach review    /    "+c.squad()[9].name)
+	a.rect(108,220,1700,162,a.PANEL)
+	a.home.type(a,"%s    /    %s    •    Trust %d    •    Fitness %d"%[plan.status,plan.role,c.trust,c.fitness],142,239,38,1600,a.LIME,true)
+	a.home.type(a,plan.reason,142,311,27,1600,a.PAPER)
+	a.label("Meet your target in two of three senior league appearances at this club.",110,409,32,a.PAPER,1680,true)
+	if not r.is_empty():
+		var title="Goal or assist" if r.impact else "Rating of 6.5 or higher"
+		var outcome="In progress" if r.active else ("Achieved    +%d trust"%r.bonus if r.hits>=2 else "Target missed")
+		a.label("%s    /    %d of 2    •    %s"%[title,r.hits,outcome],110,477,30,a.LIME)
+		for i in r.games.size():
+			var g=r.games[i]
+			var y=542+i*72
+			a.rect(108,y,1700,67,a.PANEL)
+			a.home.type(a,g.opponent,141,y+10,30,585,a.PAPER,true)
+			a.label("%d min      %.2f rating      %d G      %d A"%[g.minutes,g.rating,g.goals,g.assists],770,y+13,27)
+			a.label("Met" if g.hit else "Missed",1580,y+11,28,a.LIME if g.hit else a.DIM)
+	else:
+		a.label("Choose a focus before your next appearance.",110,530,36,a.LIME)
+		a.label("Played and simulated league games count. Unused substitute appearances are skipped.",110,608,26,a.DIM)
+		a.label("Changing clubs ends the review. Trust is capped at 100.",110,670,26,a.DIM)
+	if not r.get("active",false):
+		a.button("Consistency    /    6.5+ rating    •    +4 trust",801,accept_target.bind(a,false),108,834)
+		a.button("Impact    /    Goal or assist    •    +6 trust",801,accept_target.bind(a,true),972,836)
+	a.button("Development",920,development.bind(a))

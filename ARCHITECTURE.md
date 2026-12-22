@@ -112,3 +112,5 @@ Graduates.finish runs after aging senior rosters. It snapshots selected 17-year-
 FreeAgents stores unsigned players under the league legacy dictionary. Graduates release displaced reserves there. Manager scouting adds an annual intake when opened. AI clubs compare rating improvements in weeks two and thirteen. Recruitment transfers a single player dictionary, releases a reserve and deducts the signing cost.
 
 Free-agent tracking uses an optional tracked flag on unsigned entries. Free.browse sorts filtered arrays without reordering the saved market.
+
+career/coach.gd stores the optional coach_review on the controlled player. Career.advance records senior league minutes. Both transfer routes clear the review.

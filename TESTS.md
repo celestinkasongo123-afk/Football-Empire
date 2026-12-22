@@ -1,3 +1,7 @@
+# Verification for 0.7.11 private
+
+Linux Godot 4.7.2 passed coach, selection6, academy, travel6 and navigation. The Dortmund transfer cleared an active target. The Windows pack passed the 22-player smoke test and coach suite under Linux Godot. Reviewed the 1080p llvmpipe capture. Native Windows untested.
+
 # Verification for 0.7.10 private
 
 Godot 4.7.2 on Linux passed agents, navigation and pad. All four market views passed directional reachability. The exported pack passed the 22-player smoke test and agents suite under Linux Godot. Inspected the 1080p Mesa llvmpipe capture. Native Windows and physical controllers untested.

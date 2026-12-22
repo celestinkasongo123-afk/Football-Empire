@@ -75,6 +75,7 @@ static func accept(c, index: int) -> bool:
 		r.erase("session")
 		r.moved = c.week
 	c.club_id = deal.club
+	c.squad()[9].erase("coach_review")
 	c.wage = deal.wage
 	c.years = deal.years
 	c.earnings += deal.bonus
