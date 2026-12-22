@@ -1,3 +1,7 @@
+# Verification for 0.7.9 private
+
+Linux Godot 4.7.2 passed agents, graduates and career_test with isolated saves. The ten-season run simulated 1,320 matches. The exported Windows pack passed the 22-player smoke test and free-agent suite under Linux Godot. Reviewed the 1080p market capture from Mesa llvmpipe. Native Windows remains untested.
+
 # Verification for 0.7.8 private
 
 Linux Godot 4.7.2 passed seven targeted suites during development (graduates, academy, prospects, grounds, career_test, world6 and retirement). The exported Windows pack loaded under Linux Godot and passed the 22-player smoke test and graduates test. The Belgian scenario uses scripted opening scores and simulated league rounds. It verified 16 first-class graduates, 16 league debuts by round six, two intakes, preserved registered IDs and reload. Captured 1080p with Mesa llvmpipe. Native Windows and target hardware remain unverified.

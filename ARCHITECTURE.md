@@ -108,3 +108,5 @@ The academy profile owns the current intake, programme, trials by season, award 
 Grounds resolves a home club key to a venue. Stadium uses the original modular stands for open terraces and manual overrides. Arena builds connected blocks and radial corners, batches supporters by allegiance and adds the academy campus. Preview cameras update on the menu while match processing is disabled.
 
 Graduates.finish runs after aging senior rosters. It snapshots selected 17-year-olds, promoting a copy with the same ID and age 18. Graduates.rotate swaps formation slots after the transfer window update. Legacy records the debut on the first credited league appearance. Graduates.report joins snapshots to senior rosters and league records by ID.
+
+FreeAgents stores unsigned players under the league legacy dictionary. Graduates release displaced reserves there. Manager scouting adds an annual intake when opened. AI clubs compare rating improvements in weeks two and thirteen. Recruitment transfers a single player dictionary, releases a reserve and deducts the signing cost.

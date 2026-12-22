@@ -92,7 +92,8 @@ func transfers(a,note=""):
 	a.label(note,110,866,25,a.LIME,1630)
 	a.button("Back",925,a.hub,108,440)
 	a.button("World scouting",925,a.global_ui.show_panel.bind(a,1,3),566,383)
-	a.button("Transfer log",925,log_screen.bind(a),970,840)
+	a.button("Transfer log",925,log_screen.bind(a),970,400)
+	a.button("Free agents",925,agents.bind(a),1390,420)
 
 func review(a,index):
 	var c = a.career
@@ -206,3 +207,52 @@ func appoint(a):
 		return
 	a.career = coach
 	a.hub()
+
+const Free = preload("res://career/free_agents.gd")
+
+func agents(a,index=0):
+	var c=a.career
+	if c.mode=="manager" and c.legacy.get("agent_year",0)!=c.season:
+		Free.intake(c)
+		c._save()
+	var rows=Free.pool(c)
+	a.clear("offer")
+	a.header("Transfers   /   Free agents")
+	a.button("Transfer centre",909,transfers.bind(a),108,430)
+	if rows.is_empty():
+		a.label("No players available. Check again after the next academy intake.",108,300,31)
+		return
+	var e=rows[index]
+	var p=e.player
+	a.rect(108,240,594,615,a.PANEL)
+	a.home.type(a,"UNATTACHED    /    "+p.position,139,273,27,525,a.LIME)
+	a.home.type(a,p.name,139,340,44,532,a.PAPER,true)
+	a.home.type(a,"Age %d     •     %d OVR     •     %d POT"%[p.age,p.rating,p.potential],139,422,26,526)
+	a.home.type(a,"From "+c.CLUBS[e.from] if e.from>=0 else "Independent player",139,482,27,530,a.DIM)
+	a.home.type(a,"Signing cost    £%d"%Free.cost(p),139,554,29,530,a.LIME)
+	var slot=Free.opening(c,c.club_id,e)
+	if c.mode=="manager":
+		if slot>=0 and c.Market.open(c):
+			a.home.type(a,"Releases "+c.squad()[slot].name,139,635,26,522,a.DIM)
+			a.button("Sign and release",736,sign_free.bind(a,p.id),139,527)
+		else:
+			a.label("No eligible opening or closed window",139,682,24,a.DIM,525)
+	else:
+		a.label("Your club handles recruitment.",139,682,24,a.DIM,525)
+	var start=index/8*8
+	for n in mini(rows.size()-start,8):
+		var row=rows[start+n].player
+		var y=240+n*78
+		a.rect(729,y,1080,73,a.PANEL if n%2==0 else a.INK)
+		var tone=a.LIME if start+n==index else a.PAPER
+		a.home.type(a,row.position,759,y+15,27,100,tone)
+		a.home.type(a,row.name,885,y+13,30,600,tone,true)
+		a.home.type(a,"%d OVR"%row.rating,1603,y+15,27,190,tone)
+	a.button("Previous",909,agents.bind(a,posmod(index-1,rows.size())),750,430)
+	a.button("Next",909,agents.bind(a,(index+1)%rows.size()),1200,430)
+
+func sign_free(a,id):
+	if a.career.mode=="manager" and Free.recruit_free(a.career,a.career.club_id,id):
+		a.career._save()
+		transfers(a,"Signed on a free transfer. Check the log for squad changes.")
+	else: agents(a)

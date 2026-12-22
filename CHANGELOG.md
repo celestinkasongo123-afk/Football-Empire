@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.9 private
+
+Added the free-agent market, AI recruitment and the manager signing screen.
+
 ## 0.7.8 private
 
 Added youth recruitment at season rollover, staggered senior starts, debut news and a Graduates browser. Academy development continues after the controlled player joins the first team.

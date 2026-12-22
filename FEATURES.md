@@ -1,4 +1,6 @@
-# Football Empire 0.7.8
+# Football Empire 0.7.9
+
+- Persistent free agents, reserve releases, manager recruitment and AI free transfers. Unattached players age and retire.
 
 - Clubs can sign a standout U18 graduate, develop them in senior matches and track their league debut, career totals and rating growth after your own promotion.
 

@@ -110,3 +110,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.7.7 extends the manually curated home-ground directory to 442 active clubs using common or historical club associations. It is not an official fixture or stadium dataset. Buildings, crowd mosaics, attendance and capacity are original procedural approximations. Prospect abilities, coaching roles, scouting interest, trial performance targets and contract terms are simulated.
 
 0.7.8 youth recruitment, roster departures and subsequent senior careers are fictional simulation outcomes. No new external data or assets.
+
+0.7.9 unattached players are existing simulated reserves or generated from internal names and ratings. Fees and signings are fictional.

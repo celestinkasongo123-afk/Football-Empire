@@ -433,6 +433,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		_rollover()
 		Universe.preseason(self)
 	Market.windows(self)
+	preload("res://career/free_agents.gd").advance(self)
 	preload("res://career/graduates.gd").rotate(self)
 	_save()
 
@@ -473,6 +474,9 @@ func _rollover() -> void:
 	records.append(line)
 	_reset_objective()
 	Development.age_squads(self)
+	for entry in preload("res://career/free_agents.gd").pool(self).duplicate():
+		entry.player.age+=1
+		if entry.player.age>36: legacy.unsigned.erase(entry)
 	preload("res://career/graduates.gd").finish(self)
 	if mode == "player":
 		earnings += wage * 8

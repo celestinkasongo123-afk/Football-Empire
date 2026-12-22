@@ -1,4 +1,6 @@
-# Football Empire 0.7.8
+# Football Empire 0.7.9
+
+Open Transfers → Free agents. In Manager Career, compare the fee and outgoing reserve before choosing Sign and release. Signing windows are rounds 1–3 and 12–14. Player Career lets you track releases and completed moves through the transfer log.
 
 Open Academy Progress → Graduates or Academy History → Graduates. Browse former U18 players, their first senior league fixture and their senior league totals. First classes appear after season rollover.
 

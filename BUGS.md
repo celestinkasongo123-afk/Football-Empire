@@ -1,6 +1,8 @@
-# Known limitations in 0.7.8
+# Known limitations in 0.7.9
 
-- Up to one prospect per club enters an 18-player squad each season by replacing a generated reserve. Released players have no free-agent pool. Rotation uses simplified five-round cycles. New intakes run while you remain in your original division in Player Career. Moving abroad retains the existing graduation archive.
+- Free agents stay within a single division. Clubs use fixed squad sizes and exact reserve positions. Signing costs are simplified and no bidding or wage negotiation is modelled.
+
+- Up to one prospect per club enters an 18-player squad each season by replacing a generated reserve. Rotation uses simplified five-round cycles. New intakes run while you remain in your original division in Player Career. Moving abroad retains the existing graduation archive.
 
 - Simulation uses generated talent, approximate event attribution and simplified transfers. Existing saves start tracking other youth players when the new system loads. Prior seasons cannot be reconstructed.
 - Stadium geometry, seating and attendance are illustrative. Venue names include historical associations. Current sponsorships, ground sharing and temporary moves are unverified. The four views are available during preview only.

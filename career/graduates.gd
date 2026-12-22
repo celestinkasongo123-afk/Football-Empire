@@ -43,6 +43,7 @@ static func finish(c):
 		newcomer.number = slot+1
 		newcomer.graduate = c.season
 		var released = squad[slot]
+		preload("res://career/free_agents.gd").release(c,released,club)
 		squad[slot] = newcomer
 		r.graduates.push_front({"id":best.id,"name":best.name,"position":best.position,"club":c.CLUBS[club],
 			"year":c.season,"rating":best.rating,"apps":best.apps,"goals":best.goals,"assists":best.assists})
