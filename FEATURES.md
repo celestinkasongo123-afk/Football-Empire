@@ -1,5 +1,6 @@
-# Football Empire 0.8.3
+# Football Empire 0.8.4
 
+- Live role objectives scale to allocated minutes, with full-time trust feedback and personal milestones.
 - Domestic loan reports, performance-based permanent bids, affordability checks and automatic expiry.
 - Agent messages with unread counts and links to offers, selection and loans. Optional playing-time clauses affect selection and support shortfall reviews.
 - Domestic negotiations include duration, rejection and optional senior performance bonuses. Six-round loans can be extended after 180 minutes.

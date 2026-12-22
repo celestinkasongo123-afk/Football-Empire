@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4 private
+
+Added two match targets per played senior league fixture, scaled for substitutes. Track live actions and see the trust reward at full time.
+
 ## 0.8.3 private
 
 Domestic loan hosts can offer a permanent transfer. A loan report displays qualification, finances and the exchange player. An actionable inbox message opens the report.

@@ -1,3 +1,7 @@
+# Verification for 0.8.4 private
+
+Godot 4.7.2 on Linux passed challenge, selection6, flow, career_test and coach. The ten-season run covered 1,320 matches. Linux Godot loaded the Windows pack for the 22-player smoke and challenge tests. Inspected two 1080p Mesa llvmpipe captures. The report uses scripted player statistics. Native Windows untested.
+
 # Verification for 0.8.3 private
 
 Linux Godot 4.7.2 passed buyout, navigation, terms, pathway, inbox and career_test. Tested purchase, decline, expiry, low ratings, budget rejection, both identities and reload. Ten seasons covered 1,320 matches. The Windows pack passed a 22-player smoke check and buyout suite in Linux Godot. Inspected the 1080p Mesa llvmpipe offer capture. Native Windows remains unverified.

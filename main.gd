@@ -281,6 +281,9 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.say("Trial   •   5 passes, 2 stops or a goal contribution",4.0)
 	if mode=="player" and not national and not fixture.get("academy",false):
 		career.Selection.enter(career,game,career.match_plan())
+		if fixture.is_empty():
+			preload("res://career/challenge.gd").start(game.stats[9],career.squad()[9].position)
+			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
 	if show_intro: preview_match()
 	else: hud()
@@ -412,6 +415,9 @@ func score_codes(left:String,right:String) -> Array:
 	if codes[0]==codes[1]: codes[1]=codes[1].left(2)+("1" if codes[0].ends_with("2") else "2")
 	return codes
 
+const ChallengeUI=preload("res://ui/challenge.gd")
+var objective_label
+
 func hud():
 	if page=="preview": begin_play()
 	clear("match")
@@ -428,6 +434,7 @@ func hud():
 	rect(60,927,506,85,INK)
 	status = home.type(self,"",84,942,34,475,PAPER,true)
 	bar = rect(60,1007,506,9,LIME)
+	objective_label=ChallengeUI.live(self) if game.mode=="player" and cup_fixture.is_empty() else null
 	radar = preload("res://ui/radar.gd").new()
 	radar.game = game
 	put(radar,834,872,252,163)
@@ -467,6 +474,7 @@ func _process(delta):
 		var shirt = game.lineup[game.controlled].get("shirt",game.lineup[game.controlled].number) if game.lineup.size() else game.controlled+1
 		status.text = "#%02d    %s    /    %s"%[shirt,nameplate,game.camera_name]
 		bar.size.x = 506*game.stamina
+		if objective_label: ChallengeUI.refresh(objective_label,game.stats[9])
 		notice.text = game.message
 		if drill and game.waiting:
 			notice.text = "L  /  X     Cross into the box"
@@ -623,6 +631,7 @@ func result_screen():
 		y+=63
 	if game.mode=="player":
 		label("Your goals   %d     /     Assists   %d     /     Rating   %.1f"%[game.goals,game.assists,game.stats[9].rating],110,752,32,LIME)
+		if cup_fixture.is_empty(): ChallengeUI.report(self)
 	if cup_fixture.get("trial",false):
 		var report = Academy.record(career).trials[career.season]
 		var grade = "Passed    /    +3 merit" if report.passed else "Trial complete"

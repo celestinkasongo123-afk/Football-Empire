@@ -1,5 +1,6 @@
-# Known limitations in 0.8.3
+# Known limitations in 0.8.4
 
+- Match challenges cover played senior league games only. Targets use minutes allocated on entry. Sending off the player cancels trust rewards.
 - Loan purchases use fixed terms and are available during the loan, including outside ordinary transfer windows. The returning exchange player stays at the parent club. For older saves the rating average starts with the first appearance in this version.
 - The inbox retains 40 messages. Links open current screens, so expired offers cannot be recovered. Minutes clauses cover senior domestic transfers and pause during loans. A review increases trust without guaranteeing starts.
 - Negotiated durations and incentives apply to incoming domestic offers only. Unused rounds count against the bonus. An extension must be accepted before the final short-loan fixture. Existing contracts still renew automatically at expiry.

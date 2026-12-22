@@ -122,3 +122,5 @@ career/terms.gd quotes from the original domestic offer. Market reserves the ful
 career/inbox.gd stores mail and playing-time agreements on the player. Messages deduplicate by season, round, division, club and event. Advance counts league minutes before rollover and updates selection after roster rotation. A new permanent move replaces the agreement.
 
 career/buyout.gd tracks loan ratings through Terms.advance. A funded bid lives inside the loan. Acceptance settles fees and ownership without swapping players again. Recall discards outstanding bids.
+
+career/challenge.gd attaches targets to the controlled match stats after substitution setup. Settlement reads the same row in Career.advance and guards against repeats. ui/challenge.gd handles presentation independently.

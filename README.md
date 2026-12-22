@@ -1,4 +1,6 @@
-# Football Empire 0.8.3
+# Football Empire 0.8.4
+
+Player Career → play a senior league fixture. Check the two objectives above the player name. Each target can earn one manager trust point at full time. A red card cancels the bonus. Every ten completed objectives earns a journal entry.
 
 Player Career → Development → My career → Agent → Loan report. Reach 270 league minutes and a 6.80 average before the final loan round. If the host can afford the deal, decide before playing the last loan fixture. Declining leaves the loan intact.
 

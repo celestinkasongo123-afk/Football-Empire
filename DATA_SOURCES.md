@@ -124,3 +124,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.8.2 uses original message text and simulated contract rules.
 
 0.8.3 uses original eligibility thresholds and simulated financial terms for loan purchases.
+
+0.8.4 uses existing live match events and original role targets.

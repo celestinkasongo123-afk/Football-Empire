@@ -408,6 +408,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
 		Terms.advance(self,minutes,performance)
+		if stats.size()==22: preload("res://career/challenge.gd").settle(self,stats[9])
 		Inbox.advance(self,minutes)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
