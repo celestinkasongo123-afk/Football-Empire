@@ -1,4 +1,6 @@
-# Football Empire 0.8.2
+# Football Empire 0.8.3
+
+Player Career → Development → My career → Agent → Loan report. Reach 270 league minutes and a 6.80 average before the final loan round. If the host can afford the deal, decide before playing the last loan fixture. Declining leaves the loan intact.
 
 Open Development → Inbox to see agent updates. Choose 180 or 360 minutes in a senior domestic offer. The 360-minute option costs 5% of weekly pay. Track six league rounds in My career → Manager and request a review after a shortfall.
 

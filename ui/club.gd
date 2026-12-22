@@ -397,6 +397,7 @@ func pathway(a,tab=0,page=0):
 				var expiry="through round %d"%p.loan.end if p.loan.has("end") else "until season end"
 				a.home.type(a,"On loan from "+c.CLUBS[p.loan.parent]+" "+expiry,149,470,33,1550)
 				a.label("%d league minutes played"%p.loan.get("minutes",0),149,557,31,a.LIME)
+				a.button("Permanent offer" if p.loan.has("bid") else "Loan report",532,loan_report.bind(a),1010,740)
 				if p.loan.has("end"):
 					if p.loan.minutes>=180:
 						a.button("Extend to season end",670,act.bind(a,c.Terms.extend.bind(c),2),149,820)
@@ -467,4 +468,43 @@ func open_mail(a,m):
 	m.read=true
 	a.career._save()
 	if m.link=="Offers": transfers(a)
+	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
+	elif m.link=="Loan report": pathway(a,2)
 	else: pathway(a,2 if m.link=="Agent" else 1)
+
+const Buyout=preload("res://career/buyout.gd")
+
+func loan_report(a,note=""):
+	var c=a.career
+	var loan=c.squad()[9].loan
+	a.clear("club")
+	a.header("Loan report    /    "+c.club)
+	a.rect(108,225,1700,238,a.PANEL)
+	a.home.type(a,"PARENT CLUB    /    "+c.CLUBS[loan.parent]+"     •     FINAL ROUND    %02d"%loan.get("end",c.rounds()),145,255,28,1600,a.DIM)
+	for i in 2:
+		var x=145+i*824
+		var score=loan.minutes if i==0 else Buyout.average(loan)
+		var goal=Buyout.MINUTES if i==0 else Buyout.RATING
+		var title="League minutes    %d / %d"%[score,goal] if i==0 else "Average rating    %.2f / %.2f"%[score,goal]
+		a.label(title,x,318,35,a.PAPER,765,true)
+		a.rect(x,401,745,10,a.INK)
+		a.rect(x,401,745*clampf(float(score)/goal,0,1),10,a.LIME)
+	a.button("Back to agent",905,pathway.bind(a,2),108,505)
+	if loan.has("bid"):
+		var d=loan.bid
+		a.label("Permanent contract    /    £%d transfer fee"%d.fee,111,503,40,a.LIME,1650,true)
+		a.label("£%d per week    •    %d years    •    £%d signing bonus"%[d.wage,d.years,d.bonus],111,595,31)
+		a.home.type(a,"Sign before the final loan match. "+c.rosters[loan.parent][9].name+" will stay at "+c.CLUBS[loan.parent]+".",111,681,28,1650)
+		a.label(note,111,772,26,a.LIME,1650)
+		a.button("Decline and stay on loan",905,resolve_bid.bind(a,false),640,575)
+		a.button("Sign permanently",905,resolve_bid.bind(a,true),1240,568)
+	else:
+		var message="Reach both targets before the final fixture to qualify for a permanent offer."
+		if loan.get("declined",false): message="Offer declined. Your loan continues until the agreed return date."
+		elif loan.get("unfunded",false): message="Your host cannot currently afford the transfer."
+		a.home.type(a,message,110,533,32,1650,a.PAPER,true)
+		a.label("Offers depend on the host club’s budget. Only senior league appearances count.",110,645,27,a.DIM,1650)
+
+func resolve_bid(a,accept):
+	if Buyout.decide(a.career,accept): pathway(a,2)
+	else: loan_report(a,"The club can no longer complete this transfer.")

@@ -52,6 +52,14 @@ func run():
 	check("Older messages")
 	app.club_ui.reject_offer(app,0)
 	check("Offers after rejection")
+	var c=app.career
+	c.Pathway.loan(c,c.Pathway.hosts(c)[0],true)
+	c.squad()[9].loan.minutes=270
+	preload("res://career/buyout.gd").track(c,90,8.0)
+	app.club_ui.pathway(app,2)
+	check("Loan options")
+	app.club_ui.loan_report(app)
+	check("Permanent bid")
 	app.open_career("manager")
 	check("Manager")
 	app.career.begin("manager",12,0)

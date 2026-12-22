@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.3 private
+
+Domestic loan hosts can offer a permanent transfer. A loan report displays qualification, finances and the exchange player. An actionable inbox message opens the report.
+
 ## 0.8.2 private
 
 Added a saved agent inbox, transfer deadline alerts, selection feedback and loan extension notices. Senior domestic contract talks now include playing-time targets and a manager review after six rounds.

@@ -122,3 +122,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.8.1 uses original simulated wage adjustments, performance awards and loan rules.
 
 0.8.2 uses original message text and simulated contract rules.
+
+0.8.3 uses original eligibility thresholds and simulated financial terms for loan purchases.

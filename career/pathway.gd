@@ -84,6 +84,7 @@ static func recall(c):
 	var p=c.squad()[9]
 	if not p.has("loan"): return
 	var parent=p.loan.parent
+	if p.loan.has("bid"): c.Inbox.send(c,"expired","Loan offer expired","No contract was signed. You have returned to "+c.CLUBS[parent]+".","Agent")
 	c.Market._swap(c,c.club_id,parent,9,0)
 	c.club_id=parent
 	c.trust=mini(100,p.loan.trust+maxi(0,roundi((c.form-6.5)*5)))

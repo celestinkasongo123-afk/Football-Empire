@@ -1,5 +1,6 @@
-# Known limitations in 0.8.2
+# Known limitations in 0.8.3
 
+- Loan purchases use fixed terms and are available during the loan, including outside ordinary transfer windows. The returning exchange player stays at the parent club. For older saves the rating average starts with the first appearance in this version.
 - The inbox retains 40 messages. Links open current screens, so expired offers cannot be recovered. Minutes clauses cover senior domestic transfers and pause during loans. A review increases trust without guaranteeing starts.
 - Negotiated durations and incentives apply to incoming domestic offers only. Unused rounds count against the bonus. An extension must be accepted before the final short-loan fixture. Existing contracts still renew automatically at expiry.
 - Domestic loans exchange two squad players for six rounds or through season end. No early recalls, wage splits or foreign loans. Retirement and other transfers are unavailable on loan.

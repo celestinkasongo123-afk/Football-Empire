@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.8.3
+
+- [x] Let a loan host make a permanent bid. Verify acceptance, rejection, expiry, affordability and both players in tests/buyout.gd.
+
 ## Delivered in 0.8.2
 
 - [x] Add an agent inbox for expiring offers, extension eligibility and selection feedback. Keep messages across reloads without duplicates.
@@ -18,5 +22,4 @@ Covered by tests/inbox.gd and tests/navigation.gd.
 ## Open objectives
 
 - [ ] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.
-- [ ] Let a loan host make a permanent bid. Test rejection, acceptance, affordability and the fate of both players.
 - [ ] Add position-specific match challenges. Reward defending, chance creation and finishing in proportion to minutes available.

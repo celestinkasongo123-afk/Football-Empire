@@ -23,6 +23,7 @@ static func advance(c,minutes,rating):
 	if p.has("loan"):
 		var loan=p.loan
 		loan.minutes=loan.get("minutes",0)+minutes
+		preload("res://career/buyout.gd").track(c,minutes,rating)
 		return
 	var bonus=p.get("incentive",{})
 	if bonus.get("status","")!="Active": return

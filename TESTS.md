@@ -1,3 +1,7 @@
+# Verification for 0.8.3 private
+
+Linux Godot 4.7.2 passed buyout, navigation, terms, pathway, inbox and career_test. Tested purchase, decline, expiry, low ratings, budget rejection, both identities and reload. Ten seasons covered 1,320 matches. The Windows pack passed a 22-player smoke check and buyout suite in Linux Godot. Inspected the 1080p Mesa llvmpipe offer capture. Native Windows remains unverified.
+
 # Verification for 0.8.2 private
 
 Godot 4.7.2 on Linux passed inbox, navigation, terms, pathway, coach and career_test. Ten seasons covered 1,320 matches. Directional checks reached all eleven contract controls and both inbox pages. The Windows pack passed the 22-player smoke and inbox tests in Linux Godot. Reviewed three 1080p captures with Mesa llvmpipe. Native Windows and physical controller untested.
