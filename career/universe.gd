@@ -231,6 +231,7 @@ static func move(c,key,n):
 	install(c,w)
 	c.club_id = n
 	pro.erase("coach_review")
+	pro.erase("listed")
 	if old.legacy.get("lifetime",{}).has(pro.id):
 		if c.legacy.is_empty():
 			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}

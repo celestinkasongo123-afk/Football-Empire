@@ -32,6 +32,11 @@ func run():
 	for tab in ["Central","League","Results","Season","Records","Squad"]:
 		app.hub(tab)
 		check(tab)
+	app.club_ui.development(app)
+	check("Development")
+	for section in 5:
+		app.club_ui.pathway(app,section)
+		check("My career %d"%section)
 	app.open_career("manager")
 	check("Manager")
 	app.career.begin("manager",12,0)

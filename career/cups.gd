@@ -142,6 +142,10 @@ static func international(c,key,cup,a,b,home,away,winner,score):
 		line.assists = score[3]
 		line.played = true
 	line.title = cup.teams.size()==2 and winner==p.nation
+	p.caps=p.get("caps",0)+1
+	p.international_goals=p.get("international_goals",0)+line.goals
+	if p.caps in [1,10,25,50,100]: c.Pathway.milestone(c,p.nation+"   •   Senior debut" if p.caps==1 else "%s   •   %d senior caps"%[p.nation,p.caps])
+	if line.title: c.Pathway.milestone(c,key+" winner")
 	var headline = "%s called up for %s against %s in the %s."%[p.name,p.nation,opponent[0],key]
 	if line.title: headline = "%s wins the %s with %s!"%[p.name,key,p.nation]
 	c.Legacy._story(c,headline)
@@ -212,10 +216,13 @@ static func youth_fixture(c,score=[]):
 		c.Legacy._story(c,"%s represents %s U18 against %s. Final score %d–%d."%[p.name,p.nation,rival,home,away])
 		c.trust = mini(100,c.trust+1+goals+assists)
 
+static func experience(c):
+	return minf(2,c.squad()[9].get("caps",0)*0.2)+minf(1,c.youth.filter(func(r):return r.status=="Selected").size()*0.25)
+
 static func selection_status(c,team):
 	if c.squad()[9].age<18: return "Youth prospect"
 	if c.fitness<60: return "Fitness"
-	if c.skill+2*(c.form-6.5)<maxf(69,team[1]-5): return "Outside squad"
+	if c.skill+2*(c.form-6.5)+experience(c)<maxf(69,team[1]-5): return "Outside squad"
 	return "Selected"
 
 static func national_fixture(c,key):

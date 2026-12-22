@@ -19,7 +19,7 @@ static func windows(c) -> void:
 	if not open(c):
 		c.offers = []
 	elif c.week == 12 or c.week == 1:
-		c.signed = false
+		c.signed = c.mode=="player" and c.squad()[9].has("loan")
 		if c.week == 12 or c.season > 1:
 			_ai_exchanges(c)
 		recruit(c)
@@ -48,6 +48,7 @@ static func recruit(c) -> void:
 		var fit: float = outlook - incumbent.rating + 0.5 * (incumbent.age - prospect.age)
 		if tracked:
 			fit+=minf(14,reports*.28)
+		if prospect.get("listed",false): fit+=8
 		if fit < -8:
 			continue
 		var wage := salary(c, team)
@@ -76,6 +77,7 @@ static func accept(c, index: int) -> bool:
 		r.moved = c.week
 	c.club_id = deal.club
 	c.squad()[9].erase("coach_review")
+	c.squad()[9].erase("listed")
 	c.wage = deal.wage
 	c.years = deal.years
 	c.earnings += deal.bonus
@@ -101,6 +103,7 @@ static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:
 # A stronger club seeks a young successor, the other gets an immediate upgrade.
 static func _ai_exchanges(c) -> void:
 	var involved := [c.club_id]
+	if c.mode=="player" and c.squad()[9].has("loan"): involved.append(c.squad()[9].loan.parent)
 	for iteration in 3:
 		var best := 0
 		var deal := []

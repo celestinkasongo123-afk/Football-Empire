@@ -1,4 +1,6 @@
-# Football Empire 0.7.11
+# Football Empire 0.8.0
+
+Player Career → Development → My career opens Training, Manager, Agent, Country and Milestones. Use Agent to request a transfer or join a domestic loan immediately. In Transfer centre → Review offer you can counter once for a 12% weekly raise.
 
 Player Career → Development → Coach review. After promotion, pick a target for three senior league appearances. Meet it twice for extra trust. Open Development again to see the result and choose a new focus.
 

@@ -1,5 +1,7 @@
-# Known limitations in 0.7.11
+# Known limitations in 0.8.0
 
+- Domestic loans exchange two squad players through season end. No recalls, wage splits or foreign loans. Retirement and other transfers are unavailable on loan.
+- Only one fixed wage counter per domestic offer. Conversations adjust trust once per round. International pathways depend on the simulated tournament fields. Older saves recover caps from available cup records. The journal records new events only.
 - Coach reviews exclude cups and internationals. Starting another target replaces the previous result.
 - Shortlist entries expire when a player signs or retires. No alerts for departing targets.
 - Free agents stay within a single division. Clubs use fixed squad sizes and exact reserve positions. Signing costs are simplified and no bidding or wage negotiation is modelled.

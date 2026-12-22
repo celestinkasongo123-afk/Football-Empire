@@ -1,4 +1,5 @@
 extends RefCounted
+const Pathway=preload("res://career/pathway.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -202,6 +203,7 @@ func renew() -> bool:
 	if mode != "player" or signed or years >= 3:
 		return false
 	years = 3
+	squad()[9].erase("listed")
 	wage = maxi(wage, Market.salary(self, club_id))
 	earnings += wage * 2
 	offers = []
@@ -301,7 +303,7 @@ func _check_objective() -> void:
 			Development.adjust_rating(squad()[9], roundi(skill))
 
 func train(focus: int = 0) -> void:
-	if trained or focus not in range(5):
+	if trained or focus not in range(8):
 		return
 	trained = true
 	if mode == "player":
@@ -312,7 +314,7 @@ func train(focus: int = 0) -> void:
 			fitness = maxi(45, fitness - (5 if focus == 0 else 9))
 			trust = mini(100, trust + 2)
 			if focus != 0:
-				var trait_name: String = ["", "finishing", "passing", "pace"][focus]
+				var trait_name: String = ["", "finishing", "passing", "pace", "", "control", "defending", "stamina"][focus]
 				p[trait_name] = maxi(p[trait_name], mini(mini(99, p.potential + 4), p[trait_name] + 1))
 			_improve(0.32 if focus == 0 else 0.18)
 		p.fitness = fitness
@@ -404,6 +406,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
 		if minutes>0:
+			Pathway.appearance(self,personal,created)
 			form = lerpf(form, performance, 0.3)
 			trust = clampi(trust + roundi((performance - 6.5) * 2), 0, 100)
 			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
@@ -455,6 +458,7 @@ func _record(index: int, scored: int, conceded: int) -> void:
 
 func _rollover() -> void:
 	Legacy.finish(self)
+	if mode=="player": Pathway.honours(self)
 	var rows := standings()
 	Market.prize_money(self, rows)
 	var rank := rows.find(table[club_id]) + 1
@@ -473,6 +477,7 @@ func _rollover() -> void:
 	if target_met:
 		line += "   •   Target met"
 	records.append(line)
+	if mode=="player": Pathway.recall(self)
 	_reset_objective()
 	Development.age_squads(self)
 	for entry in preload("res://career/free_agents.gd").pool(self).duplicate():
@@ -605,6 +610,14 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	for key in FIELDS:
 		set(key, data[key])
 	if data.version<4: world = {} if background else Universe.create(self)
+	if kind=="player" and not squad()[9].has("caps"):
+		var pro=squad()[9]
+		pro.caps=0
+		pro.international_goals=0
+		for line in preload("res://career/cups.gd").record(self):
+			if line.status=="Selected":
+				pro.caps+=1
+				pro.international_goals+=line.goals
 	if budgets.is_empty():
 		budgets = Market.initial_budgets(self)
 	if data.version < 3:
@@ -720,6 +733,7 @@ func rename_player(value:String):
 # Reload the committed world into a separate instance so a failed write
 # cannot change the active career or share mutable league snapshots.
 func retire_to_management():
+	if mode=="player" and squad()[9].has("loan"): return null
 	if mode!="player" or squad()[9].age<18: return null
 	_save()
 	if save_error: return null

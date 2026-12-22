@@ -36,6 +36,7 @@ func development(a):
 	var p = c.squad()[9]
 	a.clear("club")
 	a.header("Development    /    "+p.name)
+	a.button("My career",927,pathway.bind(a),675,263)
 	if not a.Academy.active(c): a.button("Coach review",927,coach_review.bind(a),986,808)
 	a.rect(108,240,830,630,a.PANEL)
 	a.label("%s     /     %s foot     /     Age %d"%[p.nation,p.foot,p.age],146,275,26,a.DIM,730)
@@ -106,6 +107,8 @@ func review(a,index):
 	a.label("Stay in the U18 league with a new squad. Your current mentor programme ends." if offer.get("academy",false) else "Accepting changes your squad and fixtures immediately.",110,483,30,a.DIM,1670)
 	a.button("Back to offers",655,transfers.bind(a))
 	a.button("Sign contract",747,sign_offer.bind(a,index))
+	if offer.has("reply"): a.label(offer.reply,800,656,28,a.LIME,990)
+	else: a.button("Ask for 12% more",655,counter.bind(a,index),800,800)
 
 func sign_offer(a,index):
 	if a.career.accept_offer(index):
@@ -310,3 +313,85 @@ func coach_review(a):
 		a.button("Consistency    /    6.5+ rating    •    +4 trust",801,accept_target.bind(a,false),108,834)
 		a.button("Impact    /    Goal or assist    •    +6 trust",801,accept_target.bind(a,true),972,836)
 	a.button("Development",920,development.bind(a))
+
+const Pathway=preload("res://career/pathway.gd")
+
+func act(a,callback,tab):
+	callback.call()
+	pathway(a,tab)
+
+func counter(a,index):
+	Pathway.negotiate(a.career,index)
+	review(a,index)
+
+func pathway(a,tab=0,page=0):
+	var c=a.career
+	var p=c.squad()[9]
+	a.clear("club")
+	a.header("My career    /    "+p.name)
+	var tabs=["Training","Manager","Agent","Country","Milestones"]
+	for i in tabs.size():
+		var active=i==tab
+		var button=a.button(("" if not active else "•  ")+tabs[i],209,pathway.bind(a,i),108+i*343,329)
+		if active: button.grab_focus()
+	a.rect(108,317,1700,546,a.PANEL)
+	a.button("Development",915,development.bind(a),108,505)
+	a.button("Career hub",915,a.hub,636,505)
+	match tab:
+		0:
+			a.label("Personal session    /    Fitness %d    •    Potential %d"%[c.fitness,p.potential],149,356,38,a.LIME,1570,true)
+			a.label("Session complete. Return next round." if c.trained else "Pick one attribute for +1 and +2 trust. Costs up to 9 fitness.",149,432,29)
+			for i in 6:
+				var key=c.Development.TRAITS[i]
+				var title="%s    /    %d"%[key.capitalize(),p[key]]
+				var x=149+819*(i%2)
+				var y=515+102*(i/2)
+				if c.trained or p[key]>=mini(99,p.potential+4):
+					a.label(title+("   •   Max" if p[key]>=mini(99,p.potential+4) else ""),x,y,30,a.DIM)
+				else: a.button(title,y,act.bind(a,c.train.bind([3,1,2,5,6,7][i]),0),x,785)
+		1:
+			var d=c.match_plan()
+			var rival=c.squad()[d.reserve]
+			a.label("%s    /    Trust %d    •    Form %.2f"%[d.status,c.trust,c.form],149,350,38,a.LIME,1570,true)
+			a.home.type(a,d.role+"    /    "+d.reason,149,430,30,1570)
+			a.home.type(a,"Competition    /    %s   %d OVR     •     You   %d OVR"%[rival.name,rival.rating,p.rating],149,500,31,1570)
+			if p.get("talk_round","")==str([c.season,c.week]):
+				a.label(p.feedback,149,640,33,a.LIME)
+			else:
+				a.label("Ask for minutes at 6.80 form or better for +3 trust. Below that you lose 2.",149,595,27,a.DIM,1580)
+				a.button("Ask for more minutes",699,act.bind(a,Pathway.talk.bind(c,true),1),149,775)
+				a.button("Commit to training   /   +1 trust",699,act.bind(a,Pathway.talk.bind(c,false),1),965,775)
+		2:
+			a.label("£%d per week    /    %d seasons left"%[c.wage,c.years],149,350,37,a.LIME,1570,true)
+			a.button("Transfer centre",915,transfers.bind(a),1164,644)
+			if p.has("loan"):
+				a.home.type(a,"On loan from "+c.CLUBS[p.loan.parent]+" until season end.",149,470,33,1550)
+			elif c.signed or a.Academy.active(c):
+				a.label("Requests unavailable during academy development or after signing.",149,470,29)
+			else:
+				if not p.get("listed",false):
+					a.button("Request transfer   /   −4 trust",442,act.bind(a,Pathway.request.bind(c),2),149,775)
+				else: a.label("Listed for transfer",149,452,30,a.LIME)
+				a.label("Review offers in Transfer centre",965,457,28,a.DIM)
+				a.label("Season loans    /    Select to join immediately. Return automatically at season end.",149,558,28,a.PAPER,1580)
+				var hosts=Pathway.hosts(c)
+				if hosts.is_empty(): a.label("No suitable hosts. Windows open in rounds 1–3 and 12–14.",149,665,27,a.DIM)
+				for i in hosts.size():
+					a.button("Join "+c.CLUBS[hosts[i]],624+i*76,act.bind(a,Pathway.loan.bind(c,hosts[i]),2),149,1590,66)
+		3:
+			var youth=c.youth.filter(func(r):return r.status=="Selected").size()
+			var caps=p.get("caps",0)
+			a.label("%s    /    %d U18 games    •    %d senior caps    •    %d goals"%[p.nation,youth,caps,p.get("international_goals",0)],149,358,36,a.LIME,1580,true)
+			a.label("Experience bonus    +%.2f to selection score"%preload("res://career/cups.gd").experience(c),149,464,31)
+			a.label("Senior eligibility requires age 18 and 60 fitness. Selection also depends on form and squad strength.",149,550,26,a.DIM,1580)
+			a.button("Youth record",695,a.global_ui.international.bind(a,c.competition_key,0,true),149,775)
+			a.button("Senior record",695,a.global_ui.international.bind(a,c.competition_key),965,775)
+		4:
+			var row=c.legacy.get("lifetime",{}).get(p.id,{})
+			a.label("Reputation %d / 100    •    %d league appearances    •    %d individual awards"%[Pathway.reputation(c),row.get("apps",0),row.get("awards",0)],149,355,34,a.LIME,1590,true)
+			var log=p.get("journal",[])
+			if log.is_empty(): a.label("New milestones and awards will appear here.",149,500,30,a.DIM)
+			for i in mini(6,log.size()-page*6):
+				a.home.type(a,log[page*6+i],149,448+i*63,29,1580)
+			if page>0: a.button("Newer",915,pathway.bind(a,4,page-1),1164,310)
+			if log.size()>6*(page+1): a.button("Older",915,pathway.bind(a,4,page+1),1490,318)

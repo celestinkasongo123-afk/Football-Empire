@@ -114,3 +114,5 @@ FreeAgents stores unsigned players under the league legacy dictionary. Graduates
 Free-agent tracking uses an optional tracked flag on unsigned entries. Free.browse sorts filtered arrays without reordering the saved market.
 
 career/coach.gd stores the optional coach_review on the controlled player. Career.advance records senior league minutes. Both transfer routes clear the review.
+
+career/pathway.gd uses optional fields on the controlled player for loan terms, journal, transfer requests and weekly talks. The parent squad is protected during AI exchanges. Rollover credits the host season before recalling both players. Senior appearances are counted in cups.gd and restored from previous tournament records on load.
