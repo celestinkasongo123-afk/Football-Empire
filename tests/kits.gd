@@ -21,15 +21,16 @@ func _initialize():
 		for keeper in [false,true]:
 			model.setup(0,8,0,0,0,{"kit":kit},keeper)
 			var shirt: Color = kit.keeper if keeper else kit.shirt
-			assert(first_colour(model.torso).to_html() == shirt.to_html())
-			assert(first_colour(model.pelvis).to_html() == (Color("182239") if keeper else kit.shorts).to_html())
-			var label: Label3D = model.torso.find_children("*","Label3D",false,false)[0]
+			# Read the colours back from the material the mesh is drawn with.
+			assert(model.outfit.mesh.get_surface_count() == 1)
+			assert(worn(model,"shirt").to_html() == shirt.to_html())
+			assert(worn(model,"shorts").to_html() == (Color("182239") if keeper else kit.shorts).to_html())
 			var bg := shirt.srgb_to_linear().get_luminance()+.05
-			var ink := label.modulate.srgb_to_linear().get_luminance()+.05
+			var ink := worn(model,"ink").srgb_to_linear().get_luminance()+.05
 			assert(maxf(bg,ink)/minf(bg,ink) >= 4.5)
 	assert(patterns.size() == 6 and shirts.size() == 36)
 	print("36 club kits, shirt numbers and 1296 fixtures passed")
 	quit()
 
-func first_colour(joint: Node3D) -> Color:
-	return joint.get_child(0).mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR][0]
+func worn(model: Node3D, part: String) -> Color:
+	return model.outfit.material_override.get_shader_parameter(part)

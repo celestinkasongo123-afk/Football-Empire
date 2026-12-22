@@ -1,0 +1,45 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+// Each supporter is one upright card facing the lens. COLOR tints the shirt.
+// INSTANCE_CUSTOM: figure, phase, brightness, restlessness.
+uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D shirts : filter_linear_mipmap, repeat_disable;
+uniform float clock = 0.;
+uniform float excitement = 0.;
+uniform vec3 light : source_color = vec3(1.);
+uniform float power = 1.;
+varying flat vec2 cell;
+varying vec3 tint;
+
+void vertex() {
+	vec3 feet = MODEL_MATRIX[3].xyz;
+	float phase = INSTANCE_CUSTOM.y*6.283;
+	float figure = floor(INSTANCE_CUSTOM.x*15.99);
+	// A stand never rises as one. Each person has their own threshold.
+	float mood = excitement*1.35-INSTANCE_CUSTOM.w*.9;
+	float ripple = smoothstep(.9,1.,sin(clock*.55+feet.x*.055+feet.z*.075))*step(.18,excitement);
+	float up = step(.16,mood+ripple*.7+.12*sin(clock*1.3+phase));
+	cell = vec2(mod(figure,8.),floor(figure/8.)+up*2.);
+	vec3 side = normalize(vec3(INV_VIEW_MATRIX[0].x,0.,INV_VIEW_MATRIX[0].z));
+	vec3 rise = normalize(mix(vec3(0.,1.,0.),INV_VIEW_MATRIX[1].xyz,.42));
+	float size = .93+.13*fract(INSTANCE_CUSTOM.y*7.31);
+	float hop = up*abs(sin(clock*5.2+phase))*.17*clamp(mood,0.,1.);
+	float sway = sin(clock*(1.1+INSTANCE_CUSTOM.y)+phase)*(.012+.05*up)*UV.y;
+	float mirror = fract(INSTANCE_CUSTOM.y*13.7)>.5 ? 1. : -1.;
+	vec3 world = feet+side*(VERTEX.x*size*mirror+sway)+rise*(VERTEX.y*size+hop);
+	VERTEX = (inverse(MODEL_MATRIX)*vec4(world,1.)).xyz;
+	tint = COLOR.rgb;
+	COLOR = vec4(light*power*INSTANCE_CUSTOM.z,1.);
+}
+
+void fragment() {
+	vec2 inside = clamp(vec2(UV.x,1.-UV.y),vec2(.008),vec2(.992));
+	vec2 at = (cell+inside)/vec2(8.,8.);
+	vec4 body = texture(atlas,at);
+	// Mip averages thin people out. Keep their coverage as they shrink.
+	float level = max(0.,log2(max(length(dFdx(UV)),length(dFdy(UV)))*160.));
+	if (body.a < mix(.5,.24,clamp(level/3.5,0.,1.))) discard;
+	float cloth = texture(shirts,at+vec2(0.,.5)).r;
+	vec3 tone = body.rgb+tint*cloth*cloth*1.25;
+	ALBEDO = tone*COLOR.rgb*(.55+.45*smoothstep(.0,.5,UV.y));
+}

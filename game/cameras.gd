@@ -66,22 +66,22 @@ func _frame(game, dt: float) -> void:
 			# Cap the pan to keep the user in shot when the ball travels
 			# behind the player or switches to the far wing.
 			focus = player + Vector3(2.5, 0.95, 0) + gap.limit_length(12) * 0.16
-			location = player + (Vector3(-6, 3.4, 0) if pro else Vector3(-12, 7, 0))
+			location = player + (Vector3(-5.2, 2.55, .35) if pro else Vector3(-10, 5.4, 0))
 			location.x = maxf(location.x, -57)
-			fov = 67 if pro else 62
+			fov = 62 if pro else 58
 			response = 10
 		"Tele":
 			# Long lens from the main stand. Compensate for the near touchline.
-			location = Vector3(focus.x * 0.79, 18 + spread * 0.55, 42)
-			fov = clampf(42.0 - focus.z * 0.45 + spread * 0.4, 31, 64)
+			location = Vector3(focus.x * 0.79, 14.5 + spread * 0.55, 42)
+			fov = clampf(34.0 - focus.z * 0.38 + spread * 0.4, 25, 60)
 			if focus.z > 0:
 				fov += focus.z * 0.85
 		"Dynamic":
 			# Track possession closely, pulling wider on a quick break.
 			var pace: float = minf(1, game.flight.length() / 25)
 			focus += game.flight.slide(Vector3.UP).limit_length(22) * 0.09
-			location = Vector3(focus.x * 0.86, 11 + pace * 5 + spread * 0.6, minf(40, focus.z + 18))
-			fov = 53 + pace * 4 + minf(15, spread)
+			location = Vector3(focus.x * 0.88, 7.4 + pace * 3.2 + spread * 0.6, minf(41, focus.z + 17))
+			fov = 45 + pace * 5 + minf(17, spread)
 			response = 8.5
 		"Tactical":
 			focus = Vector3(focus.x * 0.23, 0, focus.z * 0.12)
@@ -89,8 +89,8 @@ func _frame(game, dt: float) -> void:
 			fov = 54
 			response = 3.5
 		_:
-			location = Vector3(focus.x * 0.86, 22 + spread * 0.6, minf(42, focus.z + 28))
-			fov += minf(18, spread * 0.65)
+			location = Vector3(focus.x * 0.88, 14.8 + spread * 0.6, minf(42, focus.z + 25))
+			fov = 41 + minf(20, spread * 0.65)
 	if game.camera_name not in ["Chase", "Pro"]:
 		# Back the virtual operator away as needed so a long pass doesn't
 		# strand a player-career user off-screen, even at maximum zoom.
@@ -206,13 +206,14 @@ func _replay_view(game) -> void:
 	match _angle:
 		0:
 			var pan := lerpf(-0.7, 0.7, progress())
-			offset = Vector3(sin(pan)*13, 5.4, cos(pan)*13)
+			# Pitch-side operator: long grass, tall players, floodlights behind.
+			offset = Vector3(sin(pan)*9.4, .95, cos(pan)*9.4)
 		1:
-			offset = Vector3(16, 7, -7)
+			offset = Vector3(13, 3.6, -6)
 		_:
 			offset = Vector3(-5, 19, 24)
 	view.position = (focus + offset).clamp(Vector3(-56, 0, -39), Vector3(56, 50, 39))
-	view.fov = 48 / zoom
+	view.fov = (36 if _angle == 0 else 42) / zoom
 	view.look_at(focus)
 
 func stop_replay(game) -> void:

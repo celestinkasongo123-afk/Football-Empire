@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Look := preload("res://world/athlete_look.gd")
+
 func _initialize():
 	call_deferred("run")
 
@@ -9,7 +11,8 @@ func run():
 	root.add_child(preview)
 	preview.show_kit(0,1,2)
 	var player = preview.model
-	assert(player.torso.find_children("*","Label3D",false,false)[0].text == "10")
+	assert(player.number_text == "10")
+	var ten := lettering(player)
 	assert(player.cinematic)
 	var portrait := face_vertices(player)
 	var initial_height: float = player.head.global_position.y
@@ -18,7 +21,9 @@ func run():
 		var profile := {"height_cm":203, "weight_kg":106, "shirt":99, "position":"GK",
 			"face":i, "accessory":i, "celebration":i%3}
 		preview.show_kit(i,i,i,profile)
-		assert(player.keeper and player.torso.find_children("*","Label3D",false,false)[0].text == "99")
+		assert(player.keeper and player.number_text == "99")
+		# The printed sheet itself must carry a different, visible number.
+		assert(lettering(player) != ten and ink(lettering(player)) > .06)
 		assert(player.head.global_position.y > initial_height)
 		assert(player.body.scale.x > initial_width)
 		assert(player.get_child_count() == 1)
@@ -35,9 +40,9 @@ func run():
 	player.setup(0,10,0,1,2)
 	var match_vertices := face_vertices(player)
 	assert(match_vertices > 800 and match_vertices < portrait)
-	var shared: Mesh = player.head.get_child(0).mesh
+	var shared: Mesh = player.face.mesh
 	player.setup(0,10,0,1,2)
-	assert(player.head.get_child(0).mesh == shared)
+	assert(player.face.mesh == shared)
 	player.rotation.y = 0
 	assert(not player.keeper)
 	for kind in player.DURATIONS:
@@ -66,13 +71,25 @@ func run():
 	quit()
 
 
+func lettering(player: Node3D) -> PackedByteArray:
+	var sheet: Texture2D = player.outfit.material_override.get_shader_parameter("letters")
+	return sheet.get_image().get_data()
+
+func ink(pixels: PackedByteArray) -> float:
+	var total := 0
+	for i in range(0,pixels.size(),37):
+		total += pixels[i]
+	return total/255.0/(pixels.size()/37.0)
+
 func face_vertices(player: Node3D) -> int:
-	var mesh: ArrayMesh = player.head.get_child(0).mesh
+	var mesh: ArrayMesh = player.face.mesh
+	# Skinned heads are stored where they sit on the standing body.
+	var skull: Vector3 = Look.frame(Look.BONES.find("Head")).origin
 	var arrays := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	for index in points.size():
 		assert(points[index].is_finite() and normals[index].is_finite())
-		assert(points[index].length() < .32)
+		assert(points[index].distance_to(skull) < .32)
 		assert(is_equal_approx(normals[index].length(),1.0))
 	return points.size()

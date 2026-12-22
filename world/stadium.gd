@@ -1,5 +1,7 @@
 extends Node3D
-## Static geometry is assembled in metres, then batched by mesh.
+## Venue facade. Seating, turf and supporters live in their own scripts.
+## Remaining static detail is assembled from boxes and batched per group.
+const Bowl = preload("res://world/bowl.gd")
 const WHITE := Color("#f4fff5")
 const NAVY := Color("#142339")
 const STEEL := Color("#59708b")
@@ -11,17 +13,33 @@ var boxes: Array[Transform3D] = []
 var colors: Array[Color] = []
 var rng := RandomNumberGenerator.new()
 
-var sun := DirectionalLight3D.new()
-var crowd := ShaderMaterial.new()
-var supporters: Array[MultiMesh] = []
-var quality := 2
-var elapsed := 0.0
-var skyline: MultiMeshInstance3D
-var grass := ShaderMaterial.new()
-
 const VENUES = ["Club default","Empire Park","Union Road","Riverside Ground","World Arena","Estadio del Sol","Training Centre","Academy Field"]
 const WEATHER = ["Sunny","Overcast","Rain","Evening","Night"]
-const ROWS = [0,18,14,8,25,20,0,4]
+# One column per entry in WEATHER.
+const LOOK := {
+	"pitch":[-50.,-60.,-62.,-21.,-66.],
+	"yaw":[-36.,-28.,-30.,-52.,-24.],
+	"key":[1.95,.92,.80,1.80,1.85],
+	"key_tone":["fff3df","e9eef6","d6e4f7","ffedd8","f4f6ff"],
+	"fill":[.34,.22,.26,.40,.55],
+	"fill_tone":["bcd6ff","dfe8f5","c4d8f2","b4c4f5","b9d0ff"],
+	"ambient":[.54,.80,.72,.66,.42],
+	"ambient_tone":["b9d2f5","ccd6e3","a9bccf","b4c2e6","a3b6d6"],
+	"horizon":["b9d8ee","c3ccd4","8495a5","ffb27a","16284c"],
+	"zenith":["2d6fc4","8b98a6","4b5a69","3b3f7d","04070f"],
+	"cloud":[.42,.95,1.,.55,.32],
+	"cloud_tone":["ffffff","dfe4e9","77848f","ff9d74","1c2a47"],
+	"fog":[.0004,.0009,.0030,.0009,.0022],
+	"fog_tone":["bfd8ee","c0cad3","8b9cab","b79aa6","1d3156"],
+	"lamps":[.35,1.3,2.1,2.3,3.1],
+	"soffit":[.10,.20,.34,.42,.55],
+	"led":[.92,.95,1.05,1.15,1.28],
+	"crowd":[1.02,.78,.60,.72,.56],
+	"crowd_tone":["fff6e6","e9eef5","d3deec","ffe0c8","dbe4f4"],
+	"shadow":[.92,.45,.40,.88,.62],
+	"exposure":[1.0,1.04,1.10,1.06,1.12],
+	"bloom":[.35,.35,.55,.6,.72]
+}
 var venue := 1
 var venue_name := "Empire Park"
 var club := "EMPIRE"
@@ -31,18 +49,36 @@ var fill := .91
 var capacity := 0
 var attendance := 0
 var weather := 0
-var environment := Environment.new()
-var gradient := ShaderMaterial.new()
-var rain: MultiMeshInstance3D
-var extras: Array[Node3D] = []
-var screens: Array[Label3D] = []
-var away_crowd := ShaderMaterial.new()
+var quality := 2
 var crowd_level := 2
+var elapsed := 0.0
 var match_node
 var score := Vector2i.ZERO
 var cheers := Vector2.ZERO
 
+var sun := DirectionalLight3D.new()
+var bounce := DirectionalLight3D.new()
+var environment := Environment.new()
+var gradient := ShaderMaterial.new()
+var pitch = preload("res://world/pitch.gd").new()
+var crowd = preload("res://world/crowd.gd").new()
+var bowl
+var stand_material := ShaderMaterial.new()
+var board_material := ShaderMaterial.new()
+var steel := StandardMaterial3D.new()
+var skyline: MultiMeshInstance3D
+var rain: MultiMeshInstance3D
+var glints: MultiMeshInstance3D
+var flags: MultiMeshInstance3D
+var contacts: MultiMesh
+var screens: Array[Label3D] = []
+var extras: Array[Node3D] = []
+var glint_material := ShaderMaterial.new()
+var flag_material := ShaderMaterial.new()
+
 func _ready() -> void:
+	# Turf, contact shadows and supporters keep running behind replays.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var game = get_parent()
 	if game.has_method("ground"):
 		match_node = game
@@ -59,22 +95,20 @@ func _ready() -> void:
 			venue = 1+club.hash()%5
 	venue_name = VENUES[venue]
 	rng.seed = club.hash()+venue
-	fill = rng.randf_range(.67,.97) if venue < 6 else .24
-	_crowd_material()
+	fill = rng.randf_range(.80,.985) if venue < 6 else .3
+	steel.vertex_color_use_as_albedo = true
+	steel.roughness = .8
 	_light()
-	_grass()
-	_pitch()
+	add_child(pitch)
+	_corner_flags()
 	_flush("Field")
-	for side in [-1, 1]:
+	for side: int in [-1,1]:
 		_goal(side)
-		_flush("Goal")
-		_stand(Vector3(0,0,side*41), Vector3(0,0,side), 122)
-		_stand(Vector3(side*61,0,0), Vector3(side,0,0), 82)
-		for z: int in [-1,1]:
-			if venue >= 6: continue
-			_corner(Vector3(side*61,0,z*41), Vector3(side,0,z).normalized())
+	_flush("Goal")
+	_stands()
 	_technical_area()
 	_skyline()
+	_contacts()
 	apply_quality(quality)
 
 func _box(center: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
@@ -82,10 +116,13 @@ func _box(center: Vector3, size: Vector3, color: Color, yaw := 0.0) -> void:
 	colors.append(color)
 
 func _flush(title: String) -> void:
+	if boxes.is_empty(): return
 	var mesh := BoxMesh.new()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.94
+	var mat := steel
+	if title == "Skyline":
+		mat = StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mesh.material = mat
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -98,267 +135,263 @@ func _flush(title: String) -> void:
 	var part := MultiMeshInstance3D.new()
 	part.name = title
 	part.multimesh = batch
-	if title == "Extras":
-		extras.append(part)
+	if title in ["Skyline","Truss","Floodlight","Screens"]:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if title == "Skyline":
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		skyline = part
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if title == "Truss":
+		extras.append(part)
 	add_child(part, true)
 	boxes.clear()
 	colors.clear()
 
 func _light() -> void:
-	sun.rotation_degrees = Vector3(-49,-36,0)
-	sun.light_color = Color("#fff3de")
-	sun.light_energy = 1.12
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 68
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.shadow_bias = 0.045
+	sun.shadow_bias = 0.04
+	sun.shadow_blur = 1.6
 	add_child(sun)
+	bounce.light_specular = .35
+	add_child(bounce)
 	var env := environment
 	env.background_mode = Environment.BG_COLOR
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 5.
+	env.fog_enabled = true
+	env.fog_sky_affect = 0.
+	env.fog_aerial_perspective = 0.
+	env.glow_enabled = true
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.glow_hdr_threshold = .95
+	env.glow_bloom = .02
+	env.adjustment_enabled = true
+	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.08
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	# A static backdrop avoids rebuilding sky reflections on Compatibility.
 	var dome := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 320.
 	sphere.height = 640.
-	gradient.shader = Shader.new()
-	gradient.shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_front, shadows_disabled;
-uniform vec3 horizon : source_color;
-uniform vec3 zenith : source_color;
-void fragment() {
-	float height = max(0.,(INV_VIEW_MATRIX * vec4(-VIEW, 0.)).y);
-	ALBEDO = mix(horizon,zenith,pow(height,.53));
-}
-"""
+	gradient.shader = preload("res://world/shaders/sky.gdshader")
+	gradient.set_shader_parameter("clouds",preload("res://art/turf.png"))
 	dome.mesh = sphere
 	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dome.material_override = gradient
 	add_child(dome)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#ccddff")
-	env.ambient_light_energy = 0.68
 	var sky_node := WorldEnvironment.new()
 	sky_node.environment = env
 	add_child(sky_node)
-
-func _grass() -> void:
-	var field := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(130,88)
-	field.mesh = plane
-	var mat := grass
-	mat.shader = Shader.new()
-	mat.shader.code = """
-shader_type spatial;
-uniform bool detailed = true;
-uniform bool fine = true;
-uniform bool wet = false;
-uniform bool rings = false;
-float grain(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * vec3(.1031,.1030,.0973));
-	q += dot(q,q.yzx+33.33);
-	return fract((q.x+q.y)*q.z);
-}
-void fragment() {
-	vec2 m = (UV-.5)*vec2(130.,88.);
-	// Fade high-frequency grass grain as blades become subpixel.
-	float pixel = max(length(dFdx(m)),length(dFdy(m)));
-	float cut = smoothstep(-.012,.012,sin(m.x*.5983986));
-	float cross_cut = mod(floor(m.y/5.66),2.);
-	if (rings) {
-		cut = smoothstep(-.025,.025,sin(length(m)*.74));
-		cross_cut = 0.;
-	}
-	float touch = smoothstep(0.,.1,max(abs(m.x)-52.55,abs(m.y)-34.05));
-	float wear = 1.-smoothstep(.0,6.,length((abs(m)-vec2(52.5,0.))*vec2(1.6,.8)));
-	float detail = 0.;
-	if (detailed) {
-		float blade = fine ? grain(floor(m*vec2(71.,33.)))-.5 : 0.;
-		detail = blade*.31*(1.-smoothstep(.008,.04,pixel))
-			+(grain(floor(m*10.))-.5)*.095*(1.-smoothstep(.065,.23,pixel));
-		float variation = sin(m.x*3.1+sin(m.y*3.4))*sin(m.y*1.9+cos(m.x*4.));
-		detail += variation*.012 + .011*cos(23.937*m.x);
-	}
-	float spot = min(length(m),length(abs(m)-vec2(41.5,0.)));
-	wear += .28*(1.-smoothstep(.0,2.,spot));
-	vec3 grass = mix(vec3(.143,.394,.174),vec3(.225,.476,.216),cut);
-	grass = mix(grass,vec3(.12,.35,.23),touch);
-	grass = mix(grass,vec3(.46,.49,.26),wear*.48);
-	ALBEDO = grass*(.865+detail+.064*cross_cut);
-	if (wet) {
-		ALBEDO *= vec3(.75,.86,.9);
-		ROUGHNESS = .46 + .09*sin(m.y*2.+cos(m.x));
-	} else { ROUGHNESS = 1.; }
-}
-"""
-	field.material_override = mat
-	add_child(field)
 
 func _stripe(a: Vector3, b: Vector3, width := 0.115) -> void:
 	var d := b-a
 	_box((a+b)*0.5+Vector3.UP*HEIGHT*0.5,Vector3(width,HEIGHT,d.length()+.01),WHITE,atan2(d.x,d.z))
 
-func _arc(c: Vector3, r: float, start: float, sweep: float) -> void:
-	var n := ceili(r*sweep*2.4)
-	var a := c+Vector3(cos(start),0,sin(start))*r
-	for i in range(1,n+1):
-		var angle := start+sweep*i/n
-		var b := c+Vector3(cos(angle),0,sin(angle))*r
-		_stripe(a,b)
-		a = b
-
-func _pitch() -> void:
-	_arc(Vector3.ZERO,9.15,0,TAU)
-	_stripe(Vector3(0,0,-34), Vector3(0,0,34))
-	_box(Vector3(0,.01,0),Vector3(.25,.02,.25),WHITE)
+func _corner_flags() -> void:
 	for s: int in [-1,1]:
-		var end := Vector3(52.5*s,0,0)
-		var spot := Vector3(41.5*s,0,0)
-		_box(spot+Vector3.UP*.01,Vector3(.25,.02,.25),WHITE)
-		var angle := acos(5.5/9.15)
-		_arc(spot,9.15,(0 if s<0 else PI)-angle,2*angle)
-		_stripe(end-Vector3.BACK*34,end+Vector3.BACK*34)
-		_stripe(Vector3(-52.5,0,34*s),Vector3(52.5,0,34*s))
-		for area: Vector2 in [Vector2(16.5,20.16),Vector2(5.5,9.16)]:
-			var edge := end - Vector3.RIGHT*s*area.x
-			var wing := Vector3.BACK*area.y
-			_stripe(edge-wing,edge+wing)
-			_stripe(edge-wing,end-wing)
-			_stripe(edge+wing,end+wing)
 		for t: int in [-1,1]:
-			var corner := end+Vector3.BACK*34*t
-			_arc(corner,1,atan2(-t,-s)-PI/4,PI/2)
-			_box(corner+Vector3.UP*.78,Vector3(.05,1.56,.05),WHITE)
-			_box(corner+Vector3(s*.23,1.43,0),Vector3(.46,.29,.03),RED)
+			var corner := Vector3(52.5*s,0,34*t)
+			_box(corner+Vector3.UP*.78,Vector3(.04,1.56,.04),WHITE)
+			_box(corner+Vector3(s*.23,1.40,0),Vector3(.46,.32,.02),colours[0])
 
 func _goal(side: int) -> void:
 	var x := 52.5*side
-	var back := x+side*2
-	var mid := x+side
-	var net := Color("#a5beba")
 	_box(Vector3(x,2.5,0),Vector3(.12,.12,7.56),WHITE)
 	for s: int in [-1,1]:
-		var z := s*3.72
-		_box(Vector3(x,1.25,z),Vector3(.12,2.5,.12),WHITE)
-		_box(Vector3(mid,.05,z),Vector3(2,.1,.08),WHITE)
-		_box(Vector3(back,1.25,z),Vector3(.055,2.5,.055),WHITE)
-		for i in 13:
-			_box(Vector3(x+side*i/6.,1.22,z),Vector3(.013,2.44,.013),net)
-		for i in 16:
-			_box(Vector3(mid,2.44*i/15,z),Vector3(2,.013,.013),net)
-	for i in 46:
-		var z := i*7.44/45-3.72
-		_box(Vector3(back,1.22,z),Vector3(.013,2.44,.013),net)
-		_box(Vector3(mid,2.44,z),Vector3(2,.013,.013),net)
-	for i in 16:
-		_box(Vector3(back,2.44*i/15,0),Vector3(.013,.013,7.44),net)
-	for i in 13:
-		_box(Vector3(x+side*i/6.,2.44,0),Vector3(.013,.013,7.44),net)
+		_box(Vector3(x,1.25,s*3.72),Vector3(.12,2.5,.12),WHITE)
+		_beam(Vector3(x+side*2.1,.04,s*3.72),Vector3(x+side*.9,2.44,s*3.72),.05,STEEL.lightened(.3))
+		_box(Vector3(x+side*1.05,.04,s*3.72),Vector3(2.1,.08,.06),WHITE)
+	_box(Vector3(x+side*2.1,.04,0),Vector3(.06,.08,7.5),WHITE)
+	# One transparent cloth per goal. Its mesh lines are drawn analytically.
+	var net := SurfaceTool.new()
+	net.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var profile := [Vector2(.02,2.44),Vector2(.9,2.38),Vector2(1.28,1.55),Vector2(1.66,.8),Vector2(2.08,.02)]
+	var run := [0.,.88,1.79,2.63,3.52]
+	for i in 4:
+		for j in 12:
+			var z0 := -3.7+7.4*j/12.
+			var z1 := -3.7+7.4*(j+1)/12.
+			var corners := []
+			for item in [[i,z0],[i+1,z0],[i+1,z1],[i,z1]]:
+				var p: Vector2 = profile[item[0]]
+				# The cord sags between its fixings.
+				var slack: float = .10*sin(PI*item[0]/4.)*sin(PI*(item[1]+3.7)/7.4)
+				corners.append([Vector3(x+side*(p.x+slack),p.y-slack*.5,item[1]),Vector2(item[1],run[item[0]])])
+			for n in [0,1,2,0,2,3]:
+				net.set_uv(corners[n][1])
+				net.add_vertex(corners[n][0])
+	for s: int in [-1,1]:
+		for i in 4:
+			var a: Vector2 = profile[i]
+			var b: Vector2 = profile[i+1]
+			for p: Vector2 in [Vector2(a.x,0),a,b,Vector2(a.x,0),b,Vector2(b.x,0)]:
+				net.set_uv(p)
+				net.add_vertex(Vector3(x+side*p.x,p.y,s*3.71))
+	var node := MeshInstance3D.new()
+	node.name = "Net"
+	node.mesh = net.commit()
+	var cord := ShaderMaterial.new()
+	cord.shader = preload("res://world/shaders/net.gdshader")
+	node.material_override = cord
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
 
-func _stand(center: Vector3, out: Vector3, span: int) -> void:
-	var right := Vector3(out.z,0,-out.x)
-	var yaw := atan2(out.x,out.z)
-	var palette := [Color("#1474d3"),Color("#144897"),WHITE,NAVY,STEEL,Color("#fca637"),RED]
-	var tunnel := center.z < 0
-	var away_end := out.x > 0
-	var team_color: Color = colours[int(away_end)]
-	var rows: int = ROWS[venue]
-	if venue in [3,7] and !tunnel: rows = rows/2
-	var fans: Array[Transform3D] = []
-	var shirts: Array[Color] = []
-	var seats := int(span/0.7)
-	var blocks := roundi(span/12.)
-	var length := float(span)/blocks
-	for i in blocks:
-		var board := center+right*((i+.5)*length-span*.5)-out*3.5
-		if tunnel and absf(board.x)<10:
-			continue
-		var accent := [LIME,WHITE,RED][i%3] as Color
-		if i % 3 == 1:
-			_box(board+Vector3.UP*.55,Vector3(length,1.1,.2),BLUE,yaw)
-			_sign(board+Vector3.UP*.55-out*.12,yaw,"FOOTBALL  EMPIRE",.94,WHITE)
-		else:
-			_box(board+Vector3.UP*.55,Vector3(length,1.1,.2),NAVY,yaw)
-			for j in 3:
-				_box(board+Vector3.UP*(.31+j*.23)-out*.12,Vector3(length*(.9-.13*j),.09,.03),accent,yaw)
-
-	_flush("Boards")
-	if rows == 0:
-		_box(center+Vector3.UP*.52,Vector3(span,1.04,.12),STEEL,yaw)
-		_box(center+Vector3.UP*1.04,Vector3(span,.09,.18),team_color,yaw)
+func _stands() -> void:
+	stand_material.shader = preload("res://world/shaders/stand.gdshader")
+	board_material.shader = preload("res://world/shaders/boards.gdshader")
+	board_material.set_shader_parameter("adverts",preload("res://art/boards.png"))
+	board_material.set_shader_parameter("club",colours[0])
+	add_child(crowd)
+	if venue == 6:
+		# Training pitches only have a rail and a line of trees beyond it.
+		for side: int in [-1,1]:
+			for spec in [[Vector3(0,0,side*40.),Vector3(122,1,.07)],[Vector3(side*60.,0,0),Vector3(.07,1,80)]]:
+				_box(spec[0]+Vector3.UP*1.02,spec[1]*Vector3(1,.07,1),WHITE)
+				_box(spec[0]+Vector3.UP*.5,spec[1]*Vector3(1,.06,1),STEEL)
+		for i in 61:
+			for side: int in [-1,1]: _box(Vector3(i*2.-60.,.5,side*40.),Vector3(.06,1,.06),STEEL)
 		_flush("Fence")
 		return
-	for row in rows:
-		var depth := row*.85
-		var h := 1.1+row*.49
-		var origin := center+out*depth
-		if tunnel and row < 5:
-			var half := span*.5-2.75
+	bowl = Bowl.new()
+	bowl.plan(venue,colours[0],colours[1])
+	var people: Dictionary = bowl.build(rng,fill)
+	bowl.boards(12.5)
+	capacity = people.capacity
+	crowd.fill(people,colours,rng)
+	attendance = crowd.attendance
+	for item in [[bowl.stand,stand_material,"Terrace"],[bowl.ribbon,board_material,"Boards"]]:
+		var node := MeshInstance3D.new()
+		node.name = item[2]
+		node.mesh = item[0].commit()
+		node.material_override = item[1]
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+	_truss()
+	_screens()
+	if bowl.design.roof != "ring": _pylons()
+	_glints()
+	_flags()
+
+# Slim lattice above the roof edge, in the project's own zigzag motif.
+func _truss() -> void:
+	if not bowl.covered: return
+	for block in bowl.blocks:
+		if bowl.design.roof=="main" and block.side!=0: continue
+		var run: PackedFloat32Array = block.marks(bowl.lip)
+		for i in block.base.size()-1:
+			var a: Vector3 = block.at(i,bowl.lip+.6)+Vector3.UP*(bowl.roof_height+1.7)
+			var b: Vector3 = block.at(i+1,bowl.lip+.6)+Vector3.UP*(bowl.roof_height+1.7)
+			var rise := Vector3.UP*2.1
+			_beam(a+rise,b+rise,.16,WHITE)
+			var count := maxi(1,roundi((run[i+1]-run[i])/3.4))
+			for n in count:
+				var p := a.lerp(b,float(n)/count)
+				var q := a.lerp(b,(n+1.)/count)
+				_beam(p,p.lerp(q,.5)+rise,.1,WHITE)
+				_beam(p.lerp(q,.5)+rise,q,.1,WHITE)
+			var back: Vector3 = block.at(i,bowl.depth+2.4)+Vector3.UP*(bowl.roof_height-2.4)
+			_beam(a+rise,back,.12,STEEL)
+	_flush("Truss")
+
+func _screens() -> void:
+	# Two boards on opposite corners face the centre spot.
+	for s: int in [-1,1]:
+		var at := Vector3(s*58.5,0,-s*39.5) if bowl.design.get("open",false) else Vector3(s*(61+bowl.depth*.44),0,-s*(41+bowl.depth*.44))
+		var out := Vector3(at.x,0,at.z).normalized()
+		if bowl.design.get("open",false): at += out*4.
+		var yaw := atan2(out.x,out.z)
+		var y := 8.6 if bowl.design.get("open",false) else maxf(9.5,bowl.roof_height-5.4)
+		var screen := at+Vector3.UP*y
+		_box(screen,Vector3(12.4,5.5,.7),Color("0a0f1a"),yaw)
+		if bowl.design.get("open",false):
 			for side: int in [-1,1]:
-				_box(origin+Vector3.UP*h*.5+Vector3.RIGHT*side*(2.75+half*.5),Vector3(half,h,.86),NAVY)
-		else:
-			_box(origin+Vector3.UP*h*.5,Vector3(span,h,.86),NAVY,yaw)
-		for i in seats:
-			var base := origin+Vector3.UP*h+right*((i+.5)*span/seats-span*.5)
-			if tunnel and row < 5 and absf(base.x)<3.:
-				continue
-			if i%20<2:
-				_box(base,Vector3(.73,.04,.86),STEEL,yaw)
-				continue
-			capacity += 1
-			if rng.randf()>fill:
-				continue
-			var tint: Color = palette[rng.randi_range(0,6)]
-			if rng.randf() < .48:
-				tint = team_color
-			shirts.append(tint.darkened(rng.randf_range(.09,.49)))
-			var size := Vector3(rng.randf_range(.44,.59),rng.randf_range(.95,1.28),1.)
-			fans.append(Transform3D(Basis(Vector3.UP,yaw+PI+rng.randf_range(-.27,.27)).scaled_local(size),base+Vector3.UP*size.y*.5))
-	attendance += fans.size()
-	_fill_stand(fans,shirts,away_end)
-	var rear := center+out*rows*.85
-	var roof_height := 5.2+rows*.49
-	var covered := venue in [1,2,4] or tunnel
-	var height := roof_height if covered else roof_height-3.2
-	_box(rear+Vector3.UP*height*.5,Vector3(span+rows*1.7,height,.4),NAVY,yaw)
-	_box(rear+Vector3.UP*(height-.25)-out*.23,Vector3(span+rows*1.7,.45,.1),team_color,yaw)
-	_flush("Terrace")
-	for i in blocks:
-		var banner := center+right*((i+.5)*length-span*.5)+Vector3.UP*.66-out*.52
-		if tunnel and absf(banner.x)<13: continue
-		_box(banner,Vector3(length-.2,.94,.08),team_color,yaw)
-		var ink := NAVY if team_color.get_luminance()>.57 else WHITE
-		if i%2==0:
-			var title := "AWAY END" if away_end else club.left(19)
-			extras.append(_sign(banner-out*.07,yaw,title,.72,ink))
-		else:
-			for j in 2:
-				_box(banner+Vector3.UP*(j-.5)*.44-out*.055,Vector3(length-.2,.18,.03),ink,yaw)
-	_flush("Extras")
-	if not covered: return
-	var reach := minf(rows*.56,11.)
-	var lip := rear-out*reach+Vector3.UP*roof_height
-	_box(lip+out*reach*.5,Vector3(span+rows*1.7,.72,reach),NAVY,yaw)
-	_box(lip,Vector3(span+15,.13,.18),LIME,yaw)
-	_box(lip+Vector3.UP*.38,Vector3(span+15,.32,.3),team_color,yaw)
-	_box(lip+Vector3.UP*1.8,Vector3(span+15,.15,.15),STEEL,yaw)
-	var sections := blocks*3+4
-	for i in sections:
-		var a := lip + right*((float(i)/sections-.5)*(span+15))
-		var b := a+right*(float(span+15)/sections)
-		var top := a.lerp(b,.5)+Vector3.UP*1.8
-		_beam(a,top,.13,WHITE)
-		_beam(b,top,.13,WHITE)
-		_beam(top,top+out*reach-Vector3.UP*1.25,.09,STEEL)
-	for i in blocks:
-		_box(lip-Vector3.UP*.48+right*((i+.5)*length-span*.5),Vector3(length*.8,.32,.4),WHITE,yaw)
-	_flush("Grandstand")
+				_box(at+Vector3(cos(yaw),0,-sin(yaw))*side*4.6+Vector3.UP*(y-2.7)*.5,Vector3(.4,y-2.7,.4),STEEL,yaw)
+		var face := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(11.9,5.)
+		face.mesh = quad
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.albedo_color = Color("0b1c48")
+		face.material_override = glow
+		face.position = screen-out*.37
+		face.rotation.y = yaw+PI
+		add_child(face)
+		_sign(screen-out*.42+Vector3.UP*1.45,yaw,venue_name.to_upper(),.82,WHITE)
+		screens.append(_sign(screen-out*.42-Vector3.UP*.55,yaw,"0   –   0",2.5,LIME))
+	_flush("Screens")
+
+func _pylons() -> void:
+	for s: int in [-1,1]:
+		for t: int in [-1,1]:
+			var reach: float = bowl.depth*.72+5.
+			var foot := Vector3(s*(58+reach),0,t*(38+reach))
+			var out := Vector3(foot.x,0,foot.z).normalized()
+			var right := Vector3(out.z,0,-out.x)
+			var yaw := atan2(out.x,out.z)
+			var tall: float = maxf(27.,bowl.top+15.)
+			for side: int in [-1,1]:
+				_beam(foot+right*side*1.5,foot+right*side*.9+Vector3.UP*tall,.4,STEEL)
+			for n in 9:
+				var h := tall*n/9.
+				_beam(foot+right*(1.5-.6*n/9.)+Vector3.UP*h,foot-right*(1.5-.6*(n+1)/9.)+Vector3.UP*(h+tall/9.),.16,STEEL)
+			var panel := foot+Vector3.UP*(tall+2.)
+			_box(panel,Vector3(8.4,4.6,.5),NAVY,yaw)
+			for row in 5:
+				for col in 8:
+					bowl.lamps.append(panel+right*(col-3.5)*.98+Vector3.UP*(row-2)*.88-out*.4)
+	_flush("Floodlight")
+
+# Additive stars on the lamps stand in for lens glare and roof haze.
+func _glints() -> void:
+	if bowl.lamps.is_empty(): return
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	glint_material.shader = preload("res://world/shaders/glint.gdshader")
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = quad
+	batch.instance_count = bowl.lamps.size()
+	var clustered: bool = bowl.design.roof != "ring"
+	for i in bowl.lamps.size():
+		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,bowl.lamps[i]))
+		var size := 2.3 if clustered and i>=bowl.lamps.size()-160 else 5.2
+		batch.set_instance_custom_data(i,Color(rng.randf(),size/10.,1. if i%3==0 or clustered else .45,0))
+	glints = MultiMeshInstance3D.new()
+	glints.multimesh = batch
+	glints.material_override = glint_material
+	glints.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glints.extra_cull_margin = 8.
+	add_child(glints)
+
+func _flags() -> void:
+	var places: Array[Vector3] = []
+	var people: MultiMesh = crowd.batches[0] if crowd.batches.size() else null
+	if people == null: return
+	for i in range(0,people.instance_count,maxi(1,people.instance_count/110)):
+		places.append(people.get_instance_transform(i).origin)
+	var cloth := PlaneMesh.new()
+	cloth.orientation = PlaneMesh.FACE_Z
+	cloth.size = Vector2(1.7,1.1)
+	cloth.subdivide_width = 6
+	flag_material.shader = preload("res://world/shaders/flag.gdshader")
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.use_custom_data = true
+	batch.mesh = cloth
+	batch.instance_count = places.size()
+	for i in places.size():
+		var facing := atan2(-places[i].x*.5,-places[i].z)+rng.randf_range(-.5,.5)
+		batch.set_instance_transform(i,Transform3D(Basis(Vector3.UP,facing).scaled_local(Vector3.ONE*rng.randf_range(.7,1.25)),places[i]+Vector3.UP*2.5))
+		batch.set_instance_color(i,(colours[0] as Color).lightened(.1*rng.randf()))
+		batch.set_instance_custom_data(i,Color(rng.randf(),rng.randi_range(0,2)/2.,0,0))
+	flags = MultiMeshInstance3D.new()
+	flags.multimesh = batch
+	flags.material_override = flag_material
+	flags.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(flags)
 
 func _beam(start: Vector3, end: Vector3, width: float, tint: Color) -> void:
 	var axis := end-start
@@ -378,27 +411,6 @@ func _sign(at: Vector3, yaw: float, caption: String, height: float, tint: Color)
 	label.rotation.y = yaw+PI
 	add_child(label)
 	return label
-
-func _corner(at: Vector3, out: Vector3) -> void:
-	var right := Vector3(out.z,0,-out.x)
-	var yaw := atan2(out.x,out.z)
-	var screen := at+Vector3.UP*7+out*1.5
-	_box(screen,Vector3(13.5,6,.9),NAVY,yaw)
-	_box(screen-out*.5,Vector3(13,5.5,.18),BLUE,yaw)
-	_box(screen-out*.62-Vector3.UP*2.4,Vector3(13,.25,.08),LIME,yaw)
-	_sign(screen-out*.63+Vector3.UP*1.3,yaw,venue_name.to_upper(),1.,WHITE)
-	screens.append(_sign(screen-out*.63-Vector3.UP*.86,yaw,"0   –   0",2.65,LIME))
-	var mast := at+out*7.2
-	for side: int in [-1,1]:
-		_box(mast+right*side*1.65+Vector3.UP*11,Vector3(.48,22,.48),STEEL,yaw)
-		_box(at+right*side*5.4+out*1.5+Vector3.UP*2,Vector3(.42,4,.42),STEEL,yaw)
-	var panel := mast+Vector3.UP*22
-	_box(panel,Vector3(8.8,3.8,.6),NAVY,yaw)
-	for row in 4:
-		for col in 10:
-			var lamp := panel+right*(col-4.5)*.85+Vector3.UP*(row-1.5)*.87
-			_box(lamp-out*.35,Vector3(.7,.72,.2),WHITE,yaw)
-	_flush("Floodlight")
 
 func _skyline() -> void:
 	# Muted distant silhouettes keep contrast on the action.
@@ -420,75 +432,6 @@ func _skyline() -> void:
 			for floor_index in 5:
 				_box(roof-out*6.1-Vector3.UP*(floor_index*2.8+1.8),Vector3(width*.9,1.15,.2),haze,theta)
 	_flush("Skyline")
-
-# An opaque silhouette mesh per supporter avoids alpha overdraw. The two
-# intersecting planes stay legible when seen down the touchline.
-func _crowd_material() -> void:
-	crowd.shader = Shader.new()
-	crowd.shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled;
-uniform float clock = 0.;
-uniform float excitement = 0.;
-void vertex() {
-	float height = VERTEX.y + .5;
-	float phase = INSTANCE_CUSTOM.a*6.28;
-	float wave = sin(clock*2.+phase);
-	float jump = abs(sin(clock*6.4+phase*.35));
-	float ripple = smoothstep(.84,1.,sin(clock*3.+dot(MODEL_MATRIX[3].xz,vec2(.2,.23))));
-	VERTEX.y += height*ripple*.32*excitement;
-	VERTEX.x += height*wave*(.07+excitement*.16);
-	VERTEX.y += height*(wave*.02+jump*.26*excitement);
-	if (height > .78) {
-		COLOR.rgb = height>.97 ? vec3(.105,.084,.062) : INSTANCE_CUSTOM.rgb;
-	} else {
-		COLOR.rgb *= .6 + height*.6;
-	}
-}
-void fragment() { ALBEDO = COLOR.rgb; }
-"""
-
-	away_crowd.shader = crowd.shader
-
-func _fill_stand(fans: Array[Transform3D], shirts: Array[Color], away_end: bool) -> void:
-	var silhouette := SurfaceTool.new()
-	silhouette.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var section := [Vector2(0,.32),Vector2(.63,.5),Vector2(.77,.4),
-		Vector2(.78,.16),Vector2(.82,.21),Vector2(.966,.2),Vector2(1,.12)]
-	for axis: Vector3 in [Vector3.RIGHT,Vector3.BACK*.7]:
-		for i in section.size()-1:
-			var low: Vector2 = section[i]
-			var high: Vector2 = section[i+1]
-			var bottom := Vector3.UP*(low.x-.5)
-			var top := Vector3.UP*(high.x-.5)
-			for p: Vector3 in [bottom-axis*low.y,top-axis*high.y,top+axis*high.y,
-					bottom-axis*low.y,top+axis*high.y,bottom+axis*low.y]:
-				silhouette.add_vertex(p)
-	silhouette.index()
-	var batch := MultiMesh.new()
-	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.use_colors = true
-	batch.use_custom_data = true
-	batch.mesh = silhouette.commit()
-	batch.instance_count = fans.size()
-	# Interleave rows before using visible_instance_count so all blocks
-	# remain populated as the user lowers crowd density.
-	var index := 0
-	for offset in 4:
-		for i in range(offset,fans.size(),4):
-			batch.set_instance_transform(index,fans[i])
-			batch.set_instance_color(index,shirts[i])
-			var complexion := Color("#e4ad85").darkened(rng.randf()*.68)
-			complexion.a = rng.randf()
-			batch.set_instance_custom_data(index,complexion)
-			index += 1
-	var stands := MultiMeshInstance3D.new()
-	stands.multimesh = batch
-	stands.material_override = away_crowd if away_end else crowd
-	stands.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	stands.extra_cull_margin = .55
-	add_child(stands)
-	supporters.append(batch)
 
 func _rain() -> void:
 	var drops := MultiMesh.new()
@@ -520,48 +463,109 @@ void fragment() {
 	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rain)
 
+# Soft occlusion where boots meet turf, plus the crossed shadows cast by the
+# other floodlights after dark. One draw call covers both teams and the ball.
+const SPREAD := [Vector2(.86,.5),Vector2(-.86,.5),Vector2(.3,-.95)]
+var contact_node: MultiMeshInstance3D
+func _contacts() -> void:
+	if match_node == null: return
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.orientation = PlaneMesh.FACE_Y
+	contacts = MultiMesh.new()
+	contacts.transform_format = MultiMesh.TRANSFORM_3D
+	contacts.use_custom_data = true
+	contacts.mesh = quad
+	contacts.instance_count = 23*4
+	contact_node = MultiMeshInstance3D.new()
+	contact_node.name = "Contacts"
+	contact_node.multimesh = contacts
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/shaders/contact.gdshader")
+	contact_node.material_override = mat
+	contact_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact_node.custom_aabb = AABB(Vector3(-70,-1,-50),Vector3(140,3,100))
+	add_child(contact_node)
+
+func _ground_contacts() -> void:
+	if contacts == null or match_node.players.size() < 22 or match_node.ball == null: return
+	var night := .30 if weather >= 3 else .0
+	for i in 23:
+		var body: Node3D = match_node.players[i] if i<22 else match_node.ball
+		var p := body.position
+		var size := .92 if i<22 else .34
+		var lift := maxf(0.,p.y-(0. if i<22 else .11))
+		var strength := (.62 if i<22 else .7)*clampf(1.-lift*.8,0.,1.) if body.visible else 0.
+		if i<22 and body.pelvis:
+			var hip: Vector3 = body.basis*body.pelvis.position
+			p += Vector3(hip.x,0,hip.z)*.7
+			if body.pelvis.position.y<.6: size = 1.5
+		contacts.set_instance_transform(i*4,Transform3D(Basis.from_scale(Vector3(size,1,size)),Vector3(p.x,.008,p.z)))
+		contacts.set_instance_custom_data(i*4,Color(strength,0,0,0))
+		for n in 3:
+			var away: Vector2 = SPREAD[n].normalized()
+			var length := 1.9 if i<22 else .4
+			var basis := Basis(Vector3(-away.y,0,away.x)*(.62 if i<22 else .26),Vector3.UP,Vector3(away.x,0,away.y)*length)
+			contacts.set_instance_transform(i*4+n+1,Transform3D(basis,Vector3(p.x+away.x*(length*.42+lift),.006,p.z+away.y*(length*.42+lift))))
+			contacts.set_instance_custom_data(i*4+n+1,Color(night*(1. if body.visible else 0.),1,0,0))
+
 func apply_quality(level: int) -> void:
 	level = clampi(level,0,2)
 	apply_visuals(level,level,level,level,level,weather)
+
+func _pick(key: String): return LOOK[key][weather]
 
 func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int, conditions: int) -> void:
 	quality = level
 	weather = conditions
 	crowd_level = density
-	if not skyline:
-		return
+	if not skyline: return
 	sun.shadow_enabled = shadow > 0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if shadow < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 47 if shadow < 2 else 68
-	sun.rotation_degrees.x = [-49,-57,-59,-22,-73][weather]
-	sun.light_energy = [1.12,.64,.58,1.18,.89][weather]
-	sun.light_color = Color(["fff3de","e0e7f5","d1e4fa","ffc68b","e7efff"][weather])
-	environment.background_color = Color(["cceafa","d4dee2","99abba","ffc294","202e52"][weather])
-	gradient.set_shader_parameter("horizon",environment.background_color)
-	gradient.set_shader_parameter("zenith",Color(["4385d5","8596a7","46576f","644f94","070918"][weather]))
-	environment.ambient_light_energy = [.68,.91,.8,.64,.48][weather]
-	grass.set_shader_parameter("detailed",turf > 0)
-	grass.set_shader_parameter("fine",turf == 2)
-	grass.set_shader_parameter("rings",venue in [4,5])
-	grass.set_shader_parameter("wet",weather == 2)
-	if weather == 2 and rain == null:
-		_rain()
+	sun.directional_shadow_max_distance = 52 if shadow < 2 else 78
+	sun.rotation_degrees = Vector3(_pick("pitch"),_pick("yaw"),0)
+	sun.light_energy = _pick("key")
+	sun.light_color = Color(_pick("key_tone"))
+	sun.shadow_opacity = _pick("shadow")
+	bounce.rotation_degrees = Vector3(-34,_pick("yaw")+172.,0)
+	bounce.light_energy = _pick("fill")
+	bounce.light_color = Color(_pick("fill_tone"))
+	bounce.visible = level > 0
+	environment.background_color = Color(_pick("horizon"))
+	environment.ambient_light_color = Color(_pick("ambient_tone"))
+	environment.ambient_light_energy = _pick("ambient")*(1. if level>0 else 1.25)
+	environment.fog_light_color = Color(_pick("fog_tone"))
+	environment.fog_density = _pick("fog")
+	environment.tonemap_exposure = _pick("exposure")
+	environment.glow_enabled = level > 0
+	environment.glow_intensity = _pick("bloom")
+	for key in ["horizon","zenith","cloud_tone"]:
+		gradient.set_shader_parameter(key,Color(_pick(key)))
+	gradient.set_shader_parameter("cover",_pick("cloud"))
+	gradient.set_shader_parameter("stars",1. if weather==4 else 0.)
+	stand_material.set_shader_parameter("glow",_pick("soffit"))
+	stand_material.set_shader_parameter("lamps",_pick("lamps"))
+	board_material.set_shader_parameter("power",_pick("led"))
+	crowd.light(Color(_pick("crowd_tone")),_pick("crowd")*1.5)
+	flag_material.set_shader_parameter("power",_pick("crowd"))
+	glint_material.set_shader_parameter("power",[0.,.18,.55,.62,1.][weather])
+	if glints: glints.visible = weather>0 and detail>0
+	if flags: flags.visible = detail>0 and density>0
+	pitch.apply(turf,venue in [4,5],1. if weather==2 else 0.)
+	if contact_node: contact_node.visible = shadow>0
+	if weather == 2 and rain == null: _rain()
 	if rain:
 		rain.visible = weather == 2
 		rain.multimesh.visible_instance_count = [1600,4500,9000][level]
 	skyline.visible = detail > 0
 	skyline.multimesh.visible_instance_count = skyline.multimesh.instance_count if detail==2 else skyline.multimesh.instance_count/2
 	var city := skyline.multimesh.mesh.material as StandardMaterial3D
-	city.albedo_color = Color(["ffffff","d3dadf","97a8b7","e0adad","283657"][weather])
-	for node in extras:
-		node.visible = detail > 0
-	for batch in supporters:
-		batch.visible_instance_count = roundi(batch.instance_count*[.25,.62,1.][density])
-	set_process(density > 0)
+	city.albedo_color = Color(["e6eef5","b9c1c9","76838f","c98f86","101a33"][weather])
+	for node in extras: node.visible = detail > 0
+	crowd.density([.4,.75,1.][density])
 	if density == 0:
 		cheers = Vector2.ZERO
-		for material in [crowd,away_crowd]:
-			material.set_shader_parameter("excitement",0.)
+		crowd.react(0,0)
 
 func set_atmosphere(value: float) -> void:
 	if match_node:
@@ -574,14 +578,19 @@ func set_atmosphere(value: float) -> void:
 			if crowd_level > 0 and (goals.x>0 or goals.y>0):
 				cheers = Vector2(1,0) if goals[host_side]>0 else Vector2(0,1)
 	if crowd_level > 0:
-		crowd.set_shader_parameter("excitement",clampf(value+cheers.x-cheers.y*.85,0.,1.))
-		away_crowd.set_shader_parameter("excitement",clampf(value+cheers.y-cheers.x*.85,0.,1.))
+		crowd.react(clampf(value+cheers.x-cheers.y*.85,0.,1.),clampf(value+cheers.y-cheers.x*.85,0.,1.))
+	board_material.set_shader_parameter("party",smoothstep(.1,.35,cheers.x))
 
 func _process(dt: float) -> void:
 	elapsed += dt
-	cheers = cheers.move_toward(Vector2.ZERO,dt*.28)
-	crowd.set_shader_parameter("clock",elapsed)
-	away_crowd.set_shader_parameter("clock",elapsed)
+	cheers = cheers.move_toward(Vector2.ZERO,dt*.2)
+	board_material.set_shader_parameter("clock",elapsed)
+	if crowd_level > 0:
+		crowd.advance(dt)
+		flag_material.set_shader_parameter("clock",elapsed)
+	var lens := get_viewport().get_camera_3d()
+	if lens: pitch.follow(lens.global_position,dt)
+	_ground_contacts()
 
 func _technical_area() -> void:
 	# The player tunnel runs beneath the first five rows of the far stand.

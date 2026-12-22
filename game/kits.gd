@@ -45,7 +45,7 @@ const CLUBS := [
 static func _club(id: int) -> Dictionary:
 	var row: Array = CLUBS[posmod(id,CLUBS.size())]
 	return {"shirt":Color(row[0]), "trim":Color(row[1]), "shorts":Color(row[2]),
-		"socks":Color(row[3]), "pattern":row[4]}
+		"socks":Color(row[3]), "pattern":row[4], "club":posmod(id,CLUBS.size())}
 
 static func distance(a: Color, b: Color) -> float:
 	return Vector3(a.r-b.r,a.g-b.g,a.b-b.b).length()

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://drcspy70cphse"
+path="res://.godot/imported/letters.png-e3f5094ac8dc9f2526cdbec280d75d26.image"
+
+[deps]
+
+source_file="res://art/athlete/letters.png"
+dest_files=["res://.godot/imported/letters.png-e3f5094ac8dc9f2526cdbec280d75d26.image"]
+
+[params]
+

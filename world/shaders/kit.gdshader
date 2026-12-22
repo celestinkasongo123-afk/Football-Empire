@@ -1,0 +1,248 @@
+shader_type spatial;
+render_mode cull_disabled;
+// One surface for shirt, collar, shorts, socks, boots and gloves.
+// UV: baked folds. UV2: tailoring space in metres. COLOR: r part and panel
+// (part * 5 + panel) / 50, g looseness, b distance from the armhole, a cavity.
+// Panels: 4 front, 3 back, 1 left, 2 right.
+uniform sampler2D bake : filter_linear_mipmap_anisotropic;
+uniform sampler2D cloth : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D prints : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D letters : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 shirt : source_color = vec3(.1, .3, 1.);
+uniform vec3 trim : source_color = vec3(1.);
+uniform vec3 shorts : source_color = vec3(1.);
+uniform vec3 socks : source_color = vec3(.1, .3, 1.);
+uniform vec3 ring : source_color = vec3(1.);
+uniform vec3 leg_trim : source_color = vec3(1.);
+uniform vec3 ink : source_color = vec3(1.);
+uniform vec3 chest_ink : source_color = vec3(1.);
+uniform vec3 short_ink : source_color = vec3(1.);
+uniform vec3 boot : source_color = vec3(.9, .2, .1);
+uniform vec3 boot_accent : source_color = vec3(1.);
+uniform vec3 crest : source_color = vec3(1.);
+uniform vec3 crest_ink : source_color = vec3(0.);
+uniform int pattern = 0;
+uniform int weave_style = 0;
+uniform bool long_sleeves = false;
+uniform vec4 sponsor;
+uniform vec4 badge;
+uniform vec4 emblem;
+uniform vec4 maker;
+uniform vec2 sponsor_size = vec2(.25, .05);
+uniform float flutter = 0.;
+uniform float dirt = 0.;
+varying vec3 state;
+varying float cavity;
+
+float inside(float d) {
+	return clamp(.5 - d / max(fwidth(d), 1e-5), 0., 1.);
+}
+
+float strip(float x, float centre, float half_width) {
+	return inside(abs(x - centre) - half_width);
+}
+
+float stamp(sampler2D sheet, vec4 rect, vec2 p, vec2 centre, vec2 size) {
+	vec2 q = (p - centre) / size + .5;
+	float mask = step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.);
+	q = clamp(q, 0., 1.);
+	return texture(sheet, rect.xy + vec2(q.x, 1. - q.y) * rect.zw).r * mask;
+}
+
+// Half width of the pattern pieces, so side trims follow the seams.
+float shirt_side(float y) {
+	return y < 1.16 ? mix(.160, .211, smoothstep(1.16, .87, y)) : .160 + .030 * smoothstep(1.16, 1.31, y);
+}
+
+float shorts_side(float y) {
+	return mix(.229, .167, smoothstep(.74, 1.06, y));
+}
+
+float sublimation(vec2 p) {
+	// Tone-on-tone textures that only read up close.
+	if (weave_style == 1) return strip(fract((p.x + p.y * .6) * 24.), .5, .22);
+	if (weave_style == 2) return strip(fract((p.y - abs(fract(p.x * 9.) - .5) * .06) * 22.), .5, .25);
+	if (weave_style == 3) return step(.5, fract(p.x * 28.)) * step(.5, fract(p.y * 28.));
+	if (weave_style == 4) return smoothstep(1.36, .92, p.y) * 1.3;
+	if (weave_style == 5) return strip(fract(p.x * 34.), .5, .12);
+	return 0.;
+}
+
+void vertex() {
+	state = COLOR.rgb;
+	cavity = COLOR.a;
+	float loose = COLOR.g * flutter;
+	if (loose > .001) {
+		float wave = sin(VERTEX.y * 23. + VERTEX.x * 9. - TIME * 17.) + .6 * sin(VERTEX.x * 31. + VERTEX.z * 14. + TIME * 23.);
+		VERTEX += NORMAL * wave * loose * .0042;
+		VERTEX.z += loose * .010 * (1. + .4 * wave);
+	}
+}
+
+void fragment() {
+	int packed = int(round(state.r * 50.));
+	int part = packed / 5;
+	int panel_id = packed - part * 5;
+	float seam = (state.b - .5) * .2;
+	vec2 p = UV2;
+	vec4 folds = texture(bake, UV);
+	bool body_panel = panel_id > 2;
+	bool front = panel_id == 4;
+	vec3 colour = shirt;
+	float rough = .78;
+	float depth = 1.;
+	float fine = .5;
+	float shine = .22;
+	vec2 weave_uv = p * 3.1;
+	float ink_cover = 0.;
+
+	if (part == 0) {
+		float tone = sublimation(p);
+		if (body_panel) {
+			float side = abs(p.x);
+			float trimmed = 0.;
+			if (pattern == 0) {
+				// A broad V band with a hairline below. The yoke keeps the shirt colour.
+				float v = p.y - side * 1.05;
+				trimmed = max(strip(v, 1.372, .0125), strip(v, 1.346, .0032)) * (front ? 1. : 0.);
+			} else if (pattern == 1) {
+				trimmed = max(inside(1.402 - p.y - side * .10), strip(p.y + side * .10, 1.386, .004));
+			} else if (pattern == 3) {
+				trimmed = front ? max(strip(p.x, 0., .042), strip(side, .058, .005)) : 0.;
+			} else if (pattern == 4) {
+				trimmed = front ? max(strip(p.y, 1.236, .046), max(strip(p.y, 1.172, .005), strip(p.y, 1.300, .005))) : 0.;
+			} else if (pattern == 5) {
+				trimmed = strip(fract((p.y - .905) / .128), .5, .21);
+				// Plain cloth behind the prints: number on the back, crest and sponsor in front.
+				if (!front) trimmed *= 1. - inside(max(side - .142, abs(p.y - 1.272) - .175));
+				else trimmed *= 1. - max(inside(1.296 - p.y), inside(max(side - sponsor_size.x * .5 - .014, abs(p.y - 1.236) - .040)));
+			}
+			colour = mix(shirt, trim, trimmed);
+			colour *= 1. + (tone * .13 - .03) * (dot(shirt, vec3(1.)) > .25 ? -1. : 3.);
+			// Breathable side panels with piping.
+			float edge = shirt_side(p.y) - side;
+			float below = inside(seam + .006);
+			colour = mix(colour, colour * .78, inside(edge - .030) * below * inside(p.y - 1.318));
+			colour = mix(colour, trim, strip(edge, .030, .0022) * below * inside(p.y - 1.318) * .9);
+			colour = mix(colour, trim, inside(p.y - .884) * .9);
+			// Set-in sleeves: the seam is cut per pixel, not per triangle.
+			bool full = pattern == 1 || pattern == 2;
+			colour = mix(colour, full ? trim : shirt, inside(-seam) * (full || pattern == 5 ? 1. : 0.));
+			colour *= 1. - .22 * strip(seam, 0., .0012);
+			if (front) {
+				float mark = sponsor.z > 0. ? stamp(prints, sponsor, p, vec2(0., 1.236), sponsor_size) : 0.;
+				mark = max(mark, stamp(prints, maker, p, vec2(-.074, 1.352), vec2(.044, .034)));
+				// Club shirts carry a sponsor, national shirts a chest number.
+				if (sponsor.z <= 0.) mark = max(mark, stamp(letters, vec4(.765, .01, .225, .30), p, vec2(0., 1.262), vec2(.094, .100)));
+				vec2 at = vec2(.076, 1.352);
+				float rim = stamp(prints, badge, p, at, vec2(.064, .076));
+				float field = stamp(prints, badge, p, at, vec2(.055, .066));
+				float sign_cover = stamp(prints, emblem, p, at + vec2(0., .001), vec2(.036, .040)) * field;
+				colour = mix(colour, chest_ink, mark);
+				colour = mix(colour, crest_ink, rim);
+				colour = mix(colour, crest, field);
+				colour = mix(colour, crest_ink, sign_cover);
+				ink_cover = max(mark, rim);
+			} else {
+				float mark = stamp(letters, vec4(0., 0., .75, 1.), p, vec2(0., 1.272), vec2(.33, .33));
+				colour = mix(colour, ink, mark);
+				ink_cover = mark;
+			}
+		} else {
+			bool full = pattern == 1 || pattern == 2;
+			colour = full ? trim : shirt;
+			colour *= 1. + (tone * .10 - .02) * (dot(colour, vec3(1.)) > .25 ? -1. : 3.);
+			vec3 other = full ? shirt : trim;
+			if (pattern == 5) colour = mix(colour, trim, strip(fract(p.y * 2.2 + .1), .5, .21));
+			colour = mix(colour, other, inside(.672 - p.y));
+			colour = mix(colour, other, strip(p.y, .640, .008));
+			// League patch on the outside of each arm.
+			vec2 q = vec2(p.x * .46, -p.y * .265);
+			float patch_cover = stamp(prints, badge, q, vec2(0., -.108), vec2(.050, .058));
+			colour = mix(colour, vec3(.95), patch_cover);
+			colour = mix(colour, vec3(.05, .09, .22), stamp(prints, emblem, q, vec2(0., -.108), vec2(.030, .033)) * patch_cover);
+			ink_cover = patch_cover;
+		}
+	} else if (part == 1) {
+		colour = shorts;
+		float side = abs(p.x);
+		float edge = shorts_side(p.y) - side;
+		colour = mix(colour, leg_trim, inside(edge - .024));
+		colour = mix(colour, leg_trim, strip(edge, .034, .0022));
+		if (front) {
+			float mark = stamp(letters, vec4(.765, .34, .225, .30), p, vec2(.118, .742), vec2(.070, .075));
+			mark = max(mark, stamp(prints, maker, p, vec2(-.122, .742), vec2(.040, .031)));
+			colour = mix(colour, short_ink, mark);
+			ink_cover = mark;
+		}
+	} else if (part == 2) {
+		colour = trim;
+		colour = pattern == 1 ? shirt : trim;
+		depth = 0.;
+	} else if (part == 3 || part == 4) {
+		colour = part == 4 ? ring : socks;
+		if (part == 3) {
+			colour = mix(colour, ring, max(strip(p.y, .398, .0055), strip(p.y, .379, .0055)));
+			colour = mix(colour, ring, stamp(prints, maker, vec2(p.x * .36, p.y), vec2(0., .325), vec2(.040, .031)));
+			colour *= mix(1., .90, folds.a);
+		}
+		weave_uv = vec2(p.x * 1.4, p.y * 3.4);
+		fine = .7;
+		rough = .9;
+	} else if (part == 5) {
+		// Knitted upper, moulded heel and an original split-chevron flash.
+		float heel = inside(-.028 - p.y + abs(p.x) * .25);
+		float flash_line = p.y * 1. + abs(p.x) * .9;
+		float flash = strip(flash_line, -.066, .0075) + strip(flash_line, -.090, .0055) + strip(flash_line, -.110, .0038);
+		colour = mix(boot, boot * .62, heel * .55);
+		colour = mix(colour, boot_accent, clamp(flash, 0., 1.) * smoothstep(.012, .020, abs(p.x)));
+		colour = mix(colour, boot * .45, smoothstep(-.170, -.196, p.y) * .5);
+		float laces = folds.a * step(abs(p.x), .028) * step(p.y, -.034) * step(-.150, p.y);
+		colour = mix(colour, boot_accent, laces);
+		fine = .12;
+		rough = .36;
+		shine = .5;
+		weave_uv = p * 9.;
+	} else if (part == 6) {
+		colour = mix(boot_accent, vec3(.08), .25);
+		rough = .3;
+		shine = .5;
+		depth = 0.;
+	} else {
+		bool cuff = p.x < -.014;
+		float ridge = strip(fract(p.x * 58.), .5, .36);
+		colour = cuff ? ring : mix(shirt, vec3(.96), .82);
+		colour *= cuff ? 1. : mix(.84, 1., ridge);
+		depth = 0.;
+		fine = .3;
+		rough = .7;
+	}
+
+	vec4 small = texture(cloth, weave_uv);
+	vec3 crumple = vec3(texture(cloth, weave_uv * vec2(.52, .30) + .31).rg * 2. - 1., 0.);
+	float weave = texture(cloth, weave_uv * 5.3).b;
+	vec2 slope = (folds.rg * 2. - 1.) * depth * 1.05;
+	float loose_amount = (part <= 1 ? .42 + .38 * state.g : .10) * fine * 2.;
+	slope += crumple.xy * loose_amount * .55 + (small.rg * 2. - 1.) * loose_amount * .35;
+	vec3 n = normalize(NORMAL * sqrt(max(.06, 1. - min(dot(slope, slope), .94))) + TANGENT * slope.x + BINORMAL * slope.y);
+	if (!FRONT_FACING) {
+		n = -n;
+	}
+	NORMAL = n;
+	float shade = mix(.42, 1., cavity) * mix(.82, 1., folds.b);
+	colour *= mix(.90, 1.05, weave * fine + (1. - fine) * .6);
+	if (part <= 1) colour *= 1. - .22 * folds.a * (1. - ink_cover);
+	if (!FRONT_FACING) colour *= .38;
+	if (dirt > 0.) {
+		float mud = smoothstep(.58, .85, texture(cloth, p * 1.7 + .2).a + dirt * .5 - .25) * dirt;
+		colour = mix(colour, vec3(.14, .11, .05), mud * (part == 0 ? .5 : .75));
+	}
+	// Dyed polyester never reaches full screen white or pure primaries.
+	ALBEDO = mix(vec3(dot(colour, vec3(.3, .55, .15))), colour, .90) * .74 * mix(.72, 1., shade);
+	ROUGHNESS = mix(rough, .55, ink_cover * .5);
+	SPECULAR = shine;
+	RIM = part <= 1 ? .22 : .08;
+	RIM_TINT = .75;
+	AO = shade;
+	AO_LIGHT_AFFECT = .35;
+}
