@@ -1,4 +1,6 @@
-# Football Empire 0.7.9
+# Football Empire 0.7.10
+
+In Transfers → Free agents, shortlist targets for later. Upgrades shows affordable improvements at matching reserve positions, even outside a signing window. Under 23 ranks young players by potential.
 
 Open Transfers → Free agents. In Manager Career, compare the fee and outgoing reserve before choosing Sign and release. Signing windows are rounds 1–3 and 12–14. Player Career lets you track releases and completed moves through the transfer log.
 

@@ -110,3 +110,5 @@ Grounds resolves a home club key to a venue. Stadium uses the original modular s
 Graduates.finish runs after aging senior rosters. It snapshots selected 17-year-olds, promoting a copy with the same ID and age 18. Graduates.rotate swaps formation slots after the transfer window update. Legacy records the debut on the first credited league appearance. Graduates.report joins snapshots to senior rosters and league records by ID.
 
 FreeAgents stores unsigned players under the league legacy dictionary. Graduates release displaced reserves there. Manager scouting adds an annual intake when opened. AI clubs compare rating improvements in weeks two and thirteen. Recruitment transfers a single player dictionary, releases a reserve and deducts the signing cost.
+
+Free-agent tracking uses an optional tracked flag on unsigned entries. Free.browse sorts filtered arrays without reordering the saved market.

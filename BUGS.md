@@ -1,5 +1,6 @@
-# Known limitations in 0.7.9
+# Known limitations in 0.7.10
 
+- Shortlist entries expire when a player signs or retires. No alerts for departing targets.
 - Free agents stay within a single division. Clubs use fixed squad sizes and exact reserve positions. Signing costs are simplified and no bidding or wage negotiation is modelled.
 
 - Up to one prospect per club enters an 18-player squad each season by replacing a generated reserve. Rotation uses simplified five-round cycles. New intakes run while you remain in your original division in Player Career. Moving abroad retains the existing graduation archive.

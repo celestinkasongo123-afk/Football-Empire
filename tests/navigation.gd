@@ -34,6 +34,10 @@ func run():
 		check(tab)
 	app.open_career("manager")
 	check("Manager")
+	app.career.begin("manager",12,0)
+	for i in 4:
+		app.club_ui.agents(app,0,i)
+		check("Market %d"%i)
 	app.title()
 	await process_frame
 	quit()

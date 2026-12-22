@@ -12,6 +12,13 @@ func run():
 	var old=c.squad()[11]
 	var cash=c.budgets[0]
 	assert(c.resume("manager") and Free.pool(c).size()==7)
+	a.club_ui.track_agent(a,p.id,0,0)
+	assert(c.resume("manager") and Free.browse(c,1).size()==1)
+	assert(Free.browse(c,1)[0].player.id==p.id)
+	for row in Free.browse(c,2):
+		var slot=Free.opening(c,0,row)
+		assert(slot>=0 and row.player.rating>c.squad()[slot].rating)
+	for row in Free.browse(c,3): assert(row.player.age<23)
 	var path=OS.get_environment("FE_CAPTURE")
 	if path!="":
 		for i in 4: await process_frame
@@ -19,6 +26,7 @@ func run():
 		assert(root.get_texture().get_image().save_png(path+"/agents.png")==OK)
 	a.club_ui.sign_free(a,p.id)
 	assert(c.resume("manager") and c.squad()[11].id==p.id and c.budgets[0]==cash-Free.cost(p))
+	assert(Free.browse(c,1).is_empty())
 	assert(Free.pool(c).back().player.id==old.id)
 	assert(not Free.recruit_free(c,0,p.id))
 	c.simulate()

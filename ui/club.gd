@@ -210,18 +210,31 @@ func appoint(a):
 
 const Free = preload("res://career/free_agents.gd")
 
-func agents(a,index=0):
+func track_agent(a,id,index,view):
+	for entry in Free.pool(a.career):
+		if entry.player.id==id:
+			entry.tracked=not entry.get("tracked",false)
+			a.career._save()
+			break
+	agents(a,index,view)
+
+func agents(a,index=0,view=0):
 	var c=a.career
 	if c.mode=="manager" and c.legacy.get("agent_year",0)!=c.season:
 		Free.intake(c)
 		c._save()
-	var rows=Free.pool(c)
+	var rows=Free.browse(c,view)
 	a.clear("offer")
 	a.header("Transfers   /   Free agents")
 	a.button("Transfer centre",909,transfers.bind(a),108,430)
+	for i in Free.VIEWS.size():
+		var title=Free.VIEWS[i]
+		if i==view: title="•  "+title
+		a.button(title,182,agents.bind(a,0,i),108+i*430,410,50)
 	if rows.is_empty():
-		a.label("No players available. Check again after the next academy intake.",108,300,31)
+		a.label("No players match this filter. Try All players.",108,300,31)
 		return
+	index=clampi(index,0,rows.size()-1)
 	var e=rows[index]
 	var p=e.player
 	a.rect(108,240,594,615,a.PANEL)
@@ -229,27 +242,31 @@ func agents(a,index=0):
 	a.home.type(a,p.name,139,340,44,532,a.PAPER,true)
 	a.home.type(a,"Age %d     •     %d OVR     •     %d POT"%[p.age,p.rating,p.potential],139,422,26,526)
 	a.home.type(a,"From "+c.CLUBS[e.from] if e.from>=0 else "Independent player",139,482,27,530,a.DIM)
-	a.home.type(a,"Signing cost    £%d"%Free.cost(p),139,554,29,530,a.LIME)
+	a.home.type(a,"Signing cost    £%d"%Free.cost(p),139,537,29,530,a.LIME)
 	var slot=Free.opening(c,c.club_id,e)
+	a.button("Remove from shortlist" if e.get("tracked",false) else "Add to shortlist",685,track_agent.bind(a,p.id,index,view),139,527,65)
 	if c.mode=="manager":
 		if slot>=0 and c.Market.open(c):
-			a.home.type(a,"Releases "+c.squad()[slot].name,139,635,26,522,a.DIM)
-			a.button("Sign and release",736,sign_free.bind(a,p.id),139,527)
+			var old=c.squad()[slot]
+			a.home.type(a,"Releases "+old.name,139,588,25,522,a.DIM)
+			a.home.type(a,"%d → %d OVR     •     %d → %d POT"%[old.rating,p.rating,old.potential,p.potential],139,629,25,522)
+			a.button("Sign and release",762,sign_free.bind(a,p.id),139,527)
 		else:
-			a.label("No eligible opening or closed window",139,682,24,a.DIM,525)
+			a.label("No eligible opening or closed window",139,605,24,a.DIM,525)
 	else:
-		a.label("Your club handles recruitment.",139,682,24,a.DIM,525)
+		a.label("Your club handles recruitment.",139,605,24,a.DIM,525)
 	var start=index/8*8
 	for n in mini(rows.size()-start,8):
 		var row=rows[start+n].player
+		var prefix="★  " if rows[start+n].get("tracked",false) else ""
 		var y=240+n*78
 		a.rect(729,y,1080,73,a.PANEL if n%2==0 else a.INK)
 		var tone=a.LIME if start+n==index else a.PAPER
 		a.home.type(a,row.position,759,y+15,27,100,tone)
-		a.home.type(a,row.name,885,y+13,30,600,tone,true)
+		a.home.type(a,prefix+row.name,885,y+13,30,600,tone,true)
 		a.home.type(a,"%d OVR"%row.rating,1603,y+15,27,190,tone)
-	a.button("Previous",909,agents.bind(a,posmod(index-1,rows.size())),750,430)
-	a.button("Next",909,agents.bind(a,(index+1)%rows.size()),1200,430)
+	a.button("Previous",909,agents.bind(a,posmod(index-1,rows.size()),view),750,430)
+	a.button("Next",909,agents.bind(a,(index+1)%rows.size(),view),1200,430)
 
 func sign_free(a,id):
 	if a.career.mode=="manager" and Free.recruit_free(a.career,a.career.club_id,id):

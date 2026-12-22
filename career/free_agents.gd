@@ -73,3 +73,19 @@ static func advance(c):
 				best=team
 				gain=delta
 		if best>=0 and recruit_free(c,best,entry.player.id): used[best]=true
+
+const VIEWS = ["All players", "Shortlist", "Upgrades", "Under 23"]
+
+static func browse(c,view):
+	var rows=[]
+	for entry in pool(c):
+		var p=entry.player
+		if view==1 and not entry.get("tracked",false): continue
+		if view==2:
+			var slot=opening(c,c.club_id,entry)
+			if slot<0 or p.rating<=c.squad()[slot].rating: continue
+		if view==3 and p.age>=23: continue
+		rows.append(entry)
+	if view==2: rows.sort_custom(func(a,b): return a.player.rating>b.player.rating)
+	if view==3: rows.sort_custom(func(a,b): return a.player.potential>b.player.potential)
+	return rows

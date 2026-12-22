@@ -1,3 +1,7 @@
+# Verification for 0.7.10 private
+
+Godot 4.7.2 on Linux passed agents, navigation and pad. All four market views passed directional reachability. The exported pack passed the 22-player smoke test and agents suite under Linux Godot. Inspected the 1080p Mesa llvmpipe capture. Native Windows and physical controllers untested.
+
 # Verification for 0.7.9 private
 
 Linux Godot 4.7.2 passed agents, graduates and career_test with isolated saves. The ten-season run simulated 1,320 matches. The exported Windows pack passed the 22-player smoke test and free-agent suite under Linux Godot. Reviewed the 1080p market capture from Mesa llvmpipe. Native Windows remains untested.

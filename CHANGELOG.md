@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.10 private
+
+Added persistent scouting shortlists and free-agent filters in both careers. Managers can compare overall and potential before releasing a reserve.
+
 ## 0.7.9 private
 
 Added the free-agent market, AI recruitment and the manager signing screen.

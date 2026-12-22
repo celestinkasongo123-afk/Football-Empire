@@ -112,3 +112,5 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 0.7.8 youth recruitment, roster departures and subsequent senior careers are fictional simulation outcomes. No new external data or assets.
 
 0.7.9 unattached players are existing simulated reserves or generated from internal names and ratings. Fees and signings are fictional.
+
+0.7.10 scouting views use existing simulated ratings and potential. No new external data.
