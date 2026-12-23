@@ -94,6 +94,14 @@ var penalty_kick := false
 var throw_in := false
 var header := false
 var volley := false
+# A call for the ball stays open until it is answered, refused or forgotten.
+const CALL_TIME := 3.5
+var call_kind := ""
+var call_age := 0.0
+var alert: Array[bool] = []
+var loose_by := -1
+var falling := 0.0
+var spot_ring := MeshInstance3D.new()
 var used_reserves: Array[int] = []
 var incidents: Array[Dictionary] = []
 
@@ -154,6 +162,8 @@ func configure(kind: String, skill: float, tactic: int):
 	strategy = tactic
 
 func _ready():
+	alert.resize(22)
+	alert.fill(true)
 	marks.resize(22)
 	marks.fill(-1)
 	add_child(preload("res://world/stadium.gd").new())
@@ -186,6 +196,18 @@ func _ready():
 	cursor.material_override = mat
 	cursor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cursor)
+	# Shows where a pass to the controlled player is going to arrive.
+	var ring := TorusMesh.new()
+	ring.inner_radius = 0.62
+	ring.outer_radius = 0.76
+	ring.rings = 32
+	ring.ring_segments = 4
+	spot_ring.mesh = ring
+	spot_ring.scale.y = 0.12
+	spot_ring.material_override = mat
+	spot_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spot_ring.visible = false
+	add_child(spot_ring)
 	add_child(view)
 	view.current = true
 	kickoff(0)
@@ -225,11 +247,18 @@ func kickoff(team: int):
 	last_touch = -1
 	turnover = 0
 	sliding = 0
+	call_kind = ""
+	loose_by = -1
 	give(taker, Vector3.ZERO)
 	say("Kick off")
 	audio.cue("whistle")
 
 func give(i: int, point: Vector3):
+	if loose_by >= 0:
+		if loose_by / 11 != i / 11:
+			stats[loose_by].losses += 1
+		loose_by = -1
+	falling = 0.0
 	if last_touch >= 0 and i != last_touch:
 		if last_touch / 11 != i / 11:
 			turnover = 3.8
@@ -347,6 +376,7 @@ func _physics_process(dt: float):
 		pressure[team] = -1
 		if mentality(team) > 0 and possession >= 0 and possession / 11 != team and not (team == 0 and support):
 			pressure[team] = nearest(team, ground(), chase[team])
+	listen(dt)
 	if possession >= 0:
 		mark_timer -= dt
 		if mark_timer <= 0:
@@ -363,6 +393,7 @@ func _physics_process(dt: float):
 			move_player(i, dt)
 	resolve_contacts()
 	move_ball(dt)
+	show_target()
 	stamina = energy[controlled]
 	for i in 22:
 		performance(i)
@@ -395,21 +426,12 @@ func decide():
 				pass_to(i, receiver(i,lead), high, lead, Input.is_action_pressed("sprint"))
 		return
 	if i < 11 and mode == "player" and not stats[STAR].reds:
-		# With a teammate on the ball, the usual kick buttons become calls.
-		if Input.is_action_just_pressed("pass_ball"):
-			pass_to(i, STAR, spot(i).distance_to(spot(STAR)) > 24)
-			return
-		if Input.is_action_just_pressed("tackle"):
-			pass_to(i, STAR, false, true)
-			return
-		if Input.is_action_just_pressed("lob"):
-			var cross := absf(spot(i).z) > 12 and spot(STAR).x > 26
-			pass_to(i, STAR, true, false, false, cross)
-			return
 		if Input.is_action_just_pressed("shoot") and spot(i).distance_to(forward(i)*52.5) < 28:
 			shoot(i)
 			return
-	if hold < 0.35 - (attributes[i].control - 70) * 0.003:
+		if answer_call(i):
+			return
+	if hold < 0.42 - (attributes[i].control - 70) * 0.004:
 		return
 	var distance := spot(i).distance_to(forward(i) * 52.5)
 	if distance < 17 or (distance < 23 + mentality(i/11) * 2 and hold > 1.3):
@@ -422,13 +444,96 @@ func decide():
 	if try_cross(i):
 		return
 	var opponent: int = chase[1 - i / 11]
-	var pressured := spot(i).distance_to(spot(opponent)) < 3.3
-	if pressured or hold > 3.0 or i % 11 == 0 or (turnover > 0 and hold > 0.85):
+	# Carry the ball while there is grass ahead. A challenger in front, or one
+	# within reach, is the moment to look for a pass.
+	var gap := spot(opponent)-spot(i)
+	var pressured := gap.length() < (3.4 if gap.dot(forward(i)) > 0 else 2.0)
+	if pressured or hold > 3.4 or i % 11 == 0 or (turnover > 0 and hold > 0.95):
 		var j := receiver(i)
 		if pressured or i % 11 == 0 or (spot(j) - spot(i)).dot(forward(i)) > 1 or hold > 5:
 			var behind := (spot(j) - spot(i)).dot(forward(i)) > 8 and j % 11 >= 6
 			var breakaway := behind and spot(j).dot(forward(i)) > offside_line(i) - 8
-			pass_to(i, j, spot(i).distance_to(spot(j)) > 27, breakaway, pressured)
+			var far := spot(i).distance_to(spot(j))
+			var over := far > 27 or (far > 9 and not lane_open(i,spot(j)+velocity[j]*0.5))
+			pass_to(i, j, over, breakaway, pressured and far > 12)
+
+# With a team mate on the ball, or a pass on its way to one, the usual kick
+# buttons become calls. The call is remembered, so timing does not matter.
+func listen(dt: float):
+	if mode != "player" or stats[STAR].reds or possession == STAR or last_touch < 0 or last_touch >= 11 or possession >= 11 or target == STAR:
+		call_kind = ""
+		return
+	call_age += dt
+	if call_age > CALL_TIME:
+		call_kind = ""
+	for entry in [["pass_ball","feet"],["tackle","through"],["lob","cross"]]:
+		if Input.is_action_just_pressed(entry[0]):
+			call_kind = entry[1]
+			call_age = 0.0
+			gesture(STAR,"call")
+			say({"feet":"You call for the ball","through":"You call for it in space","cross":"You call for a high ball"}[call_kind],0.9)
+
+# Whether a ball along the ground would reach `point` past every opponent.
+func lane_open(i: int, point: Vector3) -> bool:
+	var from := ground()
+	var length := from.distance_to(point)
+	for k in range((1-i/11)*11,(1-i/11)*11+11):
+		if stats[k].reds: continue
+		var near := Geometry3D.get_closest_point_to_segment(spot(k),from,point)
+		var along := near.distance_to(from)
+		# Opponents close more ground on a longer pass.
+		if along > 0.3 and along < length-0.6 and near.distance_to(spot(k)) < 0.80+minf(1.2,along*0.055):
+			return false
+	return true
+
+# The carrier plays the call as soon as it is on, and holds the ball for a
+# moment while the lane opens or the caller gets back onside.
+func answer_call(i: int) -> bool:
+	if call_kind == "" or i == STAR:
+		return false
+	if spot(STAR).dot(forward(i)) > offside_line(i)+0.15 and not exempt:
+		say("Offside. Come back for the ball",0.5)
+		# Keep the ball for the caller unless someone is about to win it.
+		return spot(chase[1]).distance_to(spot(i)) > 2.2 and call_age < 2.0
+	var point := spot(STAR)+runner_offset(STAR,minf(1.4,spot(i).distance_to(spot(STAR))/14.0))
+	var distance := spot(i).distance_to(point)
+	var open := lane_open(i,point)
+	var hurried := spot(chase[1]).distance_to(spot(i)) < 2.6
+	var kind := call_kind
+	if kind == "feet" and not open and hold < 0.7 and call_age < 1.6 and not hurried:
+		return true
+	call_kind = ""
+	match kind:
+		# Driven along the ground when the lane is clear, over the top when not.
+		"feet": pass_to(i,STAR,(not open and distance > 7) or distance > 32,false,open and distance > 17)
+		"through": pass_to(i,STAR,not open and distance > 9,true)
+		"cross": pass_to(i,STAR,true,false,false,absf(spot(i).z) > 12 and spot(STAR).x > 26)
+	return true
+
+func show_target():
+	spot_ring.visible = target >= 0 and target == controlled and possession < 0 and controlled < 11
+	if spot_ring.visible:
+		var at := landing if lofted else meeting_point(target)
+		spot_ring.position = Vector3(at.x,0.03,at.z)
+
+# First place on the ball's path that this player can reach in time.
+func meeting_point(i: int) -> Vector3:
+	var p := ground()
+	if lofted and (landing-p).dot(flight) > 0:
+		return landing
+	var way := flight.slide(Vector3.UP)
+	var pace := way.length()
+	if pace < 0.5:
+		return p
+	way /= pace
+	var stopping := pace/ROLL_DECEL
+	var reach := running_speed(i,energy[i] > 0.1,false)
+	for step in range(1,28):
+		var time := minf(step*0.12,stopping)
+		var at := p+way*(pace*time-0.5*ROLL_DECEL*time*time)
+		if spot(i).distance_to(at) < reach*maxf(0,time-0.12)+0.7 or time >= stopping:
+			return at.clamp(Vector3(-52,0,-33.6),Vector3(52,0,33.6))
+	return p
 
 func receiver(i: int, lead := false) -> int:
 	var best := -INF
@@ -445,6 +550,9 @@ func receiver(i: int, lead := false) -> int:
 		if lead:
 			score += offset.dot(forward(i))*0.45
 		score += energy[j] * 1.5
+		if j == STAR and mode == "player" and i != controlled:
+			# Team mates look for the player when they are free.
+			score += clampf(spot(nearest(1-team,spot(j))).distance_to(spot(j))-2.0,0,4)*1.6
 		if i == controlled and aim.length() > 0.2:
 			score += 40 * offset.normalized().dot(aim.normalized())
 		for k in range((1-team)*11, (1-team)*11+11):
@@ -452,6 +560,8 @@ func receiver(i: int, lead := false) -> int:
 				continue
 			var line := Geometry3D.get_closest_point_to_segment(spot(k), spot(i), spot(j))
 			score -= maxf(0, 2.5 - line.distance_to(spot(k))) * 3
+		if i != controlled and offset.length() < 28 and not lane_open(i,spot(j)+velocity[j]*0.5):
+			score -= 11
 		if score > best:
 			best = score
 			selected = j
@@ -540,6 +650,13 @@ func runner_offset(j: int, seconds: float) -> Vector3:
 	var final := current.move_toward(desired, acceleration(j) * changing)
 	return current.lerp(final, 0.5) * changing + desired * (seconds - changing)
 
+# Who among the opponents sees this pass coming. The others only stop a ball that
+# runs straight into them.
+func read_pass(i: int, speed: float):
+	alert.fill(true)
+	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
+		alert[k] = randf() < clampf(0.62+(attributes[k].defending-70)*0.012-(speed-14)*0.022,0.25,0.9)
+
 func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing := false):
 	if possession != i or i == j or j < 0 or stats[j].reds:
 		return
@@ -552,7 +669,9 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 	var offset := spot(j) - ground()
 	var run := Vector3.ZERO
 	if lead:
-		run = forward(i) * clampf(offset.length()*0.32, 3.5, 9.5)
+		# Play into the space the runner is heading for, or towards goal.
+		var heading := aim.normalized() if j == controlled and aim.length() > 0.3 else forward(i)
+		run = heading * clampf(offset.length()*0.32, 3.5, 9.5)
 	elif crossing:
 		run = (forward(i)*41.5 - spot(j)).limit_length(3.6)
 	# Set the desired speed at reception. With constant rolling resistance,
@@ -576,9 +695,11 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 		offset = (lead_target-ground()).limit_length(PASS_RANGE)
 	lead_target = ground()+offset
 	if airborne:
+		read_pass(i,12.0)
 		loft(i,offset,crossing)
 		return
 	rolling_pass = not throw_in
+	read_pass(i,speed)
 	var lift := 0.0
 	if throw_in:
 		gesture(i,"throw")
@@ -617,6 +738,9 @@ func shoot(i: int, kind := "standard"):
 			side = aim.z * 3.05 + randf_range(-error, error)
 	elif absf(spot((1 - i/11) * 11).z) > 0.75:
 		side = -signf(spot((1 - i/11) * 11).z) * randf_range(1.7, 3.7)
+	if i != controlled:
+		# The computer misses too: distance, pressure and finishing spread the shot.
+		side += randf_range(-1,1)*difficulty*(0.35+range_m*0.055)
 	if kind == "power":
 		side += randf_range(-1.15,1.15)*difficulty
 	elif kind == "finesse":
@@ -635,7 +759,8 @@ func shoot(i: int, kind := "standard"):
 	if header:
 		speed *= 0.64
 	var duration := maxf(0.15, offset.length() / speed)
-	var lift := minf(8.0, randf_range(0.35, 1.65) / duration + 4.9 * duration)
+	var rise := randf_range(0.35,1.65) if i == controlled else randf_range(0.30,1.75)+maxf(0,randf_range(-1.2,1.0))*difficulty
+	var lift := minf(9.0, rise / duration + 4.9 * duration)
 	spin = 0
 	if kind == "power":
 		lift = minf(lift,2.4)
@@ -713,21 +838,39 @@ func keeper_position(i: int) -> Vector3:
 			return p + flight.slide(Vector3.UP) * 0.15
 	return -attack * 50 + Vector3.BACK * clampf(p.z * 0.42, -3, 3)
 
+# Towards goal, bending around the nearest opponent in the way.
+func dribble_line(i: int) -> Vector3:
+	var way := (forward(i)*51-spot(i)).normalized()
+	var push := Vector3.ZERO
+	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
+		if stats[k].reds: continue
+		var gap := spot(k)-spot(i)
+		var ahead := gap.dot(way)
+		if ahead < 0.3 or ahead > 7.0: continue
+		var aside := gap-way*ahead
+		if aside.length() > 2.6: continue
+		var turn := -aside.normalized() if aside.length() > 0.15 else Vector3(0,0,1 if spot(i).z < 0 else -1)
+		push += turn*(1-ahead/7.0)*(1.4-aside.length()*0.35)
+	var line := (way+push).normalized()
+	# Stay on the pitch when the space is on the touchline side.
+	if absf(spot(i).z) > 30 and signf(line.z) == signf(spot(i).z): line.z = 0
+	return line*8.0
+
 func destination(i: int) -> Vector3:
 	var team := i / 11
 	var attack := forward(i)
 	var p := ground()
 	if possession == i:
-		return attack * 53
+		return p + dribble_line(i)
 	if i % 11 == 0:
 		return keeper_position(i)
 	if i == pressure[team]:
 		return p - attack * 2.8
 	if i == target and lofted and (landing-p).dot(flight)>0:
 		return landing
-	if i == target and rolling_pass and flight.length() > 4 and (lead_target-p).dot(flight) > 0:
-		return lead_target
-	if i == target or (chase[team] == i and (possession < 0 or possession / 11 != team)):
+	if i == target:
+		return meeting_point(i)
+	if (chase[team] == i and (possession < 0 or possession / 11 != team)):
 		return p + flight.slide(Vector3.UP) * 0.19
 	var shape: Vector3 = SHAPE[slot_for(i)] * attack.x
 	var push := mentality(team) * 4.0
@@ -788,6 +931,20 @@ func move_player(i: int, dt: float):
 	cooldown[i] -= dt
 	var assist := mode == "player" and i == controlled and i == STAR and possession != i and Input.is_action_pressed("switch") and aim.length_squared() < 0.01
 	var drive := aim if i == controlled and not assist else (destination(i) - spot(i)).limit_length()
+	if i == controlled and i == target and possession < 0:
+		# Meet the pass: on its own with the stick released, otherwise by bending
+		# the run towards it when both point roughly the same way.
+		var path := meeting_point(i)-spot(i)
+		var close := path.limit_length()
+		if aim.length_squared() < 0.02:
+			drive = close
+		elif path.length() > 0.3 and aim.normalized().dot(path.normalized()) > 0.15:
+			drive = aim.lerp(close.normalized()*aim.length(),0.55).limit_length(maxf(aim.length(),close.length()))
+	if i == possession and drive.length_squared() > 0.02:
+		# Nobody can turn away from a ball that is still rolling ahead of them.
+		var ahead := ground()+touch_velocity*0.10-spot(i)
+		if ahead.length() > 1.15:
+			drive = drive.lerp(ahead.normalized()*drive.length(),clampf((ahead.length()-1.15)*1.3,0,0.85))
 	# Keep supporting runs apart without steering a receiver away from a pass.
 	if i!=controlled and i!=target and i!=possession and i!=chase[i/11] and i%11!=0:
 		var space = Vector3.ZERO
@@ -876,9 +1033,38 @@ func resolve_contacts():
 			award_foul(i)
 			return
 		if ground().distance_to(spot(i)) < reach:
-			give(i, ground())
 			if not sliding_now:
 				gesture(i,"tackle")
+			if not wins_ball(i,manual,sliding_now,trailing):
+				# Beaten. The defender has to recover before trying again.
+				cooldown[i] = randf_range(0.6,0.95)
+				if not sliding_now: velocity[i] *= 0.35
+				continue
+			var carrier := possession
+			give(i, ground())
+			if i % 11 != 0 and randf() < 0.32:
+				# Poked away rather than won cleanly: anyone's ball.
+				var away := (ground()-spot(carrier)).normalized().rotated(Vector3.UP,randf_range(-0.9,0.9))
+				possession = -1
+				rolling_pass = true
+				flight = away*randf_range(3.5,6.0)
+				cooldown[i] = 0.12
+				cooldown[carrier] = 0.3
+
+# A challenge is a contest between defending and control. Shielding, a tackle
+# from behind and close control protect the ball. A long touch exposes it.
+func wins_ball(i: int, manual: bool, sliding_now: bool, trailing: bool) -> bool:
+	if i % 11 == 0:
+		return true
+	var carrier := possession
+	var chance: float = 0.44+(attributes[i].defending-attributes[carrier].control)*0.011
+	if manual: chance += 0.20
+	if sliding_now: chance += 0.24
+	if trailing: chance -= 0.16
+	if carrier == controlled and Input.is_action_pressed("shield"): chance -= 0.24
+	var ahead := ground().distance_to(spot(carrier))
+	if ahead > 0.95 and ground().distance_to(spot(i)) < ahead: chance += 0.24
+	return randf() < clampf(chance,0.08,0.92)
 
 func award_foul(offender: int):
 	var taker := possession
@@ -927,24 +1113,68 @@ func award_foul(offender: int):
 	say(("Penalty" if penalty else "Free kick") + card, 2.0)
 	audio.cue("whistle")
 
-# A touch sets the ball rolling until the next footfall. Sprinting opens
-# a longer window for a tackle and committing to a turn can lose the ball.
+# How hard this ball is to kill: its speed against the receiver, its height,
+# opponents nearby and the receiver's control. Returns the chance of a heavy touch.
+func touch_risk(i: int, incoming: Vector3, height: float) -> float:
+	var clash := (incoming-velocity[i]).slide(Vector3.UP).length()
+	var stress := 0.0
+	for j in range((1-i/11)*11,(1-i/11)*11+11):
+		if not stats[j].reds:
+			stress += maxf(0,2.2-spot(j).distance_to(spot(i)))
+	var risk := clampf((clash-10.5)/20.0,0,1)*0.42+clampf((height-0.4)/1.1,0,1)*0.15+minf(0.16,stress*0.06)
+	risk += (70-attributes[i].control)*0.006
+	if i == controlled and Input.is_action_pressed("shield"):
+		risk *= 0.5
+	return clampf(risk,0.008,0.5)
+
+# A good first touch kills the ball beside the receiver, who then keeps it until
+# someone takes it away. A heavy one runs a few metres loose.
+func receive(i: int):
+	var incoming := flight.slide(Vector3.UP)
+	var height := ball.position.y
+	var clean := i%11 == 0 or randf() >= touch_risk(i,flight,height)
+	give(i,ground())
+	ball.position.y = height
+	falling = minf(0,flight.y)*0.3
+	if clean:
+		touch_velocity = incoming*0.16+velocity[i]*0.7
+		touch_timer = 0.10
+		return
+	var bounce := (incoming.normalized()+velocity[i]*0.10+facing[i]*0.3).normalized().rotated(Vector3.UP,randf_range(-0.7,0.7))
+	possession = -1
+	loose_by = i
+	rolling_pass = true
+	flight = bounce*clampf(incoming.length()*0.34,3.2,6.0)
+	cooldown[i] = 0.3
+	if i == controlled:
+		say("Heavy touch",0.8)
+
+# Keeps a ball that came down out of the air falling while it is carried.
+func settle_ball(dt: float):
+	if ball.position.y <= RADIUS and falling >= 0:
+		ball.position.y = RADIUS
+		return
+	falling -= 9.81*dt
+	ball.position.y += falling*dt
+	if ball.position.y < RADIUS:
+		ball.position.y = RADIUS
+		falling = -falling*0.32 if falling < -1.6 else 0.0
+
+# A touch sets the ball rolling until the next footfall. Sprinting pushes it
+# further ahead, which opens a longer window for a tackle. The carrier stays in
+# charge of it through turns and only loses it to an opponent.
 func carry_ball(dt: float):
 	var i := possession
 	var shielding := i == controlled and Input.is_action_pressed("shield")
 	var speed := velocity[i].length()
 	touch_timer -= dt
-	if touch_timer <= 0:
-		var gap := ground().distance_to(spot(i))
-		if hold > 0.2 and gap > 1.55 + (attributes[i].control-70)*0.005:
-			stats[i].losses += 1
-			possession = -1
-			previous = -1
-			rolling_pass = true
-			flight = touch_velocity
-			return
+	var offset := ground()-spot(i)
+	# A cut or a stop needs another touch right away, once a foot can reach it.
+	var wanted := velocity[i] if speed > 1.0 else Vector3.ZERO
+	var astray := offset.length() < 1.3 and (touch_velocity-wanted).length() > 5.5 and touch_velocity.dot(wanted) < 0.75*touch_velocity.length()*wanted.length()
+	if touch_timer <= 0 or (astray and touch_timer < 0.2):
 		var sprint := speed > 6.25
-		touch_timer = 0.12 if shielding else (0.29 if sprint else 0.18)
+		touch_timer = 0.12 if shielding else (0.27 if sprint else 0.17)
 		touch_timer *= 1.0 + (70-attributes[i].control)*0.003
 		var stride := 0.46 if shielding else (1.1 if sprint else 0.68)
 		var foot := spot(i) + facing[i]*stride
@@ -955,6 +1185,7 @@ func carry_ball(dt: float):
 	var next := touch_velocity.move_toward(Vector3.ZERO,ROLL_DECEL*dt)
 	ball.position += (touch_velocity+next)*(0.5*dt)
 	touch_velocity = next
+	settle_ball(dt)
 
 func move_ball(dt: float):
 	var before := ground()
@@ -965,6 +1196,7 @@ func move_ball(dt: float):
 		var next := flight.move_toward(Vector3.ZERO, ROLL_DECEL*dt)
 		ball.position += (flight+next) * (0.5*dt)
 		flight = next
+		settle_ball(dt)
 	else:
 		if absf(spin) > 0.001:
 			flight = flight.rotated(Vector3.UP,spin*dt)
@@ -996,6 +1228,11 @@ func move_ball(dt: float):
 			reach += ((attributes[i].defending if keeper else attributes[i].control) - 70) * 0.004
 			if i == target and lofted and flight.y < 0:
 				reach += 0.35
+			elif target >= 0 and i / 11 == target / 11 and i != target and flight.length() > 4.5 and not keeper:
+				continue # Team mates let a pass run through to the player it is meant for.
+			elif target >= 0 and i / 11 != target / 11 and not keeper:
+				if not alert[i]: reach = 0.42
+				elif spot(target).distance_to(ground()) < 1.5: reach -= 0.22 # The receiver's body is in the way.
 			var aerial := target >= 0 and i / 11 == last_touch/11 and ball.position.y > 0.48 and flight.y < 1
 			var strike := aerial and (Input.is_action_pressed("shoot") if i == controlled else spot(i).distance_to(forward(i)*52.5) < 15)
 			if cooldown[i] <= 0 and ground().distance_to(spot(i)) < reach and ball.position.y < (2.25 if keeper else (2.08 if strike else 1.12)):
@@ -1051,7 +1288,7 @@ func move_ball(dt: float):
 					header = false
 					volley = false
 				else:
-					give(i, ground())
+					receive(i)
 				break
 
 func stop_play(text: String, team: int):

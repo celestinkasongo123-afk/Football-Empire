@@ -177,6 +177,7 @@ func start_replay(game) -> bool:
 	_live_cursor = game.cursor.visible
 	game.camera_name = "Replay"
 	game.cursor.visible = false
+	game.spot_ring.visible = false
 	_angle = 0
 	_elapsed = 0
 	playback(game, 0)

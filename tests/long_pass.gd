@@ -16,6 +16,8 @@ func run():
 		for distance in [18,42]:
 			# Call for a pass while accelerating across the path of the ball.
 			g.kickoff(0)
+			# Nobody stands in the lane, so only the distance decides the height.
+			for k in range(11,22): g.players[k].position = Vector3(46,0,-30+k%11*6)
 			g.players[8].position = Vector3(0,0,-distance*side*0.5)
 			g.players[9].position = Vector3(0,0,distance*side*0.5)
 			g.give(8,g.spot(8))
@@ -23,6 +25,7 @@ func run():
 			Input.action_press("sprint")
 			Input.action_press("pass_ball")
 			await physics_frame
+			g.listen(DT)
 			g.decide()
 			Input.action_release("pass_ball")
 			assert(g.target == 9 and g.lofted == (distance > 24))

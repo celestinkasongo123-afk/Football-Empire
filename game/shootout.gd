@@ -107,6 +107,7 @@ func panel(app):
 	keeper = 11*(1-side)
 	if g.stats[keeper].reds: keeper = order[1-side].back()
 	g.cursor.visible = false
+	g.spot_ring.visible = false
 	for i in 22:
 		var p = g.players[i]
 		p.visible = i==taker() or i==keeper

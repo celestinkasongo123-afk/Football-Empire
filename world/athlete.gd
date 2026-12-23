@@ -21,7 +21,7 @@ const DURATIONS := {
 	"celebrate": 1.85, "header": 0.54, "volley": 0.48, "throw": 0.78,
 	"instep": .39, "finesse": .47, "inside": .34, "outside": .37, "cross": .46,
 	"receive": .32, "control": .5, "fall": 1.26, "argue": 1.45,
-	"disappointed": 1.64, "relief": 1.55, "jump": .62
+	"disappointed": 1.64, "relief": 1.55, "jump": .62, "call": .95
 }
 
 var body: Skeleton3D
@@ -461,6 +461,12 @@ func _overlay(t: float) -> void:
 				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,1.24-.8*push,w)
 				thighs[i].rotation.x = lerpf(thighs[i].rotation.x,.14+1.08*push,w)
 				knees[i].rotation.x = lerpf(knees[i].rotation.x,-.44-1.29*push,w)
+		"call":
+			# One arm up to ask for the pass. The legs keep running.
+			_toward(shoulders[1],Vector3(2.55+.20*sin(TAU*t*3),0,.22),w)
+			_toward(elbows[1],Vector3(.30+.25*sin(TAU*t*3),0,0),w)
+			head.rotation.x += .10*w
+			fist = lerpf(fist,-.05,w)
 		"argue","disappointed","relief":
 			var downcast := event == "disappointed"
 			head.rotation.x += (-.47 if downcast else .16)*w

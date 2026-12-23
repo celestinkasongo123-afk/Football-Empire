@@ -19,14 +19,16 @@ func run():
 		assert(game.possession == 9)
 	assert(game.stats[9].sprint_distance > 4)
 	Input.action_release("sprint")
-	# Reverse immediately after a sprint touch. The ball keeps rolling.
+	# Reverse immediately after a sprint touch. The ball rolls on for a moment and
+	# the runner has to reach it, but keeps it.
 	game.touch_timer = 0
 	game.move_ball(DT)
 	game.aim = Vector3.LEFT
-	for tick in 20:
+	for tick in 60:
 		game.move_player(9,DT)
 		game.move_ball(DT)
-	assert(game.possession == -1 and game.flight.x > 0 and game.stats[9].losses == 1)
+	assert(game.possession == 9 and game.velocity[9].x < -4 and game.stats[9].losses == 0)
+	assert(game.ground().distance_to(game.spot(9)) < 1.8)
 	game.kickoff(0)
 	game.players[8].position = Vector3(33,0,-9)
 	game.players[10].position = Vector3(33,0,9)
@@ -62,9 +64,12 @@ func run():
 		game.kickoff(0)
 		game.players[9].position = Vector3(40,0,0)
 		game.players[8].position = Vector3(35,0,16)
+		# A deep defender keeps the caller onside.
+		game.players[12].position = Vector3(44,0,-20)
 		game.give(8,game.spot(8))
 		Input.action_press(action)
 		await physics_frame
+		game.listen(DT)
 		game.decide()
 		Input.action_release(action)
 		assert(game.controlled == 9 and game.possession == -1)

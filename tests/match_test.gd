@@ -63,7 +63,8 @@ func validate_totals(game):
 		assert(row.xg >= 0 and row.xa >= 0)
 		assert(row.rating >= 1 and row.rating <= 10)
 		if i == game.STAR:
-			assert(row.distance == 0.0) # No human input in this run.
+			# No human input in this run. The player only moves to meet passes.
+			assert(row.distance < game.stats[8].distance)
 		else:
 			assert(row.distance > 0.0)
 	assert(teams == [game.home,game.away])
