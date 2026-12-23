@@ -1,10 +1,10 @@
-# Football Empire 0.13.0
+# Football Empire 0.14.0
 
 [Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip)
 
 Sign in to GitHub if prompted. If the download does not start, select FootballEmpire-Windows.zip from the file list and click **Download raw file**. On Windows choose **Extract All**, then launch **FootballEmpire.exe**. The game is unsigned, so Windows may ask before it starts. No Godot installation is required.
 
-New since 0.6.9: rebuilt footballers, stadiums and menus, 24 leagues with real squads and FC 27 ratings, academy, loans and agents, a full player creator, new kits and sponsors every season, automatic replays, eight play styles, contracts that run out, and injuries and bans. The [changelog](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/CHANGELOG.md) lists everything.
+New since 0.6.9: rebuilt footballers, stadiums and menus, 24 leagues with the squads of December 2026 and FC 27 ratings, academy, loans and agents, a full player creator, new kits and sponsors every season, automatic replays, eight play styles, contracts that run out, and injuries and bans. The [changelog](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/CHANGELOG.md) lists everything.
 
 Careers from 0.6.9 and later open in this version. Back up your save folder before upgrading. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
