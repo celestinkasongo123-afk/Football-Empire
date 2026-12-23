@@ -96,6 +96,7 @@ class Card extends Button:
 		Style.slab(self,foot,Color("ffffff52") if active or pinned else Style.blue("061737f0"),null,16 if active or pinned else 16)
 		var surname: String = player.name.get_slice(" ",player.name.get_slice_count(" ")-1)
 		Style.text(self,surname,Rect2(8,size.y-33,size.x-22,30),25,ink,false,Style.CENTRE)
+		preload("res://ui/medical.gd").mark(self,player,Vector2(size.x-22,20),26)
 		var energy: float = player.get("fitness",100)/100.0
 		draw_rect(Rect2(0,size.y-4,(size.x-10)*energy,4),Style.NAVY if active or pinned else Color("49c96d") if energy>.7 else Color("ffc857") if energy>.45 else Style.CORAL)
 

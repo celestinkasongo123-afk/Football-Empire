@@ -165,6 +165,7 @@ func preview(a):
 			var c = a.career
 			var ids = [c.club_id,c.opponent_id()] if a.cup_fixture.is_empty() else []
 			for side in ids.size():
+				Style.text(s,a.medical_ui.missing(c,ids[side]),Rect2(337 if side==0 else 957,181,440,24),19,Style.GOLD,false,Style.LEFT if side==0 else Style.RIGHT)
 				var form = a.home.form_of(c,ids[side])
 				for k in form.length():
 					Style.outcome(s,Rect2(336+k*34 if side==0 else 1398-(form.length()-k)*34+4,150,30,30),form[k]))

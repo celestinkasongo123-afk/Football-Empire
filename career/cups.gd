@@ -169,7 +169,7 @@ static func youth_call(c):
 		"home_id":posmod(hash(p.nation),36),"id":posmod(hash(rival),36),"away":false}
 
 static func youth_selected(c):
-	return c.fitness>=60 and c.skill+2*(c.form-6.5)>=59 and c.squad()[9].get("injury",0)<=0
+	return c.fitness>=60 and c.skill+2*(c.form-6.5)>=59 and not c.Medical.injured(c.squad()[9])
 
 static func youth_available(c):
 	var p = c.squad()[9]
@@ -223,6 +223,7 @@ static func experience(c):
 static func selection_status(c,team):
 	if c.squad()[9].age<18: return "Youth prospect"
 	if c.fitness<60: return "Fitness"
+	if c.Medical.injured(c.squad()[9]): return "Injured"
 	if c.skill+2*(c.form-6.5)+experience(c)<maxf(69,team[1]-5): return "Outside squad"
 	return "Selected"
 
@@ -273,7 +274,7 @@ static func national_side(c,nation,own,youth=false):
 	for league in [c]+c.world.values():
 		for squad in league.rosters:
 			for p in squad:
-				if p.id!=10 and p.nation==nation and (p.age<18 if youth else p.age>=18) and p.fitness>=60 and p.get("injury",0)<=0:
+				if p.id!=10 and p.nation==nation and (p.age<18 if youth else p.age>=18) and p.fitness>=60 and not c.Medical.injured(p):
 					pool.append(p)
 	var known = [] if youth or not Registry.modern(c) else Registry.nation(nation)
 	if not known.is_empty(): pool = _real_pool(c,pool,known)

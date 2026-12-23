@@ -120,7 +120,24 @@ func development(a):
 			Style.text(s,state[i][1],Rect2(330,y,182,36),36,state[i][3],true,Style.RIGHT)
 			Style.meter(s,Rect2(28,y+44,484,12),state[i][2],state[i][3]))
 	a.panel(1210,214,616,698,"Training","One session each round")
-	if c.trained:
+	if c.Medical.injured(p) and not c.trained:
+		a.paint(1210,274,616,300,func(s):
+			a.medical_ui.mark(s,p,Vector2(308,80),84)
+			Style.text(s,p.hurt.name.to_upper(),Rect2(20,140,576,60),50,WHITE,true,Style.CENTRE)
+			Style.text(s,"Out for %s. Only recovery is possible."%plural(p.hurt.left,"round"),Rect2(20,204,576,40),28,SOFT,false,Style.CENTRE))
+		var rest = a.home.tile(a,1228,600,580,128,drill.bind(a,4))
+		rest.title = "RECOVERY"
+		rest.note = "+30 fitness"
+		rest.mark = "heart"
+		rest.px = 44
+		var room = a.home.tile(a,1228,744,580,128,a.medical_ui.open.bind(a,development.bind(a)))
+		room.title = "TREATMENT"
+		room.note = "Choose how you come back"
+		room.mark = "file"
+		room.px = 44
+		a.first = rest
+		rest.grab_focus()
+	elif c.trained:
 		a.paint(1210,274,616,630,func(s):
 			Style.icon(s,"star",Vector2(308,180),150,LIME)
 			Style.text(s,"SESSION COMPLETE",Rect2(20,290,576,60),52,WHITE,true,Style.CENTRE)
@@ -140,6 +157,7 @@ func development(a):
 	a.button("Inbox"+("    /    %d new"%mail if mail else ""),930,inbox.bind(a),442,330,72).mark = "mail"
 	a.button("My career",930,pathway.bind(a),790,330,72).mark = "person"
 	if not a.Academy.active(c): a.button("Coach review",930,coach_review.bind(a),1138,330,72).mark = "whistle"
+	a.button("Medical room",930,a.medical_ui.open.bind(a,development.bind(a)),1486,340,72).mark = "heart"
 
 func drill(a,index):
 	a.career.train(index)
@@ -453,7 +471,7 @@ func bench(a,slot=-1):
 	var g = a.game
 	a.clear("bench")
 	a.header("Substitutions    /    %d of 5 used"%g.used_reserves.size(),"Back to pause")
-	var squad = a.career.squad()
+	var squad = a.career.Medical.arranged(a.career,a.career.club_id)
 	var kit = g.kits[0]
 	a.panel(94,214,1050,734,"On the pitch","Choose who comes off")
 	a.panel(1162,214,664,734,"Bench","Choose who goes on" if slot>=0 else "")
@@ -467,7 +485,7 @@ func bench(a,slot=-1):
 	for i in range(11,18):
 		var p = squad[i]
 		var used = i in g.used_reserves
-		var allowed = slot>=0 and not used and (slot==0)==(p.position=="GK")
+		var allowed = slot>=0 and not used and (slot==0)==(p.position=="GK") and not a.career.Medical.out(p)
 		var b = a.lineup_row(p,kit,1180,270+(i-11)*76,628,make_change.bind(a,slot,i),p.rating,"used" if used else "rating",70)
 		b.disabled = not allowed
 		if allowed and not focus: focus = b
@@ -478,7 +496,7 @@ func bench(a,slot=-1):
 	if a.canvas.get_viewport().gui_get_focus_owner()==null: back.grab_focus()
 
 func make_change(a,slot,reserve):
-	if a.game.replace(slot,reserve,a.career.squad()[reserve]):
+	if a.game.replace(slot,reserve,a.career.Medical.arranged(a.career,a.career.club_id)[reserve]):
 		bench(a)
 
 func retirement(a):
@@ -907,7 +925,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
@@ -933,6 +951,7 @@ func open_mail(a,m):
 	a.career._save()
 	if m.link=="Offers": transfers(a)
 	elif m.link=="Contract": a.contract_ui.talks(a)
+	elif m.link=="Medical": a.medical_ui.open(a)
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)
 	else: pathway(a,2 if m.link=="Agent" else 1)

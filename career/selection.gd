@@ -28,8 +28,10 @@ static func plan(c) -> Dictionary:
 	if c.mode != "player":
 		return decision
 	var best := -INF
+	var busy: Array = c.Medical.covers(c,c.club_id).values()
 	for i in range(12,roster.size()):
 		var rival: Dictionary = roster[i]
+		if i in busy or c.Medical.out(rival): continue
 		var fit := 0 if rival.position == p.position else 10 if rival.position in COVER.get(p.position,[]) else 14
 		var value: float = rival.rating - fit - (100 - rival.fitness)*0.15
 		if value > best:
@@ -42,8 +44,8 @@ static func plan(c) -> Dictionary:
 		absent = "Earn a first team offer through Academy or graduate at 18"
 	elif p.get("suspension",0) > 0:
 		absent = "Serving a suspension"
-	elif p.get("injury",0) > 0:
-		absent = "Recovering from injury"
+	elif c.Medical.injured(p):
+		absent = "%s • back in %d round%s" % [p.hurt.name,p.hurt.left,"" if p.hurt.left==1 else "s"]
 	elif c.fitness < 55:
 		absent = "Rest needed • choose recovery"
 	elif c.trust < 25:

@@ -48,7 +48,7 @@ func panel(a,side=0):
 		for n in cards: s.draw_rect(Rect2(588,n*57+14,17,25),cards[n]))
 	a.home.footer(a,"",false,[["A","Select"],["LB+RB","Switch tab"],["B","Back"]])
 
-const EVENTS = {"goal":["Goal","ball"],"own_goal":["Own goal","ball"],"yellow":["Yellow card",""],"red":["Red card",""],"substitution":["Substitution","swap"]}
+const EVENTS = {"goal":["Goal","ball"],"own_goal":["Own goal","ball"],"yellow":["Yellow card",""],"red":["Red card",""],"injury":["Injury","heart"],"substitution":["Substitution","swap"]}
 
 func timeline(a,end=-1):
 	a.clear("report")

@@ -251,7 +251,7 @@ static func scout(c) -> void:
 ## Clubs above his level that still let him try.
 static func trials(c) -> Array:
 	var p := pro(c)
-	if not unattached(c) or c.fitness<60 or p.get("injury",0)>0 or p.get("trial_day","")==str([c.season,c.week]): return []
+	if not unattached(c) or c.fitness<60 or c.Medical.injured(p) or p.get("trial_day","")==str([c.season,c.week]): return []
 	var calling: Array = c.offers.map(func(o): return o.club)
 	var out := range(c.rosters.size()).filter(func(team):
 		return team!=c.club_id and team not in calling and fit(c,team)>=-26 and p.get("trials",{}).get(team,0)!=c.season)

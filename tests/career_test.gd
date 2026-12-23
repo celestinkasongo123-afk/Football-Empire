@@ -161,6 +161,7 @@ func _test_transfers(c) -> void:
 func _test_history(c) -> void:
 	var start := Time.get_ticks_msec()
 	c.begin("player")
+	var played := 0
 	for year in 10:
 		if not c.offers.is_empty():
 			assert(c.accept_offer(0))
@@ -170,11 +171,13 @@ func _test_history(c) -> void:
 				var key := Vector2i(pair[0], pair[1])
 				assert(not calendar.has(key))
 				calendar[key] = true
+			# Injuries and bans cost him matches.
+			played += int(c.match_plan().minutes > 0)
 			c.simulate()
 			assert(not c.save_error)
 		assert(calendar.size() == 132 and c.resume("player"))
 		assert(c.season == year + 2 and c.squad()[9].id == 10)
-		assert(c.legacy.lifetime[10].apps == (year + 1) * Career.ROUNDS)
+		assert(c.legacy.lifetime[10].apps == played and played > (year + 1) * Career.ROUNDS * 0.7)
 		assert(c.legacy.lifetime[10].goals == c.goals)
 		assert(c.legacy.lifetime[10].assists == c.assists)
 		for roster in c.rosters:

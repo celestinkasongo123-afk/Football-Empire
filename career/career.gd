@@ -3,6 +3,7 @@ const Inbox=preload("res://career/inbox.gd")
 const Terms=preload("res://career/terms.gd")
 const Pathway=preload("res://career/pathway.gd")
 const Contract=preload("res://career/contract.gd")
+const Medical=preload("res://career/medical.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -307,6 +308,8 @@ func _check_objective() -> void:
 func train(focus: int = 0) -> void:
 	if trained or focus not in range(8):
 		return
+	# Injured players only recover.
+	if mode=="player" and Medical.injured(squad()[9]) and focus!=4: return
 	trained = true
 	if mode == "player":
 		var p: Dictionary = squad()[9]
@@ -336,8 +339,13 @@ func _improve(gain: float) -> void:
 
 func _strength(team: int) -> float:
 	var sum := 0
+	var roster: Array = rosters[team]
+	if not background and roster.any(Medical.out):
+		# The team that can really be fielded.
+		roster = Medical.arranged(self,team)
+		if mode=="player" and team==club_id and Medical.out(roster[9]): roster[9] = roster[match_plan().reserve]
 	for i in 11:
-		sum += int(rosters[team][i].rating)
+		sum += int(roster[i].rating)
 	return sum / 11.0
 
 func _score(team: int, rival: int, at_home: bool) -> int:
@@ -417,8 +425,6 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 			form = lerpf(form, performance, 0.3)
 			trust = clampi(trust + roundi((performance - 6.5) * 2), 0, 100)
 			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
-		var pro = squad()[9]
-		pro.suspension = 1 if stats.size()==22 and stats[9].get("reds",0)>0 else maxi(0,pro.get("suspension",0)-1)
 		if not free: fitness = clampi(fitness + 2, 45, 100)
 		squad()[9].fitness = fitness
 		goals += personal
@@ -437,6 +443,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	else:
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()
+	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
 	if mode=="player" and week<rounds() and squad()[9].get("loan",{}).get("end",-1)==week:
@@ -491,6 +498,7 @@ func _rollover() -> void:
 	if mode=="player": Pathway.recall(self)
 	_reset_objective()
 	Development.age_squads(self)
+	if not background: Medical.new_season(self)
 	for entry in preload("res://career/free_agents.gd").pool(self).duplicate():
 		entry.player.age+=1
 		if entry.player.age>36: legacy.unsigned.erase(entry)
@@ -742,7 +750,7 @@ func _valid_save(data: Dictionary) -> bool:
 func select_starter(slot:int, reserve:int) -> bool:
 	if mode != "manager" or slot < 0 or slot >= 11 or reserve < 11 or reserve >= 18:
 		return false
-	if (slot == 0) != (reserve == 11):
+	if (slot == 0) != (reserve == 11) or Medical.out(squad()[reserve]):
 		return false
 	var lineup = squad()
 	var old = lineup[slot]
@@ -754,7 +762,7 @@ func select_starter(slot:int, reserve:int) -> bool:
 	return true
 
 func match_squads() -> Array:
-	return squad().slice(0,11)+rosters[opponent_id()].slice(0,11)
+	return Medical.arranged(self,club_id).slice(0,11)+Medical.arranged(self,opponent_id()).slice(0,11)
 
 func rename_player(value:String):
 	var clean = value.strip_edges().left(18)

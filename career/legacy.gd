@@ -100,7 +100,7 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 	if c.legacy.is_empty():
 		c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}
 	var store = c.legacy
-	var roster = c.rosters[team]
+	var roster = c.Medical.arranged(c,team)
 	var club = c.CLUBS[team]
 	var opponent = c.CLUBS[rival]
 	var participants = roster.slice(0,11)

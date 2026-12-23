@@ -39,7 +39,7 @@ static func promote(c,years=1):
 	c._save()
 
 static func available(c):
-	return active(c) and c.fitness>=55 and c.squad()[9].get("injury",0)<=0
+	return active(c) and c.fitness>=55 and not c.Medical.injured(c.squad()[9])
 
 # Freeze the original calendar for seasons already in progress on v0.7.5.
 static func games(c,week):

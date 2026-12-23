@@ -47,6 +47,7 @@ var automatic := false	# the replay on screen started by itself
 var breather := 0.0	# short pause before play goes on after a replay
 var tactics_ui = preload("res://ui/tactics.gd").new()
 var contract_ui = preload("res://ui/contract.gd").new()
+var medical_ui = preload("res://ui/medical.gd").new()
 const Styles = preload("res://game/styles.gd")
 var interval_seen := false
 var career = preload("res://career/career.gd").new()
@@ -216,7 +217,8 @@ func lineup_row(p,kit,x,y,w,callback,value,kind="rating",h=54):
 			Style.meter(s,Rect2(w-226,h*.5-6,130,12),value/100.0,INK if active else Color("49c96d") if value>70 else Style.GOLD if value>45 else Style.CORAL,Color("00000030") if active else Color("ffffff1c"))
 			Style.text(s,"%d%%"%value,Rect2(w-90,0,72,h),27,ink,true,Style.RIGHT)
 		elif kind=="used": Style.text(s,"Came on",Rect2(w-120,0,100,h),24,ink,false,Style.RIGHT)
-		else: Style.rating(s,Rect2(w-88,(h-38)*.5,70,38),value,Color.TRANSPARENT,30))
+		else: Style.rating(s,Rect2(w-88,(h-38)*.5,70,38),value,Color.TRANSPARENT,30)
+		medical_ui.mark(s,p,Vector2(w-(112 if kind=="rating" else 252),h*.5),24))
 	follow_faces(b)
 	return b
 
@@ -420,7 +422,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			var youth = fixture.get("youth",false)
 			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
 		else:
-			game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
+			game.lineup = (career.Medical.arranged(career,career.club_id).slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
 	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
 	if away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
@@ -440,6 +442,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.set_meta("home_colour",Kits.strip(host_id,0).shirt)
 	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false)
 	game.finished.connect(result)
+	if mode!="quick" and fixture.is_empty(): game.risk = career.Medical.level
 	if not drill:
 		game.scene_ready.connect(keep_chance)
 		reel = {}
@@ -703,11 +706,12 @@ func lineup_screen(slot=-1):
 			b.chosen = slot==i
 		else:
 			var b = lineup_row(p,kit,1180,270+(i-11)*76,628,replace_player.bind(slot,i),p.rating,"rating",70)
-			b.disabled = slot==-1 or (slot==0)!=(i==11)
+			b.disabled = slot==-1 or (slot==0)!=(i==11) or career.Medical.out(p)
 			if not b.disabled and not focus: focus = b
 	if focus:
 		focus.grab_focus()
-	button("Back to squad",866,hub.bind("Squad"),1180,628,66)
+	button("Back to squad",866,hub.bind("Squad"),1180,306,66)
+	button("Medical room",866,medical_ui.open.bind(self,lineup_screen),1502,306,66).mark = "heart"
 
 func replace_player(slot,reserve):
 	career.select_starter(slot,reserve)

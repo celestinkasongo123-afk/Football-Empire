@@ -339,11 +339,12 @@ func dashboard(a,tab="Central"):
 	league.content = _mini_table.bind(a,c,in_academy)
 
 	var cup = cup_action(a,c)
+	var away = c.Medical.absent(c,c.club_id).size()
 	var actions = [
 		["SIMULATE","Skip to the result","forward",a.simulate],["CALENDAR",c.match_date(),"calendar",a.club_ui.calendar.bind(a)],
 		["TRANSFERS","%d offers"%c.offers.size() if player and c.offers.size()!=1 else "1 offer" if player else "League business","transfer",a.club_ui.transfers.bind(a)],
 		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics],
-		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team","people",a.lineup_screen],
+		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
 		cup]
 	if player and c.squad()[9].has("uid"): actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]
 	if free: actions = a.contract_ui.actions(a,c)+actions.slice(4)

@@ -217,7 +217,7 @@ func trials(a):
 	a.panel(632,214,1194,698,"Clubs that will have a look" if clubs.size() else "No trial this round","One trial each round")
 	a.home.type(a,"You play the last 30 minutes with the triallists. A rating of 6.8, a goal or an assist brings an offer. Costs 8 fitness.",660,280,26,1140,SOFT)
 	if clubs.is_empty():
-		var why = "Your trial for this round is done." if p.get("trial_day","")==str([c.season,c.week]) else "You need a fitness of 60. Rest in Development first." if c.fitness<60 else "You are injured. Recover first." if p.get("injury",0)>0 else "Every club worth a trial is already talking to you."
+		var why = "Your trial for this round is done." if p.get("trial_day","")==str([c.season,c.week]) else "You need a fitness of 60. Rest in Development first." if c.fitness<60 else "You are injured. Recover first." if c.Medical.injured(p) else "Every club worth a trial is already talking to you."
 		a.paint(632,330,1194,560,func(s):
 			Style.icon(s,"whistle",Vector2(597,170),130,Color(SOFT,.55))
 			Style.text(s,why,Rect2(40,270,1114,60),34,WHITE,false,Style.CENTRE))

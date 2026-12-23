@@ -1189,6 +1189,8 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 		speed += 1.05
 	if i == possession:
 		speed *= 0.94
+	if limping.has(i):
+		speed *= 0.82
 	return speed
 
 func acceleration(i: int) -> float:
@@ -1334,9 +1336,22 @@ func wins_ball(i: int, manual: bool, sliding_now: bool, trailing: bool) -> bool:
 	if ahead > 0.95 and ground().distance_to(spot(i)) < ahead: chance += 0.24
 	return randf() < clampf(chance,0.08,0.92)
 
+## Chance that a foul hurts somebody. 0 outside career league matches.
+var risk := 0.0
+var limping := {}
+
+## He plays on at reduced speed. The diagnosis follows after the match.
+func injure(i: int) -> void:
+	if limping.has(i): return
+	limping[i] = true
+	stats[i].hurt = true
+	record_event("injury",i)
+
 func award_foul(offender: int):
 	var taker := possession
 	gesture(taker,"fall")
+	var painful := randf() < risk*(0.13 if slide_player == offender and sliding > 0 else 0.05)
+	if painful: injure(taker)
 	var at := spot(taker)
 	fouls[offender / 11] += 1
 	var row := stats[offender]
@@ -1378,7 +1393,7 @@ func award_foul(offender: int):
 	give(taker, at)
 	delay = 1.25
 	penalty_kick = penalty
-	say(("Penalty" if penalty else "Free kick") + card, 2.0)
+	say(("Penalty" if penalty else "Free kick") + card + ("   /   %s hurt"%(lineup[taker].name.get_slice(" ",lineup[taker].name.get_slice_count(" ")-1) if lineup.size() == 22 else "Player") if painful else ""), 2.6 if painful else 2.0)
 	audio.cue("whistle")
 
 # How hard this ball is to kill: its speed against the receiver, its height,
@@ -1691,6 +1706,7 @@ func replace(slot:int, reserve:int, incoming:Dictionary) -> bool:
 	outgoing.minutes = elapsed
 	var old_name: String = lineup[slot].name
 	lineup[slot] = incoming.duplicate(true)
+	limping.erase(slot)
 	used_reserves.append(reserve)
 	prepare_player(slot,lineup[slot])
 	stats[slot] = stats.pop_back()
