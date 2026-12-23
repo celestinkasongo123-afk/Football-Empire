@@ -1,7 +1,8 @@
 extends RefCounted
 ## Real players. data/registrations.json holds 37 Wikidata players with their
 ## team histories. data/squads.json holds squad lists from open tables. Both are
-## placed when a career starts. Ratings are always estimates.
+## placed when a career starts. data/ratings.json holds their ratings, see
+## tools/import_ratings.py for where they come from.
 const Development = preload("res://career/development.gd")
 const Look = preload("res://world/athlete_look.gd")
 const ROLES = ["GK","RB","LB","CB","CB","DM","RW","CM","ST","AM","LW","GK","CB","RB","CM","DM","ST","LW"]
@@ -11,6 +12,7 @@ const COVER = {"GK":["GK"],"RB":["RB","LB","CB"],"LB":["LB","RB","CB"],"CB":["CB
 	"DEF":["CB","RB","LB"],"MID":["CM","DM","AM"],"FWD":["ST","RW","LW","AM"]}
 static var database = {}
 static var squads = {}
+static var ratings = {}	# uid to overall, potential, six attributes if known, origin
 static var cards = {}	# uid to source facts, for every known player
 static var countries = {}	# nation to its real players, best first
 static var plans = {}
@@ -21,6 +23,7 @@ static func _load():
 	var others = {}
 	database = JSON.parse_string(FileAccess.get_file_as_string("res://data/registrations.json"))
 	squads = JSON.parse_string(FileAccess.get_file_as_string("res://data/squads.json"))
+	ratings = JSON.parse_string(FileAccess.get_file_as_string("res://data/ratings.json")).players
 	for key in squads.clubs.keys()+[""]:
 		for row in squads.clubs[key] if key!="" else squads.free:
 			var card = {"club":key}
@@ -69,6 +72,7 @@ static func plan(key,keep_ten=false) -> Dictionary:
 	if keep_ten: out[9] = null
 	var waiting = []
 	for row in squads.clubs.get(key,[]): waiting.append(cards[row[0]])
+	waiting.sort_custom(func(a,b): return estimate(a)>estimate(b) if estimate(a)!=estimate(b) else a.worth>b.worth if a.worth!=b.worth else a.uid<b.uid)
 	# First every line-up place goes to the best player who really plays there.
 	for card in waiting.duplicate():
 		for slot in 11:
@@ -101,9 +105,31 @@ static func plan(key,keep_ten=false) -> Dictionary:
 ## Established real players are not pushed out by free agents or graduates.
 ## Fringe players can be released like anyone else.
 static func settled(p) -> bool:
-	return p.has("uid") and (p.rating>=74 or str(p.uid).left(1)=="Q")
+	return p.has("uid") and (p.rating>=70 or str(p.uid).left(1)=="Q")
+
+## Where a rating comes from: 0 published for FC 27, 1 FC 26 moved on by a year,
+## 2 an estimate, -1 unknown.
+static func origin(uid) -> int:
+	_load()
+	return int(ratings[uid].back()) if ratings.has(uid) else -1
+
+## Rating, potential and attributes of a real player.
+static func grade(p,card):
+	var age = age_of(card.dob)
+	var known = ratings.get(card.uid,[])
+	p.rating = estimate(card)
+	p.potential = int(known[1]) if known.size() else maxi(p.rating,mini(95,p.rating+roundi(maxi(0,27-age)*.9)))
+	Development.attributes(p)
+	if known.size()<9: return
+	for i in 6: p[Development.TRAITS[i]] = int(known[i+2])
+	if p.position=="GK": return
+	# The match needs some defending from strikers and some finishing from
+	# defenders, so nobody falls far below his level.
+	p.defending = maxi(p.defending,p.rating-34)
+	p.finishing = maxi(p.finishing,p.rating-32)
 
 static func estimate(card) -> int:
+	if ratings.has(card.uid): return int(ratings[card.uid][0])
 	if card.worth>0: return clampi(roundi(50+card.worth*.42),50,92)
 	var age = age_of(card.dob)
 	return clampi(74-maxi(0,21-age)-maxi(0,age-31),60,80)
@@ -122,9 +148,7 @@ static func _become(p,card):
 		if row.foot_ids.has("Q2183543"): p.foot = "Left"
 		if row.number>0: p.shirt = int(row.number)
 	if card.shirt>0: p.shirt = card.shirt
-	p.rating = estimate(card)
-	p.potential = maxi(p.rating,mini(95,p.rating+roundi(maxi(0,27-age)*.9)))
-	Development.attributes(p)
+	grade(p,card)
 
 static func apply(c):
 	for n in c.rosters.size():

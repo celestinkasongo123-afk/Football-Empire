@@ -185,7 +185,7 @@ func _initialize_rosters() -> void:
 					id = club_id * ROLES.size() + 10
 			Development.initialize(rosters[i][j], id, mode == "player" and id == 10)
 
-func set_origin(stage: int, foot: String, nation: String, position: String = "AM") -> void:
+func set_origin(stage: int, foot: String, nation: String, position: String = "AM", age := -1, rating := -1) -> void:
 	if mode != "player" or not history.is_empty() or signed:
 		return
 	var profile: Dictionary = squad()[9]
@@ -200,6 +200,16 @@ func set_origin(stage: int, foot: String, nation: String, position: String = "AM
 	Development.attributes(profile)
 	wage = [1000,5000,20000][profile.stage]
 	trust = [35,55,76][profile.stage]
+	if age >= Development.YOUNGEST:
+		# Any age, with the overall that was rolled for it.
+		profile.age = age
+		skill = float(rating if rating > 0 else Development.roll(age))
+		profile.rating = roundi(skill)
+		profile.potential = Development.promise(age, profile.rating)
+		Development.attributes(profile)
+		if profile.stage > 0:
+			wage = maxi(1000, Market.salary(self, club_id))
+			trust = clampi(52 + age - 18, 52, 68)
 	Market.recruit(self)
 	_save()
 

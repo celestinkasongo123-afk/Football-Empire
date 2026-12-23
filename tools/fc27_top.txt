@@ -1,0 +1,14 @@
+# Published EA SPORTS FC 27 overalls of well-known players, collected in December
+# 2026 from articles about the ratings reveal (see DATA_SOURCES.md). Only numbers
+# named for a single player are listed, no ranges.
+91: Kylian Mbappé | Erling Haaland
+90: Rodri @en.manchester-city-fc | Ousmane Dembélé | Vitinha @fr.paris-saint-germain-fc | Harry Kane | Michael Olise | Pedri @es.fc-barcelona | Lamine Yamal | Thibaut Courtois | Jude Bellingham
+89: Lionel Messi | Gabriel Magalhães | Vinicius Junior | Bruno Fernandes @en.manchester-united-fc | Gianluigi Donnarumma | Khvicha Kvaratskhelia | Nuno Mendes @fr.paris-saint-germain-fc | Willian Pacho
+88: Raphinha @es.fc-barcelona | Jan Oblak | Joshua Kimmich | Luis Díaz @de.fc-bayern-munchen | João Neves | Achraf Hakimi | William Saliba | Virgil van Dijk | Declan Rice
+87: Federico Valverde | Dayot Upamecano | Nico Schlotterbeck | Gregor Kobel | Jonathan Tah | Jamal Musiala | Lautaro Martínez | Mike Maignan | Nicolò Barella | Marquinhos @fr.paris-saint-germain-fc | Bukayo Saka
+86: Julián Álvarez | Pau Cubarsí | Marc Cucurella | Joan García | Frenkie de Jong | Scott McTominay | Federico Dimarco | Bremer | Marco Carnesecchi | Alessandro Bastoni | Fabián Ruiz | Désiré Doué | Alexander Isak | Florian Wirtz | Rayan Cherki
+85: Luka Modrić | Kevin De Bruyne | Hakan Çalhanoğlu | Adrien Rabiot | Paulo Dybala | Marcus Thuram | Mile Svilar | Bradley Barcola | Antoine Semenyo | Cole Palmer
+84: Ferran Torres
+83: Ismael Saibari | Angelo Stiller | Patrik Schick | David Raum | Matthias Ginter
+82: Péter Gulácsi
+80: Amine Gouiri | Lamine Camara

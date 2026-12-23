@@ -263,6 +263,7 @@ static func _real_pool(c,pool,known):
 		var p = {"position":Registry.COVER[card.role][0],"rating":Registry.estimate(card),"age":age,"name":card.name}
 		c.Development.initialize(p,30000000+posmod(hash(card.uid),9000000),false)
 		p.uid = card.uid
+		Registry.grade(p,card)
 		p.nation = card.nation
 		if card.height>150: p.height_cm = card.height
 		if card.foot!="": p.foot = card.foot

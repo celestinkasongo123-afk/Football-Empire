@@ -47,6 +47,28 @@ func run():
 			count += 3
 	print("Creator: ",count," changes drawn without an error")
 
+	# Every age starts within the range of its age group, and older means better.
+	var Dev = make.Development
+	var middle := []
+	for years in range(16,37):
+		make.value.age = years-16
+		var sum := 0.0
+		var seen := {}
+		for n in 60:
+			make.step("roll")
+			var span: Array = Dev.AGES[years-16]
+			assert(make.overall>=span[0] and make.overall<=span[1])
+			seen[make.overall] = true
+			sum += make.overall
+		assert(seen.size()>=4)
+		middle.append(sum/60)
+		assert(Dev.promise(years,make.overall)>=make.overall)
+	print("Average start at 16, 20, 25, 30: ",[middle[0],middle[4],middle[9],middle[14]])
+	assert(middle[0]<middle[4]-2 and middle[4]<middle[9]-3 and middle[9]<middle[14])
+	make.value.age = 29-16
+	make.step("roll")
+	var opening: int = make.overall
+
 	# Any number can be typed. Letters and zero are ignored.
 	for entry in [["7",7],["99",99],["x4",4],["0",4],["",4],["58",58]]:
 		make.number_field.text = entry[0]
@@ -63,6 +85,7 @@ func run():
 	for i in 2: c.simulate()
 	assert(c.resume("player"))
 	var p: Dictionary = c.squad()[9]
+	assert(p.age==29 and p.stage==2 and absf(c.skill-opening)<1.5 and not a.Academy.active(c))
 	assert(p.name=="Junior Kasende Mbala Ilu" and p.shirt==58 and p.nation=="DR Congo")
 	for key in wanted: assert(p[key]==wanted[key],key)
 	assert(p.height_cm==206 and p.weight_kg==105)

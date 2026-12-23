@@ -36,6 +36,22 @@ static func adjust_rating(p: Dictionary, rating: int) -> void:
 	for key in TRAITS:
 		p[key] = clampi(p[key] + delta, 20, 99)
 
+## Middle half of the overalls outfield players of each age really have, from the
+## 18,405 men in the FC 26 table (see DATA_SOURCES.md). First entry is age 16.
+const AGES = [[53,60],[54,60],[55,62],[56,63],[57,65],[59,67],[61,68],[62,69],[63,70],[64,71],[64,72],
+	[65,73],[65,73],[65,73],[66,73],[66,73],[66,73],[66,73],[66,73],[65,72],[65,72]]
+const YOUNGEST = 16
+
+## A likely overall for a new player of this age. The middle comes up most.
+static func roll(age: int) -> int:
+	var span: Array = AGES[clampi(age-YOUNGEST,0,AGES.size()-1)]
+	return roundi((randi_range(span[0],span[1])+randi_range(span[0],span[1]))*.5)
+
+## What he can become. The young have a career ahead of them.
+static func promise(age: int, rating: int) -> int:
+	var ceiling := 94.0-(age-16)*1.0 if age<=26 else 84.0-(age-26)*2.0
+	return clampi(maxi(roundi(ceiling),rating+(1 if age<31 else 0)),rating,94)
+
 ## How fast the created player grows, set by the options.
 static var pace := 1.3
 

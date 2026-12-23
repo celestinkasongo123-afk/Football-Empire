@@ -17,21 +17,21 @@ const SLIDERS = ["Face width","Face fullness","Forehead","Brow height","Brow ang
 const AREAS = [["Head",[0,1,2,14,15]],["Eyes",[5,6,7,8,3,4]],["Nose",[9,10,11,12,13]],["Mouth",[16,17,18,19]],["Jaw",[20,21,22]],["Ears",[23,24]]]
 const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_ink"]],["SHAPE",["area"]],
 	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","arm_ink","foot","style","celebration"]],
-	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","stage","nation"]]]
+	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","age","roll","nation"]]]
 # Where the camera goes for each option.
 const SHOTS = {"height_cm":"body","weight_kg":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
-	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","stage":"body","nation":"body"}
-const BODY_ONLY = ["position","stage","nation","foot"]
+	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body"}
+const BODY_ONLY = ["position","age","roll","nation","foot"]
 const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
 const HEADBANDS = ["None","White","Black","Club colour","Red"]
 const WRISTS = ["None","White tape","Black tape"]
-const STAGES = ["Prospect, 16","Young pro, 18","Established, 25"]
 # What builds before 0.7.0 show for each newer choice.
 const OLD_HAIR = [0,1,2,3,1,1,1,2,1,3,0,2,0,0,2,2,1,1,3,3,1,1,0,0,2,2,1,1,1,1,2]
 const OLD_FACE = [0,1,2,3,0,2,3,3,3,3,3,3,2,2,0,2,3,3,2]
 
 var app
 var fresh := false
+var overall := 0	# rolled for the chosen age
 var value := {}
 var pulls := []
 var rows := {}
@@ -75,7 +75,8 @@ func options(id: String) -> Array:
 		"headband": return HEADBANDS
 		"boot_tone","boot_accent": return Look.BOOT_NAMES
 		"position": return Development.POSITIONS
-		"stage": return STAGES
+		"age": return range(Development.YOUNGEST,Development.YOUNGEST+Development.AGES.size())
+		"roll": return ["Roll again"]
 		"nation": return nations()
 	return []
 
@@ -83,7 +84,7 @@ const LABELS = {"shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrow
 	"cut":"Hair","hair_colour":"Hair colour","tips":"Tips","recede":"Hairline","beard":"Facial hair","beard_colour":"Beard colour",
 	"height_cm":"Height","weight_kg":"Weight","foot":"Foot","style":"Play style","celebration":"Celebration","shirt":"Shirt number",
 	"print_name":"Name on shirt","sleeves":"Sleeves","wrist":"Wrist","headband":"Headband","boot_tone":"Boots","boot_accent":"Boot details",
-	"position":"Position","stage":"Start as","nation":"Nation"}
+	"position":"Position","age":"Age","roll":"Overall","nation":"Nation"}
 
 static var countries := []
 static func nations() -> Array:
@@ -110,14 +111,18 @@ func open(a,new_player=false):
 		"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
 		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),"neck_ink":int(p.get("neck_ink",0)),"arm_ink":int(p.get("arm_ink",0)),
 		"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
-		"position":maxi(0,Development.POSITIONS.find(p.position)),"stage":int(p.stage),"nation":maxi(0,nations().find(p.nation))}
+		"position":maxi(0,Development.POSITIONS.find(p.position)),"age":(18 if new_player else int(p.age))-Development.YOUNGEST,"roll":0,"nation":maxi(0,nations().find(p.nation))}
 	if value.beard==1: value.beard = 0
 	for id in value: value[id] = clampi(value[id],0,options(id).size()-1)
 	pulls = p.get("pulls",[]).duplicate()
 	pulls.resize(SLIDERS.size())
 	for i in pulls.size():
 		if pulls[i]==null: pulls[i] = 0.0
+	overall = Development.roll(age()) if new_player else roundi(a.career.skill)
 	draw(0)
+
+func age() -> int:
+	return Development.YOUNGEST+value.age if fresh else int(app.career.squad()[9].age)
 
 ## The choices in the form a roster entry stores them.
 func details() -> Dictionary:
@@ -138,7 +143,7 @@ func save():
 		return
 	var career = app.career
 	if fresh:
-		career.set_origin(value.stage,options("foot")[value.foot],options("nation")[value.nation],options("position")[value.position])
+		career.set_origin(0 if age()<18 else 1 if age()<23 else 2,options("foot")[value.foot],options("nation")[value.nation],options("position")[value.position],age(),overall)
 	var p = career.squad()[9]
 	p.merge(details(),true)
 	for id in ["tips","beard_colour"]:
@@ -163,8 +168,16 @@ func step(id: String, by := 1):
 		if id=="area":
 			draw(tab,"area")
 			return
+		if id in ["age","roll"]: _roll()
 		if id=="shirt" and is_instance_valid(number_field): number_field.text = str(value.shirt+1)
 	refresh()
+
+## A new overall for the chosen age, different from the last one if possible.
+func _roll():
+	var last = overall
+	for attempt in 8:
+		overall = Development.roll(age())
+		if overall!=last: break
 
 func randomise():
 	var ids = ["shade","look","eyes","brows","cut","hair_colour","beard","recede"] if tab in [0,1,2] else TABS[tab][1]
@@ -181,6 +194,7 @@ func randomise():
 		value.neck_ink = 0 if randf()<.8 else randi()%5
 		value.beard_colour = 0
 		for i in pulls.size(): pulls[i] = snappedf(clampf(randfn(0,.34),-.8,.8),.1)
+	if tab==5 and fresh: _roll()
 	if tab==4 and is_instance_valid(number_field): number_field.text = str(value.shirt+1)
 	refresh()
 
@@ -277,6 +291,8 @@ func _look_at(id: String):
 
 func shown(id: String) -> String:
 	if id.begins_with("pull"): return "%+d"%roundi(pulls[int(id.trim_prefix("pull"))]*10)
+	if id=="age": return str(age())
+	if id=="roll": return "%d   •   roll again"%overall if fresh else str(overall)
 	return str(options(id)[value[id]])
 
 func refresh():
@@ -284,7 +300,7 @@ func refresh():
 		# Kept as text for screen readers; the row draws itself.
 		rows[id].text = _label(id)+"   /   "+shown(id)
 		rows[id].queue_redraw()
-	hint.text = ["Left and right change a row. Drag the player to turn.","Pick a part, then shape it from −10 to +10.","","%s"%ABILITIES[value.style],"Type any number from 1 to 99 above.",""][tab]
+	hint.text = ["Left and right change a row. Drag the player to turn.","Pick a part, then shape it from −10 to +10.","","%s"%ABILITIES[value.style],"Type any number from 1 to 99 above.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
 	var info = details()
 	info.kit = app.club_kit()
 	info.name = name_field.text
@@ -341,11 +357,10 @@ const SHADE_SWATCHES = [Color("f6d3bf"),Color("eebf9f"),Color("dfae8a"),Color("c
 
 func _card(s):
 	Style.text(s,value.shirt+1,Rect2(30,14,220,120),124,Color("ffffffd0"),true)
-	var overall = [60,67,78][value.stage] if fresh else roundi(app.career.skill)
 	Style.text(s,overall,Rect2(620,18,196,92),88,LIME,true,Style.RIGHT)
 	Style.text(s,"OVERALL",Rect2(620,102,196,30),23,SOFT,false,Style.RIGHT)
 	Style.fade(s,Rect2(2,732,842,138),Style.blue("04102a00"),Style.blue("04102ae0"),true)
 	var p = app.career.squad()[9]
 	Flag.paint(s,Rect2(30,780,72,48),options("nation")[value.nation] if fresh else p.nation)
 	Style.text(s,name_field.text.to_upper() if name_field.text!="" else "YOUR NAME",Rect2(122,762,690,52),48,WHITE,true)
-	Style.text(s,"%s   •   Age %d   •   %d cm   •   %s"%[options("position")[value.position] if fresh else p.position,[16,18,25][value.stage] if fresh else p.age,160+value.height_cm,app.career.club],Rect2(124,812,690,34),25,SOFT)
+	Style.text(s,"%s   •   Age %d   •   %d cm   •   %s"%[options("position")[value.position] if fresh else p.position,age(),160+value.height_cm,app.career.club],Rect2(124,812,690,34),25,SOFT)
