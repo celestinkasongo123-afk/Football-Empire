@@ -7,7 +7,7 @@ Faster growth in Player Career
 - Cup, international, trial and U18 international matches now count towards your overall.
 - Players who keep performing at their potential slowly raise it, up to 99.
 - The result screen shows how much your overall went up.
-- Settings > Matchday > Player growth: Normal, Fast or Slow. Slow is a little slower than 0.12.0 was.
+- Settings > Matchday > Player growth: Normal, Fast or Slow. Slow is close to the pace of 0.12.0.
 
 ## 0.12.0
 
