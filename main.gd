@@ -1,11 +1,19 @@
 extends Node
 
-const INK = Color("101d35")
+const Style = preload("res://ui/style.gd")
+const Paint = preload("res://ui/paint.gd")
+const Action = preload("res://ui/action.gd")
+const Table = preload("res://ui/table.gd")
+const Face = preload("res://ui/face.gd")
+const Prompts = preload("res://ui/prompts.gd")
+const INK = Color("08193a")
 const BLUE = Color("2154ec")
 const LIME = Color("cbff40")
-const PAPER = Color("eff4ff")
-const DIM = Color("b2c5e6")
-const PANEL = Color("1c3050")
+const PAPER = Color("f7fbff")
+const DIM = Color("b4caee")
+const PANEL = Color("0f2b58")
+# Pages that belong to a loaded career and carry its club plate.
+const CAREER_PAGES = ["hub","tables","club","legacy","formation","global","offer","lineup","archive"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -43,8 +51,12 @@ func club_kit():
 	return Kits.pair(id,id+1)[0]
 
 var pad = preload("res://ui/pad.gd").new()
+var faces = preload("res://ui/faces.gd").new()
+# Callbacks for the tab strip on screen, each with whether it is the open one.
+var tabs := []
 var formation = preload("res://ui/formation.gd").new()
 var home = preload("res://ui/home.gd").new()
+var matchday = preload("res://ui/matchday.gd").new()
 var canvas = Control.new()
 var game
 var first: Button
@@ -52,21 +64,28 @@ var page = "title"
 var score: Label
 var clock_label: Label
 var drill := false
-var status: Label
-var notice: Label
+# On-pitch display. ui/matchday.gd fills these in and keeps them up to date.
+var notice: Control
 var bar: ColorRect
 var radar
+var plates: Control
+var goal_card: Control
+var direction: Control
+var rival_player := -1
+var last_controlled := -1
+var rival_time := 0.0
+var hint_time := 0.0
+var toast_time := 0.0
+var shown_camera := ""
 var rival = ""
 var identity: LineEdit
-var direction: Label
-var bold = FontVariation.new()
 
 func _ready():
 	preload("res://game/controls.gd").install()
-	bold.base_font = ThemeDB.fallback_font
-	bold.variation_embolden = 0.55
+	RenderingServer.set_default_clear_color(Color("050f24"))
 	var layer = CanvasLayer.new()
 	add_child(layer)
+	add_child(faces)
 	layer.add_child(canvas)
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,30 +104,51 @@ func rect(x,y,w,h,color):
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return put(r,x,y,w,h)
 
+## Adds a node that draws itself with `job`, which receives the node.
+func paint(x,y,w,h,job):
+	return put(Paint.new(job),x,y,w,h)
+
+func panel(x,y,w,h,heading="",note="",accent=LIME):
+	return paint(x,y,w,h,func(s): Style.panel(s,Rect2(0,0,w,h),heading,note,accent))
+
+## Table with typed columns. `marks` maps row index to an accent colour.
+func table(x,y,w,columns,rows,step=52,marks={},head=38):
+	var grid = Table.new()
+	grid.app = self
+	grid.columns = columns
+	grid.rows = rows
+	grid.marks = marks
+	grid.row_h = step
+	grid.head_h = head
+	return put(grid,x,y,w,head+rows.size()*step)
+
+## Grid of labelled figures.
+func stats(x,y,w,h,facts,columns=3):
+	return paint(x,y,w,h,func(s):
+		var lines = ceili(facts.size()/float(columns))
+		var cell = Vector2(w/float(columns),h/float(lines))
+		for i in facts.size():
+			var at = Vector2(i%columns,i/columns)*cell
+			var tall = minf(64,cell.y*.52)
+			var tone = LIME if facts[i].size()<3 else facts[i][2]
+			s.draw_rect(Rect2(at.x,at.y+6,4,26+tall),Color(tone,.8))
+			Style.text(s,facts[i][0],Rect2(at.x+18,at.y+2,cell.x-28,30),23,DIM)
+			Style.text(s,facts[i][1],Rect2(at.x+18,at.y+32,cell.x-28,tall),roundi(tall),tone,true))
+
 func label(value,x,y,size_px=30,color=PAPER,width=1400,heavy=false):
 	var l = Label.new()
 	l.text = str(value)
-	l.add_theme_font_size_override("font_size",size_px)
-	if heavy:
-		l.add_theme_font_override("font",bold)
+	l.add_theme_font_size_override("font_size",roundi(size_px*1.08))
+	l.add_theme_font_override("font",Style.DISPLAY if heavy else Style.UI)
 	l.add_theme_color_override("font_color",color)
 	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return put(l,x,y,width,size_px*1.5)
 
 func button(value,y,callback,x=108,w=548,h=74):
-	var b = Button.new()
-	b.text = "   "+value
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.add_theme_font_size_override("font_size",29)
-	b.add_theme_font_override("font",bold)
-	for state in ["normal","hover","focus","pressed"]:
-		var style = StyleBoxFlat.new()
-		style.bg_color = PANEL if state in ["normal","hover"] else LIME
-		style.set_border_width(SIDE_LEFT,4)
-		style.border_color = Color("5282c3") if state in ["normal","hover"] else LIME
-		b.add_theme_stylebox_override(state,style)
-		b.add_theme_color_override("font_"+state+"_color",PAPER if state in ["normal","hover"] else INK)
+	var b = Action.new()
+	b.text = value
 	b.pressed.connect(preload("res://game/audio.gd").menu.bind(self))
 	b.pressed.connect(callback)
 	b.gui_input.connect(pad.hover.bind(b))
@@ -118,39 +158,115 @@ func button(value,y,callback,x=108,w=548,h=74):
 		b.grab_focus()
 	return b
 
+## Button drawn by `job`, which receives the node, ink colour and focus state.
+func row(caption,x,y,w,h,callback,job):
+	var b = button(caption,y,callback,x,w,h)
+	b.content = job
+	return b
+
+## A lit plinth in club colours with a full figure on it. `caption` is the share
+## of the height kept clear below the boots.
+func stand(kit,x,y,w,h,caption=0.0,player=null,yaw=.30):
+	var plate = preload("res://ui/portrait_backdrop.gd").new()
+	plate.tone = kit.shirt
+	plate.caption = caption
+	if player!=null: plate.ghost = str(player.get("shirt",player.number))
+	put(plate,x,y,w,h)
+	var figure = preload("res://ui/player_preview.gd").new()
+	figure.caption = caption
+	put(figure,x,y,w,h)
+	if player!=null: figure.studio(player,kit,yaw)
+	return figure
+
+## One player across a wide button: number, face, name, role and a figure.
+func lineup_row(p,kit,x,y,w,callback,value,kind="rating",h=54):
+	var b = row("%s, %s"%[p.name,p.position],x,y,w,h,callback,func(s,ink,active):
+		var soft = ink if active else DIM
+		Style.text(s,p.get("shirt",p.number),Rect2(16,0,44,h),28,soft,true,Style.CENTRE)
+		Face.paint(s,Rect2(66,0,h,h),faces,p,kit,Color("ffffff22"))
+		Style.text(s,p.position,Rect2(78+h,0,50,h),25,ink if active or s.disabled else LIME)
+		Style.text(s,p.name,Rect2(136+h,0,w-h-(330 if kind=="energy" else 250),h),29,ink)
+		if kind=="energy":
+			Style.meter(s,Rect2(w-226,h*.5-6,130,12),value/100.0,INK if active else Color("49c96d") if value>70 else Style.GOLD if value>45 else Style.CORAL,Color("00000030") if active else Color("ffffff1c"))
+			Style.text(s,"%d%%"%value,Rect2(w-90,0,72,h),27,ink,true,Style.RIGHT)
+		elif kind=="used": Style.text(s,"Came on",Rect2(w-120,0,100,h),24,ink,false,Style.RIGHT)
+		else: Style.rating(s,Rect2(w-88,(h-38)*.5,70,38),value,Color.TRANSPARENT,30))
+	follow_faces(b)
+	return b
+
+## Redraws a node whenever another portrait is finished. The connection ends
+## with the node.
+func follow_faces(node):
+	faces.ready_for.connect(node.queue_redraw.unbind(1))
+
 func clear(next):
 	pad.reset()
+	tabs = []
+	var moved = next!=page
 	page = next
 	first = null
 	for child in canvas.get_children():
 		canvas.remove_child(child)
 		child.queue_free()
+	if moved and page not in ["match","kick","replay"] and not OS.has_environment("FE_TEST"):
+		_enter.call_deferred()
+
+## New pages sweep in from the left. The backdrop stays put, so changing page
+## never flashes.
+func _enter():
+	for child in canvas.get_children():
+		if child.has_method("logo"): continue
+		child.modulate.a = 0.0
+		child.create_tween().tween_property(child,"modulate:a",1.0,.15).set_delay(clampf(child.position.x/1920.0,0,1)*.11)
 
 func title():
 	home.title(self)
 
-func header(text):
+## Page furniture for every secondary screen. Text after a slash becomes the
+## line beside the title.
+func header(text,back="Back"):
 	home.base(self,true)
-	home.type(self,text,107,115,54,1700,PAPER,true)
+	var cut = text.find("/")
+	home.heading(self,text.left(cut).strip_edges() if cut>=0 else text,text.substr(cut+1).strip_edges() if cut>=0 else "")
+	home.footer(self,"",false,[["A","Select"],["B",back]],1022)
 
 func guide(back):
 	clear("guide")
-	header("Controls")
-	for i in GUIDE.size():
-		var y = 220+i*46
-		rect(110,y,1700,43,PANEL)
-		for j in 3:
-			label(GUIDE[i][j],145+550*j,y+3,24,LIME if j==0 else PAPER)
-	button("Back",935,back)
+	header("Controls    /    Keyboard and controller")
+	for half in 2:
+		var x = 94+half*874
+		var rows = GUIDE.slice(half*8,half*8+8)
+		panel(x,214,858,698)
+		paint(x,214,858,698,func(s):
+			Style.text(s,"ACTION",Rect2(30,16,300,34),22,Style.MUTE)
+			Style.text(s,"KEYBOARD",Rect2(330,16,240,34),22,Style.MUTE)
+			Style.text(s,"CONTROLLER",Rect2(640,16,190,34),22,Style.MUTE)
+			s.draw_rect(Rect2(24,54,810,2),Color(Style.LINE,.35))
+			for i in rows.size():
+				var y = 62+i*78
+				if i%2==0: s.draw_rect(Rect2(18,y,822,74),Color("ffffff0c"))
+				Style.text(s,rows[i][0],Rect2(30,y,292,74),28,PAPER)
+				_combo(s,rows[i][1],Vector2(330,y+19),true)
+				_combo(s,rows[i][2],Vector2(640,y+19)))
+	button("Back",930,back,94,330,72)
+
+## Draws a key combination such as "Shift + J" or "LB + X".
+func _combo(s,value,at,plain=false):
+	var glyphs = {"Left stick":"LS","Start":"START","View":"VIEW"}
+	for choice in value.split("   /   "):
+		if choice!=value.get_slice("   /   ",0):
+			at.x += Style.text(s,"or",Rect2(at.x+6,at.y,40,36),24,DIM)+18
+		var keys = choice.split(" + ") if "+" in choice else choice.split(" ") if choice.length()==7 and choice[1]==" " else PackedStringArray([choice])
+		for i in keys.size():
+			if i>0 and "+" in choice: at.x += Style.text(s,"+",Rect2(at.x+3,at.y,20,36),26,DIM)+9
+			at.x += Style.glyph(s,glyphs.get(keys[i],keys[i]),at,36,plain)+4
 
 func open_career(kind,index=0):
 	career.slot = index
 	if not career.resume(kind):
 		if FileAccess.file_exists(career.slot_path(kind,index)):
 			clear("error")
-			header("Cannot open this save. The file has been preserved.")
-			button("Main menu",360,title)
-			button("Recover backup",449,recover.bind(kind))
+			club_ui.ask(self,"This save cannot be opened",["The file is kept as it is.","An automatic backup may still work."],["Main menu",title],["Recover backup",recover.bind(kind)],"file")
 			return
 		career.begin(kind)
 	if kind=="player" and not career.squad()[9].get("created",false) and career.history.is_empty():
@@ -162,7 +278,7 @@ func recover(kind):
 	if career.restore_backup(kind):
 		hub()
 	else:
-		label("No valid backup found.",110,580,30,Color.ORANGE_RED)
+		home.type(self,"No working backup found.",410,790,30,1100,Style.CORAL,false,HORIZONTAL_ALIGNMENT_CENTER)
 
 func hub(tab="Central"):
 	if tab=="Squad":
@@ -217,6 +333,10 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
 		game.lineup = career.match_squads().duplicate(true)
+	elif not drill:
+		# Exhibitions field each club's opening eleven, so names, faces and
+		# abilities match the squad shown on the selection page.
+		for id in match_ids: game.lineup.append_array(selection.opening(id).players.slice(0,11).duplicate(true))
 	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
 	if not fixture.is_empty():
 		away = fixture.away
@@ -236,6 +356,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		if away: game.kits.reverse()
 	game.set_meta("host",rival if away else home_name)
 	game.set_meta("host_side",1 if away else 0)
+	game.set_meta("stage",matchday.round_label(self,mode))
 	game.knockout = not fixture.is_empty()
 	game.finished.connect(result)
 	add_child(game)
@@ -247,43 +368,14 @@ func start_game(mode,show_intro=false,fixture={}):
 	else: hud()
 
 func drill_results(completed,scored):
-	clear("practice_results")
-	header("Crossing practice")
-	home.type(self,"%d / 8"%completed,106,291,136,755,LIME,true)
-	home.type(self,"CROSSES COMPLETED",115,470,42,795)
-	home.type(self,str(scored),963,291,136,755,LIME,true)
-	home.type(self,"GOALS",973,470,42,795)
-	button("Try again",745,retry_drill)
-	button("Main menu",844,leave)
+	matchday.practice(self,completed,scored)
 
 func retry_drill():
 	game.queue_free()
 	start_game("practice")
 
 func preview_match():
-	clear("preview")
-	game.process_mode = Node.PROCESS_MODE_DISABLED
-	game.cursor.visible = false
-	game.view.position = Vector3(-54,22,36)
-	game.view.fov = 61
-	game.view.look_at(Vector3(-10,0,0))
-	rect(0,0,1920,96,Color("051632ed"))
-	home.mark(self,84,18)
-	home.type(self,"MATCHDAY",233,17,40,595,PAPER,true)
-	home.type(self,game.get_child(0).venue_name.to_upper()+"     /     11 v 11",1250,24,30,570,PAPER,false,HORIZONTAL_ALIGNMENT_RIGHT)
-	rect(0,878,1920,202,Color("051632ef"))
-	rect(0,878,1920,6,LIME)
-	var division0 = career.Universe.locate(match_ids[0])
-	home.crest(self,match_ids[0]-career.Universe.offsets[division0],83,908,123,division0)
-	var division1 = career.Universe.locate(match_ids[1])
-	home.crest(self,match_ids[1]-career.Universe.offsets[division1],877,908,123,division1)
-	home.type(self,"EXHIBITION" if game.mode=="quick" else "LEAGUE      /      ROUND %02d"%career.week,222,912,27,641,LIME,false,HORIZONTAL_ALIGNMENT_CENTER)
-	home.type(self,(home_name+"   v   "+rival).to_upper(),222,958,42,641,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-	if game.minute>0:
-		home.type(self,"COMING ON    /    %d′     •     %d – %d"%[game.minute,game.home,game.away],88,790,38,921,LIME,true)
-	button("Enter match    →" if game.minute else "Kick off    →",941,hud,1385,435,84)
-	if game.lineup.size()==22:
-		button("Lineups",941,reports.lineups.bind(self),1049,310,84)
+	matchday.preview(self)
 
 func begin_play():
 	game.cursor.visible = true
@@ -308,37 +400,7 @@ func score_codes(left:String,right:String) -> Array:
 	return codes
 
 func hud():
-	if page=="preview": begin_play()
-	clear("match")
-	game.process_mode = Node.PROCESS_MODE_INHERIT
-	rect(60,54,519,62,Color("051632ee"))
-	rect(60,54,127,62,LIME)
-	clock_label = home.type(self,"",60,58,35,127,INK,true,HORIZONTAL_ALIGNMENT_CENTER)
-	if not drill:
-		var banner = "EXHIBITION" if game.mode=="quick" else career.Universe.titles[career.league_id].to_upper()
-		if not cup_fixture.is_empty(): banner = "NATIONAL CUP" if cup_fixture.key==career.competition_key else cup_fixture.key.to_upper()
-		rect(60,117,519,40,Color("061735df"))
-		home.type(self,banner,72,119,23,483,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		var codes = score_codes(home_name,rival)
-		if cup_fixture.has("country"): codes = [Kits.NATIONAL[home_name].left(3),Kits.NATIONAL[rival].left(3)]
-		home.type(self,codes[0],187,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		home.type(self,codes[1],454,59,34,125,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-		rect(187,112,125,5,game.kits[0].shirt)
-		rect(454,112,125,5,game.kits[1].shirt)
-		rect(312,54,142,62,Color("264069"))
-		score = home.type(self,"",312,55,40,142,PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		score = home.type(self,"",190,61,29,384,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
-	notice = label("",760,155,36,LIME,900,true)
-	notice.add_theme_constant_override("outline_size",6)
-	rect(60,927,506,85,INK)
-	status = home.type(self,"",84,942,34,475,PAPER,true)
-	bar = rect(60,1007,506,9,LIME)
-	radar = preload("res://ui/radar.gd").new()
-	radar.game = game
-	put(radar,834,872,252,163)
-	rect(1490,54,365,55,INK)
-	direction = home.type(self,"",1490,60,27,365,PAPER,false,HORIZONTAL_ALIGNMENT_CENTER)
+	matchday.hud(self)
 
 func _process(delta):
 	if page=="kick":
@@ -350,36 +412,20 @@ func _process(delta):
 		if not game.rig.playback(game,delta):
 			stop_replay()
 		else:
-			replay_bar.size.x = 802*game.rig.progress()
+			replay_bar.size.x = 1732*game.rig.progress()
 
 	if page == "match":
 		if game.second_half and game.message=="Half time" and not interval_seen:
 			interval_seen = true
 			pause()
 			return
-		if drill:
-			clock_label.text = "%d / 8"%game.attempt
-			score.text = "CROSSES   %d      /      GOALS   %d"%[game.deliveries,game.home]
-		else:
-			clock_label.text = "%02d:%02d"%[int(game.minute),int(game.minute*60)%60]
-			score.text = "%d   –   %d"%[game.home,game.away]
-		direction.text = "ATTACK  %s     /     ESC   PAUSE"%("UP" if game.camera_name in ["Chase","Pro"] else "RIGHT")
-		var nameplate = game.mode.capitalize()
-		if game.lineup.size():
-			nameplate = game.lineup[game.controlled].name
-		var shirt = game.lineup[game.controlled].get("shirt",game.lineup[game.controlled].number) if game.lineup.size() else game.controlled+1
-		status.text = "#%02d    %s    /    %s"%[shirt,nameplate,game.camera_name]
-		bar.size.x = 506*game.stamina
-		notice.text = game.message
-		if drill and game.waiting:
-			notice.text = "L  /  X     Cross into the box"
-		if game.message=="GOAL!" and not game.incidents.is_empty():
-			var incident = game.incidents.back()
-			notice.text = "GOAL!   "+incident.get("name","No. %d"%(incident.player%11+1))
-			if incident.kind=="own_goal": notice.text += "  (OG)"
-		radar.queue_redraw()
+		matchday.tick(self,delta)
 
 func _input(event):
+	Prompts.watch(event,get_tree())
+	if step_tab(event):
+		get_viewport().set_input_as_handled()
+		return
 	if pad.handle(self,event):
 		get_viewport().set_input_as_handled()
 		return
@@ -416,36 +462,30 @@ func _input(event):
 			"confirm": hub()
 		get_viewport().set_input_as_handled()
 
+## Bumpers, or Q and E, open the neighbouring tab or step the focused value.
+func step_tab(event) -> bool:
+	if page in ["match","replay","kick"] or not event.is_pressed() or event.is_echo(): return false
+	if canvas.get_viewport().gui_get_focus_owner() is LineEdit: return false
+	var way = 0
+	if event is InputEventJoypadButton: way = {JOY_BUTTON_LEFT_SHOULDER:-1,JOY_BUTTON_RIGHT_SHOULDER:1}.get(event.button_index,0)
+	elif event is InputEventKey: way = {KEY_Q:-1,KEY_E:1}.get(event.physical_keycode,0)
+	if way==0: return false
+	if tabs.is_empty():
+		var held = canvas.get_viewport().gui_get_focus_owner()
+		if held==null or not held.get("nudge") is Callable or not held.nudge.is_valid(): return false
+		held.nudge.call(way)
+		return true
+	for i in tabs.size():
+		if tabs[i][1]:
+			var next = i+way
+			if next in range(tabs.size()) and tabs[next][0].is_valid():
+				preload("res://game/audio.gd").menu(self)
+				tabs[next][0].call()
+			return true
+	return false
+
 func pause():
-	clear("pause")
-	game.process_mode = Node.PROCESS_MODE_DISABLED
-	rect(0,0,1920,1080,Color("101d35de"))
-	label("Half time" if game.message=="Half time" else "Paused",106,170,72,LIME,900,true)
-	button("Resume",370,hud)
-	button("Controls",460,guide.bind(pause))
-	button("Tactics   /   "+TACTICS[game.strategy+1],550,change_plan)
-	button("Match report",640,show_stats,108,548)
-	button("Instant replay",730,start_replay,108,548)
-	button("Settings",820,options.panel.bind(self),108,548)
-	button("Leave match",910,leave)
-	if game.mode=="manager":
-		button("Substitutions",836,club_ui.bench.bind(self),950,735)
-	label("LIVE STATS",950,334,24,LIME)
-	var total = game.time_on_ball[0]+game.time_on_ball[1]
-	var share = roundi(100*game.time_on_ball[0]/total) if total>0 else 50
-	var lines = [
-		["Score",game.home,game.away],
-		["Possession (%)",share,100-share],
-		["Shots",game.shots[0],game.shots[1]],
-		["Passes attempted",game.passes[0],game.passes[1]],
-		["Saves",game.saves[0],game.saves[1]],
-		["Fouls",game.fouls[0],game.fouls[1]]
-	]
-	for i in lines.size():
-		var line = lines[i]
-		label(line[0],950,389+i*58,28)
-		label(line[1],1440,389+i*58,30,LIME)
-		label(line[2],1610,389+i*58,30,Color("ffad67"))
+	matchday.pause(self)
 
 func change_plan():
 	game.strategy = (game.strategy+2)%3-1
@@ -482,53 +522,40 @@ func result(home,away,goals,assists):
 	result_screen()
 
 func result_screen():
-	clear("result")
-	header("Full time" if cup_fixture.is_empty() else "Tie winner   /   "+cup_fixture.winner+("   •   Penalties %d–%d"%shootout.scores if shootout else "   •   AET" if game.extra_period else ""))
-	label("%s     %d   –   %d     %s"%[home_name,game.home,game.away,rival],108,282,62,LIME,1700,true)
-	var stats = {"Shots":game.shots,"Pass attempts":game.passes,"Seconds in control":game.time_on_ball,"Saves":game.saves,"Fouls":game.fouls}
-	var y = 407
-	for stat in stats:
-		label(stat,110,y,34,DIM)
-		label("%d     /     %d"%stats[stat],670,y,34)
-		y+=63
-	if game.mode=="player":
-		label("Your goals   %d     /     Assists   %d     /     Rating   %.1f"%[game.goals,game.assists,game.stats[9].rating],110,752,32,LIME)
-	button("Continue",845,leave)
-	button("Match report",845,show_stats,700)
+	matchday.result(self)
 
 func lineup_screen(slot=-1):
 	clear("lineup")
-	header("Starting XI   /   Choose a starter, then a reserve")
-	label("STARTERS",110,231,22,LIME)
-	label("RESERVES",1030,231,22,LIME)
+	header("Starting XI    /    Choose a starter, then a reserve")
+	var squad = career.squad()
+	var kit = club_kit()
+	panel(94,214,1050,734,"Starters",TACTICS[career.tactic+1]+"   •   4–3–3")
+	panel(1162,214,664,734,"Reserves","%.1f squad rating"%career.skill)
 	var focus
 	for i in 18:
-		var p = career.squad()[i]
-		var text = "%02d     %s     %s     •     %d OVR     /     Age %d"%[p.number,p.position,p.name,p.rating,p.age]
+		var p = squad[i]
 		if i<11:
-			button(text,276+65*i,lineup_screen.bind(i),110,860,56)
-			if slot==i:
-				rect(95,276+65*i,9,56,LIME)
-		elif slot!=-1 and (slot==0)==(i==11):
-			var option = button(text,276+65*(i-11),replace_player.bind(slot,i),1030,825,56)
-			if not focus:
-				focus = option
+			var b = lineup_row(p,kit,112,270+i*60,1014,lineup_screen.bind(i),p.rating)
+			b.chosen = slot==i
 		else:
-			label(text,1055,284+65*(i-11),26,DIM,805)
+			var b = lineup_row(p,kit,1180,270+(i-11)*76,628,replace_player.bind(slot,i),p.rating,"rating",70)
+			b.disabled = slot==-1 or (slot==0)!=(i==11)
+			if not b.disabled and not focus: focus = b
 	if focus:
 		focus.grab_focus()
-	button("Back to squad",878,hub.bind("Squad"),1030,825)
+	button("Back to squad",866,hub.bind("Squad"),1180,628,66)
 
 func replace_player(slot,reserve):
 	career.select_starter(slot,reserve)
 	lineup_screen()
 
+const Looks = preload("res://world/athlete_look.gd")
 const OPTIONS = [
 	["Fair","Tan","Brown","Deep"],
-	["Cropped","Quiff","Curls","Shaved"],
-	["Black","White","Lime","Coral"],
+	["Cropped","Quiff","Curls","Shaved","Textured","Fringe","Long","Afro","Ponytail"],
+	["Black","White","Lime","Coral","Sky","Pink"],
 	["Playmaker","Finisher","Sprinter"],
-	["Clean","Freckles","Moustache","Beard"],
+	["Clean","Freckles","Moustache","Beard","Stubble","Goatee"],
 	["None","White tape","Black tape","Long sleeves"],
 	["Salute","Wings","Fist pump"],
 	["Prospect","Young pro","Established"],
@@ -537,10 +564,18 @@ const OPTIONS = [
 	[178,181,184,187,190,193,196,166,169,172,175],
 	[73,76,79,82,85,88,91,61,64,67,70],
 	[10,19,20,21,22,23,24,25,27,30,33,44,55,66,77,88,99],
-	preload("res://career/development.gd").POSITIONS
+	preload("res://career/development.gd").POSITIONS,
+	["1","2","3","4","5","6","7","8","9","10","11","12"],
+	Looks.HAIR_NAMES
 ]
-const PROMPTS = ["Skin tone","Hair","Boots","Play style","Face","Accessory","Celebration","Entry","Foot","Nation","Height","Weight","Shirt","Position"]
+const PROMPTS = ["Skin tone","Hair","Boots","Play style","Facial hair","Accessory","Celebration","Entry","Foot","Nation","Height","Weight","Shirt","Position","Face","Hair colour"]
 const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
+# Section number, its tab and the options on it, in screen order.
+const SECTIONS = [[0,"LOOK",[0,14,1,15,4,5]],[2,"STYLE",[2,3,6]],[1,"BIOGRAPHY",[13,7,8,9,10,11,12]]]
+# Nearest original choice for older builds that only know four of each.
+const OLD_HAIR = [0,1,2,3,1,1,1,2,1]
+const OLD_BOOTS = [0,1,2,3,0,1]
+const OLD_FACE = [0,1,2,3,0,2]
 var appearance = []
 var selectors = {}
 var preview
@@ -549,8 +584,7 @@ var creating := false
 var name_draft = ""
 var city_draft = ""
 var section = 0
-var number_label
-var rating_label
+var card: Control
 var birthplace: LineEdit
 
 func profile(new_player=false):
@@ -558,18 +592,33 @@ func profile(new_player=false):
 	var p = career.squad()[9]
 	name_draft = p.name
 	city_draft = p.birthplace
-	appearance = [p.skin,p.hair,p.boots,p.style,p.get("face",0),p.get("accessory",0),p.get("celebration",0),p.stage]
+	appearance = [p.skin,p.get("cut",p.hair),p.get("boot",p.boots),p.style,p.get("beard",p.get("face",0)),p.get("accessory",0),p.get("celebration",0),p.stage]
 	for i in range(8,14):
 		var current = [p.foot,p.nation,p.height_cm,p.weight_kg,p.shirt,p.position][i-8]
 		appearance.append(maxi(0,OPTIONS[i].find(current)))
+	# Start from the face this player already wears.
+	var seen = Looks.resolve(Looks.identity(p,70),p.skin,appearance[1],p)
+	appearance.append_array([seen.face,2 if new_player else seen.colour_id])
 	draw_profile(0)
 
 func text_input(value,x,y,w):
 	var field = LineEdit.new()
 	field.max_length = 18
 	field.text = value
-	field.add_theme_font_size_override("font_size",29)
-	return put(field,x,y,w,65)
+	field.add_theme_font_override("font",Style.UI)
+	field.add_theme_font_size_override("font_size",32)
+	field.add_theme_color_override("font_color",PAPER)
+	field.add_theme_color_override("caret_color",LIME)
+	field.add_theme_color_override("selection_color",Color(LIME,.35))
+	for state in [["normal",Color("7ea6ea80"),2],["focus",LIME,3]]:
+		var box = StyleBoxFlat.new()
+		box.bg_color = Color("0a2149")
+		box.border_color = state[1]
+		box.set_border_width_all(state[2])
+		box.content_margin_left = 20
+		box.content_margin_right = 14
+		field.add_theme_stylebox_override(state[0],box)
+	return put(field,x,y,w,62)
 
 func draw_profile(tab):
 	if page=="profile":
@@ -577,68 +626,126 @@ func draw_profile(tab):
 		city_draft = birthplace.text
 	clear("profile")
 	section = tab
-	header("Create your player" if creating else "Edit your player")
+	home.base(self,true)
+	home.heading(self,"Create your player" if creating else "Edit your player")
 	selectors.clear()
-	for i in 2:
-		button(["Appearance","Biography"][i],235,draw_profile.bind(i),110+i*404,392,60)
-		if i==section:
-			rect(110+i*404,300,392,5,LIME)
-	label("FULL NAME",110,333,21,DIM)
-	label("BIRTHPLACE",514,333,21,DIM)
-	identity = text_input(name_draft,110,368,392)
-	birthplace = text_input(city_draft,514,368,392)
-	var fields = [0,1,2,3,4,5,6] if section==0 else [7,8,9,10,11,12,13]
+	# Figure first, so the panels on the left stay on top of it.
+	var kit = club_kit()
+	preview = stand(kit,980,40,846,872,.10)
+	preview.interactive = true
+	preview.mouse_filter = Control.MOUSE_FILTER_PASS
+	card = paint(980,40,846,872,_profile_card)
+	label("FULL NAME",96,204,20,DIM,400)
+	label("BIRTHPLACE",534,204,20,DIM,400)
+	identity = text_input(name_draft,94,236,424)
+	birthplace = text_input(city_draft,532,236,428)
+	var fields = []
+	for i in SECTIONS.size():
+		var part = SECTIONS[i]
+		var tab_button = home.tile(self,94+i*290,316,300,54,draw_profile.bind(part[0]))
+		tab_button.caption = part[1]
+		tab_button.tab = true
+		tab_button.current = part[0]==tab
+		tab_button.accessibility_name = part[1]
+		tabs.append([draw_profile.bind(part[0]),part[0]==tab])
+		if part[0]==tab: fields = part[2]
 	for n in fields.size():
 		var i = fields[n]
-		var x = 110+404*(n%2)
-		var y = 457+83*(n/2)
-		if not creating and i in [7,8,9,13]:
-			label(PROMPTS[i]+"   /   "+str(OPTIONS[i][appearance[i]]),x,y+15,24,DIM,380)
-			continue
-		var b = button("",y,cycle_option.bind(i),x,392,69)
-		b.add_theme_font_size_override("font_size",23)
+		var b = button("",386+n*75,cycle_option.bind(i),94,866,67)
+		b.nudge = func(by): cycle_option(i,by)
+		b.sideways = true
+		b.disabled = not creating and i in [7,8,9,13]
+		b.content = _option_row.bind(i)
+		b.focus_entered.connect(_look_closer.bind(i))
 		selectors[i] = b
-	if section==0:
-		button("Try celebration",706,try_celebration,514,392,69).add_theme_font_size_override("font_size",24)
-	description = label("",110,809,25,LIME,855)
-	button("Start career" if creating else "Save changes",920,save_name,110,415)
-	button("Cancel",920,exit_profile,543,363)
-	put(preload("res://ui/portrait_backdrop.gd").new(),1000,100,808,790)
-	preview = put(preload("res://ui/player_preview.gd").new(),1000,100,808,790)
-	number_label = label("",1040,117,83,PAPER,190,true)
-	rating_label = label("",1620,149,31,LIME,185,true)
-	button("Rotate",920,preview.turn,1000,395)
-	button("Zoom",920,preview.zoom,1413,395)
+	if section==2:
+		var cheer = button("Play celebration",386+fields.size()*75,try_celebration,94,866,67)
+		cheer.mark = "forward"
+	description = label("",96,386+7*75-62 if section!=1 else 898,25 if section!=1 else 22,LIME,866)
+	button("Start career" if creating else "Save changes",930,save_name,94,520,72).strong = true
+	button("Cancel",930,exit_profile,632,328,72)
+	button("Rotate",930,preview.turn,980,414,72)
+	button("Zoom",930,preview.zoom,1412,414,72)
+	home.footer(self,"",false,[["DPAD","Change"],["LB+RB","Switch tab"],["B","Cancel"]],1022)
 	identity.text_submitted.connect(func(_value): birthplace.grab_focus())
-	birthplace.text_submitted.connect(func(_value): selectors.values()[0].grab_focus())
+	birthplace.text_submitted.connect(func(_value): _first_option().grab_focus())
+	identity.text_changed.connect(func(_value): card.queue_redraw())
 	refresh_player()
-	selectors.values()[0].grab_focus()
+	first = _first_option()
+	first.grab_focus()
+
+func _first_option():
+	for i in selectors:
+		if not selectors[i].disabled: return selectors[i]
+	return selectors.values()[0]
+
+## The camera follows the option being changed.
+func _look_closer(index):
+	preview.shot = {0:"head",1:"head",4:"head",14:"head",15:"head",2:"boots",5:"arms"}.get(index,"body")
+
+func _option_row(s,ink,active,i):
+	var options = OPTIONS[i]
+	var at = appearance[i]
+	var wide = s.size.x
+	Style.text(s,PROMPTS[i],Rect2(28,0,300,67),29,ink)
+	var value = str(options[at])+(" cm" if i==10 else " kg" if i==11 else "")
+	var swatch = null
+	match i:
+		0: swatch = [Color("eebf9f"),Color("c68e63"),Color("8a5735"),Color("523322")][at]
+		2: swatch = Color(Looks.BOOTS[at])
+		15: swatch = Color(Looks.HAIR_COLOURS[at]).lightened(.12)
+	if not s.disabled:
+		Style.chevron(s,Vector2(382,33),-9,ink if active else LIME)
+		Style.chevron(s,Vector2(wide-30,33),9,ink if active else LIME)
+	Style.text(s,value,Rect2(410,-5 if options.size()<=12 else 0,wide-470,67),32,ink if active or s.disabled else PAPER,true,Style.CENTRE)
+	if swatch:
+		Style.rounded(s,Rect2(wide-98,17,34,34),swatch,6,Color("ffffff80"),2)
+	if i==9: preload("res://ui/flag.gd").paint(s,Rect2(wide-116,17,52,34),value)
+	if options.size()<=12 and not s.disabled:
+		var x = 410+(wide-470-options.size()*18)*.5
+		for k in options.size():
+			s.draw_rect(Rect2(x+k*18,54,13,4),(INK if active else LIME) if k==at else Color(ink,.25))
+
+func _profile_card(s):
+	var info = player_details()
+	Style.text(s,"%02d"%info.shirt,Rect2(30,14,220,120),124,Color("ffffffd0"),true)
+	Style.text(s,_overall(),Rect2(620,18,196,92),88,LIME,true,Style.RIGHT)
+	Style.text(s,"OVERALL",Rect2(620,102,196,30),23,DIM,false,Style.RIGHT)
+	Style.fade(s,Rect2(2,732,842,138),Color("04102a00"),Color("04102ae0"),true)
+	preload("res://ui/flag.gd").paint(s,Rect2(30,780,72,48),OPTIONS[9][appearance[9]] if creating else career.squad()[9].nation)
+	Style.text(s,identity.text.to_upper() if identity.text!="" else "YOUR NAME",Rect2(122,762,690,52),48,PAPER,true)
+	Style.text(s,"%s   •   Age %d   •   %d cm   •   %s"%[OPTIONS[13][appearance[13]] if creating else career.squad()[9].position,_age(),info.height_cm,career.club],Rect2(124,812,690,34),25,DIM)
+
+func _age():
+	return [16,18,25][appearance[7]] if creating else career.squad()[9].age
+
+func _overall():
+	return [60,67,78][appearance[7]] if creating else roundi(career.skill)
 
 func try_celebration():
 	preview.celebrate()
 
-func cycle_option(index):
-	appearance[index] = (appearance[index]+1)%OPTIONS[index].size()
+func cycle_option(index,by=1):
+	appearance[index] = posmod(appearance[index]+by,OPTIONS[index].size())
 	refresh_player()
 
 func player_details():
 	return {"height_cm":OPTIONS[10][appearance[10]],"weight_kg":OPTIONS[11][appearance[11]],
 		"shirt":OPTIONS[12][appearance[12]],"foot":OPTIONS[8][appearance[8]],
-		"face":appearance[4],"accessory":appearance[5],"celebration":appearance[6]}
+		"face":OLD_FACE[appearance[4]],"beard":appearance[4],"accessory":appearance[5],"celebration":appearance[6],
+		"cut":appearance[1],"boot":appearance[2],"look":appearance[14],"hair_colour":appearance[15]}
 
 func refresh_player():
 	var info = player_details()
 	for i in selectors:
-		var suffix = " cm" if i==10 else (" kg" if i==11 else "")
-		selectors[i].text = "   "+PROMPTS[i]+"   /   "+str(OPTIONS[i][appearance[i]])+suffix+"  ›"
-	description.text = ABILITIES[appearance[3]]+"     •     Select a row to cycle"
-	if section==1:
-		var age = [16,18,25][appearance[7]] if creating else career.squad()[9].age
-		description.text = "Age %d    /    %s    /    %s"%[age,OPTIONS[13][appearance[13]],career.club]
-	number_label.text = "%02d"%info.shirt
-	rating_label.text = "%d OVR"%([60,67,78][appearance[7]] if creating else roundi(career.skill))
+		# Kept as text for screen readers; the row draws itself.
+		selectors[i].text = PROMPTS[i]+"   /   "+str(OPTIONS[i][appearance[i]])
+		selectors[i].queue_redraw()
+	description.text = ["Left and right change a row. Drag the player to turn.","",ABILITIES[appearance[3]]][section]
 	info.kit = club_kit()
+	info.position = OPTIONS[13][appearance[13]]
 	preview.show_kit(appearance[0],appearance[1],appearance[2],info)
+	card.queue_redraw()
 
 func exit_profile():
 	if creating: title()
@@ -654,7 +761,7 @@ func save_name():
 	var p = career.squad()[9]
 	p.merge(player_details(),true)
 	p.birthplace = birthplace.text.strip_edges()
-	career.customize(identity.text,appearance[0],appearance[1],appearance[2],appearance[3])
+	career.customize(identity.text,appearance[0],OLD_HAIR[appearance[1]],OLD_BOOTS[appearance[2]],appearance[3])
 	hub()
 
 func archive_screen(round_index=-1):
@@ -663,26 +770,22 @@ func archive_screen(round_index=-1):
 	var total = career.archive.size()/count
 	if round_index<0:
 		round_index = total-1
-	header("League archive")
+	header("League archive    /    "+career.Universe.titles[career.league_id])
 	if total==0:
-		label("Complete a round to see the results.",110,300)
+		panel(94,214,1732,698,"No results yet")
+		home.type(self,"Complete a round to see the results.",122,290,30,1500,DIM)
 	else:
 		var start = round_index*count
 		var record = career.archive[start]
-		label("SEASON  %02d      /      ROUND  %02d"%[record[0],record[1]],110,249,30,LIME)
-		for i in count:
-			var item = career.archive[start+i]
-			var y = 316+i*45
-			rect(110,y,1635,42,PANEL)
-			var color = LIME if career.club_id in [item[2],item[3]] else PAPER
-			label(career.CLUBS[item[2]],150,y+1,26,color)
-			label("%d     –     %d"%[item[4],item[5]],820,y+1,26,color)
-			label(career.CLUBS[item[3]],1170,y+1,26,color)
+		panel(94,214,1732,698,"Season %d   •   Round %d"%[record[0],record[1]],"%d of %d rounds played"%[round_index+1,total])
+		var step = mini(102,626/count)
+		paint(312,276,1296,630,func(s):
+			for i in count: home._score_row(self,s,career,career.archive[start+i],i*step,step,1296))
 		if round_index>0:
-			button("Previous round",882,archive_screen.bind(round_index-1),110,475)
+			button("Previous round",930,archive_screen.bind(round_index-1),442,420,72)
 		if round_index<total-1:
-			button("Next round",882,archive_screen.bind(round_index+1),640,475)
-	button("Back to records",882,hub.bind("Records"),1170,575)
+			button("Next round",930,archive_screen.bind(round_index+1),880,420,72)
+	button("Back to records",930,hub.bind("Records"),94,330,72)
 
 func show_stats():
 	last_screen = page
@@ -694,12 +797,9 @@ func return_from_stats():
 
 func start_replay():
 	if not game.rig.start_replay(game):
-		label("Play a few seconds to record a replay.",950,939,25,DIM)
+		label("Play a few seconds to record a replay.",716,924,25,DIM,400)
 		return
-	clear("replay")
-	rect(80,66,802,63,INK)
-	label("REPLAY     /     C   Camera angle     •     Esc   Close",105,78,26,LIME)
-	replay_bar = rect(80,129,1,6,LIME)
+	matchday.replay(self)
 
 func stop_replay():
 	game.rig.stop_replay(game)

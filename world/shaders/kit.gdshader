@@ -31,6 +31,9 @@ uniform vec4 maker;
 uniform vec2 sponsor_size = vec2(.25, .05);
 uniform float flutter = 0.;
 uniform float dirt = 0.;
+varying vec3 bare;
+varying float sheen;
+varying float fuzz;
 varying vec3 state;
 varying float cavity;
 
@@ -109,6 +112,8 @@ void fragment() {
 				trimmed = max(inside(1.402 - p.y - side * .10), strip(p.y + side * .10, 1.386, .004));
 			} else if (pattern == 3) {
 				trimmed = front ? max(strip(p.x, 0., .042), strip(side, .058, .005)) : 0.;
+				// The stripe breaks for a sponsor so the name keeps one background.
+				if (sponsor.z > 0.) trimmed *= 1. - inside(abs(p.y - 1.236) - .036);
 			} else if (pattern == 4) {
 				trimmed = front ? max(strip(p.y, 1.236, .046), max(strip(p.y, 1.172, .005), strip(p.y, 1.300, .005))) : 0.;
 			} else if (pattern == 5) {
@@ -223,8 +228,9 @@ void fragment() {
 	float weave = texture(cloth, weave_uv * 5.3).b;
 	vec2 slope = (folds.rg * 2. - 1.) * depth * 1.05;
 	float loose_amount = (part <= 1 ? .42 + .38 * state.g : .10) * fine * 2.;
-	slope += crumple.xy * loose_amount * .55 + (small.rg * 2. - 1.) * loose_amount * .35;
+	slope += crumple.xy * loose_amount * .44 + (small.rg * 2. - 1.) * loose_amount * .30;
 	vec3 n = normalize(NORMAL * sqrt(max(.06, 1. - min(dot(slope, slope), .94))) + TANGENT * slope.x + BINORMAL * slope.y);
+	bare = FRONT_FACING ? NORMAL : -NORMAL;
 	if (!FRONT_FACING) {
 		n = -n;
 	}
@@ -241,8 +247,24 @@ void fragment() {
 	ALBEDO = mix(vec3(dot(colour, vec3(.3, .55, .15))), colour, .90) * .74 * mix(.72, 1., shade);
 	ROUGHNESS = mix(rough, .55, ink_cover * .5);
 	SPECULAR = shine;
-	RIM = part <= 1 ? .22 : .08;
-	RIM_TINT = .75;
+	sheen = shine;
+	fuzz = part <= 1 ? .16 : .06;
 	AO = shade;
 	AO_LIGHT_AFFECT = .35;
+}
+
+void light() {
+	// Fade out just before the garment turns away from the lamp. A shadow map
+	// cannot follow every fold there and would leave hard edged patches.
+	float turn = smoothstep(-.04, .34, dot(bare, LIGHT));
+	float nl = clamp((dot(NORMAL, LIGHT) + .10) / 1.10, 0., 1.) * turn;
+	vec3 lamp = ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += nl * lamp;
+	vec3 h = normalize(LIGHT + VIEW);
+	float a = ROUGHNESS * ROUGHNESS;
+	float tight = 2. / max(a * a, .004) - 1.;
+	float edge = pow(1. - clamp(dot(VIEW, h), 0., 1.), 5.);
+	SPECULAR_LIGHT += pow(clamp(dot(NORMAL, h), 0., 1.), tight) * (tight + 2.) * .125 * mix(.16 * sheen, 1., edge) * nl * lamp;
+	// Loose fibres catch light along the outline.
+	SPECULAR_LIGHT += fuzz * pow(1. - clamp(dot(NORMAL, VIEW), 0., 1.), 4.) * turn * ALBEDO * lamp;
 }

@@ -11,6 +11,11 @@ from proxy import Proxy
 from skins import EYES, HEAD_SIZE, MOUTH, TEETH, island, smoothstep, to_atlas
 
 
+# Bones that move the neck, the collar and the skin between them.
+RIG = ("Chest", "Neck", "Head", "LeftShoulder", "RightShoulder", "LeftUpperArm", "RightUpperArm")
+SKULL = np.eye(len(RIG))[RIG.index("Head")]
+
+
 class Soup:
     """Mesh with per-corner UVs and any number of per-vertex fields."""
     def __init__(self, verts, faces, corner_uv, fields):
@@ -104,7 +109,32 @@ class People:
                 columns.append(get(shape + self.moves[i, name]))
         return np.concatenate(columns, 1)
 
-    def head(self, target=None, detailed=False):
+    def tuck(self, at, w, collar):
+        """Draws the neck inside the collar and makes both bend together, so no
+        skin can show through when the arms drop or the head turns."""
+        n = len(collar.verts) // 6
+        inner, top = collar.verts[n * 4:n * 5], collar.verts[n * 3:n * 4, 1]
+        middle = inner.mean(0)
+        polar = lambda p: (np.arctan2(p[:, 0] - middle[0], middle[2] - p[:, 2]), np.hypot(p[:, 0] - middle[0], p[:, 2] - middle[2]))
+        angle, radius = polar(inner)
+        order = np.argsort(angle)
+        wrap = lambda a: np.concatenate([a[order][-1:], a[order], a[order][:1]])
+        ring = np.concatenate([angle[order][-1:] - 2 * np.pi, angle[order], angle[order][:1] + 2 * np.pi])
+        turn, reach = polar(at)
+        follow = lambda a: np.interp(turn, ring, wrap(a))
+        height = at[:, 1] - follow(top)
+        limit = follow(radius) - .0040 + np.maximum(0, height) * .30 + np.maximum(0, height - .016) * 5
+        near = height < .05
+        k = np.where(near, np.minimum(1, limit / np.maximum(reach, 1e-6)), 1)
+        moved = at.copy()
+        moved[:, [0, 2]] = middle[[0, 2]] + (at[:, [0, 2]] - middle[[0, 2]]) * k[:, None]
+        cloth_w = collar.weights[:n][:, [BONES.index(b) for b in RIG]]
+        cloth_w = np.stack([follow(cloth_w[:, i]) for i in range(len(RIG))], 1)
+        cloth_w /= cloth_w.sum(1, keepdims=True)
+        mix = smoothstep(.030, .002, height)[:, None]
+        return at - moved, w * (1 - mix) + cloth_w * mix
+
+    def head(self, collar, target=None, detailed=False):
         b, h = self.body, self.body.human
         faces, corner = [], []
         for f, c in zip(b.faces, b.face_uvs):
@@ -121,15 +151,9 @@ class People:
         used = sorted({i for f in faces for i in f})
         remap = {v: k for k, v in enumerate(used)}
         faces = [tuple(remap[i] for i in f) for f in faces]
-        w = b.weights[used][:, [BONES.index(n) for n in ("Chest", "Neck", "Head")]]
+        w = b.weights[used][:, [BONES.index(n) for n in RIG]]
         w = np.concatenate([w[:, :1] + (1 - w.sum(1, keepdims=True)), w[:, 1:]], 1)
-        # Shoulders under the shirt sink so a raised arm never pushes skin
-        # through the collar.
-        whole = triangles(b.faces)
-        normal = vertex_normals(b.verts[:b.count], whole[(whole < b.count).all(1)])[used]
-        at = b.verts[used]
-        radius = np.hypot(at[:, 0], at[:, 2] + .012)
-        sink = normal * (.022 * smoothstep(1.548, 1.515, at[:, 1]) * smoothstep(.062, .080, radius))[:, None]
+        sink, w = self.tuck(b.verts[used], w, collar)
         positions = self.stack(lambda v: v[used] - sink)
         soup = Soup(np.mean(self.shapes, 0)[used] - sink, faces, corner, np.concatenate([w, positions], 1))
         if target:
@@ -150,7 +174,7 @@ class People:
         x, y, w, h = EYES[0]
         corner = [np.stack([(x + proxy.uvs[c][:, 0] * w) / HEAD_SIZE[0], (y + (1 - proxy.uvs[c][:, 1]) * h) / HEAD_SIZE[1]], -1) for c in proxy.face_uvs]
         positions = self.stack(lambda v: fitted(proxy, self.body, v))
-        weight = np.tile([0, 0, 1.], (len(positions), 1))
+        weight = np.tile(SKULL, (len(positions), 1))
         return Soup(fitted(proxy, self.body, np.mean(self.shapes, 0)), [tuple(f) for f in proxy.faces], corner, np.concatenate([weight, positions], 1))
 
     def teeth(self):
@@ -170,15 +194,15 @@ class People:
         used = sorted({i for f in faces for i in f})
         remap = {v: k for k, v in enumerate(used)}
         positions = self.stack(lambda v: v[used])
-        weight = np.tile([0, 0, 1.], (len(used), 1))
+        weight = np.tile(SKULL, (len(used), 1))
         return Soup(np.mean(self.shapes, 0)[used], [tuple(remap[i] for i in f) for f in faces], corner, np.concatenate([weight, positions], 1))
 
     def write_heads(self, writer, soup, prefix, shirt):
         tri = triangles(soup.faces)
         n = len(IDENTITIES)
         weights = np.zeros((len(soup.verts), len(BONES)))
-        weights[:, [BONES.index(k) for k in ("Chest", "Neck", "Head")]] = soup.fields[:, :3]
-        stack = soup.fields[:, 3:].reshape(len(soup.verts), n, len(self.names) + 1, 3)
+        weights[:, [BONES.index(k) for k in RIG]] = np.clip(soup.fields[:, :len(RIG)], 0, 1)
+        stack = soup.fields[:, len(RIG):].reshape(len(soup.verts), n, len(self.names) + 1, 3)
         base = stack[:, 0, 0]
         ao = occlusion(base, vertex_normals(base, tri), [(base, tri), shirt], reach=.16)
         o, idx = soup.origin, soup.index
@@ -286,15 +310,17 @@ class People:
         tri = triangles(faces)
         normal = vertex_normals(verts, tri)
         eye = self.atlas.eye[1]
-        crown = smoothstep(eye + .020, eye + .078, verts[:, 1])
-        cover = self.atlas.scalp_at(verts)
+        crown = smoothstep(eye - .012, eye + .085, verts[:, 1])
+        inside = self.atlas.hairline(verts)
+        # Rise out of the skin just outside the hairline, which the shader cuts.
+        root = .0010 * smoothstep(-.012, -.005, inside)
         middle = b.at["Head"] + [0, .072, .016]
         away = unit(verts - middle)
         if globe:
             room = globe - np.linalg.norm(verts - middle, axis=1)
-            thick = np.clip(room, side, top) * smoothstep(.02, .42, cover)
+            thick = np.clip(room, side, top) * smoothstep(-.002, .010, inside)
         else:
-            thick = (side + (top - side) * crown) * smoothstep(.05, .75, cover)
+            thick = (side + (top - side) * crown) * smoothstep(-.005, .015, inside)
         if bumps:
             rng = np.random.default_rng(11)
             seeds = unit(rng.normal(size=(420, 3)))
@@ -303,10 +329,10 @@ class People:
             cell = np.arccos(np.clip(dots, -1, 1))
             thick = thick * (1 + bumps * (.9 - np.clip(cell[:, 1] / grain, 0, 1.6)))
         grow = unit(normal * .35 + away) if globe else normal
-        lifted = verts + grow * (thick[:, None] - .0006)
+        lifted = verts + grow * (thick + root - .0006)[:, None]
         shade = vertex_normals(lifted, tri)
         soup = Soup(lifted, faces, corner, np.zeros((len(verts), 1))).split()
         o = soup.origin
         full = max(top, side)
-        colour = np.stack([np.full(len(verts), 1.), np.ones(len(verts)), np.clip(thick / full, 0, 1), np.ones(len(verts))], -1)
+        colour = np.stack([np.ones(len(verts)), np.clip(.5 + inside / .05, 0, 1), np.clip(thick / full, 0, 1), np.ones(len(verts))], -1)
         writer.mesh(f"hair_{key}", lifted[o] - b.at["Head"], shade[o], soup.index, soup.uv, color=colour[o])

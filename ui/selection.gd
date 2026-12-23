@@ -1,8 +1,15 @@
 extends RefCounted
+## Career saves, club choice and the list of registered players.
+
 const Registry = preload("res://career/registrations.gd")
 const Kits = preload("res://game/kits.gd")
 const U = preload('res://career/universe.gd')
 const Career = preload("res://career/career.gd")
+const Style = preload("res://ui/style.gd")
+const Flag = preload("res://ui/flag.gd")
+const LIME = Style.LIME
+const WHITE = Style.WHITE
+const SOFT = Style.SOFT
 var sides = [0,1]
 var kind = "quick"
 
@@ -17,68 +24,182 @@ func choose(a,mode,page=0):
 		panel(a)
 		return
 	a.clear("saves")
-	a.header(mode.capitalize()+" Career")
-	a.button("New Career    +",237,panel.bind(a),108,620)
-	a.home.type(a,"START IN A SEPARATE SAVE",765,251,29,950,a.LIME)
-	a.home.type(a,"CONTINUE    /    SELECT A SAVE",110,350,30,1350,a.DIM)
+	a.header(mode.capitalize()+" Career    /    %d save%s"%[slots.size(),"" if slots.size()==1 else "s"])
+	var fresh = a.home.tile(a,94,214,420,698,panel.bind(a),0 if mode=="player" else 2,.5 if mode=="player" else .19)
+	fresh.title = "NEW\nCAREER"
+	fresh.note = "Starts in its own save"
+	fresh.px = 84
+	a.first = fresh
+	fresh.grab_focus()
 	for row in mini(5,slots.size()-page*5):
 		var n = slots[page*5+row]
 		var c = Career.new()
 		c.slot = n
 		var ok = c.resume(mode)
-		var title = c.squad()[9].name if ok and mode=="player" else c.club if ok else "Recovery"
-		var y = 407+row*90
-		a.button("Save %02d    /    "%(n+1)+title,y,a.open_career.bind(mode,n),108,665)
-		var note = "%s    •    %s    /    S%02d    ROUND %02d"%[c.club,U.titles[c.league_id],c.season,c.week] if ok else "Unable to read this career. Select to try backup."
-		a.home.type(a,note,810,y+15,28,1010)
-	a.button("Back",915,a.title,108,330)
-	if page>0: a.button("Newer",915,choose.bind(a,mode,page-1),463,320)
-	if (page+1)*5<slots.size(): a.button("Older",915,choose.bind(a,mode,page+1),806,320)
+		_save_row(a,c,ok,mode,n,Rect2(532,214+row*140,1294,128))
+	a.button("Back",930,a.title,94,330,72)
+	if page>0: a.button("Newer",930,choose.bind(a,mode,page-1),532,320,72)
+	if (page+1)*5<slots.size(): a.button("Older",930,choose.bind(a,mode,page+1),870,320,72)
+
+func _save_row(a,c,ok,mode,n,area):
+	var title = c.squad()[9].name if ok and mode=="player" else c.club if ok else "Recovery"
+	var stamp = FileAccess.get_modified_time(Career.slot_path(mode,n))
+	var local = Time.get_datetime_dict_from_unix_time(stamp+Time.get_time_zone_from_system().bias*60)
+	var when = "%02d %s %d, %02d:%02d"%[local.day,["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][local.month-1],local.year,local.hour,local.minute]
+	var index = c.club_id+U.offsets[c.league_id] if ok else 0
+	var kit = Kits.pair(index,index+1)[0]
+	var b = a.row("Save %02d, %s"%[n+1,title],area.position.x,area.position.y,area.size.x,area.size.y,a.open_career.bind(mode,n),func(s,ink,active):
+		var quiet = ink if active else SOFT
+		Style.text(s,"%02d"%(n+1),Rect2(22,0,70,128),46,quiet,true,Style.CENTRE)
+		if not ok:
+			Style.text(s,"SAVE NEEDS RECOVERY",Rect2(300,18,700,52),44,ink,true)
+			Style.text(s,"Select to try the backup.",Rect2(302,72,700,36),26,quiet)
+			return
+		if mode=="player": a.Face.paint(s,Rect2(100,4,124,124),a.faces,c.squad()[9],kit)
+		a.home.paint_crest(s,index,Rect2(232,18,86,92))
+		Style.text(s,title.to_upper(),Rect2(344,16,500,54),46,ink,true)
+		Style.text(s,(c.club+"   •   " if mode=="player" else "")+U.titles[c.league_id],Rect2(346,70,500,38),27,quiet)
+		var facts = [["SEASON",c.season],["ROUND",c.week],["OVR",roundi(c.skill)],["TITLES",c.titles]]
+		for i in 4:
+			Style.text(s,facts[i][1],Rect2(860+i*98,18,96,50),42,ink,true,Style.CENTRE)
+			Style.text(s,facts[i][0],Rect2(860+i*98,64,96,28),20,quiet,false,Style.CENTRE)
+		Style.text(s,when,Rect2(860,94,386,26),20,quiet,false,Style.CENTRE))
+	a.follow_faces(b)
+
+## Opening squads by club, worked out one league at a time. A new career always
+## starts from these same players.
+static var squads := {}
+func opening(id) -> Dictionary:
+	if not squads.has(id):
+		var c = Career.new()
+		c.background = true
+		var division = U.locate(id)
+		c.begin("manager",division,0,false)
+		for team in c.rosters.size():
+			var total = 0
+			var years = 0
+			for p in c.rosters[team]:
+				# Background leagues shift the IDs that decide a player's looks.
+				p.id -= 1000000*(division+1)
+				years += p.age
+				if p.number<12: total += p.rating
+			squads[U.offsets[division]+team] = {"players":c.rosters[team],"rating":roundi(total/11.0),
+				"age":years/float(c.rosters[team].size()),"budget":c.budgets[team]}
+	return squads[id]
+
+func strength(id) -> int:
+	return opening(id).rating
+
+## The players to build around, beside the club card of a new career.
+func _key_players(a,id,x,w,count):
+	var wide = w>600
+	var kit = Kits.pair(id,id+1)[0]
+	var data = opening(id)
+	# A new pro takes the number ten shirt, so that player is not listed.
+	var best = data.players.filter(func(p): return kind!="player" or p.number!=10)
+	best.sort_custom(func(m,n): return m.rating>n.rating if m.rating!=n.rating else m.number<n.number)
+	a.panel(x,214,w,698,"Key players")
+	var list = a.paint(x,214,w,698,func(s):
+		for i in count:
+			var p = best[i]
+			var y = 62+i*84.0
+			if i%2==0: s.draw_rect(Rect2(14,y,w-28,82),Color("ffffff0c"))
+			a.Face.paint(s,Rect2(20,y,82,82),a.faces,p,kit)
+			Style.text(s,p.name,Rect2(116,y+6,w-226 if not wide else 330,42),30,WHITE)
+			Style.text(s,"%s   •   Age %d"%[p.position,p.age],Rect2(117,y+44,240,30),23,SOFT)
+			if wide:
+				Flag.paint(s,Rect2(470,y+23,54,36),p.nation)
+				Style.text(s,p.nation,Rect2(538,y,190,82),26,SOFT)
+			Style.rating(s,Rect2(w-98,y+18,74,46),p.rating)
+		s.draw_rect(Rect2(20,582,w-40,1.5),Color(Style.LINE,.35))
+		var facts = [["AVERAGE AGE","%.1f"%data.age],["BUDGET",a.club_ui.millions(data.budget)]]
+		for i in 2:
+			var at = 24+i*(w-48)*.5
+			Style.text(s,facts[i][0],Rect2(at,594,(w-48)*.5,28),21,Style.MUTE)
+			Style.text(s,facts[i][1],Rect2(at,620,(w-48)*.5,56),48,LIME if i==0 else Style.GOLD,true))
+	a.follow_faces(list)
 
 func panel(a,focus_index=0):
 	var quick = kind=="quick"
 	a.clear("select")
-	a.header("Choose teams" if quick else "Choose your club")
+	a.header("Kick off    /    Choose teams" if quick else "New career    /    Choose your club")
 	var kits = Kits.pair(sides[0],sides[1])
 	var controls = []
+	# Quick matches show two clubs. A new career shows one and its key players.
+	var left = 532 if kind=="player" else 94
 	for i in (2 if quick else 1):
-		var x = 108+i*865 if quick else 540
+		var x = left+i*874
 		var id = sides[i]
 		var division = U.locate(id)
 		var kit = kits[i]
-		var title = ("HOME" if i==0 else "AWAY") if quick else kind.to_upper()+" CAREER"
-		var panel_bg = preload("res://ui/portrait_backdrop.gd").new()
-		panel_bg.plinth_x = .755
-		a.put(panel_bg,x,215,830,474)
-		a.home.tag(a,title,x+32,246,220)
-		a.home.crest(a,id-U.offsets[division],x+37,338,166,division)
-		a.home.type(a,name_for(id).to_upper(),x+29,550,36,429,a.PAPER,true)
+		var plate = preload("res://ui/portrait_backdrop.gd").new()
+		plate.plinth_x = .735
+		plate.tone = kit.shirt
+		a.put(plate,x,214,858,520)
+		var model = a.put(preload("res://ui/player_preview.gd").new(),x+426,214,410,520)
+		model.yaw = .32 if i==0 else -.32
+		model.show_kit((id+1)%4,id%4,id%6,{"kit":kit,"shirt":10,"look":(id*5)%12,"hair_colour":id%3})
+		var changed = i==1 and kit.shirt!=Kits.pair(id,sides[0])[0].shirt
 		var count = Registry.rows(U.keys[id]).size()
-		a.home.type(a,("%d IMPORTED   •   %d GENERATED"%[count,18-count]) if count and not quick else "GENERATED PLAYERS" if division>=3 else "FICTIONAL LEAGUE",x+32,623,23,395,a.DIM)
-		var model = a.put(preload("res://ui/player_preview.gd").new(),x+423,215,407,474)
-		model.show_kit((id+1)%4,id%4,0,{"kit":kit,"shirt":10})
-		if i==1 and kit.shirt!=Kits.pair(id,sides[0])[0].shirt:
-			a.home.type(a,"CHANGE KIT",x+277,245,27,209,a.LIME)
-		a.rect(x,684,830,7,kit.shirt)
-		controls.append(a.button(U.titles[division]+"   ›",705,cycle.bind(a,i,true),x,830))
-		controls.append(a.button(name_for(id)+"   ›",790,cycle.bind(a,i,false),x,830))
+		var power = strength(id)
+		a.paint(x,214,858,520,func(s):
+			Style.chip(s,Rect2(30,26,150,38),("HOME" if i==0 else "AWAY") if quick else kind.to_upper(),LIME,Style.NAVY,26,true)
+			if changed: Style.chip(s,Rect2(188,26,170,38),"CHANGE KIT",Style.GOLD,Style.NAVY,24,true)
+			a.home.paint_crest(s,id,Rect2(34,92,196,208))
+			Style.text(s,power,Rect2(262,116,170,96),92,Style.grade(power),true)
+			Style.text(s,"SQUAD",Rect2(266,204,160,30),23,SOFT)
+			for k in 5:
+				var full = clampf((power-54)/6.0-k,0,1)
+				_star(s,Vector2(278+k*32,258),13,full)
+			Style.text(s,name_for(id).to_upper(),Rect2(32,326,440,76),62,WHITE,true)
+			Style.text(s,U.titles[division],Rect2(34,400,420,36),28,SOFT)
+			Style.text(s,("%d real names, %d generated"%[count,18-count]) if count and not quick else "Generated players",Rect2(34,438,420,34),24,Style.MUTE)
+			s.draw_rect(Rect2(34,484,300,8),kit.shirt)
+			s.draw_rect(Rect2(334,484,60,8),kit.trim))
+		for part in [["League",U.titles[division],true],["Club",name_for(id),false]]:
+			var b = a.button(part[0]+"    /    "+part[1]+"   ›",750+(0 if part[2] else 86),cycle.bind(a,i,part[2]),x,858,76)
+			b.nudge = func(by): cycle(a,i,part[2],by)
+			controls.append(b)
 	if kind=="player":
-		a.button("Existing player   ›",316,players.bind(a),97,404)
-		a.home.type(a,"WIKIDATA    /    DEC 2025",106,404,24,390,a.DIM)
-	controls.append(a.button("Continue   →",909,confirm.bind(a),540,543))
-	a.button("Back",909,a.title,1097,273)
+		var known = a.home.tile(a,94,214,420,698,players.bind(a),1)
+		known.title = "REGISTERED\nPLAYERS"
+		known.note = "Take over a real name"
+		known.px = 60
+		_key_players(a,sides[0],1408,418,6)
+	elif not quick:
+		_key_players(a,sides[0],968,858,6)
+	var start = a.button("Kick off   →" if quick else "Continue   →",930,confirm.bind(a),968,858,72)
+	start.strong = true
+	controls.append(start)
+	a.button("Back",930,a.title,94,330,72)
+	# Down from either club leads to the button that carries on.
+	for i in range(1,controls.size()-1,2): controls[i].focus_neighbor_bottom = controls[i].get_path_to(start)
+	start.focus_neighbor_top = start.get_path_to(controls[-2])
 	controls[focus_index].grab_focus()
 
-func cycle(a,i,league):
+func _star(s,at,r,full):
+	var points = PackedVector2Array()
+	for i in 10:
+		var k = r if i%2==0 else r*.44
+		points.append(at+Vector2(sin(i*PI/5),-cos(i*PI/5))*k)
+	s.draw_colored_polygon(points,Color("ffffff2e"))
+	if full>=.99: s.draw_colored_polygon(points,Style.GOLD)
+	elif full>=.4:
+		var half = Geometry2D.intersect_polygons(points,PackedVector2Array([at+Vector2(-r,-r),at+Vector2(0,-r),at+Vector2(0,r),at+Vector2(-r,r)]))
+		for piece in half: s.draw_colored_polygon(piece,Style.GOLD)
+	points.append(points[0])
+	s.draw_polyline(points,Color(Style.GOLD,.75) if full>=.4 else Color("ffffff40"),1.2,true)
+
+func cycle(a,i,league,by=1):
 	var id = sides[i]
 	var division = U.locate(id)
 	var offset = U.offsets[division]
-	var destination = (division+1)%U.groups.size()
-	var next = U.offsets[destination]+(id-offset)%U.groups[destination].size() if league else offset+(id-offset+1)%U.groups[division].size()
+	var destination = posmod(division+by,U.groups.size())
+	var next = U.offsets[destination]+(id-offset)%U.groups[destination].size() if league else offset+posmod(id-offset+by,U.groups[division].size())
 	if next==sides[1-i]:
 		if kind=="quick":
 			var d = U.locate(next)
-			next = U.offsets[d]+(next-U.offsets[d]+1)%U.groups[d].size()
+			next = U.offsets[d]+posmod(next-U.offsets[d]+by,U.groups[d].size())
 		else:
 			sides[1] = id
 	sides[i] = next
@@ -98,35 +219,42 @@ func confirm(a):
 
 func players(a,page=0):
 	a.clear("registered")
-	a.header("Player Career    /    Existing player")
+	a.header("Registered players    /    Take over a real name")
 	var available = []
 	for key in U.keys:
 		for row in Registry.rows(key):
 			if int(row.slot) not in [0,11]: available.append([key,row])
-	a.home.type(a,"WIKIDATA    /    DECEMBER 2025     •     PARTIAL SQUADS     /     GAME RATINGS ESTIMATED",110,202,25,1650,a.LIME)
+	a.panel(94,214,1732,698,"Partial squads","Names from Wikidata, December 2025   •   Ratings and looks are estimates")
 	for i in mini(8,available.size()-page*8):
 		var item = available[page*8+i]
 		var row = item[1]
-		var y = 262+i*78
 		var id = U.keys.find(item[0])
-		var division = U.locate(id)
-		a.button(row.name,y,start_registered.bind(a,id,int(row.slot)),108,550,67)
-		a.home.crest(a,id-U.offsets[division],684,y+5,51,division)
-		a.home.type(a,name_for(id),754,y+11,27,423)
-		a.home.type(a,Career.ROLES[int(row.slot)],1180,y+11,27,90,a.LIME)
-		a.home.type(a,row.nation,1290,y+11,26,263)
-		a.home.type(a,row.dob,1560,y+11,26,245,a.DIM)
-	a.button("Back",920,panel.bind(a),108,360)
-	if page>0: a.button("Previous",920,players.bind(a,page-1),490,355)
-	if available.size()>(page+1)*8: a.button("Next",920,players.bind(a,page+1),870,330)
-	a.home.type(a,"PAGE %d / %d"%[page+1,ceili(available.size()/8.0)],1450,939,25,320,a.DIM)
+		var age = 2026-int(row.dob.left(4))-int(row.dob.substr(5)>"08-01")
+		var kit = Kits.pair(id,id+1)[0]
+		var who = {"uid":row.uid,"nation":row.nation,"age":age,"position":Career.ROLES[int(row.slot)]}
+		var b = a.row(row.name,112,276+i*78,1696,71,start_registered.bind(a,id,int(row.slot)),func(s,ink,active):
+			var quiet = ink if active else SOFT
+			a.Face.paint(s,Rect2(24,0,71,71),a.faces,who,kit)
+			Style.text(s,row.name,Rect2(118,0,480,72),34,ink)
+			Style.text(s,who.position,Rect2(610,0,70,72),30,ink if active else LIME,true,Style.CENTRE)
+			Flag.paint(s,Rect2(716,18,54,36),row.nation)
+			Style.text(s,row.nation,Rect2(786,0,230,72),27,quiet)
+			Style.text(s,"Age %d"%age,Rect2(1030,0,120,72),27,quiet)
+			a.home.paint_crest(s,id,Rect2(1190,8,54,56))
+			Style.text(s,name_for(id),Rect2(1262,0,390,72),29,ink)
+			Style.chevron(s,Vector2(1668,36),9,ink if active else LIME))
+		a.follow_faces(b)
+	a.button("Back",930,panel.bind(a),94,330,72)
+	if page>0: a.button("Previous",930,players.bind(a,page-1),442,320,72)
+	if available.size()>(page+1)*8: a.button("Next",930,players.bind(a,page+1),780,320,72)
+	a.home.type(a,"Page %d of %d"%[page+1,ceili(available.size()/8.0)],1500,947,27,326,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func start_registered(a,id,slot):
 	var division = U.locate(id)
 	a.career.use_new_slot("player")
 	a.career.begin("player",division,id-U.offsets[division],false)
 	if Registry.take_over(a.career,slot): a.hub()
-	else: a.label("Could not save this career.",110,872,26,Color.ORANGE_RED)
+	else: a.label("Could not save this career.",1130,947,26,Style.CORAL,360)
 
 func biography(a,page=0):
 	Registry.rows("")
@@ -138,24 +266,27 @@ func biography(a,page=0):
 	if row.is_empty(): return
 	a.clear("club")
 	a.header(row.name+"    /    Player file")
-	a.home.type(a,"WIKIDATA    /    "+row.uid+"    •    BORN "+row.dob+"    •    MEMBERSHIP SNAPSHOT  31 DEC 2025",108,210,26,1700,a.LIME)
-	var panels = [["CLUB IN SAVE",a.career.club],["SIMULATED NATIONAL TEAM",p.nation],["ESTIMATED OVR",str(p.rating)],["ESTIMATED POTENTIAL",str(p.potential)]]
-	for i in 4:
-		var x = 108+i*428
-		a.rect(x,278,412,127,a.PANEL)
-		a.home.type(a,panels[i][0],x+18,292,22,380,a.DIM)
-		a.home.type(a,panels[i][1],x+18,328,35,380,a.PAPER,true)
-	a.home.type(a,"REPORTED TEAM HISTORY    /    SOURCE TOTALS CAN POSTDATE THE SQUAD SNAPSHOT",109,441,24,1660,a.DIM)
-	for i in mini(6,row.history.size()-6*page):
-		var spell = row.history[i+page*6]
-		var y = 496+i*62
-		a.rect(108,y,1695,58,a.INK if i%2 else a.PANEL)
-		var label = Registry.database.labels.get(spell.team,spell.team)
-		a.home.type(a,label,130,y+9,26,590)
-		a.home.type(a,spell.start.left(4)+" – "+(spell.end.left(4) if spell.end!="" else "?"),740,y+9,25,245,a.DIM)
-		a.home.type(a,("Apps  "+spell.appearances.trim_prefix("+") if spell.appearances!="" else "Apps  —"),1000,y+9,25,178)
-		a.home.type(a,("Goals  "+spell.goals.trim_prefix("+") if spell.goals!="" else "Goals  —"),1190,y+9,25,190)
-		a.home.type(a,spell.as_of if spell.as_of!="" else "Undated total",1430,y+9,25,320,a.DIM)
-	a.button("Back to club",920,a.hub,108,400)
-	if page>0: a.button("Previous",920,biography.bind(a,page-1),540,350)
-	if row.history.size()>(page+1)*6: a.button("Next",920,biography.bind(a,page+1),910,350)
+	var kit = a.club_kit()
+	var tone = a.home.tone_of(a)
+	a.panel(94,214,520,698)
+	var side = a.paint(94,214,520,698,func(s):
+		Style.fade(s,Rect2(2,2,516,360),Color(tone,.10),Color(tone,.55))
+		a.Face.paint(s,Rect2(80,2,360,360),a.faces,p,kit)
+		Flag.paint(s,Rect2(28,28,72,48),p.nation)
+		var facts = [["Club in this save",a.career.club],["National team",p.nation],["Born",row.dob],["Estimated overall",p.rating],["Estimated potential",p.potential]]
+		for i in facts.size():
+			var y = 380+i*62
+			Style.text(s,facts[i][0],Rect2(28,y,240,56),25,SOFT)
+			Style.text(s,facts[i][1],Rect2(250,y,242,56),29,LIME if i>2 else WHITE,i>2,Style.RIGHT))
+	a.follow_faces(side)
+	a.panel(632,214,1194,698,"Reported team history","Wikidata %s"%row.uid)
+	var lines = []
+	for i in mini(10,row.history.size()-10*page):
+		var spell = row.history[i+page*10]
+		lines.append([Registry.database.labels.get(spell.team,spell.team),spell.start.left(4)+" – "+(spell.end.left(4) if spell.end!="" else "?"),
+			spell.appearances.trim_prefix("+") if spell.appearances!="" else "–",spell.goals.trim_prefix("+") if spell.goals!="" else "–",spell.as_of if spell.as_of!="" else "Undated"])
+	a.table(650,268,1158,[{"title":"TEAM","w":500},{"title":"YEARS","w":210,"tone":SOFT},{"title":"APPS","w":120,"align":1},{"title":"GOALS","w":120,"align":1},{"title":"TOTALS AS OF","w":208,"align":2,"tone":SOFT}],lines,56)
+	a.home.type(a,"Source totals can be newer than the December 2025 squad list.",650,868,22,1158,Style.MUTE)
+	a.button("Back to club",930,a.hub,94,330,72)
+	if page>0: a.button("Previous",930,biography.bind(a,page-1),632,320,72)
+	if row.history.size()>(page+1)*10: a.button("Next",930,biography.bind(a,page+1),970,320,72)

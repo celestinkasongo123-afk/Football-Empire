@@ -49,6 +49,8 @@ const FIELDS := ["mode","league_id","world","competition_key","registrations","s
 	"legacy","club_id","offers","wage","years","earnings","trust","fitness","form","transfers",
 	"deals","signed","next_id","budgets","manager_name","cups","youth"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
+# Optional looks added after the original four fields, with their sizes.
+const LOOKS := {"cut":9, "boot":6, "beard":6, "look":12, "hair_colour":8}
 const PLAYMAKER := 0
 const FINISHER := 1
 const SPRINTER := 2
@@ -586,6 +588,9 @@ func _load_slot(kind: String, suffix: String) -> bool:
 				return false
 		if profile.skin not in range(4) or profile.hair not in range(4) or profile.boots not in range(4) or profile.style not in range(3):
 			return false
+		for key in LOOKS:
+			if profile.has(key) and (not profile[key] is int or profile[key] not in range(LOOKS[key])):
+				profile.erase(key)
 	for key in FIELDS:
 		set(key, data[key])
 	if data.version<4: world = {} if background else Universe.create(self)

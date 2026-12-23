@@ -5,7 +5,7 @@ import os
 import re
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-DATA = ["turf", "cloth", "prints", "crowd", "boards", "athlete/kit", "athlete/head_masks", "athlete/head_detail", "athlete/strands"]
+DATA = ["backdrop", "backdrop_soft", "menu_*", "turf", "leaves", "cloth", "prints", "crowd", "boards", "athlete/kit", "athlete/head_masks", "athlete/head_detail", "athlete/strands"]
 COLOUR = ["athlete/head_light", "athlete/head_mature", "athlete/head_olive", "athlete/head_dark", "athlete/head_deep", "athlete/hair_*", "athlete/limbs_*"]
 
 

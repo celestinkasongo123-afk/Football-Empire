@@ -1,15 +1,70 @@
 extends RefCounted
+## World football: other leagues, scouting, cups, international and club cup
+## records, and the historical player directory.
+
 const U = preload("res://career/universe.gd")
+const Cups = preload("res://career/cups.gd")
+const Style = preload("res://ui/style.gd")
+const Flag = preload("res://ui/flag.gd")
+const History = preload("res://ui/legacy.gd")
+const LIME = Style.LIME
+const WHITE = Style.WHITE
+const SOFT = Style.SOFT
+const GOLD = Style.GOLD
+const PAGE = 10
 
 func absent(a):
-	var plan = a.career.match_plan()
+	var c = a.career
+	var plan = c.match_plan()
 	a.clear("global")
-	a.header("Matchday   /   "+plan.role)
-	a.home.type(a,plan.status.to_upper(),110,290,65,1600,a.LIME,true)
-	a.label(plan.reason,110,412,34)
-	a.label("You won't play this round. No appearance or rating will be recorded.",110,501,29,a.DIM)
-	a.button("Simulate fixture",705,a.simulate)
-	a.button("Back to club",800,a.hub)
+	a.header("Matchday    /    Round %d"%c.week)
+	var p = c.squad()[9]
+	a.stand(a.club_kit(),94,214,560,698,0.0,p)
+	a.panel(672,214,1154,698)
+	a.paint(672,214,1154,470,func(s):
+		Style.chip(s,Rect2(34,34,Style.measure(plan.status.to_upper(),28,true)+60,44),plan.status.to_upper(),Style.GOLD,Style.NAVY,28,true)
+		Style.text(s,"NOT IN THE SQUAD THIS ROUND",Rect2(34,92,1080,80),72,WHITE,true)
+		Style.text(s,plan.reason,Rect2(36,172,1080,44),34,LIME)
+		var pair = [c.club_id,c.opponent_id()]
+		if c.fixtures()[0][0]!=c.club_id: pair.reverse()
+		for i in 2:
+			var x = 210+i*520
+			a.home.paint_crest(s,a.home.index_of(a,pair[i]),Rect2(x+40,250,134,143))
+			Style.text(s,c.CLUBS[pair[i]].to_upper(),Rect2(x-60,402,334,42),36,WHITE,true,Style.CENTRE)
+		Style.text(s,"V",Rect2(500,270,154,100),80,LIME,true,Style.CENTRE))
+	a.home.type(a,"The match counts for your club. It adds no appearance or rating to your record.",706,694,27,1080,SOFT)
+	a.button("Simulate fixture",770,a.simulate,706,530,84).strong = true
+	a.button("Back to club",770,a.hub,1256,530,84)
+
+# ---- leagues ----
+
+static func country(key) -> String:
+	return U.db.get("archive",{}).get(key,{}).get("country","")
+
+static func short_title(i) -> String:
+	return U.titles[i].get_slice(" • ",1) if " • " in U.titles[i] else U.titles[i].replace("Campeonato Brasileiro ","Brasileiro ")
+
+func _tabs(i,active) -> Array:
+	var tabs = ["Standings","Results"]
+	if i>=3: tabs.append("History")
+	if not active: tabs.append("Scouting")
+	return tabs
+
+## One strip for every world football page, so the bumpers reach all of them.
+func _strip(a,index,open):
+	var keys = a.career.world.keys()
+	keys.push_front(a.career.competition_key)
+	var i = U.ids.find(keys[index])
+	var items = []
+	var tabs = _tabs(i,i==a.career.league_id)
+	for j in tabs.size(): items.append([tabs[j].to_upper(),210,show_panel.bind(a,index,j)])
+	items.append(["CUPS",170,cups.bind(a,keys[index])])
+	items.append(["PLAYER ARCHIVE",290,archive.bind(a)])
+	var strip = a.home.nav(a,items,open)
+	for b in strip:
+		if b.current:
+			a.first = b
+			b.grab_focus()
 
 func show_panel(a,index=-1,tab=0,page=0):
 	var c = a.career
@@ -21,106 +76,179 @@ func show_panel(a,index=-1,tab=0,page=0):
 	var active = i==c.league_id
 	var w = c.world.get(key,{})
 	a.clear("global")
-	a.header("World football    /    "+U.titles[i])
-	var tabs = ["Standings","Results"]
-	if i>=3: tabs.append("History")
-	if not active: tabs.append("Scouting")
+	a.home.base(a,true)
+	var tabs = _tabs(i,active)
 	tab = mini(tab,tabs.size()-1)
 	var view = tabs[tab]
-	var y = 237
-	for j in tabs.size():
-		var b = a.button(tabs[j],y,show_panel.bind(a,index,j),108,389,65)
-		if j==tab: b.grab_focus()
-		y+=78
-	a.button("Cup competitions",548,cups.bind(a,key),108,389,64)
-	a.button("Next league   ›",624,show_panel.bind(a,(index+1)%keys.size()),108,389)
-	a.button("‹   Prior league",710,show_panel.bind(a,posmod(index-1,keys.size())),108,389)
-	a.button("Player archive",798,archive.bind(a),108,389)
-	a.button("Back to club",920,a.hub,108,389)
+	_strip(a,index,view.to_upper())
+	# Every league in this world, the user's own first.
+	a.panel(94,214,420,734,"Leagues")
+	var step = minf(64,664.0/keys.size())
+	for n in keys.size():
+		var other = U.ids.find(keys[n])
+		var b = a.row(U.titles[other],108,272+n*step,392,step-5,show_panel.bind(a,n,mini(tab,1)),func(s,ink,_active):
+			var h = s.size.y
+			if Flag.paint(s,Rect2(18,h*.5-12,36,24),country(keys[n]))==0: Style.icon(s,"globe",Vector2(36,h*.5),26,ink)
+			Style.text(s,short_title(other),Rect2(70,0,270,h),25,ink)
+			if n==0: Style.icon(s,"star",Vector2(362,h*.5),24,ink if s.has_focus() else GOLD))
+		b.chosen = n==index
+	var season = c.season if active else w.season
 	var rows = []
-	var note = "SIMULATION    /    SEASON %d"% (c.season if active else w.season)
+	var note = "Simulated   •   Season %d"%season
 	match view:
 		"Standings":
 			rows = c.table.duplicate() if active else w.table.duplicate()
 			rows.sort_custom(U.higher)
-			note+="       •       PLAYED      /      GD      /      POINTS"
 		"Results":
 			rows = c.archive.duplicate() if active else w.archive.duplicate()
 			rows.reverse()
 		"History":
 			rows = U.db.history.get(key,[]).duplicate()
 			rows.reverse()
-			note = "REAL RESULTS    /    OPENFOOTBALL     •     "+str(rows.size())+" MATCHES"
+			note = "Real results from OpenFootball   •   %d matches"%rows.size()
 		"Scouting":
 			rows = w.rosters.map(func(team):return team[9 if c.mode=="player" else 8])
-			note = "CAREER FORWARDS   /   GOALS   /   OVR" if c.mode=="manager" else "CLUB    /    CURRENT PLAYER    /    GOALS    /    OVR    /    CONTRACT"
-			if c.mode=="manager": note+="     •     £%.1fM AVAILABLE"%(c.budgets[c.club_id]/1e6)
-	a.home.type(a,note,549,237,28,1250,a.LIME)
-	if rows.is_empty(): a.label("No completed fixtures yet.",550,336)
-	for j in mini(10,rows.size()-10*page):
-		var n = page*10+j
-		var row = rows[n]
-		var line = 300+60*j
-		a.rect(540,line,1270,57,a.PANEL if j%2==0 else a.INK)
-		if view=="Standings":
-			a.home.crest(a,U.groups[i].find(row.name),562,line+6,42,i)
-			a.label("%02d    "%(n+1)+row.name,635,line+8,26,a.PAPER,706)
-			for k in 3: a.label([row.played,row.gd,row.pts][k],1370+149*k,line+8,27,a.LIME if k==2 else a.PAPER,128)
-		elif view=="Scouting":
-			a.label(U.groups[i][n]+"   /   "+row.name,560,line+9,24,a.PAPER,717)
-			a.label("%d G     %d OVR"%[w.legacy.get("current",{}).get(row.id,{}).get("goals",0),row.rating],1292,line+9,24,a.LIME,201)
-			if c.mode=="player":
-				var check = U.assessment(c,key,n)
-				if check.has("reason"): a.label(check.reason,1532,line+9,24,a.DIM,273)
-				else: a.button("Join  £%d/wk"%check.deal.wage,line+2,offer.bind(a,index,n,tab),1510,291,52)
-			elif c.mode=="manager" and c.Market.open(c) and row.get("moved",0)!=c.season and c.budgets[c.club_id]>=U.fee(row):
-				a.button("Offer   ›",line+2,offer.bind(a,index,n,tab),1510,291,52)
-			else: a.label("£%.1fM"%(U.fee(row)/1e6),1532,line+9,24,a.DIM)
-		else:
-			var real = view=="History"
-			var stamp = row[0] if real else "S%d   R%d"%[row[0],row[1]]
-			var left = U.db.clubs[row[1]].name if real else U.groups[i][row[2]]
-			var right = U.db.clubs[row[2]].name if real else U.groups[i][row[3]]
-			a.home.type(a,stamp,564,line+8,25,180,a.DIM)
-			a.home.type(a,left,751,line+8,26,416)
-			a.home.type(a,"%d – %d"%[row[-2],row[-1]],1165,line+8,26,119,a.LIME)
-			a.home.type(a,right,1288,line+8,26,500)
-	if page>0: a.button("Previous",921,show_panel.bind(a,index,tab,page-1),540,315)
-	if (page+1)*10<rows.size(): a.button("Next",921,show_panel.bind(a,index,tab,page+1),872,285)
-	a.home.type(a,"PAGE  %d / %d"%[page+1,maxi(1,ceili(rows.size()/10.0))],1380,938,27,416,a.DIM,false,HORIZONTAL_ALIGNMENT_RIGHT)
+			note = "Budget %s"%a.club_ui.millions(c.budgets[c.club_id]) if c.mode=="manager" else "Clubs that would sign you"
+	a.panel(532,214,1294,734,short_title(i)+"  –  "+view,note)
+	if rows.is_empty():
+		a.home.type(a,"No completed fixtures yet.",560,540,30,1240,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	if view=="Standings":
+		_standings(a,rows,i,active)
+		return
+	var shown = rows.slice(page*PAGE,(page+1)*PAGE)
+	if view=="Scouting":
+		for j in shown.size(): _target(a,c,w,key,i,index,tab,page*PAGE+j,shown[j],Rect2(550,276+j*59,1258,54))
+	else:
+		_scores(a,shown,i,view=="History")
+	if page>0: a.button("Previous",874,show_panel.bind(a,index,tab,page-1),550,260,58)
+	if (page+1)*PAGE<rows.size(): a.button("Next",874,show_panel.bind(a,index,tab,page+1),1548,260,58)
+	if rows.size()>PAGE: a.home.type(a,"Page %d of %d"%[page+1,ceili(rows.size()/float(PAGE))],980,886,26,400,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+
+func _standings(a,rows,i,active):
+	var lines = []
+	var marks = {}
+	for n in rows.size():
+		var r = rows[n]
+		if active and r.name==a.career.club: marks[n] = LIME
+		lines.append([n+1,U.offsets[i]+U.groups[i].find(r.name),r.name,r.played,r.wins,r.draws,r.losses,r.gf,r.ga,"%+d"%r.gd if r.gd else "0",r.pts])
+	var columns = [{"w":70,"align":1,"tone":SOFT},{"kind":"crest","w":62},{"title":"CLUB","w":430}]
+	for head in ["P","W","D","L","GF","GA","GD"]: columns.append({"title":head,"w":82,"align":1,"tone":SOFT})
+	columns.append({"title":"PTS","w":122,"align":1,"display":true})
+	var step = mini(54,roundi(634.0/rows.size()))
+	var grid = a.table(550,270,1258,columns,lines,step,marks)
+	grid.px = clampi(step-5,20,27)
+
+func _scores(a,rows,i,real):
+	a.paint(550,276,1258,590,func(s):
+		for j in rows.size():
+			var row = rows[j]
+			var y = j*59
+			if j%2==0: s.draw_rect(Rect2(0,y,1258,55),Color("ffffff0c"))
+			var stamp = row[0] if real else "S%d   R%02d"%[row[0],row[1]]
+			Style.text(s,stamp,Rect2(20,y,150,55),24,SOFT)
+			var gap = row[-2]-row[-1]
+			for k in 2:
+				var name = U.db.clubs[row[1+k]].name if real else U.groups[i][row[2+k]]
+				var index = U.keys.find(row[1+k]) if real else U.offsets[i]+row[2+k]
+				var won = gap==0 or (gap>0)==(k==0)
+				Style.text(s,name,Rect2(180 if k==0 else 806,y,384,55),27,WHITE if won else SOFT,false,Style.RIGHT if k==0 else Style.LEFT)
+				if index>=0: a.home.paint_crest(s,index,Rect2(578 if k==0 else 754,y+7,38,41))
+			Style.slab(s,Rect2(630,y+6,110,43),Color("1a4185"),Color("123064"),0,43*Style.SLANT)
+			Style.text(s,"%d – %d"%[row[-2],row[-1]],Rect2(630,y,110,55),32,WHITE,true,Style.CENTRE))
+
+## A forward's club in Player Career, or a forward to buy in Manager Career.
+func _target(a,c,w,key,i,index,tab,n,p,area):
+	var goals = w.legacy.get("current",{}).get(p.id,{}).get("goals",0)
+	var crest = U.offsets[i]+n
+	var kit = a.Kits.pair(crest,crest+1)[0]
+	var words = ""
+	var can = false
+	if c.mode=="player":
+		var check = U.assessment(c,key,n)
+		can = not check.has("reason")
+		words = check.reason if not can else a.club_ui.money(check.deal.wage)+" a week"
+	else:
+		can = c.Market.open(c) and p.get("moved",0)!=c.season and c.budgets[c.club_id]>=U.fee(p)
+		words = a.club_ui.millions(U.fee(p))
+	var draw = func(s,ink,active):
+		var quiet = ink if active else SOFT
+		a.home.paint_crest(s,crest,Rect2(18,6,40,43))
+		Style.text(s,U.groups[i][n],Rect2(72,0,300,54),27,ink)
+		a.Face.paint(s,Rect2(390,0,54,54),a.faces,p,kit)
+		Style.text(s,p.name,Rect2(456,0,260,54),26,quiet)
+		Style.text(s,"Age %d"%p.age,Rect2(724,0,90,54),24,quiet)
+		Style.text(s,"%d goals"%goals,Rect2(818,0,110,54),24,quiet)
+		Style.rating(s,Rect2(936,9,62,36),p.rating,Color.TRANSPARENT,27)
+		Style.text(s,words,Rect2(1010,0,206 if can else 232,54),26,(ink if active else LIME) if can else Style.MUTE,false,Style.RIGHT)
+		if can: Style.chevron(s,Vector2(1238,27),8,ink if active else LIME)
+	var view
+	if can:
+		view = a.row("%s, %s"%[U.groups[i][n],p.name],area.position.x,area.position.y,area.size.x,area.size.y,offer.bind(a,index,n,tab),draw)
+	else:
+		view = a.paint(area.position.x,area.position.y,area.size.x,area.size.y,func(s):
+			if n%2==0: s.draw_rect(Rect2(Vector2.ZERO,area.size),Color("ffffff0c"))
+			draw.call(s,WHITE,false))
+	a.follow_faces(view)
 
 func offer(a,index,n,tab):
 	var c = a.career
 	var key = c.world.keys()[index-1]
-	var p = c.world[key].rosters[n][8]
+	var i = U.ids.find(key)
+	var back = show_panel.bind(a,index,tab,n/PAGE)
+	a.clear("global")
 	if c.mode=="player":
 		var terms = U.terms(c,key,n)
-		a.clear("global")
-		var i = U.ids.find(key)
-		a.header("Contract offer    /    "+U.titles[i])
-		a.rect(108,232,1700,160,a.INK)
-		a.home.crest(a,n,128,249,124,i)
-		a.home.type(a,U.groups[i][n],285,245,49,1420,a.PAPER,true)
-		a.home.type(a,"FROM   /   "+c.club+"      •      THREE SEASONS",287,325,26,1410,a.LIME)
-		for j in 3:
-			var x = 108+570*j
-			a.rect(x,407,560,152,a.PANEL)
-			a.home.type(a,["WEEKLY WAGE","SIGNING BONUS","TRANSFER FEE"][j],x+25,424,26,500,a.DIM)
-			a.home.type(a,"£%d"%[terms.wage,terms.bonus,terms.fee][j],x+25,460,52,500,a.LIME,true)
-		var change = terms.wage-c.wage
-		a.label("Current wage   £%d/week     •     Change   %s£%d/week     •     Fee paid to your club"%[c.wage,"+" if change>=0 else "−",abs(change)],110,584,27)
-		a.button("Cancel",665,show_panel.bind(a,index,tab,n/10))
-		a.button("Sign contract",760,func():
-			if U.move(c,key,n): a.hub())
+		if terms.is_empty():
+			back.call()
+			return
+		var w = c.world[key]
+		var table = w.table.duplicate()
+		table.sort_custom(U.higher)
+		var total = 0
+		for player in w.rosters[n].slice(0,11): total += player.rating
+		terms = terms.merged({"years":3,"strength":total/11.0,"place":table.find_custom(func(r): return r.name==U.groups[i][n])+1})
+		a.header("Join "+U.groups[i][n]+"?    /    "+short_title(i))
+		a.club_ui._move_page(a,c,c.squad()[9],U.offsets[i]+n,U.groups[i][n],terms,"You start in their next round.")
+		a.button("Back to scouting",930,back,760,430,72)
+		var sign = a.button("Sign contract",930,func():
+			if U.move(c,key,n): a.hub(),1206,620,72)
+		sign.strong = true
 		return
-	a.clear("global")
-	a.header("Transfer negotiation")
-	a.label(p.name+"   /   %d OVR    •    Age %d"%[p.rating,p.age],110,315,39,a.LIME)
-	a.label("Exchange "+c.squad()[16].name+" and £%d for this striker?"%U.fee(p),110,422,31)
-	a.button("Cancel",668,show_panel.bind(a,index,tab,n/10))
-	a.button("Complete transfer",765,func():
+	_exchange(a,c,c.world[key].rosters[n][8],U.offsets[i]+n,U.groups[i][n],func():
 		U.sign_player(c,key,n)
-		show_panel(a,index,tab,n/10))
+		show_panel(a,index,tab,n/PAGE),back)
+
+## Part-exchange deal: the new forward arrives, your reserve forward leaves.
+func _exchange(a,c,p,crest,club_name,accept,back):
+	a.header("Sign "+p.name+"?    /    "+club_name)
+	var old = c.squad()[16]
+	var kits = [a.club_kit(),a.Kits.pair(crest,crest+1)[0]]
+	var who = [p,old]
+	for k in 2:
+		var x = 94+k*1212
+		a.stand(kits[k],x,214,520,698,.13,who[k],.3-.6*k)
+		a.paint(x,214,520,698,func(s):
+			Style.chip(s,Rect2(26,26,170,42),["COMES IN","GOES OUT"][k],[LIME,Style.CORAL][k],Style.NAVY,27,true)
+			Style.fade(s,Rect2(2,560,516,136),Color("04102a00"),Color("04102ae6"),true)
+			Style.text(s,who[k].name.to_upper(),Rect2(28,602,464,50),46,WHITE,true)
+			Style.text(s,"%s   •   Age %d"%[who[k].position,who[k].age],Rect2(29,650,464,32),25,SOFT))
+	a.panel(632,214,656,698,"The deal","Exchange plus fee")
+	a.paint(632,280,656,630,func(s):
+		var rows = [["Overall",p.rating,old.rating],["Potential",p.potential,old.potential]]
+		for field in a.formation.DEVELOPMENT.TRAITS: rows.append([field.capitalize(),p[field],old[field]])
+		for r in rows.size():
+			var y = r*50
+			Style.text(s,rows[r][1],Rect2(28,y,90,40),34,LIME if rows[r][1]>=rows[r][2] else WHITE,true)
+			Style.text(s,rows[r][2],Rect2(538,y,90,40),34,LIME if rows[r][2]>rows[r][1] else WHITE,true,Style.RIGHT)
+			Style.text(s,rows[r][0],Rect2(130,y,396,40),25,SOFT,false,Style.CENTRE)
+			Style.duel(s,Rect2(28,y+39,600,6),rows[r][1],rows[r][2],LIME,Color("8fb0ea"))
+		Style.text(s,"FEE",Rect2(28,424,600,32),25,SOFT,false,Style.CENTRE)
+		Style.text(s,a.club_ui.millions(U.fee(p)),Rect2(28,452,600,90),88,LIME,true,Style.CENTRE)
+		Style.text(s,"Budget after the deal   "+a.club_ui.millions(c.budgets[c.club_id]-U.fee(p)),Rect2(28,552,600,36),26,SOFT,false,Style.CENTRE))
+	a.button("Back to scouting",930,back,632,320,72)
+	a.button("Complete transfer",930,accept,968,320,72).strong = true
+
+# ---- historical player directory ----
 
 # Load only on demand. Historical source entries never enter the save file.
 var directory = []
@@ -132,83 +260,147 @@ func find_players(query):
 
 func archive(a,query="",page=0):
 	a.clear("global")
-	a.header("Player archive    /    OpenFootball")
+	a.home.base(a,true)
+	_strip(a,1 if a.career.world.size() else 0,"PLAYER ARCHIVE")
 	var rows = find_players(query)
-	a.home.type(a,"HISTORICAL DIRECTORY    /    JUNE 2024",110,246,29,690,a.LIME)
-	a.label("Search by name or country",110,326,27,a.DIM)
-	var input = a.text_input(query,110,385,450)
+	a.panel(94,214,470,734,"Find a player")
+	a.home.type(a,"Name or country",120,276,25,420,SOFT)
+	var input = a.text_input(query,120,316,418)
 	input.max_length = 60
 	input.text = query
 	var search = func(): archive(a,input.text.strip_edges().to_lower(),0)
 	input.text_submitted.connect(func(_value): search.call())
-	a.button("Search",474,search,110,450)
-	a.button("Clear search",563,archive.bind(a),110,450)
-	a.label("%d results"%rows.size(),110,676,34,a.LIME)
-	a.label("Historical directory only.\nCareer squads are separate.",110,750,25,a.DIM)
-	a.button("World football",920,show_panel.bind(a),110,450)
-	a.home.type(a,"NAME",650,246,26,470,a.LIME)
-	a.home.type(a,"COUNTRY",1135,246,26,300,a.LIME)
-	a.home.type(a,"ROLE",1450,246,26,104,a.LIME)
-	a.home.type(a,"BORN",1580,246,26,205,a.LIME)
-	for j in mini(10,rows.size()-page*10):
-		var p = rows[page*10+j]
-		var y = 300+j*60
-		a.rect(630,y,1175,57,a.PANEL if j%2==0 else a.INK)
-		a.home.type(a,p[0],650,y+8,26,472)
-		a.home.type(a,p[1],1135,y+8,26,300,a.DIM)
-		a.home.type(a,{"G":"GK","D":"DEF","M":"MID","F":"FWD"}[p[2]],1450,y+8,26,104,a.LIME)
-		a.home.type(a,p[3],1580,y+8,26,205)
-	if page>0: a.button("Previous",920,archive.bind(a,query,page-1),630,300)
-	if rows.size()>(page+1)*10: a.button("Next",920,archive.bind(a,query,page+1),950,300)
-	a.label("Page %d / %d"%[page+1,maxi(1,ceili(rows.size()/10.0))],1440,932,27,a.DIM)
+	a.button("Search",392,search,120,418,68).mark = "search"
+	if query!="": a.button("Clear search",470,archive.bind(a),120,418,68)
+	a.paint(94,560,470,380,func(s):
+		Style.text(s,a.club_ui.money(rows.size()).trim_prefix("£"),Rect2(26,0,420,100),92,LIME,true)
+		Style.text(s,"player" if rows.size()==1 else "players",Rect2(30,96,420,36),28,SOFT)
+		Style.prose(s,"Real names from OpenFootball, June 2024. This directory is for reference. Career squads are separate.",Rect2(30,166,410,160),26,SOFT))
+	a.panel(582,214,1244,734,"Player directory","" if query=="" else "Matching “%s”"%query)
+	var lines = []
+	for p in rows.slice(page*PAGE,(page+1)*PAGE):
+		lines.append([p[0],p[1],p[1],{"G":"GK","D":"DEF","M":"MID","F":"FWD"}[p[2]],p[3]])
+	if lines.is_empty(): a.home.type(a,"No players match this search.",610,540,30,1190,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	else: a.table(600,268,1208,[{"title":"NAME","w":486},{"kind":"flag","w":76},{"title":"COUNTRY","w":326,"tone":SOFT},{"title":"ROLE","w":120,"align":1,"tone":LIME},{"title":"BORN","w":200,"align":2,"tone":SOFT}],lines,56)
+	if page>0: a.button("Previous",876,archive.bind(a,query,page-1),600,260,56)
+	if rows.size()>(page+1)*PAGE: a.button("Next",876,archive.bind(a,query,page+1),1548,260,56)
+	a.home.type(a,"Page %d of %d"%[page+1,maxi(1,ceili(rows.size()/float(PAGE)))],1004,887,26,400,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+
+# ---- knockout cups ----
+
+const ROUNDS = {8:"Quarter-final",4:"Semi-final",2:"Final"}
 
 func cups(a,league,year=0,selected=0):
 	var c = a.career
-	if year==0: year=c.season
-	var keys = [league]+preload("res://career/cups.gd").NATIONAL.keys()
+	if year==0: year = c.season
+	var keys = [league]+Cups.NATIONAL.keys()
 	if c.league_id>=3: keys.insert(1,"Champions League")
 	var key = keys[selected]
 	var edition = c.cups.get(year,{})
+	var national = key in Cups.NATIONAL
 	a.clear("global")
-	a.header("Cup competitions    /    Season %d"%year)
+	a.home.base(a,true)
+	var places = c.world.keys()
+	places.push_front(c.competition_key)
+	_strip(a,maxi(0,places.find(league)),"CUPS")
+	a.panel(94,214,420,734,"Competitions")
 	for i in keys.size():
-		var b = a.button("National cup" if i==0 else keys[i],218+i*58,cups.bind(a,league,year,i),108,420,53)
-		if i==selected: b.grab_focus()
-	if year>1 and c.cups.has(year-1): a.button("Previous season",692,cups.bind(a,league,year-1,selected),108,420,60)
-	if year<c.season: a.button("Next season",761,cups.bind(a,league,year+1,selected),108,420,60)
-	if c.mode=="player": a.button("International record",839,international.bind(a,league),108,420,65)
-	if c.mode=="player": a.button("Club cup record",286,club_record.bind(a,league),1380,428,64)
-	a.button("World football",920,show_panel.bind(a),108,420)
-	var title = U.titles[U.ids.find(league)]+"   /   Cup" if selected==0 else key
-	a.home.type(a,title,590,225,42,1220,a.LIME,true)
-	a.home.type(a,"KNOCKOUT    /    ROUNDS 8, 14, 22" if key=="World Cup" else "KNOCKOUT    /    ROUNDS 6, 12, 20",590,300,25,1200,a.DIM)
-	if year==c.season:
-		var fixture = preload("res://career/cups.gd").fixture(c,key)
-		if not fixture.is_empty():
-			a.button("Play cup match   /   "+fixture.opponent,890,a.start_game.bind(c.mode,false,fixture),588,1180)
+		var b = a.row("National cup" if i==0 else keys[i],108,272+i*59,392,54,cups.bind(a,league,year,i),func(s,ink,active):
+			if i>0 or Flag.paint(s,Rect2(18,15,36,24),country(league))==0:
+				Style.icon(s,"globe" if keys[i] in Cups.NATIONAL else "trophy",Vector2(36,27),30,ink if active else GOLD)
+			Style.text(s,"Domestic cup" if i==0 else keys[i],Rect2(70,0,300,54),25,ink))
+		b.chosen = i==selected
+	if c.season>1:
+		var pick = a.button("Season    /    %d–%02d"%[2025+year,(2026+year)%100],754,cups.bind(a,league,posmod(year,c.season)+1,selected),108,392,54)
+		pick.nudge = func(by): cups(a,league,clampi(year+by,1,c.season),selected)
+	if c.mode=="player":
+		a.button("International record",816,international.bind(a,league),108,392,54).mark = "globe"
+		a.button("Club cup record",878,club_record.bind(a,league),108,392,54).mark = "trophy"
+	var title = short_title(U.ids.find(league))+" cup" if selected==0 else key
+	a.panel(532,214,1294,734,title,"Season %d–%02d"%[2025+year,(2026+year)%100],GOLD)
 	if not edition.has(key):
-		a.label("No results for this edition yet.",590,410,32)
+		a.paint(532,272,1294,670,func(s):
+			History.trophy(s,Vector2(647,230),1.3)
+			Style.text(s,"THE DRAW IS STILL TO COME",Rect2(40,420,1214,66),56,WHITE,true,Style.CENTRE)
+			Style.text(s,"Eight teams go in after round 5.",Rect2(40,486,1214,40),29,SOFT,false,Style.CENTRE))
 		return
-	var cup = edition[key]
+	a.paint(532,214,1294,734,_bracket.bind(a,edition[key],national,2 if key=="World Cup" else 0))
+	if year==c.season:
+		var fixture = Cups.fixture(c,key)
+		if not fixture.is_empty():
+			var play = a.button("Play against "+fixture.opponent,864,a.start_game.bind(c.mode,false,fixture),1294,508,70)
+			play.strong = true
+
+func _bracket(s,a,cup,national,later):
 	var games = cup.games.duplicate()
 	for j in cup.teams.size()/2:
 		games.append([cup.teams[j][0],cup.teams[-1-j][0],0,0,""])
-	for i in games.size():
+	# Winners meet first against last, so the ties are listed in bracket order.
+	var spots = [[28,92],[28,404],[28,560],[28,248],[402,170],[402,482],[762,326]]
+	var wide = [330,330,330,330,330,330,508]
+	for i in 3:
+		Style.text(s,["QUARTER-FINALS","SEMI-FINALS","FINAL"][i],Rect2([28,402,762][i],56,260,30),23,SOFT)
+		Style.text(s,"Round %d"%([6,12,20][i]+later),Rect2([28,402,762][i],56,wide[i*2+2],30),23,Style.MUTE,false,Style.RIGHT)
+	var ink = Color(Style.LINE,.45)
+	for link in [[0,4],[3,4],[1,5],[2,5],[4,6],[5,6]]:
+		var from = Vector2(spots[link[0]][0]+wide[link[0]],spots[link[0]][1]+59)
+		var to = Vector2(spots[link[1]][0],spots[link[1]][1]+59)
+		var x = to.x-20
+		s.draw_polyline(PackedVector2Array([from,Vector2(x,from.y),Vector2(x,to.y),to]),ink,2)
+	for i in 7:
+		var area = Rect2(spots[i][0],spots[i][1],wide[i],118)
+		Style.slab(s,area,Color("163c78e8"),Color("0c2550f0"),18)
+		Style.frame(s,area,Color(GOLD if i==6 else Style.LINE,.6 if i==6 else .3),1.6,18)
+		if i>=games.size():
+			Style.text(s,"To be decided",area,25,Style.MUTE,false,Style.CENTRE)
+			continue
 		var g = games[i]
-		var y = 375+i*69
-		a.rect(582,y,1226,65,a.PANEL if i%2==0 else a.INK)
-		a.home.type(a,"QF" if i<4 else "SF" if i<6 else "FINAL",598,y+12,25,90,a.DIM)
-		a.home.type(a,g[0],702,y+10,28,440,a.LIME if g[0]==g[4] else a.PAPER)
-		a.home.type(a,"%d–%d P"%g[5] if g.size()>5 else "VS" if g[4]=="" else "%d – %d"%[g[2],g[3]]+("  PEN" if g[2]==g[3] else ""),1150,y+10,27,155)
-		a.home.type(a,g[1],1320,y+10,28,465,a.LIME if g[1]==g[4] else a.PAPER)
+		for k in 2:
+			var y = area.position.y+4+k*56
+			var done = g[4]!=""
+			var won = done and g[k]==g[4]
+			var own = g[k]==(a.career.squad()[9].nation if national else a.career.club)
+			if own: Style.fade(s,Rect2(area.position.x+2,y,area.size.x-4,54),Color(LIME,.26),Color(LIME,.03))
+			_emblem(a,s,g[k],national,Rect2(area.position.x+14,y+6,44,42))
+			Style.text(s,g[k],Rect2(area.position.x+68,y,area.size.x-150,54),29 if i==6 else 26,LIME if own else WHITE if won or not done else Style.MUTE)
+			if not done: continue
+			Style.text(s,g[2+k],Rect2(area.end.x-52,y,34,54),36,LIME if won else SOFT,true,Style.RIGHT)
+			if g.size()>5: Style.text(s,"(%d)"%g[5][k],Rect2(area.end.x-98,y,44,54),23,SOFT,false,Style.RIGHT)
+			elif won and g[2]==g[3]: Style.text(s,"pens",Rect2(area.end.x-98,y,44,54),20,SOFT,false,Style.RIGHT)
+	History.trophy(s,Vector2(1016,196),.86)
 	if cup.teams.size()==1:
-		a.home.type(a,"WINNER    /    "+cup.teams[0][0],590,907,38,1200,a.LIME,true)
+		var name = cup.teams[0][0]
+		Style.text(s,"WINNERS",Rect2(762,466,508,34),27,GOLD,false,Style.CENTRE)
+		_emblem(a,s,name,national,Rect2(961,506,110,96))
+		Style.text(s,name.to_upper(),Rect2(762,610,508,60),52,WHITE,true,Style.CENTRE)
+
+## Flag for a nation or badge for a club.
+func _emblem(a,s,name,national,area):
+	if national:
+		var h = minf(area.size.y*.72,area.size.x/1.5)
+		Flag.paint(s,Rect2(area.position+(area.size-Vector2(h*1.5,h))*.5,Vector2(h*1.5,h)),name)
+	else:
+		var index = History.badge(a,name)
+		if index!=null: a.home.paint_crest(s,index,Rect2(area.position+Vector2((area.size.x-area.size.y/1.07)*.5,0),Vector2(area.size.y/1.07,area.size.y)))
+
+# ---- cup and international records ----
+
+## Player figure on the left, totals on the right and a table below.
+func _record_page(a,kit,name,note,totals):
+	a.stand(kit,94,214,420,698,.125,a.career.squad()[9])
+	a.paint(94,214,420,698,func(s):
+		Style.fade(s,Rect2(2,560,416,136),Color("04102a00"),Color("04102ae6"),true)
+		Style.text(s,name.to_upper(),Rect2(26,606,370,48),44,WHITE,true)
+		Style.text(s,note,Rect2(27,652,370,32),25,SOFT))
+	a.panel(532,214,1294,146)
+	a.stats(560,236,1260,112,totals,4)
 
 func international(a,league,page=0,youth=false):
 	var c = a.career
-	var rows = c.youth if youth else preload("res://career/cups.gd").record(c)
+	var nation = c.squad()[9].nation
+	var rows = c.youth if youth else Cups.record(c)
 	a.clear("global")
-	a.header("International career   /   "+c.squad()[9].nation)
+	a.header("International career    /    "+("Under 18" if youth else "Senior"))
 	var totals = [0,0,0,0]
 	for line in rows:
 		if line.status=="Selected":
@@ -216,62 +408,44 @@ func international(a,league,page=0,youth=false):
 			totals[1]+=line.goals
 			totals[2]+=line.assists
 			if line.title: totals[3]+=1
-	for i in 4:
-		var x = 108+430*i
-		a.rect(x,230,411,133,a.PANEL)
-		a.home.type(a,["U18 CAPS" if youth else "SENIOR CAPS","GOALS","ASSISTS","TITLES"][i],x+26,244,25,348,a.DIM)
-		a.home.type(a,str(totals[i]),x+26,276,55,348,a.LIME,true)
-	a.home.type(a,"NATIONAL SELECTION    /    SELECTION DEPENDS ON AGE, FITNESS, FORM AND ABILITY",108,392,26,1688,a.DIM)
-	if rows.is_empty(): a.label("No national team fixtures recorded yet.",108,510,32)
-	for i in mini(6,rows.size()-page*6):
-		var row = rows[page*6+i]
-		var y = 460+70*i
-		a.rect(108,y,1701,65,a.PANEL if i%2==0 else a.INK)
-		a.home.type(a,"S%d   R%d"%[row.season,row.week],136,y+10,27,150,a.DIM)
-		a.home.type(a,row.competition,312,y+10,27,396)
-		a.home.type(a,"vs  "+row.opponent,739,y+10,27,330)
-		a.home.type(a,"Champion" if row.title else "Played" if row.get("played",false) else row.status,1090,y+10,27,290,a.LIME)
-		if row.status=="Selected": a.home.type(a,"%d goals     %d assists"%[row.goals,row.assists],1410,y+10,27,378)
-	a.button("Cup competitions",915,cups.bind(a,league),108,365)
-	a.button("Senior record" if youth else "U18 record",915,international.bind(a,league,0,not youth),490,350)
-	if page>0: a.button("Newer",915,international.bind(a,league,page-1,youth),865,380)
-	if rows.size()>(page+1)*6: a.button("Older",915,international.bind(a,league,page+1,youth),1270,380)
+	_record_page(a,a.Kits.national(nation),nation,"%s   •   Overall %d"%[c.squad()[9].position,roundi(c.skill)],
+		[["Caps",totals[0]],["Goals",totals[1]],["Assists",totals[2]],["Titles",totals[3],GOLD]])
+	a.paint(94,214,420,120,func(s): Flag.paint(s,Rect2(26,26,96,64),nation))
+	a.panel(532,378,1294,534,"Call-ups","Age, fitness, form and rating decide selection")
+	if rows.is_empty(): a.home.type(a,"No national team fixtures recorded yet.",560,620,30,1240,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var lines = []
+	for row in rows.slice(page*7,(page+1)*7):
+		var picked = row.status=="Selected"
+		lines.append(["S%d   R%02d"%[row.season,row.week],row.competition.replace("    ","  "),row.opponent,row.opponent,["Champions" if row.title else "Played" if row.get("played",false) else row.status,GOLD if row.title else LIME if picked else SOFT],row.goals if picked else "–",row.assists if picked else "–"])
+	if not lines.is_empty():
+		a.table(550,432,1258,[{"title":"ROUND","w":140,"tone":SOFT},{"title":"COMPETITION","w":380},{"kind":"flag","w":72},{"title":"OPPONENT","w":266},{"title":"STATUS","w":200,"fixed":true},{"title":"GOALS","w":100,"align":1},{"title":"ASSISTS","w":100,"align":1}],lines,62)
+	a.button("Cups",930,cups.bind(a,league),94,300,72)
+	a.button("Senior record" if youth else "Under-18 record",930,international.bind(a,league,0,not youth),412,380,72)
+	if page>0: a.button("Newer",930,international.bind(a,league,page-1,youth),1190,310,72)
+	if rows.size()>(page+1)*7: a.button("Older",930,international.bind(a,league,page+1,youth),1516,310,72)
 
 func club_record(a,league,page=0):
 	var c = a.career
-	var rows = preload("res://career/cups.gd").club_record(c)
+	var rows = Cups.club_record(c)
 	a.clear("global")
-	a.header("Club cup record   /   "+c.squad()[9].name)
+	a.header("Club cup record    /    "+c.squad()[9].name)
 	var totals = [0,0,0,0]
 	for row in rows:
 		if row.appeared: totals[0]+=1
 		totals[1]+=row.goals
 		totals[2]+=row.assists
 		if row.title: totals[3]+=1
-	for i in 4:
-		var x = 108+430*i
-		a.rect(x,230,411,133,a.PANEL)
-		a.home.type(a,["APPEARANCES","GOALS","ASSISTS","FINALS WON"][i],x+26,244,25,348,a.DIM)
-		a.home.type(a,str(totals[i]),x+26,276,55,348,a.LIME,true)
-	a.home.type(a,"DOMESTIC CUP   /   CHAMPIONS LEAGUE      •      SHOOTOUT KICKS EXCLUDED",108,390,25,1688,a.DIM)
-	if rows.is_empty(): a.label("Your next club cup result will appear here.",108,510,32)
-	for i in mini(5,rows.size()-page*5):
-		var r = rows[page*5+i]
-		var y = 445+87*i
-		var colour = a.LIME if r.won else a.PAPER
-		a.rect(108,y,1701,82,a.PANEL if i%2==0 else a.INK)
-		a.home.type(a,"S%d   /   R%d"%[r.season,r.week],128,y+8,24,180,a.DIM)
-		a.home.type(a,{8:"QF",4:"SF",2:"FINAL"}[r.stage],128,y+39,24,180,colour,true)
-		a.home.type(a,"Champions League" if r.competition=="Champions League" else "Domestic cup",323,y+8,25,405,a.DIM)
-		a.home.type(a,r.club,323,y+39,26,405)
-		a.home.type(a,"vs  "+r.opponent,742,y+23,27,430)
-		var result = ("W" if r.won else "L")+"   %d–%d"%[r.gf,r.ga]
-		var tied = r.gf==r.ga
-		a.home.type(a,result,1190,y+(7 if tied else 23),28,210,colour,true)
-		if tied: a.home.type(a,"Pens  %d–%d"%r.kicks if r.has("kicks") else "On penalties",1190,y+41,23,210,a.DIM)
-		var status = "Played" if r.played else "Simulated" if r.appeared else "Did not play"
-		a.home.type(a,status,1420,y+8,24,360,a.DIM)
-		if r.appeared: a.home.type(a,"G   %d      A   %d"%[r.goals,r.assists],1420,y+39,25,360)
-	a.button("Cup competitions",915,cups.bind(a,league),108,410)
-	if page>0: a.button("Newer",915,club_record.bind(a,league,page-1),865,380)
-	if rows.size()>(page+1)*5: a.button("Older",915,club_record.bind(a,league,page+1),1270,380)
+	_record_page(a,a.club_kit(),c.club,"%s   •   Overall %d"%[c.squad()[9].position,roundi(c.skill)],
+		[["Appearances",totals[0]],["Goals",totals[1]],["Assists",totals[2]],["Finals won",totals[3],GOLD]])
+	a.panel(532,378,1294,534,"Cup ties","Shootout kicks are not counted as goals")
+	if rows.is_empty(): a.home.type(a,"Your next club cup result will appear here.",560,620,30,1240,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var lines = []
+	for r in rows.slice(page*7,(page+1)*7):
+		var pens = " (%d–%d)"%r.kicks if r.has("kicks") else " (pens)" if r.gf==r.ga else ""
+		lines.append(["S%d   R%02d"%[r.season,r.week],["Champions League" if r.competition=="Champions League" else "Domestic cup",WHITE],ROUNDS[r.stage],History.badge(a,r.club),History.badge(a,r.opponent),r.opponent,
+			"W" if r.won else "L","%d–%d%s"%[r.gf,r.ga,pens],r.goals if r.appeared else "–",r.assists if r.appeared else "–",["Played" if r.played else "Simulated" if r.appeared else "Left out",SOFT]])
+	if not lines.is_empty():
+		a.table(550,432,1258,[{"title":"ROUND","w":120,"tone":SOFT},{"title":"COMPETITION","w":196},{"title":"STAGE","w":140,"tone":SOFT},{"kind":"crest","w":52},{"kind":"crest","w":52},{"title":"OPPONENT","w":222},{"kind":"result","w":50},{"title":"SCORE","w":148,"align":1},{"title":"G","w":56,"align":1},{"title":"A","w":56,"align":1},{"title":"","w":166,"align":2}],lines,62)
+	a.button("Cups",930,cups.bind(a,league),94,300,72)
+	if page>0: a.button("Newer",930,club_record.bind(a,league,page-1),1190,310,72)
+	if rows.size()>(page+1)*7: a.button("Older",930,club_record.bind(a,league,page+1),1516,310,72)

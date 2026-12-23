@@ -1,0 +1,104 @@
+extends Node
+## Renders head and shoulders portraits of the real match model, one per frame,
+## and keeps them. Squad cards, line-ups and reports then show the same person
+## who runs out on the pitch without any extra 3D scene in the menu.
+
+signal ready_for(key)
+const EDGE := 256
+const LIMIT := 320
+var stage := SubViewport.new()
+var model
+var camera := Camera3D.new()
+var cache := {}
+var queue := []
+var current := ""
+var wait := 0
+var active := DisplayServer.get_name() != "headless"
+
+func _ready() -> void:
+	if not active:
+		# Nothing is drawn without a window, for example in the test suites.
+		stage.free()
+		camera.free()
+		set_process(false)
+		return
+	stage.size = Vector2i(EDGE,EDGE)
+	stage.own_world_3d = true
+	stage.transparent_bg = true
+	stage.msaa_3d = Viewport.MSAA_4X
+	stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(stage)
+	light(stage,camera)
+	camera.fov = 21
+	stage.add_child(camera)
+
+## Studio light shared by every portrait: warm key, cool rim, gentle fill.
+static func light(stage_node: Node, view: Camera3D) -> void:
+	var env := Environment.new()
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("aebfe6")
+	env.ambient_light_energy = .34
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_exposure = 1.06
+	view.environment = env
+	for item in [[Vector3(-28,152,0),1.02,"fff1e0"],[Vector3(-14,-34,0),1.25,"8fbaff"],[Vector3(-6,228,0),.34,"bcd0ff"]]:
+		var lamp := DirectionalLight3D.new()
+		lamp.rotation_degrees = item[0]
+		lamp.light_energy = item[1]
+		lamp.light_color = Color(item[2])
+		stage_node.add_child(lamp)
+
+static func key_for(player: Dictionary, kit: Dictionary) -> String:
+	var keeper: bool = player.get("position","") == "GK"
+	var strip: Color = kit.get("keeper",Color("ffde39")) if keeper else kit.get("shirt",Color.WHITE)
+	var person := ""
+	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory"]:
+		person += "%s,"%player.get(field,"")
+	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),kit.get("club",-1)]
+
+## Returns the finished portrait, or null while it is being prepared.
+func portrait(player: Dictionary, kit: Dictionary) -> Texture2D:
+	var key := key_for(player,kit)
+	if cache.has(key):
+		return cache[key]
+	if active and key != current and not queue.any(func(job): return job[0] == key):
+		queue.append([key,player,kit])
+	return null
+
+func _process(_delta: float) -> void:
+	if current != "":
+		wait -= 1
+		if wait <= 0:
+			var image := stage.get_texture().get_image()
+			if image:
+				image.convert(Image.FORMAT_RGBA8)
+				image.generate_mipmaps()
+				if cache.size() >= LIMIT:
+					cache.erase(cache.keys()[0])
+				cache[current] = ImageTexture.create_from_image(image)
+				ready_for.emit(current)
+			current = ""
+	if current == "" and not queue.is_empty():
+		var job: Array = queue.pop_front()
+		if cache.has(job[0]): return
+		current = job[0]
+		wait = 2
+		_pose(job[1],job[2])
+
+func _pose(player: Dictionary, kit: Dictionary) -> void:
+	if model == null:
+		model = preload("res://world/athlete.gd").new()
+		stage.add_child(model)
+		model.cinematic = true
+	var keeper: bool = player.get("position","") == "GK"
+	var custom: bool = player.has("skin")
+	model.setup(0,int(player.get("number",10)),int(player.skin) if custom else -1,int(player.get("hair",0)) if custom else -1,
+		int(player.get("boots",0)) if custom else -1,player.merged({"kit":kit},true),keeper)
+	# Squad photos: a settled look that differs a little between people.
+	model.mood = Vector2(.18+.09*(int(player.get("number",10))%5),0)
+	model.animate(0,.016,false)
+	model.rotation.y = .20
+	var tall: float = model.body.scale.y
+	camera.position = Vector3(0,1.66*tall,-1.62)
+	camera.look_at(Vector3(0,1.615*tall,0))
+	stage.render_target_update_mode = SubViewport.UPDATE_ONCE

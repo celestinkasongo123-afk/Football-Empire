@@ -66,6 +66,26 @@ class Kit:
         self.rest_normal = vertex_normals(whole.rest, self.tri)
         self.layout()
 
+    def settle(self, reach=.034):
+        """Tailoring coordinates without the creep of the draped cloth. Printed
+        lines follow the garment evenly instead of wavering at every fold: each
+        point takes the local linear trend of its neighbours on the panel."""
+        p, soft = self.part, self.part.rest.copy()
+        point = np.zeros((len(p.verts), 3))
+        for i in range(3):
+            np.add.at(point, self.tri[:, i], self.rest_normal[self.tri].mean(1))
+        out, front = armhole(p.rest), point[:, 2] < 0
+        left, code = p.rest[:, 0] < 0, np.round(p.code)
+        for zone in ((code == 0) & (out < 0) & front, (code == 0) & (out < 0) & ~front, (code == 0) & (out >= 0) & left, (code == 0) & (out >= 0) & ~left, (code == 1) & front, (code == 1) & ~front):
+            at, value = p.verts[zone], p.rest[zone]
+            d = at[None] - at[:, None]
+            w = np.exp(-(d ** 2).sum(-1) / (2 * reach ** 2))
+            a = np.concatenate([d / reach, np.ones(d.shape[:2] + (1,))], -1)
+            normal = np.einsum("nki,nk,nkj->nij", a, w, a) + np.diag([.05, .05, .05, 0])
+            right = np.einsum("nki,nk,kj->nij", a, w, value)
+            soft[zone] = np.linalg.solve(normal, right)[:, 3]
+        return soft
+
     def arm(self, side, p):
         b = self.body
         s, e = b.at[side + "UpperArm"], b.at[side + "LowerArm"]
@@ -80,6 +100,7 @@ class Kit:
     def layout(self):
         """Per-corner atlas UVs, print coordinates and panel flags."""
         p, r = self.part, self.part.rest
+        soft = self.settle()
         t = self.tri
         code = np.round(p.code[t]).astype(int)
         uv, art, panel = np.zeros(t.shape + (2,)), np.zeros(t.shape + (2,)), np.zeros(t.shape)
@@ -88,7 +109,7 @@ class Kit:
         side_at = {"Left": self.arm("Left", centre), "Right": self.arm("Right", centre)}
         for k in range(len(t)):
             c = code[k, 0]
-            q = r[t[k]]
+            q, s = r[t[k]], soft[t[k]]
             m = centre[k]
             if c == 0:
                 side = "Left" if m[0] < 0 else "Right"
@@ -96,6 +117,8 @@ class Kit:
                     a, turn = self.arm(side, q)
                     turn = np.where(turn - side_at[side][1][k] > .5, turn - 1, np.where(turn - side_at[side][1][k] < -.5, turn + 1, turn))
                     uv[k] = rect_uv(side.lower(), np.clip(.5 + turn * .96, 0, 1), np.clip((a + .05) / .87, 0, 1))
+                    a, turn = self.arm(side, s)
+                    turn = np.where(turn - side_at[side][1][k] > .5, turn - 1, np.where(turn - side_at[side][1][k] < -.5, turn + 1, turn))
                     art[k] = np.stack([turn, a], -1)
                     panel[k] = .25 if side == "Left" else .5
                 else:
@@ -103,13 +126,13 @@ class Kit:
                     u = .5 + q[:, 0] / .50 * (1 if not front else -1)
                     uv[k] = rect_uv("front" if front else "back", np.clip(u, 0, 1), np.clip((1.555 - q[:, 1]) / .69, 0, 1))
                     # Print space reads left to right for a viewer.
-                    art[k] = np.stack([q[:, 0] * (-1 if front else 1), q[:, 1]], -1)
+                    art[k] = np.stack([s[:, 0] * (-1 if front else 1), s[:, 1]], -1)
                     panel[k] = 1 if front else .75
             elif c == 1:
                 front = fn[k][2] < 0
                 u = .5 + q[:, 0] / .50 * (1 if not front else -1)
                 uv[k] = rect_uv("shortsF" if front else "shortsB", np.clip(u, 0, 1), np.clip((1.06 - q[:, 1]) / .455, 0, 1))
-                art[k] = np.stack([q[:, 0] * (-1 if front else 1), q[:, 1]], -1)
+                art[k] = np.stack([s[:, 0] * (-1 if front else 1), s[:, 1]], -1)
                 panel[k] = 1 if front else .75
             elif c in (3, 4):
                 side = "Left" if m[0] < 0 else "Right"

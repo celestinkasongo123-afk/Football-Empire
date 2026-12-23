@@ -1,173 +1,181 @@
 extends RefCounted
+## Squad screen: the 4–3–3 on a pitch in match slot order, the bench below and
+## a player panel that turns into a comparison once a card is pinned.
 
-# 4–3–3 in match slot order. The player's selected position transposes two
-# slots in Player Career, mirroring game/match.gd without changing the roster.
+const Style = preload("res://ui/style.gd")
+const Face = preload("res://ui/face.gd")
 const DEVELOPMENT = preload("res://career/development.gd")
+# Card centres inside the pitch panel. In Player Career the player's chosen
+# position swaps two of these, mirroring game/match.gd without touching the
+# stored roster.
 const CENTRES = [
-	Vector2(675,720),Vector2(237,572),Vector2(469,633),Vector2(881,633),Vector2(1113,572),
-	Vector2(675,486),Vector2(390,436),Vector2(960,436),
-	Vector2(257,292),Vector2(675,292),Vector2(1093,292)
+	Vector2(580,502),Vector2(172,368),Vector2(402,394),Vector2(758,394),Vector2(988,368),
+	Vector2(580,268),Vector2(330,226),Vector2(830,226),
+	Vector2(196,88),Vector2(580,76),Vector2(964,88)
 ]
-const GOLD = Color("ffd670")
-const HIGHLIGHT = Color("cbff40")
-const CARD = Color("172d4c")
-const LIGHT = Color("eff4ff")
+const LINKS = [[0,2],[0,3],[1,2],[3,4],[2,5],[3,5],[1,6],[4,7],[5,6],[5,7],[6,8],[7,10],[6,9],[7,9],[8,9],[9,10]]
+const PANEL = Rect2(94,214,1160,572)
+const CARD = Vector2(172,130)
+const SIDE = Rect2(1272,214,554,734)
 
 class Pitch extends Control:
+	const CUT := 26.0
+	## Field position to panel position: u runs across, v from our goal line up.
+	func at(u: float, v: float) -> Vector2:
+		var depth := 1.0+v*.62
+		return Vector2(size.x*.5+u*size.x*.64/depth, -912.0+1514.0/depth)
+	func edge(points: Array, tone: Color, width := 2.2):
+		var out := PackedVector2Array()
+		for i in points.size()-1:
+			for k in 9:
+				var p: Vector2 = points[i].lerp(points[i+1],k/8.0)
+				out.append(at(p.x,p.y))
+		draw_polyline(out,tone,width,true)
 	func _draw():
-		var ink = Color("82dec95a")
+		var ink := Color("bff5dc66")
+		Style.slab(self,Rect2(Vector2.ZERO,size),Color("0a3a45"),Color("0b4b40"),CUT)
 		for i in 10:
-			draw_rect(Rect2(0,i*60,1130,60),Color("0b5256") if i%2==0 else Color("0d5a5a"))
-		draw_rect(Rect2(25,16,1080,568),ink,false,2)
-		draw_line(Vector2(25,300),Vector2(1105,300),ink,2)
-		draw_arc(Vector2(565,300),90,0,TAU,72,ink,2,true)
-		draw_circle(Vector2(565,300),5,ink)
-		for i in 2:
-			draw_set_transform(Vector2(565,16+i*568),PI*i)
-			draw_rect(Rect2(-264,0,528,110),ink,false,2)
-			draw_rect(Rect2(-148,0,296,47),ink,false,2)
-			draw_arc(Vector2(0,74),61,0.65,PI-0.65,48,ink,2,true)
-			draw_circle(Vector2(0,74),4,ink)
-		draw_set_transform(-position)
-		for edge in [[0,2],[0,3],[1,2],[3,4],[2,5],[3,5],[1,6],[4,7],[5,6],[5,7],[6,8],[7,10],[6,9],[7,9],[8,9],[9,10]]:
-			draw_line(CENTRES[edge[0]],CENTRES[edge[1]],Color("9ee9cf85"),3,true)
+			var a := at(-1,i/10.0)
+			var b := at(1,i/10.0)
+			var c := at(1,(i+1)/10.0)
+			var d := at(-1,(i+1)/10.0)
+			draw_colored_polygon(PackedVector2Array([a,b,c,d]),Color("11695299") if i%2==0 else Color("0d564699"))
+		edge([Vector2(-1,0),Vector2(-1,1),Vector2(1,1),Vector2(1,0)],ink)
+		edge([Vector2(-1,.5),Vector2(1,.5)],ink)
+		for goal in [0,1]:
+			var way := 1.0 if goal==0 else -1.0
+			for box in [[.59,.157],[.27,.052]]:
+				edge([Vector2(-box[0],goal),Vector2(-box[0],goal+way*box[1]),Vector2(box[0],goal+way*box[1]),Vector2(box[0],goal)],ink)
+			var arc := PackedVector2Array()
+			for i in 17:
+				var t := lerpf(.93,PI-.93,i/16.0)
+				arc.append(at(cos(t)*.27,goal+way*(.105+sin(t)*.0872)))
+			draw_polyline(arc,ink,2.2,true)
+		var ring := PackedVector2Array()
+		for i in 49:
+			ring.append(at(cos(i*TAU/48)*.27,.5+sin(i*TAU/48)*.0872))
+		draw_polyline(ring,ink,2.2,true)
+		for link in LINKS:
+			draw_line(CENTRES[link[0]],CENTRES[link[1]],Color("d4ffea40"),2.4,true)
+		Style.fade(self,Rect2(0,0,size.x,150),Color("04172acc"),Color("04172a00"),true)
+		Style.frame(self,Rect2(Vector2.ZERO,size),Color(Style.LINE,.34),1.5,CUT)
 
-# Lightweight original vector portraits follow the same kit and appearance
-# choices as the 3D athletes. No cameras or 3D player instances in this menu.
-class Portrait extends Control:
+class Card extends Button:
+	var player: Dictionary
 	var kit: Dictionary
-	var player: Dictionary
-	func _poly(points:Array, c:Color):
-		draw_colored_polygon(PackedVector2Array(points),c)
-	func _draw():
-		var seed_id = player.number*7
-		var skin = Color(["f0b28d","d48b58","995438","62382b"][player.get("skin",seed_id%4)])
-		var cut = player.get("hair",(seed_id/3)%4)
-		var hair = Color(["261a15","573221","1a1515","382e29"][cut])
-		var shirt = Color("ffce36") if player.position=="GK" else kit.shirt
-		var trim = CARD if player.position=="GK" else kit.trim
-		draw_set_transform(Vector2(size.x/2,0),0,Vector2.ONE*size.y/100)
-		_poly([Vector2(-50,100),Vector2(-44,82),Vector2(-15,69),Vector2(15,69),
-			Vector2(44,82),Vector2(50,100)],shirt)
-		_poly([Vector2(-39,80),Vector2(0,93),Vector2(39,80),Vector2(35,78),
-			Vector2(0,88),Vector2(-35,78)],trim)
-		draw_rect(Rect2(-11,51,22,22),skin.darkened(0.18))
-		draw_circle(Vector2(0,69),12,skin.darkened(0.18))
-		for s in [-1,1]:
-			draw_circle(Vector2(s*22,42),5,skin.darkened(0.12))
-		var jaw = 15+player.id%4
-		draw_circle(Vector2(0,31),23,skin)
-		_poly([Vector2(-23,31),Vector2(-jaw,57),Vector2(-7,66),Vector2(7,66),
-			Vector2(jaw,57),Vector2(23,31)],skin)
-		_poly([Vector2(15,27),Vector2(23,31),Vector2(jaw,57),Vector2(7,66),Vector2(0,66),
-			Vector2(11,56)],Color("4e27252a"))
-		match cut:
-			0:
-				_poly([Vector2(-22,39),Vector2(-24,20),Vector2(-16,8),Vector2(15,8),
-					Vector2(24,20),Vector2(22,39),Vector2(17,23),Vector2(-17,23)],hair)
-			1:
-				_poly([Vector2(-22,38),Vector2(-24,19),Vector2(-14,10),Vector2(19,2),
-					Vector2(26,14),Vector2(22,38),Vector2(17,21),Vector2(-17,25)],hair)
-				draw_line(Vector2(-12,16),Vector2(16,8),hair.lightened(.15),3)
-			2:
-				for n in 9:
-					draw_circle(Vector2(21*cos(PI*n/8.0),29-18*sin(PI*n/8.0)),10,hair)
-				draw_circle(Vector2(0,18),8,hair)
-			3:
-				draw_arc(Vector2(0,31),22,PI*1.1,PI*1.9,36,hair,3,true)
-		for s in [-1,1]:
-			draw_line(Vector2(s*5,36),Vector2(s*15,34),hair,3,true)
-			draw_circle(Vector2(s*10,41),2.1,Color("18191e"))
-		draw_line(Vector2(0,43),Vector2(-2,50),skin.darkened(.3),2)
-		draw_line(Vector2(-6,55),Vector2(6,55),skin.darkened(.53),2,true)
-
-class CardButton extends Button:
-	var player: Dictionary
+	var faces
+	var tone: Color
 	var pinned := false
+	func _init():
+		for state in ["normal","hover","focus","pressed","hover_pressed"]:
+			add_theme_stylebox_override(state,StyleBoxEmpty.new())
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		focus_entered.connect(queue_redraw)
+		focus_exited.connect(queue_redraw)
+	func _ready():
+		accessibility_name = "%s, %s, %d overall"%[player.name,player.position,player.rating]
+		if faces: faces.ready_for.connect(func(_key): queue_redraw())
 	func _draw():
-		var base = HIGHLIGHT if has_focus() else GOLD if pinned else CARD
-		var ink = CARD if pinned or has_focus() else LIGHT
-		var font = ThemeDB.fallback_font
-		var width = size.x
-		draw_rect(Rect2(0,5,width,size.y),Color("06182f73"))
-		draw_rect(Rect2(Vector2.ZERO,size),base)
-		draw_rect(Rect2(0,0,5,size.y),GOLD if pinned else Color("5281ff"))
-		draw_string(font,Vector2(14,34),str(player.rating),HORIZONTAL_ALIGNMENT_LEFT,58,29,ink)
-		draw_string(font,Vector2(14,59),player.position,HORIZONTAL_ALIGNMENT_LEFT,62,19,ink)
-		draw_string(font,Vector2(14,81),"#%d"%player.get("shirt",player.number),HORIZONTAL_ALIGNMENT_LEFT,62,16,ink)
-		var name_text = player.name.get_slice(" ",player.name.get_slice_count(" ")-1)
-		draw_rect(Rect2(0,88,width,32),Color("ffffff12"))
-		draw_string(font,Vector2(5,111),name_text,HORIZONTAL_ALIGNMENT_CENTER,width-10,20,ink)
+		var area := Rect2(Vector2.ZERO,size)
+		var active := has_focus()
+		var ink := Style.NAVY if active or pinned else Style.WHITE
+		Style.slab(self,Rect2(Vector2(3,6),size),Color("020b1e78"),null,16)
+		if active:
+			for i in 3: Style.frame(self,area.grow(2.0+i*2.5),Color(Style.LIME,.34-.1*i),3.4,16)
+			Style.slab(self,area,Color("e2ff92"),Color("b4ec24"),16)
+		elif pinned:
+			Style.slab(self,area,Color("ffe596"),Color("f5bd38"),16)
+		else:
+			Style.slab(self,area,Color("16396f"),Color("0a2148"),16)
+			Style.fade(self,Rect2(size.x*.34,2,size.x*.66-2,size.y-34),Color(tone,0),Color(tone,.42))
+			draw_rect(Rect2(0,0,size.x,2),Color("ffffff38"))
+		var edge := size.y-26.0
+		Face.paint(self,Rect2(size.x-edge-2,size.y-32-edge+2,edge,edge),faces,player,kit)
+		Style.text(self,player.rating,Rect2(11,6,58,40),42,ink if active or pinned else Style.grade(player.rating),true)
+		Style.text(self,player.position,Rect2(12,45,56,26),25,ink)
+		Style.text(self,"#%d"%player.get("shirt",player.number),Rect2(12,71,56,22),19,ink if active or pinned else Style.SOFT)
+		var foot := Rect2(0,size.y-32,size.x,32)
+		Style.slab(self,foot,Color("ffffff52") if active or pinned else Color("061737f0"),null,16 if active or pinned else 16)
+		var surname: String = player.name.get_slice(" ",player.name.get_slice_count(" ")-1)
+		Style.text(self,surname,Rect2(8,size.y-33,size.x-22,30),25,ink,false,Style.CENTRE)
+		var energy: float = player.get("fitness",100)/100.0
+		draw_rect(Rect2(0,size.y-4,(size.x-10)*energy,4),Style.NAVY if active or pinned else Color("49c96d") if energy>.7 else Color("ffc857") if energy>.45 else Style.CORAL)
 
 var cards: Array = []
 var details: Control
 var selected := -1
+var shown := 9
 var hint: Label
 var manager: bool
 
 func show_panel(app):
 	app.clear("formation")
-	app.header("Squad   /   "+app.career.club)
-	app.label("4 – 3 – 3     /     "+app.TACTICS[app.career.tactic+1].to_upper(),1050,142,26,app.LIME,390,true)
+	app.home.base(app,true)
+	var tabs = app.home.hub_nav(app,"Squad")
 	manager = app.career.mode=="manager"
 	selected = -1
 	cards.clear()
-	app.put(Pitch.new(),110,215,1130,600)
-	app.rect(1260,215,550,600,app.PANEL)
-	app.label("BENCH",110,839,25,GOLD,165,true)
-	hint = app.label("",294,839,23,app.DIM,1516)
-	details = app.put(Control.new(),1260,215,550,600)
-	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pitch = app.put(Pitch.new(),PANEL.position.x,PANEL.position.y,PANEL.size.x,PANEL.size.y)
+	pitch.clip_contents = true
+	pitch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var lineup = app.career.squad()
+	var plan = app.TACTICS[app.career.tactic+1].to_upper()
+	app.paint(PANEL.position.x,PANEL.end.y-92,300,92,func(s):
+		Style.text(s,"4–3–3",Rect2(26,6,200,48),46,Style.LIME,true)
+		Style.text(s,plan,Rect2(28,50,220,30),25,Style.WHITE))
+	app.home.type(app,"BENCH",98,790,25,120,Style.LIME,true)
+	hint = app.home.type(app,"",196,791,24,1056,Style.SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	details = app.paint(SIDE.position.x,SIDE.position.y,SIDE.size.x,SIDE.size.y,_details.bind(app))
+	app.follow_faces(details)
 	var star_slot = 9 if manager else DEVELOPMENT.role_slot(lineup[9].position)
+	var kit = app.club_kit()
+	var tone = app.home.tone_of(app)
 	for i in lineup.size():
-		var card = CardButton.new()
+		var card = Card.new()
 		card.player = lineup[i]
-		card.tooltip_text = card.player.name
-		card.flat = true
-		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		for state in ["normal","hover","focus","pressed"]:
-			card.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+		card.kit = kit
+		card.faces = app.faces
+		card.tone = tone
 		var place = star_slot if i==9 else 9 if i==star_slot else i
-		var pos = CENTRES[place]-Vector2(83,60) if place<11 else Vector2(110+245*(place-11),899)
-		var w = 166 if i<11 else 230
-		app.put(card,pos.x,pos.y,w,120)
-		var portrait = Portrait.new()
-		portrait.player = card.player
-		portrait.kit = app.club_kit()
-		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		portrait.position = Vector2(w-94 if i<11 else 95,1)
-		portrait.size = Vector2(89,87)
-		card.add_child(portrait)
+		if place<11:
+			var at = PANEL.position+CENTRES[place]-CARD*.5
+			app.put(card,at.x,at.y,CARD.x,CARD.y)
+		else:
+			app.put(card,94+(place-11)*167.0,826,158,122)
 		card.gui_input.connect(app.pad.hover.bind(card))
 		card.focus_entered.connect(_preview.bind(app,i))
-		card.focus_exited.connect(card.queue_redraw)
 		card.pressed.connect(_select.bind(app,i))
 		cards.append(card)
-	var back = app.button("Back",108,app.hub,1510,300,73)
-	_link_controls(back,star_slot)
+	app.home.footer(app,app.home._status(app.career),app.career.save_error,app.home.SUBTABS)
+	_link_controls(tabs,star_slot)
+	app.first = cards[9]
 	cards[9].grab_focus()
 
 # CanvasLayer siblings are separate focus roots. Supply spatial navigation
 # explicitly so every card is reachable, including after a role change.
-func _link_controls(back,star_slot):
+func _link_controls(tabs,star_slot):
 	var by_place = cards.duplicate()
 	by_place[9] = cards[star_slot]
 	by_place[star_slot] = cards[9]
-	by_place.append(back)
-	# left, up, right, down in pitch order. Index 18 is the Back button.
+	var top = tabs.filter(func(t): return t.current)[0]
+	by_place.append(top)
+	# left, up, right, down in pitch order. Index 18 is the open tab.
 	var routes = [
-		[2,5,3,13],[4,6,2,11],[1,6,0,12],[0,7,4,14],[3,7,1,15],
-		[6,9,7,0],[7,8,5,2],[5,10,6,3],[10,18,9,6],[8,18,10,5],[9,18,18,7],
-		[17,1,12,8],[11,2,13,8],[12,0,14,9],[13,3,15,10],[14,4,16,10],
-		[15,4,17,18],[16,18,11,18],[10,17,8,10]
+		[2,5,3,13],[4,6,2,11],[1,6,0,12],[0,7,4,14],[3,7,1,16],
+		[6,9,7,0],[7,8,5,2],[5,10,6,3],[10,18,9,6],[8,18,10,5],[9,18,8,7],
+		[17,1,12,18],[11,2,13,18],[12,0,14,18],[13,0,15,18],[14,3,16,18],
+		[15,4,17,18],[16,4,11,18]
 	]
-	for i in by_place.size():
+	for i in routes.size():
 		var control = by_place[i]
 		for side in 4:
 			control.set_focus_neighbor(side,control.get_path_to(by_place[routes[i][side]]))
 		control.focus_next = control.get_path_to(by_place[(i+1)%by_place.size()])
 		control.focus_previous = control.get_path_to(by_place[i-1])
+	for i in tabs.size():
+		tabs[i].focus_neighbor_left = tabs[i].get_path_to(tabs[i-1])
+		tabs[i].focus_neighbor_right = tabs[i].get_path_to(tabs[(i+1)%tabs.size()])
+		tabs[i].focus_neighbor_bottom = tabs[i].get_path_to(by_place[9])
 
 func _select(app,i):
 	if manager and selected>=0 and (i<11)!=(selected<11):
@@ -186,55 +194,70 @@ func _select(app,i):
 		cards[j].queue_redraw()
 	_preview(app,i)
 
-func _text(app,value,x,y,size_px,color,width,strong=false):
-	var l = Label.new()
-	l.text = str(value)
-	l.add_theme_font_size_override("font_size",size_px)
-	if strong:
-		l.add_theme_font_override("font",app.bold)
-	l.add_theme_color_override("font_color",color)
-	l.position = Vector2(x,y)
-	l.size = Vector2(width,1.5*size_px)
-	l.clip_text = true
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	details.add_child(l)
-
-func _bar(x,y,w,h,color):
-	var strip = ColorRect.new()
-	strip.position = Vector2(x,y)
-	strip.size = Vector2(w,h)
-	strip.color = color
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	details.add_child(strip)
-
 func _preview(app,i):
-	var p = cards[i].player
-	cards[i].queue_redraw()
-	for child in details.get_children():
-		child.free()
-	var comparing = selected>=0 and selected!=i
-	var other = cards[selected].player if selected>=0 else {}
+	shown = i
 	if selected<0:
-		hint.text = "Select a starter and a reserve to swap." if manager else "Select a player to compare attributes, then focus another card."
+		hint.text = "Select a starter and a reserve to swap." if manager else "Select a player to compare."
 	else:
 		var action = "Choose a reserve" if selected<11 else "Choose a starter"
-		hint.text = other.name+" selected   •   "+(action if manager else "Focus another card to compare")+"   •   Select again to clear"
-	_bar(0,0,550,6,app.LIME)
-	_text(app,("STARTING XI" if i<11 else "BENCH")+("   /   "+p.dob if p.has("uid") else ""),29,28,20,GOLD,398,true)
-	_text(app,p.name,27,72,34,app.PAPER,400,true)
-	_text(app,str(p.rating),431,36,59,app.LIME,110,true)
-	_text(app,"OVR",446,117,20,app.DIM,103,true)
-	_text(app,"%s    •    %s    •    Age %d"%[p.position,p.nation,p.age],29,134,23,app.DIM,400)
-	_text(app,"%s foot    /    %d fitness    /    %d potential"%[p.foot,p.fitness,p.potential],29,181,21,app.DIM,508)
-	_bar(29,233,492,2,Color("375178"))
+		hint.text = cards[selected].player.name+" selected   •   "+(action if manager else "Move to another card to compare")
+	details.queue_redraw()
+
+func _details(s,app):
+	var area = Rect2(Vector2.ZERO,SIDE.size)
+	Style.panel(s,area,"","",Style.LIME)
+	if shown>=cards.size(): return
+	if selected>=0 and selected!=shown:
+		_compare(s,app,cards[selected].player,cards[shown].player)
+		return
+	var p = cards[shown].player
+	var tone = cards[shown].tone
+	Style.fade(s,Rect2(2,2,550,262),Color(tone,.10),Color(tone,.58))
+	Style.fade(s,Rect2(2,170,550,94),Color("061a3a00"),Color("061a3ad0"),true)
+	Style.text(s,p.position,Rect2(274,-4,270,220),190,Color("ffffff14"),true,Style.RIGHT)
+	Face.paint(s,Rect2(268,6,258,258),app.faces,p,cards[shown].kit)
+	Style.chip(s,Rect2(26,24,154,34),"STARTING XI" if shown<11 else "BENCH",Style.LIME if shown<11 else Style.GOLD,Style.NAVY,22)
+	Style.text(s,p.rating,Rect2(26,66,170,104),112,Style.grade(p.rating),true)
+	Style.text(s,"OVERALL",Rect2(29,166,160,28),23,Style.SOFT)
+	Style.text(s,p.position+"   •   "+p.nation,Rect2(28,204,270,40),29,Style.WHITE,true)
+	Style.text(s,p.name.to_upper(),Rect2(28,272,500,50),46,Style.WHITE,true)
+	var facts = ["Age %d"%p.age,p.foot+" foot"]
+	if p.has("height_cm"): facts.append("%d cm"%p.height_cm)
+	if p.has("dob"): facts.append("Born "+p.dob)
+	Style.text(s,"   •   ".join(facts),Rect2(29,320,496,32),24,Style.SOFT)
+	for i in 2:
+		var x = 29+i*254
+		var value = p.fitness if i==0 else p.potential
+		Style.text(s,["FITNESS","POTENTIAL"][i],Rect2(x,364,140,28),21,Style.MUTE)
+		Style.text(s,value,Rect2(x+140,362,102,30),28,Style.WHITE,true,Style.RIGHT)
+		Style.meter(s,Rect2(x,396,242,9),value/100.0,Color("49c96d") if i==0 and value>70 else Style.GOLD)
+	s.draw_rect(Rect2(28,424,498,1.5),Color(Style.LINE,.35))
 	for j in DEVELOPMENT.TRAITS.size():
 		var field = DEVELOPMENT.TRAITS[j]
-		var y = 261+j*54
-		var val = p[field]
-		_text(app,field.capitalize(),29,y,23,app.PAPER,165)
-		_bar(185,y+13,174,10,app.INK)
-		_bar(185,y+13,174*val/100.0,10,app.LIME if val>=75 else Color("719cff"))
-		_text(app,val,383,y,23,app.PAPER,60,true)
-		if comparing:
-			var diff = val-other[field]
-			_text(app,"%+d"%diff,456,y,21,app.LIME if diff>=0 else Color("ffad76"),85,true)
+		var y = 438+j*48
+		var value = p[field]
+		Style.text(s,field.capitalize(),Rect2(29,y,150,40),27,Style.WHITE)
+		Style.meter(s,Rect2(182,y+14,266,13),value/100.0,Style.grade(value))
+		Style.text(s,value,Rect2(456,y,70,40),36,Style.grade(value),true,Style.RIGHT)
+
+func _compare(s,app,left,right):
+	for i in 2:
+		var p = [left,right][i]
+		var x = 2+i*275
+		var tone = Style.GOLD if i==0 else Style.LIME
+		Style.fade(s,Rect2(x,2,275,250),Color(tone,.06),Color(tone,.26),true)
+		Face.paint(s,Rect2(x+24,24,228,228),app.faces,p,cards[0].kit)
+		Style.text(s,p.rating,Rect2(x+(18 if i==0 else 176),12,82,70),68,tone,true,Style.LEFT if i==0 else Style.RIGHT)
+		Style.text(s,p.position,Rect2(x+(20 if i==0 else 176),78,80,30),26,Style.WHITE,false,Style.LEFT if i==0 else Style.RIGHT)
+		s.draw_rect(Rect2(x,252,275,5),tone)
+		Style.text(s,p.name.get_slice(" ",p.name.get_slice_count(" ")-1).to_upper(),Rect2(x+16,262,243,44),38,Style.WHITE,true,Style.CENTRE)
+		Style.text(s,"Age %d   •   %s"%[p.age,p.nation],Rect2(x+10,304,255,30),22,Style.SOFT,false,Style.CENTRE)
+	for j in 8:
+		var field = (DEVELOPMENT.TRAITS+["fitness","potential"])[j]
+		var y = 346+j*47
+		var a = left[field]
+		var b = right[field]
+		Style.text(s,a,Rect2(24,y,70,38),35,Style.GOLD if a>=b else Style.MUTE,true)
+		Style.text(s,b,Rect2(460,y,70,38),35,Style.LIME if b>=a else Style.MUTE,true,Style.RIGHT)
+		Style.text(s,field.capitalize(),Rect2(152,y-3,250,30),24,Style.WHITE,false,Style.CENTRE)
+		Style.duel(s,Rect2(100,y+28,354,8),maxf(a-20,1),maxf(b-20,1),Color(Style.GOLD,1.0 if a>=b else .42),Color(Style.LIME,1.0 if b>=a else .42))

@@ -88,13 +88,14 @@ func apply(a):
 			elif part.has_method("apply_quality"):
 				part.apply_quality(quality)
 
-func change(a,key,show=true):
+const LIMITS = [30,60,120,0]
+func change(a,key,show=true,by=1):
 	if CYCLES.has(key):
-		set(key,(get(key)+1)%CYCLES[key])
+		set(key,posmod(get(key)+by,CYCLES[key]))
 	match key:
-		"zoom": zoom = 0.75 if zoom>=1.299 else snappedf(zoom+0.05,0.05)
-		"volume": volume = (volume+20)%120
-		"limit": limit = {60:120,120:0,0:30,30:60}[limit]
+		"zoom": zoom = snappedf(0.75+0.05*posmod(roundi((zoom-0.75)/0.05)+by,12),0.05)
+		"volume": volume = posmod(volume/20+by,6)*20
+		"limit": limit = LIMITS[posmod(LIMITS.find(limit)+by,4)]
 		"fullscreen": fullscreen = not fullscreen
 		"borderless": borderless = not borderless
 		"vsync": vsync = not vsync
@@ -106,37 +107,34 @@ func change(a,key,show=true):
 	if show:
 		panel(a,key)
 
-func panel(a,selected="quality"):
-	a.clear("settings")
-	a.header("Settings")
+## Current value of every setting as text.
+func values() -> Dictionary:
 	var size: Vector2i = SIZES[resolution]
 	var levels = ["Preset"] + LEVELS
-	var rows = {
-		"fullscreen":["Fullscreen (F11)","On" if fullscreen else "Off"],
-		"resolution":["Window size","Default" if !resolution else "%d × %d"%[size.x,size.y]],
-		"borderless":["Borderless window","On" if borderless else "Off"],
-		"render_scale":["3D resolution","%d%%"%SCALES[render_scale]],
-		"limit":["Frame limit","%d fps"%limit if limit else "Uncapped"],
-		"vsync":["VSync","On" if vsync else "Off"],
-		"zoom":["Camera zoom","%d%%"%roundi(zoom*100)],
-		"volume":["Master volume","%d%%"%volume],
-		"quality":["Graphics preset",LEVELS[quality]],
-		"aa":["Anti-aliasing",["Preset","Off","2× MSAA","4× MSAA"][aa]],
-		"shadows":["Shadows",levels[shadows]],
-		"crowd":["Crowd",levels[crowd]],
-		"grass":["Grass",levels[grass]],
-		"detail":["Stadium detail",levels[detail]],
-		"weather":["Conditions",Stadium.WEATHER[weather]],
-		"venue":["Next venue",Stadium.VENUES[venue]]
-	}
-	for i in rows.size():
-		var k = rows.keys()[i]
-		var row = rows[k]
-		var choice = a.button(row[0]+"     /     "+row[1]+"   ›",240+i%8*79,change.bind(a,k),108+i/8*870,830,69)
-		if selected==k: choice.grab_focus()
-	a.label("DISPLAY & SOUND",108,193,24,a.DIM,830,true)
-	a.label("GRAPHICS & MATCHDAY",978,193,24,a.DIM,830,true)
-	a.label(warning,110,868,26,Color.ORANGE_RED)
-	a.button("Back",928,a.pause if a.game else a.title)
-	var length_button = a.button("Next match    /    %d minutes   ›"%LENGTHS[length],928,change.bind(a,"length"),978,830)
-	if selected=="length": length_button.grab_focus()
+	return {"fullscreen":"On" if fullscreen else "Off","resolution":"Default" if !resolution else "%d × %d"%[size.x,size.y],
+		"borderless":"On" if borderless else "Off","render_scale":"%d%%"%SCALES[render_scale],
+		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off",
+		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"quality":LEVELS[quality],
+		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
+		"grass":levels[grass],"detail":levels[detail],"weather":Stadium.WEATHER[weather],
+		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length]}
+
+## Number of steps shown as pips, and the current one.
+func count(key) -> int:
+	return CYCLES[key] if CYCLES.has(key) else {"limit":4,"volume":6,"zoom":12}.get(key,2)
+
+func index(key) -> int:
+	match key:
+		"limit": return LIMITS.find(limit)
+		"volume": return volume/20
+		"zoom": return roundi((zoom-0.75)/0.05)
+	return int(get(key))
+
+## Rough share of the heaviest settings, for the bar on the settings page.
+func load() -> float:
+	var share = 0.0
+	for part in [[aa,.18],[shadows,.24],[crowd,.22],[grass,.20],[detail,.16]]: share += level(part[0])*.5*part[1]
+	return clampf((.12+.88*share)*pow(SCALES[render_scale]/100.0,1.4),.04,1)
+
+func panel(a,selected="quality"):
+	preload("res://ui/settings_view.gd").panel(self,a,selected)

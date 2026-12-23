@@ -96,7 +96,7 @@ func _blink_clip() -> void:
 
 func _expression(delta: float, run: float) -> void:
 	# x: pleasure, y: effort, plus how far the mouth opens.
-	var target := Vector2(.10,.34*run+.31*guard_weight)
+	var target := Vector2(.36 if cinematic else .10,.34*run+.31*guard_weight)
 	var open := .16*run
 	match event:
 		"celebrate":
@@ -187,15 +187,19 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	var seed_id := number*7+team*13
 	phase = seed_id*1.4
 	breath_clock = phase
+	var who := Look.identity(profile,seed_id)
 	if skin_index < 0:
-		skin_index = seed_id%4
+		skin_index = Look.tone_for(profile,who)
+	# The career editor offers more styles than the original save fields hold.
+	hair_index = int(profile.get("cut",hair_index))
+	boots_index = int(profile.get("boot",boots_index))
 	if boots_index < 0:
-		boots_index = (seed_id/5)%Look.BOOTS.size()
+		boots_index = posmod(who/5,Look.BOOTS.size())
 	keeper = is_keeper
-	look = Look.resolve(seed_id,skin_index%4,hair_index,profile)
+	look = Look.resolve(who,skin_index%4,hair_index,profile)
 	strip = _strip(team,profile.get("kit",{}))
 	number_text = str(profile.get("shirt",number))
-	var feature := clampi(int(profile.get("face",_whiskers(seed_id))),0,5)
+	var feature := clampi(int(profile.get("beard",profile.get("face",_whiskers(who,int(profile.get("age",26)))))),0,5)
 	var surname := str(profile.get("name","")) if strip.names else ""
 	var fabric := Look.kit_material(strip,boots_index,number_text,surname)
 	outfit = _dress("Kit",Look.mesh("kit"),fabric)
@@ -219,8 +223,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		_blink_clip()
 	animate(0,0,false)
 
-func _whiskers(seed_id: int) -> int:
-	return [0,4,0,3,0,4,5,3,0,2,4][posmod(hash(seed_id*31+5),11)]
+func _whiskers(who: int, age: int) -> int:
+	var pool := [0,0,4,0,1] if age < 20 else [0,4,0,3,0,4,5,3,0,2,4]
+	return pool[posmod(hash(who*31+5),pool.size())]
 
 # Resolved colours for this shirt, including keeper strips and legible inks.
 func _strip(team: int, kit: Dictionary) -> Dictionary:
@@ -238,9 +243,9 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 		out.pattern = "chevron"
 	out.ink = Look.ink(out.shirt,out.trim)
 	# Prints on a central stripe or band sit on the trim colour instead.
-	out.chest_ink = Look.ink(out.trim,out.shirt) if out.pattern in ["stripe","band"] else Look.ink(out.shirt,out.trim)
-	if out.pattern == "stripe":
-		# Must read across both colours.
+	out.chest_ink = Look.ink(out.trim,out.shirt) if out.pattern == "band" else Look.ink(out.shirt,out.trim)
+	if out.pattern == "stripe" and out.club < 0:
+		# A national shirt's number must read across both colours.
 		var worst := func(c: Color) -> float: return minf(Look.contrast(c,out.shirt),Look.contrast(c,out.trim))
 		var options := [Color.WHITE,Color("0b0d18"),Color("f4c542")]
 		options.sort_custom(func(a,b): return worst.call(a) > worst.call(b))

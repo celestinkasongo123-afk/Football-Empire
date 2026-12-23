@@ -1,0 +1,390 @@
+extends RefCounted
+## The shared Football Empire look: palette, type, slanted panels, meters,
+## button prompts and line icons. Screens draw with these helpers so every
+## page keeps the same shapes, spacing and emphasis.
+
+const DISPLAY := preload("res://art/Display.ttf")
+const UI := preload("res://art/Interface.ttf")
+
+const LIME := Color("cbff40")
+const NAVY := Color("061735")
+const WHITE := Color("f7fbff")
+const SOFT := Color("b4caee")
+const MUTE := Color("7f9ac8")
+const GOLD := Color("ffd35c")
+const CORAL := Color("ff7d5e")
+const BLUE := Color("2a63ff")
+const LINE := Color("7ea6ea")
+const PLATE := Color("0c2650")
+const DEEP := Color("071a3a")
+# The same angle as the italic headline type and the logo bars.
+const SLANT := .28
+
+const LEFT := HORIZONTAL_ALIGNMENT_LEFT
+const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
+const RIGHT := HORIZONTAL_ALIGNMENT_RIGHT
+
+static var boxes := {}
+
+# ---- shapes ----
+
+static func shape(area: Rect2, cut := 0.0, lean := 0.0) -> PackedVector2Array:
+	var p := area.position
+	var q := area.end
+	var out := PackedVector2Array([Vector2(p.x+lean,p.y),Vector2(q.x,p.y)])
+	if cut > 0:
+		out.append(Vector2(q.x-lean*(1-cut/area.size.y),q.y-cut))
+		out.append(Vector2(q.x-lean-cut*.62,q.y))
+	else:
+		out.append(Vector2(q.x-lean,q.y))
+	out.append(Vector2(p.x,q.y))
+	return out
+
+## A plate with a vertical gradient. `cut` trims the lower right corner and
+## `lean` tilts both sides. Slanted edges get a feathered line, because the
+## Compatibility renderer has no canvas multisampling.
+static func slab(c: CanvasItem, area: Rect2, top: Color, bottom = null, cut := 0.0, lean := 0.0) -> void:
+	var points := shape(area,cut,lean)
+	var end: Color = top if bottom == null else bottom
+	var tones := PackedColorArray()
+	for p in points:
+		tones.append(top.lerp(end,(p.y-area.position.y)/maxf(area.size.y,1)))
+	c.draw_polygon(points,tones)
+	if cut > 0 or lean != 0:
+		var last := points.size()-1
+		c.draw_line(points[1],points[2],Color(tones[1],tones[1].a*.6),1.2,true)
+		if cut > 0:
+			c.draw_line(points[2],points[3],Color(end,end.a*.6),1.2,true)
+		if lean != 0:
+			c.draw_line(points[last],points[0],Color(tones[0],tones[0].a*.6),1.2,true)
+
+static func frame(c: CanvasItem, area: Rect2, tone: Color, width := 2.0, cut := 0.0, lean := 0.0) -> void:
+	var points := shape(area,cut,lean)
+	points.append(points[0])
+	points.append(points[1])
+	c.draw_polyline(points,tone,width,true)
+
+static func fade(c: CanvasItem, area: Rect2, from: Color, to: Color, vertical := false) -> void:
+	var p := area.position
+	var u := Vector2(area.size.x,0)
+	var v := Vector2(0,area.size.y)
+	c.draw_polygon([p,p+u,p+u+v,p+v],[from,from,to,to] if vertical else [from,to,to,from])
+
+static func rounded(c: CanvasItem, area: Rect2, tone: Color, radius: float, border := Color.TRANSPARENT, width := 0) -> void:
+	var key := [tone,int(radius),border,width]
+	if not boxes.has(key):
+		var box := StyleBoxFlat.new()
+		box.bg_color = tone
+		box.set_corner_radius_all(int(radius))
+		box.border_color = border
+		box.set_border_width_all(width)
+		boxes[key] = box
+	c.draw_style_box(boxes[key],area)
+
+## The short lime bar that marks a heading.
+static func tick(c: CanvasItem, x: float, y: float, h: float, tone := LIME, w := 9.0) -> void:
+	slab(c,Rect2(x,y,w+h*SLANT,h),tone,null,0,h*SLANT)
+
+# ---- type ----
+
+static func measure(value, px: int, display := false) -> float:
+	return (DISPLAY if display else UI).get_string_size(str(value),LEFT,-1,px).x
+
+## Draws one line centred vertically in `area`. Long text shrinks a little
+## before it is shortened, so names stay readable. Returns the drawn width.
+static func text(c: CanvasItem, value, area: Rect2, px: int, tone := WHITE, display := false,
+		align := LEFT, least := .74) -> float:
+	var font: Font = DISPLAY if display else UI
+	var line := str(value)
+	var width := font.get_string_size(line,LEFT,-1,px).x
+	if width > area.size.x and width > 0:
+		px = maxi(roundi(px*least),floori(px*area.size.x/width))
+		width = font.get_string_size(line,LEFT,-1,px).x
+		while width > area.size.x+1 and line.length() > 2:
+			line = line.left(-2).strip_edges()+"…"
+			width = font.get_string_size(line,LEFT,-1,px).x
+	var x := area.position.x
+	if align == CENTRE:
+		x += (area.size.x-width)*.5
+	elif align == RIGHT:
+		x += area.size.x-width
+	c.draw_string(font,Vector2(x,area.position.y+area.size.y*.5+px*.35),line,LEFT,-1,px,tone)
+	return width
+
+## Several lines of body copy. Returns the height used.
+static func prose(c: CanvasItem, value: String, area: Rect2, px: int, tone := SOFT, lines := -1) -> float:
+	c.draw_multiline_string(UI,area.position+Vector2(0,px),value,LEFT,area.size.x,px,lines,tone)
+	return UI.get_multiline_string_size(value,LEFT,area.size.x,px,lines).y
+
+# ---- panels and parts ----
+
+static func panel(c: CanvasItem, area: Rect2, title := "", note := "", accent := LIME, cut := 26.0) -> void:
+	slab(c,area,Color("0d2a57f0"),Color("071a3af4"),cut)
+	c.draw_rect(Rect2(area.position,Vector2(area.size.x,2)),Color("ffffff30"))
+	frame(c,area,Color(LINE,.24),1.4,cut)
+	if title != "":
+		var y := area.position.y+20
+		tick(c,area.position.x+26,y+4,26,accent,7)
+		var used := text(c,title.to_upper(),Rect2(area.position.x+50,y,area.size.x-80,34),32,WHITE,true)
+		if note != "":
+			text(c,note,Rect2(area.position.x+70+used,y,area.size.x-96-used,34),24,SOFT,false,RIGHT)
+
+## Filled chip with slanted ends.
+static func chip(c: CanvasItem, area: Rect2, value, tone := LIME, ink := NAVY, px := 24, display := false) -> void:
+	slab(c,area,tone,null,0,area.size.y*SLANT)
+	text(c,value,area.grow_individual(-6,0,-6,0),px,ink,display,CENTRE)
+
+static func meter(c: CanvasItem, area: Rect2, ratio: float, tone := LIME, back := Color("ffffff1c")) -> void:
+	var lean := area.size.y*SLANT
+	slab(c,area,back,null,0,lean)
+	var w := area.size.x*clampf(ratio,0,1)
+	if w > lean+1:
+		slab(c,Rect2(area.position,Vector2(w,area.size.y)),tone,null,0,lean)
+
+## Colour for a rating or attribute, from weak to outstanding.
+static func grade(value: float) -> Color:
+	if value >= 84: return LIME
+	if value >= 76: return Color("7fe06b")
+	if value >= 68: return Color("4fc3f7")
+	if value >= 60: return Color("ffc857")
+	return CORAL
+
+## Match rating colour, on the 1 to 10 scale.
+static func score(value: float) -> Color:
+	if value >= 8: return LIME
+	if value >= 7: return Color("7fe06b")
+	if value >= 6: return Color("ffc857")
+	return CORAL
+
+static func rating(c: CanvasItem, area: Rect2, value, tone := Color.TRANSPARENT, px := 30) -> void:
+	var back := grade(float(value)) if tone.a == 0 else tone
+	slab(c,area,back.lightened(.10),back.darkened(.10),0,area.size.y*SLANT)
+	text(c,value,area,px,NAVY,true,CENTRE)
+
+## W, D or L as a coloured square. Letters keep it readable without colour.
+static func outcome(c: CanvasItem, area: Rect2, letter: String) -> void:
+	var tone: Color = {"W":Color("49c96d"),"D":Color("7489ab"),"L":Color("e8584f")}.get(letter,Color("ffffff14"))
+	rounded(c,area,tone,5)
+	if letter in ["W","D","L"]:
+		text(c,letter,area,roundi(area.size.y*.72),WHITE,false,CENTRE)
+
+## Two-sided comparison bar that grows outwards from the middle.
+static func duel(c: CanvasItem, area: Rect2, left: float, right: float, a: Color, b: Color) -> void:
+	var half := area.size.x*.5-4
+	var top := maxf(left+right,.0001)
+	var y := area.position.y
+	var h := area.size.y
+	var mid := area.position.x+area.size.x*.5
+	c.draw_rect(Rect2(mid-4-half,y,half,h),Color("ffffff18"))
+	c.draw_rect(Rect2(mid+4,y,half,h),Color("ffffff18"))
+	c.draw_rect(Rect2(mid-4-half*left/top,y,half*left/top,h),a)
+	c.draw_rect(Rect2(mid+4,y,half*right/top,h),b)
+
+## Readable version of a club colour on the dark interface.
+static func vivid(tone: Color) -> Color:
+	if tone.get_luminance() > .34:
+		return tone
+	return Color.from_hsv(tone.h,minf(tone.s,.72),maxf(tone.v,.96)) if tone.s > .12 else Color("d5def0")
+
+# ---- prompts ----
+
+const PAD := {"A":"58b947","B":"e5483c","X":"2f7fe6","Y":"efa92a"}
+
+## Draws one controller button or key and returns its width.
+## `plain` draws a letter as a keyboard key even when a pad button shares it.
+static func glyph(c: CanvasItem, key: String, at: Vector2, size := 34.0, plain := false) -> float:
+	var middle := at+Vector2(size,size)*.5
+	if PAD.has(key) and not plain:
+		c.draw_circle(middle,size*.5,Color(PAD[key]),true,-1,true)
+		c.draw_arc(middle,size*.5-1,PI*1.05,PI*1.95,24,Color("ffffff70"),2,true)
+		text(c,key,Rect2(at,Vector2(size,size)),roundi(size*.74),WHITE,false,CENTRE)
+		return size
+	if key in ["LS","DPAD"]:
+		c.draw_circle(middle,size*.5,Color("23406f"),true,-1,true)
+		if key == "LS":
+			c.draw_circle(middle,size*.30,WHITE,true,-1,true)
+		else:
+			c.draw_rect(Rect2(middle-Vector2(size*.10,size*.30),Vector2(size*.20,size*.60)),SOFT)
+			c.draw_rect(Rect2(middle-Vector2(size*.30,size*.10),Vector2(size*.60,size*.20)),SOFT)
+		return size
+	if key in ["LB","RB","LT","RT","START","VIEW"]:
+		var wide := glyph_width(key,size)
+		rounded(c,Rect2(at,Vector2(wide,size)),Color("23406f"),size*.34,Color("8fa9d4"),2)
+		text(c,key,Rect2(at,Vector2(wide,size-1)),roundi(size*.60),WHITE,false,CENTRE)
+		return wide
+	var width := maxf(size,measure(key,roundi(size*.64))+size*.56)
+	rounded(c,Rect2(at,Vector2(width,size)),Color("eaf1ff"),size*.20,Color("8fa9d4"),2)
+	text(c,key,Rect2(at,Vector2(width,size-1)),roundi(size*.64),NAVY,false,CENTRE)
+	return width
+
+static func glyph_width(key: String, size := 34.0) -> float:
+	if PAD.has(key) or key in ["LS","DPAD"]:
+		return size
+	return maxf(size,measure(key,roundi(size*.64))+size*.56)
+
+# ---- icons ----
+
+## Line icons on a 48 unit grid, drawn around `at`.
+static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := WHITE) -> void:
+	var k := size/48.0
+	var w := maxf(2.0,3.4*k)
+	var pt := func(x: float, y: float) -> Vector2: return at+Vector2(x-24,y-24)*k
+	var line := func(points: Array) -> void:
+		var out := PackedVector2Array()
+		for i in range(0,points.size(),2):
+			out.append(pt.call(points[i],points[i+1]))
+		c.draw_polyline(out,tone,w,true)
+		for p in [out[0],out[-1]]:
+			c.draw_circle(p,w*.5,tone,true,-1,true)
+	var ring := func(x: float, y: float, r: float, from := 0.0, to := TAU) -> void:
+		c.draw_arc(pt.call(x,y),r*k,from,to,40,tone,w,true)
+	var dot := func(x: float, y: float, r: float) -> void:
+		c.draw_circle(pt.call(x,y),r*k,tone,true,-1,true)
+	match id:
+		"ball":
+			ring.call(24,24,18)
+			line.call([24,16,31.5,21.5,28.6,30.4,19.4,30.4,16.5,21.5,24,16])
+			for spoke in [[24,16,24,6.5],[31.5,21.5,40,18.5],[28.6,30.4,34,38],[19.4,30.4,14,38],[16.5,21.5,8,18.5]]:
+				line.call(spoke)
+		"calendar":
+			line.call([8,12,40,12,40,41,8,41,8,12])
+			line.call([8,21,40,21])
+			line.call([16,7,16,14])
+			line.call([32,7,32,14])
+			for x in [16,24,32]:
+				dot.call(x,28,2.2)
+			for x in [16,24]:
+				dot.call(x,35,2.2)
+		"transfer":
+			line.call([8,17,38,17])
+			line.call([30,9,39,17,30,25])
+			line.call([40,32,10,32])
+			line.call([18,24,9,32,18,40])
+		"tactics":
+			line.call([7,8,41,8,41,40,7,40,7,8])
+			ring.call(16,30,4.5)
+			line.call([29,13,36,20])
+			line.call([36,13,29,20])
+			line.call([20,26,27,31,34,28])
+			line.call([30,33.5,35,28,28.5,25])
+		"shirt":
+			line.call([17,8,8,13,5,23,12,25,12,41,36,41,36,25,43,23,40,13,31,8])
+			ring.call(24,7,7.2,0,PI)
+		"globe":
+			ring.call(24,24,18)
+			line.call([6,24,42,24])
+			for side in [-1,1]:
+				var arc := []
+				for i in 13:
+					var t := -PI/2+PI*i/12
+					arc.append_array([24+side*8.5*cos(t),24+18*sin(t)])
+				line.call(arc)
+			line.call([9,15,39,15])
+			line.call([9,33,39,33])
+		"trophy":
+			line.call([14,7,34,7,33,19,30,26,24,30,18,26,15,19,14,7])
+			ring.call(12,14,5.6,PI*.45,PI*1.62)
+			ring.call(36,14,5.6,-PI*.62,PI*.55)
+			line.call([24,30,24,36])
+			line.call([15,41,33,41])
+			line.call([19,36,29,36])
+		"chart":
+			line.call([7,7,7,41,41,41])
+			line.call([13,32,21,23,28,28,40,13])
+			line.call([32,12,40.5,12.5,40.5,21])
+		"save":
+			line.call([8,8,33,8,40,15,40,40,8,40,8,8])
+			line.call([15,8,15,18,30,18,30,8])
+			line.call([15,40,15,27,33,27,33,40])
+		"gear":
+			ring.call(24,24,6.2)
+			for i in 8:
+				var a := i*PI/4
+				line.call([24+13*cos(a),24+13*sin(a),24+19*cos(a),24+19*sin(a)])
+			ring.call(24,24,13)
+		"pad":
+			line.call([14,14,34,14,40,18,44,34,40,39,35,37,30,31,18,31,13,37,8,39,4,34,8,18,14,14])
+			line.call([16,18,16,26])
+			line.call([12,22,20,22])
+			dot.call(33,19,2.3)
+			dot.call(29,24,2.3)
+		"exit":
+			line.call([26,8,9,8,9,40,26,40])
+			line.call([20,24,41,24])
+			line.call([33,15,42,24,33,33])
+		"news":
+			line.call([7,10,34,10,34,40,11,40,7,36,7,10])
+			line.call([34,18,41,18,41,36,37,40,33,40])
+			line.call([13,18,28,18])
+			line.call([13,25,28,25])
+			line.call([13,32,22,32])
+		"target":
+			ring.call(24,24,18)
+			ring.call(24,24,10)
+			dot.call(24,24,3.4)
+		"forward":
+			line.call([9,12,22,24,9,36])
+			line.call([23,12,36,24,23,36])
+			line.call([41,12,41,36])
+		"person":
+			ring.call(24,15,8)
+			line.call([8,41,9,34,15,29,33,29,39,34,40,41])
+		"people":
+			ring.call(18,16,7)
+			line.call([5,40,6,33,11,29,25,29,30,33,31,40])
+			ring.call(34,17,5.4,-PI*.75,PI*.65)
+			line.call([36,29,41,32,43,39])
+		"search":
+			ring.call(21,21,13)
+			line.call([31,31,41,41])
+		"star":
+			var star := []
+			for i in 11:
+				var r := 19.0 if i%2==0 else 8.2
+				star.append_array([24+r*sin(i*PI/5),25-r*cos(i*PI/5)])
+			line.call(star)
+		"medal":
+			ring.call(24,31,11)
+			line.call([17,22,11,6,20,6,24,14,28,6,37,6,31,22])
+		"clock":
+			ring.call(24,24,18)
+			line.call([24,13,24,24,32,29])
+		"whistle":
+			ring.call(17,29,11)
+			line.call([17,18,42,18,42,26,27.5,26])
+			line.call([24,8,26,12])
+			line.call([33,7,32,12])
+			dot.call(17,29,3)
+		"cone":
+			line.call([20,8,28,8,37,38,11,38,20,8])
+			line.call([17,20,31,20])
+			line.call([14,29,34,29])
+			line.call([6,41,42,41])
+		"plus":
+			line.call([24,9,24,39])
+			line.call([9,24,39,24])
+		"file":
+			line.call([10,6,30,6,38,14,38,42,10,42,10,6])
+			line.call([29,6,29,15,38,15])
+			line.call([16,24,32,24])
+			line.call([16,32,28,32])
+		"heart":
+			line.call([5,25,14,25,19,14,27,36,32,25,43,25])
+		"speed":
+			line.call([5,16,17,16])
+			line.call([3,25,14,25])
+			line.call([7,34,18,34])
+			line.call([24,9,40,24,24,39])
+		"shield":
+			line.call([24,6,40,11,39,27,24,42,9,27,8,11,24,6])
+		"stadium":
+			line.call([5,18,24,10,43,18,43,34,24,41,5,34,5,18])
+			line.call([12,22,24,17,36,22,36,30,24,34,12,30,12,22])
+		"swap":
+			line.call([15,40,15,9])
+			line.call([7,17,15,8,23,17])
+			line.call([33,8,33,39])
+			line.call([25,31,33,40,41,31])
+
+static func chevron(c: CanvasItem, at: Vector2, size := 9.0, tone := WHITE, width := 3.4) -> void:
+	c.draw_polyline(PackedVector2Array([at+Vector2(-size*.5,-size),at+Vector2(size*.5,0),at+Vector2(-size*.5,size)]),tone,width,true)

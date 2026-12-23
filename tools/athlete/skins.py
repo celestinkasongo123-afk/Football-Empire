@@ -2,7 +2,8 @@
 import os
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, gaussian_filter1d
+from scipy.ndimage import gaussian_filter
+from scipy.spatial import cKDTree
 from body import BONES
 from proxy import Proxy
 from raster import Raster, bilinear, dilate, noise
@@ -13,7 +14,7 @@ FACE = (8, 8, 724, 1372)
 NECK = (8, 1390, 288, 140)
 MOUTH = (740, 1180, 276, 206)
 TEETH = (740, 1396, 276, 132)
-EYES = [(740, 8, 276, 276), (740, 292, 276, 276), (740, 576, 276, 276)]
+EYES = [(740, 8 + 284 * i, 276, 276) for i in range(4)]
 SOURCE = {"face": (.638, .146, .997, .8205), "neck": (.250, .845, .512, .980), "mouth": (.754, .008, .928, .140)}
 
 SETS = {
@@ -23,7 +24,9 @@ SETS = {
     "dark": "skins/young_african_male/young_darkskinned_male_diffuse.png",
     "deep": "skins/middleage_african_male/middleage_darkskinned_male_diffuse.png",
 }
-EYE_COLOURS = ["eyes/materials/brown_eye.png", "eyes/materials/bluegreen_eye.png", "eyes/materials/green_eye.png"]
+EYE_SOURCE = "eyes/materials/green_eye.png"
+# Shadow and light of each iris: dark brown, blue-grey, green-grey, hazel.
+IRISES = [("#24130b", "#7a4f2c"), ("#27394a", "#93adbf"), ("#2e3a2c", "#8f9b74"), ("#2c1a0c", "#8c6334")]
 
 
 def smoothstep(a, b, x):
@@ -61,6 +64,23 @@ def save(path, array):
         image.save(path, optimize=True)
 
 
+def iris(path, size, low, high):
+    """Recolour the painted iris. The source greens are far too saturated."""
+    image = np.asarray(Image.open(path).convert("RGB").resize((size, size), Image.LANCZOS), float) / 255
+    tone = lambda code: np.array([int(code[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+    lum = image.mean(-1)
+    yy, xx = np.mgrid[0:size, 0:size] + .5
+    for cx, cy in ((.2895, .7070), (.7055, .2970)):
+        r = np.hypot(xx / size - cx, yy / size - cy) / .1165
+        inside = smoothstep(1.03, .93, r)[..., None]
+        # Fibres brighten towards the pupil and end in a dark outer ring.
+        t = np.clip((lum - .16) / .30, 0, 1) * .75 + .30 * smoothstep(.95, .45, r)
+        colour = tone(low) + (tone(high) - tone(low)) * np.clip(t, 0, 1)[..., None]
+        colour = colour * (1 - .55 * smoothstep(.80, .99, r))[..., None] * smoothstep(.27, .35, r)[..., None]
+        image = image * (1 - inside) + colour * inside
+    return image
+
+
 class HeadAtlas:
     def __init__(self, body, pack):
         self.body, self.pack = body, pack
@@ -77,6 +97,7 @@ class HeadAtlas:
         self.raster = Raster(np.array(corners), *HEAD_SIZE)
         self.points = self.raster.field(np.array(points))
         self.mask = self.raster.mask
+        self.edge = None
         self._landmarks()
 
     def _landmarks(self):
@@ -102,7 +123,7 @@ class HeadAtlas:
         p = self.points
         forehead = self.mask & (np.abs(p[..., 0]) < .035) & (np.abs(p[..., 1] - self.eye[1] - .045) < .012) & (p[..., 2] < -.10)
         tone = skin[forehead].mean(0)
-        cover = np.clip(self.scalp_region() * 1.15, 0, 1)
+        cover = smoothstep(-.016, -.004, self.hairline(p)) * self.mask
         if key in ("dark", "deep"):
             # Painted hair strays below the ears and across the temples.
             painted = smoothstep(.88, .60, gaussian_filter(skin.mean(-1), 2) / tone.mean())
@@ -118,10 +139,8 @@ class HeadAtlas:
             window = (slice(rect[1] - 8, rect[1] + rect[3] + 6), slice(rect[0] - 8, rect[0] + rect[2] + 6))
             skin[window] = np.where(self.mask[window][..., None], skin[window], tone)
         face = dilate(skin, self.mask, 6)
-        for index, eye in enumerate(EYE_COLOURS):
-            x, y, w, h = EYES[index]
-            image = Image.open(os.path.join(self.pack, eye)).convert("RGB").resize((w, h), Image.LANCZOS)
-            face[y:y + h, x:x + w] = np.asarray(image, float) / 255
+        for (x, y, w, h), (low, high) in zip(EYES, IRISES):
+            face[y:y + h, x:x + w] = iris(os.path.join(self.pack, EYE_SOURCE), w, low, high)
         x, y, w, h = TEETH
         # Individual teeth: thin shadows between crowns, darker towards the gum.
         crown = np.abs(np.sin(np.arange(w) / w * np.pi * 14)) ** .35
@@ -138,33 +157,44 @@ class HeadAtlas:
 
     def scalp_at(self, p):
         """Anatomical hair-bearing area with temples, sideburns and nape."""
+        return smoothstep(-.005, .006, self.hairline(p))
+
+    def hairline(self, p):
+        """Metres inside the hair-bearing area, negative on bare skin. It varies
+        evenly, so a coarse mesh can carry it and still cut a clean line."""
+        if self.edge is None:
+            inside = self._hair(self.points) > 0
+            rim = []
+            for a, b in ((np.s_[1:], np.s_[:-1]), (np.s_[:, 1:], np.s_[:, :-1])):
+                flip = (inside[a] != inside[b]) & self.mask[a] & self.mask[b]
+                rim.append((self.points[a][flip] + self.points[b][flip]) * .5)
+            self.edge = cKDTree(np.concatenate(rim))
+        away = self.edge.query(p.reshape(-1, 3), workers=-1)[0].reshape(p.shape[:-1])
+        return np.where(self._hair(p) > 0, away, -away)
+
+    def _hair(self, p):
         x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
         top = self.eye[1]
-        # Hairline height across the forehead, receding slightly at the temples.
-        line = top + .068 - .012 * smoothstep(.0, .030, x) + .020 * smoothstep(.030, .052, x) - .090 * smoothstep(.055, .071, x)
-        front = smoothstep(-.004, .006, y - line)
-        side = smoothstep(-.050, -.030, z)
-        # Behind the forehead plane everything above the nape is hair.
+        # Height across the forehead, receding slightly at the temples.
+        line = lambda x: top + .066 + .009 * smoothstep(.012, .047, x) - .090 * smoothstep(.054, .0765, x)
+        front = y - line(x)
+        # Behind the ears everything above the nape is hair.
         nape = top - .064 - .012 * smoothstep(.02, .05, x)
-        back = smoothstep(-.006, .010, y - nape) * smoothstep(-.012, .010, z)
-        burn = smoothstep(.0, .008, z + .064) * smoothstep(.0, .010, -z + .004) * smoothstep(-.018, -.006, y - top) * (x > .06)
-        ear = (x > .0795) & (np.abs(y - top + .018) < .042) & (np.abs(z + .012) < .034)
-        area = np.maximum.reduce([front, back * np.maximum(side, smoothstep(.0, .01, z)), burn])
-        return np.where(ear, 0, area)
+        back = np.minimum(y - nape, z + .001)
+        burn = np.minimum.reduce([z + .056, .004 - z, y - top + .014, x - .060])
+        ear = np.minimum.reduce([x - .0795, .042 - np.abs(y - top + .018), .034 - np.abs(z + .012)])
+        return np.minimum(np.maximum.reduce([front, back, burn]), -ear)
 
     def masks(self):
         """R scalp hair, G beard, B moustache and goatee, A brows."""
         size = HEAD_SIZE[::-1]
-        dark = load(os.path.join(self.pack, SETS["dark"]))[..., :3]
-        x0, y0, x1, y1 = SOURCE["face"]
-        u = x0 + (np.arange(FACE[2]) + .5) / FACE[2] * (x1 - x0)
-        v = 1 - (y1 - (np.arange(FACE[3]) + .5) / FACE[3] * (y1 - y0))
-        lum = bilinear(dark, *np.meshgrid(u, v)).mean(-1)
-        strands = np.zeros(size)
-        strands[FACE[1]:FACE[1] + FACE[3], FACE[0]:FACE[0] + FACE[2]] = smoothstep(.23, .08, lum)
-        region = self.scalp_region()
         fine = noise(size, 2.3, 4)
-        scalp = np.clip(region * (.35 + .75 * strands) * (.86 + .28 * fine), 0, 1)
+        # Fine stubble keeps skin showing between the hairs of a close cut.
+        stubs = gaussian_filter(np.random.default_rng(7).random(size), (1.5, .8), mode="wrap")
+        stubs = np.clip(.5 + (stubs - stubs.mean()) / stubs.std() * .22, 0, 1)
+        # Close cuts fade in over the first two centimetres.
+        region = self.mask * smoothstep(-.004, .010, self.hairline(self.points)) * (.45 + .55 * smoothstep(.0, .026, self.hairline(self.points)))
+        scalp = np.clip(region * (.72 + .22 * fine) * (.66 + .62 * stubs), 0, 1)
 
         p = self.points
         x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
@@ -174,13 +204,16 @@ class HeadAtlas:
         # Cheek line falls from the sideburn to the corner of the mouth.
         cheek = np.interp(z, [-.150, -.128, -.085, -.050, -.020], [my + .004, my + .010, my + .028, my + .052, eye + .004]) + wob
         low = np.interp(z, [-.150, -.10, -.05, -.02], [self.chin_y - .006, self.chin_y - .004, self.chin_y + .010, self.chin_y + .034]) + wob
-        jaw = smoothstep(.004, -.010, y - cheek) * smoothstep(-.006, .010, y - low) * smoothstep(.012, -.006, z + .012)
+        jaw = smoothstep(.004, -.010, y - cheek) * smoothstep(-.006, .010, y - low) * smoothstep(.008, -.010, z + .026)
         lips = np.exp(-((x / .0285) ** 4 + ((y - my) / .0105) ** 4))
         soul = smoothstep(.004, .011, x) * np.exp(-(((y - my + .0165) / .0055) ** 2)) * (x < .022)
         beard = np.clip(jaw * (1 - lips) * (1 - .55 * soul), 0, 1)
-        tache = smoothstep(.0335, .026, x) * smoothstep(my + .0015, my + .0055, y) * smoothstep(my + .0215, my + .0165, y + .10 * np.maximum(0, x - .012)) * (z < -.10)
-        around = smoothstep(.034, .029, x) * smoothstep(.022, .027, x) * (y < my + .012) * (y > my - .024)
-        goat = np.maximum(smoothstep(.026, .020, x) * smoothstep(my - .010, my - .016, y) * smoothstep(self.chin_y - .008, self.chin_y + .002, y), around) * (z < -.095)
+        slope = .34 * np.maximum(0, x - .007)
+        tache = smoothstep(.0335, .025, x) * smoothstep(my + .0010, my + .0055, y + .6 * slope) * smoothstep(my + .0215, my + .0150, y + slope + wob * .4) * (z < -.10)
+        # A ring around the mouth that fills the chin, clear of the lips.
+        blob = lambda rx, ry, cy, k: ((x / rx) ** k + (np.abs(y - cy + wob * .35) / ry) ** k) ** (1 / k)
+        goat = smoothstep(1.10, .78, blob(.0315, .0350, my - .0150, 2.15)) * smoothstep(.88, 1.12, blob(.0258, .0118, my - .0015, 2.2))
+        goat = goat * (1 - .6 * soul) * (y < my + .012) * (z < -.095)
         hairs = np.clip(.52 + .9 * (noise(size, 2.0, 21) - .5) + .5 * (noise(size, 5.0, 22) - .5), 0, 1)
         grow = lambda m: np.clip(m * 1.45 - .45 * (1 - hairs) * (m < .98), 0, 1) * (.62 + .45 * hairs)
         out = np.stack([scalp, grow(beard), grow(np.clip(np.maximum(tache, goat), 0, 1)), self.brows()], -1)

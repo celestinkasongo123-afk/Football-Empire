@@ -9,6 +9,9 @@ var zoom := 1.0:
 	set(value):
 		zoom = clampf(value, 0.75, 1.30)
 var replay_speed := 0.65
+# Training drills keep a fixed point, such as the goal, in the picture.
+var anchor := Vector3.ZERO
+var hold := 0.0
 var _last := ""
 var _target := Vector3.ZERO
 
@@ -92,6 +95,10 @@ func _frame(game, dt: float) -> void:
 			location = Vector3(focus.x * 0.88, 14.8 + spread * 0.6, minf(42, focus.z + 25))
 			fov = 41 + minf(20, spread * 0.65)
 	if game.camera_name not in ["Chase", "Pro"]:
+		if hold > 0:
+			var shift := (anchor - focus) * hold
+			focus += shift
+			location += shift * Vector3(.8, 0, .55)
 		# Back the virtual operator away as needed so a long pass doesn't
 		# strand a player-career user off-screen, even at maximum zoom.
 		var direction := location.direction_to(focus)

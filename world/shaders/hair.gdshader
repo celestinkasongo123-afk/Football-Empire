@@ -29,9 +29,15 @@ void fragment() {
 	if (cap) {
 		vec3 near = texture(strands, UV * mix(vec2(7., 9.), vec2(5., 7.5), curl)).rgb;
 		vec3 far = texture(strands, UV * vec2(2.4, 3.6)).rgb;
-		lum = mix(near.r, near.g, curl) * .75 + far.b * .35;
-		// Thin out where the cut fades into the scalp.
-		mask = smoothstep(-.05, .30, state.b - .42 * near.g * (1. - smoothstep(.25, .75, state.b)));
+		lum = mix(near.r * .92 + far.b * .12, near.g * .75 + far.b * .35, curl);
+		// Thin out where the cut fades into the scalp, then end at the hairline.
+		float grit = clamp((texture(strands, UV * vec2(15., 19.)).g - .5) * 3.2 + .5, 0., 1.);
+		mask = smoothstep(-.05, .30, state.b - .42 * grit * (1. - smoothstep(.25, .75, state.b)));
+		mask *= smoothstep(-.001, .001, (state.g - .5) * .05 - grit * .0045);
+		// Loose curls break up the outline of the cut.
+		vec3 facet = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+		float facing = max(abs(dot(NORMAL, VIEW)), abs(dot(facet, VIEW)));
+		mask *= mix(1., smoothstep(.02, .20, facing - .40 * near.g * near.g), curl);
 		vec2 slope = (vec2(texture(strands, UV * vec2(7., 9.) + vec2(.004, 0.)).g, texture(strands, UV * vec2(7., 9.) + vec2(0., .004)).g) - near.g) * mix(2., 5., curl);
 		NORMAL = normalize(NORMAL + TANGENT * slope.x + BINORMAL * slope.y);
 	} else {
@@ -63,5 +69,5 @@ void light() {
 	vec3 along = normalize((VIEW_MATRIX * vec4(0., 1., .0, 0.)).xyz);
 	along = normalize(along - NORMAL * dot(along, NORMAL));
 	float s = sqrt(max(0., 1. - pow(dot(along, h), 2.)));
-	SPECULAR_LIGHT += (color + vec3(.02)) * (pow(s, 22.) * .30 + pow(s, 80.) * .55) * gloss * clamp(nl + .15, 0., 1.) * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (color * .8 + vec3(.012)) * (pow(s, 22.) * .10 + pow(s, 80.) * .20) * gloss * clamp(nl + .15, 0., 1.) * ATTENUATION * LIGHT_COLOR;
 }

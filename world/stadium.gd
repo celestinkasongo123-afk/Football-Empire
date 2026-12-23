@@ -2,6 +2,7 @@ extends Node3D
 ## Venue facade. Seating, turf and supporters live in their own scripts.
 ## Remaining static detail is assembled from boxes and batched per group.
 const Bowl = preload("res://world/bowl.gd")
+const Training = preload("res://world/training.gd")
 const WHITE := Color("#f4fff5")
 const NAVY := Color("#142339")
 const STEEL := Color("#59708b")
@@ -99,6 +100,7 @@ func _ready() -> void:
 	steel.vertex_color_use_as_albedo = true
 	steel.roughness = .8
 	_light()
+	if venue == 6: pitch.ground = Training.GRASS
 	add_child(pitch)
 	_corner_flags()
 	_flush("Field")
@@ -106,7 +108,7 @@ func _ready() -> void:
 		_goal(side)
 	_flush("Goal")
 	_stands()
-	_technical_area()
+	if venue != 6: _technical_area()
 	_skyline()
 	_contacts()
 	apply_quality(quality)
@@ -251,6 +253,10 @@ func _stands() -> void:
 		for i in 61:
 			for side: int in [-1,1]: _box(Vector3(i*2.-60.,.5,side*40.),Vector3(.06,1,.06),STEEL)
 		_flush("Fence")
+		var ground := Training.new()
+		add_child(ground)
+		ground.build(self,colours[0],rng.randi())
+		_glints(ground.lamps,true)
 		return
 	bowl = Bowl.new()
 	bowl.plan(venue,colours[0],colours[1])
@@ -269,7 +275,7 @@ func _stands() -> void:
 	_truss()
 	_screens()
 	if bowl.design.roof != "ring": _pylons()
-	_glints()
+	_glints(bowl.lamps,bowl.design.roof != "ring")
 	_flags()
 
 # Slim lattice above the roof edge, in the project's own zigzag motif.
@@ -343,8 +349,8 @@ func _pylons() -> void:
 	_flush("Floodlight")
 
 # Additive stars on the lamps stand in for lens glare and roof haze.
-func _glints() -> void:
-	if bowl.lamps.is_empty(): return
+func _glints(lamps: Array[Vector3], clustered: bool) -> void:
+	if lamps.is_empty(): return
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	glint_material.shader = preload("res://world/shaders/glint.gdshader")
@@ -352,11 +358,10 @@ func _glints() -> void:
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
 	batch.mesh = quad
-	batch.instance_count = bowl.lamps.size()
-	var clustered: bool = bowl.design.roof != "ring"
-	for i in bowl.lamps.size():
-		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,bowl.lamps[i]))
-		var size := 2.3 if clustered and i>=bowl.lamps.size()-160 else 5.2
+	batch.instance_count = lamps.size()
+	for i in lamps.size():
+		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,lamps[i]))
+		var size := 2.3 if clustered and i>=lamps.size()-160 else 5.2
 		batch.set_instance_custom_data(i,Color(rng.randf(),size/10.,1. if i%3==0 or clustered else .45,0))
 	glints = MultiMeshInstance3D.new()
 	glints.multimesh = batch

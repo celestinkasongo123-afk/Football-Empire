@@ -19,8 +19,11 @@ const TONES := [
 	{"base":"dark","blend":"deep","mix":.45,"tint":Color(.98,.93,.90)}]
 # Faces whose features suit each tone. Any face may still be chosen.
 const FACE_POOL := [[0,1,6,8,10,0,6],[4,5,8,10,11,1],[3,5,7,9,11],[2,3,9,7,2]]
-const HAIR_COLOURS := ["0e0b0a","1d130d","3a2416","5c351c","a27a45","8a3f1b","d8bf8c","6f6a66"]
-const HAIR_POOL := [[1,2,2,3,4,5,1],[0,1,1,2],[0,0,1,0],[0,0,0,1]]
+const HAIR_COLOURS := ["100e0d","1e1612","33261c","4a3122","94774d","673a24","cbb88f","75726f"]
+const HAIR_NAMES := ["Black","Dark brown","Brown","Chestnut","Blond","Auburn","Platinum","Silver"]
+# Iris rows in the head atlas: dark brown, blue-grey, green-grey, hazel.
+const EYES := [[1,3,0,1,2,3],[0,3,0,0,2,3],[0,0,0,3,0],[0]]
+const HAIR_POOL := [[1,2,2,3,4,1,2,3,0,1,4,2,5,3],[0,1,1,2],[0,0,1,0],[0,0,0,1]]
 # 0-3 keep the meaning stored in existing saves.
 const STYLES := [
 	{"name":"Cropped","mesh":"crop","scalp":.96,"cap":true,"curl":.0},
@@ -33,6 +36,25 @@ const STYLES := [
 	{"name":"Afro","mesh":"afro","scalp":1.0,"cap":true,"curl":1.0},
 	{"name":"Ponytail","mesh":"ponytail","scalp":.94}]
 const STYLE_POOL := [[0,1,4,0,0,4,3,6,1,8,0],[0,1,4,0,3,1,4,2,5],[0,2,0,3,7,0,2],[0,0,2,3,7,0,3]]
+# Broad regional variety for generated squads. A player's own choices always
+# win, and nobody here is modelled on a real person.
+const REGIONS := {
+	"any":{"tones":[0,1,2,3]},
+	"north":{"tones":[0,0,0,1,0,0,2,0,0]},
+	"west":{"tones":[0,0,1,2,0,3,0,2,1,0]},
+	"south":{"tones":[1,0,1,1,0,2,1,0]},
+	"maghreb":{"tones":[1,1,2,1,1,0]},
+	"africa":{"tones":[3,2,3,3,2,3]},
+	"latin":{"tones":[1,2,1,0,3,1,2,1]},
+	"asia":{"tones":[0,1,0,1],"faces":[4,10,4,8,10],"hair":[0,0,1,0],"cuts":[4,5,1,0,4,5,8,1]}}
+const NATIONS := {
+	"north":["Sweden","Norway","Denmark","Finland","Iceland","Poland","Ukraine","Russia","Czech Republic","Slovakia","Hungary","Croatia","Serbia","Slovenia","Austria","Ireland","Scotland","Wales","Northern Ireland","Romania"],
+	"west":["England","France","Germany","Netherlands","Belgium","Portugal","Switzerland","USA","United States","Canada","Australia"],
+	"south":["Spain","Italy","Greece","Turkey","Georgia","Albania","Kosovo","Bosnia and Herzegovina"],
+	"maghreb":["Morocco","Algeria","Tunisia","Egypt","Iran","Iraq","Saudi Arabia","Qatar"],
+	"africa":["Nigeria","Ghana","Senegal","DR Congo","Congo DR","Cameroon","Guinea","Côte d'Ivoire","Mali","Gambia","South Africa","Jamaica"],
+	"latin":["Brazil","Colombia","Uruguay","Argentina","Chile","Peru","Ecuador","Paraguay","Mexico","Costa Rica","Honduras","Guatemala","Panama"],
+	"asia":["Japan","South Korea","Uzbekistan"]}
 const BOOTS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0"]
 const ACCENTS := ["e9edf5","15161f","15161f","f7f4ea","0b1a3a","ffffff"]
 const PATTERNS := ["chevron","yoke","sleeves","stripe","band","hoops","plain"]
@@ -72,21 +94,40 @@ static func shader(key: String) -> ShaderMaterial:
 static func pick(pool: Array, seed_id: int):
 	return pool[posmod(seed_id,pool.size())]
 
+static func region(nation: String) -> Dictionary:
+	for key in NATIONS:
+		if nation in NATIONS[key]:
+			return REGIONS[key]
+	return REGIONS.any
+
+# People keep their looks when they change shirt number or club.
+static func identity(profile: Dictionary, fallback: int) -> int:
+	if profile.has("uid"):
+		return posmod(hash(str(profile.uid)),100003)
+	if profile.has("id"):
+		return int(profile.id)*37+11
+	return fallback
+
+static func tone_for(profile: Dictionary, who: int) -> int:
+	return pick(region(str(profile.get("nation",""))).tones,hash(who*131+7) if profile.has("nation") else who)
+
 # Everything that varies between people, resolved from the profile first and a
-# stable per-shirt seed second.
-static func resolve(seed_id: int, tone: int, hair: int, profile: Dictionary) -> Dictionary:
-	var hashed: int = hash(seed_id*7919+31)
+# stable seed second.
+static func resolve(who: int, tone: int, hair: int, profile: Dictionary) -> Dictionary:
+	var hashed: int = hash(who*7919+31)
+	var home: Dictionary = region(str(profile.get("nation","")))
 	var face: int = int(profile.get("look",-1))
 	if face < 0:
-		face = pick(FACE_POOL[tone],hashed)
+		face = pick(home.get("faces",FACE_POOL[tone]),hashed)
 	if hair < 0:
-		hair = pick(STYLE_POOL[tone],hashed/11)
+		hair = pick(home.get("cuts",STYLE_POOL[tone]),hashed/11)
 	var colour: int = int(profile.get("hair_colour",-1))
 	if colour < 0:
-		colour = pick(HAIR_POOL[tone],hashed/131)
-	return {"face":face%FACES,"tone":tone,"hair":hair%STYLES.size(),
-		"colour":Color(HAIR_COLOURS[colour%HAIR_COLOURS.size()]),
-		"eyes":pick([0,1,2,0,1],hashed/1709) if tone==0 else (2 if tone==1 and hashed%5==0 else 0),
+		colour = pick(home.get("hair",HAIR_POOL[tone]),hashed/131)
+	colour = posmod(colour,HAIR_COLOURS.size())
+	return {"face":posmod(face,FACES),"tone":tone,"hair":posmod(hair,STYLES.size()),
+		"colour":Color(HAIR_COLOURS[colour]),"colour_id":colour,
+		"eyes":0 if home.has("faces") else pick(EYES[tone],hashed/1709),
 		"vary":(posmod(hashed/3571,100)/100.0-.5) if not profile.has("look") else 0.0}
 
 static func skin_values(material: ShaderMaterial, prefix: String, look: Dictionary) -> void:
@@ -103,7 +144,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	skin_values(material,"head_",look)
 	material.set_shader_parameter("masks",image("head_masks.png"))
 	material.set_shader_parameter("detail",image("head_detail.png"))
-	material.set_shader_parameter("hair",look.colour.lerp(Color("171110"),.35))
+	material.set_shader_parameter("hair",look.colour.lerp(Color("171110"),lerpf(.36,.10,minf(1,look.colour.get_luminance()*1.5))))
 	material.set_shader_parameter("scalp",STYLES[look.hair].scalp)
 	material.set_shader_parameter("eye_row",float(look.eyes))
 	material.set_shader_parameter("sweat",sweat)

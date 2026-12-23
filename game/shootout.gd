@@ -1,4 +1,7 @@
 extends RefCounted
+## Penalty shootout: order of takers, scoring, the ball in flight and its display.
+
+const Style = preload("res://ui/style.gd")
 
 var active = false
 var time = 0.0
@@ -57,10 +60,8 @@ func kick(app,choice):
 	active = true
 	time = 0.0
 	app.clear("kick")
-	app.rect(60,54,770,76,app.INK)
-	app.home.type(app,"%s    %d – %d    %s"%[app.home_name,scores[0],scores[1],app.rival],78,66,31,730,app.PAPER,true,HORIZONTAL_ALIGNMENT_CENTER)
-	app.rect(60,913,745,72,app.INK)
-	app.home.type(app,("SHOOT    /    " if side==0 else "SAVE    /    ")+g.lineup[taker()].name,84,925,30,690,app.LIME,true)
+	_board(app)
+	_taker_plate(app,"SHOOT" if side==0 else "SAVE")
 
 func tick(app,dt):
 	if not active: return
@@ -116,25 +117,63 @@ func panel(app):
 		p.rotation = Vector3(0,PI/2 if i==keeper else -PI/2,0)
 		p.animate(0,0.016,false)
 	g.ball.position = Vector3(41.5,0.11,0)
-	g.view.position = Vector3(33,2.15,0.55)
+	# High and tilted down, so the ball and the taker clear the buttons.
+	g.view.position = Vector3(29.8,2.9,.75)
 	g.view.fov = 32
-	g.view.look_at(Vector3(48,0.46,0))
-	app.rect(60,54,1800,116,app.INK)
-	app.home.type(app,app.home_name,96,64,37,610,app.PAPER,true)
-	app.home.type(app,app.rival,1190,64,38,630,app.PAPER,true,HORIZONTAL_ALIGNMENT_RIGHT)
-	app.home.type(app,"%d   –   %d"%scores,700,72,52,520,app.LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
-	for t in 2:
-		var start = maxi(0,attempts[0].size()-5)
-		for k in 5:
-			var idx = start+k
-			var colour = Color("385471")
-			if idx<attempts[t].size(): colour = app.LIME if attempts[t][idx] else Color("fc605c")
-			app.rect(98+t*1210+k*105,136,91,10,colour)
-	var phase = "SUDDEN DEATH" if attempts[1].size()>=5 else "KICK %d OF 5"%(attempts[side].size()+1)
-	app.rect(0,814,1920,266,app.INK)
-	app.home.type(app,phase+"   /   "+app.game.lineup[taker()].name+("   •   Choose your shot" if side==0 else "   •   Choose your dive"),110,827,32,1690,app.LIME,true,HORIZONTAL_ALIGNMENT_CENTER)
+	g.view.look_at(Vector3(52.5,-.62,-.1))
+	_board(app)
+	var sudden = attempts[1].size()>=5
+	app.paint(0,0,1920,1080,func(s):
+		Style.fade(s,Rect2(0,760,1920,320),Color("030c2200"),Color("030c22f2"),true)
+		Style.text(s,"CHOOSE YOUR SHOT" if side==0 else "CHOOSE YOUR DIVE",Rect2(560,812,800,60),56,Style.WHITE,true,Style.CENTRE)
+		Style.text(s,last if last!="" else "Five kicks each, then sudden death",Rect2(360,868,1200,36),26,Style.SOFT,false,Style.CENTRE))
+	_taker_plate(app,"SUDDEN DEATH" if sudden else "KICK %d OF 5"%(attempts[side].size()+1))
 	for i in 3:
-		var b = app.button(["Left","Centre","Right"][i],889,kick.bind(app,i),392+i*390,355,76)
-		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var b = app.button(["Left","Centre","Right"][i],912,kick.bind(app,i),560+i*272,256,84)
+		b.centred = true
+		b.px = 40
+		b.accessibility_name = ["Left","Centre","Right"][i]
 		if i==1: b.grab_focus()
-	app.home.type(app,last if last!="" else "Five kicks each   •   Sudden death if level",100,987,28,1720,app.DIM,false,HORIZONTAL_ALIGNMENT_CENTER)
+	var bar = app.home.Prompts.new()
+	bar.items = [["DPAD","Aim"],["A","Shoot" if side==0 else "Dive"]]
+	app.put(bar,780,1014,380,44)
+
+## Score, names and the last five kicks of each side.
+func _board(app):
+	var g = app.game
+	app.paint(480,40,960,150,func(s):
+		var lean = 92*Style.SLANT
+		Style.slab(s,Rect2(0,0,960,92),Color("0f2f63f4"),Color("07193af8"),0,lean)
+		Style.slab(s,Rect2(384,0,192,92),Color("e0ff8a"),Color("b4ec24"),0,lean)
+		Style.text(s,"%d – %d"%scores,Rect2(384,0,192,92),70,Style.NAVY,true,Style.CENTRE)
+		for t in 2:
+			app.matchday.emblem(app,s,t,Rect2(34 if t==0 else 860,12,64,68))
+			Style.text(s,[app.home_name,app.rival][t].to_upper(),Rect2(112 if t==0 else 592,0,256,92),38,Style.WHITE,true,Style.LEFT if t==0 else Style.RIGHT)
+			Style.slab(s,Rect2(0 if t==0 else 562,92,398,6),g.kits[t].shirt,null,0,6*Style.SLANT)
+			var start = maxi(0,attempts[0].size()-5) if attempts[0].size()>5 else 0
+			for k in 5:
+				var at = Vector2((70 if t==0 else 646)+k*62,126)
+				var idx = start+k
+				if idx>=attempts[t].size():
+					s.draw_circle(at,16,Color("07193ad0"),true,-1,true)
+					s.draw_arc(at,16,0,TAU,32,Color("ffffff80"),2.4,true)
+				elif attempts[t][idx]:
+					s.draw_circle(at,17,Color("49c96d"),true,-1,true)
+					s.draw_polyline(PackedVector2Array([at+Vector2(-8,1),at+Vector2(-2,7),at+Vector2(8,-7)]),Color.WHITE,4,true)
+				else:
+					s.draw_circle(at,17,Color("e8584f"),true,-1,true)
+					for way in [-1,1]: s.draw_line(at+Vector2(-7,-7*way),at+Vector2(7,7*way),Color.WHITE,4,true))
+	app.paint(60,56,380,60,func(s): Style.chip(s,Rect2(0,0,Style.measure("PENALTIES",36,true)+66,56),"PENALTIES",Style.LIME,Style.NAVY,36,true))
+
+func _taker_plate(app,heading):
+	var g = app.game
+	var i = taker()
+	var card = app.paint(60,846,470,180,func(s):
+		var kit = g.kits[i/11]
+		Style.slab(s,Rect2(0,60,470,120),Color("0f2f63f4"),Color("07193af8"),0,120*Style.SLANT)
+		Style.slab(s,Rect2(0,60,176,120),kit.shirt,kit.shirt.darkened(.25),0,120*Style.SLANT)
+		app.Face.paint(s,Rect2(-4,10,170,170),app.faces,g.lineup[i],kit)
+		Style.text(s,heading,Rect2(192,72,250,34),27,Style.LIME,true)
+		Style.text(s,g.lineup[i].name.to_upper(),Rect2(188,100,256,46),40,Style.WHITE,true)
+		Style.text(s,"Finishing %d"%g.attributes[i].finishing,Rect2(186,142,240,30),23,Style.SOFT))
+	app.follow_faces(card)

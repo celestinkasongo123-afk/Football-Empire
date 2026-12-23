@@ -4,6 +4,8 @@ const BLADES := 42000
 const SPAN := 15.0
 # Above this lens height a blade is thinner than a pixel at 1080p.
 const LENS_LIMIT := 7.5
+# Turf beyond the lines. The practice ground needs far more of it.
+var ground := Vector2(136,96)
 var surface := ShaderMaterial.new()
 var blade_material := ShaderMaterial.new()
 var blades: MultiMeshInstance3D
@@ -14,7 +16,7 @@ func _ready() -> void:
 	name = "Pitch"
 	var field := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(136,96)
+	plane.size = ground
 	field.mesh = plane
 	surface.shader = preload("res://world/shaders/turf.gdshader")
 	surface.set_shader_parameter("turf",preload("res://art/turf.png"))

@@ -1,0 +1,464 @@
+extends RefCounted
+## Match screens: pre-match titles, the on-pitch display, pause, replay and
+## full time. main.gd owns the match and forwards to the functions here.
+
+const Style = preload("res://ui/style.gd")
+const Flag = preload("res://ui/flag.gd")
+const Art = preload("res://ui/art.gd")
+const LIME = Style.LIME
+const WHITE = Style.WHITE
+const SOFT = Style.SOFT
+const NAVY = Style.NAVY
+
+## One line message under the score. Redraws only when the words change.
+class Toast extends Control:
+	var text := "":
+		set(value):
+			if text != value:
+				text = value
+				queue_redraw()
+	func _ready():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw():
+		if text == "": return
+		var wide := minf(size.x,Style.measure(text,34,true)+88)
+		var area := Rect2((size.x-wide)*.5,0,wide,size.y)
+		Style.slab(self,area,Color("0f2f63f2"),Color("07193aF2"),0,size.y*Style.SLANT)
+		Style.slab(self,Rect2(area.position,Vector2(26,size.y)),LIME,null,0,size.y*Style.SLANT)
+		Style.text(self,text,area.grow_individual(-36,0,-18,0),34,WHITE,true,Style.CENTRE)
+
+# ---- shared pieces ----
+
+func competition(a) -> String:
+	if a.drill: return "CROSSING PRACTICE"
+	if not a.cup_fixture.is_empty():
+		return "NATIONAL CUP" if a.cup_fixture.key==a.career.competition_key else a.cup_fixture.key.to_upper()
+	if a.game.mode=="quick": return "EXHIBITION"
+	return a.career.Universe.titles[a.career.league_id].to_upper()
+
+## Worked out at kick-off and kept on the match, because the career has moved
+## on by the time the result is shown.
+func round_label(a,mode="") -> String:
+	if mode=="": return a.game.get_meta("stage","")
+	if mode=="quick" or a.drill: return ""
+	if not a.cup_fixture.is_empty():
+		var cup = a.career.cups.get(a.career.season,{}).get(a.cup_fixture.key,{})
+		return {8:"QUARTER-FINAL",4:"SEMI-FINAL",2:"FINAL"}.get(cup.get("teams",[]).size(),"KNOCKOUT")
+	return "ROUND %d"%a.career.week
+
+## Club badge, or the flag in a national fixture.
+func emblem(a,s,side,area):
+	if a.cup_fixture.has("country"):
+		var high = minf(area.size.y*.66,area.size.x/1.5)
+		Flag.paint(s,Rect2(area.position.x+(area.size.x-high*1.5)*.5,area.position.y+(area.size.y-high)*.5,high*1.5,high),[a.home_name,a.rival][side])
+	else:
+		a.home.paint_crest(s,a.match_ids[side],area)
+
+func shirt_number(g,i) -> int:
+	return int(g.lineup[i].get("shirt",g.lineup[i].number)) if g.lineup.size()>i else i%11+1
+
+func player_name(a,i) -> String:
+	return a.game.lineup[i].name if a.game.lineup.size()==22 else "Player %02d"%(i%11+1)
+
+func surname(value:String) -> String:
+	return value.get_slice(" ",value.get_slice_count(" ")-1)
+
+## Goals as readable lines for one side, own goals credited to the scorer's rivals.
+func scorers(a,side) -> Array:
+	var rows = {}
+	for item in a.game.incidents:
+		if item.kind not in ["goal","own_goal"]: continue
+		var team = item.player/11
+		if item.kind=="own_goal": team = 1-team
+		if team!=side: continue
+		var who = item.get("name","No. %d"%(item.player%11+1))+(" (OG)" if item.kind=="own_goal" else "")
+		if not rows.has(who): rows[who] = []
+		rows[who].append("%d′"%item.minute)
+	return rows.keys().map(func(k): return [k,", ".join(rows[k])])
+
+## Figures compared on the pause and full-time cards: label, ours, theirs, unit.
+func figures(g) -> Array:
+	var total = g.time_on_ball[0]+g.time_on_ball[1]
+	var share = roundi(100*g.time_on_ball[0]/total) if total>0 else 50
+	var sums = [{},{}]
+	for i in g.stats.size():
+		for key in ["on_target","completed","tackles","interceptions","xg"]:
+			sums[i/11][key] = sums[i/11].get(key,0)+g.stats[i][key]
+	var accuracy = [0,1].map(func(t): return roundi(100.0*sums[t].completed/g.passes[t]) if g.passes[t] else 0)
+	return [["Possession",share,100-share,"%"],["Shots",g.shots[0],g.shots[1],""],["On target",sums[0].on_target,sums[1].on_target,""],
+		["Expected goals",snappedf(sums[0].xg,.01),snappedf(sums[1].xg,.01),""],["Passes",g.passes[0],g.passes[1],""],
+		["Pass accuracy",accuracy[0],accuracy[1],"%"],["Tackles",sums[0].tackles,sums[1].tackles,""],
+		["Saves",g.saves[0],g.saves[1],""],["Fouls",g.fouls[0],g.fouls[1],""],["Interceptions",sums[0].interceptions,sums[1].interceptions,""]]
+
+func tones(g) -> Array:
+	var a = Style.vivid(g.kits[0].shirt)
+	var b = Style.vivid(g.kits[1].shirt)
+	if a.is_equal_approx(b) or Vector3(a.r-b.r,a.g-b.g,a.b-b.b).length()<.35: b = Style.vivid(g.kits[1].trim)
+	if Vector3(a.r-b.r,a.g-b.g,a.b-b.b).length()<.35: b = Color("ffad67")
+	return [a,b]
+
+func stat_rows(s,g,area,step,from=0,count=99):
+	var rows = figures(g).slice(from,from+count)
+	var tone = tones(g)
+	for i in rows.size():
+		var y = area.position.y+i*step
+		var row = rows[i]
+		var left = ("%.2f"%row[1] if row[1] is float else str(row[1]))+row[3]
+		var right = ("%.2f"%row[2] if row[2] is float else str(row[2]))+row[3]
+		Style.text(s,left,Rect2(area.position.x,y,120,step-16),32,WHITE if row[1]>=row[2] else SOFT,true)
+		Style.text(s,right,Rect2(area.end.x-120,y,120,step-16),32,WHITE if row[2]>=row[1] else SOFT,true,Style.RIGHT)
+		Style.text(s,row[0],Rect2(area.position.x+120,y,area.size.x-240,step-16),25,SOFT,false,Style.CENTRE)
+		Style.duel(s,Rect2(area.position.x,y+step-17,area.size.x,7),row[1],row[2],tone[0],tone[1])
+
+## Crests, names and score across a plate.
+func score_plate(a,s,area,px=96):
+	var g = a.game
+	var mid = area.get_center().x
+	var edge = area.size.y*.62
+	for side in 2:
+		var x = mid-px*1.35-edge if side==0 else mid+px*1.35
+		emblem(a,s,side,Rect2(x,area.position.y+area.size.y*.10,edge,edge*1.07))
+		Style.text(s,[a.home_name,a.rival][side].to_upper(),Rect2(x-edge*.55,area.position.y+area.size.y*.76,edge*2.1,area.size.y*.20),roundi(area.size.y*.155),WHITE,true,Style.CENTRE)
+	Style.text(s,"%d – %d"%[g.home,g.away],Rect2(mid-px*1.4,area.position.y+area.size.y*.10,px*2.8,edge),px,LIME,true,Style.CENTRE)
+
+# ---- before the match ----
+
+func preview(a):
+	var g = a.game
+	a.clear("preview")
+	g.process_mode = Node.PROCESS_MODE_DISABLED
+	g.cursor.visible = false
+	g.view.position = Vector3(-54,22,36)
+	g.view.fov = 61
+	g.view.look_at(Vector3(-10,0,0))
+	var stadium = g.get_child(0)
+	var evening = stadium.WEATHER[a.options.weather]
+	var place = stadium.venue_name
+	a.paint(0,0,1920,1080,func(s):
+		Style.fade(s,Rect2(0,0,1920,210),Color("030c22d8"),Color("030c2200"),true)
+		Style.fade(s,Rect2(0,640,1920,440),Color("030c2200"),Color("030c22f2"),true)
+		Art.logo(s,96,46,.95)
+		Style.text(s,"MATCHDAY",Rect2(232,40,500,66),54,WHITE,true)
+		Style.text(s,place.to_upper(),Rect2(1100,40,726,44),38,WHITE,true,Style.RIGHT)
+		Style.text(s,evening+"   •   11 v 11   •   %d minutes"%roundi(g.duration_seconds/60.0),Rect2(1100,82,726,34),25,SOFT,false,Style.RIGHT))
+	var tone = tones(g)
+	a.paint(94,716,1732,206,func(s):
+		var area = Rect2(0,0,1732,206)
+		Style.slab(s,area,Color("0d2c5cf4"),Color("071a3af8"),0,206*Style.SLANT)
+		var lean = 206*Style.SLANT
+		Style.slab(s,Rect2(0,0,120+lean,206),Color(tone[0],.95),Color(tone[0],.80).darkened(.3),0,lean)
+		Style.slab(s,Rect2(1612-lean,0,120+lean,206),Color(tone[1],.95),Color(tone[1],.80).darkened(.3),0,lean)
+		emblem(a,s,0,Rect2(150,24,150,160))
+		emblem(a,s,1,Rect2(1428,24,150,160))
+		Style.text(s,a.home_name.to_upper(),Rect2(334,58,420,90),64,WHITE,true)
+		Style.text(s,a.rival.to_upper(),Rect2(980,58,420,90),64,WHITE,true,Style.RIGHT)
+		Style.slab(s,Rect2(776,0,182,206),Color("e0ff8a"),Color("b4ec24"),0,lean)
+		Style.text(s,"V" if g.minute<=0 else "%d – %d"%[g.home,g.away],Rect2(790,44,154,118),104 if g.minute<=0 else 60,NAVY,true,Style.CENTRE)
+		if g.mode!="quick" and not a.cup_fixture.has("country"):
+			var c = a.career
+			var ids = [c.club_id,c.opponent_id()] if a.cup_fixture.is_empty() else []
+			for side in ids.size():
+				var form = a.home.form_of(c,ids[side])
+				for k in form.length():
+					Style.outcome(s,Rect2(336+k*34 if side==0 else 1398-(form.length()-k)*34+4,150,30,30),form[k]))
+	var label = competition(a)
+	if round_label(a)!="": label += "   •   "+round_label(a)
+	a.paint(94,656,900,50,func(s):
+		Style.chip(s,Rect2(44,0,Style.measure(label,28,true)+58,46),label,LIME,NAVY,28,true))
+	if g.minute>0:
+		var words = "COMING ON IN MINUTE %d"%g.minute
+		var wide = Style.measure(words,28,true)+58
+		a.paint(1782-wide,656,wide,50,func(s): Style.chip(s,Rect2(0,0,wide,46),words,Style.GOLD,NAVY,28,true))
+	var start = a.button("Enter match    →" if g.minute else "Kick off    →",944,a.hud,1386,440,76)
+	start.strong = true
+	if g.lineup.size()==22:
+		a.button("Lineups",944,a.reports.lineups.bind(a),1060,310,76)
+	a.home.footer(a,"",false,[["A","Select"],["B","Leave match"]],962)
+
+# ---- during the match ----
+
+func hud(a):
+	if a.page=="preview": a.begin_play()
+	a.clear("match")
+	var g = a.game
+	g.process_mode = Node.PROCESS_MODE_INHERIT
+	a.shown_camera = g.camera_name
+	a.hint_time = 7.0
+	a.toast_time = 0.0
+	if a.drill: _drill_bug(a)
+	else: _score_bug(a)
+	a.notice = Toast.new()
+	a.put(a.notice,510,140,900,58)
+	a.goal_card = a.paint(460,760,1000,230,_goal.bind(a))
+	a.goal_card.visible = false
+	a.plates = a.paint(0,900,1920,180,_nameplates.bind(a))
+	a.bar = a.rect(150,1036,300,9,LIME)
+	a.radar = preload("res://ui/radar.gd").new()
+	a.radar.game = g
+	a.radar.modulate.a = .92
+	a.put(a.radar,834,868,252,163)
+	a.radar.visible = not a.drill
+	a.direction = a.home.Prompts.new()
+	a.direction.items = [["START","Pause"],["VIEW","Camera"]]
+	if a.drill: a.direction.items.push_front(["X","Cross"])
+	a.direction.plate = true
+	a.put(a.direction,1370 if a.drill else 1520,48,520 if a.drill else 370,52)
+
+func _drill_bug(a):
+	a.paint(60,46,620,64,func(s):
+		var lean = 64*Style.SLANT
+		Style.slab(s,Rect2(0,0,620,64),Color("0f2f63f0"),Color("07193af4"),0,lean)
+		Style.slab(s,Rect2(0,0,138,64),Color("e0ff8a"),Color("b4ec24"),0,lean))
+	a.clock_label = a.home.type(a,"",62,49,40,130,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
+	a.score = a.home.type(a,"",206,54,31,450,WHITE,false,HORIZONTAL_ALIGNMENT_CENTER)
+
+func _score_bug(a):
+	var g = a.game
+	var codes = a.score_codes(a.home_name,a.rival)
+	if a.cup_fixture.has("country"): codes = [a.Kits.NATIONAL[a.home_name].left(3),a.Kits.NATIONAL[a.rival].left(3)]
+	var label = competition(a)
+	if round_label(a)!="": label += "   •   "+round_label(a)
+	a.paint(60,44,640,104,func(s):
+		var lean = 60*Style.SLANT
+		Style.slab(s,Rect2(110,0,474,60),Color("0f2f63f4"),Color("07193af6"),0,lean)
+		Style.slab(s,Rect2(0,0,128,60),Color("e0ff8a"),Color("b4ec24"),0,lean)
+		Style.slab(s,Rect2(278,0,138,60),Color("2f63c8"),Color("173f8f"),0,lean)
+		for side in 2:
+			var x = 142 if side==0 else 516
+			emblem(a,s,side,Rect2(x,7,42,46))
+			Style.text(s,codes[side],Rect2(190 if side==0 else 420,0,88,60),38,WHITE,true,Style.CENTRE)
+			Style.slab(s,Rect2(128 if side==0 else 402,54,154 if side==0 else 167,6),g.kits[side].shirt,null,0,6*Style.SLANT)
+		Style.slab(s,Rect2(100,64,Style.measure(label,20)+46,28),Color("07193ad8"),null,0,28*Style.SLANT)
+		Style.text(s,label,Rect2(122,64,600,28),20,SOFT))
+	a.clock_label = a.home.type(a,"",62,46,36,122,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
+	a.score = a.home.type(a,"",338,43,42,138,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
+
+## Our player on the left, the opponent nearest the ball on the right.
+func _nameplates(s,a):
+	var g = a.game
+	if not is_instance_valid(g): return
+	var pair = [g.controlled,a.rival_player]
+	for side in 2:
+		var i = pair[side]
+		if i<0 or (side==1 and a.drill): continue
+		var wide = 430.0
+		var x = 60.0 if side==0 else 1860.0-wide
+		var area = Rect2(x,86,wide,66)
+		var lean = 66*Style.SLANT
+		Style.slab(s,area,Color("0f2f63e8"),Color("07193af0"),0,lean)
+		Style.slab(s,Rect2(x if side==0 else x+wide-86,86,86,66),g.kits[side].shirt,g.kits[side].shirt.darkened(.22),0,lean)
+		var ink = Color.WHITE if g.kits[side].shirt.get_luminance()<.5 else NAVY
+		Style.text(s,shirt_number(g,i),Rect2(x if side==0 else x+wide-86,86,86,66),42,ink,true,Style.CENTRE)
+		var who = player_name(a,i) if g.lineup.size() else "Opponent" if side==1 else (["Left wing","Right wing"][int(i==10)] if i in [8,10] else "Your player")
+		var inner = Rect2(x+98 if side==0 else x+34,90,wide-146,36)
+		Style.text(s,surname(who).to_upper() if g.lineup.size() else who.to_upper(),inner,33,WHITE,true,Style.LEFT if side==0 else Style.RIGHT)
+		if side==1:
+			var role = g.lineup[i].position if g.lineup.size() else "Marking"
+			Style.text(s,role,Rect2(inner.position.x,122,inner.size.x,26),22,SOFT,false,Style.RIGHT)
+		else:
+			s.draw_rect(Rect2(150,136,300,9),Color("ffffff26"))
+
+func _goal(s,a):
+	var g = a.game
+	if not is_instance_valid(g) or g.incidents.is_empty(): return
+	var item = g.incidents.back()
+	if item.kind not in ["goal","own_goal"]: return
+	var side = item.player/11
+	if item.kind=="own_goal": side = 1-side
+	var tone = g.kits[side].shirt
+	var area = Rect2(0,46,1000,150)
+	var lean = 150*Style.SLANT
+	Style.slab(s,area,Color("0f2f63f6"),Color("07193af8"),0,lean)
+	Style.slab(s,Rect2(0,46,300,150),Color("e0ff8a"),Color("b4ec24"),0,lean)
+	Style.text(s,"GOAL!",Rect2(14,46,272,150),110,NAVY,true,Style.CENTRE)
+	Style.slab(s,Rect2(958,46,42,150),tone,tone.darkened(.2),0,lean)
+	var left = 336
+	if g.lineup.size()==22:
+		a.Face.paint(s,Rect2(296,0,196,196),a.faces,g.lineup[item.player],g.kits[item.player/11])
+		left = 500
+	Style.text(s,item.get("name","No. %d"%(item.player%11+1)).to_upper(),Rect2(left,64,440,60),52,WHITE,true)
+	Style.text(s,("Own goal   •   " if item.kind=="own_goal" else "")+"%d′   •   %s %d – %d %s"%[item.minute,a.home_name,g.home,g.away,a.rival],Rect2(left,128,430,36),26,SOFT)
+
+## Called every frame while the match is on screen.
+func tick(a,delta):
+	var g = a.game
+	if a.drill:
+		a.clock_label.text = "%d / 8"%g.attempt
+		a.score.text = "Crosses   %d          Goals   %d"%[g.deliveries,g.home]
+	else:
+		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
+		a.score.text = "%d – %d"%[g.home,g.away]
+	a.hint_time = maxf(0,a.hint_time-delta)
+	a.direction.modulate.a = clampf(a.hint_time,0,1)
+	a.rival_time -= delta
+	if a.rival_time<=0:
+		a.rival_time = .3
+		var next = g.possession if g.possession>=11 else g.nearest(1,g.ground())
+		if next!=a.rival_player or a.last_controlled!=g.controlled:
+			a.rival_player = next
+			a.last_controlled = g.controlled
+			a.plates.queue_redraw()
+	if a.last_controlled!=g.controlled:
+		a.last_controlled = g.controlled
+		a.plates.queue_redraw()
+	a.bar.size.x = 300*g.stamina
+	a.bar.color = LIME if g.stamina>.45 else Style.GOLD if g.stamina>.22 else Style.CORAL
+	if a.shown_camera!=g.camera_name:
+		a.shown_camera = g.camera_name
+		a.toast_time = 1.6
+	a.toast_time = maxf(0,a.toast_time-delta)
+	var scored = g.message=="GOAL!" and not g.incidents.is_empty() and not a.drill
+	if scored!=a.goal_card.visible:
+		a.goal_card.visible = scored
+		a.radar.visible = not scored
+		a.goal_card.queue_redraw()
+	elif scored and Engine.get_process_frames()%6==0:
+		a.goal_card.queue_redraw()
+	var words = "" if scored else g.message
+	if a.drill and g.waiting: words = "Pick your moment and cross into the box"
+	if words=="" and a.toast_time>0: words = "Camera   •   "+a.shown_camera
+	a.notice.text = words
+	a.radar.queue_redraw()
+
+# ---- pause ----
+
+func pause(a):
+	var g = a.game
+	var half = g.message=="Half time"
+	a.clear("pause")
+	g.process_mode = Node.PROCESS_MODE_DISABLED
+	a.paint(0,0,1920,1080,func(s):
+		s.draw_rect(Rect2(0,0,1920,1080),Color("04102a5c"))
+		Style.fade(s,Rect2(0,0,1080,1080),Color("051636f8"),Color("05163600"))
+		Style.fade(s,Rect2(980,0,940,1080),Color("05163600"),Color("051636b8"))
+		Style.fade(s,Rect2(0,900,1920,180),Color("030c2200"),Color("030c22cc"),true)
+		Art.logo(s,96,52,.62)
+		Style.text(s,competition(a)+("   •   "+round_label(a) if round_label(a)!="" else ""),Rect2(186,48,800,42),28,SOFT,true)
+		Style.tick(s,94,122,62,LIME,14)
+		Style.text(s,"HALF TIME" if half else "PAUSED",Rect2(146,106,700,92),88,WHITE,true))
+	var items = [["Resume",a.hud,"forward"],["Controls",a.guide.bind(a.pause),"pad"],["Tactics    /    "+a.TACTICS[g.strategy+1],a.change_plan,"tactics"]]
+	if g.mode=="manager": items.append(["Substitutions    /    %d of 5"%g.used_reserves.size(),a.club_ui.bench.bind(a),"swap"])
+	items.append_array([["Match report",a.show_stats,"chart"],["Instant replay",a.start_replay,"clock"],["Settings",a.options.panel.bind(a),"gear"],["Leave match",a.leave,"exit"]])
+	for i in items.size():
+		var b = a.button(items[i][0],226+i*84,items[i][1],94,600,74)
+		b.mark = items[i][2]
+		if i==0: b.strong = true
+	a.panel(1130,214,696,762,"","")
+	a.paint(1130,214,696,762,func(s):
+		if a.drill:
+			Style.text(s,"CROSSING PRACTICE",Rect2(28,26,640,54),44,WHITE,true,Style.CENTRE)
+			Style.text(s,"Attempt %d of 8"%g.attempt,Rect2(28,84,640,40),28,SOFT,false,Style.CENTRE)
+			Style.text(s,"%d"%g.deliveries,Rect2(28,220,320,150),140,LIME,true,Style.CENTRE)
+			Style.text(s,"%d"%g.home,Rect2(348,220,320,150),140,LIME,true,Style.CENTRE)
+			Style.text(s,"Crosses completed",Rect2(28,372,320,40),27,SOFT,false,Style.CENTRE)
+			Style.text(s,"Goals",Rect2(348,372,320,40),27,SOFT,false,Style.CENTRE)
+			return
+		score_plate(a,s,Rect2(0,16,696,176),86)
+		Style.chip(s,Rect2(284,150,128,34),"%d′"%int(g.minute),LIME,NAVY,25)
+		stat_rows(s,g,Rect2(34,222,628,520),59,0,9))
+	a.home.footer(a,"",false,[["A","Select"],["B","Resume"]],1006)
+
+func replay(a):
+	a.clear("replay")
+	a.paint(0,0,1920,1080,func(s):
+		Style.fade(s,Rect2(0,0,1920,170),Color("030c22b0"),Color("030c2200"),true)
+		Style.fade(s,Rect2(0,900,1920,180),Color("030c2200"),Color("030c22d0"),true)
+		Style.slab(s,Rect2(94,50,250,62),Color("e0ff8a"),Color("b4ec24"),0,62*Style.SLANT)
+		s.draw_colored_polygon(PackedVector2Array([Vector2(128,66),Vector2(156,81),Vector2(128,96)]),NAVY)
+		Style.text(s,"REPLAY",Rect2(168,50,160,62),46,NAVY,true)
+		if not a.drill:
+			Style.text(s,"%s %d – %d %s"%[a.home_name.to_upper(),a.game.home,a.game.away,a.rival.to_upper()],Rect2(370,50,900,62),40,WHITE,true)
+		s.draw_rect(Rect2(94,968,1732,6),Color("ffffff30")))
+	a.replay_bar = a.rect(94,968,1,6,LIME)
+	a.home.footer(a,"",false,[["VIEW","Camera angle"],["B","Close"]],994)
+
+# ---- after the match ----
+
+func result(a):
+	var g = a.game
+	a.clear("result")
+	var title = "FULL TIME"
+	var note = competition(a)+("   •   "+round_label(a) if round_label(a)!="" else "")
+	if not a.cup_fixture.is_empty():
+		title = "TIE WON" if a.cup_fixture.winner==a.home_name else "KNOCKED OUT"
+		note = a.cup_fixture.winner+(" win %d–%d on penalties"%[a.shootout.scores.max(),a.shootout.scores.min()] if a.shootout else " win after extra time" if g.extra_period else " go through")
+	a.home.base(a)
+	a.home.heading(a,"","")
+	a.paint(94,120,1732,72,func(s):
+		Style.tick(s,0,6,60,LIME,13)
+		var used = Style.text(s,title,Rect2(46,0,900,72),76,WHITE,true)
+		Style.text(s,note,Rect2(80+used,12,1600-used,56),30,SOFT))
+	# Scoreboard with the goals underneath.
+	a.paint(94,214,1732,300,func(s):
+		var area = Rect2(0,0,1732,300)
+		Art.plate(s,Art.STADIUM,Art.cover(Art.STADIUM,area,Vector2(.5,.62)),area,40)
+		Style.slab(s,area,Color("05163696"),Color("051636e6"),40)
+		Style.frame(s,area,Color(Style.LINE,.34),1.5,40)
+		for side in 2:
+			emblem(a,s,side,Rect2(470 if side==0 else 1110,26,152,164))
+			Style.text(s,[a.home_name,a.rival][side].to_upper(),Rect2(34 if side==0 else 1290,64,410,70),52,WHITE,true,Style.RIGHT if side==0 else Style.LEFT)
+			var rows = scorers(a,side)
+			for i in mini(3,rows.size()):
+				var line = "%s   %s"%rows[i] if i<2 or rows.size()<4 else "and %d more"%(rows.size()-2)
+				Style.text(s,line,Rect2(34 if side==0 else 1290,140+i*36,410,34),26,SOFT,false,Style.RIGHT if side==0 else Style.LEFT)
+		Style.text(s,"%d – %d"%[g.home,g.away],Rect2(640,20,452,170),150,LIME,true,Style.CENTRE)
+		if a.shootout: Style.text(s,"PENALTIES  %d – %d"%a.shootout.scores,Rect2(640,186,452,44),36,WHITE,true,Style.CENTRE)
+		elif g.extra_period: Style.text(s,"AFTER EXTRA TIME",Rect2(640,186,452,44),30,WHITE,true,Style.CENTRE)
+		if g.home+g.away>0: Style.icon(s,"ball",Vector2(866,254),34,Color(SOFT,.8)))
+	a.panel(94,532,1040,394,"")
+	a.paint(94,532,1040,394,func(s):
+		for half in 2: stat_rows(s,g,Rect2(34+half*502,18,470,370),73,half*5,5)
+		s.draw_rect(Rect2(519,30,2,334),Color(Style.LINE,.25)))
+	# Player card: your own rating in Player Career, otherwise the best on the pitch.
+	var star = 9 if g.mode=="player" else 0
+	for i in 22:
+		g.performance(i)
+	if g.mode!="player":
+		for i in 22:
+			if g.stats[i].rating>g.stats[star].rating: star = i
+	var line = g.stats[star]
+	var kit = g.kits[star/11]
+	var tone = Style.vivid(kit.shirt)
+	var card = a.paint(1152,532,674,394,func(s):
+		Style.panel(s,Rect2(0,0,674,394))
+		Style.fade(s,Rect2(2,2,670,274),Color(tone,.08),Color(tone,.52))
+		if g.lineup.size()==22: a.Face.paint(s,Rect2(394,2,274,274),a.faces,g.lineup[star],kit)
+		Style.chip(s,Rect2(26,24,260,38),"YOUR MATCH" if g.mode=="player" else "PLAYER OF THE MATCH",LIME,NAVY,25,true)
+		Style.text(s,"%.1f"%line.rating,Rect2(26,72,220,110),118,Style.score(line.rating),true)
+		Style.text(s,"MATCH RATING",Rect2(30,176,240,30),23,SOFT)
+		Style.text(s,player_name(a,star).to_upper(),Rect2(28,210,370,52),42,WHITE,true)
+		var facts = [["Goals",line.goals],["Assists",line.assists],["Shots",line.shots],["Passes","%d/%d"%[line.completed,line.passes]],["Tackles",line.tackles],["Km","%.1f"%(line.distance/1000.0)]]
+		for i in facts.size():
+			Style.text(s,facts[i][1],Rect2(16+i*108,292,102,50),40,WHITE,true,Style.CENTRE)
+			Style.text(s,facts[i][0],Rect2(16+i*108,342,102,30),21,SOFT,false,Style.CENTRE))
+	a.follow_faces(card)
+	var go = a.button("Continue",944,a.leave,94,440,72)
+	go.strong = true
+	a.button("Match report",944,a.show_stats,552,440,72).mark = "chart"
+	a.home.footer(a,"",false,[["A","Select"]],1022)
+
+func practice(a,completed,scored):
+	a.clear("practice_results")
+	a.home.base(a)
+	a.home.heading(a,"","")
+	a.paint(94,120,1732,72,func(s):
+		Style.tick(s,0,6,60,LIME,13)
+		Style.text(s,"CROSSING PRACTICE",Rect2(46,0,1200,72),76,WHITE,true))
+	var grade = "SHARP" if completed>=7 else "SOLID" if completed>=5 else "KEEP GOING"
+	for i in 2:
+		var x = 94+i*874
+		a.panel(x,214,858,560)
+		a.paint(x,214,858,560,func(s):
+			var value = [completed,scored][i]
+			Style.icon(s,["target","ball"][i],Vector2(429,82),84,LIME)
+			var used = Style.measure(value,250,true)
+			Style.text(s,value,Rect2(429-used*.5-54,130,used+20,250),250,WHITE,true)
+			Style.text(s,"/ 8",Rect2(429+used*.5-22,250,140,110),84,SOFT,true)
+			Style.text(s,["CROSSES COMPLETED","GOALS"][i],Rect2(40,396,778,56),46,LIME,true,Style.CENTRE)
+			for k in 8:
+				Style.slab(s,Rect2(129+k*76,480,70,16),LIME if k<value else Color("ffffff22"),null,0,16*Style.SLANT))
+	a.paint(94,790,1732,64,func(s): Style.text(s,grade,Rect2(0,0,1732,64),58,WHITE,true,Style.CENTRE))
+	var again = a.button("Try again",880,a.retry_drill,94,858,86)
+	again.strong = true
+	a.button("Main menu",880,a.leave,968,858,86)
+	a.home.footer(a,"",false,[["A","Select"],["B","Main menu"]],1006)

@@ -96,14 +96,14 @@ def meshes(body, parts, k, pack, work):
     atlas = skins.HeadAtlas(body, pack)
     people = People(body, pack, atlas)
     shirt = (p.verts, tri)
-    people.write_heads(writer, people.head(detailed=True), "face", shirt)
-    people.write_heads(writer, people.head(target=1150), "head", shirt)
+    people.write_heads(writer, people.head(parts["collar"], detailed=True), "face", shirt)
+    people.write_heads(writer, people.head(parts["collar"], target=1150), "head", shirt)
     people.write_limbs(writer, people.limbs(1900), [shirt])
     for key, name in STYLES.items():
         people.strands(writer, name, key)
-    people.cap(writer, "crop", .0085, .0022)
-    people.cap(writer, "curls", .021, .0065, bumps=.55)
-    people.cap(writer, "afro", .066, .030, bumps=.10, globe=.143, grain=.06)
+    people.cap(writer, "crop", .0085, .0010)
+    people.cap(writer, "curls", .021, .0065, bumps=.55, levels=2)
+    people.cap(writer, "afro", .066, .030, bumps=.10, levels=2, globe=.143, grain=.06)
     writer.close({"bones": BONES, "height": HEIGHT, "at": {b: body.at[b].tolist() for b in BONES}, "rot": {b: np.asarray(body.rot[b]).T.tolist() for b in BONES}})
 
 

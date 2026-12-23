@@ -26,6 +26,9 @@ func focus(a):
 
 func step(a,side):
 	var current = focus(a)
+	if current and side in [SIDE_LEFT,SIDE_RIGHT] and current.get("sideways"):
+		current.nudge.call(-1 if side==SIDE_LEFT else 1)
+		return
 	if current:
 		var next = current.find_valid_focus_neighbor(side)
 		if next:

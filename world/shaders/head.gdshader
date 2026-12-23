@@ -38,8 +38,8 @@ void fragment() {
 	vec3 base = mix(texture(skin_map, UV).rgb, texture(blend_map, UV).rgb, blend);
 	float shade = mix(.42, 1., cavity);
 	if (inner) {
-		bool eye = UV.y < .57;
-		ALBEDO = base * (eye ? mix(.40, .80, cavity) : mix(.25, .8, cavity));
+		bool eye = UV.y < .75;
+		ALBEDO = base * (eye ? mix(.42, .88, cavity) : mix(.25, .8, cavity));
 		ROUGHNESS = eye ? .30 : .45;
 		SPECULAR = .3;
 		oil = eye ? 3. : 1.;
@@ -57,8 +57,9 @@ void fragment() {
 		}
 		float cover = max(mask.r * scalp, max(mask.g * beard, mask.b * max(tache, beard)));
 		cover = clamp(max(cover, mask.a * .92), 0., .97);
-		ALBEDO = mix(flesh, hair, cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
-		oil = mix(.35 + fine.b * .9, .5, cover);
+		ALBEDO = mix(flesh, hair * mix(.70, 1.15, mask.r), cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
+		// Whiskers and stubble scatter the floodlights.
+		oil = mix(.35 + fine.b * .9, .06, smoothstep(.04, .45, cover));
 		ROUGHNESS = mix(.62 - .22 * fine.b * sweat, .7, cover);
 		SPECULAR = .35;
 	}
