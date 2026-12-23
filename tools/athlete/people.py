@@ -399,6 +399,77 @@ class People:
         colour = np.stack([shade, np.ones(len(verts)), np.ones(len(verts)), np.ones(len(verts))], -1)
         writer.mesh(key, verts - b.at["Head"], normal, tri, uv, color=colour)
 
+    def cards(self, writer, key, roots, plan, seed=11):
+        """Layered strips of strands for styles with length and movement.
+
+        plan(root, rng) describes one strip from its root, relative to the skull:
+        length, lift off the scalp, flow direction, drop under gravity, wave
+        size and count, width and the column of hair_cards.webp to use."""
+        from skins import smoothstep
+        b = self.body
+        rng = np.random.default_rng(seed)
+        middle = b.at["Head"] + [0, .058, .012]
+        neck = b.at["Head"] + [0, -.060, .024]
+        spots = self.surface(roots)
+        edge = self.atlas.hairline(np.array([p for p, _ in spots]))
+        verts, faces, uv, colour, normals = [], [], [], [], []
+        for (root, normal), inside in zip(spots, edge):
+            spec = plan(root - middle, rng)
+            if inside < spec.get("edge", .002): continue
+            steps = spec.get("steps", 6)
+            reach, lift, drop = spec["length"], spec["lift"], spec["drop"]
+            flow = np.array(spec["flow"], float) + rng.normal(0, spec.get("stray", .12), 3)
+            flow = flow - normal * flow.dot(normal)
+            flow = flow / max(np.linalg.norm(flow), 1e-5)
+            way = unit((normal * lift + flow)[None])[0]
+            layer = spec.get("layer", .006) * rng.uniform(.5, 1.25)
+            phase, turns, wave = rng.uniform(0, 2 * np.pi), spec.get("turns", 1.5) * rng.uniform(.8, 1.2), spec.get("wave", .004)
+            path, outs = [root - normal * .002], [normal]
+            for s in range(steps):
+                t = (s + 1) / steps
+                here = path[-1] - middle
+                out = here / np.linalg.norm(here)
+                along = flow - out * flow.dot(out)
+                fall = np.array([0, -1., 0])
+                way = unit((way * .55 + along * .55 + fall * drop * t + out * lift * .30 * (1 - 1.6 * t))[None])[0]
+                p = path[-1] + way * reach / steps
+                gap = p - middle
+                far = np.linalg.norm(gap)
+                hit = self.surface([gap / far])[0]
+                room = np.linalg.norm(hit[0] - middle) + layer * min(1, t * 2.5) + .0015
+                if far < room and p[1] > middle[1] - .100: p = middle + gap / far * room
+                if p[1] < middle[1] - .075:
+                    gap = (p - neck) * [1, 0, 1]
+                    far = np.linalg.norm(gap)
+                    if far < .074 + layer: p = p + gap / max(far, 1e-5) * (.074 + layer - far)
+                path.append(p)
+                outs.append(out)
+            path, outs = np.array(path), np.array(outs)
+            along = unit(np.gradient(path, axis=0))
+            side = unit(np.cross(along, outs))
+            t = np.linspace(0, 1, steps + 1)
+            path = path + side * (np.sin(phase + t * turns * 2 * np.pi) * wave * smoothstep(0, .35, t))[:, None] + outs * (np.cos(phase * 1.7 + t * turns * 2 * np.pi) * wave * .6 * smoothstep(0, .35, t))[:, None]
+            half = spec["width"] * .5 * rng.uniform(.8, 1.2)
+            column = rng.integers(*spec.get("columns", (0, 6)))
+            flip = rng.random() < .5
+            tone = rng.uniform(0, 1)
+            under = np.clip(.52 + .48 * smoothstep(0, .30, t) + .1 * (layer / .010 - .6), .35, 1)
+            base = len(verts)
+            for s in range(steps + 1):
+                w = half * (.42 + .58 * smoothstep(0, .28, t[s])) * (1 - .25 * t[s])
+                for k, u in enumerate((-1, 0, 1)):
+                    # A slight arch across the strip rounds each lock.
+                    verts.append(path[s] + side[s] * u * w + outs[s] * (.22 * w * (1 - u * u)))
+                    normals.append(outs[s] + side[s] * u * .55)
+                    uv.append(((column + .5 + (.5 if not flip else -.5) * u * .96) / 8, .01 + .98 * t[s]))
+                    colour.append((under[s], tone, 1 - t[s], 1))
+            for s in range(steps):
+                for k in range(2):
+                    q = base + s * 3 + k
+                    faces.append((q, q + 1, q + 4, q + 3))
+        verts = np.array(verts)
+        writer.mesh(key, verts - b.at["Head"], unit(np.array(normals)), triangles(faces), np.array(uv), color=np.array(colour, float))
+
     def bun(self, writer, key, at, size):
         """A tied knot of hair with a wound surface."""
         b = self.body

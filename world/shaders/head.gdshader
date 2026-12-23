@@ -18,12 +18,35 @@ uniform float recede = 0.;
 uniform float crown_spot = 0.;
 uniform vec2 skin_fade = vec2(-1., -.5);	// heights between bare and covered sides
 uniform float ridge = 0.;
+uniform float dense = 0.;	// solid undercoat below long hair
 uniform float brows = 0.;	// -1 thin, 1 thick
 uniform float wrinkles = 0.;
 uniform float freckles = 0.;
 uniform float eye_row = 0.;
+uniform sampler2D ink : filter_linear_mipmap_anisotropic;
+uniform vec4 ink_pick = vec4(0.);	// which neck design shows
 varying float cavity;
 varying float crown;
+
+// Soft oval spot around a point of the face, in metres.
+float dab(vec2 p, vec2 at, vec2 size) {
+	vec2 q = (p - at) / size;
+	return exp(-dot(q, q));
+}
+
+// Blood shows at the nose, cheeks, ears and chin. Eye sockets are cooler.
+vec3 complexion(vec3 flesh, vec3 spot, float mottle) {
+	float front = smoothstep(-.035, -.070, spot.z);
+	float warm = front * (.85 * dab(spot.xy, vec2(0., .004), vec2(.017, .015)) + .70 * dab(spot.xy, vec2(.043, .002), vec2(.020, .018)) + .35 * dab(spot.xy, vec2(0., -.062), vec2(.020, .012)));
+	warm += .65 * smoothstep(.0725, .080, spot.x);
+	float cool = front * (.80 * dab(spot.xy, vec2(.030, .033), vec2(.017, .008)) + .45 * dab(spot.xy, vec2(.014, .044), vec2(.007, .010)));
+	float pale = front * dab(spot.xy, vec2(0., .095), vec2(.045, .024));
+	float light = clamp(dot(flesh, vec3(.4, .5, .1)) * 2.2, .35, 1.);
+	flesh *= mix(vec3(1.), vec3(1.02, .86, .84), warm * light * (.55 + .9 * mottle));
+	flesh *= mix(vec3(1.), vec3(.80, .74, .80), cool * .62);
+	flesh *= mix(vec3(1.), vec3(1.03, 1.02, .95), pale);
+	return flesh * mix(.93, 1.07, mottle);
+}
 
 float speckle(vec2 p) {
 	vec2 cell = floor(p);
@@ -54,7 +77,8 @@ void fragment() {
 	} else {
 		vec4 mask = texture(masks, UV);
 		vec4 fine = texture(detail, UV);
-		vec2 slope = (fine.rg * 2. - 1.) * (.85 + 1.1 * wrinkles);
+		vec4 pores = texture(detail, UV * vec2(4.3, 4.7) + .13);
+		vec2 slope = (fine.rg * 2. - 1.) * (1.05 + 1.1 * wrinkles) + (pores.rg * 2. - 1.) * .30;
 		NORMAL = bent(NORMAL, TANGENT, BINORMAL, slope);
 		vec3 flesh = base * tint;
 		flesh *= mix(vec3(1.), vec3(.92, .70, .62), fine.a * .35);
@@ -65,7 +89,10 @@ void fragment() {
 		// Position on the skull, from the joint at its base.
 		vec4 place = field(UV, 2.);
 		vec3 spot = vec3(place.g * .2, place.b * .2 - .1257, .0497 - place.a * .2);
-		float top = mask.r * scalp;
+		if (dot(ink_pick, vec4(1.)) > 0.) flesh = mix(flesh, flesh * vec3(.17, .20, .23) + vec3(.004, .006, .008), .84 * dot(texture(ink, UV), ink_pick));
+		float mottle = clamp(.5 + (texture(detail, UV * vec2(1.7, 1.9) + .37).b - .5) * 1.1, 0., 1.);
+		flesh = complexion(flesh, spot, mottle) * mix(1., .94 + .12 * pores.b, .8);
+		float top = mix(mask.r, smoothstep(.08, .42, mask.r) * .96, dense) * scalp;
 		float line = spot.y + .30 * max(0., spot.z - .01);
 		top *= mix(.10, 1., smoothstep(skin_fade.x, skin_fade.y, line));
 		if (ridge > 0.) top *= mix(.25, 1., smoothstep(.040, .018, spot.x));
@@ -75,15 +102,15 @@ void fragment() {
 		// Stubble shows as single dark dots, thicker growth as an even shadow.
 		float d = whisker(UV);
 		float stubs = .55 + .9 * (fine.b - .5) + .5 * (speckle(UV * vec2(520., 780.)) - .3);
-		float shadow = under * burn(UV) * smoothstep(-.0008, .0035, d) * clamp(mix(stubs, 1., under * under), 0., 1.);
-		float brow_cover = pow(mask.a, exp2(-1.5 * brows)) * mix(.80, 1., clamp(brows + 1., 0., 1.));
+		float shadow = under * burn(UV) * smoothstep(-.0010, mix(.0150, .0035, smoothstep(.52, .80, under)), d) * clamp(mix(stubs, 1., under * under), 0., 1.);
+		float brow_cover = pow(mask.a, exp2(-1.5 * brows - .55)) * mix(.80, 1., clamp(brows + 1., 0., 1.));
 		float cover = clamp(max(top, brow_cover * .92), 0., .97);
-		vec3 cloth_tone = hair * mix(.70, 1.15, mask.r);
+		vec3 cloth_tone = hair * mix(.70, 1.15, mask.r) * mix(1., .55, dense * step(mask.a, .2));
 		ALBEDO = mix(mix(flesh, whisker_tone * .9, shadow * (1. - cover)), cloth_tone, cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
 		cover = max(cover, shadow);
 		// Whiskers and stubble scatter the floodlights.
-		oil = mix(.35 + fine.b * .9, .06, smoothstep(.04, .45, cover));
-		ROUGHNESS = mix(.62 - .22 * fine.b * sweat, .7, cover);
+		oil = mix(.24 + fine.b * .62 + .25 * dab(spot.xy, vec2(0., .010), vec2(.014, .030)), .05, smoothstep(.04, .45, cover));
+		ROUGHNESS = mix(.68 - .20 * fine.b * sweat, .75, cover);
 		SPECULAR = .35;
 	}
 	AO = shade;

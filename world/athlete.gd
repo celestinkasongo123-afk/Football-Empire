@@ -132,6 +132,7 @@ func _expression(delta: float, run: float) -> void:
 
 func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1,
 		profile: Dictionary = {}, is_keeper: bool = number == 1) -> void:
+	profile = Look.likeness(profile)
 	if body:
 		remove_child(body)
 		body.free()
@@ -203,7 +204,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	look = Look.resolve(who,skin_index%4,hair_index,profile)
 	strip = _strip(team,profile.get("kit",{}))
 	number_text = str(profile.get("shirt",number))
-	var feature := clampi(int(profile.get("beard",profile.get("face",_whiskers(who,int(profile.get("age",26)))))),0,Look.WHISKERS.size()-1)
+	var feature := clampi(int(profile.get("beard",profile.get("face",Look.whiskers_for(who,int(profile.get("age",26)))))),0,Look.WHISKERS.size()-1)
 	var surname := str(profile.get("name","")) if strip.names else ""
 	match int(profile.get("print_name",0)):
 		1: surname = surname.strip_edges().get_slice(" ",0)
@@ -213,7 +214,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		fabric.set_shader_parameter("boot",Color(Look.BOOT_COLOURS[int(profile.boot_tone)%16]))
 		fabric.set_shader_parameter("boot_accent",Color(Look.BOOT_COLOURS[int(profile.get("boot_accent",1))%16]))
 	outfit = _dress("Kit",Look.mesh("kit"),fabric)
-	var shine := .45 if cinematic else .7
+	var shine := .26 if cinematic else .55
 	face = _dress("Face",Look.sculpt("face" if cinematic else "head",look.face,profile.get("pulls",[])),Look.head_material(look,feature,shine))
 	beard = null
 	if Look.WHISKERS[feature].has("length"):
@@ -258,10 +259,6 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)
-
-func _whiskers(who: int, age: int) -> int:
-	var pool := [0,0,4,0,1] if age < 20 else [0,4,0,3,0,4,5,3,0,2,4]
-	return pool[posmod(hash(who*31+5),pool.size())]
 
 # Resolved colours for this shirt, including keeper strips and legible inks.
 func _strip(team: int, kit: Dictionary) -> Dictionary:

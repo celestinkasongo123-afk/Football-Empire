@@ -176,7 +176,7 @@ class HeadAtlas:
         x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
         top = self.eye[1]
         # Height across the forehead, receding slightly at the temples.
-        line = lambda x: top + .066 + .009 * smoothstep(.012, .047, x) - .090 * smoothstep(.054, .0765, x)
+        line = lambda x: top + .058 + .008 * smoothstep(.012, .047, x) - .081 * smoothstep(.054, .0765, x)
         front = y - line(x)
         # Behind the ears the edge drops in a curve towards the nape.
         nape = top + np.interp(z, [-.030, -.012, .004, .020, .036, .050], [.034, .010, -.020, -.046, -.062, -.068]) - .006 * smoothstep(.02, .05, x)

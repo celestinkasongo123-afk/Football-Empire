@@ -53,8 +53,8 @@ const FIELDS := ["mode","league_id","world","competition_key","registrations","s
 	"deals","signed","next_id","budgets","manager_name","cups","youth"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
 # Optional looks added after the original four fields, with their sizes.
-const LOOKS := {"cut":26, "boot":6, "beard":18, "look":12, "hair_colour":15, "shade":10, "eyes":4, "tips":15,
-	"beard_colour":15, "headband":5, "boot_tone":16, "boot_accent":16, "sleeves":2, "wrist":3, "print_name":3}
+const LOOKS := {"cut":31, "boot":6, "beard":19, "look":12, "hair_colour":15, "shade":10, "eyes":4, "tips":15,
+	"beard_colour":15, "headband":5, "boot_tone":16, "boot_accent":16, "sleeves":2, "wrist":3, "print_name":3, "neck_ink":5, "arm_ink":4}
 # Amounts from -1 to 1, and the face sliders as a list of them.
 const LOOK_AMOUNTS := ["brows", "lines", "recede"]
 const LOOK_SLIDERS := 25

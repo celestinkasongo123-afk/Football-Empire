@@ -15,20 +15,20 @@ const SLIDERS = ["Face width","Face fullness","Forehead","Brow height","Brow ang
 	"Nose width","Nose length","Nose bridge","Nose depth","Nose tip","Cheekbones","Cheeks","Mouth width","Upper lip","Lower lip","Mouth height",
 	"Jaw width","Chin length","Chin forward","Ear size","Ear angle"]
 const AREAS = [["Head",[0,1,2,14,15]],["Eyes",[5,6,7,8,3,4]],["Nose",[9,10,11,12,13]],["Mouth",[16,17,18,19]],["Jaw",[20,21,22]],["Ears",[23,24]]]
-const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles"]],["SHAPE",["area"]],
-	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","foot","style","celebration"]],
+const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_ink"]],["SHAPE",["area"]],
+	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","arm_ink","foot","style","celebration"]],
 	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","stage","nation"]]]
 # Where the camera goes for each option.
 const SHOTS = {"height_cm":"body","weight_kg":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
-	"sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","stage":"body","nation":"body"}
+	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","stage":"body","nation":"body"}
 const BODY_ONLY = ["position","stage","nation","foot"]
 const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
 const HEADBANDS = ["None","White","Black","Club colour","Red"]
 const WRISTS = ["None","White tape","Black tape"]
 const STAGES = ["Prospect, 16","Young pro, 18","Established, 25"]
 # What builds before 0.7.0 show for each newer choice.
-const OLD_HAIR = [0,1,2,3,1,1,1,2,1,3,0,2,0,0,2,2,1,1,3,3,1,1,0,0,2,2]
-const OLD_FACE = [0,1,2,3,0,2,3,3,3,3,3,3,2,2,0,2,3,3]
+const OLD_HAIR = [0,1,2,3,1,1,1,2,1,3,0,2,0,0,2,2,1,1,3,3,1,1,0,0,2,2,1,1,1,1,2]
+const OLD_FACE = [0,1,2,3,0,2,3,3,3,3,3,3,2,2,0,2,3,3,2]
 
 var app
 var fresh := false
@@ -54,6 +54,8 @@ func options(id: String) -> Array:
 		"brows": return ["Very thin","Thin","Natural","Thick","Very thick"]
 		"lines": return ["None","Light","Some","Deep"]
 		"freckles": return ["No","Yes"]
+		"neck_ink": return Look.NECK_NAMES
+		"arm_ink": return Look.ARM_NAMES
 		"area": return AREAS.map(func(area): return area[0])
 		"cut": return Look.STYLES.map(func(cut): return cut.name)
 		"hair_colour": return Look.HAIR_NAMES
@@ -77,7 +79,7 @@ func options(id: String) -> Array:
 		"nation": return nations()
 	return []
 
-const LABELS = {"shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrows","lines":"Lines","freckles":"Freckles","area":"Part of the face",
+const LABELS = {"shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrows","lines":"Lines","freckles":"Freckles","neck_ink":"Neck tattoo","arm_ink":"Arm tattoos","area":"Part of the face",
 	"cut":"Hair","hair_colour":"Hair colour","tips":"Tips","recede":"Hairline","beard":"Facial hair","beard_colour":"Beard colour",
 	"height_cm":"Height","weight_kg":"Weight","foot":"Foot","style":"Play style","celebration":"Celebration","shirt":"Shirt number",
 	"print_name":"Name on shirt","sleeves":"Sleeves","wrist":"Wrist","headband":"Headband","boot_tone":"Boots","boot_accent":"Boot details",
@@ -106,7 +108,7 @@ func open(a,new_player=false):
 		"recede":clampi(roundi(p.get("recede",0.0)*3),0,3),"beard":int(p.get("beard",p.get("face",0))),"beard_colour":int(p.get("beard_colour",-1))+1,
 		"height_cm":int(p.height_cm)-160,"weight_kg":int(p.weight_kg)-55,"foot":int(p.foot=="Left"),"style":int(p.style),
 		"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
-		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),
+		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),"neck_ink":int(p.get("neck_ink",0)),"arm_ink":int(p.get("arm_ink",0)),
 		"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
 		"position":maxi(0,Development.POSITIONS.find(p.position)),"stage":int(p.stage),"nation":maxi(0,nations().find(p.nation))}
 	if value.beard==1: value.beard = 0
@@ -124,7 +126,7 @@ func details() -> Dictionary:
 		"face":OLD_FACE[v.beard] if not v.freckles or v.beard else 1,"beard":v.beard,"accessory":3 if v.sleeves else v.wrist,"celebration":v.celebration,
 		"cut":v.cut,"boot":clampi(v.boot_tone,0,5),"look":v.look,"hair_colour":v.hair_colour,"shade":v.shade,"eyes":v.eyes,
 		"brows":(v.brows-2)*.5,"lines":v.lines/3.0,"freckles":bool(v.freckles),"recede":v.recede/3.0,"sleeves":v.sleeves,"wrist":v.wrist,
-		"headband":v.headband,"boot_tone":v.boot_tone,"boot_accent":v.boot_accent,"print_name":v.print_name,"pulls":pulls.duplicate()}
+		"headband":v.headband,"neck_ink":v.neck_ink,"arm_ink":v.arm_ink,"boot_tone":v.boot_tone,"boot_accent":v.boot_accent,"print_name":v.print_name,"pulls":pulls.duplicate()}
 	for id in ["tips","beard_colour"]: out[id] = v[id]-1
 	return out
 
@@ -176,6 +178,7 @@ func randomise():
 		value.hair_colour = Look.pick(Look.HAIR_POOL[Look.SHADE_TONES[value.shade]],randi())
 		value.eyes = Look.pick(Look.EYES[Look.SHADE_TONES[value.shade]],randi())
 		value.tips = 0
+		value.neck_ink = 0 if randf()<.8 else randi()%5
 		value.beard_colour = 0
 		for i in pulls.size(): pulls[i] = snappedf(clampf(randfn(0,.34),-.8,.8),.1)
 	if tab==4 and is_instance_valid(number_field): number_field.text = str(value.shirt+1)
@@ -232,7 +235,7 @@ func draw(open_tab: int, focus_id := ""):
 		for n in AREAS[value.area][1]: ids.append("pull%d"%n)
 	for i in ids.size():
 		var id = ids[i]
-		var b = a.button("",386+i*75,step.bind(id),94,866,67)
+		var b = a.button("",386+i*73,step.bind(id),94,866,65)
 		b.nudge = func(by): step(id,by)
 		b.sideways = true
 		b.disabled = _locked(id)
@@ -240,8 +243,8 @@ func draw(open_tab: int, focus_id := ""):
 		b.focus_entered.connect(_look_at.bind(id))
 		rows[id] = b
 	if tab==3:
-		a.button("Play celebration",386+ids.size()*75,func(): preview.celebrate(),94,866,67).mark = "forward"
-	hint = a.label("",96,902,20,LIME,866)
+		a.button("Play celebration",386+ids.size()*73,func(): preview.celebrate(),94,866,65).mark = "forward"
+	hint = a.label("",96,898,20,LIME,866)
 	a.button("Start career" if fresh else "Save changes",930,save,94,340,72).strong = true
 	a.button("Cancel",930,leave,446,220,72)
 	a.button("Randomise",930,randomise,678,282,72).mark = "swap"

@@ -248,37 +248,92 @@ func confirm(a):
 		else:
 			a.hub()
 
-func players(a,page=0):
+# Browser state: a league index or -1 for all, and the search text.
+var division := -1
+var search := ""
+
+func available() -> Array:
+	var out = []
+	var wanted = _plain(search)
+	for n in U.keys.size():
+		var key = U.keys[n]
+		var league = U.locate(n)
+		if division>=0 and league!=division: continue
+		var plan = Registry.plan(key,true)
+		for slot in plan:
+			if slot in [0,11]: continue
+			var card = plan[slot]
+			if wanted!="" and wanted not in _plain(card.name) and wanted not in _plain(name_for(n)) and wanted not in _plain(card.nation): continue
+			out.append([n,slot,card,Registry.estimate(card)])
+	out.sort_custom(func(x,y): return x[3]>y[3] if x[3]!=y[3] else x[2].uid<y[2].uid)
+	return out
+
+const LETTERS = {"a":"àáâãäåāăą","c":"çćč","d":"ďđð","e":"èéêëēęě","g":"ğ","i":"ìíîïīı","l":"łľ","n":"ñńň","o":"òóôõöøō","r":"ř","s":"śšşș","t":"ťţț","u":"ùúûüūů","y":"ýÿ","z":"źżž"}
+static func _plain(text: String) -> String:
+	text = text.to_lower()
+	for letter in LETTERS:
+		for mark in LETTERS[letter]: text = text.replace(mark,letter)
+	return text.replace("ß","ss").replace("i̇","i").strip_edges()
+
+func players(a,page=0,focus_filter=false):
 	a.clear("registered")
-	a.header("Registered players    /    Take over a real name")
-	var available = []
-	for key in U.keys:
-		for row in Registry.rows(key):
-			if int(row.slot) not in [0,11]: available.append([key,row])
-	a.panel(94,214,1732,698,"Partial squads","Names from Wikidata, December 2025   •   Ratings and looks are estimates")
-	for i in mini(8,available.size()-page*8):
-		var item = available[page*8+i]
-		var row = item[1]
-		var id = U.keys.find(item[0])
-		var age = 2026-int(row.dob.left(4))-int(row.dob.substr(5)>"08-01")
+	a.header("Real players    /    Take over a career")
+	var list = available()
+	var pages = maxi(1,ceili(list.size()/8.0))
+	page = clampi(page,0,pages-1)
+	var leagues = [-1]
+	for n in U.keys.size():
+		if U.locate(n) not in leagues and Registry.plan(U.keys[n]).size()>0: leagues.append(U.locate(n))
+	var filter = a.button("",122,func(): pass,800,500,66)
+	filter.nudge = func(by):
+		division = leagues[posmod(leagues.find(division)+by,leagues.size())]
+		players(a,0,true)
+	filter.sideways = true
+	filter.text = "League   /   "+("All leagues" if division<0 else U.titles[division])
+	filter.content = func(s,ink,active):
+		Style.text(s,"League",Rect2(24,0,100,66),26,ink)
+		Style.text(s,"All leagues" if division<0 else U.titles[division],Rect2(146,0,310,66),27,ink if active else WHITE,true,Style.CENTRE)
+		Style.chevron(s,Vector2(130,33),-9,ink if active else LIME)
+		Style.chevron(s,Vector2(474,33),9,ink if active else LIME)
+	var box = a.text_input(search,1316,124,510)
+	box.placeholder_text = "Search player, club or country"
+	box.text_submitted.connect(func(text):
+		search = text
+		players(a,0,true))
+	a.panel(94,214,1732,698,"%d real players"%list.size(),"Squad lists of July 2026   •   Ratings are estimates   •   Looks are resemblances")
+	for i in mini(8,list.size()-page*8):
+		var item = list[page*8+i]
+		var id = item[0]
+		var card = item[2]
 		var kit = Kits.pair(id,id+1)[0]
-		var who = {"uid":row.uid,"nation":row.nation,"age":age,"position":Career.ROLES[int(row.slot)]}
-		var b = a.row(row.name,112,276+i*78,1696,71,start_registered.bind(a,id,int(row.slot)),func(s,ink,active):
+		var spot = card.role if card.role in a.career.Development.POSITIONS else Career.ROLES[item[1]]
+		var who = {"uid":card.uid,"nation":card.nation,"age":Registry.age_of(card.dob),"position":spot}
+		var b = a.row(card.name,112,276+i*78,1696,71,start_registered.bind(a,id,item[1]),func(s,ink,active):
 			var quiet = ink if active else SOFT
 			a.Face.paint(s,Rect2(24,0,71,71),a.faces,who,kit)
-			Style.text(s,row.name,Rect2(118,0,480,72),34,ink)
-			Style.text(s,who.position,Rect2(610,0,70,72),30,ink if active else LIME,true,Style.CENTRE)
-			Flag.paint(s,Rect2(716,18,54,36),row.nation)
-			Style.text(s,row.nation,Rect2(786,0,230,72),27,quiet)
-			Style.text(s,"Age %d"%age,Rect2(1030,0,120,72),27,quiet)
-			a.home.paint_crest(s,id,Rect2(1190,8,54,56))
-			Style.text(s,name_for(id),Rect2(1262,0,390,72),29,ink)
+			Style.text(s,card.name,Rect2(118,0,470,72),34,ink)
+			Style.text(s,spot,Rect2(596,0,70,72),30,ink if active else LIME,true,Style.CENTRE)
+			Flag.paint(s,Rect2(700,18,54,36),card.nation)
+			Style.text(s,card.nation,Rect2(770,0,250,72),27,quiet)
+			Style.text(s,"Age %d"%who.age,Rect2(1030,0,110,72),27,quiet)
+			a.home.paint_crest(s,id,Rect2(1160,8,54,56))
+			Style.text(s,name_for(id),Rect2(1232,0,330,72),29,ink)
+			Style.text(s,item[3],Rect2(1560,0,76,72),36,ink if active else LIME,true,Style.RIGHT)
 			Style.chevron(s,Vector2(1668,36),9,ink if active else LIME))
 		a.follow_faces(b)
+		if i==0 and not focus_filter: a.first = b
+	if list.is_empty(): a.home.type(a,"No player matches. Clear the search or pick another league.",94,540,32,1732,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	a.button("Back",930,panel.bind(a),94,330,72)
-	if page>0: a.button("Previous",930,players.bind(a,page-1),442,320,72)
-	if available.size()>(page+1)*8: a.button("Next",930,players.bind(a,page+1),780,320,72)
-	a.home.type(a,"Page %d of %d"%[page+1,ceili(available.size()/8.0)],1500,947,27,326,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	if page>0:
+		a.button("Previous",930,players.bind(a,page-1),442,320,72)
+		a.tabs.append([players.bind(a,page-1),false])
+	a.tabs.append([players.bind(a,page),true])
+	if page<pages-1:
+		a.button("Next",930,players.bind(a,page+1),780,320,72)
+		a.tabs.append([players.bind(a,page+1),false])
+	a.home.type(a,"Page %d of %d"%[page+1,pages],1500,947,27,326,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+	if focus_filter or list.is_empty(): a.first = filter
+	a.first.grab_focus()
 
 func start_registered(a,id,slot):
 	var division = U.locate(id)
@@ -288,13 +343,10 @@ func start_registered(a,id,slot):
 	else: a.label("Could not save this career.",1130,947,26,Style.CORAL,360)
 
 func biography(a,page=0):
-	Registry.rows("")
 	var p = a.career.squad()[9]
-	var row = {}
-	for club in Registry.database.clubs.values():
-		for item in club:
-			if item.uid==p.uid: row=item
-	if row.is_empty(): return
+	var row = Registry.record(p.uid)
+	var card = Registry.card(p.uid)
+	if row.is_empty(): row = {"name":card.get("name",p.name),"dob":card.get("dob",p.get("dob","")),"uid":p.uid,"history":[]}
 	a.clear("club")
 	a.header(row.name+"    /    Player file")
 	var kit = a.club_kit()
@@ -310,6 +362,15 @@ func biography(a,page=0):
 			Style.text(s,facts[i][0],Rect2(28,y,240,56),25,SOFT)
 			Style.text(s,facts[i][1],Rect2(250,y,242,56),29,LIME if i>2 else WHITE,i>2,Style.RIGHT))
 	a.follow_faces(side)
+	if row.history.is_empty():
+		a.panel(632,214,1194,698,"Source record","FIFA World Cup 2026 squad lists, open data")
+		var known = [["Listed club",name_for(U.keys.find(card.club)) if card.get("club","")!="" else "–"],["Country",card.get("nation",p.nation)],
+			["Position",{"DEF":"Defender","MID":"Midfielder","FWD":"Forward"}.get(card.get("role",""),card.get("role",p.position))],["Height","%d cm"%card.height if card.get("height",0)>0 else "–"],
+			["Strong foot",card.foot if card.get("foot","")!="" else "Not listed"],["Caps before the tournament",str(card.caps) if card.get("caps",0)>0 else "–"]]
+		a.table(650,268,1158,[{"title":"FACT","w":520,"tone":SOFT},{"title":"SOURCE VALUE","w":638}],known,62)
+		a.home.type(a,"Ratings, potential, contracts and results in this career are simulated.",650,868,22,1158,Style.MUTE)
+		a.button("Back to club",930,a.hub,94,330,72)
+		return
 	a.panel(632,214,1194,698,"Reported team history","Wikidata %s"%row.uid)
 	var lines = []
 	for i in mini(10,row.history.size()-10*page):
@@ -317,7 +378,7 @@ func biography(a,page=0):
 		lines.append([Registry.database.labels.get(spell.team,spell.team),spell.start.left(4)+" – "+(spell.end.left(4) if spell.end!="" else "?"),
 			spell.appearances.trim_prefix("+") if spell.appearances!="" else "–",spell.goals.trim_prefix("+") if spell.goals!="" else "–",spell.as_of if spell.as_of!="" else "Undated"])
 	a.table(650,268,1158,[{"title":"TEAM","w":500},{"title":"YEARS","w":210,"tone":SOFT},{"title":"APPS","w":120,"align":1},{"title":"GOALS","w":120,"align":1},{"title":"TOTALS AS OF","w":208,"align":2,"tone":SOFT}],lines,56)
-	a.home.type(a,"Source totals can be newer than the December 2025 squad list.",650,868,22,1158,Style.MUTE)
+	a.home.type(a,"Source totals can be newer than the squad list.",650,868,22,1158,Style.MUTE)
 	a.button("Back to club",930,a.hub,94,330,72)
 	if page>0: a.button("Previous",930,biography.bind(a,page-1),632,320,72)
 	if row.history.size()>(page+1)*10: a.button("Next",930,biography.bind(a,page+1),970,320,72)

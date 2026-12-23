@@ -12,6 +12,8 @@ uniform vec3 wrap_color : source_color = vec3(1.);
 uniform int cover = 0;
 // Supporters wear long trousers.
 uniform bool trousers = false;
+uniform sampler2D ink : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec2 ink_arms = vec2(0.);	// left and right
 uniform vec3 trouser_color : source_color = vec3(.02);
 varying vec3 state;
 
@@ -42,6 +44,11 @@ void fragment() {
 		SPECULAR = .25;
 		oil = .15;
 	} else {
+		float drawn = UV.x < .5 ? ink_arms.x : ink_arms.y;
+		if (arm && drawn > 0.) {
+			drawn *= smoothstep(.10, .14, state.g) * smoothstep(.795, .775, state.g);
+			flesh = mix(flesh, flesh * vec3(.19, .22, .25), .80 * drawn * texture(ink, UV * 6.5).r);
+		}
 		ALBEDO = flesh * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
 		oil = .62;
 		ROUGHNESS = .55;

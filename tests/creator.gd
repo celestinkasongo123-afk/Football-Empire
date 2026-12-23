@@ -68,6 +68,12 @@ func run():
 	assert(p.height_cm==206 and p.weight_kg==105)
 	# Builds that only know the first four choices still find valid ones.
 	assert(p.skin in range(4) and p.hair in range(4) and p.boots in range(4) and p.face in range(4) and p.accessory in range(4))
+	# Portraits are cached by everything that shapes the face.
+	var Faces = preload("res://ui/faces.gd")
+	var key: String = Faces.key_for(p,{})
+	var other: Dictionary = p.duplicate(true)
+	other.pulls[3] = .9
+	assert(key!="" and Faces.key_for(other,{})!=key)
 	# The number and the face reach the pitch.
 	c.trust = 95
 	a.start_game("player",false)

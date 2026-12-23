@@ -10,6 +10,9 @@ uniform float cut = .42;
 // Trims a fringe above the eyebrows, measured from the skull joint.
 uniform float brow = -1.;
 uniform float shine = 1.;
+uniform bool layered = false;	// strips from People.cards: green is a tone per strip
+uniform float round_off = .82;
+uniform bool dyed = false;	// the outer half of every strip takes the band colour
 varying vec3 state;
 varying vec3 spot;
 varying float gloss;
@@ -20,7 +23,7 @@ void vertex() {
 	// Overlapping cards share the rounded normal of the head, otherwise each
 	// one catches the floodlights at its own angle and the cut looks patchy.
 	if (!cap) {
-		NORMAL = normalize(mix(NORMAL, normalize(VERTEX - vec3(0., .055, .012)), .82));
+		NORMAL = normalize(mix(NORMAL, normalize(VERTEX - vec3(0., .055, .012)), round_off));
 	}
 }
 
@@ -45,13 +48,14 @@ void fragment() {
 		vec4 card = texture(strands, UV);
 		lum = mix(.5, card.r, .62);
 		mask = card.a;
+		if (layered) lum = clamp((lum - .5) * 1.25 + .5 + (state.g - .5) * .22, 0., 1.);
 		float front = smoothstep(-.035, -.060, spot.z) * smoothstep(.070, .058, abs(spot.x));
 		mask *= mix(1., smoothstep(brow - .003, brow + .006, spot.y + (card.r - .5) * .030), front);
 	}
 	if (!FRONT_FACING && cap) {
 		NORMAL = -NORMAL;
 	}
-	ALBEDO = mix(color, band, smoothstep(.45, .95, lum)) * mix(.42, 1.55, lum) * mix(.55, 1., state.r);
+	ALBEDO = mix(color, band, dyed ? smoothstep(.92, .55, state.b) : smoothstep(.45, .95, lum)) * mix(.42, 1.55, lum) * mix(.55, 1., state.r);
 	gloss = mix(.25, 1., lum) * state.r * mix(1., .25, curl) * (cap ? .45 : 1.);
 	ROUGHNESS = .55;
 	SPECULAR = .3;

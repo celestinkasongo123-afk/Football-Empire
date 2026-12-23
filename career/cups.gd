@@ -1,4 +1,5 @@
 extends RefCounted
+const Registry = preload("res://career/registrations.gd")
 
 const AFRICA = ["DR Congo","Nigeria","Morocco","Senegal","Ghana","Egypt","Algeria","Cameroon"]
 const WORLD = ["Brazil","Argentina","France","England","Germany","Spain","Japan","Belgium"]
@@ -239,6 +240,34 @@ static func national_fixture(c,key):
 			"id":posmod(hash(rival[0]),36),"home_id":posmod(hash(team[0]),36)}
 	return {}
 
+# A country with a published squad picks from it. Invented players only break in
+# as seasons pass, and squad members whose club is not in the game join too.
+static func _real_pool(c,pool,known):
+	var gap = maxi(0,9-3*(c.season-1))
+	var out = []
+	for p in pool:
+		if p.has("uid"): out.append(p)
+		elif gap<9:
+			p = p.duplicate(true)
+			p.rating -= gap
+			out.append(p)
+	var here = {}
+	for league in [c]+c.world.values():
+		for squad in league.rosters:
+			for p in squad:
+				if p.has("uid"): here[p.uid] = true
+	for card in known:
+		var age = Registry.age_of(card.dob)+c.season-1
+		if here.has(card.uid) or (c.season>1 and age>36): continue
+		var p = {"position":Registry.COVER[card.role][0],"rating":Registry.estimate(card),"age":age,"name":card.name}
+		c.Development.initialize(p,30000000+posmod(hash(card.uid),9000000),false)
+		p.uid = card.uid
+		p.nation = card.nation
+		if card.height>150: p.height_cm = card.height
+		if card.foot!="": p.foot = card.foot
+		out.append(p)
+	return out
+
 static func national_side(c,nation,own,youth=false):
 	var pool = []
 	for league in [c]+c.world.values():
@@ -246,6 +275,8 @@ static func national_side(c,nation,own,youth=false):
 			for p in squad:
 				if p.id!=10 and p.nation==nation and (p.age<18 if youth else p.age>=18) and p.fitness>=60 and p.get("injury",0)<=0:
 					pool.append(p)
+	var known = [] if youth or not Registry.modern(c) else Registry.nation(nation)
+	if not known.is_empty(): pool = _real_pool(c,pool,known)
 	pool.sort_custom(func(a,b):return a.rating>b.rating if a.rating!=b.rating else a.id<b.id)
 	var side = []
 	var seed_id = posmod(hash(nation),100000)
@@ -255,6 +286,10 @@ static func national_side(c,nation,own,youth=false):
 			continue
 		var role = c.ROLES[i]
 		var index = pool.find_custom(func(p):return p.position==role)
+		if index<0 and not known.is_empty():
+			for other in Registry.COVER[role]:
+				index = pool.find_custom(func(p):return p.position==other)
+				if index>=0: break
 		if index>=0:
 			side.append(pool.pop_at(index).duplicate(true))
 		else:

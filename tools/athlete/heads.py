@@ -95,9 +95,16 @@ EXPRESSIONS = {
 }
 
 
+# Shared by every face: the source targets give small eyes, a long chin and a
+# heavy jaw for athletic men.
+SETTLE = {"Eye size": .55, "Eye opening": .30, "Jaw width": -.50, "Face width": -.30, "Mouth width": .40, "Forehead": -.20, "Chin length": -.45,
+    "Cheekbones": .25, "Nose width": -.15, "Upper lip": .15, "Lower lip": .15}
+
+
 class Heads:
     def __init__(self, body):
         self.body = body
+        self.settle = None
         h = body.human
         self.neutral = body.verts
         # Face mask: 1 across the face, 0 on the cranium, ears' rear and collar.
@@ -116,7 +123,10 @@ class Heads:
         moved = to_game((raw - [0, b.floor, 0]) * b.scale)
         ring = (self.mask > .02) & (self.mask < .5) & (np.arange(len(moved)) < b.count)
         moved = moved + (b.verts[ring] - moved[ring]).mean(0)
-        return b.verts + (moved - b.verts) * self.mask[:, None]
+        if self.settle is None:
+            ends = dict(SLIDERS)
+            self.settle = sum(self.slider(ends[name][int(v > 0)]) * abs(v) for name, v in SETTLE.items())
+        return b.verts + (moved - b.verts) * self.mask[:, None] + self.settle
 
     def slider(self, recipe):
         """Displacement in game space for one end of a slider."""

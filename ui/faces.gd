@@ -36,12 +36,12 @@ func _ready() -> void:
 static func light(stage_node: Node, view: Camera3D) -> void:
 	var env := Environment.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("aebfe6")
+	env.ambient_light_color = Color("bcc6e0")
 	env.ambient_light_energy = .34
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.06
 	view.environment = env
-	for item in [[Vector3(-28,152,0),1.02,"fff1e0"],[Vector3(-14,-34,0),1.25,"8fbaff"],[Vector3(-6,228,0),.34,"bcd0ff"]]:
+	for item in [[Vector3(-32,148,0),.98,"fff0df"],[Vector3(-16,-30,0),.80,"b4cdf6"],[Vector3(-8,222,0),.36,"cfdaf2"]]:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = item[0]
 		lamp.light_energy = item[1]
@@ -52,8 +52,8 @@ static func key_for(player: Dictionary, kit: Dictionary) -> String:
 	var keeper: bool = player.get("position","") == "GK"
 	var strip: Color = kit.get("keeper",Color("ffde39")) if keeper else kit.get("shirt",Color.WHITE)
 	var person := ""
-	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband"]:
-		person += "%s,"%player.get(field,"")
+	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink"]:
+		person += str(player.get(field,""))+","
 	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),kit.get("club",-1)]
 
 ## Returns the finished portrait, or null while it is being prepared.

@@ -17,7 +17,7 @@ void light() {
 	vec3 h = normalize(LIGHT + VIEW);
 	float nh = clamp(dot(NORMAL, h), 0., 1.);
 	float fresnel = .035 + .5 * pow(1. - clamp(dot(VIEW, h), 0., 1.), 5.);
-	float wide = pow(nh, 14.) * .55 * (1. - glass);
-	float tight = mix(pow(nh, 70.) * 2.6 * sweat, pow(nh, 420.) * 9., glass);
+	float wide = pow(nh, 9.) * .34 * (1. - glass);
+	float tight = mix(pow(nh, 60.) * 2.0 * sweat, pow(nh, 420.) * 9., glass);
 	SPECULAR_LIGHT += (wide + tight) * fresnel * oil * hard * ATTENUATION * LIGHT_COLOR;
 }

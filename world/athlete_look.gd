@@ -17,20 +17,22 @@ const SHADES := [
 	{"base":"light","blend":"mature","mix":.35,"tint":Color(.98,.95,.93)},
 	{"base":"light","blend":"olive","mix":.38,"tint":Color(.95,.89,.84)},
 	{"base":"olive","blend":"mature","mix":.45,"tint":Color(.86,.76,.66)},
-	{"base":"olive","blend":"dark","mix":.34,"tint":Color(.90,.79,.70)},
-	{"base":"olive","blend":"dark","mix":.64,"tint":Color(.98,.86,.77)},
-	{"base":"dark","blend":"olive","mix":.36,"tint":Color(1.02,.90,.82)},
-	{"base":"dark","blend":"deep","mix":.18,"tint":Color(1.04,.96,.90)},
-	{"base":"dark","blend":"deep","mix":.45,"tint":Color(.98,.93,.90)},
-	{"base":"dark","blend":"deep","mix":.70,"tint":Color(.80,.74,.71)}]
+	{"base":"olive","blend":"dark","mix":.20,"tint":Color(.92,.82,.73)},
+	{"base":"olive","blend":"dark","mix":.42,"tint":Color(1.0,.88,.79)},
+	{"base":"olive","blend":"dark","mix":.62,"tint":Color(1.0,.88,.79)},
+	{"base":"dark","blend":"olive","mix":.36,"tint":Color(1.04,.92,.84)},
+	{"base":"dark","blend":"deep","mix":.20,"tint":Color(1.02,.94,.89)},
+	{"base":"dark","blend":"deep","mix":.60,"tint":Color(.88,.82,.79)}]
 const SHADE_NAMES := ["Porcelain","Fair","Beige","Tan","Olive brown","Light brown","Brown","Dark brown","Deep","Ebony"]
 # Careers store one of four tones. Each covers a few shades.
-const TONE_SHADES := [[1,1,0,2,1,2],[3,3,2,4,3],[6,5,6,7,5],[8,8,7,9,8]]
-const SHADE_TONES := [0,0,0,1,1,2,2,3,3,3]
+const TONE_SHADES := [[1,1,0,2,1,2],[3,3,2,4,3],[6,5,7,6,5],[8,8,7,9,8]]
+const SHADE_TONES := [0,0,0,1,1,2,2,2,3,3]
 # Faces whose features suit each tone. Any face may still be chosen.
 const FACE_POOL := [[0,1,6,8,10,0,6],[4,5,8,10,11,1],[3,5,7,9,11],[2,3,9,7,2]]
-const HAIR_COLOURS := ["100e0d","1e1612","33261c","4a3122","94774d","673a24","cbb88f","75726f","5c4630","b4552a","e6e2da","b3223a","2f5fd0","3f9d63","d95fa8"]
+const HAIR_COLOURS := ["100e0d","1e1612","33261c","4a3122","94774d","673a24","cbb88f","75726f","5c4630","9c6139","e6e2da","b3223a","2f5fd0","3f9d63","d95fa8"]
 const HAIR_NAMES := ["Black","Dark brown","Brown","Chestnut","Blond","Auburn","Platinum","Silver","Light brown","Ginger","White","Red","Blue","Green","Pink"]
+const NECK_NAMES := ["None","Rose and swallow","Script and star","Full","Stars"]
+const ARM_NAMES := ["None","Left sleeve","Right sleeve","Both sleeves"]
 const EYE_NAMES := ["Dark brown","Blue grey","Green grey","Hazel"]
 # Iris rows in the head atlas: dark brown, blue-grey, green-grey, hazel.
 const EYES := [[1,3,0,1,2,3],[0,3,0,0,2,3],[0,0,0,3,0],[0]]
@@ -64,7 +66,12 @@ const STYLES := [
 	{"name":"Flat top","scalp":.95,"skin_fade":Vector2(.045,.104),"fur":{"plane":.176,"length_top":.036,"length_side":.0010,"length_back":.0010,"fade":Vector2(.080,.118),"core":.4,"cell":.0012,"clump":3.5,"curl":.5,"ragged":.08}},
 	{"name":"Braided tail","scalp":.55,"extra":"hair_tails","fur":{"length_top":.0085,"length_side":.0070,"length_back":.0070,"rows":3.4,"cell":.0009,"edge":.002,"ragged":.1,"core":.12}},
 	{"name":"Short afro","scalp":1.0,"fur":{"length_top":.020,"length_side":.014,"length_back":.014,"clump":4.0,"curl":1.3,"cell":.0012,"ragged":.35,"core":.35,"edge":.005}},
-	{"name":"Tied locks","scalp":1.0,"extra":"hair_topknot","fur":{"length_top":.011,"length_side":.008,"length_back":.008,"clump":8.0,"cell":.0012,"core":.4,"comb":Vector3(0,1.0,.2)}}]
+	{"name":"Tied locks","scalp":1.0,"extra":"hair_topknot","fur":{"length_top":.011,"length_side":.008,"length_back":.008,"clump":8.0,"cell":.0012,"core":.4,"comb":Vector3(0,1.0,.2)}},
+	{"name":"Wavy","mesh":"wavy","sheet":"cards","scalp":1.0},
+	{"name":"Swept quiff","mesh":"quiff","sheet":"cards","scalp":1.0,"skin_fade":Vector2(.028,.104)},
+	{"name":"Long waves","mesh":"flowing","sheet":"cards","scalp":1.0},
+	{"name":"Curtains","mesh":"curtains","sheet":"cards","scalp":1.0},
+	{"name":"Ringlets","mesh":"ringlets","sheet":"cards","scalp":1.0,"skin_fade":Vector2(-.010,.050)}]
 # Facial hair. grown switches regions on: full, moustache, chin, ring, then jawline,
 # sideburns, soul patch. Numbers are edge shifts in metres and -1 is off. 0 to 5
 # are what older careers store.
@@ -86,10 +93,11 @@ const WHISKERS := [
 	{"name":"Soul patch","grown":[-1,-1,-1,-1],"more":[-1,-1,.001],"length":.0040,"under":.70},
 	{"name":"Pencil moustache","grown":[-1,-.0042,-1,-1],"length":.0024,"under":.70,"edge":.001},
 	{"name":"Mutton chops","grown":[-.001,0,-1,-1],"more":[-1,.004,-1],"cheek":.006,"length":.0100,"under":.80,"bare_chin":true},
-	{"name":"Faded beard","grown":[-.002,0,0,0],"more":[-1,-1,-1],"length":.0062,"chin":.0030,"under":.85,"edge":.003,"burn":.0}]
-const STYLE_POOL := [[0,1,4,10,0,21,4,9,10,6,1,20,0,5,10,18],[10,1,4,0,9,21,10,2,5,20,11],[10,2,11,9,24,12,0,13,11,14],[12,11,9,10,24,13,14,9,15,11,12]]
+	{"name":"Faded beard","grown":[-.002,0,0,0],"more":[-1,-1,-1],"length":.0062,"chin":.0030,"under":.85,"edge":.003,"burn":.0},
+	{"name":"Trimmed goatee","grown":[-1,.0004,-.0040,-.0010],"length":.0016,"under":.74,"thin":.05,"edge":.004}]
+const STYLE_POOL := [[0,27,4,10,0,21,26,9,10,27,1,20,29,5,10,18,26,27],[10,27,4,0,9,21,10,30,29,20,11,27,26],[10,30,11,9,24,12,0,13,11,14,30],[12,11,9,10,24,13,14,9,15,11,12,30]]
 # Broad regional variety for generated squads. A player's own choices always
-# win, and nobody here is modelled on a real person.
+# win. Well-known players come from data/looks.json instead, see likeness().
 const REGIONS := {
 	"any":{"tones":[0,1,2,3]},
 	"north":{"tones":[0,0,0,1,0,0,2,0,0]},
@@ -98,13 +106,13 @@ const REGIONS := {
 	"maghreb":{"tones":[1,1,2,1,1,0]},
 	"africa":{"tones":[3,2,3,3,2,3]},
 	"latin":{"tones":[1,2,1,0,3,1,2,1]},
-	"asia":{"tones":[0,1,0,1],"faces":[4,10,4,8,10],"hair":[0,0,1,0],"cuts":[4,5,1,10,4,5,21,1]}}
+	"asia":{"tones":[0,1,0,1],"faces":[4,10,4,8,10],"hair":[0,0,1,0],"cuts":[4,29,27,10,26,29,21,27]}}
 const NATIONS := {
 	"north":["Sweden","Norway","Denmark","Finland","Iceland","Poland","Ukraine","Russia","Czech Republic","Slovakia","Hungary","Croatia","Serbia","Slovenia","Austria","Ireland","Scotland","Wales","Northern Ireland","Romania"],
-	"west":["England","France","Germany","Netherlands","Belgium","Portugal","Switzerland","USA","United States","Canada","Australia"],
+	"west":["England","France","Germany","Netherlands","Belgium","Portugal","Switzerland","USA","United States","Canada","Australia","New Zealand"],
 	"south":["Spain","Italy","Greece","Turkey","Georgia","Albania","Kosovo","Bosnia and Herzegovina"],
-	"maghreb":["Morocco","Algeria","Tunisia","Egypt","Iran","Iraq","Saudi Arabia","Qatar"],
-	"africa":["Nigeria","Ghana","Senegal","DR Congo","Congo DR","Cameroon","Guinea","Côte d'Ivoire","Mali","Gambia","South Africa","Jamaica"],
+	"maghreb":["Morocco","Algeria","Tunisia","Egypt","Iran","Iraq","Saudi Arabia","Qatar","Jordan"],
+	"africa":["Nigeria","Ghana","Senegal","DR Congo","Congo DR","Cameroon","Guinea","Côte d'Ivoire","Mali","Gambia","South Africa","Jamaica","Haiti","Cape Verde","Curaçao"],
 	"latin":["Brazil","Colombia","Uruguay","Argentina","Chile","Peru","Ecuador","Paraguay","Mexico","Costa Rica","Honduras","Guatemala","Panama"],
 	"asia":["Japan","South Korea","Uzbekistan"]}
 const BOOTS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0"]
@@ -168,12 +176,32 @@ static func identity(profile: Dictionary, fallback: int) -> int:
 		return int(profile.id)*37+11
 	return fallback
 
+## Fills in the described look of a real player, unless their look was edited.
+static var described := {}
+static func likeness(profile: Dictionary) -> Dictionary:
+	if not profile.has("uid") or profile.has("skin"): return profile
+	if described.is_empty():
+		var rows: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/looks.json"))
+		for uid in rows:
+			var row: Dictionary = rows[uid]
+			for key in row:
+				if key not in ["brows","lines","recede","pulls"]: row[key] = int(row[key])
+			row.skin = SHADE_TONES[row.shade]
+			described[uid] = row
+	return profile.merged(described[profile.uid]) if described.has(profile.uid) else profile
+
+static func whiskers_for(who: int, age: int) -> int:
+	var pool := [0,0,4,0,1] if age < 20 else [0,4,0,3,0,4,5,3,0,2,4]
+	return pool[posmod(hash(who*31+5),pool.size())]
+
 static func tone_for(profile: Dictionary, who: int) -> int:
+	if profile.has("skin"): return int(profile.skin)
 	return pick(region(str(profile.get("nation",""))).tones,hash(who*131+7) if profile.has("nation") else who)
 
 # Everything that varies between people, resolved from the profile first and a
 # stable seed second.
 static func resolve(who: int, tone: int, hair: int, profile: Dictionary) -> Dictionary:
+	profile = likeness(profile)
 	var hashed: int = hash(who*7919+31)
 	var home: Dictionary = region(str(profile.get("nation","")))
 	var face: int = int(profile.get("look",-1))
@@ -195,6 +223,7 @@ static func resolve(who: int, tone: int, hair: int, profile: Dictionary) -> Dict
 		"colour":Color(HAIR_COLOURS[colour]),"colour_id":colour,
 		"eyes":posmod(eyes,4),"brows":clampf(float(profile.get("brows",0.0)),-1,1),"age":clampf(float(profile.get("lines",-1.0)),-1,1),
 		"freckles":bool(profile.get("freckles",false)),"recede":clampf(float(profile.get("recede",0.0)),0,1),
+		"neck_ink":clampi(int(profile.get("neck_ink",0)),0,4),"arm_ink":clampi(int(profile.get("arm_ink",0)),0,3),
 		"vary":(posmod(hashed/3571,100)/100.0-.5) if not profile.has("look") else 0.0}
 	# Dyed tips, and a beard in another colour than the hair.
 	var dye := int(profile.get("tips",-1))
@@ -219,6 +248,9 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	var material := shader("head")
 	skin_values(material,"head_",look)
 	material.set_shader_parameter("masks",image("head_masks.png"))
+	if look.neck_ink > 0:
+		material.set_shader_parameter("ink",image("head_ink.png"))
+		material.set_shader_parameter("ink_pick",[Vector4(1,0,0,0),Vector4(0,1,0,0),Vector4(0,0,1,0),Vector4(0,0,0,1)][look.neck_ink-1])
 	material.set_shader_parameter("detail",image("head_detail.png"))
 	material.set_shader_parameter("hair",look.colour.lerp(Color("171110"),lerpf(.36,.10,minf(1,look.colour.get_luminance()*1.5))))
 	var style: Dictionary = STYLES[look.hair]
@@ -226,6 +258,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	material.set_shader_parameter("scalp",style.scalp)
 	material.set_shader_parameter("recede",maxf(style.get("recede",0.0),look.recede))
 	material.set_shader_parameter("brows",look.brows)
+	material.set_shader_parameter("dense",1.0 if style.has("sheet") else 0.0)
 	material.set_shader_parameter("wrinkles",maxf(0,look.age))
 	material.set_shader_parameter("burn_fade",_burns(style,kind))
 	material.set_shader_parameter("crown_spot",style.get("crown_spot",0.0))
@@ -243,6 +276,9 @@ static func limb_material(look: Dictionary, accessory: int, cloth: Color, sweat:
 	var material := shader("limbs")
 	skin_values(material,"limbs_",look)
 	material.set_shader_parameter("cloth",image("res://art/cloth.png"))
+	if look.arm_ink > 0:
+		material.set_shader_parameter("ink",image("arm_ink.png"))
+		material.set_shader_parameter("ink_arms",[Vector2(1,0),Vector2(0,1),Vector2(1,1)][look.arm_ink-1])
 	material.set_shader_parameter("sweat",sweat)
 	material.set_shader_parameter("cover",[0,1,1,2][clampi(accessory,0,3)])
 	material.set_shader_parameter("wrap_color",[Color.WHITE,Color("f3f4f6"),Color("141525"),cloth][clampi(accessory,0,3)])
@@ -308,7 +344,11 @@ static func hair_material(look: Dictionary) -> ShaderMaterial:
 		if look.recede > 0: fur.set_shader_parameter("recede",maxf(style.fur.get("recede",0.0),look.recede))
 		return fur
 	var material := shader("hair")
-	material.set_shader_parameter("strands",image("hair_%s.webp"%style.mesh))
+	material.set_shader_parameter("strands",image("hair_%s.webp"%style.get("sheet",style.mesh)))
+	if style.has("sheet"):
+		material.set_shader_parameter("layered",true)
+		material.set_shader_parameter("round_off",.60)
+		material.set_shader_parameter("dyed",look.has("tips"))
 	material.set_shader_parameter("brow",style.get("brow",-1.0))
 	material.set_shader_parameter("color",look.colour)
 	material.set_shader_parameter("band",look.get("tips",_sheen(look.colour)))

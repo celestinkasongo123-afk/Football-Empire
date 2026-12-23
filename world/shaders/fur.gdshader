@@ -140,10 +140,16 @@ void fragment() {
 	// Below pixel size the strands merge into an even mass.
 	float mass = clamp((1. - ragged * .5 - height) * 2.6 + .5 + (lump.b - .5) * 1.4, 0., 1.) * (1. - thin * .8);
 	cover = mix(cover, mass, smoothstep(.55, 1.1, blur));
-	if (lowest > .5 && core > 0.) cover = 1.;
+	if (lowest > .5 && core > 0.) cover = smoothstep(.0035, .0060, inside);
 	// The edge of the style is made of single hairs.
 	cover *= smoothstep(-.0004, .0004, inside + (rnd.x - .55) * min(edge, .0035));
-	cover *= smoothstep(.0006, .0012, grow);
+	// Density builds up over the first millimetres of a hairline, and a fade
+	// thins out before it ends.
+	if (!facial) {
+		cover *= step(rnd.w, .30 + .75 * smoothstep(-.0005, .0075, inside));
+		cover *= step(fract(rnd.w * 7.3), smoothstep(.0003, .0034, grow));
+	}
+	cover *= smoothstep(.0003, .0010, grow);
 	if (rows > 0. && !facial) {
 		float across = abs(fract(turn * rows) * 2. - 1.);
 		float weave = .5 + .5 * sin(root.z * 900. + (fract(turn * rows) < .5 ? 0. : 3.14));
