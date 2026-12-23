@@ -1,3 +1,17 @@
+# Verification for 0.12.0
+
+Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Menus were inspected on Mesa llvmpipe, a software renderer, at 1920 × 1080. All 56 suites passed headlessly with isolated saves and no logged errors, as did the world and registration data checks.
+
+- New suites: `contracts` covers talks, refusals, a free transfer agreed in advance, expiry, offers outside the windows, a trial match, signing at home and abroad, scholars, managers and a save in every state. `medical` covers cover from the bench, bookings, bans, statistics, treatments, 66 simulated rounds with eleven fit players in every squad, limping after a foul and the option.
+- Changed suites: `career_test` counts the matches he was available for. `international` and `pathway` switch injuries off, because they need him fit in a fixed round. `selection6` accepts a cleared ban.
+- Simulated leagues average 0.5 absences per squad, 0.12 to 0.14 new injuries and 0.11 to 0.2 bans per squad and round, never more than four absences at once.
+- A 38-round season with 24 leagues takes 10.5 seconds on this machine against 10.2 in 0.11.0.
+- Saves: careers from 0.6.9, 0.7.0, 0.8.4, 0.9.0, 0.10.0 and 0.11.0 opened, advanced a round and opened the main pages. Careers made here, also without a club or with injured players, opened in 0.8.4, 0.9.0, 0.10.0 and 0.11.0. Those versions treat a free agent as a member of his last club and ignore injuries.
+- `tests/package.sh` built the Windows x64 executable, verified the ZIP and ran a 22-player match from the extracted pack in Linux Godot.
+- Match rendering did not change, so the frame rates measured for 0.11.0 were not repeated.
+
+Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.11.0
 
 Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa llvmpipe, a software renderer, at 1920 × 1080. All 54 suites passed headlessly with isolated saves and no logged errors, as did the world and registration data checks.

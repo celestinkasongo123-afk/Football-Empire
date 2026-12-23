@@ -1,6 +1,10 @@
-# Football Empire 0.11.0
+# Football Empire 0.12.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**Contracts** — In Player Career your contract can run out. Open Transfers → Contract talks in the last season, or listen to clubs that want you for the next one. Without a club you still train, play trial matches and get new offers every round.
+
+**Injuries and bans** — Open the Medical room from Development in Player Career or from Starting XI in Manager Career. The bench covers for absent starters automatically. Settings → Matchday → Injuries makes them rare or turns them off.
 
 **New kits every season** — A launch screen shows your club's home, away and third shirt, where the colours come from and who sponsors them. Open it again with Kits on the career hub. Managers choose between three offers when a sponsor deal runs out.
 

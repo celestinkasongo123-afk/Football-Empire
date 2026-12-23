@@ -1,4 +1,4 @@
-# Known limitations in 0.11.0
+# Known limitations in 0.12.0
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
 - Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.
@@ -7,6 +7,10 @@
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.
 - Created players listed as AM now start behind the striker instead of up front. Match balance was checked with a small sample only.
 - Colours marked as worn before come from general knowledge and from kit colours published for 2026-27. They are not a complete history, and a colour called fresh may have been worn long ago.
+- Contracts only run out for the created player. Other players and managers' squads keep theirs without an end date.
+- A free agent keeps his place in the old club's squad list until he signs, so a few league pages still show him there. He is never selected.
+- Injuries and bans follow the league you play in. Other leagues are simulated without them, and cup and international matches cause none.
+- Injury rates and lengths are balanced for the game and are not medical data. In a played match only your own club's manager can replace a limping player.
 - Play styles only change played matches. Simulated results still use squad strength and mentality.
 - Club styles at the start are a judgement from general knowledge, not data, and do not follow real coaching changes.
 - A replay of a chance is skipped when a substitution rebuilt a player in the meantime.
@@ -20,7 +24,7 @@
 - Match challenges cover played senior league games only. Targets use minutes allocated on entry. Sending off the player cancels trust rewards.
 - Loan purchases use fixed terms and are available during the loan, including outside ordinary transfer windows. The returning exchange player stays at the parent club. For older saves the rating average starts with the first appearance in this version.
 - The inbox retains 40 messages. Links open current screens, so expired offers cannot be recovered. Minutes clauses cover senior domestic transfers and pause during loans. A review increases trust without guaranteeing starts.
-- Negotiated durations and incentives apply to incoming domestic offers only. Unused rounds count against the bonus. An extension must be accepted before the final short-loan fixture. Existing contracts still renew automatically at expiry.
+- Negotiated durations and incentives apply to incoming domestic offers only. Unused rounds count against the bonus. An extension must be accepted before the final short-loan fixture.
 - Domestic loans exchange two squad players for six rounds or through season end. No early recalls, wage splits or foreign loans. Retirement and other transfers are unavailable on loan.
 - Only one fixed wage counter per domestic offer. Conversations adjust trust once per round. International pathways depend on the simulated tournament fields. Older saves recover caps from available cup records. The journal records new events only.
 - Coach reviews exclude cups and internationals. Starting another target replaces the previous result.
@@ -53,9 +57,9 @@
 - Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Passes assume the receiver continues their current run. Changing direction after release can leave the ball behind. Pass targets are capped at 64 m. Automatic runner selection can differ from your intended target.
 - Expressions are simple: blinking, effort and a smile. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
-- Teams keep their ends. Restart placement, offside, foul and card rules are simplified. There are no direct reds, suspensions, injuries or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
+- Teams keep their ends. Restart placement, offside, foul and card rules are simplified. In played matches there are no direct reds or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
 - Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, international youth tournaments or external manager job offers.
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
-- Deals are permanent exchanges with a fee for the user's transfer. No loans, negotiated offers, work permits, free agency or full financial accounts. Expiring player deals automatically renew for one year. Live substitutions apply to the current fixture only.
+- Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.
 - No voice commentary, recorded chants, motion capture, licensed clubs or cinematic trophy ceremony. The in-game awards screen presents results and shortlists.

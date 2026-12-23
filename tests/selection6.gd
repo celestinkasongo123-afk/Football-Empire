@@ -33,7 +33,7 @@ func run():
 	c.squad()[9].suspension = 1
 	assert(Selection.plan(c).role == "Omitted")
 	c.simulate()
-	assert(c.squad()[9].suspension == 0 and not c.legacy.lifetime.has(10))
+	assert(c.squad()[9].get("suspension",0) == 0 and not c.legacy.lifetime.has(10))
 	c.begin("player")
 	c.squad()[14].rating = 90
 	decision = Selection.plan(c)

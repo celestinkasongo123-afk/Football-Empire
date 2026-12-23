@@ -25,4 +25,4 @@ Covered by tests/inbox.gd and tests/navigation.gd.
 
 ## Open objectives
 
-- [ ] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.
+- [x] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.

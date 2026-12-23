@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.12.0
+
+Contracts in Player Career
+- Contracts run out. In the last season your club decides at the halfway point whether it wants to keep you, based on your level, form and trust.
+- Contract talks: choose until when you sign and ask once for 12% more. A refusal shows what would change the club's mind, and you can ask again after five rounds.
+- Clubs that want you can agree a free transfer for the next season during your last year. Signing one costs trust at your present club.
+- Without a signature you become a free agent. Your old club's last offer stays open for three rounds.
+
+Life without a club
+- New offers arrive every round, inside and outside the transfer windows. The longer it takes, the more clubs call and the less they pay.
+- Trial matches: play the last 30 minutes with the triallists against a club's first team. A rating of 6.8, a goal or an assist brings an offer.
+- Clubs abroad can sign you without a fee or a window. You earn no wage and lose sharpness unless you train.
+
+Injuries and suspensions
+- Players in your league get injured, from a bruised ankle for one round to knee ligaments for most of a season. Five bookings or a sending-off cost one match.
+- The best fit from the bench steps in for every absent starter in matches, simulation, squad strength and statistics. Everybody returns to his own place.
+- A bad foul in a match can leave a player limping. The diagnosis follows after the final whistle.
+- The new Medical room lists who is out and until when, who covers, bookings and the next opponent's absences. In Player Career you choose rest, a private physio or an early return with a higher risk.
+- Red crosses and red cards mark absent players on the squad and line-up screens, and the match preview names them.
+- Settings > Matchday > Injuries: Normal, Rare or Off.
+
 ## 0.11.0
 
 Kits

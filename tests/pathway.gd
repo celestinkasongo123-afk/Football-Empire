@@ -6,6 +6,7 @@ func run():
 	var a=preload("res://main.tscn").instantiate()
 	root.add_child(a)
 	var c=a.career
+	c.Medical.level=0.0 # Injuries have their own suite. This one needs the call-up.
 	c.begin("player",12,0)
 	c.set_origin(2,"Right","DR Congo","ST")
 	var path=OS.get_environment("FE_CAPTURE")

@@ -174,3 +174,10 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `keeper_play` scores every teammate with `keeper_margin` (metres to spare against each opponent at the time the ball arrives). Defenders use `safe_outlet` with the same margin.
 - `listen` stores the shoot call and `told_to_shoot` answers it.
 - `feature` marks a goal, save, woodwork or miss and `scene_ready` fires when the scene is complete. `main.gd::keep_chance` takes a clip from the camera recorder (`cameras.gd::clip`, references to recorded poses, no copies) and `show_chance` plays it once the ball is dead or held. `start_replay` accepts several passes as camera, first sample, last sample and speed. After a replay the match stays still for 0.4 seconds.
+
+## Version 0.12.0
+
+- `career/contract.gd` runs the end of a contract. All state is on the created player: `talks`, `suitors`, `agreed`, `unsigned`, `trials`, `joined`. A free agent stays at index 9 of the last club with `years` at 1, so save validation and older builds keep working. `Selection.plan` never picks him. `Market.windows` hands over to `Contract.scout` while `unattached`, and `Market.accept` and `Universe.move` clear the state through `settled`. The name `free` is not available, because every object has a method called `free`.
+- `career/medical.gd` keeps `hurt`, `suspension`, `bookings` and `fragile` on players of the active league. `covers` maps absent starters to bench places and `arranged` returns a swapped copy. `_strength`, `match_squads`, `Legacy.record`, the substitution page and `Selection.plan` read that copy, the stored order never changes. `round_over` settles a round with its own random sequence after results and statistics.
+- `match.gd::risk` is set from the option for career league matches. `injure` marks the statistics row with `hurt`, slows the player and adds a timeline event.
+- `ui/contract.gd` and `ui/medical.gd` hold the pages. `start_game` accepts a trial fixture with `free` set to the club index.

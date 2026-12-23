@@ -7,6 +7,7 @@ func run():
 	var a = preload("res://main.tscn").instantiate()
 	root.add_child(a)
 	var c = a.career
+	c.Medical.level = 0.0 # Injuries have their own suite. This one needs him fit in round 6.
 	c.begin("player",12,c.Universe.lists[12].find("be.rsc-anderlecht"))
 	c.set_origin(2,"Right","DR Congo","ST")
 	for i in 20: c.simulate()

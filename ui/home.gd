@@ -473,8 +473,10 @@ func _fixture(s,_ink,active,a,c,decision,youth):
 	var verb = "SIMULATE ROUND" if not decision.minutes else "COME ON AS SUB" if decision.role=="Substitute" else "PLAY MATCH"
 	Style.text(s,verb,Rect2(34,322,430,76),54,ink,true)
 	if c.mode=="player":
-		Style.text(s,decision.status.to_upper(),Rect2(440,328,270,32),27,ink,false,Style.RIGHT)
-		Style.text(s,"TRUST %d   •   FITNESS %d"%[c.trust,c.fitness],Rect2(440,360,270,28),23,ink,false,Style.RIGHT)
+		var pro = c.squad()[9]
+		var gone = c.Medical.away(pro)
+		Style.text(s,c.Medical.reason(pro).to_upper() if gone else decision.status.to_upper(),Rect2(440,328,270,32),27,ink,false,Style.RIGHT)
+		Style.text(s,"OUT FOR %d ROUND%s"%[gone,"" if gone==1 else "S"] if gone else "TRUST %d   •   FITNESS %d"%[c.trust,c.fitness],Rect2(440,360,270,28),23,ink,false,Style.RIGHT)
 	Style.chevron(s,Vector2(730,356),13,ink,4.5)
 
 func _mini_table(s,ink,active,a,c,junior=false):
