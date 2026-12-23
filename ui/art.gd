@@ -7,7 +7,8 @@ const STADIUM = preload("res://art/backdrop.webp")
 const FROST = preload("res://art/backdrop_soft.webp")
 const DISPLAY = preload("res://art/Display.ttf")
 const UI = preload("res://art/Interface.ttf")
-const LIME = Color("cbff40")
+static var LIME: Color:
+	get: return Style.LIME
 var dim := false
 ## Club colour that tints the light in career screens.
 var glow := Color.TRANSPARENT
@@ -50,7 +51,7 @@ static func logo(node, x, y, scale := 1.0):
 	node.draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale)
 	for i in 3:
 		Style.slab(node,Rect2(12*i-15,0,22,54),Color(LIME,.25+i*.25),null,0,15)
-	Style.slab(node,Rect2(21,0,93,54),Color("dcff7a"),LIME,0,15)
+	Style.slab(node,Rect2(21,0,93,54),Style.HOT,LIME,0,15)
 	node.draw_string(DISPLAY,Vector2(39,47),"FE",HORIZONTAL_ALIGNMENT_LEFT,-1,60,Color("061533"))
 	node.draw_set_transform(Vector2.ZERO)
 
@@ -67,14 +68,14 @@ func _draw():
 	var area = Rect2(0,0,1920,1080)
 	if dim:
 		draw_texture_rect(FROST,area,false)
-		draw_rect(area,Color("04102ab8"))
-		fade(self,Rect2(0,0,1920,230),Color("0b2a63a0"),Color("0b2a6300"),true)
+		draw_rect(area,Style.blue("04102ab8"))
+		fade(self,Rect2(0,0,1920,230),Style.blue("0b2a63a0"),Style.blue("0b2a6300"),true)
 		if glow.a>0:
 			_corner(Rect2(760,0,1160,760),.26)
 	else:
 		draw_texture_rect(STADIUM,area,false)
-		fade(self,Rect2(0,0,1920,340),Color("030c22e0"),Color("030c2200"),true)
-		fade(self,Rect2(0,900,1920,180),Color("020a1c00"),Color("020a1ccc"),true)
+		fade(self,Rect2(0,0,1920,340),Style.blue("030c22e0"),Style.blue("030c2200"),true)
+		fade(self,Rect2(0,900,1920,180),Style.blue("020a1c00"),Style.blue("020a1ccc"),true)
 		if glow.a>0:
 			_corner(Rect2(760,0,1160,420),.34)
 	# Slanted light bars repeat the angle of the logo.

@@ -30,7 +30,7 @@ func _draw():
 	var x = 0.0
 	var h = 34.0
 	if plate:
-		Style.slab(self,Rect2(Vector2.ZERO,size),Color("0f2f63c8"),Color("07193ad8"),0,size.y*Style.SLANT)
+		Style.slab(self,Rect2(Vector2.ZERO,size),Style.blue("0f2f63c8"),Style.blue("07193ad8"),0,size.y*Style.SLANT)
 		x = 30.0
 	for item in items:
 		for key in item[0].split("+"):

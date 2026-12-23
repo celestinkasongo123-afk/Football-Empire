@@ -2,7 +2,8 @@ extends RefCounted
 ## Player ratings, match timeline and starting line-ups.
 
 const Style = preload("res://ui/style.gd")
-const LIME = Style.LIME
+static var LIME: Color:
+	get: return Style.LIME
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 
@@ -70,7 +71,7 @@ func timeline(a,end=-1):
 			var side = item.player/11
 			if item.kind=="own_goal": side = 1-side
 			var y = j*70
-			Style.slab(s,Rect2(812,y+10,108,46),Color("e0ff8a"),Color("b4ec24"),0,46*Style.SLANT)
+			Style.slab(s,Rect2(812,y+10,108,46),Style.HOT,Style.WARM,0,46*Style.SLANT)
 			Style.text(s,"%d′"%item.minute,Rect2(812,y+10,108,46),34,Style.NAVY,true,Style.CENTRE)
 			var kind = EVENTS.get(item.kind,[item.kind.capitalize(),"star"])
 			var at = 740 if side==0 else 992

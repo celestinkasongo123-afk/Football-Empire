@@ -4,7 +4,8 @@ extends Button
 
 const Art = preload("res://ui/art.gd")
 const Style = preload("res://ui/style.gd")
-const LIME = Art.LIME
+static var LIME: Color:
+	get: return Style.LIME
 var photo := -1
 var picture: Texture2D
 var tab := false
@@ -26,6 +27,11 @@ var glow := 1.0:
 func _init():
 	for state in ["normal","hover","focus","pressed","hover_pressed"]:
 		add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	# `text` is there for screen readers. Everything visible is drawn below.
+	for state in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color","font_disabled_color","font_outline_color"]:
+		add_theme_color_override(state,Color.TRANSPARENT)
+	add_theme_font_size_override("font_size",1)
+	clip_text = true
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	gui_input.connect(preload("res://ui/pad.gd").hover.bind(self))
 	focus_entered.connect(_focused)
@@ -47,10 +53,10 @@ func _tab(active: bool):
 	var lean = size.y*Style.SLANT
 	var tone = Style.WHITE
 	if active:
-		Style.slab(self,area,Color("defe84"),Color("b4ec24"),0,lean)
+		Style.slab(self,area,Style.HOT,Style.WARM,0,lean)
 		tone = Style.NAVY
 	elif current:
-		Style.slab(self,area,Color("2a63ff70"),Color("2a63ff18"),0,lean)
+		Style.slab(self,area,Style.blue("2a63ff70"),Style.blue("2a63ff18"),0,lean)
 		Style.slab(self,Rect2(0,size.y-5,size.x-lean+1,5),LIME)
 		tone = LIME
 	Style.text(self,caption,area,30,tone,true,Style.CENTRE)
@@ -69,13 +75,13 @@ func _draw():
 			Art.plate(self,picture,Art.cover(picture,area,Vector2(.5,anchor)),area,cut)
 		else:
 			Art.plate(self,Art.ATLAS,Art.region(photo,area,anchor),area,cut)
-		Style.slab(self,area,Color("05122a10"),Color("040f27b8"),cut)
-		Art.fade(self,Rect2(0,0,size.x*.78,size.y),Color("04102ae8"),Color("04102a00"))
+		Style.slab(self,area,Style.blue("05122a10"),Style.blue("040f27b8"),cut)
+		Art.fade(self,Rect2(0,0,size.x*.78,size.y),Style.blue("04102ae8"),Style.blue("04102a00"))
 	elif active:
-		Style.slab(self,area,Color("defe84"),Color("b4ec24"),cut)
+		Style.slab(self,area,Style.HOT,Style.WARM,cut)
 		ink = Style.NAVY
 	else:
-		Style.slab(self,area,Color("14376ff2"),Color("0a2149f6"),cut)
+		Style.slab(self,area,Style.blue("14376ff2"),Style.blue("0a2149f6"),cut)
 		draw_rect(Rect2(0,0,size.x,2),Color("ffffff2e"))
 	if active:
 		for i in 3:
@@ -105,8 +111,8 @@ func _words(active: bool, pictured: bool, ink: Color):
 			for i in lines.size():
 				var wide = (Style.measure(lines[i],px,true)+86)*glow
 				var y = top+i*step
-				Style.slab(self,Rect2(0,y,wide+step*Style.SLANT,step*.985),Color("defe84"),Color("b4ec24"),0,step*Style.SLANT)
-				draw_rect(Rect2(0,y,step*Style.SLANT+2,step*.985),Color("c9f653"))
+				Style.slab(self,Rect2(0,y,wide+step*Style.SLANT,step*.985),Style.HOT,Style.WARM,0,step*Style.SLANT)
+				draw_rect(Rect2(0,y,step*Style.SLANT+2,step*.985),Style.HOT.lerp(Style.WARM,.5))
 		for i in lines.size():
 			Style.text(self,lines[i],Rect2(x,top+i*step,size.x-x-30,step),px,Style.NAVY if active else (LIME if i>0 else Style.WHITE),true)
 		if note!="":

@@ -1,10 +1,28 @@
-# Football Empire 0.7.0
+# Football Empire 0.9.0
 
-**New look** — Footballers, kits, stadiums, cameras and every menu were rebuilt in this version. Matches now start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+**One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
-**Overseas transfers** — Open World football, select another league and choose Scouting. Check why a club is unavailable or open its wage offer to compare terms before signing. Overseas leagues now catch up before your new season opener.
+**League colours** — Career pages and the score display take the colours of the current league or tournament. Kick Off uses the home team's league.
 
-**Player Career** — Open World football → Cups → Club cup record to review domestic and Champions League ties across seasons and transfers. G and A track goals and assists. Older saves start tracking from the next tie.
+**Academy career** — Create a player with the Prospect entry to start at 16. The large tile on Central plays the next U18 match, or an U18 international in rounds 3, 9 and 15. Open Academy progress for mentors, the first team trial, table, fixtures, squads, Golden Boot and graduates. Six appearances, 12 merit and 45 trust bring a first team offer. You can also stay and graduate at 18. Finish in the top four with three rounds left to enter the Academy Cup.
+
+**My career** — Development → My career has five tabs. Training raises one attribute each round. Manager shows your rival for the place and lets you talk to the manager once a round. Agent handles transfer requests and loans for six rounds or a season. Country and Milestones keep your international record and journal.
+
+**Contract talks** — Review an offer to choose the length, a guaranteed or performance bonus and a playing time clause, or ask once for a higher wage. The 360-minute clause costs 5% of the wage. A loan club can offer a permanent contract after 270 league minutes and a 6.80 average.
+
+**Inbox** — The agent inbox on Central collects selection news, deadlines and loan updates. Each message opens the page it is about.
+
+**Match objectives** — League matches in Player Career set two targets for your position, shown above your name. Each one met adds a point of trust at full time. A red card cancels them. Development → Coach review adds a target over three appearances.
+
+**Free agents** — Transfers → Free agents lists released players, with filters for your shortlist, upgrades and under 23s. In Manager Career you can sign one and release a reserve in rounds 1–3 and 12–14.
+
+**Match day** — The preview offers four views of the ground and Choose kits, with home, away and third strips and the goalkeeper colours. Set Next venue to Club default to play at each club's own ground.
+
+**Overseas transfers** — Open World football, select another league and choose Scouting. Check why a club is unavailable or open its offer to compare terms before signing.
+
+**Club cup record** — Open World football → Cups → Club cup record to review domestic and Champions League ties across seasons and transfers.
+
+**Club artwork** — The club badges and flags belong to their owners. Sources are listed in [DATA_SOURCES.md](DATA_SOURCES.md). No club, league or federation endorses this game.
 
 **Knockout matches** tied after regulation continue through two 15-minute periods. If still level, the camera moves behind the taker for a 3D shootout. Choose Left, Centre or Right to shoot and dive on alternating kicks. Use arrows or the D-pad and confirm with Enter or A. Five kicks per side are followed by sudden death if necessary. Shootout goals are separate from player totals.
 
@@ -12,11 +30,11 @@
 
 **Match duration** — Settings → Matchday → Match length cycles through 3, 6, 9 and 12 minutes. Changes take effect at the next kickoff.
 
-**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cups to browse each draw and International record for senior or U18 appearances. When selected, choose International on the dashboard, then Play cup match before advancing the league. The game simulates skipped matches and U18 fixtures. The World Cup runs at rounds 8, 14 and 22.
+**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cups to browse each draw and International record for senior or U18 appearances. When selected, choose International on the dashboard, then Play cup match before advancing the league. The game simulates skipped matches. The World Cup runs at rounds 8, 14 and 22.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 
-Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and mixed squads or a fictional league system. The game uses footballers built from CC0 anatomy with original kits, code-driven match animation, original stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
+Single-player 3D football prototype built with Godot 4.7.2 and GDScript. New games use 24 real leagues and 442 clubs with mixed squads. Older fictional careers still load. The game uses footballers built from CC0 anatomy with original kits, code-driven match animation, original stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
 
 ## Windows download
 
@@ -28,13 +46,13 @@ On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The
 
 **Crossing Practice** opens eight plays from alternating wings. Use L or X on the starting spot to cross immediately, or move first to pick your angle. Follow the attack for up to seven seconds. Your teammate can attempt a header or volley. The drill counts completed crosses and goals separately and does not change your career.
 
-**Start another career** by choosing Player Career or Manager Career, then the new career button beside your save list. With no saves you go straight to club selection. Cycle the league and club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
+**Start another career** by choosing Player Career or Manager Career, then the new career button beside your save list. With no saves you go straight to club selection. Pick a league from the grid, cycle the club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
 
-**World football** tracks 14 real leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
+**World football** tracks 24 real leagues together in new careers. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
 
 **Player Career** follows your selected or created footballer. Appearance and Biography let you customize a prospect, young professional or established player. Choose your outfield role, preferred foot and playing style. Train in Development, review offers in Transfers, then play or simulate fixtures. Legacy opens league rankings, awards and news. Saves lets you keep a manual checkpoint alongside the autosave.
 
-**Manager Career** lets you pick a starting XI. In Squad select a starter and a compatible reserve to swap them. In either career select a card and move to another to compare attributes. During a match, open Pause → Substitutions. Select an available player and a reserve to make one of five changes. **Kick Off** lets you select two clubs across all three leagues. A change strip appears automatically when shirts clash.
+**Manager Career** lets you pick a starting XI. In Squad select a starter and a compatible reserve to swap them. In either career select a card and move to another to compare attributes. During a match, open Pause → Substitutions. Select an available player and a reserve to make one of five changes. **Kick Off** lets you select two clubs from any league. A change strip appears automatically when shirts clash.
 
 Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in Chase and Pro. Each half lasts about 90 seconds of active play plus stoppages. Pause for tactical changes, the individual match report, an instant replay or settings. Use C or View to cycle replay angles.
 

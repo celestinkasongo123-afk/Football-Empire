@@ -68,21 +68,21 @@ func _draw() -> void:
 	var ink := Style.WHITE
 	var value_ink := Style.LIME
 	if disabled:
-		Style.slab(self,area,Color("0b1f42b0"),Color("081937b0"),cut)
+		Style.slab(self,area,Style.blue("0b1f42b0"),Style.blue("081937b0"),cut)
 		ink = Style.MUTE
 	elif active:
 		for i in 3:
 			Style.frame(self,area.grow(2.0+i*2.5),Color(Style.LIME,.30-.09*i),3,cut)
-		Style.slab(self,area,Color("defe84"),Color("b4ec24"),cut)
+		Style.slab(self,area,Style.HOT,Style.WARM,cut)
 		ink = Style.NAVY
 		value_ink = Style.NAVY
 	elif chosen:
-		Style.slab(self,area,Color("1c4c97"),Color("12356f"),cut)
+		Style.slab(self,area,Style.blue("1c4c97"),Style.blue("12356f"),cut)
 		draw_rect(Rect2(0,size.y-5,size.x-cut*.62,5),Style.LIME)
 	elif strong:
-		Style.slab(self,area,Color("3a78ff"),Color("1b49d6"),cut)
+		Style.slab(self,area,Style.blue("3a78ff"),Style.blue("1b49d6"),cut)
 	else:
-		Style.slab(self,area,Color("15366a"),Color("0e2852"),cut)
+		Style.slab(self,area,Style.blue("15366a"),Style.blue("0e2852"),cut)
 		draw_rect(Rect2(0,0,size.x,1.5),Color("ffffff24"))
 		draw_rect(Rect2(0,0,5,size.y),Color(Style.LINE,.62) if tint.a == 0 else tint)
 	if content.is_valid():

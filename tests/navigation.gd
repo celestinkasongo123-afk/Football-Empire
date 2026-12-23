@@ -32,8 +32,40 @@ func run():
 	for tab in ["Central","League","Results","Season","Records","Squad"]:
 		app.hub(tab)
 		check(tab)
+	app.club_ui.development(app)
+	check("Development")
+	for section in 5:
+		app.club_ui.pathway(app,section)
+		check("My career %d"%section)
+	app.career.begin("player",12,0)
+	app.career.set_origin(2,"Right","DR Congo","ST")
+	for years in [1,2,3]:
+		app.club_ui.review(app,0,years,true)
+		check("Contract %d"%years)
+	for i in 8:
+		app.career.Inbox.send(app.career,str(i),"Selection","Test","Manager")
+	app.hub("Central")
+	check("Hub with unread mail")
+	app.club_ui.inbox(app)
+	check("Inbox")
+	app.club_ui.inbox(app,1)
+	check("Older messages")
+	app.club_ui.reject_offer(app,0)
+	check("Offers after rejection")
+	var c=app.career
+	c.Pathway.loan(c,c.Pathway.hosts(c)[0],true)
+	c.squad()[9].loan.minutes=270
+	preload("res://career/buyout.gd").track(c,90,8.0)
+	app.club_ui.pathway(app,2)
+	check("Loan options")
+	app.club_ui.loan_report(app)
+	check("Permanent bid")
 	app.open_career("manager")
 	check("Manager")
+	app.career.begin("manager",12,0)
+	for i in 4:
+		app.club_ui.agents(app,0,i)
+		check("Market %d"%i)
 	app.title()
 	await process_frame
 	quit()

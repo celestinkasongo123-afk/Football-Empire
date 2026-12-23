@@ -7,7 +7,7 @@ func run():
 	root.add_child(a)
 	var c = a.career
 	var u = c.Universe
-	assert(u.keys.size()==284)
+	assert(u.keys.size()==478)
 	a.selection.sides=[u.keys.find("de.borussia-dortmund"),u.keys.find("de.fc-bayern-munchen")]
 	a.selection.choose(a,"quick")
 	await capture("badges")
@@ -15,7 +15,7 @@ func run():
 	for i in 22:
 		c.simulate()
 		if i in [7,13,21]:
-			assert(c.resume("manager") and c.cups[1].size()==21)
+			assert(c.resume("manager") and c.cups[1].size()==31)
 			for cup in c.cups[1].values():
 				assert(cup.games.size()==(4 if i==7 else 6 if i==13 else 7))
 				assert(cup.teams.size()+cup.games.size()==8)
@@ -27,7 +27,7 @@ func run():
 	var qualifiers = c.cups[2]["World Cup"].teams.map(func(t): return t[0])
 	for region in preload("res://career/cups.gd").NATIONAL:
 		if region!="World Cup": assert(c.cups[1][region].teams[0][0] in qualifiers)
-	print("Anderlecht, 21 brackets, all knockout rounds and reloads passed")
+	print("Anderlecht, 31 brackets, all knockout rounds and reloads passed")
 	quit()
 func capture(title):
 	var path = OS.get_environment("FE_CAPTURE")

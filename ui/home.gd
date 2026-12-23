@@ -9,7 +9,9 @@ const Prompts = preload("res://ui/prompts.gd")
 const Flag = preload("res://ui/flag.gd")
 const Legacy = preload("res://career/legacy.gd")
 const Cups = preload("res://career/cups.gd")
-const LIME = Art.LIME
+const Coach = preload("res://career/coach.gd")
+static var LIME: Color:
+	get: return Style.LIME
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const NAVY = Style.NAVY
@@ -51,8 +53,8 @@ func short(a,index):
 var app
 func paint_crest(s,index,area):
 	if not logos.has(index):
-		var path = "res://art/"+app.career.Universe.keys[index]+".svg"
-		logos[index] = load(path) if ResourceLoader.exists(path) else short(app,index)
+		var badge = app.Kits.crest(index)
+		logos[index] = badge if badge else short(app,index)
 	if logos[index] is String:
 		Crest.paint(s,area,index,logos[index])
 		return
@@ -79,10 +81,10 @@ func base(a,sub=false):
 	a.put(art,0,0,1920,1080)
 	if sub:
 		mark(a,82,36,.62)
-		type(a,"FOOTBALL EMPIRE",176,35,30,420,SOFT,true)
+		type(a,a.brand.get("title","FOOTBALL EMPIRE"),176,35,30,900,SOFT,true)
 	else:
 		mark(a,82,42,1.08)
-		type(a,"FOOTBALL EMPIRE",244,33,58,560,WHITE,true)
+		type(a,a.brand.get("title","FOOTBALL EMPIRE"),244,33,58,920,WHITE,true)
 	if a.page in a.CAREER_PAGES:
 		club_chip(a)
 
@@ -94,7 +96,7 @@ func club_chip(a):
 	var role = "MANAGER   "+c.manager_name.to_upper() if not c.manager_name.is_empty() else c.mode.to_upper()+" CAREER"
 	a.paint(1206,28,620,84,func(s):
 		var area = Rect2(0,0,620,84)
-		Style.slab(s,area,Color("0f2f63e0"),Color("081c3fec"),0,84*Style.SLANT)
+		Style.slab(s,area,Style.blue("0f2f63e0"),Style.blue("081c3fec"),0,84*Style.SLANT)
 		Style.slab(s,Rect2(0,79,620-79*Style.SLANT,5),tone_of(a),null,0,5*Style.SLANT)
 		paint_crest(s,index,Rect2(536,8,66,68))
 		Style.text(s,c.club.to_upper(),Rect2(40,8,482,40),36,WHITE,true,Style.RIGHT)
@@ -120,7 +122,7 @@ func tile(a,x,y,w,h,callback,photo=-1,anchor=.5):
 
 ## Tab strip. The bumpers step through the same list.
 func nav(a,items,active="HOME"):
-	a.paint(94,132,1732,60,func(s): Style.slab(s,Rect2(0,0,1732,60),Color("0a2149e6"),Color("061737ee"),0,60*Style.SLANT))
+	a.paint(94,132,1732,60,func(s): Style.slab(s,Rect2(0,0,1732,60),Style.blue("0a2149e6"),Style.blue("061737ee"),0,60*Style.SLANT))
 	var x = 94
 	a.tabs = []
 	for entry in items:
@@ -129,6 +131,7 @@ func nav(a,items,active="HOME"):
 		b.tab = true
 		b.current = entry[0]==active
 		b.accessibility_name = entry[0]
+		b.text = entry[0].capitalize()
 		a.tabs.append([entry[2],b.current])
 		x+=entry[1]-60*Style.SLANT+4
 	return a.canvas.get_children().slice(-items.size())
@@ -246,6 +249,11 @@ func hub_nav(a,tab):
 const TABS = [["A","Select"],["LB+RB","Switch tab"],["B","Main menu"]]
 const SUBTABS = [["A","Select"],["LB+RB","Switch tab"],["B","Back"]]
 
+## Match the hub offers next: a youth call-up, then the academy, then the club.
+func next_match(a,c) -> Dictionary:
+	var youth = Cups.youth_call(c)
+	return youth if not youth.is_empty() else a.Academy.fixture(c)
+
 ## Knockout or national fixture waiting this round, if there is one.
 func cup_action(a,c):
 	for key in [c.competition_key,"Champions League"]:
@@ -273,11 +281,13 @@ func dashboard(a,tab="Central"):
 		footer(a,_status(c),c.save_error,SUBTABS)
 		return
 	var decision = c.match_plan()
-	var play = tile(a,94,214,770,404,a.start_game.bind(c.mode,true))
+	var youth = next_match(a,c)
+	var in_academy = a.Academy.active(c)
+	var play = tile(a,94,214,770,404,a.start_game.bind(c.mode,true,youth))
 	play.picture = Art.STADIUM
 	play.anchor = .62
-	play.accessibility_name = "Next match, "+c.club+" against "+c.opponent()
-	play.content = _fixture.bind(a,c,decision)
+	play.accessibility_name = "Next match, "+youth.get("country",c.club)+" against "+youth.get("opponent",c.opponent())
+	play.content = _fixture.bind(a,c,decision,youth)
 	a.first = play
 	play.grab_focus()
 
@@ -294,10 +304,14 @@ func dashboard(a,tab="Central"):
 		var portrait = a.put(preload("res://ui/player_preview.gd").new(),1010,222,312,268)
 		portrait.bust(pro,a.club_kit())
 		a.paint(884,484,440,134,func(s):
-			Style.slab(s,Rect2(0,0,440,134),Color("0a2149f2"),Color("071a3afa"),40)
+			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),40)
 			Style.text(s,pro.name.to_upper(),Rect2(26,8,390,46),42,WHITE,true)
-			Style.text(s,"%d goals   •   %d assists   •   form %.1f"%[c.season_goals,c.season_assists,c.form],Rect2(27,52,390,30),24,SOFT)
-			Style.text(s,"DEVELOPMENT" if not c.trained else "SESSION COMPLETE",Rect2(27,86,340,34),29,LIME,true)
+			var own = a.Academy.record(c) if in_academy else {"goals":c.season_goals,"assists":c.season_assists}
+			Style.text(s,("U18   •   " if in_academy else "")+"%d goals   •   %d assists   •   form %.1f"%[own.goals,own.assists,c.form],Rect2(27,52,390,30),24,SOFT)
+			var words = "DEVELOPMENT" if not c.trained else "SESSION COMPLETE"
+			var review = Coach.report(c)
+			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
+			Style.text(s,words,Rect2(27,86,340,34),29,LIME,true)
 			Style.chevron(s,Vector2(372,103),9,LIME))
 	else:
 		growth.title = "SQUAD TRAINED" if c.trained else "TRAIN SQUAD"
@@ -307,9 +321,9 @@ func dashboard(a,tab="Central"):
 			Style.text(s,"%.1f"%c.skill,Rect2(34,22,200,78),84,LIME,true)
 			Style.text(s,"SQUAD RATING",Rect2(38,102,200,28),24,SOFT)
 
-	var league = tile(a,1344,214,482,404,a.hub.bind("League"))
-	league.accessibility_name = "League table"
-	league.content = _mini_table.bind(a,c)
+	var league = tile(a,1344,214,482,404,a.academy_ui.show.bind(a,true) if in_academy else a.hub.bind("League"))
+	league.accessibility_name = "Under 18 table" if in_academy else "League table"
+	league.content = _mini_table.bind(a,c,in_academy)
 
 	var cup = cup_action(a,c)
 	var actions = [
@@ -327,13 +341,43 @@ func dashboard(a,tab="Central"):
 		b.px = 34
 
 	var news = c.legacy.get("news",[])
-	var story = tile(a,94,804,1142,126,a.legacy_ui.show_panel.bind(a,"News"))
+	var wide = 1142
+	if player:
+		# The agent's inbox shares the row with the news.
+		wide = 700
+		var mail = c.Inbox.unread(c)
+		var box = tile(a,808,804,428,126,a.club_ui.inbox.bind(a))
+		box.accessibility_name = "Agent inbox, %d unread"%mail
+		box.content = func(s,ink,active):
+			Style.icon(s,"mail",Vector2(58,63),56,ink if active else LIME)
+			if mail>0:
+				s.draw_circle(Vector2(82,40),17,Style.CORAL,true,-1,true)
+				Style.text(s,mail,Rect2(65,23,34,34),24,NAVY,true,Style.CENTRE)
+			var latest_mail = c.Inbox.rows(c)
+			Style.text(s,"AGENT INBOX",Rect2(108,18,290,28),25,ink if active else LIME)
+			Style.prose(s,latest_mail[0].title if latest_mail.size() else "No messages yet",Rect2(108,46,300,66),27,ink,2)
+	var story = tile(a,94,804,wide,126,a.legacy_ui.show_panel.bind(a,"News"))
 	var line = news[0].text if news.size() else c.club+" face "+c.opponent()+" in the season opener"
 	story.accessibility_name = "Club news. "+line
 	story.content = func(s,ink,active):
 		Style.icon(s,"news",Vector2(62,63),58,ink if active else LIME)
 		Style.text(s,"CLUB NEWS",Rect2(122,18,500,28),25,ink if active else LIME)
-		Style.prose(s,line,Rect2(122,46,980,66),29,ink,2)
+		Style.prose(s,line,Rect2(122,46,wide-150,66),29 if wide>900 else 26,ink,2)
+	if player and (in_academy or c.squad()[9].has("academy")):
+		var r = a.Academy.record(c)
+		var path = tile(a,1250,804,576,126,a.academy_ui.show.bind(a))
+		var words = "FIRST TEAM OFFER" if a.Academy.ready(c) else "ACADEMY PROGRESS" if in_academy else "ACADEMY HISTORY"
+		path.accessibility_name = words.capitalize()
+		path.content = func(s,ink,active):
+			Style.icon(s,"star",Vector2(56,63),58,ink if active else LIME)
+			Style.text(s,words,Rect2(108,18,300,28),25,ink if active else LIME)
+			Style.text(s,"%d apps"%r.apps,Rect2(400,18,150,28),25,ink,false,Style.RIGHT)
+			for i in 3:
+				var fact = [["Apps",r.apps,6],["Merit",r.merit,12],["Trust",c.trust,45]][i]
+				Style.text(s,"%s  %d/%d"%fact,Rect2(110+i*148,48,138,28),23,ink if active else SOFT)
+				Style.meter(s,Rect2(110+i*148,82,136,14),float(fact[1])/fact[2],NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
+		footer(a,_status(c),c.save_error,TABS)
+		return
 	var target = tile(a,1250,804,576,126,a.hub.bind("Season"))
 	target.accessibility_name = "Season target"
 	target.content = func(s,ink,active):
@@ -346,18 +390,28 @@ func dashboard(a,tab="Central"):
 func _status(c):
 	return "SAVE FAILED   •   CHECK DISK SPACE" if c.save_error else "AUTOSAVE ON"
 
-func _fixture(s,_ink,active,a,c,decision):
-	var pair = [c.club_id,c.opponent_id()]
-	var home = c.fixtures()[0][0]==c.club_id
+func _fixture(s,_ink,active,a,c,decision,youth):
+	var called = youth.has("country")
+	var junior = youth.get("academy",false)
+	var pair = [c.club_id,youth.other if junior else c.opponent_id()]
+	var home = not youth.away if not youth.is_empty() else c.fixtures()[0][0]==c.club_id
 	if not home: pair.reverse()
-	var table = c.standings().map(func(r):return r.name)
-	Style.fade(s,Rect2(0,0,770,300),Color("04102ac8"),Color("04102a60"),true)
+	var table = (a.Academy.standings(c,c.season) if junior else c.standings()).map(func(r):return r.name)
+	Style.fade(s,Rect2(0,0,770,300),Style.blue("04102ac8"),Style.blue("04102a60"),true)
 	Style.text(s,"ROUND %d"%c.week,Rect2(34,22,240,34),32,LIME,true)
 	Style.text(s,c.match_date().to_upper()+"   •   "+("HOME" if home else "AWAY"),Rect2(280,22,456,34),25,WHITE,false,Style.RIGHT)
 	for i in 2:
 		var x = 60+i*400
+		if called:
+			var nation = youth.country if i==0 else youth.opponent
+			Flag.paint(s,Rect2(x+38,96,180,120),nation)
+			Style.text(s,nation.to_upper(),Rect2(x-30,232,316,42),38,WHITE,true,Style.CENTRE)
+			continue
 		paint_crest(s,index_of(a,pair[i]),Rect2(x+60,72,136,146))
 		Style.text(s,c.CLUBS[pair[i]].to_upper(),Rect2(x-30,226,316,38),35,WHITE,true,Style.CENTRE)
+		if junior:
+			Style.text(s,"UNDER 18   •   "+ordinal(table.find(c.CLUBS[pair[i]])+1),Rect2(x-30,268,316,26),24,SOFT,false,Style.CENTRE)
+			continue
 		var form = form_of(c,pair[i])
 		Style.text(s,ordinal(table.find(c.CLUBS[pair[i]])+1),Rect2(x-30,268,(316-form.length()*29)*.5 if form!="" else 316,26),24,SOFT,false,Style.RIGHT if form!="" else Style.CENTRE)
 		for k in form.length():
@@ -365,8 +419,15 @@ func _fixture(s,_ink,active,a,c,decision):
 	Style.text(s,"V",Rect2(335,104,100,80),72,LIME,true,Style.CENTRE)
 	# Call to action along the bottom edge.
 	var bar = Rect2(0,316,770,88)
-	Style.slab(s,bar,Color("defe84") if active else Color("3472ff"),Color("b4ec24") if active else Color("1b49d6"),40)
+	Style.slab(s,bar,Style.HOT if active else Style.blue("3472ff"),Style.WARM if active else Style.blue("1b49d6"),40)
 	var ink = NAVY if active else WHITE
+	if not youth.is_empty():
+		Style.text(s,"PLAY FOR YOUR COUNTRY" if called else "PLAY ACADEMY MATCH",Rect2(34,322,440,76),50,ink,true)
+		var r = a.Academy.record(c)
+		Style.text(s,youth.key.to_upper(),Rect2(440,328,270,32),25,ink,false,Style.RIGHT)
+		Style.text(s,"FIRST TEAM OFFER WAITING" if a.Academy.ready(c) else "MERIT %d   •   TRUST %d"%[r.merit,c.trust],Rect2(440,360,270,28),23,ink,false,Style.RIGHT)
+		Style.chevron(s,Vector2(730,356),13,ink,4.5)
+		return
 	var verb = "SIMULATE ROUND" if not decision.minutes else "COME ON AS SUB" if decision.role=="Substitute" else "PLAY MATCH"
 	Style.text(s,verb,Rect2(34,322,430,76),54,ink,true)
 	if c.mode=="player":
@@ -374,10 +435,10 @@ func _fixture(s,_ink,active,a,c,decision):
 		Style.text(s,"TRUST %d   •   FITNESS %d"%[c.trust,c.fitness],Rect2(440,360,270,28),23,ink,false,Style.RIGHT)
 	Style.chevron(s,Vector2(730,356),13,ink,4.5)
 
-func _mini_table(s,ink,active,a,c):
-	var table = c.standings()
+func _mini_table(s,ink,active,a,c,junior=false):
+	var table = a.Academy.standings(c,c.season) if junior else c.standings()
 	var rank = table.map(func(r):return r.name).find(c.club)
-	Style.text(s,"LEAGUE TABLE",Rect2(26,16,300,40),36,ink,true)
+	Style.text(s,"U18 TABLE" if junior else "LEAGUE TABLE",Rect2(26,16,300,40),36,ink,true)
 	Style.text(s,"P",Rect2(330,20,40,34),23,ink if active else SOFT,false,Style.CENTRE)
 	Style.text(s,"PTS",Rect2(394,20,58,34),23,ink if active else SOFT,false,Style.CENTRE)
 	var start = clampi(rank-3,0,maxi(0,table.size()-7))
@@ -463,7 +524,7 @@ func _score_row(a,s,c,row,y,step,width):
 		var tone = LIME if mine and row[2+k]==c.club_id else WHITE if won or row[4]==row[5] else SOFT
 		Style.text(s,c.CLUBS[row[2+k]],Rect2(20 if k==0 else middle+124,y,middle-144,step-4),mini(30,step-14),tone,false,Style.RIGHT if k==0 else Style.LEFT)
 		paint_crest(s,index_of(a,row[2+k]),Rect2(middle-114 if k==0 else middle+68,y+(step-4-edge)*.5,edge,edge))
-	Style.slab(s,Rect2(middle-58,y+4,116,step-12),Color("1a4185"),Color("123064"),0,(step-12)*Style.SLANT)
+	Style.slab(s,Rect2(middle-58,y+4,116,step-12),Style.blue("1a4185"),Style.blue("123064"),0,(step-12)*Style.SLANT)
 	Style.text(s,"%d – %d"%[row[4],row[5]],Rect2(middle-58,y,116,step-4),mini(34,step-12),WHITE,true,Style.CENTRE)
 
 func _results(a,c):

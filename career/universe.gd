@@ -2,6 +2,7 @@ extends RefCounted
 
 # The first three indexes preserve v3 fictional saves. Imported clubs use
 # source identifiers on disk. Numeric offsets are for runtime graphics only.
+const EXTRA = ["at.2","en.4","ar.1","jp.1","co.1","cn.1","mx.1","ma.1","dz.1","eg.1"]
 static var db := {}
 static var groups := []
 static var ids := []
@@ -30,10 +31,12 @@ static func load_data(names,clubs):
 		register(item.id,item.name,teams,item.clubs,matches)
 
 	# Fixed 2025/26 membership, synthetic double round robin.
-	for key in ["be.1","sco.1","at.1","gr.1","tr.1"]:
+	for key in ["be.1","sco.1","at.1","gr.1","tr.1"]+EXTRA:
 		var members = []
 		for row in db.history[key]:
-			if row[0]<"2025-07" or row[0]>="2026-07": continue
+			if key in EXTRA.slice(2):
+				if not row[0].begins_with("2025-"): continue
+			elif row[0]<"2025-07" or row[0]>="2026-07": continue
 			for k in [row[1],row[2]]:
 				if k not in members: members.append(k)
 		members.sort()
@@ -64,9 +67,13 @@ static func fixtures(index,week):
 		games.append(pair)
 	return games
 
+static func spacing(index):
+	if index<3: return 14
+	return mini(9, int(330.0/(2*groups[index].size()-3)))
+
 static func day(index,week,team=-1):
 	if schedule[index].is_empty():
-		return 219+(14 if index<3 else 9)*(week-1)
+		return 219+spacing(index)*(week-1)
 	var dates = []
 	for matchday in schedule[index][week-1]:
 		var d = Time.get_unix_time_from_datetime_string(matchday[2]+"T00:00:00")/86400-20454
@@ -172,6 +179,7 @@ static func sign_player(c,key,n):
 	var price = fee(p)
 	if c.budgets[c.club_id]<price or p.get("moved",0)==c.season: return false
 	var old = c.squad()[16]
+	p.erase("cover_slot")
 	p.number = old.number
 	old.number = 9
 	old.moved = c.season
@@ -212,6 +220,7 @@ static func move(c,key,n):
 	var w = c.world[key]
 	var pro = c.squad()[9]
 	var previous = c.club
+	c.Terms.release(c)
 	var old = snapshot(c)
 	var replacement = w.rosters[n][9]
 	c.squad()[9] = replacement
@@ -222,6 +231,9 @@ static func move(c,key,n):
 	c.world[c.competition_key] = old
 	install(c,w)
 	c.club_id = n
+	pro.erase("coach_review")
+	pro.erase("promise")
+	pro.erase("listed")
 	if old.legacy.get("lifetime",{}).has(pro.id):
 		if c.legacy.is_empty():
 			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}

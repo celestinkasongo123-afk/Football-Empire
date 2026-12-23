@@ -57,7 +57,11 @@ const NATIONS := {
 	"asia":["Japan","South Korea","Uzbekistan"]}
 const BOOTS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0"]
 const ACCENTS := ["e9edf5","15161f","15161f","f7f4ea","0b1a3a","ffffff"]
-const PATTERNS := ["chevron","yoke","sleeves","stripe","band","hoops","plain"]
+# In the order the kit shader numbers them.
+const PATTERNS := ["chevron","yoke","sleeves","stripe","band","hoops","plain",
+	"rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
+const STRIPS := ["rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
+const CONTRAST_SLEEVES := ["yoke","sleeves","racing","quarters"]
 
 static var cache := {}
 static var glyphs: Dictionary
@@ -210,7 +214,11 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 	material.set_shader_parameter("leg_trim",trim if contrast(shorts,trim) > 1.5 else shirt)
 	material.set_shader_parameter("ring",trim if contrast(socks,trim) > 1.5 else shirt)
 	material.set_shader_parameter("pattern",maxi(0,PATTERNS.find(kit.pattern)))
-	material.set_shader_parameter("weave_style",posmod(club,6) if club >= 0 else 4)
+	# Busy shirts keep a plain weave.
+	material.set_shader_parameter("weave_style",0 if kit.pattern in STRIPS and kit.pattern != "racing" else posmod(club,6) if club >= 0 else 4)
+	material.set_shader_parameter("cut",kit.get("cut",-1))
+	material.set_shader_parameter("plain_print",kit.get("plain_print",false))
+	emboss(material,kit.get("mark"))
 	material.set_shader_parameter("ink",kit.ink)
 	material.set_shader_parameter("chest_ink",kit.chest_ink)
 	material.set_shader_parameter("short_ink",ink(shorts,trim,3.0))
@@ -238,6 +246,20 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 		material.set_shader_parameter("leg_trim",shorts)
 		material.set_shader_parameter("ring",socks)
 	return material
+
+## A full colour badge or flag on the chest and shorts. Badges share one sheet,
+## so the shader also needs to know which part of it to read.
+static func emboss(material: ShaderMaterial, mark) -> void:
+	if mark == null: return
+	var sheet_rect := Rect2(0,0,1,1)
+	var source: Texture2D = mark
+	if mark is AtlasTexture:
+		source = mark.atlas
+		sheet_rect = Rect2(mark.region.position/source.get_size(),mark.region.size/source.get_size())
+	material.set_shader_parameter("mark",source)
+	material.set_shader_parameter("mark_rect",Vector4(sheet_rect.position.x,sheet_rect.position.y,sheet_rect.size.x,sheet_rect.size.y))
+	var whole: Vector2 = mark.get_size()
+	material.set_shader_parameter("mark_size",whole/maxf(whole.x,whole.y))
 
 static func _write(target: Image, text: String, box: Rect2i) -> void:
 	var measure := 0

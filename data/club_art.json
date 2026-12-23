@@ -1,0 +1,1907 @@
+{
+ "en.afc-bournemouth": {
+  "name": "AFC Bournemouth",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png",
+  "color": "f42727"
+ },
+ "en.arsenal-fc": {
+  "name": "Arsenal",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+  "color": "e20520"
+ },
+ "en.aston-villa-fc": {
+  "name": "Aston Villa",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png",
+  "color": "660e36"
+ },
+ "en.brentford-fc": {
+  "name": "Brentford",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png",
+  "color": "f42727"
+ },
+ "en.brighton-hove-albion-fc": {
+  "name": "Brighton & Hove Albion",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png",
+  "color": "0606fa"
+ },
+ "en.chelsea-fc": {
+  "name": "Chelsea",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png",
+  "color": "144992"
+ },
+ "en.coventry-city-fc": {
+  "name": "Coventry City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png",
+  "color": "87cced"
+ },
+ "en.crystal-palace-fc": {
+  "name": "Crystal Palace",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png",
+  "color": "0202fb"
+ },
+ "en.everton-fc": {
+  "name": "Everton",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png",
+  "color": "0606fa"
+ },
+ "en.fulham-fc": {
+  "name": "Fulham",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png",
+  "color": "f03050"
+ },
+ "en.hull-city-afc": {
+  "name": "Hull City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+  "color": "f28800"
+ },
+ "en.ipswich-town-fc": {
+  "name": "Ipswich Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png",
+  "color": "0000fa"
+ },
+ "en.leeds-united-fc": {
+  "name": "Leeds United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png",
+  "color": "b09010"
+ },
+ "en.liverpool-fc": {
+  "name": "Liverpool",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png",
+  "color": "d11317"
+ },
+ "en.manchester-city-fc": {
+  "name": "Manchester City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+  "color": "99c5ea"
+ },
+ "en.manchester-united-fc": {
+  "name": "Manchester United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png",
+  "color": "da020e"
+ },
+ "en.newcastle-united-fc": {
+  "name": "Newcastle United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png",
+  "color": "10b0f0"
+ },
+ "en.nottingham-forest-fc": {
+  "name": "Nottingham Forest",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png",
+  "color": "c8102e"
+ },
+ "en.sunderland-afc": {
+  "name": "Sunderland",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png",
+  "color": "EB172B"
+ },
+ "en.tottenham-hotspur-fc": {
+  "name": "Tottenham Hotspur",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+  "color": "103050"
+ },
+ "en.birmingham-city-fc": {
+  "name": "Birmingham City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+  "color": "0000fa"
+ },
+ "en.blackburn-rovers-fc": {
+  "name": "Blackburn Rovers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/365.png",
+  "color": "0000fa"
+ },
+ "en.bolton-wanderers-fc": {
+  "name": "Bolton Wanderers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/358.png",
+  "color": "103070"
+ },
+ "en.bristol-city-fc": {
+  "name": "Bristol City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/333.png",
+  "color": "f42727"
+ },
+ "en.burnley-fc": {
+  "name": "Burnley",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/379.png",
+  "color": "6C1D45"
+ },
+ "en.cardiff-city-fc": {
+  "name": "Cardiff City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/347.png",
+  "color": "0000fa"
+ },
+ "en.charlton-athletic-fc": {
+  "name": "Charlton Athletic",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/372.png",
+  "color": "C8142F"
+ },
+ "en.derby-county-fc": {
+  "name": "Derby County",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/374.png",
+  "color": "d0b070"
+ },
+ "en.lincoln-city-fc": {
+  "name": "Lincoln City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/314.png",
+  "color": "C8142F"
+ },
+ "en.middlesbrough-fc": {
+  "name": "Middlesbrough",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/369.png",
+  "color": "f42727"
+ },
+ "en.millwall-fc": {
+  "name": "Millwall",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/391.png",
+  "color": "091453"
+ },
+ "en.norwich-city-fc": {
+  "name": "Norwich City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/381.png",
+  "color": "ffff00"
+ },
+ "en.portsmouth-fc": {
+  "name": "Portsmouth",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/385.png",
+  "color": "0000fa"
+ },
+ "en.preston-north-end-fc": {
+  "name": "Preston North End",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/394.png",
+  "color": "90d0f0"
+ },
+ "en.queens-park-rangers-fc": {
+  "name": "Queens Park Rangers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/334.png",
+  "color": "0000d4"
+ },
+ "en.sheffield-united-fc": {
+  "name": "Sheffield United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/398.png",
+  "color": "f42727"
+ },
+ "en.southampton-fc": {
+  "name": "Southampton",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/376.png",
+  "color": "ED1A3B"
+ },
+ "en.stoke-city-fc": {
+  "name": "Stoke City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/336.png",
+  "color": "f42727"
+ },
+ "en.swansea-city-afc": {
+  "name": "Swansea City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/318.png",
+  "color": "ffffff"
+ },
+ "en.watford-fc": {
+  "name": "Watford",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/395.png",
+  "color": "ffff00"
+ },
+ "en.west-bromwich-albion-fc": {
+  "name": "West Bromwich Albion",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/383.png",
+  "color": "091453"
+ },
+ "en.west-ham-united-fc": {
+  "name": "West Ham United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+  "color": "7c2c3b"
+ },
+ "en.wolverhampton-wanderers-fc": {
+  "name": "Wolverhampton Wanderers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/380.png",
+  "color": "fdb913"
+ },
+ "en.wrexham-afc": {
+  "name": "Wrexham",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/352.png",
+  "color": "C8142F"
+ },
+ "de.1-fc-koln": {
+  "name": "1.FC Köln",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FC%20K%C3%B6ln.png",
+  "color": "f01010"
+ },
+ "de.1-fc-union-berlin": {
+  "name": "1. FC Union Berlin",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/598.png",
+  "color": "DA0308"
+ },
+ "de.1-fsv-mainz-05": {
+  "name": "1.FSV Mainz 05",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/1.FSV%20Mainz%2005.png",
+  "color": "d01010"
+ },
+ "de.bayer-04-leverkusen": {
+  "name": "Bayer 04 Leverkusen",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/Bayer%2004%20Leverkusen.png",
+  "color": "f01010"
+ },
+ "de.eintracht-frankfurt": {
+  "name": "Eintracht Frankfurt",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/125.png",
+  "color": "d03030"
+ },
+ "de.fc-augsburg": {
+  "name": "FC Augsburg",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3841.png",
+  "color": "b03030"
+ },
+ "de.rb-leipzig": {
+  "name": "RB Leipzig",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png",
+  "color": "d01050"
+ },
+ "de.sc-freiburg": {
+  "name": "SC Freiburg",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/126.png",
+  "color": "DA0308"
+ },
+ "de.sc-paderborn-07": {
+  "name": "SC Paderborn 07",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3307.png",
+  "color": "0000dd"
+ },
+ "de.sv-07-elversberg": {
+  "name": "SV 07 Elversberg",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/SV%2007%20Elversberg.png",
+  "color": "d0b090"
+ },
+ "de.tsg-1899-hoffenheim": {
+  "name": "TSG 1899 Hoffenheim",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Germany%20-%20Bundesliga/TSG%201899%20Hoffenheim.png",
+  "color": "1050b0"
+ },
+ "de.vfb-stuttgart": {
+  "name": "VfB Stuttgart",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png",
+  "color": "d01030"
+ },
+ "es.athletic-club": {
+  "name": "Athletic Club",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png",
+  "color": "C8142F"
+ },
+ "es.ca-osasuna": {
+  "name": "Osasuna",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png",
+  "color": "cd0000"
+ },
+ "es.club-atletico-de-madrid": {
+  "name": "Atlético Madrid",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png",
+  "color": "ca3624"
+ },
+ "es.deportivo-alaves": {
+  "name": "Deportivo Alavés",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Deportivo%20Alav%C3%A9s.png",
+  "color": "103090"
+ },
+ "es.elche-cf": {
+  "name": "Elche",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png",
+  "color": "288A00"
+ },
+ "es.fc-barcelona": {
+  "name": "Barcelona",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png",
+  "color": "990000"
+ },
+ "es.getafe-cf": {
+  "name": "Getafe",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png",
+  "color": "0000ff"
+ },
+ "es.levante-ud": {
+  "name": "Levante UD",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Levante%20UD.png",
+  "color": "b01030"
+ },
+ "es.malaga-cf": {
+  "name": "Málaga",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/99.png",
+  "color": "b9e8f0"
+ },
+ "es.rcd-espanyol-de-barcelona": {
+  "name": "RCD Espanyol Barcelona",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/RCD%20Espanyol%20Barcelona.png",
+  "color": "f01010"
+ },
+ "es.real-betis-balompie": {
+  "name": "Real Betis Balompié",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Real%20Betis%20Balompi%C3%A9.png",
+  "color": "109030"
+ },
+ "es.real-madrid-cf": {
+  "name": "Real Madrid",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+  "color": "f0b010"
+ },
+ "es.sevilla-fc": {
+  "name": "Sevilla",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png",
+  "color": "d01030"
+ },
+ "es.valencia-cf": {
+  "name": "Valencia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png",
+  "color": "f03030"
+ },
+ "es.villarreal-cf": {
+  "name": "Villarreal",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png",
+  "color": "ffff00"
+ },
+ "fr.aj-auxerre": {
+  "name": "AJ Auxerre",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/172.png",
+  "color": "3090d0"
+ },
+ "fr.angers-sco": {
+  "name": "Angers SCO",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/France%20-%20Ligue%201/Angers%20SCO.png",
+  "color": "d0b090"
+ },
+ "fr.as-monaco-fc": {
+  "name": "AS Monaco",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/174.png",
+  "color": "E91514"
+ },
+ "fr.fc-lorient": {
+  "name": "Lorient",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+  "color": "f46100"
+ },
+ "fr.le-havre-ac": {
+  "name": "Le Havre AC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3236.png",
+  "color": "011F68"
+ },
+ "fr.le-mans-fc": {
+  "name": "Le Mans",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2697.png",
+  "color": "d62b11"
+ },
+ "fr.ogc-nice": {
+  "name": "OGC Nice",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/France%20-%20Ligue%201/OGC%20Nice.png",
+  "color": "b09050"
+ },
+ "fr.paris-fc": {
+  "name": "Paris FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6851.png",
+  "color": "1090d0"
+ },
+ "fr.paris-saint-germain-fc": {
+  "name": "Paris Saint-Germain",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/160.png",
+  "color": "011F68"
+ },
+ "fr.rc-strasbourg-alsace": {
+  "name": "RC Strasbourg Alsace",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/France%20-%20Ligue%201/RC%20Strasbourg%20Alsace.png",
+  "color": "1090f0"
+ },
+ "fr.stade-brestois-29": {
+  "name": "Stade Brestois 29",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/France%20-%20Ligue%201/Stade%20Brestois%2029.png",
+  "color": "f01030"
+ },
+ "fr.toulouse-fc": {
+  "name": "Toulouse",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/179.png",
+  "color": "560080"
+ },
+ "it.ac-monza": {
+  "name": "Monza",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4007.png",
+  "color": "C8142F"
+ },
+ "it.acf-fiorentina": {
+  "name": "ACF Fiorentina",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/ACF%20Fiorentina.png",
+  "color": "705090"
+ },
+ "it.as-roma": {
+  "name": "AS Roma",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/104.png",
+  "color": "990a2c"
+ },
+ "it.atalanta-bc": {
+  "name": "Atalanta BC",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Atalanta%20BC.png",
+  "color": "1070b0"
+ },
+ "it.bologna-fc-1909": {
+  "name": "Bologna FC 1909",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Bologna%20FC%201909.png",
+  "color": "b01030"
+ },
+ "it.cagliari-calcio": {
+  "name": "Cagliari Calcio",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Cagliari%20Calcio.png",
+  "color": "b01030"
+ },
+ "it.como-1907": {
+  "name": "Como 1907",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Como%201907.png",
+  "color": "103070"
+ },
+ "it.frosinone-calcio": {
+  "name": "Frosinone Calcio",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Frosinone%20Calcio.png",
+  "color": "105090"
+ },
+ "it.genoa-cfc": {
+  "name": "Genoa CFC",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Genoa%20CFC.png",
+  "color": "b01010"
+ },
+ "it.parma-calcio-1913": {
+  "name": "Parma Calcio 1913",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Parma%20Calcio%201913.png",
+  "color": "305090"
+ },
+ "it.ss-lazio": {
+  "name": "SS Lazio",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/SS%20Lazio.png",
+  "color": "f0d090"
+ },
+ "it.torino-fc": {
+  "name": "Torino",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/239.png",
+  "color": "9f0000"
+ },
+ "it.udinese-calcio": {
+  "name": "Udinese Calcio",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/Udinese%20Calcio.png",
+  "color": "b09050"
+ },
+ "it.us-lecce": {
+  "name": "US Lecce",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/US%20Lecce.png",
+  "color": "103050"
+ },
+ "it.venezia-fc": {
+  "name": "Venezia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/17530.png",
+  "color": "b09050"
+ },
+ "nl.ado-den-haag": {
+  "name": "ADO Den Haag",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2726.png",
+  "color": "307B64"
+ },
+ "nl.afc-ajax": {
+  "name": "Ajax",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/139.png",
+  "color": "DF1B27"
+ },
+ "nl.fc-groningen": {
+  "name": "FC Groningen",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/145.png",
+  "color": "109070"
+ },
+ "nl.fc-utrecht": {
+  "name": "FC Utrecht",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/153.png",
+  "color": "F31522"
+ },
+ "nl.fortuna-sittard": {
+  "name": "Fortuna Sittard",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/143.png",
+  "color": "FCEE33"
+ },
+ "nl.go-ahead-eagles": {
+  "name": "Go Ahead Eagles",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3706.png",
+  "color": "F80017"
+ },
+ "nl.nec": {
+  "name": "NEC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/147.png",
+  "color": "ef2f24"
+ },
+ "nl.pec-zwolle": {
+  "name": "PEC Zwolle",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2565.png",
+  "color": "0000d4"
+ },
+ "nl.psv": {
+  "name": "PSV",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/148.png",
+  "color": "ef2f24"
+ },
+ "nl.sc-cambuur-leeuwarden": {
+  "name": "SC Cambuur Leeuwarden",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Netherlands%20-%20Eredivisie/SC%20Cambuur%20Leeuwarden.png",
+  "color": "f0f010"
+ },
+ "nl.sc-heerenveen": {
+  "name": "Heerenveen",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/146.png",
+  "color": "003eff"
+ },
+ "nl.sparta-rotterdam": {
+  "name": "Sparta Rotterdam",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/151.png",
+  "color": "F31522"
+ },
+ "nl.willem-ii-tilburg": {
+  "name": "Willem II Tilburg",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Netherlands%20-%20Eredivisie/Willem%20II%20Tilburg.png",
+  "color": "b01010"
+ },
+ "pt.academico-de-viseu-fc": {
+  "name": "Académico de Viseu",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21607.png",
+  "color": "000000"
+ },
+ "pt.casa-pia-ac": {
+  "name": "Casa Pia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21581.png",
+  "color": "d03030"
+ },
+ "pt.cd-nacional": {
+  "name": "Nacional",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png",
+  "color": "f0d030"
+ },
+ "pt.cd-santa-clara": {
+  "name": "Santa Clara",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/12215.png",
+  "color": "C60000"
+ },
+ "pt.cf-estrela-da-amadora": {
+  "name": "CF Estrela Amadora",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Portugal%20-%20Liga%20Portugal/CF%20Estrela%20Amadora.png",
+  "color": "d03010"
+ },
+ "pt.cs-maritimo": {
+  "name": "CS Marítimo",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Portugal%20-%20Liga%20Portugal/CS%20Mar%C3%ADtimo.png",
+  "color": "701010"
+ },
+ "pt.fc-alverca": {
+  "name": "Alverca",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21613.png",
+  "color": "0047AB"
+ },
+ "pt.fc-arouca": {
+  "name": "Arouca",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/15784.png",
+  "color": "ffea01"
+ },
+ "pt.fc-famalicao": {
+  "name": "FC Famalicao",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/12698.png",
+  "color": "FFFFFF"
+ },
+ "pt.fc-porto": {
+  "name": "FC Porto",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/437.png",
+  "color": "0000dd"
+ },
+ "pt.gd-estoril-praia": {
+  "name": "GD Estoril Praia",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Portugal%20-%20Liga%20Portugal/GD%20Estoril%20Praia.png",
+  "color": "1050b0"
+ },
+ "pt.gil-vicente-fc": {
+  "name": "Gil Vicente",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3699.png",
+  "color": "de1f26"
+ },
+ "pt.moreirense-fc": {
+  "name": "Moreirense",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png",
+  "color": "288A00"
+ },
+ "pt.rio-ave-fc": {
+  "name": "Rio Ave",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3822.png",
+  "color": "3b8649"
+ },
+ "pt.vitoria-guimaraes": {
+  "name": "Vitória de Guimaraes",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5309.png",
+  "color": "ffffff"
+ },
+ "br.fluminense-fc": {
+  "name": "Fluminense",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3445.png",
+  "color": "7E0202"
+ },
+ "br.mirassol-fc": {
+  "name": "Mirassol",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9169.png",
+  "color": "FEDC00"
+ },
+ "br.santos-fc": {
+  "name": "Santos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2674.png",
+  "color": "f0d010"
+ },
+ "br.sao-paulo-fc": {
+  "name": "São Paulo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2026.png",
+  "color": "C60000"
+ },
+ "br.sc-internacional": {
+  "name": "Internacional",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1936.png",
+  "color": "C60000"
+ },
+ "be.cercle-brugge": {
+  "name": "Cercle Brugge",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3610.png",
+  "color": "048a28"
+ },
+ "be.club-brugge-kv": {
+  "name": "Club Brugge KV",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Belgium%20-%20Jupiler%20Pro%20League/Club%20Brugge%20KV.png",
+  "color": "1070d0"
+ },
+ "be.fcv-dender-eh": {
+  "name": "FCV Dender EH",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/Belgium%20-%20Jupiler%20Pro%20League/FCV%20Dender%20EH.png",
+  "color": "305090"
+ },
+ "be.kaa-gent": {
+  "name": "KAA Gent",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3611.png",
+  "color": "0000ff"
+ },
+ "be.krc-genk": {
+  "name": "KRC Genk",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Belgium%20-%20Jupiler%20Pro%20League/KRC%20Genk.png",
+  "color": "105090"
+ },
+ "be.kv-mechelen": {
+  "name": "KV Mechelen",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7879.png",
+  "color": "ff0000"
+ },
+ "be.kvc-westerlo": {
+  "name": "KVC Westerlo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/606.png",
+  "color": "005bd2"
+ },
+ "be.oud-heverlee-leuven": {
+  "name": "Oud-Heverlee Leuven",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5579.png",
+  "color": "048a28"
+ },
+ "be.raal-la-louviere": {
+  "name": "RAAL La Louvière",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/131235.png",
+  "color": "287F45"
+ },
+ "be.royal-antwerp-fc": {
+  "name": "Royal Antwerp FC",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Belgium%20-%20Jupiler%20Pro%20League/Royal%20Antwerp%20FC.png",
+  "color": "d01030"
+ },
+ "be.rsc-anderlecht": {
+  "name": "RSC Anderlecht",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Belgium%20-%20Jupiler%20Pro%20League/RSC%20Anderlecht.png",
+  "color": "503090"
+ },
+ "be.sint-truidense-vv": {
+  "name": "Sint-Truidense VV",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Belgium%20-%20Jupiler%20Pro%20League/Sint-Truidense%20VV.png",
+  "color": "f0d030"
+ },
+ "be.standard-liege": {
+  "name": "Standard Liege",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/559.png",
+  "color": "cc272e"
+ },
+ "be.sv-zulte-waregem": {
+  "name": "Zulte-Waregem",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4691.png",
+  "color": "ff0000"
+ },
+ "be.union-saint-gilloise": {
+  "name": "Union Saint-Gilloise",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Belgium%20-%20Jupiler%20Pro%20League/Union%20Saint-Gilloise.png",
+  "color": "1070b0"
+ },
+ "sco.aberdeen-fc": {
+  "name": "Aberdeen",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/263.png",
+  "color": "C8142F"
+ },
+ "sco.celtic-fc": {
+  "name": "Celtic",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/256.png",
+  "color": "009921"
+ },
+ "sco.dundee-fc": {
+  "name": "Dundee",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/261.png",
+  "color": "000040"
+ },
+ "sco.dundee-united": {
+  "name": "Dundee United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/264.png",
+  "color": "FF621A"
+ },
+ "sco.falkirk-fc": {
+  "name": "Falkirk",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/254.png",
+  "color": "000099"
+ },
+ "sco.heart-of-midlothian": {
+  "name": "Heart of Midlothian",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/262.png",
+  "color": "8E003B"
+ },
+ "sco.hibernian-fc": {
+  "name": "Hibernian",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/258.png",
+  "color": "009f00"
+ },
+ "sco.kilmarnock-fc": {
+  "name": "Kilmarnock",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/260.png",
+  "color": "0046ff"
+ },
+ "sco.livingston-fc": {
+  "name": "Livingston FC",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/Scotland%20-%20Scottish%20Premiership/Livingston%20FC.png",
+  "color": "705010"
+ },
+ "sco.motherwell-fc": {
+  "name": "Motherwell",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/266.png",
+  "color": "F7AA25"
+ },
+ "sco.rangers-fc": {
+  "name": "Rangers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/257.png",
+  "color": "0046ff"
+ },
+ "sco.st-mirren-fc": {
+  "name": "St Mirren",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/250.png",
+  "color": "f0f010"
+ },
+ "at.grazer-ak": {
+  "name": "Grazer AK",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21846.png",
+  "color": "d01010"
+ },
+ "at.lask": {
+  "name": "LASK",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Austria%20-%20Bundesliga/LASK.png",
+  "color": "192037"
+ },
+ "at.rb-salzburg": {
+  "name": "RB Salzburg",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2790.png",
+  "color": "d82c3a"
+ },
+ "at.scr-altach": {
+  "name": "SCR Altach",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Austria%20-%20Bundesliga/SCR%20Altach.png",
+  "color": "192037"
+ },
+ "at.sturm-graz": {
+  "name": "SK Sturm Graz",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3746.png",
+  "color": "ffffff"
+ },
+ "at.sv-ried": {
+  "name": "SV Ried",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Austria%20-%20Bundesliga/SV%20Ried.png",
+  "color": "107070"
+ },
+ "at.tsv-hartberg": {
+  "name": "TSV Hartberg",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6907.png",
+  "color": "1090d0"
+ },
+ "at.wolfsberger-ac": {
+  "name": "Wolfsberger",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/13294.png",
+  "color": "1a1a1a"
+ },
+ "at.wsg-tirol": {
+  "name": "WSG Tirol",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Austria%20-%20Bundesliga/WSG%20Tirol.png",
+  "color": "109050"
+ },
+ "gr.ae-kifisias": {
+  "name": "AE Kifisias",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/Greece%20-%20Super%20League%201/AE%20Kifisias.png",
+  "color": "303070"
+ },
+ "gr.aris-saloniki": {
+  "name": "Aris Saloniki",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2021-22/Greece%20-%20Super%20League%201/Aris%20Saloniki.png",
+  "color": "f0d010"
+ },
+ "gr.asteras-tripolis": {
+  "name": "Asteras Tripolis",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2023-24/Greece%20-%20Super%20League%201/Asteras%20Tripolis.png",
+  "color": "103090"
+ },
+ "gr.atromitos": {
+  "name": "Atromitos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6790.png",
+  "color": "000000"
+ },
+ "gr.levadiakos": {
+  "name": "Levadiakos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5276.png",
+  "color": "1090d0"
+ },
+ "gr.panathinaikos": {
+  "name": "Panathinaikos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/443.png",
+  "color": "2b6a36"
+ },
+ "gr.panetolikos": {
+  "name": "Panetolikos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11431.png",
+  "color": "1070b0"
+ },
+ "gr.panserraikos": {
+  "name": "Panserraikos",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/Greece%20-%20Super%20League%201/Panserraikos.png",
+  "color": "f09090"
+ },
+ "gr.volos-nfc": {
+  "name": "Volos NFC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/20043.png",
+  "color": "d01010"
+ },
+ "tr.alanyaspor": {
+  "name": "Alanyaspor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9078.png",
+  "color": "30b050"
+ },
+ "tr.antalyaspor": {
+  "name": "Antalyaspor",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Antalyaspor.png",
+  "color": "f01010"
+ },
+ "tr.besiktas": {
+  "name": "Besiktas",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1895.png",
+  "color": "d03030"
+ },
+ "tr.caykur-rizespor": {
+  "name": "Caykur Rizespor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7656.png",
+  "color": "1090d0"
+ },
+ "tr.eyupspor": {
+  "name": "Eyupspor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/20729.png",
+  "color": "f0d030"
+ },
+ "tr.fatih-karagumruk": {
+  "name": "Fatih Karagümrük",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Fatih%20Karag%C3%BCmr%C3%BCk.png",
+  "color": "f03030"
+ },
+ "tr.fenerbahce": {
+  "name": "Fenerbahce",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/436.png",
+  "color": "ffff00"
+ },
+ "tr.galatasaray": {
+  "name": "Galatasaray",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/432.png",
+  "color": "aa0031"
+ },
+ "tr.gaziantep-fk": {
+  "name": "Gaziantep FK",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/20070.png",
+  "color": "d01030"
+ },
+ "tr.genclerbirligi": {
+  "name": "Genclerbirligi",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/996.png",
+  "color": "f01030"
+ },
+ "tr.goztepe": {
+  "name": "Goztepe",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/789.png",
+  "color": "f0f010"
+ },
+ "tr.istanbul-basaksehir": {
+  "name": "Istanbul Basaksehir",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7914.png",
+  "color": "ff6600"
+ },
+ "tr.kasmpasa-sk": {
+  "name": "Kasimpasa",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6870.png",
+  "color": "1050b0"
+ },
+ "tr.kayserispor": {
+  "name": "Kayserispor",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/T%C3%BCrkiye%20-%20S%C3%BCper%20Lig/Kayserispor.png",
+  "color": "f0b010"
+ },
+ "tr.kocaelispor": {
+  "name": "Kocaelispor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/995.png",
+  "color": "109050"
+ },
+ "tr.konyaspor": {
+  "name": "Konyaspor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7648.png",
+  "color": "288A00"
+ },
+ "tr.samsunspor": {
+  "name": "Samsunspor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11429.png",
+  "color": "f01010"
+ },
+ "tr.trabzonspor": {
+  "name": "Trabzonspor",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/997.png",
+  "color": "5699eb"
+ },
+ "at.austria-lustenau": {
+  "name": "Austria Lustenau",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21540.png",
+  "color": "d0b010"
+ },
+ "at.sk-austria-klagenfurt": {
+  "name": "SK Austria Klagenfurt",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2024-25/Austria%20-%20Bundesliga/SK%20Austria%20Klagenfurt.png",
+  "color": "f0b050"
+ },
+ "en.accrington-stanley": {
+  "name": "Accrington Stanley",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2731.png",
+  "color": "C8142F"
+ },
+ "en.barnet-fc": {
+  "name": "Barnet",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/280.png",
+  "color": "fe7a00"
+ },
+ "en.bristol-rovers": {
+  "name": "Bristol Rovers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/308.png",
+  "color": "000099"
+ },
+ "en.bromley-fc": {
+  "name": "Bromley",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3129.png",
+  "color": "f01010"
+ },
+ "en.cambridge-united": {
+  "name": "Cambridge United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/351.png",
+  "color": "FECD32"
+ },
+ "en.cheltenham-town": {
+  "name": "Cheltenham Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/320.png",
+  "color": "C8142F"
+ },
+ "en.chesterfield-fc": {
+  "name": "Chesterfield",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/343.png",
+  "color": "000099"
+ },
+ "en.colchester-united": {
+  "name": "Colchester United",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/339.png",
+  "color": "0e00f7"
+ },
+ "en.crawley-town": {
+  "name": "Crawley Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2594.png",
+  "color": "C8142F"
+ },
+ "en.crewe-alexandra": {
+  "name": "Crewe Alexandra",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/396.png",
+  "color": "C8142F"
+ },
+ "en.fleetwood-town": {
+  "name": "Fleetwood Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3891.png",
+  "color": "C8142F"
+ },
+ "en.gillingham-fc": {
+  "name": "Gillingham",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/389.png",
+  "color": "000099"
+ },
+ "en.grimsby-town": {
+  "name": "Grimsby Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/386.png",
+  "color": "1a1a1a"
+ },
+ "en.milton-keynes-dons": {
+  "name": "Milton Keynes Dons",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/390.png",
+  "color": "f0b030"
+ },
+ "en.newport-county": {
+  "name": "Newport County",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/635.png",
+  "color": "FECD32"
+ },
+ "en.notts-county": {
+  "name": "Notts County",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/340.png",
+  "color": "1a1a1a"
+ },
+ "en.oldham-athletic": {
+  "name": "Oldham Athletic",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/332.png",
+  "color": "0e00f7"
+ },
+ "en.salford-city": {
+  "name": "Salford City",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4703.png",
+  "color": "FF6600"
+ },
+ "en.shrewsbury-town": {
+  "name": "Shrewsbury Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/302.png",
+  "color": "0000fa"
+ },
+ "en.swindon-town": {
+  "name": "Swindon Town",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/341.png",
+  "color": "C8142F"
+ },
+ "en.tranmere-rovers": {
+  "name": "Tranmere Rovers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/345.png",
+  "color": "105090"
+ },
+ "en.walsall-fc": {
+  "name": "Walsall",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/401.png",
+  "color": "C8142F"
+ },
+ "ar.aldosivi": {
+  "name": "Aldosivi",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9739.png",
+  "color": "288A00"
+ },
+ "ar.argentinos-juniors": {
+  "name": "Argentinos Juniors",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3.png",
+  "color": "C60000"
+ },
+ "ar.atletico-tucuman": {
+  "name": "Atlético Tucumán",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9785.png",
+  "color": "0093EC"
+ },
+ "ar.banfield": {
+  "name": "Banfield",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/235.png",
+  "color": "288A00"
+ },
+ "ar.barracas-central": {
+  "name": "Barracas Central",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/10060.png",
+  "color": "f01010"
+ },
+ "ar.belgrano-de-cordoba": {
+  "name": "Belgrano (Córdoba)",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4.png",
+  "color": "0060f0"
+ },
+ "ar.boca-juniors": {
+  "name": "Boca Juniors",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5.png",
+  "color": "fcb000"
+ },
+ "ar.defensa-y-justicia": {
+  "name": "Defensa y Justicia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/8950.png",
+  "color": "ffff00"
+ },
+ "ar.deportivo-riestra": {
+  "name": "Deportivo Riestra",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/17702.png",
+  "color": "212121"
+ },
+ "ar.estudiantes": {
+  "name": "Estudiantes",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/8.png",
+  "color": "C60000"
+ },
+ "ar.gimnasia-de-la-plata": {
+  "name": "Gimnasia La Plata",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9.png",
+  "color": "288A00"
+ },
+ "ar.huracan": {
+  "name": "Huracán",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/10.png",
+  "color": "C60000"
+ },
+ "ar.independiente": {
+  "name": "Independiente",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11.png",
+  "color": "C60000"
+ },
+ "ar.independiente-rivadavia": {
+  "name": "Independiente Rivadavia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9744.png",
+  "color": "000061"
+ },
+ "ar.instituto-de-cordoba": {
+  "name": "Instituto (Córdoba)",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2975.png",
+  "color": "C60000"
+ },
+ "ar.lanus": {
+  "name": "Lanús",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/12.png",
+  "color": "9f0000"
+ },
+ "ar.newell-s-old-boys": {
+  "name": "Newell's Old Boys",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/14.png",
+  "color": "d01010"
+ },
+ "ar.platense": {
+  "name": "Platense",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7764.png",
+  "color": "503010"
+ },
+ "ar.racing-club": {
+  "name": "Racing Club",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/15.png",
+  "color": "409fff"
+ },
+ "ar.river-plate": {
+  "name": "River Plate",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+  "color": "C60000"
+ },
+ "ar.rosario-central": {
+  "name": "Rosario Central",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+  "color": "ffff00"
+ },
+ "ar.san-lorenzo": {
+  "name": "San Lorenzo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/18.png",
+  "color": "0060f0"
+ },
+ "ar.sarmiento-de-junin": {
+  "name": "Sarmiento (Junín)",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/10158.png",
+  "color": "288A00"
+ },
+ "ar.talleres-de-cordoba": {
+  "name": "Talleres (Córdoba)",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/19.png",
+  "color": "303070"
+ },
+ "ar.tigre": {
+  "name": "Tigre",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7767.png",
+  "color": "C60000"
+ },
+ "ar.union-de-santa-fe": {
+  "name": "Unión (Santa Fe)",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/20.png",
+  "color": "C60000"
+ },
+ "ar.velez-sarsfield": {
+  "name": "Vélez Sarsfield",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21.png",
+  "color": "0070b0"
+ },
+ "jp.avispa-fukuoka": {
+  "name": "Avispa Fukuoka",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7107.png",
+  "color": "1090b0"
+ },
+ "jp.cerezo-osaka": {
+  "name": "Cerezo Osaka",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7109.png",
+  "color": "FFC0CB"
+ },
+ "jp.fagiano-okayama": {
+  "name": "Fagiano Okayama",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/22522.png",
+  "color": "103070"
+ },
+ "jp.fc-machida-zelvia": {
+  "name": "Machida Zelvia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/22167.png",
+  "color": "101070"
+ },
+ "jp.fc-tokyo": {
+  "name": "FC Tokyo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3384.png",
+  "color": "303090"
+ },
+ "jp.gamba-osaka": {
+  "name": "Gamba Osaka",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7102.png",
+  "color": "0105bc"
+ },
+ "jp.kashima-antlers": {
+  "name": "Kashima Antlers",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7115.png",
+  "color": "EF0107"
+ },
+ "jp.kashiwa-reysol": {
+  "name": "Kashiwa Reysol",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7476.png",
+  "color": "f0f010"
+ },
+ "jp.kawasaki-frontale": {
+  "name": "Kawasaki Frontale",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7112.png",
+  "color": "b0d5fc"
+ },
+ "jp.kyoto-sanga-fc": {
+  "name": "Kyoto Sanga",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21361.png",
+  "color": "f01030"
+ },
+ "jp.nagoya-grampus": {
+  "name": "Nagoya Grampus",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7108.png",
+  "color": "d01010"
+ },
+ "jp.sanfrecce-hiroshima": {
+  "name": "Sanfrecce Hiroshima",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7114.png",
+  "color": "69519F"
+ },
+ "jp.shimizu-s-pulse": {
+  "name": "Shimizu S-Pulse",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7104.png",
+  "color": "ed561d"
+ },
+ "jp.tokyo-verdy": {
+  "name": "Tokyo Verdy",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3393.png",
+  "color": "f0b010"
+ },
+ "jp.urawa-red-diamonds": {
+  "name": "Urawa Red Diamonds",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3385.png",
+  "color": "e5370b"
+ },
+ "jp.vissel-kobe": {
+  "name": "Vissel Kobe",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7477.png",
+  "color": "b01030"
+ },
+ "jp.yokohama-f-marinos": {
+  "name": "Yokohama F. Marinos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7116.png",
+  "color": "d0b070"
+ },
+ "co.aguilas-doradas": {
+  "name": "Águilas Doradas",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9762.png",
+  "color": "ffff00"
+ },
+ "co.alianza-fc": {
+  "name": "Alianza FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9761.png",
+  "color": "303090"
+ },
+ "co.america-de-cali": {
+  "name": "América de Cali",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/8109.png",
+  "color": "ff0000"
+ },
+ "co.atletico-bucaramanga": {
+  "name": "Atlético Bucaramanga",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6137.png",
+  "color": "212121"
+ },
+ "co.atletico-junior": {
+  "name": "Atlético Junior",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4815.png",
+  "color": "C60000"
+ },
+ "co.atletico-nacional": {
+  "name": "Atlético Nacional",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5264.png",
+  "color": "06933c"
+ },
+ "co.boyaca-chico": {
+  "name": "Boyacá Chicó FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5480.png",
+  "color": "0202db"
+ },
+ "co.deportes-tolima": {
+  "name": "Deportes Tolima",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5489.png",
+  "color": "5b0528"
+ },
+ "co.deportivo-cali": {
+  "name": "Deportivo Cali",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2672.png",
+  "color": "046d04"
+ },
+ "co.deportivo-pasto": {
+  "name": "Deportivo Pasto",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5485.png",
+  "color": "fc0100"
+ },
+ "co.deportivo-pereira": {
+  "name": "Deportivo Pereira",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5486.png",
+  "color": "ffff00"
+ },
+ "co.fortaleza-fc": {
+  "name": "Fortaleza",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4928.png",
+  "color": "DC0000"
+ },
+ "co.independiente-medellin": {
+  "name": "Independiente Medellín",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2690.png",
+  "color": "d70000"
+ },
+ "co.llaneros-fc": {
+  "name": "Llaneros FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7915.png",
+  "color": "f0f070"
+ },
+ "co.millonarios": {
+  "name": "Millonarios",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5484.png",
+  "color": "0202db"
+ },
+ "co.once-caldas": {
+  "name": "Once Caldas",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2919.png",
+  "color": "d01010"
+ },
+ "co.santa-fe": {
+  "name": "Santa Fe",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/5488.png",
+  "color": "E33439"
+ },
+ "cn.beijing-guoan": {
+  "name": "Beijing Guoan",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2052.png",
+  "color": "02a300"
+ },
+ "cn.chengdu-rongcheng": {
+  "name": "Chengdu Rongcheng",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21355.png",
+  "color": "b01030"
+ },
+ "cn.dalian-yingbo": {
+  "name": "Dalian Yingbo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/22537.png",
+  "color": "105090"
+ },
+ "cn.henan-fc": {
+  "name": "Henan",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/8240.png",
+  "color": "C60000"
+ },
+ "cn.qingdao-hainiu": {
+  "name": "Qingdao Hainiu",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21910.png",
+  "color": "301070"
+ },
+ "cn.qingdao-west-coast": {
+  "name": "Qingdao West Coast",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/22198.png",
+  "color": "f01010"
+ },
+ "cn.shandong-taishan": {
+  "name": "Shandong Taishan",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7521.png",
+  "color": "C60000"
+ },
+ "cn.shanghai-port-fc": {
+  "name": "Shanghai Port FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/15515.png",
+  "color": "C60000"
+ },
+ "cn.shanghai-shenhua": {
+  "name": "Shanghai Shenhua FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/977.png",
+  "color": "C60000"
+ },
+ "cn.tianjin-jinmen-tiger": {
+  "name": "Tianjin Jinmen Tiger",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/8239.png",
+  "color": "C60000"
+ },
+ "cn.wuhan-three-towns": {
+  "name": "Wuhan Three Towns",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/21506.png",
+  "color": "303070"
+ },
+ "cn.yunnan-yukun": {
+  "name": "Yunnan Yukun",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/22536.png",
+  "color": "103070"
+ },
+ "cn.zhejiang-professional": {
+  "name": "Zhejiang Professional FC",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/18203.png",
+  "color": "105030"
+ },
+ "mx.atletico-san-luis": {
+  "name": "Atlético de San Luis",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/15720.png",
+  "color": "EF0107"
+ },
+ "mx.cf-america": {
+  "name": "América",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/227.png",
+  "color": "ffff91"
+ },
+ "mx.cf-monterrey": {
+  "name": "Monterrey",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/220.png",
+  "color": "001C58"
+ },
+ "mx.cf-pachuca": {
+  "name": "Pachuca",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/234.png",
+  "color": "001C58"
+ },
+ "mx.club-leon": {
+  "name": "León",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/228.png",
+  "color": "008000"
+ },
+ "mx.club-necaxa": {
+  "name": "Necaxa",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/229.png",
+  "color": "EF0107"
+ },
+ "mx.club-tijuana": {
+  "name": "Tijuana",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/10125.png",
+  "color": "EF0107"
+ },
+ "mx.cruz-azul": {
+  "name": "Cruz Azul",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/218.png",
+  "color": "0000ff"
+ },
+ "mx.fc-juarez": {
+  "name": "FC Juárez",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/17851.png",
+  "color": "89f442"
+ },
+ "mx.puebla-fc": {
+  "name": "Puebla",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/231.png",
+  "color": "305070"
+ },
+ "mx.pumas-unam": {
+  "name": "Pumas UNAM",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/233.png",
+  "color": "909050"
+ },
+ "es.rayo-vallecano-de-madrid": {
+  "name": "Rayo Vallecano",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png",
+  "color": "f0b010"
+ },
+ "es.rc-celta-de-vigo": {
+  "name": "Celta Vigo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png",
+  "color": "6cace4"
+ },
+ "es.rc-deportivo-la-coruna": {
+  "name": "Deportivo A Coruña",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Spain%20-%20LaLiga/Deportivo%20A%20Coru%C3%B1a.png",
+  "color": "901070"
+ },
+ "es.real-racing-club-de-santander": {
+  "name": "Racing Santander",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png",
+  "color": "907030"
+ },
+ "es.real-sociedad-de-futbol": {
+  "name": "Real Sociedad",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png",
+  "color": "3366CC"
+ },
+ "fr.es-troyes-ac": {
+  "name": "Troyes",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/170.png",
+  "color": "0000bf"
+ },
+ "fr.lille-osc": {
+  "name": "Lille",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png",
+  "color": "c2051b"
+ },
+ "fr.olympique-lyonnais": {
+  "name": "Olympique Lyon",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/France%20-%20Ligue%201/Olympique%20Lyon.png",
+  "color": "1030b0"
+ },
+ "fr.racing-club-de-lens": {
+  "name": "RC Lens",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/France%20-%20Ligue%201/RC%20Lens.png",
+  "color": "b01010"
+ },
+ "fr.stade-rennais-fc-1901": {
+  "name": "Stade Rennais",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/169.png",
+  "color": "ef2f24"
+ },
+ "it.us-sassuolo-calcio": {
+  "name": "US Sassuolo",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Italy%20-%20Serie%20A/US%20Sassuolo.png",
+  "color": "10b050"
+ },
+ "nl.fc-twente-65": {
+  "name": "FC Twente",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/152.png",
+  "color": "F31522"
+ },
+ "nl.sbv-excelsior": {
+  "name": "Excelsior",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2566.png",
+  "color": "f01010"
+ },
+ "nl.telstar-1963": {
+  "name": "Telstar",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3735.png",
+  "color": "C60000"
+ },
+ "pt.sport-lisboa-e-benfica": {
+  "name": "SL Benfica",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Portugal%20-%20Liga%20Portugal/SL%20Benfica.png",
+  "color": "b09030"
+ },
+ "pt.sporting-clube-de-portugal": {
+  "name": "Sporting CP",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2250.png",
+  "color": "008127"
+ },
+ "br.botafogo-fr": {
+  "name": "Botafogo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6086.png",
+  "color": "000000"
+ },
+ "br.ca-paranaense": {
+  "name": "Athletico Paranaense",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3458.png",
+  "color": "D80518"
+ },
+ "br.chapecoense-af": {
+  "name": "Chapecoense",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9318.png",
+  "color": "417505"
+ },
+ "br.clube-do-remo": {
+  "name": "Remo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/4936.png",
+  "color": "265891"
+ },
+ "br.coritiba-fbc": {
+  "name": "Coritiba",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3456.png",
+  "color": "417505"
+ },
+ "br.cr-flamengo": {
+  "name": "Flamengo",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/819.png",
+  "color": "C60000"
+ },
+ "br.cr-vasco-da-gama": {
+  "name": "Vasco da Gama",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3454.png",
+  "color": "d09030"
+ },
+ "br.cruzeiro-ec": {
+  "name": "Cruzeiro",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2022.png",
+  "color": "0093EC"
+ },
+ "br.ec-bahia": {
+  "name": "Bahia",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/9967.png",
+  "color": "C60000"
+ },
+ "br.ec-vitoria": {
+  "name": "Vitória",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3457.png",
+  "color": "C6101C"
+ },
+ "br.gremio-fbpa": {
+  "name": "Grêmio",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6273.png",
+  "color": "0093EC"
+ },
+ "br.rb-bragantino": {
+  "name": "Bragantino",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/6079.png",
+  "color": "d01030"
+ },
+ "br.sc-corinthians-paulista": {
+  "name": "Corinthians",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/874.png",
+  "color": "d03050"
+ },
+ "br.se-palmeiras": {
+  "name": "Palmeiras",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
+  "color": "417505"
+ },
+ "be.sporting-charleroi": {
+  "name": "R Charleroi SC",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2024-25/Belgium%20-%20Jupiler%20Pro%20League/R%20Charleroi%20SC.png",
+  "color": "707010"
+ },
+ "at.austria-wien": {
+  "name": "Austria Vienna",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1382.png",
+  "color": "745692"
+ },
+ "at.fc-blau-weiss-linz": {
+  "name": "FC Blau-Weiss Linz",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/Austria%20-%20Bundesliga/FC%20Blau-Weiss%20Linz.png",
+  "color": "105090"
+ },
+ "at.rapid-wien": {
+  "name": "Rapid Vienna",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/519.png",
+  "color": "2b6a36"
+ },
+ "gr.ae-larissa": {
+  "name": "AE Larisa",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2025-26/Greece%20-%20Super%20League%201/AE%20Larisa.png",
+  "color": "703030"
+ },
+ "gr.aek-athen": {
+  "name": "AEK Athens",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/887.png",
+  "color": "ffff00"
+ },
+ "gr.olympiakos-piraeus": {
+  "name": "Olympiacos Piraeus",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/Olympiacos%20Piraeus.png",
+  "color": "d05050"
+ },
+ "gr.paok-saloniki": {
+  "name": "PAOK Thessaloniki",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/logos/Greece%20-%20Super%20League%201/PAOK%20Thessaloniki.png",
+  "color": "192037"
+ },
+ "at.fc-admira-wacker": {
+  "name": "FC Admira Wacker Mödling",
+  "url": "https://github.com/luukhopman/football-logos/blob/2a3978f0b4730645c205d855a4bda54c161183e9/history/2021-22/Austria%20-%20Bundesliga/FC%20Admira%20Wacker%20M%C3%B6dling.png",
+  "color": "d01010"
+ },
+ "at.first-vienna-fc": {
+  "name": "First Vienna",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/9ca40j1603308320.png",
+  "color": "3050b0"
+ },
+ "ar.central-cordoba-sde": {
+  "name": "C. Córdoba (SE)",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11989.png",
+  "color": "000000"
+ },
+ "cn.shenzhen-peng-city": {
+  "name": "Shenzhen Xinpengcheng",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/22199.png",
+  "color": "103050"
+ },
+ "mx.deportivo-guadalajara": {
+  "name": "Guadalajara",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/219.png",
+  "color": "EF0107"
+ },
+ "mx.deportivo-toluca": {
+  "name": "Toluca",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/223.png",
+  "color": "EF0107"
+ },
+ "mx.santos-laguna": {
+  "name": "Santos",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/225.png",
+  "color": "15926d"
+ },
+ "mx.uanl-tigres": {
+  "name": "Tigres",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/232.png",
+  "color": "ffd011"
+ },
+ "nl.az": {
+  "name": "AZ Alkmaar",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/140.png",
+  "color": "ef2f24"
+ },
+ "pt.sporting-clube-de-braga": {
+  "name": "Braga",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2994.png",
+  "color": "de1f26"
+ },
+ "gr.ofi-heraklion": {
+  "name": "OFI Crete",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1010.png",
+  "color": "FFFFFF"
+ },
+ "mx.atlas-guadalajara": {
+  "name": "Atlas",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/216.png",
+  "color": "EF0107"
+ },
+ "mx.gallos-blancos": {
+  "name": "Querétaro",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/222.png",
+  "color": "212121"
+ },
+ "br.ca-mineiro": {
+  "name": "Atlético-MG",
+  "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7632.png",
+  "color": "f0d010"
+ },
+ "eg.al-ahly-sc": {
+  "name": "Al Ahly",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/x8753q1751421890.png",
+  "color": "b01010"
+ },
+ "eg.ittihad-el-iskandary": {
+  "name": "Al Ittihad Alexandria",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/bqnmfm1786058466.png",
+  "color": "107010"
+ },
+ "eg.al-masry-club": {
+  "name": "Al Masry",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/3aw86h1589807260.png",
+  "color": "107010"
+ },
+ "eg.ceramica-cleopatra": {
+  "name": "Ceramica Cleopatra",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/xy4shs1751422167.png",
+  "color": "b01010"
+ },
+ "eg.el-gouna": {
+  "name": "El Gouna",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/6vdj631589807310.png",
+  "color": "d05030"
+ },
+ "eg.enppi": {
+  "name": "ENPPI",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/m6p9ml1787512639.png",
+  "color": "f01010"
+ },
+ "dz.aso-chlef": {
+  "name": "ASO Chlef",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/8idcms1582571061.png",
+  "color": "f01010"
+ },
+ "dz.cr-belouizdad": {
+  "name": "CR Belouizdad",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/88vcd41695448814.png",
+  "color": "b01010"
+ },
+ "dz.cs-constantine": {
+  "name": "CS Constantine",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/2kve241695448896.png",
+  "color": "105030"
+ },
+ "dz.es-setif": {
+  "name": "ES Sétif",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/7tjuon1785948034.png",
+  "color": "705010"
+ },
+ "dz.js-kabylie": {
+  "name": "JS Kabylie",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/h3w0w71581543584.png",
+  "color": "f0d010"
+ },
+ "dz.js-saoura": {
+  "name": "JS Saoura",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/cnm0241793846639.png",
+  "color": "f0f0b0"
+ },
+ "dz.usm-khenchela": {
+  "name": "Khenchela",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/zcso871695448718.png",
+  "color": "192037"
+ },
+ "en.barrow-afc": {
+  "name": "Barrow",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/6ubn501512067488.png",
+  "color": "305090"
+ },
+ "ar.san-martin-de-san-juan": {
+  "name": "San Martín de San Juan",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/l7j84h1517769215.png",
+  "color": "107030"
+ },
+ "jp.yokohama-fc": {
+  "name": "Yokohama FC",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/k5f7kz1578240065.png",
+  "color": "3090d0"
+ },
+ "en.harrogate-town": {
+  "name": "Harrogate Town",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/tf6bfs1599297313.png",
+  "color": "b09010"
+ },
+ "jp.albirex-niigata": {
+  "name": "Albirex Niigata",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/l16fvz1590070788.png",
+  "color": "105090"
+ },
+ "co.union-magdalena": {
+  "name": "Unión Magdalena",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/i1fl6p1677602554.png",
+  "color": "d01010"
+ },
+ "mx.mazatlan-fc": {
+  "name": "Mazatlán",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/fgpobf1593446489.png",
+  "color": "503070"
+ },
+ "ar.godoy-cruz": {
+  "name": "Godoy Cruz",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/n5cud21794092197.png",
+  "color": "1070d0"
+ },
+ "cn.changchun-yatai": {
+  "name": "Changchun Yatai",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/r4c0lo1580938099.png",
+  "color": "d01010"
+ },
+ "cn.meizhou-hakka": {
+  "name": "Meizhou Hakka",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/ae8zf61580929311.png",
+  "color": "103090"
+ },
+ "ma.raja-casablanca": {
+  "name": "Raja Casablanca",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/1cg64m1551428003.png",
+  "color": "109050"
+ },
+ "jp.shonan-bellmare": {
+  "name": "Shonan Bellmare",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/mnfxtl1578239658.png",
+  "color": "303090"
+ },
+ "co.envigado-fc": {
+  "name": "Envigado",
+  "url": "https://r2.thesportsdb.com/images/media/team/badge/h1x0ic1629122571.png",
+  "color": "f05010"
+ }
+}

@@ -8,12 +8,13 @@ const Face = preload("res://ui/face.gd")
 const Prompts = preload("res://ui/prompts.gd")
 const INK = Color("08193a")
 const BLUE = Color("2154ec")
-const LIME = Color("cbff40")
+static var LIME: Color:
+	get: return Style.LIME
 const PAPER = Color("f7fbff")
 const DIM = Color("b4caee")
 const PANEL = Color("0f2b58")
 # Pages that belong to a loaded career and carry its club plate.
-const CAREER_PAGES = ["hub","tables","club","legacy","formation","global","offer","lineup","archive"]
+const CAREER_PAGES = ["academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -44,7 +45,7 @@ var career = preload("res://career/career.gd").new()
 const Kits = preload("res://game/kits.gd")
 var global_ui = preload("res://ui/global.gd").new()
 var selection = preload("res://ui/selection.gd").new()
-var match_ids = [0,1]
+var match_ids = [36,37]
 
 func club_kit():
 	var id = career.kit_id(career.club_id)
@@ -55,6 +56,13 @@ var faces = preload("res://ui/faces.gd").new()
 # Callbacks for the tab strip on screen, each with whether it is the open one.
 var tabs := []
 var formation = preload("res://ui/formation.gd").new()
+const Academy = preload("res://career/academy.gd")
+const LeagueStyle = preload("res://ui/league_style.gd")
+const ChallengeUI = preload("res://ui/challenge.gd")
+var academy_ui = preload("res://ui/academy.gd").new()
+var wardrobe = preload("res://ui/wardrobe.gd").new()
+## Palette of the league or tournament on screen. Empty on the shared pages.
+var brand := {}
 var home = preload("res://ui/home.gd").new()
 var matchday = preload("res://ui/matchday.gd").new()
 var canvas = Control.new()
@@ -70,6 +78,7 @@ var bar: ColorRect
 var radar
 var plates: Control
 var goal_card: Control
+var objectives: Control
 var direction: Control
 var rival_player := -1
 var last_controlled := -1
@@ -158,6 +167,13 @@ func button(value,y,callback,x=108,w=548,h=74):
 		b.grab_focus()
 	return b
 
+## Links buttons that stand side by side. Wide rows above them would otherwise
+## win the search for a neighbour.
+func chain(buttons):
+	for i in range(1,buttons.size()):
+		buttons[i].focus_neighbor_left = buttons[i].get_path_to(buttons[i-1])
+		buttons[i-1].focus_neighbor_right = buttons[i-1].get_path_to(buttons[i])
+
 ## Button drawn by `job`, which receives the node, ink colour and focus state.
 func row(caption,x,y,w,h,callback,job):
 	var b = button(caption,y,callback,x,w,h)
@@ -199,11 +215,19 @@ func lineup_row(p,kit,x,y,w,callback,value,kind="rating",h=54):
 func follow_faces(node):
 	faces.ready_for.connect(node.queue_redraw.unbind(1))
 
+const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
+
+## Recolours the interface for a league, a tournament or, when empty, the house.
+func wear(palette):
+	brand = palette
+	Style.theme(palette)
+
 func clear(next):
 	pad.reset()
 	tabs = []
 	var moved = next!=page
 	page = next
+	wear({} if next in HOUSE_PAGES else LeagueStyle.resolve(self))
 	first = null
 	for child in canvas.get_children():
 		canvas.remove_child(child)
@@ -268,7 +292,7 @@ func open_career(kind,index=0):
 			clear("error")
 			club_ui.ask(self,"This save cannot be opened",["The file is kept as it is.","An automatic backup may still work."],["Main menu",title],["Recover backup",recover.bind(kind)],"file")
 			return
-		career.begin(kind)
+		career.begin(kind,3)
 	if kind=="player" and not career.squad()[9].get("created",false) and career.history.is_empty():
 		profile(true)
 		return
@@ -290,8 +314,10 @@ func confirm_reset():
 	selection.choose(self,career.mode)
 
 func simulate():
+	var youth = Academy.active(career)
 	career.simulate()
-	hub("Results")
+	if youth: academy_ui.review(self)
+	else: hub("Results")
 
 func train():
 	career.train()
@@ -304,10 +330,13 @@ func tactics():
 var shootout
 var cup_fixture = {}
 func start_game(mode,show_intro=false,fixture={}):
+	wardrobe.reset()
 	shootout = null
 	cup_fixture = fixture
 	var national = fixture.has("country")
-	if mode=="player" and not national and not career.match_plan().minutes:
+	var academy = fixture.get("academy",false)
+	var trial = fixture.get("trial",false)
+	if mode=="player" and not national and not academy and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
 	interval_seen = false
@@ -332,7 +361,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	if not drill: game.duration_seconds = options.LENGTHS[options.length]*60.0
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
-		game.lineup = career.match_squads().duplicate(true)
+		if fixture.is_empty(): game.lineup = career.match_squads().duplicate(true)
 	elif not drill:
 		# Exhibitions field each club's opening eleven, so names, faces and
 		# abilities match the squad shown on the selection page.
@@ -340,9 +369,20 @@ func start_game(mode,show_intro=false,fixture={}):
 	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
 	if not fixture.is_empty():
 		away = fixture.away
-		if national:
+		if trial:
+			# The pro joins the academy side against the first team, whose number
+			# ten is taken by a reserve.
+			var first_team = career.squad().slice(0,11)
+			first_team[9] = career.squad()[14]
+			game.lineup = Academy.side(career,career.club_id)+first_team.duplicate(true)
+			home_name = "Academy XI"
+			rival = "First team"
+		elif academy:
+			game.lineup = Academy.side(career,career.club_id)+Academy.side(career,fixture.other)
+		elif national:
 			var cups = preload("res://career/cups.gd")
-			game.lineup = cups.national_side(career,home_name,true)+cups.national_side(career,rival,false)
+			var youth = fixture.get("youth",false)
+			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
 		else:
 			game.lineup = (career.squad().slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
 	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
@@ -357,12 +397,26 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.set_meta("host",rival if away else home_name)
 	game.set_meta("host_side",1 if away else 0)
 	game.set_meta("stage",matchday.round_label(self,mode))
-	game.knockout = not fixture.is_empty()
+	if not national and not drill:
+		var host_id = match_ids[int(away)]
+		var host_name = career.club if trial else rival if away else home_name
+		game.set_meta("ground_profile",preload("res://world/grounds.gd").profile(career.Universe.keys[host_id],host_name,academy))
+		game.set_meta("home_colour",Kits.strip(host_id,0).shirt)
+	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false)
 	game.finished.connect(result)
 	add_child(game)
 	options.apply(self)
-	if mode=="player" and not national:
+	if trial:
+		game.minute = 60
+		game.second_half = true
+		interval_seen = true
+		for line in game.stats: line.minutes = 30
+		game.say("Trial   •   5 passes, 2 stops or a goal contribution",4.0)
+	if mode=="player" and not national and not academy:
 		career.Selection.enter(career,game,career.match_plan())
+		if fixture.is_empty():
+			ChallengeUI.Rules.start(game.stats[9],career.squad()[9].position)
+			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
 	if show_intro: preview_match()
 	else: hud()
@@ -374,35 +428,52 @@ func retry_drill():
 	game.queue_free()
 	start_game("practice")
 
+var match_angle := 0
+var tour_time := 0.0
+var tour_button: Button
+
 func preview_match():
 	matchday.preview(self)
+
+func next_angle():
+	matchday.next_angle(self)
 
 func begin_play():
 	game.cursor.visible = true
 	game.update_camera(1.0)
 
 
+const SCORE_NAMES = {
+	"AFC Bournemouth":"BOU","FC Bayern München":"BAY","Borussia Dortmund":"BVB",
+	"Manchester City FC":"MCI","Manchester United FC":"MUN","Brighton & Hove Albion FC":"BHA",
+	"FC Internazionale Milano":"INT","AC Milan":"MIL","Paris Saint-Germain FC":"PSG",
+	"FC Barcelona":"BAR","Tottenham Hotspur FC":"TOT","Nottingham Forest FC":"NFO",
+	"Atlético de Madrid":"ATM","Athletic Club":"ATH","RSC Anderlecht":"AND"
+}
+
 func score_codes(left:String,right:String) -> Array:
 	var codes = []
 	for club_name in [left,right]:
 		var words = club_name.to_upper().split(" ",false)
-		var code = club_name.left(3).to_upper()
-		if words.size()>1 and words[0] in ["REAL","FC","AC","AS","SC","SV","RC","RSC","AFC","CF","SSC"]:
-			code = words[0].left(1)+words[1].left(2)
+		var code = words[0].left(3)
+		if words.size()>1 and words[0] in ["REAL","FC","AC","AS","SC","SV","RC","RSC","AFC","CF","SSC","CA","CD","FK","SK","1.","VFL","VFB","TSV","UD"]:
+			code = words[1].left(3)
+		if code.length()<3: code = club_name.replace(" ","").left(3).to_upper()
 		if club_name.begins_with("Real Madrid"): code = "RMA"
 		if club_name.begins_with("Real Sociedad"): code = "RSO"
-		codes.append(code)
+		codes.append(SCORE_NAMES.get(club_name,code))
 	if codes[0]==codes[1]:
 		for i in 2:
 			var words = [left,right][i].to_upper().split(" ",false)
 			if words.size()>1: codes[i]=words[0].left(1)+words[1].left(2)
-	if codes[0]==codes[1]: codes[1]=codes[1].left(2)+"2"
+	if codes[0]==codes[1]: codes[1]=codes[1].left(2)+("1" if codes[0].ends_with("2") else "2")
 	return codes
 
 func hud():
 	matchday.hud(self)
 
 func _process(delta):
+	if page=="preview": matchday.tour(self,delta)
 	if page=="kick":
 		shootout.tick(self,delta)
 		return
@@ -439,16 +510,17 @@ func _input(event):
 					pause()
 			"pause": hud()
 			"preview","practice_results": leave()
-			"lineups": preview_match()
+			"lineups","wardrobe": preview_match()
 			"guide":
 				if game: pause()
 				else: title()
 			"hub","error","saves": title()
-			"registered": selection.panel(self)
+			"registered","leagues": selection.panel(self)
 			"select":
 				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
 				else: selection.choose(self,selection.kind)
-			"club","legacy","formation","tables","global": hub()
+			"academy_sub": academy_ui.show(self)
+			"academy","club","legacy","formation","tables","global": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
 			"bench": pause()
@@ -504,13 +576,32 @@ func leave():
 	if quick: title()
 	else: hub()
 
+func _penalties():
+	shootout = preload("res://game/shootout.gd").new()
+	shootout.setup(game)
+	shootout.panel(self)
+
 func result(home,away,goals,assists):
-	if not cup_fixture.is_empty():
+	if cup_fixture.get("academy",false) or cup_fixture.get("youth",false):
+		if cup_fixture.get("recorded",false): return
+		if cup_fixture.get("cup",false) and home==away and shootout==null:
+			_penalties()
+			return
+		cup_fixture.recorded = true
+		if cup_fixture.get("youth",false):
+			preload("res://career/cups.gd").youth_fixture(career,[home,away,goals,assists])
+			career._save()
+		elif cup_fixture.get("trial",false):
+			Academy.trial_result(career,game.stats[9])
+		elif cup_fixture.cup:
+			Academy.resolve_cup(career,[home,away,goals,assists,game.stats],shootout.scores if shootout else [])
+			career._save()
+		else:
+			career.simulate([home,away,goals,assists,game.stats])
+	elif not cup_fixture.is_empty():
 		if cup_fixture.has("winner"): return
 		if home==away and shootout==null:
-			shootout = preload("res://game/shootout.gd").new()
-			shootout.setup(game)
-			shootout.panel(self)
+			_penalties()
 			return
 		var cup = career.cups[career.season][cup_fixture.key]
 		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away,goals,assists],shootout.scores if shootout else [])
@@ -612,7 +703,7 @@ func text_input(value,x,y,w):
 	field.add_theme_color_override("selection_color",Color(LIME,.35))
 	for state in [["normal",Color("7ea6ea80"),2],["focus",LIME,3]]:
 		var box = StyleBoxFlat.new()
-		box.bg_color = Color("0a2149")
+		box.bg_color = Style.blue("0a2149")
 		box.border_color = state[1]
 		box.set_border_width_all(state[2])
 		box.content_margin_left = 20
@@ -711,7 +802,7 @@ func _profile_card(s):
 	Style.text(s,"%02d"%info.shirt,Rect2(30,14,220,120),124,Color("ffffffd0"),true)
 	Style.text(s,_overall(),Rect2(620,18,196,92),88,LIME,true,Style.RIGHT)
 	Style.text(s,"OVERALL",Rect2(620,102,196,30),23,DIM,false,Style.RIGHT)
-	Style.fade(s,Rect2(2,732,842,138),Color("04102a00"),Color("04102ae0"),true)
+	Style.fade(s,Rect2(2,732,842,138),Style.blue("04102a00"),Style.blue("04102ae0"),true)
 	preload("res://ui/flag.gd").paint(s,Rect2(30,780,72,48),OPTIONS[9][appearance[9]] if creating else career.squad()[9].nation)
 	Style.text(s,identity.text.to_upper() if identity.text!="" else "YOUR NAME",Rect2(122,762,690,52),48,PAPER,true)
 	Style.text(s,"%s   •   Age %d   •   %d cm   •   %s"%[OPTIONS[13][appearance[13]] if creating else career.squad()[9].position,_age(),info.height_cm,career.club],Rect2(124,812,690,34),25,DIM)

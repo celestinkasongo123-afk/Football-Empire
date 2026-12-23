@@ -35,7 +35,7 @@ func run():
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(OS.get_environment("FE_CAPTURE")+"/saves.png")
 		a.open_career(kind,0)
-		assert(a.career.week==2 and a.career.league_id==0 and a.career.load_manual())
+		assert(a.career.week==2 and a.career.league_id==3 and a.career.load_manual())
 		if kind=="player": assert(a.career.squad()[9].name=="Original")
 		a.open_career(kind,1)
 		assert(a.career.week==1 and a.career.league_id==3)

@@ -7,11 +7,13 @@ const Cups = preload("res://career/cups.gd")
 const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
 const History = preload("res://ui/legacy.gd")
-const LIME = Style.LIME
+static var LIME: Color:
+	get: return Style.LIME
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const GOLD = Style.GOLD
 const PAGE = 10
+const SHOWN = 12
 
 const PROMPTS = [["A","Select"],["LB+RB","Switch tab"],["B","Back"]]
 
@@ -86,10 +88,15 @@ func show_panel(a,index=-1,tab=0,page=0):
 	_strip(a,index,view.to_upper())
 	# Every league in this world, the user's own first.
 	a.panel(94,214,420,734,"Leagues")
-	var step = minf(64,664.0/keys.size())
-	for n in keys.size():
+	# Twelve at a time keeps the rows large enough to read and hit.
+	var group = index/SHOWN
+	var step = minf(64,(664.0 if keys.size()<=SHOWN else 610.0)/mini(SHOWN,keys.size()))
+	if keys.size()>SHOWN:
+		var first = (group+1)*SHOWN if (group+1)*SHOWN<keys.size() else 0
+		a.button("More leagues    /    %d"%keys.size(),886,show_panel.bind(a,first,mini(tab,1)),108,392,50)
+	for n in range(group*SHOWN,mini((group+1)*SHOWN,keys.size())):
 		var other = U.ids.find(keys[n])
-		var b = a.row(U.titles[other],108,272+n*step,392,step-5,show_panel.bind(a,n,mini(tab,1)),func(s,ink,_active):
+		var b = a.row(U.titles[other],108,272+(n-group*SHOWN)*step,392,step-5,show_panel.bind(a,n,mini(tab,1)),func(s,ink,_active):
 			var h = s.size.y
 			if Flag.paint(s,Rect2(18,h*.5-12,36,24),country(keys[n]))==0: Style.icon(s,"globe",Vector2(36,h*.5),26,ink)
 			Style.text(s,short_title(other),Rect2(70,0,270,h),25,ink)
@@ -156,7 +163,7 @@ func _scores(a,rows,i,real):
 				var won = gap==0 or (gap>0)==(k==0)
 				Style.text(s,name,Rect2(180 if k==0 else 806,y,384,55),27,WHITE if won else SOFT,false,Style.RIGHT if k==0 else Style.LEFT)
 				if index>=0: a.home.paint_crest(s,index,Rect2(578 if k==0 else 754,y+7,38,41))
-			Style.slab(s,Rect2(630,y+6,110,43),Color("1a4185"),Color("123064"),0,43*Style.SLANT)
+			Style.slab(s,Rect2(630,y+6,110,43),Style.blue("1a4185"),Style.blue("123064"),0,43*Style.SLANT)
 			Style.text(s,"%d – %d"%[row[-2],row[-1]],Rect2(630,y,110,55),32,WHITE,true,Style.CENTRE))
 
 ## A forward's club in Player Career, or a forward to buy in Manager Career.
@@ -232,7 +239,7 @@ func _exchange(a,c,p,crest,club_name,accept,back):
 		a.stand(kits[k],x,214,520,698,.13,who[k],.3-.6*k)
 		a.paint(x,214,520,698,func(s):
 			Style.chip(s,Rect2(26,26,170,42),["COMES IN","GOES OUT"][k],[LIME,Style.CORAL][k],Style.NAVY,27,true)
-			Style.fade(s,Rect2(2,560,516,136),Color("04102a00"),Color("04102ae6"),true)
+			Style.fade(s,Rect2(2,560,516,136),Style.blue("04102a00"),Style.blue("04102ae6"),true)
 			Style.text(s,who[k].name.to_upper(),Rect2(28,602,464,50),46,WHITE,true)
 			Style.text(s,"%s   •   Age %d"%[who[k].position,who[k].age],Rect2(29,650,464,32),25,SOFT))
 	a.panel(632,214,656,698,"The deal","Exchange plus fee")
@@ -303,6 +310,7 @@ func cups(a,league,year=0,selected=0):
 	var edition = c.cups.get(year,{})
 	var national = key in Cups.NATIONAL
 	a.clear("global")
+	if key in a.LeagueStyle.CUPS: a.wear(a.LeagueStyle.tournament(key))
 	a.home.base(a,true)
 	a.home.footer(a,"",false,PROMPTS)
 	var places = c.world.keys()
@@ -333,7 +341,7 @@ func cups(a,league,year=0,selected=0):
 	if year==c.season:
 		var fixture = Cups.fixture(c,key)
 		if not fixture.is_empty():
-			var play = a.button("Play against "+fixture.opponent,864,a.start_game.bind(c.mode,false,fixture),1294,508,70)
+			var play = a.button("Play cup match    /    "+fixture.opponent,864,a.start_game.bind(c.mode,true,fixture),1230,572,70)
 			play.strong = true
 
 func _bracket(s,a,cup,national,later):
@@ -354,7 +362,7 @@ func _bracket(s,a,cup,national,later):
 		s.draw_polyline(PackedVector2Array([from,Vector2(x,from.y),Vector2(x,to.y),to]),ink,2)
 	for i in 7:
 		var area = Rect2(spots[i][0],spots[i][1],wide[i],118)
-		Style.slab(s,area,Color("163c78e8"),Color("0c2550f0"),18)
+		Style.slab(s,area,Style.blue("163c78e8"),Style.blue("0c2550f0"),18)
 		Style.frame(s,area,Color(GOLD if i==6 else Style.LINE,.6 if i==6 else .3),1.6,18)
 		if i>=games.size():
 			Style.text(s,"To be decided",area,25,Style.MUTE,false,Style.CENTRE)
@@ -394,7 +402,7 @@ func _emblem(a,s,name,national,area):
 func _record_page(a,kit,name,note,totals):
 	a.stand(kit,94,214,420,698,.125,a.career.squad()[9])
 	a.paint(94,214,420,698,func(s):
-		Style.fade(s,Rect2(2,560,416,136),Color("04102a00"),Color("04102ae6"),true)
+		Style.fade(s,Rect2(2,560,416,136),Style.blue("04102a00"),Style.blue("04102ae6"),true)
 		Style.text(s,name.to_upper(),Rect2(26,606,370,48),44,WHITE,true)
 		Style.text(s,note,Rect2(27,652,370,32),25,SOFT))
 	a.panel(532,214,1294,146)
@@ -413,7 +421,7 @@ func international(a,league,page=0,youth=false):
 			totals[1]+=line.goals
 			totals[2]+=line.assists
 			if line.title: totals[3]+=1
-	_record_page(a,a.Kits.national(nation),nation,"%s   •   Overall %d"%[c.squad()[9].position,roundi(c.skill)],
+	_record_page(a,a.Kits.national(nation) if a.Kits.NATIONAL.has(nation) else a.club_kit(),nation,"%s   •   Overall %d"%[c.squad()[9].position,roundi(c.skill)],
 		[["Caps",totals[0]],["Goals",totals[1]],["Assists",totals[2]],["Titles",totals[3],GOLD]])
 	a.paint(94,214,420,120,func(s): Flag.paint(s,Rect2(26,26,96,64),nation))
 	a.panel(532,378,1294,534,"Call-ups","Age, fitness, form and rating decide selection")

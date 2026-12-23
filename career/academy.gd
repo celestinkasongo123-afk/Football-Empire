@@ -1,0 +1,237 @@
+extends RefCounted
+const Prospects = preload("res://career/prospects.gd")
+
+static func active(c):
+	return c.mode=="player" and c.squad()[9].age<18 and c.squad()[9].get("stage",1)==0
+
+static func record(c):
+	var p = c.squad()[9]
+	if not p.has("academy"):
+		p.academy = {"apps":0,"goals":0,"assists":0,"merit":0,"history":[],"titles":[],"tables":{}}
+	return p.academy
+
+static func ready(c):
+	if not active(c): return false
+	var r = record(c)
+	return r.apps>=6 and r.merit>=12 and c.trust>=45
+
+static func terms(c,years):
+	var wage = maxi(c.wage,c.Market.salary(c,c.club_id))
+	if years==1: wage = roundi(wage*1.15)
+	return {"years":years,"weekly":wage,"bonus":mini(c.budgets[c.club_id],wage*5) if years==3 else 0}
+
+static func promote(c,years=1):
+	if not ready(c) or years not in [1,3]: return
+	var deal = terms(c,years)
+	c.years = deal.years
+	c.wage = deal.weekly
+	c.earnings+=deal.bonus
+	c.budgets[c.club_id]-=deal.bonus
+	c.signed = true
+	c.offers.clear()
+	var p = c.squad()[9]
+	p.stage = 1
+	p.academy.erase("session")
+	p.academy.contract = deal
+	p.academy.debut_offer = "S%d   R%d"%[c.season,c.week]
+	c.trust = maxi(55,c.trust)
+	c.Legacy._story(c,"%s joins the first team at %s aged %d."%[p.name,c.club,p.age])
+	c._save()
+
+static func available(c):
+	return active(c) and c.fitness>=55 and c.squad()[9].get("injury",0)<=0
+
+# Freeze the original calendar for seasons already in progress on v0.7.5.
+static func games(c,week):
+	var r = record(c)
+	if not r.has("calendar_from"):
+		r.calendar_from = c.season+int(not r.history.is_empty() and r.history[0].season==c.season)
+	if c.season<r.calendar_from: return c.fixtures(week)
+	var wheel = range(c.CLUBS.size())
+	var half = wheel.size()-1
+	var day = (week-1+c.season+2)%half
+	for i in day: wheel.insert(1,wheel.pop_back())
+	var pairs = []
+	for i in wheel.size()/2:
+		var pair = [wheel[i],wheel[-i-1]]
+		if (week>half)!=((day if i==0 else i)%2==1): pair.reverse()
+		if c.club_id in pair: pairs.push_front(pair)
+		else: pairs.append(pair)
+	return pairs
+
+static func cup_pairs(c):
+	var r = record(c)
+	if not r.has("cups"): r.cups = {}
+	var stage = c.week-c.rounds()+2
+	if stage<0 or stage>1: return []
+	if not r.cups.has(c.season):
+		if stage!=0: return []
+		var top = standings(c,c.season).slice(0,4).map(func(row):return c.CLUBS.find(row.name))
+		r.cups[c.season] = {"draw":[[top[0],top[3]],[top[1],top[2]]],"results":[]}
+	var cup = r.cups[c.season]
+	return cup.draw if cup.results.size()==stage else []
+
+static func resolve_cup(c,score=[],pens=[]):
+	var draw = cup_pairs(c)
+	if draw.is_empty(): return
+	var r = record(c)
+	Prospects.cohort(c,r)
+	var cup = r.cups[c.season]
+	var winners = []
+	var results = []
+	for pair in draw:
+		var rng = RandomNumberGenerator.new()
+		rng.seed = hash([c.competition_key,c.season,c.week,pair,"Youth Cup"])
+		var own = c.club_id in pair
+		var left = c.club_id if own else pair[0]
+		var right = pair[0]+pair[1]-left
+		var live = own and not score.is_empty()
+		var edge = Prospects.strength(c,r,left)-Prospects.strength(c,r,right)
+		var gf = score[0] if live else Prospects.score(rng,edge)
+		var ga = score[1] if live else Prospects.score(rng,-edge)
+		var win = gf>ga
+		if gf==ga: win = pens[0]>pens[1] if live else rng.randf()<.5
+		winners.append(left if win else right)
+		results.append([left,right,gf,ga,winners.back(),pens.duplicate() if live else []])
+		if own:
+			var fit = available(c)
+			var goals = score[2] if live else int(fit and gf>0 and rng.randf()<.35)
+			var assists = score[3] if live else int(fit and gf>goals and rng.randf()<.25)
+			Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,true)
+			var points = reward(c,r,fit,win,goals,assists,false)
+			r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
+				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win})
+		else:
+			Prospects.record_game(c,r,left,right,gf,ga,[],0,0,false,true)
+	cup.results.append(results)
+	cup.draw = [winners] if winners.size()==2 else []
+	if winners.size()==1:
+		cup.champion = c.CLUBS[winners[0]]
+		cup.won = winners[0]==c.club_id
+		c.Legacy._story(c,cup.champion+" win the Academy Cup!")
+
+static func reward(c,r,fit,win,goals,assists,league):
+	if not fit: return 0
+	var points = 1+int(league and c.trained)+int(win)+mini(2,goals+assists)
+	r.apps+=1
+	r.goals+=goals
+	r.assists+=assists
+	r.merit+=points
+	c.trust = mini(100,c.trust+mini(2,points-1))
+	c._improve(.12*points)
+	return points
+
+static func fixture(c):
+	if not available(c): return {}
+	var pair = games(c,c.week)[0]
+	var key = "Academy League"
+	for tie in cup_pairs(c):
+		if c.club_id in tie:
+			pair = tie
+			key = "Academy Cup • "+("Final" if c.week==c.rounds()-1 else "Semi-final")
+	var other = pair[0]+pair[1]-c.club_id
+	return {"academy":true,"cup":key!="Academy League","key":key,"away":pair[0]!=c.club_id,
+		"id":c.kit_id(other),"other":other,"opponent":c.CLUBS[other]}
+
+static func side(c,club):
+	var players = Prospects.cohort(c,record(c))[club].duplicate(true)
+	if club==c.club_id:
+		players[9] = c.squad()[9].duplicate()
+		players[9].erase("academy")
+	return players
+
+static func standings(c,season):
+	var r = record(c)
+	if not r.tables.has(season):
+		r.tables[season] = []
+		for name in c.CLUBS:
+			r.tables[season].append({"name":name,"pts":0,"played":0,"gf":0,"gd":0})
+	var sorted = r.tables[season].duplicate()
+	sorted.sort_custom(c.Universe.higher)
+	return sorted
+
+static func update(row,gf,ga):
+	row.played+=1
+	row.gf+=gf
+	row.gd+=gf-ga
+	row.pts+=3 if gf>ga else 1 if gf==ga else 0
+
+static func advance(c,score):
+	if not active(c):
+		if c.mode=="player":
+			var previous = c.squad()[9].get("academy",{})
+			if previous.has("teams") and previous.get("origin",c.competition_key)==c.competition_key:
+				preload("res://career/graduates.gd").background_round(c,previous,games(c,c.week))
+		return
+	var r = record(c)
+	standings(c,c.season)
+	var table = r.tables[c.season]
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash(["academy",c.competition_key,c.season,c.week])
+	var fit = available(c)
+	Prospects.cohort(c,r)
+	resolve_cup(c)
+	for game in games(c,c.week):
+		var own = c.club_id in game
+		var left = c.club_id if own else game[0]
+		var right = game[0]+game[1]-left
+		var edge = Prospects.strength(c,r,left)-Prospects.strength(c,r,right)
+		var gf = Prospects.score(rng,edge)
+		var ga = Prospects.score(rng,-edge)
+		if own and not score.is_empty():
+			gf = score[0]
+			ga = score[1]
+		update(table[left],gf,ga)
+		update(table[right],ga,gf)
+		if not own:
+			Prospects.record_game(c,r,left,right,gf,ga,[],0,0,false,false)
+			continue
+		var goals = 0
+		var assists = 0
+		if not score.is_empty():
+			goals = score[2]
+			assists = score[3]
+		elif fit:
+			for i in gf:
+				var roll = rng.randf()
+				if roll<.22*c.Development.goal_share(c.squad()[9].position): goals+=1
+				elif roll>.78: assists+=1
+		Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,false)
+		var points = reward(c,r,fit,gf>ga,goals,assists,true)
+		r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
+			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty()})
+	if c.week!=c.rounds() or table[c.club_id].played!=c.rounds(): return
+	if not r.has("boots"): r.boots = {}
+	var leaders = Prospects.rankings(c,r)
+	if not leaders.is_empty() and leaders[0].goals>0:
+		r.boots[c.season] = leaders[0]
+		c.Legacy._story(c,"%s wins the U18 Golden Boot with %d goals."%[leaders[0].name,leaders[0].goals])
+	if standings(c,c.season)[0].name==c.club:
+		r.titles.append(c.season)
+		c.Legacy._story(c,c.club+" win the Academy League!")
+
+static func trial_available(c):
+	if not available(c): return false
+	var r = record(c)
+	return r.apps>=3 and r.merit>=6 and not r.get("trials",{}).has(c.season)
+
+static func trial_fixture(c):
+	if not trial_available(c): return {}
+	return {"academy":true,"trial":true,"key":"First team trial","cup":false,
+		"away":false,"id":c.kit_id(c.club_id)}
+
+static func trial_result(c,stats):
+	if not trial_available(c): return
+	var r = record(c)
+	if not r.has("trials"): r.trials = {}
+	var stops = stats.tackles+stats.interceptions
+	var passed = stats.reds==0 and (stats.completed>=5 or stops>=2 or stats.goals+stats.assists>0)
+	var gain = mini(100-c.trust,7 if passed else 1)
+	c.trust+=gain
+	r.trials[c.season] = {"passed":passed,"trust":gain,"passes":stats.completed,"stops":stops,
+		"goals":stats.goals,"assists":stats.assists,"week":c.week,"club":c.club}
+	if passed:
+		r.merit+=3
+		c._improve(.35)
+		c.Legacy._story(c,c.squad()[9].name+" impressed the first-team staff at "+c.club+".")
+	c._save()

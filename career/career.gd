@@ -1,4 +1,7 @@
 extends RefCounted
+const Inbox=preload("res://career/inbox.gd")
+const Terms=preload("res://career/terms.gd")
+const Pathway=preload("res://career/pathway.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -194,8 +197,8 @@ func set_origin(stage: int, foot: String, nation: String, position: String = "AM
 	Market.recruit(self)
 	_save()
 
-func accept_offer(index: int) -> bool:
-	if not Market.accept(self, index):
+func accept_offer(index: int,years_requested=0,incentive=false) -> bool:
+	if not Market.accept(self,index,years_requested,incentive):
 		return false
 	_save()
 	return true
@@ -204,6 +207,7 @@ func renew() -> bool:
 	if mode != "player" or signed or years >= 3:
 		return false
 	years = 3
+	squad()[9].erase("listed")
 	wage = maxi(wage, Market.salary(self, club_id))
 	earnings += wage * 2
 	offers = []
@@ -247,7 +251,7 @@ func opponent() -> String:
 
 func match_date(round_no: int = week) -> String:
 	var start := Time.get_unix_time_from_datetime_dict({"year":2025 + season, "month":8, "day":8})
-	var date := Time.get_date_dict_from_unix_time(start + (14 if league_id<3 else 9) * 86400 * (round_no - 1))
+	var date := Time.get_date_dict_from_unix_time(start + Universe.spacing(league_id) * 86400 * (round_no - 1))
 	if not Universe.schedule[league_id].is_empty():
 		var iso = Universe.schedule[league_id][round_no-1].filter(func(f):return club_id in f)[0][2]
 		date = Time.get_datetime_dict_from_datetime_string(iso,false)
@@ -303,7 +307,7 @@ func _check_objective() -> void:
 			Development.adjust_rating(squad()[9], roundi(skill))
 
 func train(focus: int = 0) -> void:
-	if trained or focus not in range(5):
+	if trained or focus not in range(8):
 		return
 	trained = true
 	if mode == "player":
@@ -314,7 +318,7 @@ func train(focus: int = 0) -> void:
 			fitness = maxi(45, fitness - (5 if focus == 0 else 9))
 			trust = mini(100, trust + 2)
 			if focus != 0:
-				var trait_name: String = ["", "finishing", "passing", "pace"][focus]
+				var trait_name: String = ["", "finishing", "passing", "pace", "", "control", "defending", "stamina"][focus]
 				p[trait_name] = maxi(p[trait_name], mini(mini(99, p.potential + 4), p[trait_name] + 1))
 			_improve(0.32 if focus == 0 else 0.18)
 		p.fitness = fitness
@@ -353,7 +357,7 @@ func _score(team: int, rival: int, at_home: bool) -> int:
 			count += 1
 	return count
 
-func simulate() -> void:
+func simulate(academy_score:Array=[]) -> void:
 	var pair: Array = fixtures()[0]
 	var other: int = opponent_id()
 	var scored := _score(club_id, other, pair[0] == club_id)
@@ -371,14 +375,16 @@ func simulate() -> void:
 				personal += 1
 			elif roll < involvement:
 				created += 1
-	advance(scored, conceded, personal, created)
+	advance(scored, conceded, personal, created, [], academy_score)
 
-func advance(home: int, away: int, personal: int, created: int, stats: Array = []) -> void:
+func advance(home: int, away: int, personal: int, created: int, stats: Array = [], academy_score:Array=[]) -> void:
 	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else match_plan().minutes
 	if mode=="player" and minutes==0:
 		personal = 0
 		created = 0
-	if not background: Universe.advance(self)
+	if not background:
+		preload("res://career/academy.gd").advance(self,academy_score)
+		Universe.advance(self)
 	results = []
 	history.append("S%d W%02d   %s   %d – %d   %s" % [season, week, club, home, away, opponent()])
 	for pair in fixtures():
@@ -403,9 +409,14 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
+		Terms.advance(self,minutes,performance)
+		if stats.size()==22: preload("res://career/challenge.gd").settle(self,stats[9])
+		Inbox.advance(self,minutes)
 		if minutes>0:
+			Pathway.appearance(self,personal,created)
 			form = lerpf(form, performance, 0.3)
 			trust = clampi(trust + roundi((performance - 6.5) * 2), 0, 100)
+			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
 		var pro = squad()[9]
 		pro.suspension = 1 if stats.size()==22 and stats[9].get("reds",0)>0 else maxi(0,pro.get("suspension",0)-1)
 		fitness = clampi(fitness + 2, 45, 100)
@@ -428,11 +439,16 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	_check_objective()
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
+	if mode=="player" and week<rounds() and squad()[9].get("loan",{}).get("end",-1)==week:
+		Pathway.recall(self)
 	week += 1
 	if week > rounds():
 		_rollover()
 		Universe.preseason(self)
 	Market.windows(self)
+	preload("res://career/free_agents.gd").advance(self)
+	preload("res://career/graduates.gd").rotate(self)
+	Inbox.update(self)
 	_save()
 
 func _record(index: int, scored: int, conceded: int) -> void:
@@ -452,6 +468,7 @@ func _record(index: int, scored: int, conceded: int) -> void:
 
 func _rollover() -> void:
 	Legacy.finish(self)
+	if mode=="player": Pathway.honours(self)
 	var rows := standings()
 	Market.prize_money(self, rows)
 	var rank := rows.find(table[club_id]) + 1
@@ -470,8 +487,13 @@ func _rollover() -> void:
 	if target_met:
 		line += "   •   Target met"
 	records.append(line)
+	if mode=="player": Pathway.recall(self)
 	_reset_objective()
 	Development.age_squads(self)
+	for entry in preload("res://career/free_agents.gd").pool(self).duplicate():
+		entry.player.age+=1
+		if entry.player.age>36: legacy.unsigned.erase(entry)
+	preload("res://career/graduates.gd").finish(self)
 	if mode == "player":
 		earnings += wage * 8
 		years -= 1
@@ -578,6 +600,13 @@ func _load_slot(kind: String, suffix: String) -> bool:
 				other.background = true
 				other.begin("manager",i,0,false)
 				data.world[Universe.ids[i]] = Universe.snapshot(other)
+	# Old 14-league careers keep their clubs, transfers and existing cup draws.
+	if data.version==4 and data.league_id in range(3,17) and data.world is Dictionary and data.world.size()==13:
+		for i in range(17,Universe.groups.size()):
+			var added = get_script().new()
+			added.background = true
+			added.begin("manager",i,0,false)
+			data.world[Universe.ids[i]] = Universe.snapshot(added)
 	if not _valid_save(data):
 		return false
 	if kind == "player":
@@ -594,6 +623,14 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	for key in FIELDS:
 		set(key, data[key])
 	if data.version<4: world = {} if background else Universe.create(self)
+	if kind=="player" and not squad()[9].has("caps"):
+		var pro=squad()[9]
+		pro.caps=0
+		pro.international_goals=0
+		for line in preload("res://career/cups.gd").record(self):
+			if line.status=="Selected":
+				pro.caps+=1
+				pro.international_goals+=line.goals
 	if budgets.is_empty():
 		budgets = Market.initial_budgets(self)
 	if data.version < 3:
@@ -709,6 +746,7 @@ func rename_player(value:String):
 # Reload the committed world into a separate instance so a failed write
 # cannot change the active career or share mutable league snapshots.
 func retire_to_management():
+	if mode=="player" and squad()[9].has("loan"): return null
 	if mode!="player" or squad()[9].age<18: return null
 	_save()
 	if save_error: return null

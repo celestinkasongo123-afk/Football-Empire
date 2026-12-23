@@ -19,7 +19,7 @@ static func windows(c) -> void:
 	if not open(c):
 		c.offers = []
 	elif c.week == 12 or c.week == 1:
-		c.signed = false
+		c.signed = c.mode=="player" and c.squad()[9].has("loan")
 		if c.week == 12 or c.season > 1:
 			_ai_exchanges(c)
 		recruit(c)
@@ -33,6 +33,11 @@ static func recruit(c) -> void:
 	c.offers = []
 	if c.mode != "player" or c.signed or not open(c):
 		return
+	var youth = c.squad()[9].age<18 and c.squad()[9].get("stage",1)==0
+	var record = c.squad()[9].get("academy",{})
+	var tracked = youth and (c.week==12 or c.season>1)
+	var reports = record.get("merit",0)+4*record.get("completed",0)
+	if youth and (not tracked or reports<18): return
 	var candidates := []
 	for team in c.rosters.size():
 		if team == c.club_id:
@@ -41,6 +46,9 @@ static func recruit(c) -> void:
 		var prospect: Dictionary = c.squad()[9]
 		var outlook: float = c.skill + (prospect.potential - c.skill) * 0.3 + (c.form - 6.5) * 2
 		var fit: float = outlook - incumbent.rating + 0.5 * (incumbent.age - prospect.age)
+		if tracked:
+			fit+=minf(14,reports*.28)
+		if prospect.get("listed",false): fit+=8
 		if fit < -8:
 			continue
 		var wage := salary(c, team)
@@ -49,19 +57,33 @@ static func recruit(c) -> void:
 			continue
 		candidates.append({"club":team, "wage":wage, "years":3 if prospect.age < 28 else 2,
 			"bonus":wage * 4, "fee":fee,
-			"fit":fit})
+			"fit":fit,"academy":tracked})
 	candidates.sort_custom(func(a,b): return a.fit > b.fit)
-	c.offers = candidates.slice(0, 2)
+	c.offers = candidates.slice(0, 1 if tracked and reports<28 else 2)
+	if tracked and not c.offers.is_empty() and not c.legacy.is_empty():
+		c.Legacy._story(c,"%s are tracking %s after %d academy appearances."%[c.CLUBS[c.offers[0].club],c.squad()[9].name,record.apps])
 
-static func accept(c, index: int) -> bool:
+static func accept(c, index: int,years=0,incentive=false) -> bool:
 	if c.mode != "player" or c.signed or not open(c) or index < 0 or index >= c.offers.size():
 		return false
-	var deal: Dictionary = c.offers[index]
-	if c.budgets[deal.club] < deal.fee + deal.bonus:
+	var offer=c.offers[index]
+	if years==0: years=offer.years
+	if years not in [1,2,3] or (incentive and offer.get("academy",false)): return false
+	var deal=c.Terms.quote(offer,years,incentive)
+	if c.budgets[deal.club] < deal.fee + deal.bonus + deal.reward:
 		return false
-	c.budgets[deal.club] -= deal.bonus
+	c.Terms.release(c)
+	c.budgets[deal.club] -= deal.bonus + deal.reward
 	_swap(c, c.club_id, deal.club, 9, deal.fee)
+	if deal.get("academy",false):
+		var r = c.rosters[deal.club][9].academy
+		r.erase("session")
+		r.moved = c.week
 	c.club_id = deal.club
+	c.Terms.install(c,deal)
+	c.Inbox.install(c,deal)
+	c.squad()[9].erase("coach_review")
+	c.squad()[9].erase("listed")
 	c.wage = deal.wage
 	c.years = deal.years
 	c.earnings += deal.bonus
@@ -75,6 +97,8 @@ static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:
 	c.budgets[b] -= fee
 	var moving: Dictionary = c.rosters[a][slot]
 	var returning: Dictionary = c.rosters[b][slot]
+	moving.erase("cover_slot")
+	returning.erase("cover_slot")
 	c.rosters[b][slot] = moving
 	c.rosters[a][slot] = returning
 	c.transfers.append("S%d W%02d   %s → %s   /   %s → %s" % [
@@ -85,6 +109,7 @@ static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:
 # A stronger club seeks a young successor, the other gets an immediate upgrade.
 static func _ai_exchanges(c) -> void:
 	var involved := [c.club_id]
+	if c.mode=="player" and c.squad()[9].has("loan"): involved.append(c.squad()[9].loan.parent)
 	for iteration in 3:
 		var best := 0
 		var deal := []

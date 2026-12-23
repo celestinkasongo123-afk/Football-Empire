@@ -6,7 +6,6 @@ extends RefCounted
 const DISPLAY := preload("res://art/Display.ttf")
 const UI := preload("res://art/Interface.ttf")
 
-const LIME := Color("cbff40")
 const NAVY := Color("061735")
 const WHITE := Color("f7fbff")
 const SOFT := Color("b4caee")
@@ -25,6 +24,42 @@ const CENTRE := HORIZONTAL_ALIGNMENT_CENTER
 const RIGHT := HORIZONTAL_ALIGNMENT_RIGHT
 
 static var boxes := {}
+
+# ---- league colours ----
+
+const HOUSE := Color("cbff40")
+## Accent of the page, with a lighter and a darker step for lit plates.
+static var LIME := HOUSE
+static var HOT := Color("e0ff8a")
+static var WARM := Color("b4ec24")
+static var dye := {}
+static var league := {}
+
+## Pages that belong to a league or tournament take its accent and hue. An empty
+## palette brings back the house colours.
+static func theme(palette: Dictionary) -> void:
+	if league.get("key","") == palette.get("key",""): return
+	league = palette
+	dye.clear()
+	LIME = palette.get("accent",HOUSE)
+	HOT = Color("e0ff8a") if palette.is_empty() else LIME.lightened(.38)
+	WARM = Color("b4ec24") if palette.is_empty() else LIME.darkened(.13)
+
+## A house blue, moved to the hue of the league on screen. Luminance is kept,
+## so text stays as readable as it is on the original.
+static func blue(hex: String) -> Color:
+	if league.is_empty(): return Color(hex)
+	if not dye.has(hex):
+		var from := Color(hex)
+		var hue: Color = league.panel
+		var full := Color.from_hsv(hue.h,clampf(hue.s,.30,.86)*clampf(from.s/.86,.2,1.),1).srgb_to_linear()
+		var level := from.srgb_to_linear().get_luminance()/maxf(full.get_luminance(),.001)
+		var out := Color(full.r*level,full.g*level,full.b*level)
+		var peak := maxf(out.r,maxf(out.g,out.b))
+		if peak > 1: out = out.lerp(Color.WHITE,1-1/peak).clamp()
+		out = out.linear_to_srgb()
+		dye[hex] = Color(out,from.a)
+	return dye[hex]
 
 # ---- shapes ----
 
@@ -119,7 +154,7 @@ static func prose(c: CanvasItem, value: String, area: Rect2, px: int, tone := SO
 # ---- panels and parts ----
 
 static func panel(c: CanvasItem, area: Rect2, title := "", note := "", accent := LIME, cut := 26.0) -> void:
-	slab(c,area,Color("0d2a57f0"),Color("071a3af4"),cut)
+	slab(c,area,blue("0d2a57f0"),blue("071a3af4"),cut)
 	c.draw_rect(Rect2(area.position,Vector2(area.size.x,2)),Color("ffffff30"))
 	frame(c,area,Color(LINE,.24),1.4,cut)
 	if title != "":
@@ -143,7 +178,7 @@ static func meter(c: CanvasItem, area: Rect2, ratio: float, tone := LIME, back :
 
 ## Colour for a rating or attribute, from weak to outstanding.
 static func grade(value: float) -> Color:
-	if value >= 84: return LIME
+	if value >= 84: return HOUSE
 	if value >= 76: return Color("7fe06b")
 	if value >= 68: return Color("4fc3f7")
 	if value >= 60: return Color("ffc857")
@@ -151,7 +186,7 @@ static func grade(value: float) -> Color:
 
 ## Match rating colour, on the 1 to 10 scale.
 static func score(value: float) -> Color:
-	if value >= 8: return LIME
+	if value >= 8: return HOUSE
 	if value >= 7: return Color("7fe06b")
 	if value >= 6: return Color("ffc857")
 	return CORAL
@@ -200,7 +235,7 @@ static func glyph(c: CanvasItem, key: String, at: Vector2, size := 34.0, plain :
 		text(c,key,Rect2(at,Vector2(size,size)),roundi(size*.74),WHITE,false,CENTRE)
 		return size
 	if key in ["LS","DPAD"]:
-		c.draw_circle(middle,size*.5,Color("23406f"),true,-1,true)
+		c.draw_circle(middle,size*.5,blue("23406f"),true,-1,true)
 		if key == "LS":
 			c.draw_circle(middle,size*.30,WHITE,true,-1,true)
 		else:
@@ -209,7 +244,7 @@ static func glyph(c: CanvasItem, key: String, at: Vector2, size := 34.0, plain :
 		return size
 	if key in ["LB","RB","LT","RT","START","VIEW"]:
 		var wide := glyph_width(key,size)
-		rounded(c,Rect2(at,Vector2(wide,size)),Color("23406f"),size*.34,Color("8fa9d4"),2)
+		rounded(c,Rect2(at,Vector2(wide,size)),blue("23406f"),size*.34,Color("8fa9d4"),2)
 		text(c,key,Rect2(at,Vector2(wide,size-1)),roundi(size*.60),WHITE,false,CENTRE)
 		return wide
 	var width := maxf(size,measure(key,roundi(size*.64))+size*.56)
@@ -380,6 +415,20 @@ static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := W
 		"stadium":
 			line.call([5,18,24,10,43,18,43,34,24,41,5,34,5,18])
 			line.call([12,22,24,17,36,22,36,30,24,34,12,30,12,22])
+		"mail":
+			line.call([6,11,42,11,42,38,6,38,6,11])
+			line.call([7,13,24,27,41,13])
+		"talk":
+			line.call([7,9,41,9,41,33,24,33,15,41,15,33,7,33,7,9])
+			line.call([15,18,33,18])
+			line.call([15,25,27,25])
+		"cap":
+			line.call([4,19,24,10,44,19,24,28,4,19])
+			line.call([13,24,13,34,24,39,35,34,35,24])
+			line.call([42,20,42,32])
+		"camera":
+			line.call([6,14,30,14,30,35,6,35,6,14])
+			line.call([30,22,42,15,42,34,30,27])
 		"swap":
 			line.call([15,40,15,9])
 			line.call([7,17,15,8,23,17])

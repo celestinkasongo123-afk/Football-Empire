@@ -11,16 +11,18 @@ var rng := RandomNumberGenerator.new()
 var lamps: Array[Vector3] = []
 
 ## `stadium` supplies the batched box helpers, `tone` the club colour.
-func build(stadium, tone: Color, seed_id: int) -> void:
+## `campus` names an academy ground, which has a small stand of its own and sets
+## everything further back.
+func build(stadium, tone: Color, seed_id: int, campus := "") -> void:
 	name = "Training"
 	rng.seed = seed_id
-	_clubhouse(stadium,tone)
-	_masts(stadium)
-	_equipment(stadium,tone)
-	_trees()
+	_clubhouse(stadium,tone,campus)
+	_masts(stadium,campus!="")
+	if campus=="": _equipment(stadium,tone)
+	_trees(0. if campus=="" else 13.)
 
-func _clubhouse(s, tone: Color) -> void:
-	var at := Vector3(-6,0,-53)
+func _clubhouse(s, tone: Color, campus: String) -> void:
+	var at := Vector3(-6,0,-53 if campus=="" else -64)
 	s._box(at+Vector3(0,2.1,0),Vector3(44,4.2,9),WALL)
 	s._box(at+Vector3(-11,5.6,-.6),Vector3(20,3.0,7.4),WALL)
 	s._box(at+Vector3(0,4.35,.4),Vector3(46,.34,10.6),DARK)
@@ -41,12 +43,16 @@ func _clubhouse(s, tone: Color) -> void:
 	s._box(at+Vector3(0,.03,9),Vector3(48,.06,8.6),Color("8f9399"))
 	s._box(at+Vector3(12.6,3.62,4.62),Vector3(15.4,.95,.1),DARK)
 	s._flush("Clubhouse")
-	s._sign(at+Vector3(12.6,3.62,4.72),PI,"TRAINING CENTRE",.78,Color.WHITE)
+	var words := "TRAINING CENTRE" if campus=="" else campus.to_upper()
+	s._sign(at+Vector3(12.6,3.62,4.72),PI,words,minf(.78,24./words.length()),Color.WHITE)
+	if campus!="":
+		# The club name also stands on the roof, above the small stand in front.
+		s._sign(at+Vector3(0,8.6,3),PI,words,minf(1.9,62./words.length()),tone.lightened(.25) if tone.get_luminance()<.35 else tone)
 
-func _masts(s) -> void:
+func _masts(s, wide: bool) -> void:
 	for x: int in [-1,1]:
 		for z: int in [-1,1]:
-			var foot := Vector3(x*36,0,z*43.5)
+			var foot := Vector3(x*61.5,0,z*46.5) if wide else Vector3(x*36,0,z*43.5)
 			s._box(foot+Vector3.UP*7.5,Vector3(.26,15,.26),STEEL)
 			s._box(foot+Vector3.UP*.3,Vector3(.8,.6,.8),Color("5d6672"))
 			s._box(foot+Vector3.UP*15,Vector3(3.6,.16,.2),STEEL)
@@ -82,7 +88,7 @@ func _equipment(s, tone: Color) -> void:
 
 # One mesh of leaf cards around a few round boughs, repeated with its own size
 # and tint, so the whole belt costs a single draw call.
-func _trees() -> void:
+func _trees(back: float) -> void:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var boughs := [[Vector3(0,7.4,0),2.7],[Vector3(1.5,5.8,.5),2.1],[Vector3(-1.4,5.6,-.6),2.2],[Vector3(.2,5.2,1.5),1.9],[Vector3(-.3,5.0,-1.6),1.9]]
@@ -123,9 +129,9 @@ func _trees() -> void:
 		var row := i%2
 		var t := TAU*(i+rng.randf()*.8)/TREES
 		var far := Vector2(cos(t),sin(t))
-		var edge := 1./maxf(absf(far.x)/(72.+row*9.),absf(far.y)/(54.+row*9.))
+		var edge := 1./maxf(absf(far.x)/(72.+back+row*9.),absf(far.y)/(54.+back+row*9.))
 		var at := far*(edge+rng.randf_range(-2.,3.))
-		if at.y < -44 and absf(at.x+6) < 27: at.y = -64-row*6-rng.randf()*4
+		if at.y < -44 and absf(at.x+6) < 27: at.y = -64-back-row*6-rng.randf()*4
 		var size := rng.randf_range(.92,1.45)
 		var basis := Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3(size*rng.randf_range(.9,1.15),size,size*rng.randf_range(.9,1.15)))
 		batch.set_instance_transform(i,Transform3D(basis,Vector3(at.x,-.1,at.y)))

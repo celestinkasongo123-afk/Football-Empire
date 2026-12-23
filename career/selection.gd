@@ -36,7 +36,7 @@ static func plan(c) -> Dictionary:
 			decision.reserve = i
 	var absent := ""
 	if decision.status == "Academy":
-		absent = "Academy placement until age 18"
+		absent = "Earn a first team offer through Academy or graduate at 18"
 	elif p.get("suspension",0) > 0:
 		absent = "Serving a suspension"
 	elif p.get("injury",0) > 0:
@@ -53,6 +53,9 @@ static func plan(c) -> Dictionary:
 	var attacking: bool = p.position in ["AM","ST","LW","RW"]
 	var fit: float = c.tactic * (1 if attacking else -1)
 	var score: float = p.rating - best + 1.0 + (c.trust-50)*0.25 + (c.form-6.5)*4
+	var agreement=p.get("promise",{})
+	if agreement.get("status","")=="Active" and not p.has("loan"):
+		score+=3 if agreement.target==360 else 1
 	score += fit + (2 if c.trained else 0) - (100-c.fitness)*0.20
 	score -= clampf((opponent-70.0)/6.0,-2,2)
 	# Established partnerships count most in the run-in. Reduce the

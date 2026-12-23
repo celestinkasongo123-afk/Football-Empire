@@ -13,10 +13,10 @@ func run():
 	var a = preload("res://main.tscn").instantiate()
 	root.add_child(a)
 	var c = a.career
-	assert(U.groups.size()==17 and U.keys.size()==284)
+	assert(U.groups.size()==27 and U.keys.size()==478)
 	for i in range(3,U.groups.size()):
 		c.begin("manager",i,1,false)
-		assert(c.world.size()==13)
+		assert(c.world.size()==23)
 		var seen = {}
 		for r in c.rounds():
 			var teams = []

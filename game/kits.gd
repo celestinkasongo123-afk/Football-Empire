@@ -42,7 +42,63 @@ const CLUBS := [
 	["233751","ffffff","ffffff","233751","sleeves"]
 ]
 
+const Universe = preload("res://career/universe.gd")
+static var marks = {}
+static var sources = {}
+const COLOURS = {
+	"es.real-madrid-cf":"f8f9ff",
+	"de.borussia-dortmund":"ffe11b","de.fc-bayern-munchen":"d7163b","de.borussia-monchengladbach":"f7faf5",
+	"de.fc-schalke-04":"1344c8","de.hamburger-sv":"f5f6fc","de.sv-werder-bremen":"138853",
+	"fr.olympique-de-marseille":"eafaff","it.ac-milan":"c81b36","it.fc-internazionale-milano":"153eba",
+	"it.juventus-fc":"f5f4ef","it.ssc-napoli":"31b5ee","nl.feyenoord-rotterdam":"d42736"
+}
+static var atlas_keys = []
+
+static func crest(id:int):
+	if id<36 or id>=Universe.keys.size(): return null
+	var key = Universe.keys[id]
+	if marks.has(key): return marks[key]
+	var path = "res://art/"+key+".svg"
+	if ResourceLoader.exists(path):
+		marks[key] = load(path)
+	else:
+		if atlas_keys.is_empty():
+			atlas_keys = JSON.parse_string(FileAccess.get_file_as_string("res://data/club_marks.json"))
+		var slot = atlas_keys.find(key)
+		if slot<0: return null
+		var badge = AtlasTexture.new()
+		badge.atlas = load("res://art/club_marks.png")
+		badge.region = Rect2(slot%22*160,slot/22*160,160,160)
+		badge.filter_clip = true
+		marks[key] = badge
+	return marks[key]
+
+const CUTS = ["rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
+const SIGNATURE = {
+	"es.real-madrid-cf":"pinstripe",
+	"de.borussia-dortmund":"arrows","de.fc-bayern-munchen":"pinstripe",
+	"en.arsenal-fc":"racing","en.afc-bournemouth":"rails","it.ac-milan":"rails",
+	"it.juventus-fc":"rails","it.fc-internazionale-milano":"rails","nl.feyenoord-rotterdam":"halves"
+}
+
 static func _club(id: int) -> Dictionary:
+	if id>=36 and id<Universe.keys.size():
+		var seed = Universe.keys[id].hash()
+		var shirt = Color.from_hsv((seed%360)/360.0,0.68+(seed%28)*0.01,0.48+(seed/97%50)*0.01)
+		if sources.is_empty():
+			sources = JSON.parse_string(FileAccess.get_file_as_string("res://data/club_art.json"))
+		var key = Universe.keys[id]
+		if sources.has(key): shirt = Color(sources[key].color)
+		if COLOURS.has(key): shirt = Color(COLOURS[key])
+		var trim = Color("101d34") if shirt.get_luminance()>0.65 else Color("fff6db")
+		if key in ["en.afc-bournemouth","it.ac-milan","it.fc-internazionale-milano"]: trim = Color("131826")
+		var pattern = SIGNATURE.get(key,CUTS[seed/73%CUTS.size()])
+		var cut = seed/11%5
+		var shorts = trim if seed%2 or pattern=="rails" else shirt
+		if key=="es.real-madrid-cf": shorts = shirt
+		if key in ["de.borussia-dortmund","de.fc-bayern-munchen","en.arsenal-fc"]: shorts = trim
+		return {"shirt":shirt,"trim":trim,"shorts":shorts,"cut":cut,
+			"socks":shirt,"pattern":pattern,"badge_id":id,"club":id}
 	var row: Array = CLUBS[posmod(id,CLUBS.size())]
 	return {"shirt":Color(row[0]), "trim":Color(row[1]), "shorts":Color(row[2]),
 		"socks":Color(row[3]), "pattern":row[4], "club":posmod(id,CLUBS.size())}
@@ -67,18 +123,74 @@ const NATIONAL = {
 	"Panama":"PAN e11028 ffffff","Costa Rica":"CRC d81730 283979","Honduras":"HON ffffff 154dd8","Guatemala":"GUA ffffff 67bbee"
 }
 
-static func national(name):
-	var data = NATIONAL[name].split(" ")
-	return {"shirt":Color(data[1]),"trim":Color(data[2]),"shorts":Color(data[1]),
-		"socks":Color(data[1]),"pattern":"stripe" if name in ["Argentina","Paraguay"] else "sleeves"}
+const FLAGS = {
+	"DR Congo":"cd",
+	"Nigeria":"ng",
+	"Morocco":"ma",
+	"Senegal":"sn",
+	"Ghana":"gh",
+	"Egypt":"eg",
+	"Algeria":"dz",
+	"Cameroon":"cm",
+	"England":"gb-eng",
+	"France":"fr",
+	"Germany":"de",
+	"Italy":"it",
+	"Portugal":"pt",
+	"Spain":"es",
+	"Netherlands":"nl",
+	"Belgium":"be",
+	"Brazil":"br",
+	"Argentina":"ar",
+	"Colombia":"co",
+	"Uruguay":"uy",
+	"Peru":"pe",
+	"Chile":"cl",
+	"Ecuador":"ec",
+	"Paraguay":"py",
+	"Japan":"jp",
+	"South Korea":"kr",
+	"Australia":"au",
+	"Iran":"ir",
+	"Qatar":"qa",
+	"Saudi Arabia":"sa",
+	"Iraq":"iq",
+	"Uzbekistan":"uz",
+	"USA":"us",
+	"Canada":"ca",
+	"Mexico":"mx",
+	"Jamaica":"jm",
+	"Panama":"pa",
+	"Costa Rica":"cr",
+	"Honduras":"hn",
+	"Guatemala":"gt",
+}
+
+static func flag(country):
+	return load("res://art/flags/"+FLAGS[country]+".png")
+
+static func national(country,index=0):
+	var data = NATIONAL[country].split(" ")
+	var seed = country.hash()
+	var pattern = {"DR Congo":"sash","Argentina":"rails","Paraguay":"rails","Peru":"sash",
+		"Japan":"arrows","France":"pinstripe","Brazil":"racing"}.get(country,CUTS[seed%CUTS.size()])
+	var kit = {"shirt":Color(data[1]),"trim":Color(data[2]),"shorts":Color(data[2]) if seed%2 else Color(data[1]),
+		"socks":Color(data[1]),"pattern":pattern,"cut":seed%5,"country":country}
+	return variant(kit,seed,index)
 
 static func separate(home:Dictionary,away:Dictionary) -> Array:
 	if distance(home.shirt,away.shirt) < .65:
 		# Keep club colours as trim on the change strip.
 		away.trim = away.shirt
 		away.shirt = Color("111328") if distance(home.shirt,Color("111328")) > distance(home.shirt,Color.WHITE) else Color.WHITE
+		if away.has("cut"):
+			away.cut = (away.cut+2)%5
+			away.pattern = CUTS[(CUTS.find(away.pattern)+3)%CUTS.size()]
 		away.shorts = away.shirt
 		away.socks = away.shirt
+	return keepers(home,away)
+
+static func keepers(home,away):
 	# Maximise separation from both outfield sides and the other keeper.
 	var used := [home.shirt,away.shirt]
 	for kit in [home,away]:
@@ -93,3 +205,33 @@ static func separate(home:Dictionary,away:Dictionary) -> Array:
 				kit.keeper = option
 		used.append(kit.keeper)
 	return [home,away]
+
+# Fixed club strips independent of the opponent. Automatic clash handling
+# remains available as the matchday default.
+static func strip(id:int,index:int):
+	return variant(_club(id),id,index)
+
+static func variant(kit,id,index):
+	if index==0: return kit
+	var primary = kit.shirt
+	var dark = Color("101831")
+	var pale = Color("f6f7ef")
+	var change = dark if distance(primary,dark)>distance(primary,pale) else pale
+	var accent = primary
+	if index==2:
+		var best = -1.0
+		for j in 12:
+			var ink = Color.from_hsv(((id*37+j*30)%360)/360.0,.8,.98)
+			var gap = minf(distance(ink,primary),distance(ink,change))
+			if gap>best:
+				best = gap
+				kit.shirt = ink
+		accent = dark if kit.shirt.get_luminance()>.45 else pale
+	else:
+		kit.shirt = change
+	kit.trim = accent
+	kit.pattern = CUTS[(CUTS.find(kit.pattern)+3*index)%CUTS.size()]
+	kit.cut = (kit.cut+2*index)%5
+	kit.shorts = accent if index==2 or id%2 else change
+	kit.socks = kit.shirt if index==1 else accent
+	return kit

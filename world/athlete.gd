@@ -5,6 +5,7 @@ extends Node3D
 # Sixteen plain pivots are posed by gait and action code. The remaining bones
 # (spine, neck, clavicles, hands and toes) are derived from them every frame.
 const Look := preload("res://world/athlete_look.gd")
+const Kits := preload("res://game/kits.gd")
 const HIP := .978
 const THIGH := .4406
 const SHIN := .4685
@@ -205,7 +206,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	outfit = _dress("Kit",Look.mesh("kit"),fabric)
 	var shine := .45 if cinematic else .7
 	face = _dress("Face",Look.mesh(("face%d" if cinematic else "head%d")%look.face),Look.head_material(look,feature,shine))
-	var limbs := Look.limb_material(look,accessory,strip.shirt if strip.pattern not in ["yoke","sleeves"] else strip.trim,shine)
+	var limbs := Look.limb_material(look,accessory,strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim,shine)
 	if profile.get("spectator",false):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
@@ -233,7 +234,9 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 		"shorts":kit.get("shorts",Color("edf3ff" if team == 0 else "182239")),
 		"trim":kit.get("trim",Color.WHITE if team == 0 else Color("10172b")),
 		"pattern":kit.get("pattern","chevron"),"club":int(kit.get("club",team if kit.is_empty() else -1)),
-		"names":bool(kit.get("names",true)),"plain":bool(kit.get("plain",false))}
+		"names":bool(kit.get("names",true)),"plain":bool(kit.get("plain",false)),"cut":int(kit.get("cut",-1))}
+	# National shirts wear the flag, clubs their own badge when there is one.
+	out.mark = Kits.flag(kit.country) if kit.has("country") else Kits.crest(int(kit.get("badge_id",-1)))
 	out.socks = kit.get("socks",out.shirt)
 	if keeper:
 		out.shirt = kit.get("keeper",Color("ffde39" if team == 0 else "45edb2"))
@@ -244,12 +247,14 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	out.ink = Look.ink(out.shirt,out.trim)
 	# Prints on a central stripe or band sit on the trim colour instead.
 	out.chest_ink = Look.ink(out.trim,out.shirt) if out.pattern == "band" else Look.ink(out.shirt,out.trim)
-	if out.pattern == "stripe" and out.club < 0:
-		# A national shirt's number must read across both colours.
+	if out.pattern in ["halves","quarters"] or (out.pattern in ["stripe","sash"] and out.club < 0):
+		# These prints lie across both colours and must read on each of them.
 		var worst := func(c: Color) -> float: return minf(Look.contrast(c,out.shirt),Look.contrast(c,out.trim))
 		var options := [Color.WHITE,Color("0b0d18"),Color("f4c542")]
 		options.sort_custom(func(a,b): return worst.call(a) > worst.call(b))
-		out.chest_ink = options[0]
+		# Two strong colours can leave no ink that reads on both of them.
+		out.plain_print = out.pattern in ["halves","quarters"] and worst.call(options[0]) < 2.4
+		out.chest_ink = Look.ink(out.shirt,out.trim) if out.plain_print else options[0]
 	return out
 
 # Direction denotes local X. Positive dives go to the model's right.

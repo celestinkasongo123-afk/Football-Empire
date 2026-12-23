@@ -1,13 +1,39 @@
-# Known limitations in 0.7.0
+# Known limitations in 0.9.0
 
-- Role labels and pitch slots disagree for some outfield places. `career/career.gd` ROLES labels index 1 RB and 2 LB, 6 RW, 8 ST and 10 LW, while `game/match.gd` SHAPE places 1 at left back, 2 at centre back, 6 in midfield, 8 on the left wing and 10 on the right wing. This predates 0.7.0 and was left alone because it changes match balance and career statistics.
+- Role labels and pitch slots disagree for some outfield places. `career/career.gd` ROLES labels index 1 RB and 2 LB, 6 RW, 8 ST and 10 LW, while `game/match.gd` SHAPE places 1 at left back, 2 at centre back, 6 in midfield, 8 on the left wing and 10 on the right wing. This predates 0.9.0 and was left alone because it changes match balance and career statistics.
 - The new visuals cost about twice as much as 0.6.9 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.
 - Faces are natural in proportion but not likenesses. Registered players get a generated appearance. Contrasting sleeves show a slightly uneven edge under the arm in close replays. There is no depth of field or motion blur in the Compatibility renderer.
 - `world/head_model.gd` is no longer used by the footballers.
+- Badges are 160 pixels wide, so they look soft at the largest menu sizes. The Bernabéu, San Siro and other named grounds are recognisable layouts, not replicas.
+
+- Match challenges cover played senior league games only. Targets use minutes allocated on entry. Sending off the player cancels trust rewards.
+- Loan purchases use fixed terms and are available during the loan, including outside ordinary transfer windows. The returning exchange player stays at the parent club. For older saves the rating average starts with the first appearance in this version.
+- The inbox retains 40 messages. Links open current screens, so expired offers cannot be recovered. Minutes clauses cover senior domestic transfers and pause during loans. A review increases trust without guaranteeing starts.
+- Negotiated durations and incentives apply to incoming domestic offers only. Unused rounds count against the bonus. An extension must be accepted before the final short-loan fixture. Existing contracts still renew automatically at expiry.
+- Domestic loans exchange two squad players for six rounds or through season end. No early recalls, wage splits or foreign loans. Retirement and other transfers are unavailable on loan.
+- Only one fixed wage counter per domestic offer. Conversations adjust trust once per round. International pathways depend on the simulated tournament fields. Older saves recover caps from available cup records. The journal records new events only.
+- Coach reviews exclude cups and internationals. Starting another target replaces the previous result.
+- Shortlist entries expire when a player signs or retires. No alerts for departing targets.
+- Free agents stay within a single division. Clubs use fixed squad sizes and exact reserve positions. Signing costs are simplified and no bidding or wage negotiation is modelled.
+
+- Up to one prospect per club enters an 18-player squad each season by replacing a generated reserve. Rotation uses simplified five-round cycles. New intakes run while you remain in your original division in Player Career. Moving abroad retains the existing graduation archive.
+
+- Simulation uses generated talent, approximate event attribution and simplified transfers. Existing saves start tracking other youth players when the new system loads. Prior seasons cannot be reconstructed.
+- Stadium geometry, seating and attendance are illustrative. Venue names include historical associations. Current sponsorships, ground sharing and temporary moves are unverified. The four views are available during preview only.
+
+- Existing 0.7.5 academy seasons keep their previous league pairings until the season rolls over. Cup qualification uses the in-game table and format.
+
+- The table freezes on early promotion. Existing midseason saves start tracking from their next round and cannot claim a partial-season title.
+
+- Kit selection requires a stadium preview. Direct starts, drills and legacy fictional clubs use automatic kits. The clash check compares base shirt colours. Chosen kits apply only to this match.
+
+- League graphics and kits are original concepts. Four scoreboard structures are shared across leagues. Domestic cup games retain the active league theme and display the tournament name. Some abbreviations are generated.
+
+- The new league lists are historical snapshots. Formats are double round robins without official split phases, promotion or relegation. Some crest versions are historical. A migrated career retains its current cup draws until next season.
 
 - Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
-- National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench or youth gameplay.
+- National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench. Youth internationals are friendlies only, with generated replacements for missing positions.
 - The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
 
 - Eight-team annual knockout formats use the top eight in each division and eight European league leaders at the draw. World Cup fields use previous continental champions plus preset entrants. National ratings use 72 for missing players. No official qualification rules or financial rewards. Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
@@ -17,7 +43,7 @@
 - Expressions are simple: blinking, effort and a smile. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
 - Teams keep their ends. Restart placement, offside, foul and card rules are simplified. There are no direct reds, suspensions, injuries or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
-- Stadiums use shared procedural components. Imported clubs use original kits and mostly generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, live youth matches or external manager job offers.
+- Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, international youth tournaments or external manager job offers.
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No loans, negotiated offers, work permits, free agency or full financial accounts. Expiring player deals automatically renew for one year. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.

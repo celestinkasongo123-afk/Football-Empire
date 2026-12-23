@@ -124,7 +124,7 @@ func panel(app):
 	_board(app)
 	var sudden = attempts[1].size()>=5
 	app.paint(0,0,1920,1080,func(s):
-		Style.fade(s,Rect2(0,760,1920,320),Color("030c2200"),Color("030c22f2"),true)
+		Style.fade(s,Rect2(0,760,1920,320),Style.blue("030c2200"),Style.blue("030c22f2"),true)
 		Style.text(s,"CHOOSE YOUR SHOT" if side==0 else "CHOOSE YOUR DIVE",Rect2(560,812,800,60),56,Style.WHITE,true,Style.CENTRE)
 		Style.text(s,last if last!="" else "Five kicks each, then sudden death",Rect2(360,868,1200,36),26,Style.SOFT,false,Style.CENTRE))
 	_taker_plate(app,"SUDDEN DEATH" if sudden else "KICK %d OF 5"%(attempts[side].size()+1))
@@ -143,8 +143,8 @@ func _board(app):
 	var g = app.game
 	app.paint(480,40,960,150,func(s):
 		var lean = 92*Style.SLANT
-		Style.slab(s,Rect2(0,0,960,92),Color("0f2f63f4"),Color("07193af8"),0,lean)
-		Style.slab(s,Rect2(384,0,192,92),Color("e0ff8a"),Color("b4ec24"),0,lean)
+		Style.slab(s,Rect2(0,0,960,92),Style.blue("0f2f63f4"),Style.blue("07193af8"),0,lean)
+		Style.slab(s,Rect2(384,0,192,92),Style.HOT,Style.WARM,0,lean)
 		Style.text(s,"%d – %d"%scores,Rect2(384,0,192,92),70,Style.NAVY,true,Style.CENTRE)
 		for t in 2:
 			app.matchday.emblem(app,s,t,Rect2(34 if t==0 else 860,12,64,68))
@@ -155,7 +155,7 @@ func _board(app):
 				var at = Vector2((70 if t==0 else 646)+k*62,126)
 				var idx = start+k
 				if idx>=attempts[t].size():
-					s.draw_circle(at,16,Color("07193ad0"),true,-1,true)
+					s.draw_circle(at,16,Style.blue("07193ad0"),true,-1,true)
 					s.draw_arc(at,16,0,TAU,32,Color("ffffff80"),2.4,true)
 				elif attempts[t][idx]:
 					s.draw_circle(at,17,Color("49c96d"),true,-1,true)
@@ -170,7 +170,7 @@ func _taker_plate(app,heading):
 	var i = taker()
 	var card = app.paint(60,846,470,180,func(s):
 		var kit = g.kits[i/11]
-		Style.slab(s,Rect2(0,60,470,120),Color("0f2f63f4"),Color("07193af8"),0,120*Style.SLANT)
+		Style.slab(s,Rect2(0,60,470,120),Style.blue("0f2f63f4"),Style.blue("07193af8"),0,120*Style.SLANT)
 		Style.slab(s,Rect2(0,60,176,120),kit.shirt,kit.shirt.darkened(.25),0,120*Style.SLANT)
 		app.Face.paint(s,Rect2(-4,10,170,170),app.faces,g.lineup[i],kit)
 		Style.text(s,heading,Rect2(192,72,250,34),27,Style.LIME,true)

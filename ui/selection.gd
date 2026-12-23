@@ -7,11 +7,13 @@ const U = preload('res://career/universe.gd')
 const Career = preload("res://career/career.gd")
 const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
-const LIME = Style.LIME
+static var LIME: Color:
+	get: return Style.LIME
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
-var sides = [0,1]
+var sides = [36,37]
 var kind = "quick"
+const FIRST = 3
 
 func name_for(id):
 	var d = U.locate(id)
@@ -157,7 +159,7 @@ func panel(a,focus_index=0):
 			s.draw_rect(Rect2(34,484,300,8),kit.shirt)
 			s.draw_rect(Rect2(334,484,60,8),kit.trim))
 		for part in [["League",U.titles[division],true],["Club",name_for(id),false]]:
-			var b = a.button(part[0]+"    /    "+part[1]+"   ›",750+(0 if part[2] else 86),cycle.bind(a,i,part[2]),x,858,76)
+			var b = a.button(part[0]+"    /    "+part[1]+"   ›",750+(0 if part[2] else 86),leagues.bind(a,i) if part[2] else cycle.bind(a,i,false),x,858,76)
 			b.nudge = func(by): cycle(a,i,part[2],by)
 			controls.append(b)
 	if kind=="player":
@@ -190,11 +192,40 @@ func _star(s,at,r,full):
 	points.append(points[0])
 	s.draw_polyline(points,Color(Style.GOLD,.75) if full>=.4 else Color("ffffff40"),1.2,true)
 
+## Every league on one page, so nobody has to step through 24 of them.
+func leagues(a,side):
+	a.clear("leagues")
+	a.header("Choose a league"+("    /    "+["Home","Away"][side]+" team" if kind=="quick" else ""))
+	var here = U.locate(sides[side])
+	for d in range(FIRST,U.groups.size()):
+		var n = d-FIRST
+		var key = U.ids[d]
+		var palette = a.LeagueStyle.palette(key,"",a.LeagueStyle.PALETTES[key])
+		var b = a.row(U.titles[d],94+n%3*582,214+n/3*88,568,80,select_league.bind(a,side,d),func(s,ink,active):
+			if not active:
+				Style.slab(s,Rect2(0,0,568,80),palette.panel,palette.base,18)
+				s.draw_rect(Rect2(0,0,7,80),palette.accent)
+			if Flag.paint(s,Rect2(26,20,60,40),a.global_ui.country(key))==0: Style.icon(s,"globe",Vector2(56,40),40,ink)
+			Style.text(s,a.global_ui.short_title(d),Rect2(108,8,380,40),31,ink,true)
+			Style.text(s,"%s   •   %d clubs"%[a.global_ui.country(key),U.groups[d].size()],Rect2(109,44,380,28),22,ink if active else SOFT)
+			if d==here: Style.icon(s,"star",Vector2(530,40),34,ink if active else palette.accent))
+		b.tint = palette.accent
+		if d==here: b.grab_focus()
+	a.button("Back",930,panel.bind(a,side*2),94,330,72)
+	a.home.type(a,"%d leagues   •   %d clubs"%[U.groups.size()-FIRST,U.keys.size()-U.offsets[FIRST]],1100,947,28,726,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+
+func select_league(a,side,d):
+	var id = U.offsets[d]
+	if id==sides[1-side]: id += 1
+	sides[side] = id
+	panel(a,side*2)
+
 func cycle(a,i,league,by=1):
 	var id = sides[i]
 	var division = U.locate(id)
 	var offset = U.offsets[division]
-	var destination = posmod(division+by,U.groups.size())
+	# The fictional leagues stay for older saves only.
+	var destination = FIRST+posmod(division-FIRST+by,U.groups.size()-FIRST)
 	var next = U.offsets[destination]+(id-offset)%U.groups[destination].size() if league else offset+posmod(id-offset+by,U.groups[division].size())
 	if next==sides[1-i]:
 		if kind=="quick":

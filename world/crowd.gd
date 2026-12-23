@@ -33,7 +33,7 @@ func fill(people: Dictionary, colours: Array, rng: RandomNumberGenerator) -> voi
 			var i := seats[(n*stride)%seats.size()]
 			var p: Vector3 = people.at[i]
 			var tint := Color(CLOTHES[rng.randi_range(0,CLOTHES.size()-1)])
-			if rng.randf()<.38: tint = team.lerp(Color("3a4150"),rng.randf()*.35)
+			if rng.randf()<(.94 if people.kop[i] else .38): tint = team.lerp(Color("3a4150"),rng.randf()*(.12 if people.kop[i] else .35))
 			tint = tint.darkened(rng.randf()*.3).srgb_to_linear()
 			var o := n*20
 			data[o] = 1; data[o+3] = p.x+rng.randf_range(-.05,.05)

@@ -57,7 +57,7 @@ class Pitch extends Control:
 		draw_polyline(ring,ink,2.2,true)
 		for link in LINKS:
 			draw_line(CENTRES[link[0]],CENTRES[link[1]],Color("d4ffea40"),2.4,true)
-		Style.fade(self,Rect2(0,0,size.x,150),Color("04172acc"),Color("04172a00"),true)
+		Style.fade(self,Rect2(0,0,size.x,150),Style.blue("04172acc"),Style.blue("04172a00"),true)
 		Style.frame(self,Rect2(Vector2.ZERO,size),Color(Style.LINE,.34),1.5,CUT)
 
 class Card extends Button:
@@ -82,11 +82,11 @@ class Card extends Button:
 		Style.slab(self,Rect2(Vector2(3,6),size),Color("020b1e78"),null,16)
 		if active:
 			for i in 3: Style.frame(self,area.grow(2.0+i*2.5),Color(Style.LIME,.34-.1*i),3.4,16)
-			Style.slab(self,area,Color("e2ff92"),Color("b4ec24"),16)
+			Style.slab(self,area,Color("e2ff92"),Style.WARM,16)
 		elif pinned:
 			Style.slab(self,area,Color("ffe596"),Color("f5bd38"),16)
 		else:
-			Style.slab(self,area,Color("16396f"),Color("0a2148"),16)
+			Style.slab(self,area,Style.blue("16396f"),Style.blue("0a2148"),16)
 			Style.fade(self,Rect2(size.x*.34,2,size.x*.66-2,size.y-34),Color(tone,0),Color(tone,.42))
 			draw_rect(Rect2(0,0,size.x,2),Color("ffffff38"))
 		var edge := size.y-26.0
@@ -95,7 +95,7 @@ class Card extends Button:
 		Style.text(self,player.position,Rect2(12,45,56,26),25,ink)
 		Style.text(self,"#%d"%player.get("shirt",player.number),Rect2(12,71,56,22),19,ink if active or pinned else Style.SOFT)
 		var foot := Rect2(0,size.y-32,size.x,32)
-		Style.slab(self,foot,Color("ffffff52") if active or pinned else Color("061737f0"),null,16 if active or pinned else 16)
+		Style.slab(self,foot,Color("ffffff52") if active or pinned else Style.blue("061737f0"),null,16 if active or pinned else 16)
 		var surname: String = player.name.get_slice(" ",player.name.get_slice_count(" ")-1)
 		Style.text(self,surname,Rect2(8,size.y-33,size.x-22,30),25,ink,false,Style.CENTRE)
 		var energy: float = player.get("fitness",100)/100.0
@@ -213,7 +213,7 @@ func _details(s,app):
 	var p = cards[shown].player
 	var tone = cards[shown].tone
 	Style.fade(s,Rect2(2,2,550,262),Color(tone,.10),Color(tone,.58))
-	Style.fade(s,Rect2(2,170,550,94),Color("061a3a00"),Color("061a3ad0"),true)
+	Style.fade(s,Rect2(2,170,550,94),Style.blue("061a3a00"),Style.blue("061a3ad0"),true)
 	Style.text(s,p.position,Rect2(274,-4,270,220),190,Color("ffffff14"),true,Style.RIGHT)
 	Face.paint(s,Rect2(268,6,258,258),app.faces,p,cards[shown].kit)
 	Style.chip(s,Rect2(26,24,154,34),"STARTING XI" if shown<11 else "BENCH",Style.LIME if shown<11 else Style.GOLD,Style.NAVY,22)

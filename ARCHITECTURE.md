@@ -87,7 +87,45 @@ Club cup history lives in optional club_results arrays inside season brackets. R
 
 Universe.preseason advances background schedules through the day before the new opening fixture. Both rollover and week-one reload use the same date cutoff. Universe.assessment supplies one blocking reason or a deal. The contract preview and signing use the same calculation.
 
-## Version 0.7.0
+The first 36 club IDs are reserved for old saves. New team selection starts at ID 36. The 10 additional divisions append after the original 14 real ones. Older real-world careers gain the missing league snapshots on load. Synthetic league spacing shortens for long seasons.
+
+Menus and kits use the same Kits.crest lookup. Local SVG files take priority. Other clubs use a 160-pixel region from art/club_marks.png indexed by stable IDs in data/club_marks.json. The fallback generator in tools/club_marks.py produces only the original monograms and will overwrite the sourced artwork if run in place.
+
+LeagueStyle resolves palettes when the page changes. Quick matches use the first club ID. Career games use the active division. Score labels remain live references in main.gd. 
+
+Wardrobe works on copies of the matchday kits. Only Apply updates match.kits and rebuilds the existing 22 players through Match.dress. Each start resets draft state.
+
+National kits use country keys independent of club IDs. Matchday flags load through Kits.flag. LeagueStyle checks tournament identity before league identity for live cup games.
+
+Youth selection and opponent lookup are read-only. Playing and skipping both use Cups.youth_fixture, with a season and week guard. Friendly scores bypass the knockout resolver and league progression.
+
+Academy.advance resolves one youth round before Universe.advance. Played scores pass through Career.simulate so the senior fixture still runs. The controlled player stores academy records separately from senior and international totals. UI entry points live in ui/home.gd and ui/academy.gd.
+
+Academy.games rotates the U18 league independently. The academy record stores the cutoff season for calendar migration, cup draws, results and winners. Cup matches resolve before their league week without advancing senior fixtures. Grounds.profile uses stable club IDs for venue lookup and venue names for procedural variations. Match setup supplies the host metadata before Stadium enters the tree.
+
+The academy profile owns the current intake, programme, trials by season, award snapshots and signed terms. Prospects builds the division once per season, retains underage players and uses isolated RNG streams for simulated individual contributions. Game lineups exclude the nested academy record. Trial results bypass both league progression and cup resolution. Market gates domestic youth recruitment on performance and existing club finances.
+
+Grounds resolves a home club key to a venue. Bowl.ground turns that entry into a layout for world/bowl.gd. Stadium adds landmarks, card displays and, for academies, the campus from world/training.gd. Preview cameras update on the menu while match processing is disabled.
+
+Graduates.finish runs after aging senior rosters. It snapshots selected 17-year-olds, promoting a copy with the same ID and age 18. Graduates.rotate swaps formation slots after the transfer window update. Legacy records the debut on the first credited league appearance. Graduates.report joins snapshots to senior rosters and league records by ID.
+
+FreeAgents stores unsigned players under the league legacy dictionary. Graduates release displaced reserves there. Manager scouting adds an annual intake when opened. AI clubs compare rating improvements in weeks two and thirteen. Recruitment transfers a single player dictionary, releases a reserve and deducts the signing cost.
+
+Free-agent tracking uses an optional tracked flag on unsigned entries. Free.browse sorts filtered arrays without reordering the saved market.
+
+career/coach.gd stores the optional coach_review on the controlled player. Career.advance records senior league minutes. Both transfer routes clear the review.
+
+career/pathway.gd uses optional fields on the controlled player for loan terms, journal, transfer requests and weekly talks. The parent squad is protected during AI exchanges. Rollover credits the host season before recalling both players. Senior appearances are counted in cups.gd and restored from previous tournament records on load.
+
+career/terms.gd quotes from the original domestic offer. Market reserves the full incentive at signing and settles once after three qualifying ratings or six league rounds. Loan minutes and the optional final round live on the player. Short recalls run after cup processing before the next week.
+
+career/inbox.gd stores mail and playing-time agreements on the player. Messages deduplicate by season, round, division, club and event. Advance counts league minutes before rollover and updates selection after roster rotation. A new permanent move replaces the agreement.
+
+career/buyout.gd tracks loan ratings through Terms.advance. A funded bid lives inside the loan. Acceptance settles fees and ownership without swapping players again. Recall discards outstanding bids.
+
+career/challenge.gd attaches targets to the controlled match stats after substitution setup. Settlement reads the same row in Career.advance and guards against repeats. ui/challenge.gd handles presentation independently.
+
+## Version 0.9.0
 
 - `world/athlete.gd` keeps the public API the match uses (`setup`, `animate`, `action`, `locomotion`) and drives a 27-bone Skeleton3D. Joints stay available as plain Node3D pivots (`thighs`, `knees`, `shoulders`, `head`). Code that moves pivots directly must call `follow()` afterwards, or the visible body stays still. `game/cameras.gd` does this in replays.
 - `world/athlete_look.gd` resolves tone, face, hair, whiskers and materials from the profile and caches meshes and textures. `world/shaders/` holds the kit, head, limb and hair shaders. Kits are painted per pixel from `data/prints.json` and `data/letters.json`.
@@ -98,14 +136,19 @@ Universe.preseason advances background schedules through the day before the new 
 - `ui/matchday.gd` draws the match HUD, preview, pause, replay and result screens. `main.gd` still owns navigation and page names, which the tests rely on.
 - UI is drawn on a 1920 × 1080 canvas. Compatibility has no 2D antialiasing, so slanted edges are feathered in `ui/style.gd`.
 
-### Merging 0.7.0 with other work
+### How the club systems connect
 
-This version replaces systems rather than adding beside them. Start from this branch and apply newer work on top of it. Copying older versions of these files over it will break players or menus.
+- `game/kits.gd` describes a strip: colours, `pattern`, shorts `cut`, `badge_id` or `country`, and `club` for the sponsor. `world/athlete.gd::_strip` resolves it and `world/shaders/kit.gdshader` paints it. New patterns go into CUTS there, into PATTERNS in `world/athlete_look.gd` and into `weave_pattern` in the shader, in the same order.
+- `Look.emboss` hands the shader one badge from the shared sheet, or a flag. `strip.mark` holds the texture for tests and menus.
+- `main.gd::clear` picks the palette for each page through `ui/league_style.gd` and passes it to `Style.theme`. Screens use `Style.LIME`, `Style.HOT` and `Style.WARM` for the accent and `Style.blue()` for house blues. `Style.blue` moves a colour to the hue of the league and keeps its luminance.
+- `ui/matchday.gd::_score_bug` holds the four score display layouts.
+- `ui/academy.gd` and the lower half of `ui/club.gd` draw the academy, contract, agent, inbox, loan and free agent pages. Rules stay in `career/`.
+- `world/arena.gd` and its box stands were replaced by `GROUNDS` in `world/bowl.gd`.
 
-1. Keep these together: `world/athlete.gd`, `world/athlete_look.gd`, `world/shaders/`, `art/athlete/` with its `.import` files, `data/letters.json`, `data/prints.json`.
-2. Keep these together: `world/stadium.gd`, `world/pitch.gd`, `world/bowl.gd`, `world/crowd.gd`, `world/training.gd`, `game/cameras.gd`.
-3. Keep these together: `main.gd`, everything in `ui/`, `game/shootout.gd`, the LOOKS check in `career/career.gd` and the `club` value in `game/kits.gd`.
-4. Keep the updated tests: `cameras_test`, `settings6`, `kits` and `athlete_test` describe the new behaviour. `tests/screens.gd` is new.
-5. Take gameplay and career changes from the other side by hand where both sides edited `main.gd`, `game/match.gd` or `career/career.gd`.
-6. Stay on Godot 4.7.2. The first open re-imports the art and can take a minute.
-7. Run `tests/run.sh`, then `tests/screens.gd` on a display, and compare the screens.
+### Working on this version from another tool
+
+1. Start from this branch. It already contains 0.8.4 and the 0.7.0 graphics.
+2. `world/athlete.gd`, `world/stadium.gd`, `world/bowl.gd` and everything in `ui/` were rewritten. Older copies of these files will not work with the rest.
+3. Put new rules in `career/` and draw their pages with `ui/style.gd`, `a.panel`, `a.table`, `a.button` and `a.home.tile`, so new pages match.
+4. Stay on Godot 4.7.2. After adding images, run `python3 tools/set_imports.py` between two imports.
+5. Run `tests/run.sh`, then `tests/screens.gd` on a display.

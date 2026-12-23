@@ -41,6 +41,8 @@ const LOOK := {
 	"exposure":[1.0,1.04,1.10,1.06,1.12],
 	"bloom":[.35,.35,.55,.6,.72]
 }
+## Entry from world/grounds.gd when the match is played at a club's own ground.
+var profile := {}
 var venue := 1
 var venue_name := "Empire Park"
 var club := "EMPIRE"
@@ -93,14 +95,17 @@ func _ready() -> void:
 		if game.has_signal("session_complete"):
 			venue = 6
 		elif venue == 0:
-			venue = 1+club.hash()%5
-	venue_name = VENUES[venue]
+			profile = game.get_meta("ground_profile",{})
+			venue = profile.get("style",1+club.hash()%5)
+			# The ground keeps the club's home colour when they play in another strip.
+			colours[0] = game.get_meta("home_colour",colours[0])
+	venue_name = profile.get("name",VENUES[venue])
 	rng.seed = club.hash()+venue
 	fill = rng.randf_range(.80,.985) if venue < 6 else .3
 	steel.vertex_color_use_as_albedo = true
 	steel.roughness = .8
 	_light()
-	if venue == 6: pitch.ground = Training.GRASS
+	if venue >= 6: pitch.ground = Training.GRASS
 	add_child(pitch)
 	_corner_flags()
 	_flush("Field")
@@ -259,7 +264,7 @@ func _stands() -> void:
 		_glints(ground.lamps,true)
 		return
 	bowl = Bowl.new()
-	bowl.plan(venue,colours[0],colours[1])
+	bowl.plan(Bowl.ground(profile) if venue < 6 and not profile.is_empty() else Bowl.DESIGNS[venue],colours[0],colours[1])
 	var people: Dictionary = bowl.build(rng,fill)
 	bowl.boards(12.5)
 	capacity = people.capacity
@@ -272,11 +277,56 @@ func _stands() -> void:
 		node.material_override = item[1]
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
+	if venue == 7:
+		var ground := Training.new()
+		add_child(ground)
+		ground.build(self,colours[0],rng.randi(),venue_name if not profile.is_empty() else "Academy")
+		bowl.lamps.append_array(ground.lamps)
 	_truss()
+	_landmarks()
 	_screens()
-	if bowl.design.roof != "ring": _pylons()
+	if bowl.design.roof != "ring" and venue != 7: _pylons()
 	_glints(bowl.lamps,bowl.design.roof != "ring")
 	_flags()
+
+# Features that make a few famous grounds recognisable from the pitch.
+func _landmarks() -> void:
+	var kind: String = bowl.design.get("name","")
+	var pale: bool = colours[0].get_luminance() < .5
+	for at: Vector3 in bowl.cards:
+		_box(at+Vector3(-.34,.98,0),Vector3(.05,.62,.56),WHITE if pale else colours[0].lightened(.12))
+	if not bowl.cards.is_empty():
+		# The name of the end hangs from the back wall above its last row.
+		_sign(Vector3(61+bowl.depth+1.9,bowl.top+2.7,0),PI/2,bowl.design.sign,1.9,WHITE)
+	_flush("Cards")
+	var reach := Vector2(61+bowl.depth+2.,41+bowl.depth+2.)
+	if kind == "Wall":
+		# Yellow masts lean over the roof on cables.
+		for x: int in [-1,1]:
+			for z: int in [-1,1]:
+				for spot: Vector2 in [Vector2(reach.x,reach.y-20),Vector2(reach.x-24,reach.y)]:
+					var out := Vector3(x,0,0) if spot.x == reach.x else Vector3(0,0,z)
+					var foot := Vector3(x*spot.x,0,z*spot.y)+out*2.
+					var tip: Vector3 = foot+Vector3.UP*(bowl.roof_height+20.)+out*3.
+					_beam(foot,tip,1.3,Color("ffd400"))
+					for pull: float in [11.,17.]:
+						_beam(tip,Vector3(foot.x,bowl.roof_height+1.5,foot.z)-out*pull,.24,Color("20242c"))
+	elif kind == "Towers":
+		# Ramped concrete drums at the corners carry red roof girders.
+		for x: int in [-1,1]:
+			for z: int in [-1,1]:
+				var foot := Vector3(x*(reach.x-3.),0,z*(reach.y-3.))
+				var tall: float = bowl.roof_height+5.
+				for level in 15:
+					for turn in 3:
+						_box(foot+Vector3.UP*(level+.5)*tall/15.,Vector3(9.,tall/15.*.74,9.),Color("b9bdc2") if level%2 else Color("8f959d"),turn*PI/6.)
+		for z: int in [-1,1]:
+			var a := Vector3(-reach.x+3,bowl.roof_height+5,z*(reach.y-9))
+			var b := Vector3(reach.x-3,bowl.roof_height+5,z*(reach.y-9))
+			for lift: float in [0.,4.2]: _beam(a+Vector3.UP*lift,b+Vector3.UP*lift,.9,Color("c4242b"))
+			for n in 20:
+				_beam(a.lerp(b,n/20.)+Vector3.UP*4.2*(n%2),a.lerp(b,(n+1)/20.)+Vector3.UP*4.2*((n+1)%2),.5,Color("c4242b"))
+	_flush("Landmarks")
 
 # Slim lattice above the roof edge, in the project's own zigzag motif.
 func _truss() -> void:
@@ -556,7 +606,7 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	glint_material.set_shader_parameter("power",[0.,.18,.55,.62,1.][weather])
 	if glints: glints.visible = weather>0 and detail>0
 	if flags: flags.visible = detail>0 and density>0
-	pitch.apply(turf,venue in [4,5],1. if weather==2 else 0.)
+	pitch.apply(turf,venue==5 or (venue==4 and profile.is_empty()),1. if weather==2 else 0.)
 	if contact_node: contact_node.visible = shadow>0
 	if weather == 2 and rain == null: _rain()
 	if rain:

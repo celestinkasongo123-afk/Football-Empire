@@ -5,7 +5,8 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
 const Art = preload("res://ui/art.gd")
-const LIME = Style.LIME
+static var LIME: Color:
+	get: return Style.LIME
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const NAVY = Style.NAVY
@@ -23,8 +24,8 @@ class Toast extends Control:
 		if text == "": return
 		var wide := minf(size.x,Style.measure(text,34,true)+88)
 		var area := Rect2((size.x-wide)*.5,0,wide,size.y)
-		Style.slab(self,area,Color("0f2f63f2"),Color("07193aF2"),0,size.y*Style.SLANT)
-		Style.slab(self,Rect2(area.position,Vector2(26,size.y)),LIME,null,0,size.y*Style.SLANT)
+		Style.slab(self,area,Style.blue("0f2f63f2"),Style.blue("07193aF2"),0,size.y*Style.SLANT)
+		Style.slab(self,Rect2(area.position,Vector2(26,size.y)),Style.LIME,null,0,size.y*Style.SLANT)
 		Style.text(self,text,area.grow_individual(-36,0,-18,0),34,WHITE,true,Style.CENTRE)
 
 # ---- shared pieces ----
@@ -41,6 +42,8 @@ func competition(a) -> String:
 func round_label(a,mode="") -> String:
 	if mode=="": return a.game.get_meta("stage","")
 	if mode=="quick" or a.drill: return ""
+	if a.cup_fixture.get("academy",false) or a.cup_fixture.get("youth",false):
+		return "ROUND %d"%a.career.week if a.cup_fixture.key=="Academy League" else ""
 	if not a.cup_fixture.is_empty():
 		var cup = a.career.cups.get(a.career.season,{}).get(a.cup_fixture.key,{})
 		return {8:"QUARTER-FINAL",4:"SEMI-FINAL",2:"FINAL"}.get(cup.get("teams",[]).size(),"KNOCKOUT")
@@ -128,23 +131,23 @@ func preview(a):
 	a.clear("preview")
 	g.process_mode = Node.PROCESS_MODE_DISABLED
 	g.cursor.visible = false
-	g.view.position = Vector3(-54,22,36)
-	g.view.fov = 61
-	g.view.look_at(Vector3(-10,0,0))
+	a.tour_time = 0.0
+	_frame(a)
 	var stadium = g.get_child(0)
 	var evening = stadium.WEATHER[a.options.weather]
+	var crowd = stadium.attendance
 	var place = stadium.venue_name
 	a.paint(0,0,1920,1080,func(s):
-		Style.fade(s,Rect2(0,0,1920,210),Color("030c22d8"),Color("030c2200"),true)
-		Style.fade(s,Rect2(0,640,1920,440),Color("030c2200"),Color("030c22f2"),true)
+		Style.fade(s,Rect2(0,0,1920,210),Style.blue("030c22d8"),Style.blue("030c2200"),true)
+		Style.fade(s,Rect2(0,640,1920,440),Style.blue("030c2200"),Style.blue("030c22f2"),true)
 		Art.logo(s,96,46,.95)
 		Style.text(s,"MATCHDAY",Rect2(232,40,500,66),54,WHITE,true)
 		Style.text(s,place.to_upper(),Rect2(1100,40,726,44),38,WHITE,true,Style.RIGHT)
-		Style.text(s,evening+"   •   11 v 11   •   %d minutes"%roundi(g.duration_seconds/60.0),Rect2(1100,82,726,34),25,SOFT,false,Style.RIGHT))
+		Style.text(s,evening+("   •   %s in attendance"%a.club_ui.thousands(crowd) if crowd else "")+"   •   %d minutes"%roundi(g.duration_seconds/60.0),Rect2(1000,82,826,34),25,SOFT,false,Style.RIGHT))
 	var tone = tones(g)
 	a.paint(94,716,1732,206,func(s):
 		var area = Rect2(0,0,1732,206)
-		Style.slab(s,area,Color("0d2c5cf4"),Color("071a3af8"),0,206*Style.SLANT)
+		Style.slab(s,area,Style.blue("0d2c5cf4"),Style.blue("071a3af8"),0,206*Style.SLANT)
 		var lean = 206*Style.SLANT
 		Style.slab(s,Rect2(0,0,120+lean,206),Color(tone[0],.95),Color(tone[0],.80).darkened(.3),0,lean)
 		Style.slab(s,Rect2(1612-lean,0,120+lean,206),Color(tone[1],.95),Color(tone[1],.80).darkened(.3),0,lean)
@@ -152,7 +155,7 @@ func preview(a):
 		emblem(a,s,1,Rect2(1428,24,150,160))
 		Style.text(s,a.home_name.to_upper(),Rect2(334,58,420,90),64,WHITE,true)
 		Style.text(s,a.rival.to_upper(),Rect2(980,58,420,90),64,WHITE,true,Style.RIGHT)
-		Style.slab(s,Rect2(776,0,182,206),Color("e0ff8a"),Color("b4ec24"),0,lean)
+		Style.slab(s,Rect2(776,0,182,206),Style.HOT,Style.WARM,0,lean)
 		Style.text(s,"V" if g.minute<=0 else "%d – %d"%[g.home,g.away],Rect2(790,44,154,118),104 if g.minute<=0 else 60,NAVY,true,Style.CENTRE)
 		if g.mode!="quick" and not a.cup_fixture.has("country"):
 			var c = a.career
@@ -173,7 +176,46 @@ func preview(a):
 	start.strong = true
 	if g.lineup.size()==22:
 		a.button("Lineups",944,a.reports.lineups.bind(a),1060,310,76)
+	a.tour_button = a.button("View    /    "+ANGLES[a.match_angle],140,a.next_angle,1060,310,64)
+	a.tour_button.mark = "camera"
+	if a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36):
+		a.button("Choose kits",140,a.wardrobe.open.bind(a),1386,440,64).mark = "shirt"
 	a.home.footer(a,"",false,[["A","Select"],["B","Leave match"]],962)
+
+const ANGLES = ["Wide","Home end","Touchline","Tunnel"]
+
+func next_angle(a):
+	a.match_angle = (a.match_angle+1)%4
+	a.tour_time = 0.0
+	a.tour_button.text = "View    /    "+ANGLES[a.match_angle]
+	_frame(a)
+
+## The view behind the match titles drifts slowly around the ground.
+func tour(a,delta):
+	a.tour_time += delta
+	_frame(a)
+
+func _frame(a):
+	var view = a.game.view
+	var sweep = sin(a.tour_time*.18)
+	var campus = a.game.get_child(0).venue>=6
+	match a.match_angle:
+		0:
+			view.position = Vector3(-52+sweep*6,15 if campus else 22,36)
+			view.fov = 61
+			view.look_at(Vector3(-10+sweep*3,2 if campus else 0,0))
+		1:
+			view.position = Vector3(4,3.4,sweep*9)
+			view.fov = 47
+			view.look_at(Vector3(65,3 if campus else 12,0))
+		2:
+			view.position = Vector3(-30+sweep*17,1.5,34)
+			view.fov = 61
+			view.look_at(Vector3(0,3 if campus else 8,-32))
+		3:
+			view.position = Vector3(0,1.7,-38+sweep*2)
+			view.fov = 72
+			view.look_at(Vector3(0,2 if campus else 6,10))
 
 # ---- during the match ----
 
@@ -188,11 +230,12 @@ func hud(a):
 	if a.drill: _drill_bug(a)
 	else: _score_bug(a)
 	a.notice = Toast.new()
-	a.put(a.notice,510,140,900,58)
+	a.put(a.notice,510,164 if a.brand.get("layout",0)==2 else 140,900,58)
 	a.goal_card = a.paint(460,760,1000,230,_goal.bind(a))
 	a.goal_card.visible = false
 	a.plates = a.paint(0,900,1920,180,_nameplates.bind(a))
 	a.bar = a.rect(150,1036,300,9,LIME)
+	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() else null
 	a.radar = preload("res://ui/radar.gd").new()
 	a.radar.game = g
 	a.radar.modulate.a = .92
@@ -207,31 +250,44 @@ func hud(a):
 func _drill_bug(a):
 	a.paint(60,46,620,64,func(s):
 		var lean = 64*Style.SLANT
-		Style.slab(s,Rect2(0,0,620,64),Color("0f2f63f0"),Color("07193af4"),0,lean)
-		Style.slab(s,Rect2(0,0,138,64),Color("e0ff8a"),Color("b4ec24"),0,lean))
+		Style.slab(s,Rect2(0,0,620,64),Style.blue("0f2f63f0"),Style.blue("07193af4"),0,lean)
+		Style.slab(s,Rect2(0,0,138,64),Style.HOT,Style.WARM,0,lean))
 	a.clock_label = a.home.type(a,"",62,49,40,130,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
 	a.score = a.home.type(a,"",206,54,31,450,WHITE,false,HORIZONTAL_ALIGNMENT_CENTER)
 
+## League broadcasts arrange the same parts four ways: clock first, title above,
+## centred, and clock last.
 func _score_bug(a):
 	var g = a.game
 	var codes = a.score_codes(a.home_name,a.rival)
 	if a.cup_fixture.has("country"): codes = [a.Kits.NATIONAL[a.home_name].left(3),a.Kits.NATIONAL[a.rival].left(3)]
+	elif a.cup_fixture.get("trial",false): codes = ["U18","1ST"]
 	var label = competition(a)
 	if round_label(a)!="": label += "   •   "+round_label(a)
-	a.paint(60,44,640,104,func(s):
+	var mode = a.brand.get("layout",0)
+	var last = mode in [1,3]
+	var left = 668.0 if mode==2 else 60.0
+	var top = 78.0 if mode==1 else 44.0
+	# The team block starts after the clock, or before it.
+	var body = 0.0 if last else 110.0
+	var clock = 458.0 if last else 0.0
+	var width = Style.measure(label,20)+46
+	var tab = 6.0 if mode==1 else 40.0 if not last else 24.0
+	if mode==2: tab = (584-width)*.5
+	a.paint(left,top-34,660,150,func(s):
 		var lean = 60*Style.SLANT
-		Style.slab(s,Rect2(110,0,474,60),Color("0f2f63f4"),Color("07193af6"),0,lean)
-		Style.slab(s,Rect2(0,0,128,60),Color("e0ff8a"),Color("b4ec24"),0,lean)
-		Style.slab(s,Rect2(278,0,138,60),Color("2f63c8"),Color("173f8f"),0,lean)
+		var y = 34.0
+		Style.slab(s,Rect2(tab,6 if mode==1 else y+64,width,28),Style.blue("07193ad8"),null,0,28*Style.SLANT)
+		Style.text(s,label,Rect2(tab+22,6 if mode==1 else y+64,600,28),20,SOFT)
+		Style.slab(s,Rect2(body,y,474,60),Style.blue("0f2f63f4"),Style.blue("07193af6"),0,lean)
+		Style.slab(s,Rect2(clock,y,128,60),Style.HOT,Style.WARM,0,lean)
+		Style.slab(s,Rect2(body+168,y,138,60),Style.blue("2f63c8"),Style.blue("173f8f"),0,lean)
 		for side in 2:
-			var x = 142 if side==0 else 516
-			emblem(a,s,side,Rect2(x,7,42,46))
-			Style.text(s,codes[side],Rect2(190 if side==0 else 420,0,88,60),38,WHITE,true,Style.CENTRE)
-			Style.slab(s,Rect2(128 if side==0 else 402,54,154 if side==0 else 167,6),g.kits[side].shirt,null,0,6*Style.SLANT)
-		Style.slab(s,Rect2(100,64,Style.measure(label,20)+46,28),Color("07193ad8"),null,0,28*Style.SLANT)
-		Style.text(s,label,Rect2(122,64,600,28),20,SOFT))
-	a.clock_label = a.home.type(a,"",62,46,36,122,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
-	a.score = a.home.type(a,"",338,43,42,138,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
+			emblem(a,s,side,Rect2(body+(32 if side==0 else 406),y+7,42,46))
+			Style.text(s,codes[side],Rect2(body+(80 if side==0 else 310),y,88,60),38,WHITE,true,Style.CENTRE)
+			Style.slab(s,Rect2(body+(18 if side==0 else 292),y+54,154 if side==0 else 167,6),g.kits[side].shirt,null,0,6*Style.SLANT))
+	a.clock_label = a.home.type(a,"",left+clock+2,top+2,36,122,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
+	a.score = a.home.type(a,"",left+body+168,top-1,42,138,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Our player on the left, the opponent nearest the ball on the right.
 func _nameplates(s,a):
@@ -245,7 +301,7 @@ func _nameplates(s,a):
 		var x = 60.0 if side==0 else 1860.0-wide
 		var area = Rect2(x,86,wide,66)
 		var lean = 66*Style.SLANT
-		Style.slab(s,area,Color("0f2f63e8"),Color("07193af0"),0,lean)
+		Style.slab(s,area,Style.blue("0f2f63e8"),Style.blue("07193af0"),0,lean)
 		Style.slab(s,Rect2(x if side==0 else x+wide-86,86,86,66),g.kits[side].shirt,g.kits[side].shirt.darkened(.22),0,lean)
 		var ink = Color.WHITE if g.kits[side].shirt.get_luminance()<.5 else NAVY
 		Style.text(s,shirt_number(g,i),Rect2(x if side==0 else x+wide-86,86,86,66),42,ink,true,Style.CENTRE)
@@ -268,8 +324,8 @@ func _goal(s,a):
 	var tone = g.kits[side].shirt
 	var area = Rect2(0,46,1000,150)
 	var lean = 150*Style.SLANT
-	Style.slab(s,area,Color("0f2f63f6"),Color("07193af8"),0,lean)
-	Style.slab(s,Rect2(0,46,300,150),Color("e0ff8a"),Color("b4ec24"),0,lean)
+	Style.slab(s,area,Style.blue("0f2f63f6"),Style.blue("07193af8"),0,lean)
+	Style.slab(s,Rect2(0,46,300,150),Style.HOT,Style.WARM,0,lean)
 	Style.text(s,"GOAL!",Rect2(14,46,272,150),110,NAVY,true,Style.CENTRE)
 	Style.slab(s,Rect2(958,46,42,150),tone,tone.darkened(.2),0,lean)
 	var left = 336
@@ -287,7 +343,8 @@ func tick(a,delta):
 		a.score.text = "Crosses   %d          Goals   %d"%[g.deliveries,g.home]
 	else:
 		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
-		a.score.text = "%d – %d"%[g.home,g.away]
+		a.score.text = "%d  –  %d"%[g.home,g.away]
+	if a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[9])
 	a.hint_time = maxf(0,a.hint_time-delta)
 	a.direction.modulate.a = clampf(a.hint_time,0,1)
 	a.rival_time -= delta
@@ -328,10 +385,10 @@ func pause(a):
 	a.clear("pause")
 	g.process_mode = Node.PROCESS_MODE_DISABLED
 	a.paint(0,0,1920,1080,func(s):
-		s.draw_rect(Rect2(0,0,1920,1080),Color("04102a5c"))
-		Style.fade(s,Rect2(0,0,1080,1080),Color("051636f8"),Color("05163600"))
-		Style.fade(s,Rect2(980,0,940,1080),Color("05163600"),Color("051636b8"))
-		Style.fade(s,Rect2(0,900,1920,180),Color("030c2200"),Color("030c22cc"),true)
+		s.draw_rect(Rect2(0,0,1920,1080),Style.blue("04102a5c"))
+		Style.fade(s,Rect2(0,0,1080,1080),Style.blue("051636f8"),Style.blue("05163600"))
+		Style.fade(s,Rect2(980,0,940,1080),Style.blue("05163600"),Style.blue("051636b8"))
+		Style.fade(s,Rect2(0,900,1920,180),Style.blue("030c2200"),Style.blue("030c22cc"),true)
 		Art.logo(s,96,52,.62)
 		Style.text(s,competition(a)+("   •   "+round_label(a) if round_label(a)!="" else ""),Rect2(186,48,800,42),28,SOFT,true)
 		Style.tick(s,94,122,62,LIME,14)
@@ -361,14 +418,14 @@ func pause(a):
 func replay(a):
 	a.clear("replay")
 	a.paint(0,0,1920,1080,func(s):
-		Style.fade(s,Rect2(0,0,1920,170),Color("030c22b0"),Color("030c2200"),true)
-		Style.fade(s,Rect2(0,900,1920,180),Color("030c2200"),Color("030c22d0"),true)
-		Style.slab(s,Rect2(94,50,250,62),Color("e0ff8a"),Color("b4ec24"),0,62*Style.SLANT)
+		Style.fade(s,Rect2(0,0,1920,170),Style.blue("030c22b0"),Style.blue("030c2200"),true)
+		Style.fade(s,Rect2(0,900,1920,180),Style.blue("030c2200"),Style.blue("030c22d0"),true)
+		Style.slab(s,Rect2(94,50,250,62),Style.HOT,Style.WARM,0,62*Style.SLANT)
 		s.draw_colored_polygon(PackedVector2Array([Vector2(128,66),Vector2(156,81),Vector2(128,96)]),NAVY)
 		Style.text(s,"REPLAY",Rect2(168,50,160,62),46,NAVY,true)
 		if not a.drill:
 			var line = "%s  %d – %d  %s"%[a.home_name.to_upper(),a.game.home,a.game.away,a.rival.to_upper()]
-			Style.slab(s,Rect2(336,50,Style.measure(line,36,true)+92,62),Color("0f2f63f2"),Color("07193af2"),0,62*Style.SLANT)
+			Style.slab(s,Rect2(336,50,Style.measure(line,36,true)+92,62),Style.blue("0f2f63f2"),Style.blue("07193af2"),0,62*Style.SLANT)
 			Style.text(s,line,Rect2(382,50,1200,62),36,WHITE,true)
 		s.draw_rect(Rect2(94,968,1732,6),Color("ffffff30")))
 	a.replay_bar = a.rect(94,968,1,6,LIME)
@@ -381,7 +438,11 @@ func result(a):
 	a.clear("result")
 	var title = "FULL TIME"
 	var note = competition(a)+("   •   "+round_label(a) if round_label(a)!="" else "")
-	if not a.cup_fixture.is_empty():
+	var fixture = a.cup_fixture
+	if fixture.get("trial",false): title = "TRIAL REVIEW"
+	elif fixture.get("academy",false):
+		if fixture.cup: title = "TIE WON" if a.Academy.record(a.career).history[0].get("win",false) else "KNOCKED OUT"
+	elif not fixture.is_empty() and not fixture.get("youth",false):
 		title = "TIE WON" if a.cup_fixture.winner==a.home_name else "KNOCKED OUT"
 		note = a.cup_fixture.winner+(" win %d–%d on penalties"%[a.shootout.scores.max(),a.shootout.scores.min()] if a.shootout else " win after extra time" if g.extra_period else " go through")
 	a.home.base(a)
@@ -394,7 +455,7 @@ func result(a):
 	a.paint(94,214,1732,300,func(s):
 		var area = Rect2(0,0,1732,300)
 		Art.plate(s,Art.STADIUM,Art.cover(Art.STADIUM,area,Vector2(.5,.62)),area,40)
-		Style.slab(s,area,Color("05163696"),Color("051636e6"),40)
+		Style.slab(s,area,Style.blue("05163696"),Style.blue("051636e6"),40)
 		Style.frame(s,area,Color(Style.LINE,.34),1.5,40)
 		for side in 2:
 			emblem(a,s,side,Rect2(470 if side==0 else 1110,26,152,164))
@@ -437,7 +498,40 @@ func result(a):
 	var go = a.button("Continue",944,a.leave,94,440,72)
 	go.strong = true
 	a.button("Match report",944,a.show_stats,552,440,72).mark = "chart"
+	_outcomes(a)
 	a.home.footer(a,"",false,[["A","Select"]],1022)
+
+## What the match did for the player's standing, along the bottom of the page.
+func _outcomes(a):
+	var row = a.game.stats[9]
+	var facts = []
+	var reward = ""
+	if a.cup_fixture.get("trial",false):
+		var report = a.Academy.record(a.career).trials[a.career.season]
+		facts = [["Passes",report.passes,5],["Stops",report.stops,2],["Goals and assists",report.goals+report.assists,1]]
+		reward = "+%d TRUST"%report.trust+("   +3 MERIT" if report.passed else "")
+	elif a.cup_fixture.get("academy",false):
+		var line = a.Academy.record(a.career).history[0]
+		facts = [["Merit",line.points,0],["First team offer" if a.Academy.ready(a.career) else "Academy total",a.Academy.record(a.career).merit,12]]
+		reward = "OFFER READY" if a.Academy.ready(a.career) else "+%d MERIT"%line.points
+		facts.pop_front()
+	elif row.has("challenge") and row.challenge.has("bonus"):
+		facts = a.ChallengeUI.facts(row)
+		reward = "NO BONUS" if row.reds else "+%d TRUST"%row.challenge.bonus
+	if facts.is_empty(): return
+	a.paint(1010,944,816,72,func(s):
+		Style.panel(s,Rect2(0,0,816,72),"","",LIME,18)
+		var wide = Style.measure(reward,34,true)+44
+		Style.slab(s,Rect2(816-wide-14,10,wide,52),Style.HOT,Style.WARM,0,52*Style.SLANT)
+		Style.text(s,reward,Rect2(816-wide-14,10,wide,52),34,NAVY,true,Style.CENTRE)
+		var cell = (790.0-wide)/facts.size()
+		for i in facts.size():
+			var fact = facts[i]
+			var done = fact[1]>=fact[2]
+			var x = 22+i*cell
+			Style.text(s,fact[0],Rect2(x,8,cell-96,34),24,SOFT)
+			Style.text(s,"%d / %d"%[fact[1],fact[2]],Rect2(x+cell-96,8,76,34),28,LIME if done else WHITE,true,Style.RIGHT)
+			Style.meter(s,Rect2(x,48,cell-20,9),float(fact[1])/maxf(1,fact[2]),LIME if done else Style.GOLD))
 
 func practice(a,completed,scored):
 	a.clear("practice_results")

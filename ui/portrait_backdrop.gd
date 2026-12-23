@@ -16,8 +16,8 @@ func _ready():
 func _draw():
 	var area = Rect2(Vector2.ZERO,size)
 	var cut = 0.0 if compact else 40.0
-	var deep = tone.darkened(.72).lerp(Color("081c42"),.45)
-	var glow = tone.darkened(.18).lerp(Color("1d4fc4"),.18)
+	var deep = tone.darkened(.72).lerp(Style.blue("081c42"),.45)
+	var glow = tone.darkened(.18).lerp(Style.blue("1d4fc4"),.18)
 	Style.slab(self,area,deep,glow,cut)
 	# Floodlight beams fall from the top corners.
 	var top = Vector2(size.x*plinth_x,0)

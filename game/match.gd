@@ -97,6 +97,18 @@ var volley := false
 var used_reserves: Array[int] = []
 var incidents: Array[Dictionary] = []
 
+func dress(player,i,profile):
+	if mode=="player" and i==STAR and lineup.size()>STAR:
+		player.setup(0, 10, int(profile.get("skin",0)), int(profile.get("hair",0)), int(profile.get("boots",0)),profile,false)
+	else:
+		player.setup(i / 11, i % 11 + 1,-1,-1,-1,profile,i%11==0)
+
+func change_kits(pair):
+	kits = pair
+	for i in players.size():
+		var profile = lineup[i] if i<lineup.size() else {}
+		dress(players[i],i,profile.merged({"kit":kits[i/11]},true))
+
 func prepare_player(i: int, profile: Dictionary):
 	var base := float(profile.get("rating", rating if i == STAR else 70))
 	var attrs := {}
@@ -157,9 +169,7 @@ func _ready():
 		if mode == "player" and i == STAR and lineup.size() > STAR:
 			role_slot = preload("res://career/development.gd").role_slot(profile.get("position","AM"))
 			style = int(profile.get("style",0))
-			player.setup(0, 10, int(profile.get("skin",0)), int(profile.get("hair",0)), int(profile.get("boots",0)),profile,false)
-		else:
-			player.setup(i / 11, i % 11 + 1,-1,-1,-1,profile,i%11==0)
+		dress(player,i,profile)
 		players.append(player)
 		velocity.append(Vector3.ZERO)
 		facing.append(forward(i))

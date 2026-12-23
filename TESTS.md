@@ -1,22 +1,76 @@
-# Verification for 0.7.0
+# Verification for 0.9.0
 
-Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa 25.2.8 llvmpipe, a software renderer, at 1920 × 1080. All 32 suites passed headlessly with isolated saves and no logged errors. Four world data checks and two registration checks passed.
+PENDING
 
-- Changed tests: `cameras_test` now checks that the visible body follows the recorded joints in replays, after captures showed players sliding in a frozen pose. It fails on the earlier code. `settings6` sets its starting conditions because matches now begin at night. `athlete_test` and `kits` describe the new rig and kit data.
-- Saves: player careers made with 0.6.9 in Crown League and La Liga opened here and advanced a round. Careers made here with every new appearance option opened in 0.6.9 and advanced a round. Name, club, player ID and the original appearance fields matched.
-- `tests/screens.gd` rendered 60 views without script errors. They were inspected by eye, along with 40 replay frames from two scripted matches.
-- `tests/package.sh` built the Windows x64 executable with the official 4.7.2 template, verified the ZIP and ran a 22-player match from the extracted pack in Linux Godot.
-- Rebuilding the meshes with `tools/athlete/` reproduced the committed files exactly.
+# Verification for 0.8.4 private
 
-Rendering cost of the same exhibition on the software renderer, sunny, 16 frames per preset. These numbers compare the two versions only and do not predict performance on a graphics card.
+Godot 4.7.2 on Linux passed challenge, selection6, flow, career_test and coach. The ten-season run covered 1,320 matches. Linux Godot loaded the Windows pack for the 22-player smoke and challenge tests. Inspected two 1080p Mesa llvmpipe captures. The report uses scripted player statistics. Native Windows untested.
 
-| Preset | 0.6.9 | 0.7.0 | Draw calls | Triangles | Video memory |
-|---|---:|---:|---:|---:|---:|
-| Low | 14.33 FPS | 7.82 FPS | 166 → 213 | 0.12M → 0.20M | 45 → 139 MB |
-| Medium | 4.96 FPS | 2.30 FPS | 194 → 268 | 0.22M → 0.42M | 76 → 173 MB |
-| High | 4.06 FPS | 2.42 FPS | 219 → 270 | 0.30M → 0.45M | 108 → 205 MB |
+# Verification for 0.8.3 private
 
-Simulation took 2.2 to 2.6 ms per tick against 1.9 to 2.1 ms before. Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+Linux Godot 4.7.2 passed buyout, navigation, terms, pathway, inbox and career_test. Tested purchase, decline, expiry, low ratings, budget rejection, both identities and reload. Ten seasons covered 1,320 matches. The Windows pack passed a 22-player smoke check and buyout suite in Linux Godot. Inspected the 1080p Mesa llvmpipe offer capture. Native Windows remains unverified.
+
+# Verification for 0.8.2 private
+
+Godot 4.7.2 on Linux passed inbox, navigation, terms, pathway, coach and career_test. Ten seasons covered 1,320 matches. Directional checks reached all eleven contract controls and both inbox pages. The Windows pack passed the 22-player smoke and inbox tests in Linux Godot. Reviewed three 1080p captures with Mesa llvmpipe. Native Windows and physical controller untested.
+
+# Verification for 0.8.1 private
+
+Godot 4.7.2 on Linux passed terms, navigation, flow, pathway and career_test. The ten-season run simulated 1,320 matches. The Windows pack passed the 22-player smoke check and terms suite in Linux Godot. Both 1080p screenshots were inspected using Mesa llvmpipe. Native Windows and physical controller testing remain outstanding.
+
+# Verification for 0.8.0 private
+
+Linux Godot 4.7.2 passed pathway, pathway_awards, navigation, international, travel6, selection6, coach, academy, career_test and retirement during development. The Windows pack passed the 22-player smoke test and full loan season under Linux Godot. Reviewed five 1080p Mesa llvmpipe captures. Native Windows and physical controller untested.
+
+# Verification for 0.7.11 private
+
+Linux Godot 4.7.2 passed coach, selection6, academy, travel6 and navigation. The Dortmund transfer cleared an active target. The Windows pack passed the 22-player smoke test and coach suite under Linux Godot. Reviewed the 1080p llvmpipe capture. Native Windows untested.
+
+# Verification for 0.7.10 private
+
+Godot 4.7.2 on Linux passed agents, navigation and pad. All four market views passed directional reachability. The exported pack passed the 22-player smoke test and agents suite under Linux Godot. Inspected the 1080p Mesa llvmpipe capture. Native Windows and physical controllers untested.
+
+# Verification for 0.7.9 private
+
+Linux Godot 4.7.2 passed agents, graduates and career_test with isolated saves. The ten-season run simulated 1,320 matches. The exported Windows pack passed the 22-player smoke test and free-agent suite under Linux Godot. Reviewed the 1080p market capture from Mesa llvmpipe. Native Windows remains untested.
+
+# Verification for 0.7.8 private
+
+Linux Godot 4.7.2 passed seven targeted suites during development (graduates, academy, prospects, grounds, career_test, world6 and retirement). The exported Windows pack loaded under Linux Godot and passed the 22-player smoke test and graduates test. The Belgian scenario uses scripted opening scores and simulated league rounds. It verified 16 first-class graduates, 16 league debuts by round six, two intakes, preserved registered IDs and reload. Captured 1080p with Mesa llvmpipe. Native Windows and target hardware remain unverified.
+
+# Verification for 0.7.7 private
+
+23 targeted suites passed across development runs using Godot 4.7.2 on Linux. The suites were academy, cameras_test, career_test, country_transfer, flow, gameplay6, grounds, inputs, international, livecup, match_test, navigation, pad, presentation, prospects, retirement, selection6, settings6, shootout, slots6, wardrobe, world6, youth.
+
+The final Windows export passed the embedded 22-player smoke test and the prospects, grounds and academy suites via Linux Godot. All 442 imported club keys resolved. Four senior grounds and the academy campus were rendered. The trial test plays 150 physics ticks and injects five completions before full time. Promotion, the academy transfer, growth, season rollover, cup results, penalty kicks and Golden Boot checks use scripted outcomes. An initial Golden Boot test incorrectly assumed 11 league goals would win. The saved winner had 16 and the user had 12 including the cup. The revised test drives a high-scoring season and checks the saved winner and goal total after transfer and reload. Captures are 1920×1080 with Mesa llvmpipe. No native Windows, target GPU or physical gamepad verification.
+
+# Verification for 0.7.6 private
+
+Fourteen targeted suites passed on Linux Godot 4.7.2 during development. Academy, grounds, youth, livecup, shootout, pad, settings6, wardrobe, club_kits, presentation, kits, international, selection6 and world6. Grounds checks every active imported profile, four senior previews, an away fixture, a double round robin, migration, missing qualification, simulation and a played cup path with injected results and scripted penalties. Windows export tested via Linux Godot loading the embedded pack. Renderer is Mesa llvmpipe. Native Windows, physical controllers and target frame rates remain unverified.
+
+# Verification for 0.7.5 private
+
+Godot 4.7.2 on Linux passed academy, selection6, youth, international, national, pad, livecup, presentation and world6 during development. Academy runs 180 physics ticks then injects a 2–1 result to verify separate totals, duplicate protection, reload, promotion and senior selection. Two additional simulated seasons cover a title and graduation at 18. Linux Godot loaded the exported Windows pack and passed the 22-player smoke test and academy suite. Inspected six 1080p llvmpipe captures. Native Windows and physical gamepad unverified.
+
+# Verification for 0.7.4 private
+
+Eight targeted suites passed across development runs on Linux Godot 4.7.2. Youth, international, national, livecup, shootout, wardrobe, country transfer and presentation. The academy test starts in Belgium, checks fitness exclusion and 22 youth players, runs 200 ticks, sets a 2–2 draw and tests trust, reload, duplicate protection and a skipped fixture. The extracted pack passed the 22-player smoke test and academy test under Linux Godot. Inspected 1080p Mesa llvmpipe captures. Native Windows and physical controllers remain untested.
+
+# Verification for 0.7.3 private
+
+Eight targeted suites passed across runs on Linux Godot 4.7.2. National, livecup, presentation, wardrobe, club kits, pad, shootout and country transfer. National tests check three shirt colours and flag availability for 40 teams. The AFCON case opens the bracket, previews and applies kits, checks player identity and flags, advances 150 ticks, forces a result and verifies reload. Extracted Windows pack passed the 22-player smoke test and AFCON test on Linux Godot. Inspected 1080p Mesa llvmpipe renders. Native Windows and physical gamepad testing remain open.
+
+# Verification for 0.7.2 private
+
+Seven targeted suites passed on Linux Godot 4.7.2. Wardrobe, kits, pad, club kits, presentation, livecup and national. Tested three shirt colours per club, synthetic controller access, clash prevention, keeper previews, applying and discarding selections, fixture reset and career lineup preservation. Captured 1080p images using Mesa llvmpipe. Extracted Windows pack passed wardrobe and 22-player smoke checks under Linux Godot. Native Windows and physical controller tests remain open.
+
+# Verification for 0.7.1 private
+
+Twelve targeted suites passed across development runs in Linux Godot 4.7.2. Athlete, kits, club kits, pad, navigation, practice, shootout, live cup, national, registered, flow and presentation were checked. Presentation checks all 24 palette keys, ten shirt patterns and five shorts cuts, then exercises four league layouts and their manager dashboards. A scripted score verifies label updates. The extracted Windows pack loaded 22 players in Linux Godot. Native Windows, hardware controllers and 1080p60 on the target GPU remain untested.
+
+# Verification for 0.7.0 private
+
+All 33 suites passed across runs on Linux Godot 4.7.2. Updated the initial slot and season-length expectations for a real league. Controlled selection form and fitness in the international test with the larger player pool. Checked 24 divisions, 442 clubs, 7,956 players, 31 brackets, controller navigation, 14-league migration, a Japan career reload and 22 shirt badges. Inspected 1080p selection screens on Mesa llvmpipe. Windows pack smoke tests use Linux Godot. Native Windows and hardware controller checks remain open.
 
 # Verification for 0.6.9
 

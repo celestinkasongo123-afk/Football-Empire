@@ -26,6 +26,39 @@ const DESIGNS := {
 	7:{"tiers":[[5,.45]],"radius":4.,"roof":"main","open":true}
 }
 
+# Club grounds. `kop` names an end that runs as one steep bank up to the roof,
+# with its supporters holding cards that spell `word`.
+const GROUNDS := {
+	"Wall":{"tiers":[[17,.48],[16,.62]],"radius":5.,"roof":"ring","kop":1,"word":"BVB","sign":"SÜDTRIBÜNE"},
+	"Kop":{"tiers":[[15,.47],[14,.60]],"radius":4.,"roof":"ring","kop":1,"word":"LFC","sign":"THE KOP"},
+	"Gallery":{"tiers":[[13,.46],[12,.58],[14,.66]],"radius":14.,"roof":"ring","roof_tone":"e4e9f1","led":2},
+	"Halo":{"tiers":[[15,.42],[14,.50]],"radius":24.,"roof":"ring","roof_tone":"eef2f6","seats":["274a9a","3f97ad","cfa74b"]},
+	"Towers":{"tiers":[[13,.46],[12,.60],[11,.68]],"radius":7.,"roof":"ring","roof_tone":"7d8794"},
+	"Grand":{"tiers":[[13,.45],[10,.56],[10,.64]],"radius":17.,"roof":"ring","roof_tone":"d9e1ea"},
+	"Pavilion":{"tiers":[[11,.46],[10,.60]],"radius":8.,"roof":"ring"},
+	"Compact":{"tiers":[[16,.49]],"radius":6.,"roof":"ring"},
+	"Terrace":{"tiers":[[15,.47]],"radius":4.,"roof":"shed","open":true},
+	"Local":{"tiers":[[8,.45]],"radius":4.,"roof":"main","open":true}
+}
+const NAMED := {"Signal Iduna Park":"Wall","Anfield":"Kop","Santiago Bernabéu":"Gallery","San Siro":"Towers",
+	"Lotto Park":"Pavilion","Maracanã":"Halo","Mineirão":"Halo","Estádio Olímpico":"Halo","Stadio Olimpico":"Halo"}
+# Five by seven letters for the card displays, one bit per block of seats.
+const GLYPHS := {"B":[30,17,17,30,17,17,30],"V":[17,17,17,17,17,10,4],"L":[16,16,16,16,16,16,31],
+	"F":[31,16,16,30,16,16,16],"C":[15,16,16,16,16,16,15]}
+
+## Layout for a club ground from its directory entry in world/grounds.gd.
+static func ground(profile: Dictionary) -> Dictionary:
+	var key: String = NAMED.get(profile.name,"")
+	if key == "":
+		key = ["Compact","Compact","Pavilion","Local","Grand","Halo"][profile.style]
+		if profile.style == 1 and profile.roof == 2: key = "Terrace"
+	var out: Dictionary = GROUNDS[key].duplicate(true)
+	out.name = key
+	# Neighbouring grounds of the same type still differ in height and seat bands.
+	out.tiers[-1][0] += profile.rows
+	out.stripe = profile.stripe
+	return out
+
 class Block:
 	var base := PackedVector2Array()
 	var out := PackedVector2Array()
@@ -52,8 +85,11 @@ var lip := 0.0
 var lamps: Array[Vector3] = []
 var covered := false
 
-func plan(venue: int, home: Color, away: Color) -> void:
-	design = DESIGNS[venue]
+## Where supporters hold up a card: position and outward direction.
+var cards := []
+
+func plan(layout: Dictionary, home: Color, away: Color) -> void:
+	design = layout
 	team = home
 	rival = away
 	var r: float = design.radius
@@ -101,6 +137,9 @@ func _turn(centre: Vector2, r: float, start: float) -> void:
 			block.base.append(centre+out*r)
 			block.out.append(out)
 		blocks.append(block)
+
+func _is_kop(block: Block) -> bool:
+	return block.side==int(design.get("kop",-1)) and not block.corner
 
 func _is_tunnel(block: Block) -> bool:
 	return block.side==0 and not block.corner and absf(block.base[0].x+block.base[1].x)<.1
@@ -155,23 +194,43 @@ func _led(block: Block, d: float, y: float, height: float, start: float, row: fl
 func build(rng: RandomNumberGenerator, fill: float) -> Dictionary:
 	stand.begin(Mesh.PRIMITIVE_TRIANGLES)
 	ribbon.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var people := {"at":PackedVector3Array(),"away":PackedByteArray(),"shade":PackedFloat32Array(),"capacity":0}
+	var people := {"at":PackedVector3Array(),"away":PackedByteArray(),"shade":PackedFloat32Array(),"kop":PackedByteArray(),"capacity":0}
 	var concrete := Color("4a525f")
 	var dark := Color("161d2b")
 	covered = design.roof != "none"
 	var tiers: Array = design.tiers
+	# A single bank has to meet the roof where the stacked tiers do.
+	var bank := [0,0.]
+	if design.has("kop"):
+		var span := 0.
+		var climb := 0.
+		for tier in tiers:
+			span += tier[0]*ROW
+			climb += (tier[0]-1)*tier[1]
+		span -= 1.9*(tiers.size()-1)
+		climb += 5.7*(tiers.size()-1)
+		bank[0] = int(span/ROW)
+		bank[1] = climb/(bank[0]-1)
+	var bands: Array = design.get("seats",[])
+	var stripe: int = design.get("stripe",0)
 	var d := 0.
 	var y := 1.15
 	var total := 0
 	for tier in tiers: total += tier[0]
 	var row_index := 0
 	for level in tiers.size():
-		var rows: int = tiers[level][0]
-		var rise: float = tiers[level][1]
 		var start := 0.
 		for block in blocks:
+			var rows: int = tiers[level][0]
+			var rise: float = tiers[level][1]
+			var kop := _is_kop(block)
+			if kop:
+				if level: continue
+				rows = bank[0]
+				rise = bank[1]
 			var tunnel := _is_tunnel(block)
-			var colour := rival if block.side==1 else team
+			# Visitors sit behind the far goal, opposite the home end.
+			var colour := rival if block.side==(3 if design.has("kop") else 1) else team
 			if not (tunnel and level==0):
 				_strip(block,d,y-rise-1.4 if level else 0.,d,y,dark,PLAIN)
 				_strip(block,d-.02,y,d-.02,y+.52,colour.darkened(.25),PLAIN)
@@ -187,22 +246,25 @@ func build(rng: RandomNumberGenerator, fill: float) -> Dictionary:
 				var near := d+r*ROW
 				_strip(block,near,step-rise if r else step,near,step,concrete.darkened(1-shade*.72),TREAD)
 				_strip(block,near,step,near+ROW,step,concrete.darkened(1-shade),TREAD)
-				var tone := colour.lerp(Color("2a3140"),.38).darkened(.42 if (r+level)%7 else .22).darkened(1-shade)
+				var paint := colour if bands.is_empty() else Color(bands[(row_index+r)*bands.size()/total])
+				var tone := paint.lerp(Color("2a3140"),.38).darkened(.42 if (r+level+stripe)%7 else .22).darkened(1-shade)
 				_strip(block,near+.50,step+.06,near+.63,step+.47,tone,SEATS)
-				_seat(people,block,near+.42,step,shade,rng,fill)
+				_seat(people,block,near+.42,step,shade,rng,.995 if kop else fill,bank[0]-1-r if kop else -1)
 			if tunnel and level==0:
 				_strip(block,d+5*ROW,0,d+5*ROW,y+5*rise,dark,PLAIN)
-		row_index += rows
-		d += rows*ROW
-		y += (rows-1)*rise
+		row_index += tiers[level][0]
+		d += tiers[level][0]*ROW
+		y += (tiers[level][0]-1)*tiers[level][1]
 		if level<tiers.size()-1:
 			for block in blocks:
+				if _is_kop(block): continue
 				_strip(block,d,y,d+1.2,y,concrete.darkened(.5),PLAIN)
 				_strip(block,d+1.2,y,d+1.2,y+1.9,dark,PLAIN)
 			d -= 1.9
 			y += 5.7
 	depth = d
 	top = y
+	if design.has("kop"): _flanks(bank)
 	_walls()
 	match str(design.roof):
 		"ring": _ring_roof()
@@ -211,7 +273,41 @@ func build(rng: RandomNumberGenerator, fill: float) -> Dictionary:
 		_: _rim()
 	return people
 
-func _seat(people: Dictionary, block: Block, d: float, y: float, shade: float, rng: RandomNumberGenerator, fill: float) -> void:
+# Close the gaps where the single bank meets the stacked tiers beside it.
+func _flanks(bank: Array) -> void:
+	for i in blocks.size():
+		for end in 2:
+			var beside := blocks[posmod(i+(1 if end else -1),blocks.size())]
+			if _is_kop(blocks[i]) == _is_kop(beside): continue
+			var block := blocks[i]
+			var n := block.base.size()-1 if end else 0
+			var steps := []
+			if _is_kop(block):
+				for r: int in bank[0]: steps.append([r*ROW,1.15+r*bank[1]])
+			else:
+				var d := 0.
+				var y := 1.15
+				for tier in design.tiers:
+					for r: int in tier[0]: steps.append([d+r*ROW,y+r*tier[1]])
+					d += tier[0]*ROW-1.9
+					y += (tier[0]-1)*tier[1]+5.7
+			for step in steps:
+				var up: Vector3 = Vector3.UP*(float(step[1])+.55)
+				var a := block.at(n,step[0])
+				var b := block.at(n,step[0]+ROW)
+				_quad([a,a+up,b+up,b],Color("1b2536"),PLAIN,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
+				_quad([b,b+up,a+up,a],Color("1b2536"),PLAIN,[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO,Vector2.ZERO])
+
+# Whether a seat on the single bank belongs to a letter of the display.
+func _lettered(z: float, row: int) -> bool:
+	var word: String = design.get("word","")
+	if word == "" or row < 3: return false
+	var line := (row-3)/3
+	var column := floori((z+30.6)/3.6)
+	if line > 6 or column < 0 or column > 16 or column%6 == 5: return false
+	return bool(GLYPHS[word[column/6]][line] & (16 >> (column%6)))
+
+func _seat(people: Dictionary, block: Block, d: float, y: float, shade: float, rng: RandomNumberGenerator, fill: float, bank_row := -1) -> void:
 	var run := block.marks(d)
 	var length := run[-1]
 	var count := int((length-1.5)/SEAT)
@@ -226,7 +322,9 @@ func _seat(people: Dictionary, block: Block, d: float, y: float, shade: float, r
 		var point := block.at(segment,d).lerp(block.at(segment+1,d),t)
 		point.y = y
 		people.at.append(point)
-		people.away.append(int(block.side==1))
+		people.away.append(int(block.side==(3 if design.has("kop") else 1)))
+		people.kop.append(int(bank_row>=0))
+		if bank_row>=0 and _lettered(point.z,bank_row): cards.append(point)
 		people.shade.append(shade)
 
 func _walls() -> void:
@@ -265,7 +363,7 @@ func _ring_roof() -> void:
 	for block in blocks:
 		# Soffit panels are lit from the walkway behind the last row.
 		_strip(block,lip,roof_height,back,eave,team.lerp(Color("1a2233"),.5),SOFFIT,team.lerp(Color("dfe8f5"),.12))
-		_strip(block,back+.6,eave+.4,lip-.2,roof_height+1.7,Color("aebccd"),PLAIN)
+		_strip(block,back+.6,eave+.4,lip-.2,roof_height+1.7,Color(design.get("roof_tone","aebccd")),PLAIN)
 		_strip(block,lip,roof_height-.95,lip,roof_height,Color.WHITE,LAMPS)
 		_strip(block,lip+.25,roof_height-.95,lip,roof_height-.95,Color("d8e4f2"),PLAIN)
 		start = _led(block,lip-.05,roof_height,.8,start,8,1.0)

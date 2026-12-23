@@ -1,9 +1,40 @@
-# Football Empire 0.7.0
+# Football Empire 0.9.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
 - Two-tier stadium bowls with floodlit roof edges, LED ribbons, flags and an animated crowd in club colours. Sunny, Overcast, Rain, Evening and Night conditions. A separate training ground hosts Crossing Practice.
 - One interface style across every screen, with keyboard or controller hints that follow the last device used, tab switching on Q and E or the bumpers, rendered portraits, a goal card, match timeline and cup brackets.
+
+## Career and clubs
+
+- Live role objectives scale to allocated minutes, with full-time trust feedback and personal milestones.
+- Domestic loan reports, performance-based permanent bids, affordability checks and automatic expiry.
+- Agent messages with unread counts and links to offers, selection and loans. Optional playing-time clauses affect selection and support shortfall reviews.
+- Domestic negotiations include duration, rejection and optional senior performance bonuses. Six-round loans can be extended after 180 minutes.
+- Six targeted drills, weekly manager conversations and direct squad comparisons.
+- Domestic transfer requests, wage counters and season loans with automatic returns.
+- Youth and senior experience improves selection. A personal journal tracks milestones, awards and reputation.
+- Player Career coach reviews track consistency or attacking impact over three appearances.
+- Saved free-agent shortlist, upgrade and youth filters, and reserve rating comparisons.
+- Persistent free agents, reserve releases, manager recruitment and AI free transfers. Unattached players age and retire.
+
+- Clubs can sign a standout U18 graduate, develop them in senior matches and track their league debut, career totals and rating growth after your own promotion.
+
+- Three mentor tracks, performance-based domestic scouting, senior trials, contract choices, youth match reviews, individual development, annual intakes, squad reports and an U18 Golden Boot.
+- All 442 playable database clubs have mapped venue names. Four preview cameras, connected tiers, supporter displays, academy clubhouse and open lower-league terraces.
+
+- Separate U18 schedule, cup qualification, semifinals, final, shootouts and season honours.
+- Home venue profiles for all 442 playable database clubs. Roof shape, end height, team colours and seating vary by ground. Club default respects the fixture host and manual venue choices take priority.
+
+- Academy League with playable 11v11 fixtures, separate U18 standings, titles, match history and an optional early promotion. Check Academy History after graduation.
+
+- Play U18 international friendlies with age-eligible lineups, national kits and a separate record. A played draw ends at full time.
+
+- National teams have three kit variants and flag patches. Six national tournaments and the Champions League use competition-specific colours for brackets and matches.
+
+- Three selectable club strips per real club. The pre-match dressing room shows shirts, shorts and socks, goalkeeper colours and clash warnings.
+
+- Ten club shirt patterns and five shorts designs, with matching crests, leg numbers and automatic change kits. All 24 real leagues have distinct palettes across four broadcast layouts.
 
 - Scouting shows overseas transfer restrictions. Contract previews include the receiving club badge, current and offered pay, signing bonus and fee. Overseas wages reflect club budgets and the ability gap to the incumbent forward.
 
@@ -17,7 +48,7 @@
 - Adjustable match durations, a broadcast competition strip and AI support spacing. Starting shirt clashes are resolved on the match copy.
 
 - Belgium, Scotland, Austria, Greece and Turkey use 2025–26 club lists with generated fixtures.
-- Play domestic and Champions League ties when qualified. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. Thirteen clubs have authentic badges.
+- Play domestic and Champions League ties when qualified. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. 393 clubs have sourced badges and 49 use original monograms.
 - Player Career tracks senior call-ups and separate U18 friendlies. Review played and simulated caps, goals, assists and senior titles. Youth appearances and contributions increase manager trust.
 
 - Adult players can retire and take charge at the same club. An academy graduate takes their squad place. The manager inherits the standings, budget, match history and other leagues.

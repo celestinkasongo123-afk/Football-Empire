@@ -7,7 +7,8 @@ const Backdrop = preload("res://ui/portrait_backdrop.gd")
 const Preview = preload("res://ui/player_preview.gd")
 const TABS = ["Legacy","Rankings","Awards","News"]
 const GOLD = Style.GOLD
-const LIME = Style.LIME
+static var LIME: Color:
+	get: return Style.LIME
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const FIELDS = ["points","goals","assists","clean","apps"]
@@ -31,7 +32,7 @@ static func trophy(c: CanvasItem, at: Vector2, k := 1.0):
 		Vector2(11,72),Vector2(44,90),Vector2(4,90),Vector2(4,36),Vector2(20,-20)]),shade)
 	c.draw_colored_polygon(move.call([Vector2(-70,-92),Vector2(-52,-92),Vector2(-46,-36),Vector2(-28,4),Vector2(-42,-6),Vector2(-60,-40)]),light)
 	Style.slab(c,Rect2(at+Vector2(-94,-114)*k,Vector2(188,15)*k),light,edge)
-	Style.slab(c,Rect2(at+Vector2(-64,90)*k,Vector2(128,26)*k),Color("1d3a70"),Color("0c1d3f"))
+	Style.slab(c,Rect2(at+Vector2(-64,90)*k,Vector2(128,26)*k),Style.blue("1d3a70"),Style.blue("0c1d3f"))
 	c.draw_rect(Rect2(at+Vector2(-34,98)*k,Vector2(68,8)*k),edge)
 	var star = PackedVector2Array()
 	for i in 10:
@@ -110,7 +111,7 @@ func _dashboard(app,store):
 			Style.text(s,"YOUR CAREER" if player else "CLUB LEADER",Rect2(16,26,400,32),27,LIME)
 			Style.text(s,row.name.to_upper(),Rect2(14,58,440,72),64,WHITE,true)
 			Style.text(s,"%s   •   %s   •   Peak overall %d"%[row.club,row.position,row.peak],Rect2(16,132,560,36),27,SOFT)
-			Style.slab(s,Rect2(456,30,142,96),Color("e0ff8a"),Color("b4ec24"),0,96*Style.SLANT)
+			Style.slab(s,Rect2(456,30,142,96),Style.HOT,Style.WARM,0,96*Style.SLANT)
 			Style.text(s,"#%d"%(at+1),Rect2(456,28,142,70),58,Style.NAVY,true,Style.CENTRE)
 			Style.text(s,"ALL TIME",Rect2(452,94,130,26),20,Style.NAVY,false,Style.CENTRE))
 		app.stats(554,456,582,470,[["Appearances",row.apps],["Average rating","%.2f"%(row.total_rating/row.apps),Style.score(row.total_rating/row.apps)],

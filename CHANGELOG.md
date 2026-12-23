@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.7.0
+## 0.9.0
+
+Joins the career and club work of 0.7.0 to 0.8.4 with the rebuilt players, stadiums and menus.
+
+- Every 0.8.4 feature runs on the new visuals: academy, loans, agent, inbox, free agents, coach reviews, match objectives, kit selection, club grounds and 24 leagues.
+- The ten club strips and five shorts cuts are drawn into the cloth of the new kits, with full colour club badges or national flags on the shirt and shorts.
+- The 442 club grounds use the new stadium bowls. Dortmund, Liverpool, Real Madrid, San Siro, Maracanã and others keep their own shape, card displays and landmarks. Academy matches take place on a campus with a clubhouse and trees.
+- League and tournament palettes now recolour the whole interface, and four score display layouts follow the league.
+- Academy, transfers, contract talks, inbox, loans and free agents were redrawn in the shared style. The hub shows the inbox, academy progress and coach target.
+- Fixed a crash in the international record for players from countries without a national kit.
 
 Footballers
 - Replaced the assembled body parts with one skinned athlete: real anatomy, 12 face shapes, draped shirts and shorts, boots, gloves and hands. Nearby and distant models share the same rig.
@@ -20,6 +29,75 @@ Interface
 - Player portraits are rendered from the match model on cards, line-ups, reports and transfers.
 - Added a goal card, a match timeline, two-team stat bars, a cup bracket, flags for national teams and a player of the match card.
 - Q and E or the bumpers move between tabs on every page that has them.
+
+## 0.8.4 private
+
+Added two match targets per played senior league fixture, scaled for substitutes. Track live actions and see the trust reward at full time.
+
+## 0.8.3 private
+
+Domestic loan hosts can offer a permanent transfer. A loan report displays qualification, finances and the exchange player. An actionable inbox message opens the report.
+
+## 0.8.2 private
+
+Added a saved agent inbox, transfer deadline alerts, selection feedback and loan extension notices. Senior domestic contract talks now include playing-time targets and a manager review after six rounds.
+
+## 0.8.1 private
+
+Added one to three year terms, offer rejection, guaranteed or performance pay, six-round loans and earned extensions. The transfer centre tracks progress and settlement.
+
+## 0.8.0 private
+
+Added My career, six attribute drills, weekly manager discussions, transfer listing, wage negotiation, domestic loans and automatic returns. International experience now affects selection. Personal award and milestone records feed into a reputation score used for wage talks.
+
+## 0.7.11 private
+
+Player Career now offers coach targets, individual league appearance reports, dashboard progress and trust rewards.
+
+## 0.7.10 private
+
+Added persistent scouting shortlists and free-agent filters in both careers. Managers can compare overall and potential before releasing a reserve.
+
+## 0.7.9 private
+
+Added the free-agent market, AI recruitment and the manager signing screen.
+
+## 0.7.8 private
+
+Added youth recruitment at season rollover, staggered senior starts, debut news and a Graduates browser. Academy development continues after the controlled player joins the first team.
+
+## 0.7.7 private
+
+Reworked the academy hub, mentor goals, transfer interest, contract decisions, squad development and awards. Added a playable trial and U18 simulation review. Expanded the venue directory, seating, club-specific ends, academy grounds and matchday cameras.
+
+## 0.7.6 private
+
+Added the Academy Cup, U18 fixture browser, independent round robin and club-specific procedural grounds. Updated home ends for Liverpool and Dortmund and tier bands for Madrid.
+
+## 0.7.5 private
+
+Added club academy matches, development rewards, U18 standings and a choice to join the first team early or keep playing youth football.
+
+## 0.7.4 private
+
+- Made academy international friendlies playable from the career dashboard, including kit selection, player contributions and trust gains.
+
+## 0.7.3 private
+
+- Added national kit selection, flags on uniforms and scoreboards, cup stadium previews and tournament-specific colours.
+
+## 0.7.2 private
+
+- Added pre-match kit selection, alternate shorts and socks, rotating previews and goalkeeper comparisons for 442 clubs.
+
+## 0.7.1 private
+
+- Redesigned shirts, shorts and change kits. Introduced league-specific career colours and match scoreboards with crests and shirt colours.
+
+## 0.7.0 private
+
+- New games select from 24 real leagues and 442 clubs. Added a direct league grid and kept old saves playable.
+- Added shirt crests for outfield and goalkeeper kits, including change strips. Added 194 clubs and 10 domestic cups.
 
 ## 0.6.9
 
