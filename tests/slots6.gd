@@ -8,8 +8,8 @@ func run():
 	for kind in ["player","manager"]:
 		a.open_career(kind)
 		if kind=="player":
-			a.identity.text = "Original"
-			a.save_name()
+			a.creator.name_field.text = "Original"
+			a.creator.save()
 		a.simulate()
 		assert(a.career.manual_save())
 		a.title()
@@ -20,13 +20,13 @@ func run():
 		a.selection.sides=[36,37]
 		a.selection.confirm(a)
 		if kind=="player":
-			a.exit_profile()
+			a.creator.leave()
 			assert(a.career.slots(kind)==[0])
 			a.selection.choose(a,kind)
 			a.first.pressed.emit()
 			a.selection.confirm(a)
-			a.identity.text="New player"
-			a.save_name()
+			a.creator.name_field.text="New player"
+			a.creator.save()
 		assert(a.career.slot==1 and a.career.week==1 and a.career.league_id==3)
 		assert(a.career.slots(kind)==[1,0] and not a.career.load_manual())
 		a.title()

@@ -108,6 +108,10 @@ const NATIONS := {
 	"latin":["Brazil","Colombia","Uruguay","Argentina","Chile","Peru","Ecuador","Paraguay","Mexico","Costa Rica","Honduras","Guatemala","Panama"],
 	"asia":["Japan","South Korea","Uzbekistan"]}
 const BOOTS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0"]
+# Sixteen colours for boots and their details. The first six are the original pairs.
+const BOOT_COLOURS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0","ffd21f","ff8a1f","1d4ed8","0b1a3a","2fbf71","7c3aed","8b1e2d","9aa3b2","d4af37","5eead4"]
+const BOOT_NAMES := ["Black","White","Lime","Coral","Sky","Pink","Yellow","Orange","Blue","Navy","Green","Purple","Burgundy","Silver","Gold","Mint"]
+const BOOT_TONES := [[0,1],[1,0],[2,0],[3,1],[4,9],[5,1]]
 const ACCENTS := ["e9edf5","15161f","15161f","f7f4ea","0b1a3a","ffffff"]
 # In the order the kit shader numbers them.
 const PATTERNS := ["chevron","yoke","sleeves","stripe","band","hoops","plain",
@@ -549,6 +553,13 @@ static func emboss(material: ShaderMaterial, mark) -> void:
 	material.set_shader_parameter("mark_rect",Vector4(sheet_rect.position.x,sheet_rect.position.y,sheet_rect.size.x,sheet_rect.size.y))
 	var whole: Vector2 = mark.get_size()
 	material.set_shader_parameter("mark_size",whole/maxf(whole.x,whole.y))
+
+static func headband_material(tone: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tone.lerp(Color("808080"),.06)
+	material.roughness = .95
+	material.metallic_specular = .2
+	return material
 
 static func _write(target: Image, text: String, box: Rect2i) -> void:
 	var measure := 0

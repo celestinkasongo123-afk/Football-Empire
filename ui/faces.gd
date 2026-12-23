@@ -52,7 +52,7 @@ static func key_for(player: Dictionary, kit: Dictionary) -> String:
 	var keeper: bool = player.get("position","") == "GK"
 	var strip: Color = kit.get("keeper",Color("ffde39")) if keeper else kit.get("shirt",Color.WHITE)
 	var person := ""
-	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory"]:
+	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband"]:
 		person += "%s,"%player.get(field,"")
 	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),kit.get("club",-1)]
 

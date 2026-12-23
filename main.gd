@@ -87,7 +87,6 @@ var hint_time := 0.0
 var toast_time := 0.0
 var shown_camera := ""
 var rival = ""
-var identity: LineEdit
 
 func _ready():
 	preload("res://game/controls.gd").install()
@@ -529,7 +528,7 @@ func _input(event):
 				if game: pause()
 				else: title()
 			"lineup": hub("Squad")
-			"profile": exit_profile()
+			"profile": creator.leave()
 			"archive": hub("Records")
 			"confirm": hub()
 		get_viewport().set_input_as_handled()
@@ -640,57 +639,10 @@ func replace_player(slot,reserve):
 	career.select_starter(slot,reserve)
 	lineup_screen()
 
-const Looks = preload("res://world/athlete_look.gd")
-const OPTIONS = [
-	["Fair","Tan","Brown","Deep"],
-	["Cropped","Quiff","Curls","Shaved","Textured","Fringe","Long","Afro","Ponytail"],
-	["Black","White","Lime","Coral","Sky","Pink"],
-	["Playmaker","Finisher","Sprinter"],
-	["Clean","Freckles","Moustache","Beard","Stubble","Goatee"],
-	["None","White tape","Black tape","Long sleeves"],
-	["Salute","Wings","Fist pump"],
-	["Prospect","Young pro","Established"],
-	["Right","Left"],
-	["England","Brazil","France","Japan","Spain","Nigeria","Belgium","Portugal","Ghana","Argentina","Canada","Italy","DR Congo","Germany","Colombia","USA","Senegal","Morocco","Netherlands","Uruguay"],
-	[178,181,184,187,190,193,196,166,169,172,175],
-	[73,76,79,82,85,88,91,61,64,67,70],
-	[10,19,20,21,22,23,24,25,27,30,33,44,55,66,77,88,99],
-	preload("res://career/development.gd").POSITIONS,
-	["1","2","3","4","5","6","7","8","9","10","11","12"],
-	Looks.HAIR_NAMES
-]
-const PROMPTS = ["Skin tone","Hair","Boots","Play style","Facial hair","Accessory","Celebration","Entry","Foot","Nation","Height","Weight","Shirt","Position","Face","Hair colour"]
-const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
-# Section number, its tab and the options on it, in screen order.
-const SECTIONS = [[0,"LOOK",[0,14,1,15,4,5]],[2,"STYLE",[2,3,6]],[1,"BIOGRAPHY",[13,7,8,9,10,11,12]]]
-# Nearest original choice for older builds that only know four of each.
-const OLD_HAIR = [0,1,2,3,1,1,1,2,1]
-const OLD_BOOTS = [0,1,2,3,0,1]
-const OLD_FACE = [0,1,2,3,0,2]
-var appearance = []
-var selectors = {}
-var preview
-var description
-var creating := false
-var name_draft = ""
-var city_draft = ""
-var section = 0
-var card: Control
-var birthplace: LineEdit
+var creator = preload("res://ui/creator.gd").new()
 
 func profile(new_player=false):
-	creating = new_player
-	var p = career.squad()[9]
-	name_draft = p.name
-	city_draft = p.birthplace
-	appearance = [p.skin,p.get("cut",p.hair),p.get("boot",p.boots),p.style,p.get("beard",p.get("face",0)),p.get("accessory",0),p.get("celebration",0),p.stage]
-	for i in range(8,14):
-		var current = [p.foot,p.nation,p.height_cm,p.weight_kg,p.shirt,p.position][i-8]
-		appearance.append(maxi(0,OPTIONS[i].find(current)))
-	# Start from the face this player already wears.
-	var seen = Looks.resolve(Looks.identity(p,70),p.skin,appearance[1],p)
-	appearance.append_array([seen.face,2 if new_player else seen.colour_id])
-	draw_profile(0)
+	creator.open(self,new_player)
 
 func text_input(value,x,y,w):
 	var field = LineEdit.new()
@@ -710,150 +662,6 @@ func text_input(value,x,y,w):
 		box.content_margin_right = 14
 		field.add_theme_stylebox_override(state[0],box)
 	return put(field,x,y,w,62)
-
-func draw_profile(tab):
-	if page=="profile":
-		name_draft = identity.text
-		city_draft = birthplace.text
-	clear("profile")
-	section = tab
-	home.base(self,true)
-	home.heading(self,"Create your player" if creating else "Edit your player")
-	selectors.clear()
-	# Figure first, so the panels on the left stay on top of it.
-	var kit = club_kit()
-	preview = stand(kit,980,40,846,872,.10)
-	preview.interactive = true
-	preview.mouse_filter = Control.MOUSE_FILTER_PASS
-	card = paint(980,40,846,872,_profile_card)
-	label("FULL NAME",96,204,20,DIM,400)
-	label("BIRTHPLACE",534,204,20,DIM,400)
-	identity = text_input(name_draft,94,236,424)
-	birthplace = text_input(city_draft,532,236,428)
-	var fields = []
-	for i in SECTIONS.size():
-		var part = SECTIONS[i]
-		var tab_button = home.tile(self,94+i*290,316,300,54,draw_profile.bind(part[0]))
-		tab_button.caption = part[1]
-		tab_button.tab = true
-		tab_button.current = part[0]==tab
-		tab_button.accessibility_name = part[1]
-		tabs.append([draw_profile.bind(part[0]),part[0]==tab])
-		if part[0]==tab: fields = part[2]
-	for n in fields.size():
-		var i = fields[n]
-		var b = button("",386+n*75,cycle_option.bind(i),94,866,67)
-		b.nudge = func(by): cycle_option(i,by)
-		b.sideways = true
-		b.disabled = not creating and i in [7,8,9,13]
-		b.content = _option_row.bind(i)
-		b.focus_entered.connect(_look_closer.bind(i))
-		selectors[i] = b
-	if section==2:
-		var cheer = button("Play celebration",386+fields.size()*75,try_celebration,94,866,67)
-		cheer.mark = "forward"
-	description = label("",96,386+7*75-62 if section!=1 else 898,25 if section!=1 else 22,LIME,866)
-	button("Start career" if creating else "Save changes",930,save_name,94,520,72).strong = true
-	button("Cancel",930,exit_profile,632,328,72)
-	button("Rotate",930,preview.turn,980,414,72)
-	button("Zoom",930,preview.zoom,1412,414,72)
-	home.footer(self,"",false,[["DPAD","Change"],["LB+RB","Switch tab"],["B","Cancel"]],1022)
-	identity.text_submitted.connect(func(_value): birthplace.grab_focus())
-	birthplace.text_submitted.connect(func(_value): _first_option().grab_focus())
-	identity.text_changed.connect(func(_value): card.queue_redraw())
-	refresh_player()
-	first = _first_option()
-	first.grab_focus()
-
-func _first_option():
-	for i in selectors:
-		if not selectors[i].disabled: return selectors[i]
-	return selectors.values()[0]
-
-## The camera follows the option being changed.
-func _look_closer(index):
-	preview.shot = {0:"head",1:"head",4:"head",14:"head",15:"head",2:"boots",5:"arms"}.get(index,"body")
-
-func _option_row(s,ink,active,i):
-	var options = OPTIONS[i]
-	var at = appearance[i]
-	var wide = s.size.x
-	Style.text(s,PROMPTS[i],Rect2(28,0,300,67),29,ink)
-	var value = str(options[at])+(" cm" if i==10 else " kg" if i==11 else "")
-	var swatch = null
-	match i:
-		0: swatch = [Color("eebf9f"),Color("c68e63"),Color("8a5735"),Color("523322")][at]
-		2: swatch = Color(Looks.BOOTS[at])
-		15: swatch = Color(Looks.HAIR_COLOURS[at]).lightened(.12)
-	if not s.disabled:
-		Style.chevron(s,Vector2(382,33),-9,ink if active else LIME)
-		Style.chevron(s,Vector2(wide-30,33),9,ink if active else LIME)
-	Style.text(s,value,Rect2(410,-5 if options.size()<=12 else 0,wide-470,67),32,ink if active or s.disabled else PAPER,true,Style.CENTRE)
-	if swatch:
-		Style.rounded(s,Rect2(wide-98,17,34,34),swatch,6,Color("ffffff80"),2)
-	if i==9: preload("res://ui/flag.gd").paint(s,Rect2(wide-116,17,52,34),value)
-	if options.size()<=12 and not s.disabled:
-		var x = 410+(wide-470-options.size()*18)*.5
-		for k in options.size():
-			s.draw_rect(Rect2(x+k*18,54,13,4),(INK if active else LIME) if k==at else Color(ink,.25))
-
-func _profile_card(s):
-	var info = player_details()
-	Style.text(s,"%02d"%info.shirt,Rect2(30,14,220,120),124,Color("ffffffd0"),true)
-	Style.text(s,_overall(),Rect2(620,18,196,92),88,LIME,true,Style.RIGHT)
-	Style.text(s,"OVERALL",Rect2(620,102,196,30),23,DIM,false,Style.RIGHT)
-	Style.fade(s,Rect2(2,732,842,138),Style.blue("04102a00"),Style.blue("04102ae0"),true)
-	preload("res://ui/flag.gd").paint(s,Rect2(30,780,72,48),OPTIONS[9][appearance[9]] if creating else career.squad()[9].nation)
-	Style.text(s,identity.text.to_upper() if identity.text!="" else "YOUR NAME",Rect2(122,762,690,52),48,PAPER,true)
-	Style.text(s,"%s   •   Age %d   •   %d cm   •   %s"%[OPTIONS[13][appearance[13]] if creating else career.squad()[9].position,_age(),info.height_cm,career.club],Rect2(124,812,690,34),25,DIM)
-
-func _age():
-	return [16,18,25][appearance[7]] if creating else career.squad()[9].age
-
-func _overall():
-	return [60,67,78][appearance[7]] if creating else roundi(career.skill)
-
-func try_celebration():
-	preview.celebrate()
-
-func cycle_option(index,by=1):
-	appearance[index] = posmod(appearance[index]+by,OPTIONS[index].size())
-	refresh_player()
-
-func player_details():
-	return {"height_cm":OPTIONS[10][appearance[10]],"weight_kg":OPTIONS[11][appearance[11]],
-		"shirt":OPTIONS[12][appearance[12]],"foot":OPTIONS[8][appearance[8]],
-		"face":OLD_FACE[appearance[4]],"beard":appearance[4],"accessory":appearance[5],"celebration":appearance[6],
-		"cut":appearance[1],"boot":appearance[2],"look":appearance[14],"hair_colour":appearance[15]}
-
-func refresh_player():
-	var info = player_details()
-	for i in selectors:
-		# Kept as text for screen readers; the row draws itself.
-		selectors[i].text = PROMPTS[i]+"   /   "+str(OPTIONS[i][appearance[i]])
-		selectors[i].queue_redraw()
-	description.text = ["Left and right change a row. Drag the player to turn.","",ABILITIES[appearance[3]]][section]
-	info.kit = club_kit()
-	info.position = OPTIONS[13][appearance[13]]
-	preview.show_kit(appearance[0],appearance[1],appearance[2],info)
-	card.queue_redraw()
-
-func exit_profile():
-	if creating: title()
-	else: hub()
-
-func save_name():
-	if identity.text.strip_edges().is_empty():
-		description.text = "Enter a name to continue."
-		identity.grab_focus()
-		return
-	if creating:
-		career.set_origin(appearance[7],OPTIONS[8][appearance[8]],OPTIONS[9][appearance[9]],OPTIONS[13][appearance[13]])
-	var p = career.squad()[9]
-	p.merge(player_details(),true)
-	p.birthplace = birthplace.text.strip_edges()
-	career.customize(identity.text,appearance[0],OLD_HAIR[appearance[1]],OLD_BOOTS[appearance[2]],appearance[3])
-	hub()
 
 func archive_screen(round_index=-1):
 	clear("archive")

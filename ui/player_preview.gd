@@ -9,12 +9,17 @@ const SHOTS := {
 	"head":[Vector3(.10,1.66,-1.72),Vector3(0,1.565,0),22.0],
 	"bust":[Vector3(.16,1.60,-2.02),Vector3(0,1.50,0),22.0],
 	"arms":[Vector3(.30,1.30,-2.90),Vector3(0,1.16,0),24.0],
+	"back":[Vector3(.42,1.45,-3.10),Vector3(0,1.18,0),26.0],
 	"boots":[Vector3(.55,.62,-2.30),Vector3(0,.20,0),24.0]}
 var stage := SubViewport.new()
 var model
 var camera := Camera3D.new()
 var yaw := 0.0
-var shot := "body"
+var shot := "body":
+	set(value):
+		# The back view turns the player round, and turns them back afterwards.
+		if (value == "back") != (shot == "back"): yaw = PI if value == "back" else 0.0
+		shot = value
 var aim := Vector3(0,.915,0)
 ## Share of the height kept clear below the boots, for a caption.
 var caption := 0.0

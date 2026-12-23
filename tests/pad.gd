@@ -48,9 +48,9 @@ func run():
 	press(JOY_BUTTON_DPAD_DOWN)
 	press(JOY_BUTTON_A)
 	assert(a.page=="profile" and a.career.league_id==4 and a.career.club_id==1)
-	var old = a.appearance[0]
+	var old = a.creator.value.shade
 	press(JOY_BUTTON_A)
-	assert(a.appearance[0]==(old+1)%4)
+	assert(a.creator.value.shade==(old+1)%10)
 	press(JOY_BUTTON_B)
 	assert(a.page=="title" and not FileAccess.file_exists("user://player.career"))
 	press(JOY_BUTTON_DPAD_RIGHT)

@@ -63,12 +63,32 @@ func run():
 	app.career.use_new_slot("player")
 	app.career.begin("player",3,1,false)
 	await shot("create_look",app.profile.bind(true))
+	await shot("create_shape",func():
+		app.profile(true)
+		app.creator.value.shade = 5
+		app.creator.value.cut = 11
+		app.creator.value.area = 2
+		app.creator.pulls[9] = .6
+		app.creator.pulls[12] = -.4
+		app.creator.draw(1))
+	await shot("create_hair",func():
+		app.profile(true)
+		app.creator.value.merge({"shade":6,"cut":13,"beard":8,"hair_colour":0,"look":3},true)
+		app.creator.draw(2))
+	await shot("create_body",func():
+		app.profile(true)
+		app.creator.draw(3))
+	await shot("create_kit",func():
+		app.profile(true)
+		app.creator.name_field.text = "Alex Rivera"
+		app.creator.value.merge({"shirt":76,"boot_tone":7,"boot_accent":9,"sleeves":1,"headband":1,"cut":6,"beard":4},true)
+		app.creator.draw(4))
 	await shot("create_bio",func():
 		app.profile(true)
-		app.draw_profile(1))
+		app.creator.draw(5))
 	app.profile(true)
-	app.identity.text = "Alex Rivera"
-	app.save_name()
+	app.creator.name_field.text = "Alex Rivera"
+	app.creator.save()
 	var c = app.career
 	await shot("season_new",app.hub.bind("Season"))
 	for i in 6:

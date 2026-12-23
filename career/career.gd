@@ -53,7 +53,11 @@ const FIELDS := ["mode","league_id","world","competition_key","registrations","s
 	"deals","signed","next_id","budgets","manager_name","cups","youth"]
 const DEFAULT_PROFILE := {"skin":0, "hair":0, "boots":2, "style":0}
 # Optional looks added after the original four fields, with their sizes.
-const LOOKS := {"cut":9, "boot":6, "beard":6, "look":12, "hair_colour":8}
+const LOOKS := {"cut":26, "boot":6, "beard":18, "look":12, "hair_colour":15, "shade":10, "eyes":4, "tips":15,
+	"beard_colour":15, "headband":5, "boot_tone":16, "boot_accent":16, "sleeves":2, "wrist":3, "print_name":3}
+# Amounts from -1 to 1, and the face sliders as a list of them.
+const LOOK_AMOUNTS := ["brows", "lines", "recede"]
+const LOOK_SLIDERS := 25
 const PLAYMAKER := 0
 const FINISHER := 1
 const SPRINTER := 2
@@ -267,7 +271,7 @@ func customize(name: String, skin: int, hair: int, boots: int, style: int) -> vo
 	if mode != "player":
 		return
 	var profile: Dictionary = squad()[9]
-	var clean := name.strip_edges().left(18)
+	var clean := name.strip_edges().left(24)
 	if not clean.is_empty():
 		profile.name = clean
 	profile.skin = clampi(skin, 0, 3)
@@ -620,6 +624,13 @@ func _load_slot(kind: String, suffix: String) -> bool:
 		for key in LOOKS:
 			if profile.has(key) and (not profile[key] is int or profile[key] not in range(LOOKS[key])):
 				profile.erase(key)
+		for key in LOOK_AMOUNTS:
+			if profile.has(key) and not (profile[key] is float and absf(profile[key]) <= 1.0):
+				profile.erase(key)
+		if profile.has("pulls") and not (profile.pulls is Array and profile.pulls.size() == LOOK_SLIDERS and profile.pulls.all(func(v): return v is float and absf(v) <= 1.0)):
+			profile.erase("pulls")
+		if profile.get("shirt",10) is int and profile.get("shirt",10) not in range(1,100):
+			profile.erase("shirt")
 	for key in FIELDS:
 		set(key, data[key])
 	if data.version<4: world = {} if background else Universe.create(self)

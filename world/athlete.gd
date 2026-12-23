@@ -205,7 +205,13 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	number_text = str(profile.get("shirt",number))
 	var feature := clampi(int(profile.get("beard",profile.get("face",_whiskers(who,int(profile.get("age",26)))))),0,Look.WHISKERS.size()-1)
 	var surname := str(profile.get("name","")) if strip.names else ""
+	match int(profile.get("print_name",0)):
+		1: surname = surname.strip_edges().get_slice(" ",0)
+		2: surname = ""
 	var fabric := Look.kit_material(strip,boots_index,number_text,surname)
+	if profile.has("boot_tone"):
+		fabric.set_shader_parameter("boot",Color(Look.BOOT_COLOURS[int(profile.boot_tone)%16]))
+		fabric.set_shader_parameter("boot_accent",Color(Look.BOOT_COLOURS[int(profile.get("boot_accent",1))%16]))
 	outfit = _dress("Kit",Look.mesh("kit"),fabric)
 	var shine := .45 if cinematic else .7
 	face = _dress("Face",Look.sculpt("face" if cinematic else "head",look.face,profile.get("pulls",[])),Look.head_material(look,feature,shine))
@@ -240,6 +246,15 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		extra.mesh = Look.mesh(style.extra)
 		extra.material_override = Look.lock_material(look)
 		head.add_child(extra)
+	var band := int(profile.get("headband",0))
+	if band > 0:
+		var elastic := MeshInstance3D.new()
+		elastic.name = "Headband"
+		elastic.mesh = Look.mesh("headband")
+		elastic.material_override = Look.headband_material([Color.WHITE,Color.WHITE,Color("16181f"),strip.shirt,Color("d2202f")][clampi(band,0,4)])
+		# Longer hair is worn under the band, not through it.
+		if style.has("mesh") or style.has("extra"): elastic.scale = Vector3(1.09,1,1.10)
+		head.add_child(elastic)
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)

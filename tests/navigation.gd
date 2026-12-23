@@ -28,7 +28,7 @@ func run():
 	check("Home")
 	app.open_career("player")
 	check("Creation")
-	app.save_name()
+	app.creator.save()
 	for tab in ["Central","League","Results","Season","Records","Squad"]:
 		app.hub(tab)
 		check(tab)

@@ -25,27 +25,26 @@ func run():
 	await capture("settings")
 	app.open_career("player")
 	assert(app.page=="profile")
-	app.identity.text = "Alex Rivera"
-	app.cycle_option(0)
-	app.cycle_option(0)
-	app.cycle_option(1)
-	app.cycle_option(3)
+	app.creator.name_field.text = "Alex Rivera"
+	app.creator.step("shade",3)
+	app.creator.step("cut")
+	app.creator.step("style")
 	await process_frame
 	for frame in 3:
 		await process_frame
 	await capture("creation")
-	app.preview.zoom()
+	app.creator.preview.zoom()
 	await process_frame
 	await process_frame
 	await capture("portrait")
-	app.draw_profile(1)
-	app.cycle_option(8)
-	app.cycle_option(10)
-	app.cycle_option(12)
+	app.creator.draw(3)
+	app.creator.step("foot")
+	app.creator.step("height_cm")
+	app.creator.step("shirt")
 	await process_frame
 	await process_frame
 	await capture("biography")
-	app.save_name()
+	app.creator.save()
 	assert(app.career.squad()[9].foot=="Left")
 	app.club_ui.transfers(app)
 	await capture("transfers")
