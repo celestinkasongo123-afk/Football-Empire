@@ -36,10 +36,10 @@ static func adjust_rating(p: Dictionary, rating: int) -> void:
 	for key in TRAITS:
 		p[key] = clampi(p[key] + delta, 20, 99)
 
-## Middle half of the overalls outfield players of each age really have, from the
-## 18,405 men in the FC 26 table (see DATA_SOURCES.md). First entry is age 16.
-const AGES = [[53,60],[54,60],[55,62],[56,63],[57,65],[59,67],[61,68],[62,69],[63,70],[64,71],[64,72],
-	[65,73],[65,73],[65,73],[66,73],[66,73],[66,73],[66,73],[66,73],[65,72],[65,72]]
+## Middle half of the overalls outfield players of each age have in FC 27, from
+## 17,849 men (see DATA_SOURCES.md). First entry is age 16.
+const AGES = [[54,61],[55,61],[55,63],[57,64],[58,65],[60,67],[62,68],[63,70],[64,71],[64,71],[65,72],
+	[65,72],[65,72],[65,72],[65,72],[65,72],[65,72],[66,72],[66,73],[66,73],[65,72]]
 const YOUNGEST = 16
 
 ## A likely overall for a new player of this age. The middle comes up most.

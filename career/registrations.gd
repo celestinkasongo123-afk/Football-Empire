@@ -107,8 +107,8 @@ static func plan(key,keep_ten=false) -> Dictionary:
 static func settled(p) -> bool:
 	return p.has("uid") and (p.rating>=70 or str(p.uid).left(1)=="Q")
 
-## Where a rating comes from: 0 published for FC 27, 1 FC 26 moved on by a year,
-## 2 an estimate, -1 unknown.
+## Where a rating comes from: 0 FC 27, 1 FC 26 moved on by a year, 2 an estimate,
+## 3 eFootball on the same scale, -1 unknown.
 static func origin(uid) -> int:
 	_load()
 	return int(ratings[uid].back()) if ratings.has(uid) else -1

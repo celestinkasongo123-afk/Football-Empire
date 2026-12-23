@@ -193,6 +193,8 @@ def merge_market(people, folder, club):
         # The same birth date and a shared name, or the same date, club and country.
         near = [k for k in born[dob] if words & {w for w in plain(people[k]["name"]).split() if len(w) > 2}]
         near = near or [k for k in born[dob] if where and people[k]["club"] == where and people[k]["nation"] == nation]
+        # Two sources can disagree on the birth date of one man at one club.
+        near = near or [k for k, p in people.items() if where and p["club"] == where and plain(p["name"]) == plain(name) and len(plain(name).split()) > 1 and p["nation"] == nation and abs(int(p["dob"][:4]) - int(dob[:4])) <= 1]
         if near:
             p = people[near[0]]
         else:

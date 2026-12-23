@@ -15,15 +15,22 @@ func run():
 	var a = preload("res://main.tscn").instantiate()
 	root.add_child(a)
 	R._load()
-	var origins := [0,0,0]
+	var origins := [0,0,0,0]
 	for uid in R.cards:
 		var row = R.ratings.get(uid,[])
 		assert(row.size() in [3,9],uid)
 		assert(row[0]>=45 and row[0]<=93 and row[1]>=row[0] and row[1]<=95,uid)
 		for i in range(2,row.size()-1): assert(row[i]>=20 and row[i]<=97,uid)
 		origins[R.origin(uid)] += 1
-	print("Published FC 27, FC 26 moved on, estimated: ",origins)
-	assert(origins[0]>=70 and origins[1]>5000)
+	print("FC 27, FC 26 moved on, estimated, eFootball: ",origins)
+	assert(origins[0]>5400 and origins[3]>700 and origins[2]<1200)
+	# Nobody is listed twice at one club.
+	for key in R.squads.clubs:
+		var seen := {}
+		for card in R.squads.clubs[key]:
+			var tag = card[1]+card[2].left(4)
+			assert(not seen.has(tag),key+" "+tag)
+			seen[tag] = true
 	# Published numbers arrive unchanged.
 	for item in [["Erling Haaland",91],["Harry Kane",90],["Lamine Yamal",90],["Declan Rice",88],["Nicolò Barella",87],["Cole Palmer",85]]:
 		assert(R.estimate(find(item[0]))==item[1],item[0])

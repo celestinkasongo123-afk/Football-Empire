@@ -159,6 +159,8 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 
 ## 0.13.0 player ratings
 
-- FC 26 overall, potential and attributes: `data/players.csv` in github.com/ismailoksuz/EAFC26-DataHub, a copy of the Kaggle set rovnez/fc-26-fifa-26-player-data with 18,405 men, dated 19 September 2025. The numbers originate from EA SPORTS FC 26. The repository states no licence. The source file is not included, only the derived `data/ratings.json`.
-- FC 27 overalls of 73 players in `tools/fc27_top.txt` were collected in December 2026 from search results for EA's ratings pages and articles by ldshop.gg, u7buy.com, soccergaming.com, sportsdunia.com, football-italia.net, realsport101.com, dexerto.com and beebom.com.
-- The usual overall per age in the creator is the middle half of the outfield players of each age in the FC 26 table, smoothed so that it never drops before 35.
+- FC 27 overall and attributes: ea.com/games/ea-sports-fc/ratings, all 17,849 men, read page by page on 23 December 2026. The numbers are by EA SPORTS.
+- Potential, and ratings of 706 men who are no longer in the game: `data/players.csv` in github.com/ismailoksuz/EAFC26-DataHub, a copy of the Kaggle set rovnez/fc-26-fifa-26-player-data dated 19 September 2025. The numbers originate from EA SPORTS FC 26. The repository states no licence.
+- eFootball overalls of ordinary cards in Brazil, Argentina, Colombia, Japan, Turkey, Portugal, the Netherlands, Scotland, Mexico and Greece: pesdb.net, read on 23 December 2026. The numbers are by Konami. They are converted with a straight line through the men who are in both games.
+- None of the source files is included, only the derived `data/ratings.json`. Its last number per row names the source.
+- The usual overall per age in the creator is the middle half of the outfield players of each age in FC 27.

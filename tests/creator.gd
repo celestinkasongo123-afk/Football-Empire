@@ -64,7 +64,7 @@ func run():
 		middle.append(sum/60)
 		assert(Dev.promise(years,make.overall)>=make.overall)
 	print("Average start at 16, 20, 25, 30: ",[middle[0],middle[4],middle[9],middle[14]])
-	assert(middle[0]<middle[4]-2 and middle[4]<middle[9]-3 and middle[9]<middle[14])
+	assert(middle[0]<middle[4]-2 and middle[4]<middle[9]-2 and middle[9]<middle[14])
 	make.value.age = 29-16
 	make.step("roll")
 	var opening: int = make.overall

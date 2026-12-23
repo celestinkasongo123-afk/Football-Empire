@@ -3,13 +3,13 @@
 ## 0.13.0
 
 Real player ratings
-- All 8,104 real players have new ratings. 73 stars use their published EA SPORTS FC 27 overall, 5,377 players their FC 26 numbers moved on by a year, and the rest an estimate from their market worth or club.
-- Pace, finishing, passing, control, defending and stamina now come from the same data for those 5,450 players, so a fast winger is fast and a goalkeeper no longer shoots like a midfielder.
+- All 8,102 real players have new ratings. 5,544 have their exact EA SPORTS FC 27 overall, 798 more an eFootball rating on the same scale, 706 their FC 26 number moved on by a year, and 1,054 an estimate from market worth or club.
+- Pace, finishing, passing, control, defending and stamina come from the same data for everybody in FC 27 and FC 26, so a fast winger is fast and a goalkeeper no longer shoots like a midfielder.
 - Potential follows the data and shrinks with age. Clubs pick their first eleven by these ratings.
 - New careers and Kick Off use them. Careers already started keep the ratings in their save.
 
 Creating a player
-- Pick any age from 16 to 36. The overall is rolled from the range real footballers of that age usually have, for example 53 to 60 at 16 and 64 to 71 at 25.
+- Pick any age from 16 to 36. The overall is rolled from the range real footballers of that age usually have, for example 54 to 61 at 16 and 64 to 71 at 25.
 - Roll again as often as you like, or press Randomise. Under 18 you start in the academy.
 
 ## 0.12.1

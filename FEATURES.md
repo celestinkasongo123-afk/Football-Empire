@@ -85,7 +85,7 @@
 
 ## Ratings and starting age (0.13.0)
 
-- Overall, potential and attributes of real players from FC 26 and published FC 27 numbers, estimates for the rest.
+- Overall and attributes of real players from FC 27, potential from FC 26, eFootball for leagues EA lacks, estimates for the rest.
 - Created players start at any age from 16 to 36 with a rolled overall that is typical for it.
 
 ## Match presentation and play
