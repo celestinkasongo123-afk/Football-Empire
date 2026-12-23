@@ -303,10 +303,10 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 		# One ink for sponsor and maker. It has to read on both colours of a loud
 		# design, or it gets a keyline that follows the letters.
 		var ground: Color = out.weave_ink if out.pattern == "twin" else out.shirt
-		var under: Color = out.weave_ink if out.pattern != "splinters" else out.shirt
+		var under: Color = out.weave_ink if out.pattern not in ["splinters","centre"] else out.shirt
 		var clear := func(c: Color) -> float: return minf(Look.contrast(c,ground),Look.contrast(c,under)*1.15)
 		var inks := [kit.get("print",out.chest_ink),Color.WHITE,Color("0b0d18")]
-		if clear.call(inks[0]) < 2.6: inks.sort_custom(func(a,b): return clear.call(a) > clear.call(b))
+		if clear.call(inks[0]) < 3.4: inks.sort_custom(func(a,b): return clear.call(a) > clear.call(b))
 		out.chest_ink = inks[0]
 		if clear.call(inks[0]) < 5.5 and out.get("loud",false):
 			out.keyline = Color("0b0d18") if inks[0].get_luminance() > .4 else Color.WHITE
