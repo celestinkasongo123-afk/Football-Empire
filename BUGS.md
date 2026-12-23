@@ -1,4 +1,9 @@
-# Known limitations in 0.6.9
+# Known limitations in 0.7.0
+
+- Role labels and pitch slots disagree for some outfield places. `career/career.gd` ROLES labels index 1 RB and 2 LB, 6 RW, 8 ST and 10 LW, while `game/match.gd` SHAPE places 1 at left back, 2 at centre back, 6 in midfield, 8 on the left wing and 10 on the right wing. This predates 0.7.0 and was left alone because it changes match balance and career statistics.
+- The new visuals cost about twice as much as 0.6.9 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.
+- Faces are natural in proportion but not likenesses. Registered players get a generated appearance. Contrasting sleeves show a slightly uneven edge under the arm in close replays. There is no depth of field or motion blur in the Compatibility renderer.
+- `world/head_model.gd` is no longer used by the footballers.
 
 - Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
@@ -9,7 +14,7 @@
 
 - No native Windows, physical controller, listening or target-hardware benchmark was performed for this release. The unsigned x64 ZIP was checked using Linux Godot. Cloud software OpenGL lacks VSync. A previous Mobile trial fell back to OpenGL without VK_KHR_surface. Forward+ remains unverified.
 - Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Passes assume the receiver continues their current run. Changing direction after release can leave the ball behind. Pass targets are capped at 64 m. Automatic runner selection can differ from your intended target.
-- Player faces remain stylized, with simple expressions and no scanned skin. Formation cards use simplified vector portraits. The created pro uses a real-time 3D render on the dashboard. The menu cover art depicts fictional football figures.
+- Expressions are simple: blinking, effort and a smile. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
 - Teams keep their ends. Restart placement, offside, foul and card rules are simplified. There are no direct reds, suspensions, injuries or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
 - Stadiums use shared procedural components. Imported clubs use original kits and mostly generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, live youth matches or external manager job offers.

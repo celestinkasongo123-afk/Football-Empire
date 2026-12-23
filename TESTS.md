@@ -1,3 +1,23 @@
+# Verification for 0.7.0
+
+Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa 25.2.8 llvmpipe, a software renderer, at 1920 × 1080. All 32 suites passed headlessly with isolated saves and no logged errors. Four world data checks and two registration checks passed.
+
+- Changed tests: `cameras_test` now checks that the visible body follows the recorded joints in replays, after captures showed players sliding in a frozen pose. It fails on the earlier code. `settings6` sets its starting conditions because matches now begin at night. `athlete_test` and `kits` describe the new rig and kit data.
+- Saves: player careers made with 0.6.9 in Crown League and La Liga opened here and advanced a round. Careers made here with every new appearance option opened in 0.6.9 and advanced a round. Name, club, player ID and the original appearance fields matched.
+- `tests/screens.gd` rendered 60 views without script errors. They were inspected by eye, along with 40 replay frames from two scripted matches.
+- `tests/package.sh` built the Windows x64 executable with the official 4.7.2 template, verified the ZIP and ran a 22-player match from the extracted pack in Linux Godot.
+- Rebuilding the meshes with `tools/athlete/` reproduced the committed files exactly.
+
+Rendering cost of the same exhibition on the software renderer, sunny, 16 frames per preset. These numbers compare the two versions only and do not predict performance on a graphics card.
+
+| Preset | 0.6.9 | 0.7.0 | Draw calls | Triangles | Video memory |
+|---|---:|---:|---:|---:|---:|
+| Low | 14.33 FPS | 7.82 FPS | 166 → 213 | 0.12M → 0.20M | 45 → 139 MB |
+| Medium | 4.96 FPS | 2.30 FPS | 194 → 268 | 0.22M → 0.42M | 76 → 173 MB |
+| High | 4.06 FPS | 2.42 FPS | 219 → 270 | 0.30M → 0.45M | 108 → 205 MB |
+
+Simulation took 2.2 to 2.6 ms per tick against 1.9 to 2.1 ms before. Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.6.9
 
 All 32 suites passed on Linux Godot 4.7.2. The expanded club record case restores a simulated older opening-round save, compares German results after two reloads, checks eligibility and varied wages, signs with Köln and verifies pay, bonus and five club cup records. The extracted Windows pack passed that case and a 22-player smoke check in Linux Godot. Inspected 1080p scouting and contract views with Mesa llvmpipe. Native Windows, physical controllers and target GPU performance remain unverified.

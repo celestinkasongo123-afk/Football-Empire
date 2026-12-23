@@ -53,8 +53,8 @@ func next_ball():
 
 # Keep the penalty area in shot, not only the player on the wing.
 func update_camera(dt:float):
-	rig.anchor = Vector3(48,.65,-3)
-	rig.hold = .58
+	rig.anchor = Vector3(50,.65,-2)
+	rig.hold = .68
 	super(dt)
 
 func _physics_process(dt:float):

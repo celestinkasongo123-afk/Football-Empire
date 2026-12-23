@@ -1,4 +1,9 @@
-# Football Empire 0.6.9
+# Football Empire 0.7.0
+
+- Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
+- Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
+- Two-tier stadium bowls with floodlit roof edges, LED ribbons, flags and an animated crowd in club colours. Sunny, Overcast, Rain, Evening and Night conditions. A separate training ground hosts Crossing Practice.
+- One interface style across every screen, with keyboard or controller hints that follow the last device used, tab switching on Q and E or the bumpers, rendered portraits, a goal card, match timeline and cup brackets.
 
 - Scouting shows overseas transfer restrictions. Contract previews include the receiving club badge, current and offered pay, signing bonus and fee. Overseas wages reflect club budgets and the ability gap to the incumbent forward.
 
@@ -27,9 +32,9 @@
 - D-pad and left stick move focus with delayed repeat. A activates the current choice, B goes back and Start pauses live play.
 - Team selection previews the two kits in 3D. Clubs use a reusable palette for shirt colour, trim, shorts, socks and one of six patterns. Kit selection considers the opponent, away status and goalkeeper colours. The scoreboard, radar and substitutions use match colours.
 
-- Three illustrated home tiles open Player Career, Kick Off and Manager Career. The top bar includes Crossing Practice, Controls, Settings and Exit. Career cards show the fixture, club crests, the created player's 3D portrait, ratings, news, table and season target.
+- Home tiles open Player Career, Kick Off, Manager Career and Crossing Practice. The top bar includes Controls, Settings and Exit, and a shortcut continues the latest career. Career cards show the fixture, club crests, the created player's 3D portrait, ratings, news, table and season target.
 - The squad pitch has eleven starter cards and seven reserves. Select a card and move focus to compare player attributes. Manager Career allows compatible starter and reserve swaps.
-- The 3D player generator builds sculpted faces with eyelids, irises, eyebrows, lips, noses and hair. Models have tapered limbs, articulated joints, individual finger shapes, boots, trim and kit graphics. The creator uses denser geometry and two lights.
+- Close-up models use denser faces with blinking and expressions. Match models use lighter heads and lower detail at distance.
 
 ## Match day
 
@@ -45,7 +50,7 @@
 - Rules include goals, own goals, throw-ins, goal kicks, corners, offside on reception, fouls, free kicks, penalty placement, cautions and second-yellow dismissals. See BUGS.md for simplifications.
 - Live reports include individual ratings, goals, assists, shots, shots on target, pass accuracy, tackles, interceptions, expected goals and assists and metres covered. The timeline records goals, cards and substitutions.
 - Six adjustable live cameras and a six-second slow-motion replay buffer with three replay angles. Replays restore the field, score and camera without replaying simulation events.
-- Procedural kit details, body scaling, articulated locomotion, head and foot movement, tackling, goalkeeping, aerial actions and celebrations. Stadium details include changing crowd density, dugouts, technical areas, roof trusses, skyline, pitch markings, nets and floodlights. Crowd sound responds to play. Menu, step, ball, whistle, post and save cues are synthesized.
+- Kit details, body scaling, articulated locomotion, head and foot movement, tackling, goalkeeping, aerial actions and celebrations. Stadium details include changing crowd density, dugouts, technical areas, roof trusses, skyline, pitch markings, nets and floodlights. Crowd sound responds to play. Menu, step, ball, whistle, post and save cues are synthesized.
 - Graphics, volume, fullscreen, frame cap and camera zoom settings persist. Keyboard, mouse menus and Xbox-layout mappings are available.
 
 ## Careers and league

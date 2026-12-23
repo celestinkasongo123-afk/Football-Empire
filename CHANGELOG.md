@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0
+
+Footballers
+- Replaced the assembled body parts with one skinned athlete: real anatomy, 12 face shapes, draped shirts and shorts, boots, gloves and hands. Nearby and distant models share the same rig.
+- Added nine haircuts, eight hair colours, six boots and six facial hair options to the creator. Older saves keep their look and older builds can still read the original fields.
+- Kits carry a sponsor or national number, crest, names, numbers, side panels, hems and sock trim in six patterns. Cloth has its own lighting and moves at speed.
+- Rebuilt running, striking, tackling, goalkeeping and celebration poses on the new rig.
+
+Match
+- Added a sweeping two-tier bowl with a floodlit roof edge, LED ribbons, a denser animated crowd, flags, mown stripes and grass blades. Each venue keeps its own shape.
+- Added trees, a clubhouse, masts and equipment around the practice pitch.
+- Reframed all live cameras lower and closer. Replays follow the players around the ball and hide anyone blocking the lens.
+- New installs start at night. Saved settings are unchanged.
+- Quick matches use the named squads of both clubs.
+
+Interface
+- Redrew every screen with one shared set of panels, tables, tiles, icons and button hints.
+- Player portraits are rendered from the match model on cards, line-ups, reports and transfers.
+- Added a goal card, a match timeline, two-team stat bars, a cup bracket, flags for national teams and a player of the match card.
+- Q and E or the bumpers move between tabs on every page that has them.
+
 ## 0.6.9
 
 - Synchronized background leagues before the new season opener and when loading an older opening-round save. Improved overseas offer details and scouting feedback.

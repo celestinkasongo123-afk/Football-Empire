@@ -77,7 +77,13 @@ void vertex() {
 	float loose = COLOR.g * flutter;
 	if (loose > .001) {
 		float wave = sin(VERTEX.y * 23. + VERTEX.x * 9. - TIME * 17.) + .6 * sin(VERTEX.x * 31. + VERTEX.z * 14. + TIME * 23.);
-		VERTEX += NORMAL * wave * loose * .0042;
+		// Cloth and its turned-in lining face opposite ways, so both move along a
+		// shared direction. Following the normal let the lining swing into view.
+		int piece = int(round(COLOR.r * 50.)) / 5;
+		bool sleeve = piece == 0 && COLOR.b > .5;
+		float middle = piece == 1 ? sign(VERTEX.x) * .10 : 0.;
+		vec3 away = sleeve ? vec3(0., 0., 1.) : normalize(vec3(VERTEX.x - middle, 0., VERTEX.z + .0001));
+		VERTEX += away * wave * loose * .0042;
 		VERTEX.z += loose * .010 * (1. + .4 * wave);
 	}
 }

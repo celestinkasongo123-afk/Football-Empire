@@ -86,3 +86,26 @@ During a shootout the match clock stops. The root advances game/shootout.gd on t
 Club cup history lives in optional club_results arrays inside season brackets. Resolution snapshots the club, score and personal contributions in player perspective. The history view filters by player ID across competitions and seasons. Simulated contributions use a separate seeded generator so bracket outcomes remain unchanged.
 
 Universe.preseason advances background schedules through the day before the new opening fixture. Both rollover and week-one reload use the same date cutoff. Universe.assessment supplies one blocking reason or a deal. The contract preview and signing use the same calculation.
+
+## Version 0.7.0
+
+- `world/athlete.gd` keeps the public API the match uses (`setup`, `animate`, `action`, `locomotion`) and drives a 27-bone Skeleton3D. Joints stay available as plain Node3D pivots (`thighs`, `knees`, `shoulders`, `head`). Code that moves pivots directly must call `follow()` afterwards, or the visible body stays still. `game/cameras.gd` does this in replays.
+- `world/athlete_look.gd` resolves tone, face, hair, whiskers and materials from the profile and caches meshes and textures. `world/shaders/` holds the kit, head, limb and hair shaders. Kits are painted per pixel from `data/prints.json` and `data/letters.json`.
+- The finished meshes and textures live in `art/athlete/`. `tools/athlete/README.md` explains how to rebuild them. The game and the Windows export never need Python or Blender.
+- `world/stadium.gd` places `pitch.gd`, `bowl.gd` and `crowd.gd`. Venue 6 uses `training.gd` instead of stands. Conditions index into the LOOK table.
+- Optional roster keys `cut`, `boot`, `beard`, `look` and `hair_colour` extend the original `hair`, `boots`, `style` and `skin`. `career.gd` drops values outside LOOKS on load. The original fields always hold the nearest old value, so save version 4 is unchanged.
+- `ui/style.gd` owns colours, text, panels, icons and button glyphs. `ui/action.gd` (buttons), `ui/tile.gd` (tiles and tabs), `ui/table.gd` (lists), `ui/paint.gd` (custom drawing), `ui/prompts.gd` (button hints) and `ui/flag.gd` build on it. `ui/faces.gd` renders and caches portraits, one at a time, and `ui/face.gd` shows them. Without a window it does nothing.
+- `ui/matchday.gd` draws the match HUD, preview, pause, replay and result screens. `main.gd` still owns navigation and page names, which the tests rely on.
+- UI is drawn on a 1920 × 1080 canvas. Compatibility has no 2D antialiasing, so slanted edges are feathered in `ui/style.gd`.
+
+### Merging 0.7.0 with other work
+
+This version replaces systems rather than adding beside them. Start from this branch and apply newer work on top of it. Copying older versions of these files over it will break players or menus.
+
+1. Keep these together: `world/athlete.gd`, `world/athlete_look.gd`, `world/shaders/`, `art/athlete/` with its `.import` files, `data/letters.json`, `data/prints.json`.
+2. Keep these together: `world/stadium.gd`, `world/pitch.gd`, `world/bowl.gd`, `world/crowd.gd`, `world/training.gd`, `game/cameras.gd`.
+3. Keep these together: `main.gd`, everything in `ui/`, `game/shootout.gd`, the LOOKS check in `career/career.gd` and the `club` value in `game/kits.gd`.
+4. Keep the updated tests: `cameras_test`, `settings6`, `kits` and `athlete_test` describe the new behaviour. `tests/screens.gd` is new.
+5. Take gameplay and career changes from the other side by hand where both sides edited `main.gd`, `game/match.gd` or `career/career.gd`.
+6. Stay on Godot 4.7.2. The first open re-imports the art and can take a minute.
+7. Run `tests/run.sh`, then `tests/screens.gd` on a display, and compare the screens.

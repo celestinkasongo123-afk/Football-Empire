@@ -1,20 +1,22 @@
-# Football Empire 0.6.9
+# Football Empire 0.7.0
+
+**New look** — Footballers, kits, stadiums, cameras and every menu were rebuilt in this version. Matches now start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
 **Overseas transfers** — Open World football, select another league and choose Scouting. Check why a club is unavailable or open its wage offer to compare terms before signing. Overseas leagues now catch up before your new season opener.
 
-**Player Career** — Open World football → Cup competitions → Club cup record to review domestic and Champions League ties across seasons and transfers. G and A track goals and assists. Older saves start tracking from the next tie.
+**Player Career** — Open World football → Cups → Club cup record to review domestic and Champions League ties across seasons and transfers. G and A track goals and assists. Older saves start tracking from the next tie.
 
 **Knockout matches** tied after regulation continue through two 15-minute periods. If still level, the camera moves behind the taker for a 3D shootout. Choose Left, Centre or Right to shoot and dive on alternating kicks. Use arrows or the D-pad and confirm with Enter or A. Five kicks per side are followed by sudden death if necessary. Shootout goals are separate from player totals.
 
-**Existing footballers** — Open Player Career, select New Career + if you already have saves, then choose Existing player on the left. Choose from 33 outfield players. The list uses partial December 2025 Wikidata records. Player file shows source history separately from game ratings. To create a custom player instead, cycle the club and choose Continue. Existing saves retain their original players.
+**Existing footballers** — Open Player Career, start a new career if you already have saves, then choose Registered players on the left. Choose from 33 outfield players. The list uses partial December 2025 Wikidata records. Player file shows source history separately from game ratings. To create a custom player instead, cycle the club and choose Continue. Existing saves retain their original players.
 
-**Match duration** — Settings → Next match cycles through 3, 6, 9 and 12 minutes. Changes take effect at the next kickoff.
+**Match duration** — Settings → Matchday → Match length cycles through 3, 6, 9 and 12 minutes. Changes take effect at the next kickoff.
 
-**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cup competitions to browse each draw and International record for senior or U18 appearances. When selected, choose International on the dashboard, then Play cup match before advancing the league. The game simulates skipped matches and U18 fixtures. The World Cup runs at rounds 8, 14 and 22.
+**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cups to browse each draw and International record for senior or U18 appearances. When selected, choose International on the dashboard, then Play cup match before advancing the league. The game simulates skipped matches and U18 fixtures. The World Cup runs at rounds 8, 14 and 22.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 
-Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and mixed squads or a fictional league system. The game uses original procedural models, match animation, stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
+Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose a world with real clubs and mixed squads or a fictional league system. The game uses footballers built from CC0 anatomy with original kits, code-driven match animation, original stadium geometry, synthesized cues, generated menu artwork and OFL fonts.
 
 ## Windows download
 
@@ -22,11 +24,11 @@ Single-player 3D football prototype built with Godot 4.7.2 and GDScript. Choose 
 
 ## Play
 
-On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The executable is unsigned. From source run `godot --path .` at the repository root. Use F11 for fullscreen. Navigate with arrows, D-pad or left stick. Enter or A selects. Esc or B goes back. Start pauses the match. Text entry requires a keyboard.
+On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The executable is unsigned. From source run `godot --path .` at the repository root. Use F11 for fullscreen. Navigate with arrows, D-pad or left stick. Enter or A selects. Esc or B goes back. Q and E or the bumpers switch tabs. Button hints at the bottom of each screen follow the device you used last. Start pauses the match. Text entry requires a keyboard.
 
 **Crossing Practice** opens eight plays from alternating wings. Use L or X on the starting spot to cross immediately, or move first to pick your angle. Follow the attack for up to seven seconds. Your teammate can attempt a header or volley. The drill counts completed crosses and goals separately and does not change your career.
 
-**Start another career** by choosing Player Career or Manager Career, then **New Career +** above your save list. With no saves you go straight to club selection. Cycle the league and club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
+**Start another career** by choosing Player Career or Manager Career, then the new career button beside your save list. With no saves you go straight to club selection. Cycle the league and club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
 
 **World football** tracks 14 real leagues together or all three fictional leagues together. Browse tables, fixtures, historical results and overseas deals through Scouting. Open Player archive to search historical records by name or country. Try “Congo DR”. These records do not establish current squad membership.
 
@@ -75,6 +77,8 @@ Install the matching official Windows x86_64 templates first for export. Bundle 
 mkdir -p build/shots
 XDG_DATA_HOME=$(mktemp -d) FE_TEST=1 FE_CAPTURE="$PWD/build/shots" godot --resolution 1920x1080 --audio-driver Dummy --script tests/flow.gd
 ```
+
+`tests/screens.gd` captures every screen in one run. Set `FE_VIEWS=home,squad,hud` to pick some of them.
 
 For the crossing drill screenshots, repeat the capture command with `tests/practice.gd`. Use `tests/world6.gd`, `tests/archive6.gd` and `tests/slots6.gd` for the world and career screens. Use the same clean user data setup with `FE_FRAMES` pointing to an empty folder for `tests/record.gd` or `tests/record_cross.gd`. Encode the resulting numbered JPEGs at 20 frames per second.
 
