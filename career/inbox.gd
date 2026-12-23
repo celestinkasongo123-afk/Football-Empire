@@ -16,7 +16,7 @@ static func send(c,key,title,body,link):
 	if p.mail.size()>40: p.mail.pop_back()
 
 static func update(c):
-	if c.mode!="player" or c.background: return
+	if c.mode!="player" or c.background or c.Contract.unattached(c): return
 	var p=c.squad()[9]
 	if c.week in [3,14] and not c.offers.is_empty():
 		send(c,"deadline","Last round to decide","%d offer%s after this league match."%[c.offers.size()," expires" if c.offers.size()==1 else "s expire"],"Offers")

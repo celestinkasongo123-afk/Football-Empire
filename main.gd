@@ -46,6 +46,7 @@ var since_replay := 99.0
 var automatic := false	# the replay on screen started by itself
 var breather := 0.0	# short pause before play goes on after a replay
 var tactics_ui = preload("res://ui/tactics.gd").new()
+var contract_ui = preload("res://ui/contract.gd").new()
 const Styles = preload("res://game/styles.gd")
 var interval_seen := false
 var career = preload("res://career/career.gd").new()
@@ -55,6 +56,9 @@ var selection = preload("res://ui/selection.gd").new()
 var match_ids = [36,37]
 
 func club_kit():
+	if career.Contract.unattached(career):
+		# Plain training clothes while there is no club.
+		return {"shirt":Color("39414f"),"trim":Color("c9d2df"),"shorts":Color("1c222d"),"socks":Color("39414f"),"pattern":"plain","cut":0}
 	var id = career.kit_id(career.club_id)
 	return Kits.pair(id,id+1)[0]
 
@@ -321,6 +325,11 @@ var launch = preload("res://ui/launch.gd").new()
 
 func hub(tab="Central"):
 	# A new season opens with the new kits, once.
+	if tab in ["Central","Squad"] and career.Contract.unattached(career):
+		if not career.squad()[9].unsigned.get("seen",true):
+			contract_ui.ended(self)
+			return
+		tab = "Central"
 	if tab=="Central" and launch.due(career):
 		launch.open(self)
 		return
@@ -354,6 +363,9 @@ func start_game(mode,show_intro=false,fixture={}):
 	var national = fixture.has("country")
 	var academy = fixture.get("academy",false)
 	var trial = fixture.get("trial",false)
+	if mode=="player" and career.Contract.unattached(career) and fixture.is_empty():
+		hub()
+		return
 	if mode=="player" and not national and not academy and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
@@ -363,7 +375,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		mode = "quick"
 	match_ids = selection.sides.duplicate()
 	if mode!="quick":
-		match_ids = [career.kit_id(career.club_id),career.kit_id(career.opponent_id())]
+		match_ids = [career.kit_id(fixture.get("free",career.club_id)),career.kit_id(career.opponent_id())]
 	if not fixture.is_empty(): match_ids[1] = fixture.id
 	home_name = selection.name_for(match_ids[0])
 	rival = selection.name_for(match_ids[1])
@@ -387,7 +399,13 @@ func start_game(mode,show_intro=false,fixture={}):
 	var away = mode!="quick" and career.fixtures()[0][0]!=career.club_id
 	if not fixture.is_empty():
 		away = fixture.away
-		if trial:
+		if fixture.has("free"):
+			# A free agent plays with the hopefuls against the club's first team.
+			var host: int = fixture.free
+			game.lineup = career.Contract.trial_side(career,host)+career.rosters[host].slice(0,11).duplicate(true)
+			home_name = "Triallists"
+			rival = career.CLUBS[host]
+		elif trial:
 			# The pro joins the academy side against the first team, whose number
 			# ten is taken by a reserve.
 			var first_team = career.squad().slice(0,11)
@@ -417,7 +435,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.set_meta("stage",matchday.round_label(self,mode))
 	if not national and not drill:
 		var host_id = match_ids[int(away)]
-		var host_name = career.club if trial else rival if away else home_name
+		var host_name = career.CLUBS[fixture.get("free",career.club_id)] if trial else rival if away else home_name
 		game.set_meta("ground_profile",preload("res://world/grounds.gd").profile(career.Universe.keys[host_id],host_name,academy))
 		game.set_meta("home_colour",Kits.strip(host_id,0).shirt)
 	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false)
@@ -643,6 +661,9 @@ func result(home,away,goals,assists):
 		if cup_fixture.get("youth",false):
 			preload("res://career/cups.gd").youth_fixture(career,[home,away,goals,assists])
 			career._save()
+		elif cup_fixture.has("free"):
+			game.performance(9)
+			career.Contract.trial_result(career,cup_fixture.free,game.stats[9])
 		elif cup_fixture.get("trial",false):
 			Academy.trial_result(career,game.stats[9])
 		elif cup_fixture.cup:

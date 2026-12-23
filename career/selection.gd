@@ -8,6 +8,7 @@ const COVER = {
 }
 
 static func _status(c, p: Dictionary) -> String:
+	if p.has("unsigned"): return "Free agent"
 	if p.age < 18 and p.get("stage",1) == 0: return "Academy"
 	if c.trust < 25: return "Reserve"
 	if c.trust < 35: return "Fringe"
@@ -35,7 +36,9 @@ static func plan(c) -> Dictionary:
 			best = value
 			decision.reserve = i
 	var absent := ""
-	if decision.status == "Academy":
+	if decision.status == "Free agent":
+		absent = "Without a club"
+	elif decision.status == "Academy":
 		absent = "Earn a first team offer through Academy or graduate at 18"
 	elif p.get("suspension",0) > 0:
 		absent = "Serving a suspension"

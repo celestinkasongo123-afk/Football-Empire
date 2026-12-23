@@ -113,7 +113,7 @@ static func resolve(c,key,cup,score=[],pens=[]):
 			row.append(kicks)
 		winners.append(winner)
 		international(c,key,cup,a,b,home,away,winner[0],score)
-		if c.mode=="player" and key not in NATIONAL and c.club in [a[0],b[0]]:
+		if c.mode=="player" and key not in NATIONAL and c.club in [a[0],b[0]] and not c.Contract.unattached(c):
 			club_result(c,key,cup,row,score)
 		cup.games.append(row)
 	cup.teams = winners

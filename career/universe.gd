@@ -197,7 +197,9 @@ static func terms(c,key,n):
 static func assessment(c,key,n):
 	if c.mode!="player" or not c.world.has(key): return {"reason":"Unavailable"}
 	if c.signed: return {"reason":"Already signed"}
-	if not c.Market.open(c): return {"reason":"Window closed"}
+	var free: bool = c.Contract.unattached(c)
+	if not c.Market.open(c) and not free: return {"reason":"Window closed"}
+	if not c.Contract.agreed(c).is_empty(): return {"reason":"Pre-contract signed"}
 	var w = c.world[key]
 	var p = c.squad()[9]
 	if n not in range(w.rosters.size()): return {"reason":"Unavailable"}
@@ -206,13 +208,13 @@ static func assessment(c,key,n):
 	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-4: return {"reason":"Rating / form"}
 	var base = maxi(1000,roundi(c.skill*c.skill*(1+c.form/10)))
 	# The selling club values the remaining contract independently of the buyer.
-	var price = base*100*c.years
+	var price = 0 if free else base*100*c.years
 	var resources = clampf(w.budgets[n]/10000000.0,0.4,2.0)
 	var need = clampf((c.skill-rival.rating)/20.0,-0.5,1.0)
 	var wage = maxi(1000,50*roundi(base*(0.6+0.4*resources+0.25*need)/50.0))
 	if price+wage*4>w.budgets[n]: return {"reason":"Club budget"}
 	if (w.season-1)*365+day(w.league_id,w.week,n)<(c.season-1)*365+day(c.league_id,c.week,c.club_id)-10: return {"reason":"Calendar gap"}
-	return {"deal":{"wage":wage,"fee":price,"bonus":wage*4}}
+	return {"deal":{"wage":wage,"fee":price,"bonus":wage*(6 if free else 4)}}
 
 static func move(c,key,n):
 	var deal = terms(c,key,n)
@@ -234,6 +236,7 @@ static func move(c,key,n):
 	pro.erase("coach_review")
 	pro.erase("promise")
 	pro.erase("listed")
+	c.Contract.settled(c)
 	if old.legacy.get("lifetime",{}).has(pro.id):
 		if c.legacy.is_empty():
 			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}

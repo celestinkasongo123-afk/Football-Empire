@@ -272,7 +272,7 @@ func _score_bug(a):
 	var g = a.game
 	var codes = a.score_codes(a.home_name,a.rival)
 	if a.cup_fixture.has("country"): codes = [a.Kits.NATIONAL[a.home_name].left(3),a.Kits.NATIONAL[a.rival].left(3)]
-	elif a.cup_fixture.get("trial",false): codes = ["U18","1ST"]
+	elif a.cup_fixture.get("trial",false): codes = ["TRI" if a.cup_fixture.has("free") else "U18","1ST"]
 	var label = competition(a)
 	if round_label(a)!="": label += "   •   "+round_label(a)
 	var mode = a.brand.get("layout",0)
@@ -547,7 +547,11 @@ func _outcomes(a):
 	var row = a.game.stats[9]
 	var facts = []
 	var reward = ""
-	if a.cup_fixture.get("trial",false):
+	if a.cup_fixture.has("free"):
+		var said = a.career.squad()[9].trial_report
+		facts = [["Rating x 10",roundi(said.rating*10),68],["Goals, assists",said.involved,1]]
+		reward = "CONTRACT OFFER" if said.passed else "NO OFFER"
+	elif a.cup_fixture.get("trial",false):
 		var report = a.Academy.record(a.career).trials[a.career.season]
 		facts = [["Passes",report.passes,5],["Stops",report.stops,2],["Goals, assists",report.goals+report.assists,1]]
 		reward = "+%d TRUST"%report.trust+("   +3 MERIT" if report.passed else "")

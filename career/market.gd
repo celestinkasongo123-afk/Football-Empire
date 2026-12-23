@@ -16,10 +16,16 @@ static func open(c) -> bool:
 	return c.week <= 3 or c.week in [12,13,14]
 
 static func windows(c) -> void:
+	if c.Contract.unattached(c):
+		# Players without a club can sign at any time.
+		c.signed = false
+		if c.week in [1,12]: _ai_exchanges(c)
+		c.Contract.scout(c)
+		return
 	if not open(c):
 		c.offers = []
 	elif c.week == 12 or c.week == 1:
-		c.signed = c.mode=="player" and c.squad()[9].has("loan")
+		c.signed = c.mode=="player" and (c.squad()[9].has("loan") or c.week==1 and c.squad()[9].get("joined",0)==c.season)
 		if c.week == 12 or c.season > 1:
 			_ai_exchanges(c)
 		recruit(c)
@@ -31,7 +37,7 @@ static func salary(c, team: int) -> int:
 
 static func recruit(c) -> void:
 	c.offers = []
-	if c.mode != "player" or c.signed or not open(c):
+	if c.mode != "player" or c.signed or not open(c) or not c.Contract.agreed(c).is_empty():
 		return
 	var youth = c.squad()[9].age<18 and c.squad()[9].get("stage",1)==0
 	var record = c.squad()[9].get("academy",{})
@@ -64,7 +70,8 @@ static func recruit(c) -> void:
 		c.Legacy._story(c,"%s are tracking %s after %d academy appearances."%[c.CLUBS[c.offers[0].club],c.squad()[9].name,record.apps])
 
 static func accept(c, index: int,years=0,incentive=false) -> bool:
-	if c.mode != "player" or c.signed or not open(c) or index < 0 or index >= c.offers.size():
+	var free: bool = c.Contract.unattached(c)
+	if c.mode != "player" or c.signed or not (open(c) or free) or index < 0 or index >= c.offers.size():
 		return false
 	var offer=c.offers[index]
 	if years==0: years=offer.years
@@ -90,6 +97,11 @@ static func accept(c, index: int,years=0,incentive=false) -> bool:
 	c.trust = 50
 	c.signed = true
 	c.offers = []
+	if free:
+		c.Pathway.milestone(c,"Signed as a free agent")
+		c.Legacy.ready(c)
+		c.Legacy._story(c,"%s find %s without a club and sign the %s on a free."%[c.club,c.squad()[9].name,c.squad()[9].position])
+	c.Contract.settled(c)
 	return true
 
 static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:

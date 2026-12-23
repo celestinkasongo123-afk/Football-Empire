@@ -145,20 +145,24 @@ func drill(a,index):
 	a.career.train(index)
 	development(a)
 
-func transfers(a,note=""):
+func transfers(a,note="",later=false):
 	var c = a.career
 	a.clear("club")
 	a.header("Transfers    /    "+(note if note!="" else "Window open" if Market.open(c) else "Window closed"))
 	var player = c.mode=="player"
-	if player: _contract(a,c)
+	if player: _contract(a,c,later)
 	else: _business(a,c)
 	a.button("Back",930,a.hub,94,330,72)
 	a.button("World scouting",930,a.global_ui.show_panel.bind(a,1,3),442,330,72).mark = "globe"
 	a.button("Free agents",930,agents.bind(a),790,330,72).mark = "people"
-	a.button("Transfer log",930,log_screen.bind(a),1138,330,72).mark = "file"
+	# In the last year both lists can be open: moves now, and free moves later.
+	if player and c.offers.size() and c.Contract.suitors(c).size():
+		var other = a.button("Offers for now" if later else "Next season    /    %d"%c.Contract.suitors(c).size(),930,transfers.bind(a,"",not later),1138,330,72)
+		other.mark = "calendar"
+	else: a.button("Transfer log",930,log_screen.bind(a),1138,330,72).mark = "file"
 	if player: a.button("My agent",930,pathway.bind(a,2),1486,340,72).mark = "talk"
 
-func _contract(a,c):
+func _contract(a,c,later=false):
 	var p = c.squad()[9]
 	a.panel(94,214,640,698,"Contract",c.club)
 	var tone = a.home.tone_of(a)
@@ -170,41 +174,45 @@ func _contract(a,c):
 		Style.text(s,"%s   •   Age %d   •   %.1f OVR"%[p.position,p.age,c.skill],Rect2(29,80,390,34),26,SOFT)
 		Style.text(s,money(c.wage),Rect2(28,126,260,60),58,LIME,true)
 		var used = Style.measure(money(c.wage),58,true)
-		Style.text(s,"a week",Rect2(40+used,140,120,40),26,SOFT))
+		Style.text(s,"last wage" if c.Contract.unattached(c) else "a week",Rect2(40+used,140,140,40),26,SOFT))
 	a.follow_faces(plate)
-	a.stats(122,508,590,270,[["Seasons left",c.years],["Career earnings",millions(c.earnings)],["Manager trust",c.trust],["Club budget",millions(c.budgets[c.club_id])]],2)
+	a.stats(122,508,590,270,[["Seasons left","None" if c.Contract.unattached(c) else "Last one" if c.years==1 else c.years,Style.GOLD if c.years==1 else LIME],["Career earnings",millions(c.earnings)],["Manager trust",c.trust],["Club budget",millions(c.budgets[c.club_id])]],2)
 	var bonus = p.get("incentive",{})
 	if not bonus.is_empty():
 		a.home.type(a,"Bonus %s   •   %s   •   %d of 3 ratings   •   round %d of 6"%[money(bonus.reward),bonus.status.to_lower(),bonus.hits,bonus.rounds],122,770,22,584,Style.GOLD)
-	var extend = a.button("Extend contract",806,renew.bind(a),122,584,78)
-	extend.strong = true
-	extend.disabled = c.signed or c.years>=3
-	if extend.disabled:
-		extend.text = "Contract runs three seasons" if c.years>=3 else "Contract signed this window"
-		a.first = null
-	a.panel(752,214,1074,698,"Offers","Windows open in rounds 1–3 and 12–14")
+	var step = a.contract_ui.action(a)
+	var extend = a.button(step[0],806,step[1],122,584,78)
+	extend.strong = step[2]
+	extend.disabled = not step[2]
+	if extend.disabled: a.first = null
+	var free = c.Contract.unattached(c)
+	a.panel(752,214,1074,698,"Offers","New offers every round" if free else "Windows open in rounds 1–3 and 12–14")
+	if a.contract_ui.next_season(a,c,later): return
 	if c.offers.is_empty():
 		a.paint(752,274,1074,630,func(s):
 			Style.icon(s,"transfer",Vector2(537,220),130,Color(SOFT,.55))
 			Style.text(s,"NO OFFERS RIGHT NOW",Rect2(40,310,994,60),48,WHITE,true,Style.CENTRE)
-			Style.text(s,"Good form brings clubs back in the next window.",Rect2(40,370,994,40),28,SOFT,false,Style.CENTRE))
+			Style.text(s,"Wait a round, or earn one in a trial match." if free else "Good form brings clubs back in the next window.",Rect2(40,370,994,40),28,SOFT,false,Style.CENTRE))
+	# Free agents can have three offers at once.
+	var high = 292.0 if c.offers.size()<3 else 202.0
 	for i in c.offers.size():
 		var offer = c.offers[i]
-		var card = a.home.tile(a,776,280+i*308,1026,292,review.bind(a,i))
+		var card = a.home.tile(a,776,280+i*(high+(16 if high>250 else 8)),1026,high,review.bind(a,i))
 		var index = a.home.index_of(a,offer.club)
 		var rank = c.standings().map(func(r):return r.name).find(c.CLUBS[offer.club])+1
 		card.accessibility_name = "Offer from %s, %s a week"%[c.CLUBS[offer.club],money(offer.wage)]
 		card.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
-			a.home.paint_crest(s,index,Rect2(34,44,184,196))
+			if high<250: s.draw_set_transform(Vector2(0,-24))
+			a.home.paint_crest(s,index,Rect2(34,44,184,196) if high>250 else Rect2(56,48,142,150))
 			Style.text(s,c.CLUBS[offer.club].to_upper(),Rect2(256,26,560,62),56,ink,true)
 			Style.text(s,"%s in the table"%a.home.ordinal(rank).to_lower(),Rect2(258,84,500,34),27,quiet)
 			for k in 4:
 				var x = 258+k*184
 				Style.text(s,["Weekly wage","Contract","Signing bonus","Transfer fee"][k],Rect2(x,142,176,30),22,quiet)
-				Style.text(s,[money(offer.wage),"%d seasons"%offer.years,money(offer.bonus),millions(offer.fee)][k],Rect2(x,172,172,48),38,(ink if active else LIME) if k==0 else ink,true)
-			Style.text(s,"REVIEW OFFER",Rect2(258,234,400,38),32,ink if active else LIME,true)
-			Style.chevron(s,Vector2(982,146),20,ink if active else LIME,5)
+				Style.text(s,[money(offer.wage),plural(offer.years,"season"),money(offer.bonus),"Free" if free else millions(offer.fee)][k],Rect2(x,172,172,48),38,(ink if active else LIME) if k==0 else ink,true)
+			if high>250: Style.text(s,"REVIEW OFFER",Rect2(258,234,400,38),32,ink if active else LIME,true)
+			Style.chevron(s,Vector2(982,high*.5+(0 if high>250 else 24)),20,ink if active else LIME,5)
 		if i==0:
 			a.first = card
 			card.grab_focus()
@@ -338,8 +346,8 @@ func _terms(a,c,id,club_name,offer,x,w,note):
 		Style.text(s,club_name,Rect2(682*k,94,330*k,34),27,WHITE,false,Style.CENTRE)
 		var now = c._strength(c.club_id)
 		var rows = [["Weekly wage",money(c.wage),money(offer.wage),signi(offer.wage-c.wage)],
-			["Seasons",str(c.years),str(offer.years),signi(offer.years-c.years)],
-			["Signing bonus","–",money(offer.bonus),1],["Transfer fee","–",millions(offer.fee),0]]
+			["Seasons","–" if c.Contract.unattached(c) else str(c.years),str(offer.years),signi(offer.years-(0 if c.Contract.unattached(c) else c.years))],
+			["Signing bonus","–",money(offer.bonus),1],["Transfer fee","–",millions(offer.fee) if offer.fee else "Free",0]]
 		if offer.get("reward",0)>0: rows[2][2] += " + "+money(offer.reward)
 		var next = c._strength(offer.club) if offer.has("club") else offer.strength
 		rows.append(["Squad rating","%.1f"%now,"%.1f"%next,signi(roundi((next-now)*10))])
@@ -363,9 +371,6 @@ func sign_offer(a,index,years=0,incentive=false):
 		transfers(a,"Contract signed. Meet your new team in Squad.")
 	else:
 		transfers(a,"This offer has expired.")
-
-func renew(a):
-	transfers(a,"Contract extended." if a.career.renew() else "An extension is unavailable under the current contract.")
 
 func log_screen(a):
 	a.clear("offer")
@@ -656,6 +661,8 @@ func act(a,callback,tab):
 func pathway(a,tab=0,page=0):
 	var c = a.career
 	var p = c.squad()[9]
+	# There is no manager to see without a club.
+	if tab==1 and c.Contract.unattached(c): tab = 2
 	a.clear("club")
 	a.home.base(a,true)
 	var strip = []
@@ -765,7 +772,7 @@ func _agent(a,c,p):
 		Style.text(s,money(c.wage),Rect2(28,150,300,60),58,LIME,true)
 		Style.text(s,"a week",Rect2(30,208,200,32),25,SOFT))
 	a.follow_faces(card)
-	a.stats(122,556,590,250,[["Seasons left",c.years],["Career earnings",millions(c.earnings)],["Reputation","%d / 100"%Pathway.reputation(c)],["Offers",c.offers.size()]],2)
+	a.stats(122,556,590,250,[["Seasons left","None" if c.Contract.unattached(c) else "Last one" if c.years==1 else c.years,Style.GOLD if c.years==1 else LIME],["Career earnings",millions(c.earnings)],["Reputation","%d / 100"%Pathway.reputation(c)],["Offers",c.offers.size()]],2)
 	a.button("Transfer centre",824,transfers.bind(a),112,604,70).mark = "transfer"
 	if p.has("loan"):
 		var loan = p.loan
@@ -782,12 +789,23 @@ func _agent(a,c,p):
 		if loan.has("end") and loan.minutes>=180:
 			a.button("Extend to the end of the season",656,act.bind(a,c.Terms.extend.bind(c),2),770,1038,80).strong = true
 		return
+	if c.Contract.unattached(c):
+		a.panel(752,214,1074,698,"Free agent","Sign at any time")
+		var ways = [["REVIEW OFFERS",plural(c.offers.size(),"offer")+" this round","transfer",transfers.bind(a)],["TRIAL MATCHES","Earn an offer in 30 minutes","whistle",a.contract_ui.trials.bind(a)],
+			["CLUBS ABROAD","No transfer fee, no window","globe",a.global_ui.show_panel.bind(a,1,3)],["TRAIN ALONE","Keeps you fit while you wait","cone",development.bind(a)]]
+		for i in ways.size():
+			var way = a.home.tile(a,770,286+i*144,1038,128,ways[i][3])
+			way.title = ways[i][0]
+			way.note = ways[i][1]
+			way.mark = ways[i][2]
+			way.px = 44
+		return
 	a.panel(752,214,1074,698,"Next move","Windows open in rounds 1–3 and 12–14")
-	if c.signed or a.Academy.active(c):
+	if c.signed or not c.Contract.agreed(c).is_empty() or a.Academy.active(c):
 		a.paint(752,274,1074,600,func(s):
 			Style.icon(s,"clock",Vector2(537,200),130,Color(SOFT,.55))
 			Style.text(s,"NO MOVES FOR NOW",Rect2(40,300,994,60),50,WHITE,true,Style.CENTRE)
-			Style.text(s,"Your agent waits during academy football and after a signing.",Rect2(40,362,994,40),27,SOFT,false,Style.CENTRE))
+			Style.text(s,"You join %s in the summer."%c.CLUBS[c.Contract.agreed(c).club] if not c.Contract.agreed(c).is_empty() else "Your agent waits during academy football and after a signing.",Rect2(40,362,994,40),27,SOFT,false,Style.CENTRE))
 		return
 	if p.get("listed",false):
 		a.paint(770,282,1038,96,func(s):
@@ -889,7 +907,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
@@ -914,6 +932,7 @@ func open_mail(a,m):
 	m.read = true
 	a.career._save()
 	if m.link=="Offers": transfers(a)
+	elif m.link=="Contract": a.contract_ui.talks(a)
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)
 	else: pathway(a,2 if m.link=="Agent" else 1)

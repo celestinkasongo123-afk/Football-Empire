@@ -2,6 +2,7 @@ extends RefCounted
 const Inbox=preload("res://career/inbox.gd")
 const Terms=preload("res://career/terms.gd")
 const Pathway=preload("res://career/pathway.gd")
+const Contract=preload("res://career/contract.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -208,16 +209,9 @@ func accept_offer(index: int,years_requested=0,incentive=false) -> bool:
 	return true
 
 func renew() -> bool:
-	if mode != "player" or signed or years >= 3:
+	if not Contract.can_talk(self) or Contract.begin(self).status!="Open":
 		return false
-	years = 3
-	squad()[9].erase("listed")
-	wage = maxi(wage, Market.salary(self, club_id))
-	earnings += wage * 2
-	offers = []
-	signed = true
-	_save()
-	return true
+	return Contract.extend(self,Contract.lengths(self).back())
 
 func _reset_table() -> void:
 	table = []
@@ -409,13 +403,15 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		results.append("%s   %d – %d   %s" % [CLUBS[a], left, right, CLUBS[b]])
 		archive.append([season, week, a, b, left, right])
 	if mode == "player":
-		earnings += wage * 2 + (wage / 4) * personal + wage / 10
+		var free: bool = Contract.unattached(self)
+		if free: Contract.wait(self)
+		else: earnings += wage * 2 + (wage / 4) * personal + wage / 10
 		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
-		Terms.advance(self,minutes,performance)
+		if not free: Terms.advance(self,minutes,performance)
 		if stats.size()==22: preload("res://career/challenge.gd").settle(self,stats[9])
-		Inbox.advance(self,minutes)
+		if not free: Inbox.advance(self,minutes)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
 			form = lerpf(form, performance, 0.3)
@@ -423,7 +419,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
 		var pro = squad()[9]
 		pro.suspension = 1 if stats.size()==22 and stats[9].get("reds",0)>0 else maxi(0,pro.get("suspension",0)-1)
-		fitness = clampi(fitness + 2, 45, 100)
+		if not free: fitness = clampi(fitness + 2, 45, 100)
 		squad()[9].fitness = fitness
 		goals += personal
 		assists += created
@@ -452,6 +448,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Market.windows(self)
 	preload("res://career/free_agents.gd").advance(self)
 	preload("res://career/graduates.gd").rotate(self)
+	Contract.update(self)
 	Inbox.update(self)
 	_save()
 
@@ -499,11 +496,10 @@ func _rollover() -> void:
 		if entry.player.age>36: legacy.unsigned.erase(entry)
 	preload("res://career/graduates.gd").finish(self)
 	if mode == "player":
-		earnings += wage * 8
-		years -= 1
-		if years == 0:
-			years = 1
-			wage = Market.salary(self, club_id)
+		if not Contract.unattached(self):
+			earnings += wage * 8
+			years -= 1
+			if years == 0: Contract.expire(self)
 		fitness = 100
 		squad()[9].fitness = fitness
 	season += 1

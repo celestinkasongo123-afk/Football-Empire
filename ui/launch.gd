@@ -20,7 +20,7 @@ static func years(season: int) -> String:
 
 ## Whether the open career still has to see this season's kits.
 static func due(c) -> bool:
-	return c.mode!="" and c.season>1 and c.week==1 and not c.legacy.is_empty() and int(c.legacy.get("launch",1))<c.season
+	return c.mode!="" and not c.Contract.unattached(c) and c.season>1 and c.week==1 and not c.legacy.is_empty() and int(c.legacy.get("launch",1))<c.season
 
 func open(a, club := -1, focus := 0):
 	app = a

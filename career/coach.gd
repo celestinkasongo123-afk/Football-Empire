@@ -5,7 +5,7 @@ static func report(c):
 	return r if r.get("club","")==c.club else {}
 
 static func start(c,impact):
-	if c.mode!="player" or preload("res://career/academy.gd").active(c): return false
+	if c.mode!="player" or c.Contract.unattached(c) or preload("res://career/academy.gd").active(c): return false
 	var prior=report(c)
 	if prior.get("games",[]).size() in [1,2] or prior.get("active",false): return false
 	c.squad()[9].coach_review={"club":c.club,"active":true,"impact":impact,"games":[],"hits":0,"bonus":0}

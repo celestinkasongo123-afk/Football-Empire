@@ -104,8 +104,9 @@ func club_chip(a):
 		var area = Rect2(0,0,620,84)
 		Style.slab(s,area,Style.blue("0f2f63e0"),Style.blue("081c3fec"),0,84*Style.SLANT)
 		Style.slab(s,Rect2(0,79,620-79*Style.SLANT,5),tone_of(a),null,0,5*Style.SLANT)
-		paint_crest(s,index,Rect2(536,8,66,68))
-		Style.text(s,c.club.to_upper(),Rect2(40,8,482,40),36,WHITE,true,Style.RIGHT)
+		if c.Contract.unattached(c): Style.icon(s,"person",Vector2(568,42),54,LIME)
+		else: paint_crest(s,index,Rect2(536,8,66,68))
+		Style.text(s,"FREE AGENT" if c.Contract.unattached(c) else c.club.to_upper(),Rect2(40,8,482,40),36,WHITE,true,Style.RIGHT)
 		Style.text(s,role+"    •    "+season+"    •    ROUND %d OF %d"%[c.week,c.rounds()],Rect2(40,45,482,28),22,SOFT,false,Style.RIGHT))
 
 ## Large page title with an optional line beside it.
@@ -289,11 +290,17 @@ func dashboard(a,tab="Central"):
 	var decision = c.match_plan()
 	var youth = next_match(a,c)
 	var in_academy = a.Academy.active(c)
+	var free = c.Contract.unattached(c)
 	var play = tile(a,94,214,770,404,a.start_game.bind(c.mode,true,youth))
 	play.picture = Art.STADIUM
 	play.anchor = .62
 	play.accessibility_name = "Next match, "+youth.get("country",c.club)+" against "+youth.get("opponent",c.opponent())
 	play.content = _fixture.bind(a,c,decision,youth)
+	if free:
+		play.pressed.disconnect(a.start_game.bind(c.mode,true,youth))
+		play.pressed.connect(a.club_ui.transfers.bind(a) if c.offers.size() else a.simulate)
+		play.accessibility_name = "Without a club, %d offers"%c.offers.size()
+		play.content = a.contract_ui.hero.bind(a,c)
 	a.first = play
 	play.grab_focus()
 
@@ -339,6 +346,7 @@ func dashboard(a,tab="Central"):
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team","people",a.lineup_screen],
 		cup]
 	if player and c.squad()[9].has("uid"): actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]
+	if free: actions = a.contract_ui.actions(a,c)+actions.slice(4)
 	for i in actions.size():
 		var b = tile(a,94+i*291,636,277,150,actions[i][3])
 		b.title = actions[i][0]

@@ -31,7 +31,7 @@ static func honours(c):
 
 static func talk(c,challenge):
 	var p=c.squad()[9]
-	if p.get("talk_round","")==str([c.season,c.week]): return
+	if p.get("talk_round","")==str([c.season,c.week]) or c.Contract.unattached(c): return
 	p.talk_round=str([c.season,c.week])
 	var change=3 if challenge and c.form>=6.8 else -2 if challenge else 1
 	c.trust=clampi(c.trust+change,0,100)
@@ -40,14 +40,14 @@ static func talk(c,challenge):
 
 static func request(c):
 	var p=c.squad()[9]
-	if c.signed or p.has("loan") or p.get("listed",false) or preload("res://career/academy.gd").active(c): return
+	if c.signed or p.has("loan") or p.get("listed",false) or c.Contract.unattached(c) or not c.Contract.agreed(c).is_empty() or preload("res://career/academy.gd").active(c): return
 	p.listed=true
 	c.trust=maxi(0,c.trust-4)
 	c.Market.recruit(c)
 	c._save()
 
 static func negotiate(c,index):
-	if index<0 or index>=c.offers.size() or c.signed or not c.Market.open(c): return
+	if index<0 or index>=c.offers.size() or c.signed or not (c.Market.open(c) or c.Contract.unattached(c)): return
 	var offer=c.offers[index]
 	if offer.has("reply"): return
 	if offer.get("fit",0)+reputation(c)*0.1>=0:
@@ -59,7 +59,7 @@ static func negotiate(c,index):
 
 static func hosts(c):
 	var result=[]
-	if c.mode!="player" or c.signed or not c.Market.open(c) or c.squad()[9].has("loan") or preload("res://career/academy.gd").active(c): return result
+	if c.mode!="player" or c.signed or not c.Market.open(c) or c.Contract.unattached(c) or c.squad()[9].has("loan") or preload("res://career/academy.gd").active(c): return result
 	for i in c.rosters.size():
 		if i!=c.club_id and c.rosters[i][9].rating<=c.skill+6: result.append(i)
 	result.sort_custom(func(a,b): return c.rosters[a][9].rating<c.rosters[b][9].rating)
