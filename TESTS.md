@@ -13,9 +13,9 @@ Rendering cost at the Bernabéu at night on the software renderer, 10 frames per
 
 | Preset | 0.9.0 | 0.10.0 | Draw calls | Triangles | Video memory |
 |---|---:|---:|---:|---:|---:|
-| Low | 8.45 FPS | 8.02 FPS | 211 → 213 | 0.21M → 0.25M | 155 → 162 MB |
-| Medium | 2.30 FPS | 2.24 FPS | 271 → 272 | 0.42M → 0.52M | 189 → 197 MB |
-| High | 2.16 FPS | 2.01 FPS | 273 → 274 | 0.44M → 0.54M | 221 → 228 MB |
+| Low | 7.48 FPS | 7.70 FPS | 211 → 213 | 0.21M → 0.26M | 155 → 161 MB |
+| Medium | 2.09 FPS | 1.88 FPS | 271 → 272 | 0.42M → 0.53M | 189 → 195 MB |
+| High | 1.95 FPS | 1.85 FPS | 273 → 274 | 0.44M → 0.55M | 221 → 227 MB |
 
 Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
 

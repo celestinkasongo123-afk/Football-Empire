@@ -258,6 +258,8 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	material.set_shader_parameter("scalp",style.scalp)
 	material.set_shader_parameter("recede",maxf(style.get("recede",0.0),look.recede))
 	material.set_shader_parameter("brows",look.brows)
+	var natural: Color = look.get("beard_colour",look.colour) if look.age < .5 else look.colour
+	material.set_shader_parameter("brow_tone",natural.lerp(Color("171110"),lerpf(.36,.10,minf(1,natural.get_luminance()*1.5))))
 	material.set_shader_parameter("dense",1.0 if style.has("sheet") else 0.0)
 	material.set_shader_parameter("wrinkles",maxf(0,look.age))
 	material.set_shader_parameter("burn_fade",_burns(style,kind))

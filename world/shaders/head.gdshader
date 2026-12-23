@@ -19,6 +19,7 @@ uniform float crown_spot = 0.;
 uniform vec2 skin_fade = vec2(-1., -.5);	// heights between bare and covered sides
 uniform float ridge = 0.;
 uniform float dense = 0.;	// solid undercoat below long hair
+uniform vec3 brow_tone : source_color = vec3(.03);	// natural colour below dyed hair
 uniform float brows = 0.;	// -1 thin, 1 thick
 uniform float wrinkles = 0.;
 uniform float freckles = 0.;
@@ -105,7 +106,7 @@ void fragment() {
 		float shadow = under * burn(UV) * smoothstep(-.0010, mix(.0150, .0035, smoothstep(.52, .80, under)), d) * clamp(mix(stubs, 1., under * under), 0., 1.);
 		float brow_cover = pow(mask.a, exp2(-1.5 * brows - .55)) * mix(.80, 1., clamp(brows + 1., 0., 1.));
 		float cover = clamp(max(top, brow_cover * .92), 0., .97);
-		vec3 cloth_tone = hair * mix(.70, 1.15, mask.r) * mix(1., .55, dense * step(mask.a, .2));
+		vec3 cloth_tone = mix(hair, brow_tone, step(top, brow_cover)) * mix(.70, 1.15, mask.r) * mix(1., .55, dense * step(mask.a, .2));
 		ALBEDO = mix(mix(flesh, whisker_tone * .9, shadow * (1. - cover)), cloth_tone, cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
 		cover = max(cover, shadow);
 		// Whiskers and stubble scatter the floodlights.
