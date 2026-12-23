@@ -11,7 +11,8 @@ func _init() -> void:
 	var rig: Dictionary=meta["_"]
 	meta.erase("_")
 	for key: String in meta:
-		pack(key,meta[key])
+		if meta[key].has("table"): tabulate(key,meta[key])
+		else: pack(key,meta[key])
 	write_rig(rig)
 	quit()
 
@@ -33,6 +34,12 @@ func pairs(span: Array) -> PackedVector2Array:
 	for i in out.size():
 		out[i]=Vector2(f[i*2],f[i*2+1])
 	return out
+
+# Slider displacements travel as a half precision image, one row per vector set.
+func tabulate(key: String, entry: Dictionary) -> void:
+	var image:=Image.create_from_data(int(entry.columns),int(entry.rows),false,Image.FORMAT_RGBF,blob.slice(int(entry.table[0]),int(entry.table[0]+entry.table[1])))
+	image.convert(Image.FORMAT_RGBH)
+	print(key," ",image.get_size()," ",error_string(ResourceSaver.save(image,"res://art/athlete/%s.res"%key,ResourceSaver.FLAG_COMPRESS)))
 
 func pack(key: String, entry: Dictionary) -> void:
 	var arrays: Array=[]
@@ -68,7 +75,7 @@ func pack(key: String, entry: Dictionary) -> void:
 			moved[Mesh.ARRAY_TANGENT]=arrays[Mesh.ARRAY_TANGENT]
 			shapes.append(moved)
 	mesh.add_surface(Mesh.PRIMITIVE_TRIANGLES,arrays,shapes)
-	if not key.begins_with("face"):
+	if not key.begins_with("face") and not key.begins_with("scalp"):
 		mesh.generate_lods(60.0,25.0,[])
 	var result:=mesh.get_mesh()
 	var levels: Array=[]

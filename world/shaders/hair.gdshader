@@ -9,6 +9,7 @@ uniform float curl = 0.;
 uniform float cut = .42;
 // Trims a fringe above the eyebrows, measured from the skull joint.
 uniform float brow = -1.;
+uniform float shine = 1.;
 varying vec3 state;
 varying vec3 spot;
 varying float gloss;
@@ -69,5 +70,5 @@ void light() {
 	vec3 along = normalize((VIEW_MATRIX * vec4(0., 1., .0, 0.)).xyz);
 	along = normalize(along - NORMAL * dot(along, NORMAL));
 	float s = sqrt(max(0., 1. - pow(dot(along, h), 2.)));
-	SPECULAR_LIGHT += (color * .8 + vec3(.012)) * (pow(s, 22.) * .10 + pow(s, 80.) * .20) * gloss * clamp(nl + .15, 0., 1.) * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += (color * .8 + vec3(.012)) * (pow(s, 22.) * .10 + pow(s, 80.) * .20) * gloss * shine * clamp(nl + .15, 0., 1.) * ATTENUATION * LIGHT_COLOR;
 }

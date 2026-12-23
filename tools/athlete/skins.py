@@ -178,11 +178,12 @@ class HeadAtlas:
         # Height across the forehead, receding slightly at the temples.
         line = lambda x: top + .066 + .009 * smoothstep(.012, .047, x) - .090 * smoothstep(.054, .0765, x)
         front = y - line(x)
-        # Behind the ears everything above the nape is hair.
-        nape = top - .064 - .012 * smoothstep(.02, .05, x)
-        back = np.minimum(y - nape, z + .001)
-        burn = np.minimum.reduce([z + .056, .004 - z, y - top + .014, x - .060])
-        ear = np.minimum.reduce([x - .0795, .042 - np.abs(y - top + .018), .034 - np.abs(z + .012)])
+        # Behind the ears the edge drops in a curve towards the nape.
+        nape = top + np.interp(z, [-.030, -.012, .004, .020, .036, .050], [.034, .010, -.020, -.046, -.062, -.068]) - .006 * smoothstep(.02, .05, x)
+        back = np.minimum(y - nape, z + .030)
+        burn = np.minimum.reduce([z + .0865, -.0665 - z, y - top + .012, x - .056])
+        round_ear = (1 - np.sqrt(((y - top + .011) / .0435) ** 2 + ((z + .0400) / .0285) ** 2)) * .03
+        ear = np.minimum(x - .0728, round_ear)
         return np.minimum(np.maximum.reduce([front, back, burn]), -ear)
 
     def masks(self):
@@ -218,6 +219,48 @@ class HeadAtlas:
         grow = lambda m: np.clip(m * 1.45 - .45 * (1 - hairs) * (m < .98), 0, 1) * (.62 + .45 * hairs)
         out = np.stack([scalp, grow(beard), grow(np.clip(np.maximum(tache, goat), 0, 1)), self.brows()], -1)
         return dilate(out, self.mask, 4)
+
+    def fields(self):
+        """Where facial hair may grow, as signed distances in metres that the
+        shaders combine into styles. Three tiles side by side, one byte per
+        channel, covering 30 mm either way:
+          1  R below the cheek line   G above the neck line   B clear of lips and ears   A moustache
+          2  R chin patch   G ring around the mouth   B along the jawline   A sideburn
+          3  R soul patch   G across   B up   A forwards (the last three over 200 mm)"""
+        p = self.points[::2, ::2]
+        mask = self.mask[::2, ::2]
+        x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]
+        my, eye, chin = self.mouth[1], self.eye[1], self.chin_y
+        cheek = np.interp(z, [-.170, -.150, -.128, -.105, -.090, -.080, -.070], [my + .002, my + .004, my + .009, my + .022, my + .038, my + .062, eye + .010]) - y
+        neck = y - np.interp(z, [-.165, -.140, -.110, -.080, -.055, -.030], [chin - .012, chin - .020, chin - .024, chin - .016, chin + .002, chin + .020])
+        lips = (((x / .0262) ** 3 + (np.abs(y - my + .0016) / .0086) ** 3) ** (1 / 3) - 1) * .0086
+        lips = np.where(z < -.11, lips, .03)
+        # The ear and the hollow behind it stay bare.
+        ear = np.maximum(np.maximum(.0735 - x, -.0670 - z), np.maximum(y - eye - .040, eye - .056 - y))
+        back = np.interp(y, [chin - .010, chin + .015, chin + .040, eye - .045, eye], [-.046, -.050, -.058, -.066, -.066]) - z
+        clear = np.minimum(np.minimum(lips, ear + .001), back)
+        slope = .42 * np.maximum(0, x - .009)
+        tache = np.minimum(np.minimum(.0350 - x, y - (my + .0012 - .62 * np.maximum(0, x - .012))), my + .0205 - slope - y)
+        tache = np.minimum(tache, np.where(z < -.115, .03, -.03))
+        blob = lambda rx, ry, cy, k: (((x / rx) ** k + (np.abs(y - cy) / ry) ** k) ** (1 / k) - 1) * min(rx, ry)
+        patch = np.minimum(-blob(.0265, .0270, my - .0355, 2.6), my - .0135 - y)
+        patch = np.minimum(patch, np.where(z < -.085, .03, -.03))
+        ring = np.minimum(-blob(.0350, .0400, my - .0165, 2.4), lips)
+        ring = np.minimum(np.minimum(ring, my + .012 - y), np.where(z < -.095, .03, -.03))
+        jaw = np.interp(z, [-.165, -.140, -.110, -.090, -.076, -.066], [chin + .004, chin + .003, chin + .004, chin + .009, chin + .020, chin + .040])
+        strap = .0055 - np.abs(y - jaw)
+        upright = np.minimum(.0062 - np.abs(z + .0745), y - chin - .024)
+        strap = np.maximum(np.where(z > -.066, -.03, strap), upright)
+        strap = np.minimum(np.minimum(strap, eye + .010 - y), x + .03)
+        burn = np.minimum(np.minimum(np.minimum(z + .0865, -.0665 - z), y - (my + .026)), np.minimum(eye + .014 - y, x - .054))
+        soul = np.minimum(np.minimum(.0085 - x, my - .0125 - y), y - (my - .0265))
+        soul = np.minimum(soul, np.where(z < -.13, .03, -.03))
+        near = lambda d: np.clip(.5 + d / .06, 0, 1)
+        tiles = [np.stack([near(d) for d in group], -1) for group in ((cheek, neck, clear, tache), (patch, ring, strap, burn))]
+        tiles.append(np.stack([near(soul), np.clip(x / .2, 0, 1), np.clip((y - my + .1) / .2, 0, 1), np.clip(-z / .2, 0, 1)], -1))
+        # Smooth the coarse mesh steps out of the lines before storing them.
+        out = [dilate(np.stack([gaussian_filter(np.where(mask, t[..., k], t[..., k]), 1.1) for k in range(4)], -1), mask, 6) for t in tiles]
+        return np.concatenate(out, 1)
 
     def brows(self, name="eyebrow001"):
         """Draw the CC0 brow strands onto the skin."""

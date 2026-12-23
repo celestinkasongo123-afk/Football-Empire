@@ -49,6 +49,7 @@ var striking := false
 # Portrait mode uses the full-resolution head and a blink track.
 var cinematic := false
 var face: MeshInstance3D
+var beard: MeshInstance3D
 var outfit: MeshInstance3D
 var hair: MeshInstance3D
 var look := {}
@@ -123,6 +124,8 @@ func _expression(delta: float, run: float) -> void:
 	face.set_blend_shape_value(1,maxf(0,mood.x))
 	face.set_blend_shape_value(2,maxf(0,mood.y))
 	face.set_blend_shape_value(3,shout)
+	if beard:
+		for shape in 3: beard.set_blend_shape_value(shape+1,face.get_blend_shape_value(shape+1))
 	if not cinematic:
 		var blink := maxf(0,1-absf(fposmod(breath_clock,13.2)-6.6)/.24)
 		face.set_blend_shape_value(0,blink)
@@ -200,12 +203,18 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	look = Look.resolve(who,skin_index%4,hair_index,profile)
 	strip = _strip(team,profile.get("kit",{}))
 	number_text = str(profile.get("shirt",number))
-	var feature := clampi(int(profile.get("beard",profile.get("face",_whiskers(who,int(profile.get("age",26)))))),0,5)
+	var feature := clampi(int(profile.get("beard",profile.get("face",_whiskers(who,int(profile.get("age",26)))))),0,Look.WHISKERS.size()-1)
 	var surname := str(profile.get("name","")) if strip.names else ""
 	var fabric := Look.kit_material(strip,boots_index,number_text,surname)
 	outfit = _dress("Kit",Look.mesh("kit"),fabric)
 	var shine := .45 if cinematic else .7
-	face = _dress("Face",Look.mesh(("face%d" if cinematic else "head%d")%look.face),Look.head_material(look,feature,shine))
+	face = _dress("Face",Look.sculpt("face" if cinematic else "head",look.face,profile.get("pulls",[])),Look.head_material(look,feature,shine))
+	beard = null
+	if Look.WHISKERS[feature].has("length"):
+		beard = _dress("Beard",Look.beard_mesh(face.mesh,Look.beard_layers(feature,cinematic)),Look.beard_material(look,feature))
+		beard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# From the stands the painted shadow is enough.
+		if not cinematic: beard.visibility_range_end = 26.0
 	var limbs := Look.limb_material(look,accessory,strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim,shine)
 	if profile.get("spectator",false):
 		limbs.set_shader_parameter("trousers",true)
@@ -216,10 +225,21 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	var style: Dictionary = Look.STYLES[look.hair]
 	hair = MeshInstance3D.new()
 	hair.name = "Hair"
-	if style.mesh != "":
+	if style.has("mesh"):
 		hair.mesh = Look.mesh("hair_"+style.mesh)
 		hair.material_override = Look.hair_material(look)
+	elif style.has("fur"):
+		var long: bool = style.fur.length_top > .02
+		hair.mesh = Look.scalp_mesh(cinematic,(20 if long else 12) if cinematic else (6 if long else 4))
+		hair.material_override = Look.hair_material(look)
+		hair.extra_cull_margin = .1
 	head.add_child(hair)
+	if style.has("extra"):
+		var extra := MeshInstance3D.new()
+		extra.name = "Locks"
+		extra.mesh = Look.mesh(style.extra)
+		extra.material_override = Look.lock_material(look)
+		head.add_child(extra)
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)

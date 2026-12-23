@@ -37,6 +37,53 @@ IDENTITIES = [
     mix({C: .5, A: .3, S: .2}, {"head/head-square": .3, "chin/chin-cleft-incr": .4, "chin/chin-width-incr": .3, "nose/nose-curve-concave": .15}, both("cheek/cheek-bones-incr", .35)),
 ]
 
+def pair(low, high, *more):
+    """The two ends of a slider as morph recipes."""
+    ends = [{}, {}]
+    for a, b, amount, twin in ((low, high, 1, False),) + more:
+        for end, name in zip(ends, (a, b)):
+            end.update(both(name, amount) if twin else {name: amount})
+    return ends
+
+
+def twin(part, low, high, amount=1.):
+    return [both(f"{part}/{low}", amount), both(f"{part}/{high}", amount)]
+
+
+def scaled(ends, amount):
+    """Keeps the ends of a slider within what real faces look like."""
+    return [{k: v * amount for k, v in end.items()} for end in ends]
+
+
+# Face editor. Each entry moves between two ends, in the order the game stores.
+SLIDERS = [
+    ("Face width", scaled(pair("head/head-scale-horiz-decr", "head/head-scale-horiz-incr"), .42)),
+    ("Face fullness", scaled(pair("head/head-fat-decr", "head/head-fat-incr"), .55)),
+    ("Forehead", pair("forehead/forehead-trans-backward", "forehead/forehead-trans-forward")),
+    ("Brow height", pair("eyebrows/eyebrows-trans-down", "eyebrows/eyebrows-trans-up")),
+    ("Brow angle", scaled(pair("eyebrows/eyebrows-angle-down", "eyebrows/eyebrows-angle-up"), .5)),
+    ("Eye size", twin("eyes", "eye-scale-decr", "eye-scale-incr")),
+    ("Eye spacing", twin("eyes", "eye-trans-in", "eye-trans-out")),
+    ("Eye slant", twin("eyes", "eye-corner2-down", "eye-corner2-up")),
+    ("Eye opening", twin("eyes", "eye-height2-decr", "eye-height2-incr")),
+    ("Nose width", pair("nose/nose-scale-horiz-decr", "nose/nose-scale-horiz-incr", ("nose/nose-flaring-decr", "nose/nose-flaring-incr", .6, False))),
+    ("Nose length", scaled(pair("nose/nose-scale-vert-decr", "nose/nose-scale-vert-incr"), .75)),
+    ("Nose bridge", scaled(pair("nose/nose-hump-decr", "nose/nose-hump-incr"), .6)),
+    ("Nose depth", scaled(pair("nose/nose-scale-depth-decr", "nose/nose-scale-depth-incr"), .7)),
+    ("Nose tip", pair("nose/nose-point-down", "nose/nose-point-up")),
+    ("Cheekbones", twin("cheek", "cheek-bones-decr", "cheek-bones-incr", .6)),
+    ("Cheeks", twin("cheek", "cheek-volume-decr", "cheek-volume-incr", .7)),
+    ("Mouth width", pair("mouth/mouth-scale-horiz-decr", "mouth/mouth-scale-horiz-incr")),
+    ("Upper lip", pair("mouth/mouth-upperlip-volume-decr", "mouth/mouth-upperlip-volume-incr")),
+    ("Lower lip", pair("mouth/mouth-lowerlip-volume-decr", "mouth/mouth-lowerlip-volume-incr")),
+    ("Mouth height", pair("mouth/mouth-trans-down", "mouth/mouth-trans-up")),
+    ("Jaw width", pair("chin/chin-width-decr", "chin/chin-width-incr", ("chin/chin-bones-decr", "chin/chin-bones-incr", .7, False))),
+    ("Chin length", pair("chin/chin-height-decr", "chin/chin-height-incr")),
+    ("Chin forward", pair("chin/chin-prominent-decr", "chin/chin-prominent-incr")),
+    ("Ear size", twin("ears", "ear-scale-decr", "ear-scale-incr", .6)),
+    ("Ear angle", twin("ears", "ear-wing-decr", "ear-wing-incr", .6)),
+]
+
 EXPRESSIONS = {
     "Blink": {"expression/units/{r}/eye-left-closure": 1, "expression/units/{r}/eye-right-closure": 1},
     "Smile": {"expression/units/{r}/mouth-corner-puller": .85, "expression/units/{r}/eye-left-slit": .25, "expression/units/{r}/eye-right-slit": .25,
@@ -70,6 +117,12 @@ class Heads:
         ring = (self.mask > .02) & (self.mask < .5) & (np.arange(len(moved)) < b.count)
         moved = moved + (b.verts[ring] - moved[ring]).mean(0)
         return b.verts + (moved - b.verts) * self.mask[:, None]
+
+    def slider(self, recipe):
+        """Displacement in game space for one end of a slider."""
+        moved = to_game(sum(self.body.human.target(k) * v for k, v in recipe.items()) * self.body.scale)
+        ears = any(k.startswith("ears/") for k in recipe)
+        return moved if ears else moved * self.mask[:, None]
 
     def expression(self, name, races):
         """Displacement in game space for one facial action."""

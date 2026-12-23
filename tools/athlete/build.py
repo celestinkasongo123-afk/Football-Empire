@@ -101,6 +101,17 @@ def meshes(body, parts, k, pack, work):
     people.write_limbs(writer, people.limbs(1900), [shirt])
     for key, name in STYLES.items():
         people.strands(writer, name, key)
+    people.scalp(writer, "scalp", 1)
+    people.scalp(writer, "scalp_low", 0)
+    # Roots spread evenly over the upper scalp by a golden spiral.
+    spiral = lambda n, low: [d for d in (np.array([np.cos(i * 2.39996) * np.sqrt(1 - y * y), y, np.sin(i * 2.39996) * np.sqrt(1 - y * y)])
+        for i, y in ((i, 1 - (1 - low) * (i + .5) / n) for i in range(n))) if d[1] > .62 or d[2] > -.30 - .55 * d[1]]
+    people.ropes(writer, "hair_locs", spiral(132, -.24), .200, .0064, steps=9)
+    people.ropes(writer, "hair_twists", spiral(130, .30), .052, .0056, steps=4)
+    people.ropes(writer, "hair_tails", [d for d in spiral(60, -.55) if d[1] < -.02 and d[2] > .35], .16, .0052, flow=.10, steps=8)
+    people.bun(writer, "hair_bun", np.array([0, .118, .082]), .030)
+    people.bun(writer, "hair_topknot", np.array([0, .152, .020]), .026)
+    people.headband(writer, "headband")
     people.cap(writer, "crop", .0085, .0010)
     people.cap(writer, "curls", .021, .0065, bumps=.55, levels=2)
     people.cap(writer, "afro", .066, .030, bumps=.10, levels=2, globe=.143, grain=.06)
@@ -112,6 +123,7 @@ def textures(body, pack, which):
     if which == "masks":
         skins.save(os.path.join(ART, "head_masks.png"), atlas.masks())
         skins.save(os.path.join(ART, "head_detail.png"), atlas.detail())
+        skins.save(os.path.join(ART, "head_fields.png"), atlas.fields())
         return
     skins.save(os.path.join(ART, f"head_{which}.webp"), atlas.assemble(which))
     skins.save(os.path.join(ART, f"limbs_{which}.webp"), skins.limbs(body, pack, which))

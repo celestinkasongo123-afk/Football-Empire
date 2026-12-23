@@ -368,6 +368,11 @@ class Writer:
         self.meta[name] = entry
         print(name, len(verts), "verts", len(tri), "tris", flush=True)
 
+    def table(self, name, values):
+        """Rows of vectors that are not a mesh, such as slider displacements."""
+        self.meta[name] = {"table": self.array(values, "f"), "rows": len(values), "columns": values.shape[1]}
+        print(name, values.shape, flush=True)
+
     def close(self, extra):
         self.meta["_"] = extra
         with open(os.path.join(self.folder, "athlete.bin"), "wb") as f:

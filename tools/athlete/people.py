@@ -6,7 +6,7 @@ import cloth
 import skins
 from body import BONES
 from export import occlusion, triangles, vertex_normals, unit
-from heads import EXPRESSIONS, IDENTITIES, Heads
+from heads import EXPRESSIONS, IDENTITIES, SLIDERS, Heads
 from proxy import Proxy
 from skins import EYES, HEAD_SIZE, MOUTH, TEETH, island, smoothstep, to_atlas
 
@@ -99,6 +99,7 @@ class People:
                 moves[i, name] = heads.expression(name, spec["races"])
         self.moves = moves
         self.names = list(EXPRESSIONS)
+        self.pulls = [heads.slider(end) for _, ends in SLIDERS for end in ends]
 
     def stack(self, get):
         """Neutral then expression positions for every identity, per vertex."""
@@ -107,6 +108,11 @@ class People:
             columns.append(get(shape))
             for name in self.names:
                 columns.append(get(shape + self.moves[i, name]))
+        # Slider ends follow as displacements of the average face.
+        middle = np.mean(self.shapes, 0)
+        still = get(middle)
+        for pull in self.pulls:
+            columns.append(get(middle + pull) - still)
         return np.concatenate(columns, 1)
 
     def tuck(self, at, w, collar):
@@ -202,7 +208,9 @@ class People:
         n = len(IDENTITIES)
         weights = np.zeros((len(soup.verts), len(BONES)))
         weights[:, [BONES.index(k) for k in RIG]] = np.clip(soup.fields[:, :len(RIG)], 0, 1)
-        stack = soup.fields[:, len(RIG):].reshape(len(soup.verts), n, len(self.names) + 1, 3)
+        faces = n * (len(self.names) + 1) * 3
+        pulls = soup.fields[:, len(RIG) + faces:].reshape(len(soup.verts), len(self.pulls), 3)
+        stack = soup.fields[:, len(RIG):len(RIG) + faces].reshape(len(soup.verts), n, len(self.names) + 1, 3)
         base = stack[:, 0, 0]
         ao = occlusion(base, vertex_normals(base, tri), [(base, tri), shirt], reach=.16)
         o, idx = soup.origin, soup.index
@@ -214,6 +222,15 @@ class People:
             normal = vertex_normals(v, tri)
             shapes = {name: (stack[o, i, k + 1], vertex_normals(stack[:, i, k + 1], tri)[o]) for k, name in enumerate(self.names)}
             writer.mesh(f"{prefix}{i}", v[o], normal[o], idx, soup.uv, color=colour, weights=weights[o], shapes=shapes)
+        # Displacement and change of normal for both ends of every slider.
+        middle = stack[:, :, 0].mean(1)
+        rest = vertex_normals(middle, tri)
+        rows = []
+        for k in range(len(self.pulls)):
+            move = pulls[:, k]
+            bend = vertex_normals(middle + move, tri) - rest
+            rows += [move[o], bend[o]]
+        writer.table(f"sliders_{prefix}", np.stack(rows))
 
     def limbs(self, target):
         b, h = self.body, self.body.human
@@ -276,6 +293,171 @@ class People:
         o = soup.origin
         colour = np.stack([ao, np.zeros(len(ao)), np.ones(len(ao)), np.ones(len(ao))], -1)
         writer.mesh(f"hair_{key}", verts[o], normal[o], soup.index, soup.uv, color=colour[o])
+
+    def scalp(self, writer, key, levels):
+        """Bare hair-bearing skin in head space. The game stacks copies of it into
+        layers of standing hair. Green carries the distance to the hairline."""
+        b, h = self.body, self.body.human
+        v = b.verts[:b.count]
+        region = self.atlas.hairline(v)
+        faces, corner = [], []
+        for f, c in zip(b.faces, b.face_uvs):
+            uv = h.uvs[c]
+            if island(uv.mean(0)) == "face" and region[f].max() > -.012:
+                faces.append(tuple(f))
+                corner.append(to_atlas(uv, "face"))
+        used = sorted({i for f in faces for i in f})
+        remap = {k: i for i, k in enumerate(used)}
+        faces = [tuple(remap[i] for i in f) for f in faces]
+        ob = cloth.new_object("scalp", v[used], faces)
+        ob.data.uv_layers.new(name="uv").data.foreach_set("uv", np.concatenate(corner).ravel())
+        if levels:
+            m = ob.modifiers.new("s", "SUBSURF")
+            m.levels = m.render_levels = levels
+            cloth.apply_all(ob)
+        verts, faces = cloth.arrays(ob)
+        uvs = np.zeros(len(ob.data.loops) * 2)
+        ob.data.uv_layers["uv"].data.foreach_get("uv", uvs)
+        uvs, corner, at = uvs.reshape(-1, 2), [], 0
+        for f in faces:
+            corner.append(uvs[at:at + len(f)])
+            at += len(f)
+        bpy.data.objects.remove(ob)
+        normal = vertex_normals(verts, triangles(faces))
+        inside = self.atlas.hairline(verts)
+        soup = Soup(verts, faces, corner, np.zeros((len(verts), 1))).split()
+        o = soup.origin
+        colour = np.stack([np.ones(len(verts)), np.clip(.5 + inside / .05, 0, 1), np.zeros(len(verts)), np.ones(len(verts))], -1)
+        writer.mesh(key, verts[o] - b.at["Head"], normal[o], soup.index, soup.uv, color=colour[o])
+
+    def surface(self, away):
+        """Where rays from the middle of the skull leave the skin, and which way it faces."""
+        b = self.body
+        from mathutils.bvhtree import BVHTree
+        if not hasattr(self, "tree"):
+            v = b.verts[:b.count]
+            self.tree = BVHTree.FromPolygons([tuple(p) for p in v], [tuple(f) for f in b.faces if v[f, 1].min() > 1.55])
+        middle = b.at["Head"] + [0, .058, .012]
+        out = []
+        for d in away:
+            hit, normal, _, _ = self.tree.ray_cast(tuple(middle + np.array(d) * .3), tuple(-np.array(d)))
+            out.append((np.array(hit), np.array(normal)))
+        return out
+
+    def ropes(self, writer, key, roots, length, radius, sides=5, steps=7, flow=.0, tuft=1.0):
+        """Locks and braids: tubes that leave the scalp and hang under their own weight."""
+        b = self.body
+        rng = np.random.default_rng(5)
+        verts, faces, uv, shade = [], [], [], []
+        middle = b.at["Head"] + [0, .058, .012]
+        neck = b.at["Head"] + [0, -.060, .024]
+        for index, (root, normal) in enumerate(self.surface(roots)):
+            reach = length * rng.uniform(.84, 1.06)
+            # Roots near the crown lie on top of the ones further down.
+            layer = .004 + .020 * smoothstep(.02, .10, root[1] - middle[1]) * rng.uniform(.55, 1.0)
+            p = root - normal * .003
+            # Everything falls away from the face and the parting on the crown.
+            away = np.array([np.sign(root[0] + rng.uniform(-.01, .01)) * .55, .0, .75 if root[2] < middle[2] else .45])
+            way = unit((normal * 1.1 + away * .5)[None])[0]
+            wobble = rng.uniform(-1, 1, 3) * .16
+            path = [p]
+            for s in range(steps):
+                t = (s + 1) / steps
+                way = unit((way * .42 + np.array([0, -1.0, flow]) * (.35 + .75 * t) + away * .34 * (1 - t) + wobble * .3)[None])[0]
+                p = p + way * reach / steps
+                gap = p - middle
+                far = np.linalg.norm(gap)
+                hit = self.surface([gap / far])[0][0]
+                room = np.linalg.norm(hit - middle) + layer * min(1, t * 2.2) + radius * .7
+                if far < room and p[1] > middle[1] - .085: p = middle + gap / far * room
+                # Then outside the neck.
+                if p[1] < middle[1] - .07:
+                    gap = (p - neck) * [1, 0, 1]
+                    far = np.linalg.norm(gap)
+                    if far < .078 + layer * .5: p = p + gap / max(far, 1e-5) * (.078 + layer * .5 - far)
+                path.append(p)
+            path = np.array(path)
+            base = len(verts)
+            along = unit(np.gradient(path, axis=0))
+            side = unit(np.cross(along, normal + [.01, .02, .03]))
+            up = np.cross(side, along)
+            for s in range(steps + 1):
+                t = s / steps
+                r = radius * (1 - .30 * t) * (.35 if s == steps else 1) * tuft
+                for k in range(sides):
+                    a = 2 * np.pi * k / sides
+                    verts.append(path[s] + (side[s] * np.cos(a) + up[s] * np.sin(a)) * r)
+                    uv.append((k / sides * .25 + root[0] * 3, t * reach * 16))
+                    shade.append(.42 + .58 * smoothstep(0, .35, t))
+            for s in range(steps):
+                for k in range(sides):
+                    q = base + s * sides + k, base + s * sides + (k + 1) % sides
+                    faces.append((q[0], q[1], q[1] + sides, q[0] + sides))
+        verts, uv, shade = np.array(verts), np.array(uv), np.array(shade)
+        tri = triangles(faces)
+        normal = vertex_normals(verts, tri)
+        colour = np.stack([shade, np.ones(len(verts)), np.ones(len(verts)), np.ones(len(verts))], -1)
+        writer.mesh(key, verts - b.at["Head"], normal, tri, uv, color=colour)
+
+    def bun(self, writer, key, at, size):
+        """A tied knot of hair with a wound surface."""
+        b = self.body
+        verts, faces, uv, shade = [], [], [], []
+        rings, sides = 13, 18
+        for i in range(rings):
+            v = np.pi * i / (rings - 1)
+            for k in range(sides):
+                u = 2 * np.pi * k / sides
+                wind = 1 + .055 * np.cos(3 * u + 5 * v)
+                verts.append(np.array([np.sin(v) * np.cos(u), np.cos(v) * .80, np.sin(v) * np.sin(u)]) * size * wind)
+                uv.append((k / sides * 1.6 + v * .35, i / rings * .9))
+                shade.append(.55 + .45 * np.sin(v))
+        for i in range(rings - 1):
+            for k in range(sides):
+                n = (k + 1) % sides
+                faces.append((i * sides + k, i * sides + n, (i + 1) * sides + n, (i + 1) * sides + k))
+        verts = np.array(verts)
+        tilt = np.array([[1, 0, 0], [0, np.cos(.7), -np.sin(.7)], [0, np.sin(.7), np.cos(.7)]])
+        verts = verts @ tilt.T + at
+        tri = triangles(faces)
+        normal = vertex_normals(verts, tri)
+        if ((verts - at) * normal).sum() < 0:
+            tri, normal = tri[:, ::-1], -normal
+        colour = np.stack([np.array(shade), np.ones(len(verts)), np.ones(len(verts)), np.ones(len(verts))], -1)
+        writer.mesh(key, verts, normal, tri, np.array(uv), color=colour)
+
+    def headband(self, writer, key):
+        """Elastic band around the hairline. Fits over every short cut."""
+        b = self.body
+        turns = 56
+        verts, faces, uv = [], [], []
+        rows = [(-.012, .0012), (-.012, .0050), (.0, .0066), (.012, .0050), (.012, .0012)]
+        base = b.at["Head"] + [0, 0, 0]
+        for k in range(turns):
+            a = 2 * np.pi * k / turns
+            d = np.array([np.sin(a), 0, -np.cos(a)])
+            height = self.atlas.eye[1] + .050 - .034 * (1 - np.cos(a)) * .5
+            ray = np.array([0, height, -.045])
+            hit = self.outline(ray, d)
+            for lift, out in rows:
+                verts.append(hit + d * out + [0, lift, 0])
+                uv.append((k / turns * 8, lift * 30 + .5))
+        n = len(rows)
+        for k in range(turns):
+            m = (k + 1) % turns
+            for r in range(n - 1):
+                faces.append((k * n + r, m * n + r, m * n + r + 1, k * n + r + 1))
+        verts = np.array(verts)
+        tri = triangles(faces)
+        normal = vertex_normals(verts, tri)
+        if ((verts - verts.mean(0)) * [1, 0, 1] * normal).sum() < 0:
+            tri, normal = tri[:, ::-1], -normal
+        writer.mesh(key, verts - base, normal, tri, np.array(uv), color=np.ones((len(verts), 4)))
+
+    def outline(self, origin, away):
+        self.surface([])
+        hit = self.tree.ray_cast(tuple(origin + away * .3), tuple(-away))[0]
+        return np.array(hit)
 
     def cap(self, writer, key, top, side, bumps=0., levels=1, globe=0., grain=.085):
         """Hair grown out of the scalp, faded at the sides. A globe radius fills
