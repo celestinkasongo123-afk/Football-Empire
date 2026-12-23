@@ -1,3 +1,23 @@
+# Verification for 0.10.0
+
+Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa llvmpipe, a software renderer, at 1920 × 1080. All 51 suites passed headlessly with isolated saves and no logged errors, as did four world data checks and two registration checks.
+
+- New suites: `control` covers first touch, tackles, calls and led passes. `creator` steps through every option and slider, types shirt numbers, saves, reloads and repairs damaged values. `squads` checks that each real player appears once, that described looks use existing styles, national sides, search and 23 or more takeovers.
+- Changed suites: `registered` and `identities` follow the new squad lists. `graduates` no longer expects real players over 34 to be there two seasons later, because players retire after 36.
+- Ball behaviour, three two-minute matches a run with a randomly running player: losses by the dribbler's own touch fell from 17–26 a match to 0.7–3.7, pass completion rose from 51–62% to 77–90%, answered calls rose from 18–32% to 39–77%. Goals stayed at 0.7–3.0 a match.
+- Saves: careers from 0.6.9, 0.7.0, 0.8.4 and 0.9.0 opened, advanced a round, opened the main pages and started a match. Careers made here opened in 0.8.4 and 0.9.0 and did the same.
+- `tests/package.sh` built the Windows x64 executable, verified the ZIP and ran a 22-player match from the extracted pack in Linux Godot.
+
+Rendering cost at the Bernabéu at night on the software renderer, 10 frames per preset. These numbers compare the two versions only and do not predict performance on a graphics card.
+
+| Preset | 0.9.0 | 0.10.0 | Draw calls | Triangles | Video memory |
+|---|---:|---:|---:|---:|---:|
+| Low | 8.45 FPS | 8.02 FPS | 211 → 213 | 0.21M → 0.25M | 155 → 162 MB |
+| Medium | 2.30 FPS | 2.24 FPS | 271 → 272 | 0.42M → 0.52M | 189 → 197 MB |
+| High | 2.16 FPS | 2.01 FPS | 273 → 274 | 0.44M → 0.54M | 221 → 228 MB |
+
+Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.9.0
 
 Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa 25.2.8 llvmpipe, a software renderer, at 1920 × 1080. All 48 suites passed headlessly with isolated saves and no logged errors, as did four world data checks and two registration checks.

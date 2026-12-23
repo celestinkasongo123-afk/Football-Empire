@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.10.0
+
+Ball and team-mates
+- A good first touch keeps the ball. The dribbler holds it until a tackle, a pass, a shot or a heavy touch at full sprint, and tackles are decided by timing, side and strength.
+- Team-mates hear your call for 3.5 seconds, for a pass to feet, a through ball or a cross, and answer when a lane opens. Passes go to the place you will reach, and a ring on the pitch marks the meeting point.
+
+Faces and hair
+- Hair and beards grow as layered strands. There are 31 haircuts and 19 kinds of facial hair, including waves, quiffs, curtains, ringlets, cornrows, braids, locks and fades.
+- Skin has pores, uneven colour and less shine. All base faces have new proportions, and hairlines and fades thin out softly.
+- Ten skin shades, fifteen hair colours, dyed tips, neck tattoos and arm tattoos.
+
+Real players
+- New careers place 768 real players at 246 clubs and 48 countries field their published World Cup 2026 squads. 443 players have a described look.
+- A player browser with search and league filter lets you take over any outfield player.
+
+Creator
+- Six tabs with any shirt number from 1 to 99, 25 face sliders, height, weight, boots in 16 colours, headbands, wrist tape, sleeves, name style, a nation list, randomise and a camera that follows each option.
+
 ## 0.9.0
 
 Joins the career and club work of 0.7.0 to 0.8.4 with the rebuilt players, stadiums and menus.

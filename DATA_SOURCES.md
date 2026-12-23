@@ -140,3 +140,10 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 Only assets whose own header states CC0 were used. The MakeHuman program code is AGPL and is not part of the game or its tools. Community recolours under other licences were left out. CC0 needs no attribution. It is recorded here for provenance.
 
 Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-icons files where they exist and simple drawings for other countries. The sponsors and makers are fictional. Five commercial game screenshots supplied by the project owner guided framing, lighting and menu hierarchy. None of their files, logos or layouts are included.
+
+## 0.10.0 squads and looks
+
+- `data/squads.json` comes from [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset), CC0-1.0, downloaded in December 2026. Names, birth dates, nations, clubs, heights and caps are copied. `worth` is an estimate by `tools/import_squads.py`. Values that are not round are treated as invented and dropped.
+- `tools/looks.txt` was written by hand from general knowledge. No photograph, scan, video or other likeness data was used. Looks are resemblances made from the same options as the creator.
+- `hair_cards.webp`, `head_ink.png` and `arm_ink.png` are drawn by `tools/athlete/build.py` and `ink.py`. Tattoo designs are original and do not copy a real person's tattoo.
+- Screenshots of EA Sports FC supplied by the user were used as a quality reference for skin and hair only. No asset, texture or design was copied.

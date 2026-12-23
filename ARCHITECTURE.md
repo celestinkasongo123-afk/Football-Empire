@@ -152,3 +152,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 3. Put new rules in `career/` and draw their pages with `ui/style.gd`, `a.panel`, `a.table`, `a.button` and `a.home.tile`, so new pages match.
 4. Stay on Godot 4.7.2. After adding images, run `python3 tools/set_imports.py` between two imports.
 5. Run `tests/run.sh`, then `tests/screens.gd` on a display.
+
+## Version 0.10.0
+
+- `game/match.gd` owns possession. `receive` rates the first touch, `settle_ball` moves the ball to the foot, `wins_ball` decides tackles. `listen` remembers calls, `answer_call` picks the moment and `meeting_point` leads the runner.
+- `world/shaders/fur.gdshader` draws strands on stacked copies of the scalp or face. `Look.shells` builds the copies, `head_fields.png` holds signed distances to every beard and hair line, and `whiskers.gdshaderinc` reads them for both the strands and the painted shadow.
+- Longer styles are strips from `People.cards` in `tools/athlete/people.py` with the drawn sheet `hair_cards.webp`.
+- `sliders_face.res` and `sliders_head.res` hold the displacement of each face slider. `Look.sculpt` adds them to a base face. The profile key is `pulls`, 25 numbers from -1 to 1.
+- `ui/creator.gd` describes each option once. New keys must be added to `LOOKS` in `career/career.gd`, which removes damaged values on load, and to `key_for` in `ui/faces.gd`. The four original fields always hold values older builds accept.
+- `career/registrations.gd` places real players. `plan` gives a club's players by slot, `card` the source facts and `nation` a country squad. `data/squads.json` and `data/looks.json` are written by `tools/import_squads.py`. Edit `tools/looks.txt` to change a described look, then run the importer.
+- A look edited in the creator is stored on the player and wins over `data/looks.json`.

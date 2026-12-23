@@ -1,4 +1,4 @@
-# Football Empire 0.9.0
+# Football Empire 0.10.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -52,6 +52,14 @@
 - Player Career tracks senior call-ups and separate U18 friendlies. Review played and simulated caps, goals, assists and senior titles. Youth appearances and contributions increase manager trust.
 
 - Adult players can retire and take charge at the same club. An academy graduate takes their squad place. The manager inherits the standings, budget, match history and other leagues.
+
+## Real players and the creator (0.10.0)
+
+- New careers use squad lists from July 2026. Real players keep their club, birth date, nation and height. Ratings, potential, contracts and results are simulated.
+- National teams with a published squad pick from it. Members whose club is not in the game still play for their country. Invented players can break in from the second season.
+- The real players page sorts by estimated rating, filters by league and searches player, club or country without needing accents.
+- The player creator changes the figure as you step. Keyboard, mouse and controller reach every option. Position, stage, nation and foot are fixed once a career has started.
+- Careers from older versions keep their squads and looks.
 
 ## Match presentation and play
 

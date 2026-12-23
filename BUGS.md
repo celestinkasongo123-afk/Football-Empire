@@ -1,5 +1,10 @@
-# Known limitations in 0.9.0
+# Known limitations in 0.10.0
 
+- Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
+- The squad list covers the World Cup 2026 squads only. Clubs without players there keep invented squads, and most clubs mix real and invented names. Shirt numbers and strong foot are missing for most real players.
+- Some market values in the source table are invented. The importer drops values that are not rounded and estimates those players from their club and caps.
+- Neck tattoos are soft up close because the neck has few texels.
+- Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.
 - Role labels and pitch slots disagree for some outfield places. `career/career.gd` ROLES labels index 1 RB and 2 LB, 6 RW, 8 ST and 10 LW, while `game/match.gd` SHAPE places 1 at left back, 2 at centre back, 6 in midfield, 8 on the left wing and 10 on the right wing. This predates 0.9.0 and was left alone because it changes match balance and career statistics.
 - The new visuals cost nearly twice as much as 0.8.4 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.
 - Faces are natural in proportion but not likenesses. Registered players get a generated appearance. Contrasting sleeves show a slightly uneven edge under the arm in close replays. There is no depth of field or motion blur in the Compatibility renderer.
