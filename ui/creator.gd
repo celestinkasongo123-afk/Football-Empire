@@ -22,6 +22,9 @@ const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_in
 const SHOTS = {"height_cm":"body","weight_kg":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
 	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body"}
 const BODY_ONLY = ["position","age","roll","nation","foot"]
+# Pictures on the tiles of the chooser. Rows without one show words or numbers.
+const PICTURES = {"shade":"head","look":"face","eyes":"eyes","brows":"eyes","lines":"face","neck_ink":"neck","arm_ink":"arms","cut":"head","hair_colour":"head","tips":"head",
+	"recede":"face","beard":"face","beard_colour":"face","headband":"head","boot_tone":"boots","boot_accent":"boots","celebration":"cheer"}
 const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
 const HEADBANDS = ["None","White","Black","Club colour","Red"]
 const WRISTS = ["None","White tape","Black tape"]
@@ -67,7 +70,7 @@ func options(id: String) -> Array:
 		"weight_kg": return range(55,106)
 		"foot": return ["Right","Left"]
 		"style": return ["Playmaker","Finisher","Sprinter"]
-		"celebration": return ["Salute","Wings","Fist pump"]
+		"celebration": return ["Salute","Wings","Fist pump","Knee slide","Dance","Hip hop"]
 		"shirt": return range(1,100)
 		"print_name": return ["Surname","First name","No name"]
 		"sleeves": return ["Short","Long"]
@@ -155,6 +158,92 @@ func save():
 func leave():
 	if fresh: app.title()
 	else: app.hub()
+
+# ---- choosing from a pop-up ----
+
+## A click on a row with many choices shows all of them.
+func press(id: String):
+	if options(id).size()>3 and id not in ["area","roll"] and not id.begins_with("pull"): choose(id)
+	else: step(id)
+
+func choose(id: String):
+	_keep_text()
+	var list = options(id)
+	var before = value[id]
+	var unit = " cm" if id=="height_cm" else " kg" if id=="weight_kg" else ""
+	var words = list.map(func(v): return str(v)+unit)
+	var numbers = list[0] is int and id!="look"
+	if id=="look": words = list.map(func(v): return "Face %d"%v)
+	var allowed = range(list.size())
+	if id=="beard":
+		# The second entry only exists for old saves.
+		allowed.erase(1)
+		words = allowed.map(func(i): return words[i])
+	var pictured = PICTURES.has(id)
+	var size = Vector2(212,236) if pictured else Vector2(142,86) if numbers else Vector2(280,92)
+	var note = {"nation":"%d countries. You can play for the one you pick."%list.size(),"age":"Older players start with a higher overall.","shirt":"Numbers 1 to 99."}.get(id,"%d choices"%allowed.size())
+	app.picker.open(app,{"title":LABELS[id],"note":note,"words":words,"at":maxi(0,allowed.find(before)),"tile":size,"plain":numbers,
+		"figure":func(window):
+			var at = window.FIGURE
+			preview = app.stand(app.club_kit(),at.position.x,at.position.y,at.size.x,at.size.y,.17)
+			preview.interactive = true
+			preview.mouse_filter = Control.MOUSE_FILTER_PASS
+			preview.shot = SHOTS.get(id,"head")
+			_dress(),
+		"card":func(s,i):
+			if id=="nation": Flag.paint(s,Rect2(s.size.x*.5-54,28,108,72),list[i])
+			else: Style.text(s,name_draft.to_upper() if name_draft!="" else "YOUR PLAYER",Rect2(0,48,s.size.x,56),40,WHITE,true,Style.CENTRE)
+			Style.text(s,words[i],Rect2(0,108,s.size.x,62),50,LIME,true,Style.CENTRE),
+		"paint":func(s,i,area,ink,active): _tile(s,id,allowed[i],words[i],area,ink,active,pictured,numbers),
+		"try_on":func(i):
+			value[id] = allowed[i]
+			if id=="age": overall = Development.roll(age())
+			_dress()
+			if id=="celebration": preview.celebrate(),
+		"done":func(i):
+			value[id] = before if i<0 else allowed[i]
+			if id=="age" and i>=0: _roll()
+			draw(tab,id)})
+
+func _tile(s,id,at,words,area,ink,active,pictured,numbers):
+	if pictured:
+		var who = _looks()
+		who[id] = at if id not in ["tips","beard_colour"] else at-1
+		if id in ["tips","beard_colour"] and at==0: who.erase(id)
+		if id=="shade": who.skin = Look.SHADE_TONES[at]
+		elif id=="cut": who.hair = at
+		elif id=="brows": who.brows = (at-2)*.5
+		elif id in ["recede","lines"]: who[id] = at/3.0
+		if PICTURES[id]!="": who.shot = PICTURES[id]
+		var room = Rect2(6,6,area.size.x-12,area.size.y-52)
+		s.draw_rect(room,Style.blue("0a1f45") if not active else Color(Style.NAVY,.55))
+		var edge = minf(room.size.x,room.size.y)
+		app.Face.paint(s,Rect2(room.get_center().x-edge*.5,room.end.y-edge,edge,edge),app.faces,who,app.club_kit())
+		var swatch = {"hair_colour":Look.HAIR_COLOURS,"boot_tone":Look.BOOT_COLOURS,"boot_accent":Look.BOOT_COLOURS}.get(id)
+		if swatch: Style.rounded(s,Rect2(room.end.x-40,room.position.y+10,30,30),Color(swatch[at]).lightened(.08),6,Color("ffffff90"),2)
+		Style.text(s,words,Rect2(6,area.size.y-46,area.size.x-12,44),25,ink,false,Style.CENTRE)
+	elif id=="nation":
+		Flag.paint(s,Rect2(16,22,72,48),options(id)[at])
+		Style.text(s,words,Rect2(102,0,area.size.x-112,area.size.y),28,ink)
+	else:
+		Style.text(s,words,area,38 if numbers else 32,ink,true,Style.CENTRE)
+
+## The draft as a roster entry that the portrait renderer understands.
+func _looks() -> Dictionary:
+	var who = details()
+	who.merge({"id":10,"number":value.shirt+1,"skin":Look.SHADE_TONES[value.shade],"hair":value.cut,"boots":value.boot_tone%6,
+		"position":options("position")[value.position],"age":age(),"nation":options("nation")[value.nation]},true)
+	for id in ["tips","beard_colour"]:
+		if who[id]<0: who.erase(id)
+	return who
+
+## Puts the current choices on the large figure.
+func _dress():
+	var info = details()
+	info.kit = app.club_kit()
+	info.name = name_field.text if is_instance_valid(name_field) and app.page=="profile" else name_draft
+	info.position = options("position")[value.position]
+	preview.show_kit(Look.SHADE_TONES[value.shade],value.cut,value.boot_tone%6,info)
 
 # ---- changing values ----
 
@@ -249,7 +338,7 @@ func draw(open_tab: int, focus_id := ""):
 		for n in AREAS[value.area][1]: ids.append("pull%d"%n)
 	for i in ids.size():
 		var id = ids[i]
-		var b = a.button("",386+i*73,step.bind(id),94,866,65)
+		var b = a.button("",386+i*73,press.bind(id),94,866,65)
 		b.nudge = func(by): step(id,by)
 		b.sideways = true
 		b.disabled = _locked(id)
@@ -264,7 +353,7 @@ func draw(open_tab: int, focus_id := ""):
 	a.button("Randomise",930,randomise,678,282,72).mark = "swap"
 	a.button("Rotate",930,func(): preview.turn(),980,414,72)
 	a.button("Zoom",930,func(): preview.zoom(),1412,414,72)
-	a.home.footer(a,"",false,[["DPAD","Change"],["LB+RB","Switch tab"],["B","Cancel"]],1022)
+	a.home.footer(a,"",false,[["DPAD","Change"],["A","See all"],["LB+RB","Switch tab"],["B","Cancel"]],1022)
 	refresh()
 	a.first = rows.get(focus_id,_first())
 	a.first.grab_focus()
@@ -300,12 +389,8 @@ func refresh():
 		# Kept as text for screen readers; the row draws itself.
 		rows[id].text = _label(id)+"   /   "+shown(id)
 		rows[id].queue_redraw()
-	hint.text = ["Left and right change a row. Drag the player to turn.","Pick a part, then shape it from −10 to +10.","","%s"%ABILITIES[value.style],"Type any number from 1 to 99 above.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
-	var info = details()
-	info.kit = app.club_kit()
-	info.name = name_field.text
-	info.position = options("position")[value.position]
-	preview.show_kit(Look.SHADE_TONES[value.shade],value.cut,value.boot_tone%6,info)
+	hint.text = ["Click a row to see every choice. The arrows go one step back or forward.","Pick a part, then shape it from −10 to +10.","","%s"%ABILITIES[value.style],"Type any number from 1 to 99 above.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
+	_dress()
 	card.queue_redraw()
 
 func _label(id: String) -> String:
@@ -316,8 +401,7 @@ func _row(s,ink,active,id):
 	Style.text(s,_label(id),Rect2(28,0,300,67),29,ink)
 	var dark = active and not s.disabled
 	if not s.disabled:
-		Style.chevron(s,Vector2(382,33),-9,ink if active else LIME)
-		Style.chevron(s,Vector2(wide-30,33),9,ink if active else LIME)
+		s.stepper(382,wide-30,33,ink if active else LIME)
 	if id.begins_with("pull"):
 		var v = pulls[int(id.trim_prefix("pull"))]
 		var bar = Rect2(420,28,300,12)

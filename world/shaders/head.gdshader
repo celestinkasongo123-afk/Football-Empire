@@ -70,11 +70,21 @@ void fragment() {
 	float shade = mix(.42, 1., cavity);
 	if (inner) {
 		bool eye = UV.y < .75;
-		ALBEDO = base * (eye ? mix(.42, .88, cavity) : mix(.25, .8, cavity));
+		bool tooth = UV.y > .906;
+		// The back of the mouth falls into shadow, teeth stay bright in front.
+		ALBEDO = base * (eye ? mix(.42, .88, cavity) : tooth ? 1. : mix(.10, .55, cavity));
 		ROUGHNESS = eye ? .30 : .45;
 		SPECULAR = .3;
 		oil = eye ? 3. : 1.;
 		glass = eye ? 1. : 0.;
+		if (tooth) {
+			// Rounded crowns catch light from everywhere, so they never go dark.
+			NORMAL = normalize(NORMAL * .35 + VIEW);
+			ALBEDO = mix(vec3(dot(base, vec3(.33))), base, .8) * .55 + vec3(.26, .25, .23);
+			shade = mix(.72, 1., cavity);
+			ROUGHNESS = .5;
+			oil = 0.;
+		}
 	} else {
 		vec4 mask = texture(masks, UV);
 		vec4 fine = texture(detail, UV);

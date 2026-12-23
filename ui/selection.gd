@@ -155,11 +155,11 @@ func panel(a,focus_index=0):
 				_star(s,Vector2(278+k*32,258),13,full)
 			Style.text(s,name_for(id).to_upper(),Rect2(32,326,440,76),62,WHITE,true)
 			Style.text(s,U.titles[division],Rect2(34,400,420,36),28,WHITE)
-			Style.text(s,("%d real names, %d generated"%[count,18-count]) if count and not quick else "Generated players",Rect2(34,438,420,34),24,Color(WHITE,.78))
+			Style.text(s,("%d real players"%count) if count else "Generated players",Rect2(34,438,420,34),24,Color(WHITE,.78))
 			s.draw_rect(Rect2(34,484,300,8),kit.shirt)
 			s.draw_rect(Rect2(334,484,60,8),kit.trim))
 		for part in [["League",U.titles[division],true],["Club",name_for(id),false]]:
-			var b = a.button(part[0]+"    /    "+part[1]+"   ›",750+(0 if part[2] else 86),leagues.bind(a,i) if part[2] else cycle.bind(a,i,false),x,858,76)
+			var b = a.button(part[0]+"    /    "+part[1]+"   ›",750+(0 if part[2] else 86),leagues.bind(a,i) if part[2] else clubs.bind(a,i),x,858,76)
 			b.nudge = func(by): cycle(a,i,part[2],by)
 			controls.append(b)
 	if kind=="player":
@@ -213,6 +213,30 @@ func leagues(a,side):
 		if d==here: b.grab_focus()
 	a.button("Back",930,panel.bind(a,side*2),94,330,72)
 	a.home.type(a,"%d leagues   •   %d clubs"%[U.groups.size()-FIRST,U.keys.size()-U.offsets[FIRST]],1100,947,28,726,SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
+
+## Every club of the league on one page, with a player in its shirt beside it.
+func clubs(a,side):
+	var d = U.locate(sides[side])
+	var ids = range(U.groups[d].size()).map(func(n): return U.offsets[d]+n)
+	ids.erase(sides[1-side] if kind=="quick" else -1)
+	ids.sort_custom(func(m,n): return name_for(m).naturalnocasecmp_to(name_for(n))<0)
+	var held = [null]
+	a.picker.open(a,{"title":"Choose a club","note":U.titles[d],"words":ids.map(func(id): return name_for(id)),"at":maxi(0,ids.find(sides[side])),"tile":Vector2(280,150),
+		"figure":func(window):
+			var at = window.FIGURE
+			held[0] = a.stand(Kits.pair(sides[side],sides[side]+1)[0],at.position.x,at.position.y,at.size.x,at.size.y,.17),
+		"card":func(s,i):
+			Style.text(s,name_for(ids[i]).to_upper(),Rect2(10,48,s.size.x-20,60),46,WHITE,true,Style.CENTRE)
+			Style.text(s,"Squad %d"%strength(ids[i]),Rect2(0,112,s.size.x,50),38,LIME,true,Style.CENTRE),
+		"paint":func(s,i,area,ink,active):
+			a.home.paint_crest(s,ids[i],Rect2(area.size.x*.5-44,10,88,94))
+			Style.text(s,name_for(ids[i]),Rect2(8,106,area.size.x-16,40),25,ink,false,Style.CENTRE),
+		"try_on":func(i):
+			var id = ids[i]
+			held[0].show_kit((id+1)%4,id%4,id%6,{"kit":Kits.pair(id,id+1)[0],"shirt":10,"look":(id*5)%12,"hair_colour":id%3}),
+		"done":func(i):
+			if i>=0: sides[side] = ids[i]
+			panel(a,side*2+1)})
 
 func select_league(a,side,d):
 	var id = U.offsets[d]
@@ -284,7 +308,15 @@ func players(a,page=0,focus_filter=false):
 	var leagues = [-1]
 	for n in U.keys.size():
 		if U.locate(n) not in leagues and Registry.plan(U.keys[n]).size()>0: leagues.append(U.locate(n))
-	var filter = a.button("",122,func(): pass,800,500,66)
+	var titles = leagues.map(func(d): return "All leagues" if d<0 else U.titles[d])
+	var filter = a.button("",122,func():
+		a.picker.open(a,{"title":"League","note":"Show real players of one league","words":titles,"at":maxi(0,leagues.find(division)),"tile":Vector2(404,96),
+			"paint":func(s,i,area,ink,_active):
+				if i==0 or Flag.paint(s,Rect2(20,24,72,48),a.global_ui.country(U.ids[leagues[i]]))==0: Style.icon(s,"globe",Vector2(56,48),44,ink)
+				Style.text(s,titles[i],Rect2(110,0,area.size.x-122,area.size.y),29,ink),
+			"done":func(i):
+				if i>=0: division = leagues[i]
+				players(a,0,true)}),800,500,66)
 	filter.nudge = func(by):
 		division = leagues[posmod(leagues.find(division)+by,leagues.size())]
 		players(a,0,true)
@@ -293,8 +325,7 @@ func players(a,page=0,focus_filter=false):
 	filter.content = func(s,ink,active):
 		Style.text(s,"League",Rect2(24,0,100,66),26,ink)
 		Style.text(s,"All leagues" if division<0 else U.titles[division],Rect2(146,0,310,66),27,ink if active else WHITE,true,Style.CENTRE)
-		Style.chevron(s,Vector2(130,33),-9,ink if active else LIME)
-		Style.chevron(s,Vector2(474,33),9,ink if active else LIME)
+		s.stepper(130,474,33,ink if active else LIME)
 	var box = a.text_input(search,1316,124,510)
 	box.placeholder_text = "Search player, club or country"
 	box.text_submitted.connect(func(text):

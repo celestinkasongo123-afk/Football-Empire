@@ -1,3 +1,12 @@
+# Verification for 0.16.0
+
+Same machine and method as 0.15.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 60 suites passed headlessly with isolated saves and no logged errors. New suite `picker` clicks with a real mouse event on both arrows and the middle of a row, opens the pop-up of every creator row with more than three choices, searches countries and picks clubs. `pad` steers a pop-up with a controller. `motion` checks all 39 clips.
+
+- Animating 22 players takes 0.6 to 1.25 ms a frame on this machine, against 0.5 to 0.65 in 0.15.0.
+- Eight computer matches: 3.9 goals and 10.8 shots a match, against 4.0 and 12.0 over twelve matches of 0.15.0.
+- Twelve people at the same moment of their stride at 1.5, 3.2, 5.5 and 8.2 m/s, every new action, the grin on two faces and all kinds of pop-ups were looked at in pictures.
+- Careers opened both ways between this version, 0.13.0 and 0.11.0. `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.15.0
 
 Same machine and method as 0.14.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 59 suites passed headlessly with isolated saves and no logged errors. New suite `motion` checks every clip and its mirror image, that feet travel at the speed of the body, a dive that starts before the ball arrives, a caught ball in the hands until it is released, the spin move, the run after a goal and that the new action exists for keyboard and controller.

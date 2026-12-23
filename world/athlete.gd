@@ -19,11 +19,12 @@ const SKULL := Vector3(0,.1017,-.0362)
 
 const DURATIONS := {
 	"tackle": 0.46, "slide": 1.32, "dive": 1.95, "catch": 0.95,
-	"celebrate": 1.85, "header": 0.72, "volley": 0.48, "throw": 0.78,
+	"celebrate": 1.85, "header": 0.72, "volley": 0.66, "throw": 0.85, "scissor": 1.80,
 	"instep": .70, "finesse": .66, "inside": .42, "outside": .42, "cross": .74,
-	"receive": .56, "control": .54, "fall": 1.75, "argue": 1.45,
+	"receive": .56, "control": .54, "fall": 2.45, "argue": 1.45,
 	"disappointed": 1.64, "relief": 1.55, "jump": .62, "call": .95,
-	"claim": 1.10, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92
+	"claim": 1.10, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
+	"stretch": 1.95, "block": 2.10, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
 }
 # Actions played from a recording: clip, end of the blend in and start of the
 # blend out as shares of the action, sideways travel that is kept.
@@ -31,11 +32,20 @@ const TAKES := {
 	"instep":["instep",.09,.46,0.0], "cross":["cross",.09,.46,0.0], "finesse":["finesse",.10,.46,0.0],
 	"inside":["inside",.14,.50,0.0], "outside":["inside",.14,.50,0.0],
 	"receive":["receive",.20,.55,0.0], "control":["control",.18,.60,0.0],
-	"slide":["slide",.08,.80,0.0], "fall":["fall",.07,.82,0.0], "dive":["dive",.05,.86,.34],
+	"volley":["volley",.10,.52,0.0], "scissor":["scissor",.05,.88,0.0], "throw":["throw",.06,.60,0.0],
+	"slide":["slide",.08,.80,0.0], "fall":["fall",.05,.90,0.0], "dive":["dive",.05,.86,.34],
+	"stretch":["stretch",.05,.86,.34], "block":["block",.06,.88,.42], "scoop":["scoop",.10,.76,0.0],
+	"bowl":["bowl",.06,.66,0.0], "punt":["punt",.08,.55,0.0], "beaten":["beaten",.12,.86,0.0],
 	"catch":["catch",.12,.70,0.0], "claim":["claim",.10,.74,0.0], "hurl":["hurl",.08,.62,0.0],
 	"direct":["direct",.06,.93,0.0], "place":["place",.04,.88,0.0], "spin":["spin",.10,.86,0.0]
 }
-const KICKS := ["instep","finesse","inside","outside","cross"]
+const KICKS := ["instep","finesse","inside","outside","cross","volley","punt"]
+# Saves that end on the ground, and everything else that does.
+const DIVES := ["dive","stretch","block"]
+const LYING := ["slide","fall","dive","stretch","block","scissor"]
+# Celebrations from a recording: clip and seconds.
+const DANCES := {4:["dance",8.07],5:["hiphop",13.7]}
+const KNEES := 3
 
 var body: Skeleton3D
 var pelvis: Node3D
@@ -112,26 +122,27 @@ func _blink_clip() -> void:
 func _expression(delta: float, run: float) -> void:
 	# x: pleasure, y: effort, plus how far the mouth opens.
 	var target := Vector2(.36 if cinematic else .10,.34*run+.31*guard_weight)
-	var open := .16*run
+	var open := .07*run
 	match event:
 		"celebrate":
-			target = Vector2(1,-.4)
-			open = .85
-		"relief","catch","claim":
-			target = Vector2(.55,-.3)
-			open = .2
+			# A grin that shows the upper teeth. Wider looks like a mask.
+			target = Vector2(.92,-.4)
+			open = .20
+		"relief","catch","claim","scoop":
+			target = Vector2(.6,-.3)
+			open = .06
 		"argue":
-			target = Vector2(-.5,1)
-			open = .7
+			target = Vector2(-.3,1)
+			open = .24
 		"fall","slide":
-			target = Vector2(-.4,1)
-			open = .35
-		"disappointed":
-			target = Vector2(-.8,-.5)
-			open = .12
-		"instep","finesse","volley","header","dive","cross":
+			target = Vector2(-.3,1)
+			open = .14
+		"disappointed","beaten":
+			target = Vector2(-.6,-.5)
+			open = .04
+		"instep","finesse","volley","scissor","header","dive","stretch","block","cross","punt","throw":
 			target = Vector2(-.1,1)
-			open = .28
+			open = .10
 	mood = mood.lerp(target,1-exp(-9*delta))
 	shout = lerpf(shout,open,1-exp(-10*delta))
 	face.set_blend_shape_value(1,maxf(0,mood.x))
@@ -165,6 +176,10 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	grab_weight = 0.0
 	reach_height = .6
 	cradle = false
+	overhead = false
+	head_turn = 0.0
+	gaze = Vector3.INF
+	tired = 0.0
 	cradle_weight = 0.0
 	aim_yaw = 0.0
 	forward_weight = 1.0
@@ -207,9 +222,11 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		elbows.append(_joint(shoulders[-1],Vector3(0,-.2654,0),prefix+"LowerArm"))
 
 	var accessory := int(profile.get("accessory",0))
-	celebration = int(profile.get("celebration",0))
+	# Everybody has a favourite, unless their profile names one.
+	celebration = int(profile.get("celebration",[0,1,2,3,1,2,3,4,1,5][Look.identity(profile,0)%10] if profile.has("uid") or profile.has("id") else 0))
 	kicking_leg = 0 if str(profile.get("foot","Right")).to_lower() == "left" else 1
 	var seed_id := number*7+team*13
+	_character(Look.identity(profile,seed_id),height,weight,float(profile.get("pace",profile.get("attributes",{}).get("pace",70))))
 	phase = seed_id*1.4
 	breath_clock = phase
 	var who := Look.identity(profile,seed_id)
@@ -341,6 +358,63 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	return out
 
 # Direction denotes local X. Positive dives go to the model's right.
+## Seconds an action takes for this player.
+func length(kind: String) -> float:
+	if kind == "celebrate":
+		if DANCES.has(celebration): return DANCES[celebration][1]
+		if celebration == KNEES: return 2.6
+	return DURATIONS[kind]
+
+# ---- personal style ----
+# Nobody runs like the next player. The numbers below come from the person, their
+# build and their pace, and stay the same for a whole career.
+var reach := 1.0	# length of the stride
+var swing := 1.0	# how far the arms travel
+var elbow := 0.0	# extra bend of the arms
+var flare := 0.0	# arms held away from the body
+var posture := 0.0	# leaning back or forward
+var twist := 1.0	# turning of the shoulders
+var heel := 1.0		# how high the heels come up
+var chin := 0.0		# head carried high or low
+var steps := 0.0	# share of the plain solved gait
+var bound := .2		# long springy strides instead of quick ones
+var uneven := 0.0	# one arm works more than the other
+var grip := .4		# loose or closed hands
+var splay := 0.0	# feet turned out
+var inward := 0.0	# arms crossing in front of the chest, or swinging wide
+var drive_up := 0.0	# knees carried high or low
+var calm := "idle"	# how they stand and wait
+var own_clock := 0.0
+# Set by the match: what they look at, and how tired they are.
+var gaze := Vector3.INF
+var tired := 0.0
+var head_turn := 0.0
+
+func _character(who: int, height: float, weight: float, pace: float) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("walk%d"%who)
+	var g := func(wide: float) -> float: return clampf(dice.randfn(0,1),-1.9,1.9)*wide
+	var tall := (height-182)/10.0
+	var heavy := (weight-(height-106))/9.0
+	var quick := (pace-70)/18.0
+	reach = clampf(1+.045*tall-.035*quick+g.call(.075),.80,1.18)
+	swing = clampf(1.05-.10*heavy+g.call(.34),.40,1.70)
+	elbow = clampf(.06*quick+g.call(.34),-.62,.62)
+	flare = clampf(.05+.05*heavy+g.call(.10),-.10,.32)
+	posture = clampf(.20+.020*tall+.012*quick+g.call(.12),-.06,.42)
+	twist = clampf(1+g.call(.40),.30,1.80)
+	heel = clampf(1+.05*quick+g.call(.12),.74,1.24)
+	chin = g.call(.08)
+	steps = clampf(g.call(.30),0,.55)
+	bound = clampf(.16+.12*tall+g.call(.34),0,.90)
+	uneven = g.call(.18)
+	grip = clampf(.38+g.call(.30),0,.95)
+	splay = g.call(.085)
+	inward = g.call(.24)
+	drive_up = clampf(.03*quick+g.call(.075),-.14,.16)
+	calm = "restless" if dice.randf() < .45 else "idle"
+	own_clock = dice.randf()*100
+
 func action(kind: String, side := 1.0) -> void:
 	if not DURATIONS.has(kind):
 		return
@@ -372,6 +446,7 @@ func locomotion(on_ball: bool, cautious: bool) -> void:
 # kick goes relative to the way the player faces.
 var watch := 1.0
 var cradle := false
+var overhead := false	# a throw-in waiting to be taken
 var cradle_weight := 0.0
 var aim_yaw := 0.0
 # The ball a goalkeeper stretches for, how much the arms follow it, and how high
@@ -399,37 +474,44 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 	var stride := smoothstep(.02,1.32,gait_speed)
 	var idle := 1.0-stride
 	var cadence := lerpf(.73,2.28,pow(run,.72)) + .17*guard_weight + .08*dribble
-	# Recordings show people moving forwards. Shuffling sideways or backwards and
-	# jockeying keep the solved steps.
-	var ahead := smoothstep(.45,.85,-direction.y)
-	forward_weight = move_toward(forward_weight,lerpf(1.0,ahead,stride)*(1-guard_weight),delta*5)
-	var natural := smoothstep(0,1,forward_weight)
+	# Jockeying keeps the solved steps. Some players mix a little of them in.
+	forward_weight = move_toward(forward_weight,1-guard_weight,delta*5)
+	var natural := smoothstep(0,1,forward_weight)*(1-steps*stride)
 	if cinematic: natural *= stride
 	var gait: Array = Motion.gaits(gait_speed/body.scale.y) if natural > .002 else []
+	# The angle between facing and moving picks sidesteps and backward steps.
+	var off := absf(atan2(direction.x,-direction.y))/(PI*.25)
+	if off < .22 or gait_speed > 6.5: off = 0.0
 	if natural > .002:
-		var length: float = gait[3]*maxf(.35,stride)*body.scale.y
-		cadence = lerpf(cadence,clampf(gait_speed/length,.45,2.4),natural)
+		var length: float = gait[3]
+		if off > 0:
+			var sector := mini(int(off),3)
+			var one: float = Motion.clip(Motion.ROUND[sector]).span if sector > 0 else length
+			length = lerpf(one,Motion.clip(Motion.ROUND[sector+1]).span,off-sector)
+		else: length = lerpf(length,Motion.clip("run").span,bound*smoothstep(4.0,6.5,gait_speed))
+		length *= maxf(.35,stride)*body.scale.y*reach
+		cadence = lerpf(cadence,clampf(gait_speed/length,.45,2.6),natural)
 	phase = fposmod(phase+delta*cadence*stride*TAU,TAU)
 	breath_clock += delta*(2+run*3)
 	if kicking and not striking and event == "":
 		action("instep")
 	striking = kicking
 	if natural < .998: _solved(run,stride,cadence)
-	if natural > .002: _recorded(natural,stride,run,gait)
+	if natural > .002: _recorded(natural,stride,run,gait,off,delta)
 	_carry(delta)
-	fist = lerpf(fist,.05 if keeper else .30+.42*run,1-exp(-6*delta))
+	fist = lerpf(fist,.05 if keeper else grip*(.75+.5*run),1-exp(-6*delta))
 	if event != "":
 		# Someone who has to run again gets up faster.
-		var hurry := smoothstep(1.2,3.5,gait_speed) if event in ["slide","dive","fall","claim","catch"] and elapsed > .45 else 0.0
+		var hurry := smoothstep(1.2,3.5,gait_speed) if (event in LYING or event in ["claim","catch","scoop"]) and elapsed > .45 else 0.0
 		elapsed += delta*(1+1.5*hurry)
-		var t: float = elapsed/DURATIONS[event]
+		var t: float = elapsed/length(event)
 		if t >= 1.0:
 			event = ""
 		else:
 			_overlay(t)
 	# Interpolating joint angles during the return from a kick can extend
 	# a leg below the grass. Resolve the shortfall before skinning.
-	if not event in ["slide","fall","dive"]:
+	if event not in LYING and not (event == "celebrate" and celebration == KNEES):
 		var lowest := INF
 		for i in 2:
 			lowest = minf(lowest,(pelvis.transform*thighs[i].transform*knees[i].transform*feet[i].position).y)
@@ -465,60 +547,124 @@ func _solved(run: float, stride: float, cadence: float) -> void:
 			side*(.105+.14*run+crouch*3.0+.36*guard_weight*dribble+.020*breath*idle)+.21*direction.x*swing)
 		elbows[i].rotation = Vector3(.26+1.02*run+(.10+.34*run)*forward+crouch*5.4,0,0)
 
-# Blends the recorded stance and the two nearest gaits over the solved pose.
-func _recorded(w: float, stride: float, run: float, gait: Array) -> void:
+func _mix(other: Array[Quaternion], w: float) -> void:
+	for i in Motion.JOINTS: blend_a[i] = blend_a[i].slerp(other[i],w)
+
+func _ankle(i: int) -> float:
+	return (pelvis.transform*thighs[i].transform*knees[i].transform*feet[i].position).y
+
+# Blends the recorded stance and gaits, then gives them the player's own style.
+func _recorded(w: float, stride: float, run: float, gait: Array, off: float, delta: float) -> void:
 	if blend_a.is_empty():
 		blend_a.resize(Motion.JOINTS)
 		blend_b.resize(Motion.JOINTS)
 	var hips := Vector3.ZERO
 	var at := phase/TAU
+	var middle: Array = []
 	if stride > .002:
-		hips = Motion.sample(gait[0],at*gait[0].count,true,false,blend_a)
-		if gait[2] > .002:
-			hips = hips.lerp(Motion.sample(gait[1],at*gait[1].count,true,false,blend_b),gait[2])
-			for i in Motion.JOINTS: blend_a[i] = blend_a[i].slerp(blend_b[i],gait[2])
-		# A diagonal run crosses the feet over instead of dragging them along.
-		var slant := smoothstep(.12,.62,absf(direction.x))*(1-smoothstep(4.0,6.5,gait_speed))
-		if slant > .002:
-			var across: Dictionary = Motion.clip("slant")
-			var other := direction.x < 0
-			hips = hips.lerp(Motion.sample(across,(at+(.5 if other else 0.0))*across.count,true,other,blend_b),slant)
-			for i in Motion.JOINTS: blend_a[i] = blend_a[i].slerp(blend_b[i],slant)
+		var sector := mini(int(off),3)
+		var left := direction.x < 0
+		var beat := at+(.5 if left else 0.0)
+		if sector == 0:
+			hips = Motion.sample(gait[0],at*gait[0].count,true,false,blend_a)
+			if gait[2] > .002:
+				hips = hips.lerp(Motion.sample(gait[1],at*gait[1].count,true,false,blend_b),gait[2])
+				_mix(blend_b,gait[2])
+			var spring := bound*smoothstep(4.0,6.5,gait_speed)
+			if spring > .01 and off == 0:
+				var leap := Motion.clip("run")
+				hips = hips.lerp(Motion.sample(leap,at*leap.count,true,false,blend_b),spring)
+				_mix(blend_b,spring)
+			middle = [gait[0].mean,gait[1].mean,gait[2]]
+		else:
+			var one := _around(sector)
+			hips = Motion.sample(one,beat*one.count,true,left,blend_a)
+		if off > 0:
+			var two := _around(sector+1)
+			hips = hips.lerp(Motion.sample(two,beat*two.count,true,left,blend_b),off-sector)
+			_mix(blend_b,off-sector)
 	if stride < .998:
 		var flip := kicking_leg == 0
 		# A goalkeeper drops into the set position when play comes near.
 		var still: Array[Quaternion] = blend_b if stride > .002 else blend_a
-		var relaxed: Dictionary = Motion.clip("guard" if keeper and watch > .5 else "idle")
-		var rest := Motion.sample(relaxed,breath_clock*15,true,flip,still)
+		var relaxed: Dictionary = Motion.clip("guard" if keeper and watch > .5 else calm)
+		var rest := Motion.sample(relaxed,(breath_clock+own_clock)*15,true,flip,still)
 		rest = Vector3(0,rest.y,0)
 		if stride > .002:
 			hips = rest.lerp(hips,stride)
 			for i in Motion.JOINTS: blend_a[i] = blend_b[i].slerp(blend_a[i],stride)
 		else: hips = rest
-	hips.y = lerpf(hips.y,hips.y-.03,guard_weight)
 	if w > .998:
 		pelvis.position = hips
 		for i in Motion.JOINTS: pivots[i].quaternion = blend_a[i]
 	else:
 		pelvis.position = pelvis.position.lerp(hips,w)
 		for i in Motion.JOINTS: pivots[i].quaternion = pivots[i].quaternion.slerp(blend_a[i],w)
+	var worn := tired*run
+	if stride > .05 and not middle.is_empty() and off == 0:
+		# Swing every joint a little more or less around the middle of the gait,
+		# then put the lower foot back to the height it had.
+		var low := minf(_ankle(0),_ankle(1))
+		var k := w*stride
+		var slow: Array[Quaternion] = middle[0]
+		var fast: Array[Quaternion] = middle[1]
+		var share: float = middle[2]
+		var strides := lerpf(1.0,reach*(1-.06*worn),k)
+		var lifts := lerpf(1.0,heel*(1-.08*worn),k)
+		pivots[1].quaternion = slow[1].slerp(fast[1],share).slerp(pivots[1].quaternion,lerpf(1.0,twist,k))
+		for i in 2:
+			var n := 3+i*5
+			thighs[i].quaternion = slow[n].slerp(fast[n],share).slerp(thighs[i].quaternion,strides)
+			knees[i].quaternion = slow[n+1].slerp(fast[n+1],share).slerp(knees[i].quaternion,lifts)
+			# A high knee drive only shows on the leg that swings forward.
+			var ahead := maxf(0,-(thighs[i].basis*Vector3.DOWN).z)*k
+			thighs[i].basis = Basis(Vector3.RIGHT,drive_up*ahead*2)*thighs[i].basis
+			knees[i].basis = knees[i].basis*Basis(Vector3.RIGHT,-drive_up*ahead*1.6)
+			var arm := swing*(1+uneven*(i*2-1))
+			shoulders[i].quaternion = slow[n+3].slerp(fast[n+3],share).slerp(shoulders[i].quaternion,lerpf(1.0,arm*(1-.25*worn),k))
+			elbows[i].quaternion = slow[n+4].slerp(fast[n+4],share).slerp(elbows[i].quaternion,lerpf(1.0,arm*(1-.10*worn),k))
+		pelvis.position.y += low-minf(_ankle(0),_ankle(1))
+	var k2 := w*(.35+.65*stride)
+	for i in 2:
+		var side := i*2-1
+		shoulders[i].basis = Basis.from_euler(Vector3(0,side*inward*run*w,side*flare*k2))*shoulders[i].basis
+		elbows[i].basis = elbows[i].basis*Basis(Vector3.RIGHT,elbow*k2*(1 if not keeper or watch < .5 else 0))
+		feet[i].basis = feet[i].basis*Basis(Vector3.UP,-side*splay*w)
 	# Lean the whole body into turns and into a change of speed.
 	var tilt := Transform3D(Basis.from_euler(Vector3(-.09*lean*stride,0,.15*turn*run)*w),Vector3.ZERO)
 	pelvis.transform = tilt*pelvis.transform
-	torso.basis = torso.basis*Basis.from_euler(Vector3(-.05*dribble*run,.20*turn,.05*turn*run)*w)
-	head.basis = Basis.from_euler(Vector3(-.20*dribble*stride,.36*turn+.16*sin(breath_clock*.5)*(1-stride),0)*w)*head.basis
+	torso.basis = torso.basis*Basis.from_euler(Vector3(-.05*dribble*run+posture*(.12+.88*run)-.12*worn,.20*turn,.05*turn*run)*w)
+	_look_around(delta)
+	head.basis = Basis.from_euler(Vector3(-.20*dribble*stride-posture*(.10+.62*run)+chin-.12*worn,.30*turn*(1-absf(head_turn))+head_turn*.78,0)*w)*head.basis
+	torso.basis = torso.basis*Basis(Vector3.UP,head_turn*.22*w)
 	for i in 2:
 		var sole := pelvis.basis*thighs[i].basis*knees[i].basis*feet[i].basis
-		var height := (pelvis.transform*thighs[i].transform*knees[i].transform*feet[i].position).y
-		var heel := maxf(0,asin(clampf((sole*Vector3.BACK).y,-1,1)))
-		roll[i] = lerpf(roll[i],clampf(heel*1.2,0,1)*(1-smoothstep(.17,.32,height)),w)
+		var height := _ankle(i)
+		var lifted := maxf(0,asin(clampf((sole*Vector3.BACK).y,-1,1)))
+		roll[i] = lerpf(roll[i],clampf(lifted*1.2,0,1)*(1-smoothstep(.17,.32,height)),w)
+
+func _around(sector: int) -> Dictionary:
+	return Motion.clip("shuffle" if sector == 2 and keeper and watch > .5 else Motion.ROUND[sector])
+
+# Eyes follow play. Now and then they check over a shoulder.
+func _look_around(delta: float) -> void:
+	var goal := 0.0
+	own_clock += delta
+	if gaze.is_finite():
+		var to := global_transform.basis.inverse()*(gaze-global_position)
+		goal = clampf(atan2(-to.x,-to.z),-1.15,1.15)
+		if absf(atan2(-to.x,-to.z)) > 2.3: goal *= .55
+		var beat := fposmod(own_clock*.13,1.0)
+		if beat > .90 and dribble < .3: goal = clampf(goal+(.9 if int(own_clock*.13)%2 else -.9),-1.2,1.2)
+	else: goal = .16*sin(breath_clock*.5)*(1-smoothstep(.1,1.5,gait_speed))
+	head_turn = lerpf(head_turn,goal,1-exp(-6*delta))
 
 # Arms close around a ball that a goalkeeper has caught.
 func _carry(delta: float) -> void:
-	cradle_weight = move_toward(cradle_weight,1.0 if cradle else 0.0,delta*5)
+	cradle_weight = move_toward(cradle_weight,1.0 if cradle or overhead else 0.0,delta*5)
 	if cradle_weight <= 0 or event != "": return
-	var clip := Motion.clip("catch")
-	Motion.sample(clip,clip.count-1,false,false,blend_b)
+	if overhead: Motion.sample(Motion.clip("throw"),0,false,false,blend_b)
+	else: Motion.sample(Motion.clip("catch"),Motion.clip("catch").count-1,false,false,blend_b)
 	for i in 2:
 		shoulders[i].quaternion = shoulders[i].quaternion.slerp(blend_b[6+i*5],cradle_weight)
 		elbows[i].quaternion = elbows[i].quaternion.slerp(blend_b[7+i*5],cradle_weight)
@@ -592,19 +738,20 @@ func _aim(i: int, upper: Vector3, lower: Vector3, w: float) -> void:
 # Plays a recording over the gait. The match has already released the ball when a
 # kick starts, so those clips enter at contact and run through the follow-through.
 func _perform(t: float) -> void:
-	var take: Array = TAKES[event]
+	var take: Array = TAKES[event] if event != "celebrate" else [DANCES[celebration][0],.04,.95,0.0]
 	var clip := Motion.clip(take[0])
 	var kick := event in KICKS
 	var run := clampf(gait_speed/8,0,1)
 	# A running player's legs fall back into the stride sooner.
 	var out: float = take[2]-.16*run if kick or event in ["receive","control"] else take[2]
 	var w := smoothstep(0,take[1],t)*(1-smoothstep(out,1,t))
-	var flip := lateral > 0 if event in ["dive","spin"] else kicking_leg == 0
-	if kick or event in ["receive","control"]: flip = clip.leg != kicking_leg
+	var flip := lateral > 0 if event in DIVES or event == "spin" else kicking_leg == 0
+	if event == "celebrate": flip = false
+	if kick or event in ["receive","control","scissor"]: flip = clip.leg != kicking_leg
 	if blend_b.is_empty(): blend_b.resize(Motion.JOINTS)
 	var hips := Motion.sample(clip,t*(clip.count-1),false,flip,blend_b)
 	hips = Vector3(hips.x*take[3]*(1-smoothstep(.62,1,t)),hips.y,0)
-	if event == "dive": hips.y *= lerpf(lerpf(.66,1.12,reach_height),1.0,smoothstep(.16,.32,t))
+	if event in ["dive","stretch"]: hips.y *= lerpf(lerpf(.66,1.12,reach_height),1.0,smoothstep(.16,.32,t))
 	pelvis.position = pelvis.position.lerp(hips,w)
 	for i in Motion.JOINTS: pivots[i].quaternion = pivots[i].quaternion.slerp(blend_b[i],w)
 	if kick:
@@ -614,7 +761,7 @@ func _perform(t: float) -> void:
 		var side := kicking_leg*2-1
 		thighs[kicking_leg].basis = thighs[kicking_leg].basis*Basis(Vector3.UP,-side*open*.55*w)
 		feet[kicking_leg].basis = Basis(Vector3.UP,-side*open*.6*w)*feet[kicking_leg].basis
-	if grab_weight > 0 and event in ["dive","catch","claim"]:
+	if grab_weight > 0 and (event in DIVES or event in ["catch","claim","scoop"]):
 		# Both hands go to the ball itself.
 		var reach := torso.global_transform.affine_inverse()*grab
 		for i in 2:
@@ -627,7 +774,7 @@ func _perform(t: float) -> void:
 	fist = lerpf(fist,-.05 if keeper else .22,w)
 
 func _overlay(t: float) -> void:
-	if TAKES.has(event):
+	if TAKES.has(event) or event == "celebrate" and DANCES.has(celebration):
 		_perform(t)
 		return
 	var w := smoothstep(0,.22,t)*(1.0-smoothstep(.64,1,t))
@@ -668,14 +815,7 @@ func _overlay(t: float) -> void:
 				feet[i].rotation.x = lerpf(feet[i].rotation.x,-.62 if lead else -.55,w)
 				_toward(shoulders[i],Vector3(-.35 if lead else .55,0,side*1.02),w)
 				_toward(elbows[i],Vector3(.62,0,0),w)
-		"throw":
-			var pitch := lerpf(3.12,1.04,smoothstep(.3,.6,t))
-			for i in 2:
-				_toward(shoulders[i],Vector3(pitch,(i*2-1)*.18,0),w)
-				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,.66,w)
-			torso.rotation.x = lerpf(torso.rotation.x,.26-.52*smoothstep(.25,.6,t),w)
-			fist = lerpf(fist,.12,w)
-		"header", "volley", "jump":
+		"header", "jump":
 			pelvis.position.y += lift*(.39 if event == "header" else .18)
 			torso.rotation.x = lerpf(torso.rotation.x,.28-.73*smoothstep(.28,.59,t),w)
 			head.rotation.x = -.22*w
@@ -684,11 +824,10 @@ func _overlay(t: float) -> void:
 				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,1.05,w)
 				thighs[i].rotation.x = lerpf(thighs[i].rotation.x,.42+.37*i,w)
 				knees[i].rotation.x = lerpf(knees[i].rotation.x,-1.14,w)
-				if event == "volley" and i == kicking_leg:
-					thighs[i].rotation.x = lerpf(thighs[i].rotation.x,1.88,w)
-					knees[i].rotation.x = lerpf(knees[i].rotation.x,-.16,w)
-					torso.rotation.x = lerpf(torso.rotation.x,.35,w)
 		"celebrate":
+			if celebration == KNEES:
+				_kneel(t)
+				return
 			head.rotation.x = .22*w
 			torso.rotation.x = .10*w
 			for i in 2:
@@ -710,6 +849,22 @@ func _overlay(t: float) -> void:
 				_toward(shoulders[i],arm,w)
 				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,elbow,w)
 			fist = lerpf(fist,1.0 if celebration == 2 else -.05,w)
+
+# Down on both knees, chest out and arms wide, while the match lets them slide.
+func _kneel(t: float) -> void:
+	var w := smoothstep(0,.09,t)*(1-smoothstep(.84,1,t))
+	pelvis.position.y = lerpf(pelvis.position.y,.505,w)
+	pelvis.rotation = pelvis.rotation.lerp(Vector3(.20,0,0),w)
+	_toward(torso,Vector3(.16+.04*sin(t*30),0,0),w)
+	_toward(head,Vector3(.24,.10*sin(t*9),0),w)
+	for i in 2:
+		var side := i*2-1
+		_toward(thighs[i],Vector3(.06,0,side*.20),w)
+		_toward(knees[i],Vector3(-1.62,0,0),w)
+		_toward(feet[i],Vector3(-1.25,0,0),w)
+		_toward(shoulders[i],Vector3(.35+.25*smoothstep(.2,.5,t),0,side*(1.45+.75*smoothstep(.15,.45,t)+.05*sin(t*26))),w)
+		_toward(elbows[i],Vector3(.30,0,0),w)
+	fist = lerpf(fist,.95,w)
 
 func _finish(run: float) -> void:
 	follow()

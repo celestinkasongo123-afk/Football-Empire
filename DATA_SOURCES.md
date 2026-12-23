@@ -176,3 +176,8 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 - Walk, sprint, run and idle: Universal Animation Library by Quaternius (quaternius.com), CC0, glTF copy at github.com/J-Ponzo/gltf-universal-animation-library.
 - ambientCG.com, CC0: Grass004, Grass005, Concrete034, Concrete044D.
 - Poly Haven (polyhaven.com), CC0: brown_mud_dry, corrugated_iron_02 and the pure skies kloofendal_48d_partly_cloudy, kloofendal_overcast, overcast_soil, belfast_sunset and kloppenheim_02.
+
+## 0.16.0 movement
+
+- The Soccer Game Pack (52 clips), Dancing and Hip Hop Dancing from Adobe Mixamo (mixamo.com), downloaded by the project owner on 23 December 2026. Used: throw in, scissor kick, strike forward jog, trip, standing up, offensive idle, jogs to the side, back and diagonally, and the goalkeeper's sidestep, dive, body block, scoop, pass, drop kick and miss. Only joint tables for this game's skeleton are in the repository.
+- The knee slide and all personal running styles are original.

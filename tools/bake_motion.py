@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Turns motion clips into joint tables for world/athlete.gd.
 
-    python tools/bake_motion.py MIXAMO_DIR UAL_GLTF OUT_JSON
+    python tools/bake_motion.py MIXAMO_DIR[,MIXAMO_DIR...] UAL_GLTF OUT_JSON
 
-MIXAMO_DIR holds the FBX files "With Skin", UAL_GLTF is the glTF of Quaternius'
+Each MIXAMO_DIR holds FBX files "With Skin", UAL_GLTF is the glTF of Quaternius'
 Universal Animation Library (CC0). Needs bpy 5. tools/build_motion.gd then writes
 art/athlete/motion.res.
 
@@ -84,17 +84,24 @@ def bake(rig, names, start, end, rate, rest=None):
     return rows
 
 
-# Name in the game: source clip, first and last frame. Actions start a frame before
-# the ball is met, because the match releases it at that moment.
+# Name in the game: source clip, first and last frame. Kicks, throws and saves start
+# a frame before the ball is met, because the match releases it at that moment.
 ACTIONS = {"instep": ("Soccer Penalty Kick", 23, 45), "cross": ("Soccer Pass", 13, 38), "finesse": ("Soccer Pass", 13, 34), "inside": ("Kick Soccerball", 4, 17),
-    "receive": ("Receive Soccerball", 25, 47), "control": ("Kneeing Soccerball", 10, 26), "header": ("Header", 13, 36), "slide": ("Soccer Tackle", 18, 82), "fall": ("Soccer Tackle (1)", 7, 66),
-    "dive": ("Goalkeeper Diving Save", 20, 102), "catch": ("Goalkeeper Catch", 6, 36), "claim": ("Goalkeeper Catch (1)", 17, 50), "hurl": ("Goalkeeper Overhand Throw", 43, 80),
-    "direct": ("Goalkeeper Directing", 0, 230), "place": ("Goalkeeper Placing Ball", 0, 62), "spin": ("Soccer Spin", 0, 38)}
-KICKS = ("instep", "cross", "finesse", "inside", "receive", "control")
-STILL = {"idle": "ual Idle_Loop", "guard": "Goalkeeper Idle"}
-# Gaits from slow to fast. They are cut so that every one starts with the left foot
-# on the ground right below the hips.
-GAITS = {"walk": "ual Walk_Loop", "jog": "Jog Forward", "run": "ual Jog_Fwd_Loop", "sprint": "ual Sprint_Loop", "slant": "Jog Forward Diagonal"}
+    "receive": ("Receive Soccerball", 25, 47), "control": ("Kneeing Soccerball", 10, 26), "header": ("Header", 13, 36), "slide": ("Soccer Tackle", 18, 82),
+    "dive": ("Goalkeeper Diving Save", 20, 102), "stretch": ("goalkeeper diving save", 17, 92), "block": ("goalkeeper body block (3)", 9, 98),
+    "catch": ("Goalkeeper Catch", 6, 36), "claim": ("Goalkeeper Catch (1)", 17, 50), "scoop": ("goalkeeper scoop", 13, 58),
+    "hurl": ("Goalkeeper Overhand Throw", 43, 80), "bowl": ("goalkeeper pass", 30, 74), "punt": ("goalkeeper drop kick", 65, 100),
+    "direct": ("Goalkeeper Directing", 0, 230), "place": ("Goalkeeper Placing Ball", 0, 62), "beaten": ("goalkeeper miss", 38, 84), "spin": ("Soccer Spin", 0, 38),
+    "throw": ("throw in", 41, 72), "volley": ("strike foward jog", 13, 37), "scissor": ("scissor kick", 18, 82),
+    "dance": ("Dancing", 0, 242), "hiphop": ("Hip_Hop_Dancing", 0, 412)}
+KICKS = ("instep", "cross", "finesse", "inside", "receive", "control", "volley", "scissor", "punt")
+# Two clips played after each other, the second one turned to fit the first.
+JOINED = {"fall": (("soccer trip", 3, 44), ("standing up", 3, 50), 7)}
+STILL = {"idle": "ual Idle_Loop", "guard": "Goalkeeper Idle", "restless": "offensive idle"}
+# Gaits are cut so that every one starts with the left foot on the ground right
+# below the hips. Those that go sideways go to the right.
+GAITS = {"walk": "ual Walk_Loop", "jog": "Jog Forward", "run": "ual Jog_Fwd_Loop", "sprint": "ual Sprint_Loop", "slant": "jog forward diagonal",
+    "side": "jog strafe right", "backslant": "jog backward diagonal", "back": "jog backward", "shuffle": "goalkeeper sidestep (2)"}
 STEPS = 32
 
 
@@ -125,23 +132,57 @@ def between(rows, at):
 def gait(rows):
     n = len(rows) - 1
     feet = [ankles(r) for r in rows]
+    way = Vector((rows[-1][0] - rows[0][0], 0, rows[-1][2] - rows[0][2]))
+    moves = way.length > .5
+    way = way.normalized() if moves else Vector((0, 0, -1))
     # Travel comes from the planted foot, which moves back under the body at ground speed.
     height = [[rows[k][1] + feet[k][i].y for k in range(n)] for i in range(2)]
+    along = [[-feet[k][i].dot(way) for k in range(n + 1)] for i in range(2)]
     speed = []
     for i in range(2):
         low = min(height[i])
         for k in range(n):
-            step = feet[(k + 1) % n][i] - feet[k][i] if k + 1 < n else feet[k + 1][i] - feet[k][i]
-            if height[i][k] < low + .03 and step.z > 0: speed.append(Vector((step.x, 0, step.z)).length)
+            step = along[i][k + 1] - along[i][k]
+            if height[i][k] < low + .03 and step > 0: speed.append(step)
     span = float(np.median(speed)) * n
-    start = min((k for k in range(n) if height[0][k] < min(height[0]) + .04 and feet[(k + 1) % n][0].z >= feet[k][0].z), key=lambda k: abs(feet[k][0].z))
-    f = 0.0
-    here, there = feet[start][0].z, feet[start + 1][0].z
-    if here < 0 < there: f = -here / (there - here)
-    out = [between(rows, start + f + n * k / STEPS) for k in range(STEPS)]
+    if moves: span = Vector((rows[-1][0] - rows[0][0], 0, rows[-1][2] - rows[0][2])).length
+    middle = (min(along[0]) + max(along[0])) / 2 if moves and abs(way.x) > .5 else 0.0
+    start = min((k for k in range(n) if height[0][k] < min(height[0]) + .04 and along[0][k + 1] >= along[0][k]), key=lambda k: abs(along[0][k] - middle))
+    out = [between(rows, start + n * k / STEPS) for k in range(STEPS)]
     mean = [np.mean([r[0] for r in out]), np.mean([r[2] for r in out])]
-    for k, r in enumerate(out): r[0], r[2] = (0.0, 0.0) if abs(rows[-1][2] - rows[0][2]) > .5 else (r[0] - mean[0], r[2] - mean[1])
+    for k, r in enumerate(out): r[0], r[2] = (0.0, 0.0) if moves else (r[0] - mean[0], r[2] - mean[1])
     return out, span, n / FPS
+
+
+def yaw_of(row):
+    q = Quaternion((row[6], row[3], row[4], row[5]))
+    ahead = q @ Vector((0, 0, -1))
+    if abs(ahead.y) > .8: ahead = q @ Vector((0, 1, 0)) * (1 if ahead.y < 0 else -1)
+    return np.arctan2(-ahead.x, -ahead.z)
+
+
+def turned(row, yaw):
+    r = Quaternion((0, 1, 0), yaw)
+    q = r @ Quaternion((row[6], row[3], row[4], row[5]))
+    at = r @ Vector(row[:3])
+    return [at.x, at.y, at.z, q.x, q.y, q.z, q.w] + list(row[7:])
+
+
+def join(first, second, over):
+    """Fades from the end of one clip into the start of the next."""
+    yaw = yaw_of(first[-1]) - yaw_of(second[0])
+    second = [turned(r, yaw) for r in second]
+    out = [list(r) for r in first[:-over]]
+    for k in range(over):
+        f = (k + 1) / (over + 1)
+        x, y = first[len(first) - over + k], second[k]
+        row = [u + (v - u) * f for u, v in zip(x[:3], y[:3])]
+        for j in range(3, 55, 4):
+            p, q = np.array(x[j:j + 4]), np.array(y[j:j + 4])
+            m = p * (1 - f) + q * (f if p @ q >= 0 else -f)
+            row += list(m / np.linalg.norm(m))
+        out.append(row)
+    return out + [list(r) for r in second[over:]]
 
 
 def smooth(rows):
@@ -153,9 +194,9 @@ def smooth(rows):
     return rows
 
 
-def main(folder, library, target):
+def main(folders, library, target):
     raw = {}
-    for path in sorted(Path(folder).glob("*.fbx")):
+    for path in sorted(p for folder in folders.split(",") for p in Path(folder).glob("*.fbx")):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.fbx(filepath=str(path))
         rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -185,6 +226,10 @@ def main(folder, library, target):
         if name in KICKS:
             near = ankles(rows[min(3, len(rows) - 1)])
             out[name]["leg"] = int(near[1].z < near[0].z)
+    for name, (one, two, over) in JOINED.items():
+        rows = join(*[[list(r) for r in raw[k][a:b + 1]] for k, a, b in (one, two)], over)
+        for r in rows: r[0] = r[2] = 0.0
+        out[name] = {"rows": smooth(rows), "leg": 0}
     for name, source in STILL.items(): out[name] = {"rows": smooth([list(r) for r in raw[source][:-1]]), "leg": 0}
     for name, source in GAITS.items():
         rows, span, seconds = gait(raw[source])

@@ -6,6 +6,10 @@ extends Node
 signal ready_for(key)
 const EDGE := 256
 const LIMIT := 320
+# Closer or wider pictures: lens position, aim, field of view and turn.
+const SHOTS := {"head":[Vector3(0,1.70,-1.62),Vector3(0,1.655,0),14.5,.20],"face":[Vector3(0,1.655,-1.62),Vector3(0,1.632,0),12.5,.16],"eyes":[Vector3(0,1.672,-1.62),Vector3(0,1.668,0),6.2,.10],
+	"neck":[Vector3(0,1.56,-1.62),Vector3(0,1.555,0),10.5,.62],"arms":[Vector3(.1,1.2,-2.7),Vector3(0,1.12,0),25.0,.30],
+	"boots":[Vector3(.75,.62,-1.9),Vector3(0,.115,-.02),19.0,.25],"cheer":[Vector3(0,1.12,-4.4),Vector3(0,1.02,0),30.0,.25]}
 var stage := SubViewport.new()
 var model
 var camera := Camera3D.new()
@@ -54,6 +58,9 @@ static func key_for(player: Dictionary, kit: Dictionary) -> String:
 	var person := ""
 	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink"]:
 		person += str(player.get(field,""))+","
+	if player.has("shot"):
+		# Pictures for the chooser show parts that a bust leaves out.
+		for field in ["shot","arm_ink","boot_tone","boot_accent","celebration","sleeves","wrist","height_cm","weight_kg"]: person += str(player.get(field,""))+","
 	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),"%s.%s"%[kit.get("club",-1),kit.get("season",0)]]
 
 ## Returns the finished portrait, or null while it is being prepared.
@@ -101,4 +108,15 @@ func _pose(player: Dictionary, kit: Dictionary) -> void:
 	var tall: float = model.body.scale.y
 	camera.position = Vector3(0,1.66*tall,-1.62)
 	camera.look_at(Vector3(0,1.615*tall,0))
+	camera.fov = 21
+	var shot: String = player.get("shot","")
+	if SHOTS.has(shot):
+		var view: Array = SHOTS[shot]
+		model.rotation.y = view[3]
+		if shot == "cheer":
+			model.action("celebrate")
+			model.animate(0,model.length("celebrate")*{4:.54,5:.80}.get(model.celebration,.42),false)
+		camera.position = view[0]*Vector3(1,tall,1)
+		camera.look_at(view[1]*Vector3(1,tall,1))
+		camera.fov = view[2]
 	stage.render_target_update_mode = SubViewport.UPDATE_ONCE

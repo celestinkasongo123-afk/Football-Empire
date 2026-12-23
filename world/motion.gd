@@ -22,8 +22,18 @@ static func clip(key: String) -> Dictionary:
 			for i in turns.size():
 				var v: Vector4 = source.turns[i]
 				turns[i] = Quaternion(v.x,v.y,v.z,v.w)
-			clips[name] = {"count":source.count,"hips":source.hips,"turns":turns,"leg":source.leg,"span":source.span}
+			clips[name] = {"count":source.count,"hips":source.hips,"turns":turns,"leg":source.leg,"span":source.span,"mean":_mean(turns)}
 	return clips[key]
+
+# The middle of a movement, joint by joint. Personal styles swing around it.
+static func _mean(turns: Array[Quaternion]) -> Array[Quaternion]:
+	var out: Array[Quaternion] = []
+	for j in JOINTS:
+		var sum := Quaternion(0,0,0,0)
+		for i in range(j,turns.size(),JOINTS):
+			sum = sum+(turns[i] if turns[i].dot(turns[j]) >= 0 else -turns[i])
+		out.append(sum.normalized())
+	return out
 
 # Writes the pose at frame `at` into `out` and returns the place of the hips.
 # A flipped pose swaps left and right.
@@ -48,6 +58,10 @@ static func sample(source: Dictionary, at: float, loop: bool, flip: bool, out: A
 		for i in JOINTS:
 			out[i] = turns[first+i].slerp(turns[second+i],f)
 	return hips
+
+# Sideways and backward steps by the angle between facing and moving, in steps of
+# 45 degrees. All of them go to the right. The left is their mirror image.
+const ROUND := ["","slant","side","backslant","back"]
 
 # The two gaits around a speed: [slower, faster, share of the faster, metres per cycle].
 static func gaits(speed: float) -> Array:

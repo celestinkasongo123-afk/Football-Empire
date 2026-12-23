@@ -171,6 +171,7 @@ func button(value,y,callback,x=108,w=548,h=74):
 	var b = Action.new()
 	b.text = value
 	b.pressed.connect(preload("res://game/audio.gd").menu.bind(self))
+	b.stepped.connect(preload("res://game/audio.gd").menu.bind(self))
 	b.pressed.connect(callback)
 	b.gui_input.connect(pad.hover.bind(b))
 	put(b,x,y,w,h)
@@ -586,6 +587,7 @@ func _input(event):
 				else: title()
 			"lineup": hub("Squad")
 			"profile": creator.leave()
+			"picker": picker.cancel()
 			"launch": launch.done()
 			"archive": hub("Records")
 			"confirm": hub()
@@ -732,6 +734,7 @@ func replace_player(slot,reserve):
 	lineup_screen()
 
 var creator = preload("res://ui/creator.gd").new()
+var picker = preload("res://ui/picker.gd").new()
 
 func profile(new_player=false):
 	creator.open(self,new_player)

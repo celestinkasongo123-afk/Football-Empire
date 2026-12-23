@@ -39,7 +39,7 @@ func feature(kind: String, wait: float, age := shot_age) -> void:
 	# The frame matters more than where the ball went afterwards.
 	highlight = "post" if highlight == "post" and kind == "miss" else kind
 	highlight_wait = wait
-	highlight_span = clampf(maxf(age,0.0)+wait+1.15,1.8,4.6)
+	highlight_span = clampf(maxf(age,0.0)+wait+1.15,1.8,5.6)
 
 func _count_down(dt: float) -> void:
 	if highlight == "": return
@@ -228,6 +228,7 @@ func foresee(dt: float) -> void:
 	for i in [0,11]:
 		var p = players[i]
 		if not "watch" in p: return
+		var down: Array = p.DIVES+["claim","catch","scoop"]
 		p.watch = 1.0 if ground().distance_to(-forward(i)*52.5) < 48 else 0.0
 		p.cradle = cradled == i
 		p.grab_weight = move_toward(p.grab_weight,0.0,dt*4)
@@ -241,9 +242,9 @@ func foresee(dt: float) -> void:
 		if absf(at.z) > 5.2 or at.y > 3.0 or absf(aside) > 3.4: continue
 		p.grab = ball.position
 		p.grab_weight = smoothstep(.34,.12,eta)
-		if eta < .25 and shot_age >= 0 and p.event not in ["dive","claim","catch"]:
+		if eta < .25 and shot_age >= 0 and p.event not in down:
 			p.reach_height = clampf(at.y/2.3,0,1)
-			if absf(aside) > .55: gesture(i,"dive",aside)
+			if absf(aside) > .55: gesture(i,dive_for(at.y,shot_age+eta),aside)
 			elif at.y > 1.75: gesture(i,"claim")
 	directing -= dt
 	if directing < 0:
@@ -251,14 +252,21 @@ func foresee(dt: float) -> void:
 		for i in [0,11]:
 			if players[i].event == "" and velocity[i].length() < .2 and ground().distance_to(spot(i)) > 55: gesture(i,"direct")
 
+# Low shots from close by are blocked with the whole body.
+func dive_for(height: float, flown: float) -> String:
+	if height < .75 and flown < .55 and flair.randf() < .7: return "block"
+	return "dive" if flair.randf() < .5 else "stretch"
+
 # Saves and catches carry on with the movement that is already under way.
 func save_gesture(i: int, kind: String, side := 1.0) -> void:
 	var p = players[i]
 	if "grab" in p:
 		p.grab = ball.position
 		p.grab_weight = 1.0
-		if p.event in ["dive","claim"] and p.elapsed < .8: return
+		if p.event in p.DIVES+["claim"] and p.elapsed < .8: return
 		p.reach_height = clampf(ball.position.y/2.3,0,1)
+		if kind == "dive": kind = dive_for(ball.position.y,shot_age)
+		elif kind == "catch" and ball.position.y < .5: kind = "scoop"
 	gesture(i,kind,side)
 
 # The ball is drawn in the hands of a goalkeeper who caught it, while the match
@@ -271,6 +279,10 @@ func show_ball(dt: float) -> void:
 		# At a goal kick it goes down on the grass first.
 		holder = possession
 		held = 1.0
+	elif throw_in and possession >= 0:
+		holder = possession
+		held = 1.0
+	if possession >= 0 and "overhead" in players[possession]: players[possession].overhead = throw_in
 	var skin: Node3D = ball.get_child(0) if ball.get_child_count() else null
 	if skin == null: return
 	if held <= 0 or holder < 0 or not players[holder].has_method("hands"):
@@ -280,13 +292,54 @@ func show_ball(dt: float) -> void:
 	palms.y = maxf(palms.y,RADIUS)
 	skin.global_position = ball.position.lerp(palms,smoothstep(0,1,held))
 
+# What the players around the ball see, and how much running is left in them.
+func senses(i: int) -> void:
+	var p = players[i]
+	if not "gaze" in p: return
+	p.gaze = Vector3.INF if i == possession else ball.position
+	p.tired = clampf((.55-energy[i])*1.5+(minute-60)*.008,0,1)
+	if i != possession: p.overhead = false
+
+# Off the ball nobody sprints to a spot two steps away. The closer it is and the
+# less urgent, the slower they get there.
+func urgency(i: int) -> float:
+	if i == controlled or i%11 == 0 or i == possession or i == target or i == chase[i/11] or i == swarm[i/11] or i == pressure[i/11]: return 1.0
+	var path := destination(i)-spot(i)
+	var way := path.length()
+	# Runs in attack and the race back in defence are never held back.
+	var ahead := path.dot(forward(i))
+	var ours := possession >= 0 and possession/11 == i/11 or possession < 0 and last_touch >= 0 and last_touch/11 == i/11
+	if ours and ahead > 2.0 or not ours and ahead < -2.0: return 1.0
+	return clampf(way/4.2,.27,1.0)
+
+var watching: Array[bool] = []
+# Players who are only adjusting their position keep facing the ball.
+func faces_ball(i: int) -> bool:
+	if watching.is_empty():
+		watching.resize(22)
+		watching.fill(false)
+	var free: bool = i%11 != 0 and i != possession and i != controlled and i != target and i != chase[i/11] and i != swarm[i/11] and i != pressure[i/11] and i != slide_player
+	watching[i] = free and velocity[i].length() < (3.9 if watching[i] else 3.1)
+	return watching[i]
+
+var party := 0.0
 # Scorer first, the others after them. Kick-off puts everybody back in place.
 func rejoice(dt: float) -> void:
 	var scorer := last_touch
 	if scorer < 0: return
+	var before := party
+	party += dt
+	if party > .8 and highlight_wait > .05 and (Input.is_action_just_pressed("pass_ball") or Input.is_action_just_pressed("shoot")):
+		# On to the replay, or straight back to the centre circle.
+		highlight_wait = .01
+		delay = minf(delay,.4)
 	var side := signf(ball.position.x)
 	var team := 0 if side > 0 else 1
 	var own := scorer/11 != team
+	var star = players[scorer]
+	var style_of_joy: int = star.get("celebration") if "celebration" in star else 0
+	var show: bool = "DANCES" in star and (star.DANCES.has(style_of_joy) or style_of_joy == star.KNEES)
+	if show and not own and before < 1.0 and party >= 1.0: gesture(scorer,"celebrate")
 	var flag := Vector3(side*46.5,0,27.0*(1 if spot(scorer).z >= 0 else -1))
 	for i in 22:
 		if stats[i].reds: continue
@@ -295,7 +348,11 @@ func rejoice(dt: float) -> void:
 		if i/11 == team and i%11 != 0 and not own:
 			if i == scorer:
 				goal = flag
-				pace = 5.6
+				pace = 5.6 if not show or party < 1.0 else 0.0
+				if show and style_of_joy == star.KNEES and party >= 1.0:
+					# Sliding to a halt on the knees.
+					goal = spot(i)+facing[i]*9
+					pace = maxf(0,5.6-(party-1.0)*4.6)
 			elif spot(i).distance_to(spot(scorer)) < 34:
 				goal = spot(scorer)+(spot(i)-spot(scorer)).normalized()*(1.3+.25*(i%4))
 				pace = 6.4 if i%3 else 5.2
@@ -306,8 +363,15 @@ func rejoice(dt: float) -> void:
 		if velocity[i].length() > .5:
 			players[i].rotation.y = lerp_angle(players[i].rotation.y,atan2(-velocity[i].x,-velocity[i].z),minf(1,9*dt))
 			facing[i] = -players[i].basis.z
+		elif players[i].get("event") == "" and i/11 != team and party > .9+.35*(i%5) and party < 3.0:
+			# The other side takes it badly, each in their own way.
+			if i%11 == 0: gesture(i,"beaten")
+			elif i%3 != 1: gesture(i,["disappointed","argue","relief"][i%3])
 		if players[i].has_method("locomotion"): players[i].locomotion(false,false)
-		players[i].animate(velocity[i].length(),dt,false)
+		senses(i)
+		var gait := velocity[i].length()
+		if i == scorer and show and style_of_joy == star.KNEES and party >= 1.0: gait = 0.0
+		players[i].animate(gait,dt,false)
 
 func configure(kind: String, skill: float, tactic: int):
 	mode = kind
@@ -613,6 +677,9 @@ func mentality(team: int) -> int:
 
 func decide():
 	var i := possession
+	if throw_in and hold > (6.0 if i == controlled else 0.7):
+		pass_to(i,receiver(i),false)
+		return
 	if i == controlled:
 		if Input.is_action_just_pressed("shoot"):
 			var kind := "standard"
@@ -636,6 +703,7 @@ func decide():
 	if i < 11 and mode == "player" and not stats[STAR].reds:
 		if answer_call(i):
 			return
+	if throw_in: return
 	if i % 11 == 0:
 		keeper_play(i)
 		return
@@ -999,7 +1067,7 @@ func loft(i: int, displacement: Vector3, crossing: bool):
 	var planar := displacement.rotated(Vector3.UP,-Vector3.RIGHT.signed_angle_to(path,Vector3.UP))/path.length()
 	var lift := (RADIUS-ball.position.y-height)/up_factor
 	landing = ground()+displacement
-	gesture(i,"cross" if crossing else "instep")
+	gesture(i,"punt" if cradled == i else "cross" if crossing else "instep")
 	release(i,planar+Vector3.UP*lift)
 
 func loft_time(distance: float) -> float:
@@ -1074,13 +1142,13 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 		ball.position.y = 1.85
 		lift = 2.0
 	else:
-		gesture(i,"hurl" if cradled == i else "instep" if driven else ("outside" if lead else "inside"))
+		gesture(i,("bowl" if offset.length() < 24 else "hurl") if cradled == i else "instep" if driven else ("outside" if lead else "inside"))
 	var error := dispersion(i,offset.normalized(),"passing") * (0.031 if driven else 0.018)
 	var direction := offset.normalized().rotated(Vector3.UP,randf_range(-error,error))
 	release(i, direction * speed + Vector3.UP * lift)
 
 func shoot(i: int, kind := "standard"):
-	if possession != i:
+	if possession != i or throw_in:
 		return
 	var look := forward(i)*52.5 - ground()
 	var range_m := maxf(0.1,look.length())
@@ -1357,8 +1425,9 @@ func move_player(i: int, dt: float):
 	var cautious := i == controlled and Input.is_action_pressed("shield")
 	sprint = sprint and not cautious and energy[i] > 0.08 and drive.length_squared() > 0.1
 	energy[i] = clampf(energy[i] + dt * (-0.078 + 0.0006*(attributes[i].stamina-70) if sprint else 0.037), 0, 1)
-	var speed := running_speed(i,sprint,cautious)
-	var accel := acceleration(i)
+	var haste := urgency(i)
+	var speed := running_speed(i,sprint,cautious)*haste
+	var accel := acceleration(i)*lerpf(.42,1.0,smoothstep(.5,1.0,haste))
 	# Plant the foot on a reversal before accelerating out of the turn.
 	if drive.length_squared() < 0.01:
 		accel *= 1.28
@@ -1369,6 +1438,10 @@ func move_player(i: int, dt: float):
 		slide_player = i
 		velocity[i] = (ground()-spot(i)).normalized() * 10
 		gesture(i,"slide")
+	if throw_in and i == possession:
+		# Both feet stay behind the line until the ball is in play.
+		drive = Vector3.ZERO
+		if i == controlled and aim.length() > 0.3: facing[i] = facing[i].slerp(aim.normalized(),minf(1,8*dt)).normalized()
 	if i == slide_player and sliding > 0:
 		drive = Vector3.ZERO
 		accel = 20
@@ -1388,12 +1461,15 @@ func move_player(i: int, dt: float):
 			look = ground()-spot(i)
 	# Goalkeepers shuffle across with their eyes on the ball.
 	if i%11 == 0 and i != possession and i != controlled and velocity[i].length() < 5 and ground().distance_to(spot(i)) < 45: look = ground()-spot(i)
+	var watches := faces_ball(i)
+	if watches: look = ground()-spot(i)
 	if look.length_squared() > 0.001:
-		var yaw := lerp_angle(players[i].rotation.y, atan2(-look.x, -look.z), minf(1, 13*dt))
+		var yaw := lerp_angle(players[i].rotation.y, atan2(-look.x, -look.z), minf(1, (6.5 if watches else 13.0)*dt))
 		players[i].rotation.y = yaw
 		facing[i] = -players[i].basis.z
 	if players[i].has_method("locomotion"):
 		players[i].locomotion(possession == i, cautious)
+	senses(i)
 	players[i].animate(velocity[i].length(), dt, cooldown[i] > 0.16)
 
 func resolve_contacts():
@@ -1410,7 +1486,7 @@ func resolve_contacts():
 				players[j].position -= shift
 	for i in 22:
 		players[i].position = spot(i).clamp(Vector3(-52,0,-33.8), Vector3(52,0,33.8))
-		if stats[i].reds or possession < 0 or hold < 0.38 or possession / 11 == i / 11 or cooldown[i] > 0 or keeper_holds():
+		if stats[i].reds or possession < 0 or throw_in or hold < 0.38 or possession / 11 == i / 11 or cooldown[i] > 0 or keeper_holds():
 			continue
 		var manual := i == controlled and Input.is_action_just_pressed("tackle")
 		var reach := 2.05 if manual else (1.5 if i % 11 == 0 else 0.94)
@@ -1586,7 +1662,7 @@ func settle_ball(dt: float):
 # charge of it through turns and only loses it to an opponent.
 func carry_ball(dt: float):
 	var i := possession
-	if cradled == i:
+	if cradled == i or throw_in:
 		var rest := spot(i)+facing[i]*0.34
 		ball.position = ball.position.move_toward(Vector3(rest.x,RADIUS,rest.z),6*dt)
 		touch_velocity = velocity[i]
@@ -1729,7 +1805,9 @@ func move_ball(dt: float):
 					ball.position.y = height
 					header = height > 1.2
 					volley = not header
-					gesture(i,"header" if header else "volley")
+					# With the back to goal the ball can only go overhead.
+					var turned := facing[i].dot(forward(i)) < -0.1
+					gesture(i,"header" if header else "scissor" if turned and height > .8 else "volley")
 					shoot(i)
 					header = false
 					volley = false
@@ -1766,14 +1844,15 @@ func boundary():
 				record_event("goal",last_touch)
 				if previous >= 0:
 					stats[previous].assists += 1
-				gesture(last_touch,"celebrate")
+				party = 0.0
+				if not (players[last_touch].get("celebration") is int and players[last_touch].celebration >= 3): gesture(last_touch,"celebrate")
 			goals = stats[STAR].goals
 			assists = stats[STAR].assists
 			audio.cue("crowd")
-			feature("goal",1.7)
+			feature("goal",2.7)
 			stop_play("GOAL!", defending)
-			delay = 3.0
-			notice = 3.0
+			delay = 4.4
+			notice = 4.4
 			return
 		if defending == team:
 			p = -forward(team*11) * 47

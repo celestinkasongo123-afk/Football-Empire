@@ -1,11 +1,13 @@
-# Known limitations in 0.15.0
+# Known limitations in 0.16.0
 
-- Recorded movement covers running forwards. Sideways and backward steps, throw-ins, volleys, standing tackles and gestures are still posed by code.
+- Standing tackles, jockeying, gestures and the knee slide are still posed by code.
+- Running styles are drawn from a player's identity and build. They are not copied from how real players run.
+- Dances last longer than the break after a goal, so a match shows only their beginning. The creator plays them in full.
+- Pictures in the pop-ups are drawn one after another and take a moment to fill in the first time.
 - Kicks start at the moment of contact, because the ball leaves as soon as you press the key. The swing before it is not shown.
 - A header is played for every aerial ball at head height with the same jump. Two players do not grapple with each other.
 - The goalkeeper's body can move up to 70 cm away from the position the match uses during a dive.
 - The new grounds cost the same as before in the software renderer (574 against 566 ms a frame) and about 11 MB more video memory. They have not been measured on a GTX 1650.
-
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
 - Some market values in the source table are invented. The importer drops values that are not rounded and estimates those players from their club and caps.
 - Neck tattoos are soft up close because the neck has few texels.

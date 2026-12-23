@@ -50,12 +50,12 @@ func run():
 		var duration: float = player.DURATIONS[kind]
 		player.animate(0,duration*.45,false)
 		match kind:
-			"tackle","slide": assert(player.pelvis.position.y < .75)
-			"dive": assert(player.head.global_position.x < -.7)
-			"throw": assert(player.shoulders[1].rotation.x > .8)
+			"tackle","slide","block": assert(player.pelvis.position.y < .75)
+			"dive","stretch": assert(player.head.global_position.x < -.7)
 			"catch": assert(player.hands().z < player.torso.global_position.z-.3 and player.hands().y > 1.1)
 			"claim": assert(player.hands().y > 1.7 and player.pelvis.position.y > 1.1)
-			"header","volley": assert(player.pelvis.position.y > 1.0)
+			"header": assert(player.pelvis.position.y > 1.0)
+			"scissor": assert(player.head.global_position.y < .8)
 			"celebrate": assert(player.elbows[1].global_position.y > player.shoulders[1].global_position.y)
 		player.animate(0,duration,false)
 		assert(player.event.is_empty() and absf(player.pelvis.position.x) < .001)

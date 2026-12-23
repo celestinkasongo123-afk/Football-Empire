@@ -200,3 +200,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `spin_move` sets `skill_time` and `skill_rest`. `wins_ball` lowers the chance of a tackle during it.
 - `tools/bake_motion.py` turns clips into joint tables and `tools/build_motion.gd` packs them. `tools/bake_ground.py` writes `art/ground` and `art/sky`, then run `tools/set_imports.py`.
 - The lawn picture stores brightness relative to its own mean, so `turf_colour` keeps charge of the mowing pattern and the colour. The sky dome is drawn last. It used to be painted over the whole screen first.
+
+## Version 0.16.0
+
+- `ui/picker.gd` shows any list as a pop-up page. A screen passes a dictionary with the words, the current choice, a function that paints a tile, one that tries a choice on and one that receives the result, or -1 after Cancel. `creator.gd::press` opens it for rows with more than three choices.
+- `ui/faces.gd` renders the pictures. A player entry with `shot` asks for another framing (`SHOTS`): head, face, eyes, neck, arms, boots or a celebration.
+- Rows with arrows call `stepper` in `ui/action.gd`, which draws both arrows and remembers where they are, so that a click on one steps that way through `nudge`. A click elsewhere presses the row.
+- `athlete.gd::_character` draws the numbers of a running style from the identity, so it never changes for a person. `_recorded` swings each joint around the middle of the gait (`mean` in `motion.gd`) by those numbers and puts the lower foot back to its height. The step rate follows the personal stride length.
+- `Motion.ROUND` holds the clips for moving at 45, 90, 135 and 180 degrees to the way a player faces. The left side is mirrored half a cycle later.
+- `match.gd`: `urgency` slows small changes of position, `faces_ball` decides who keeps facing the ball, `senses` passes on what players look at and how tired they are. Attacking runs and recovery runs keep full speed.
+- `tools/athlete/people.py::teeth` places the upper teeth where a smile shows them.

@@ -11,13 +11,15 @@ func _initialize():
 func run():
 	var pose: Array[Quaternion] = []
 	pose.resize(Motion.JOINTS)
-	var names := ["instep","cross","finesse","inside","receive","control","header","slide","fall","dive","catch","claim","hurl","direct","place","spin","idle","guard","walk","jog","sprint","slant"]
+	Motion.clip("walk")
+	var names: Array = Motion.clips.keys()
+	assert(names.size() >= 39)
 	for key in names:
 		var clip := Motion.clip(key)
 		assert(clip.count > 12 and clip.hips.size() == clip.count and clip.turns.size() == clip.count*Motion.JOINTS)
 		for step in clip.count*2:
 			var hips := Motion.sample(clip,step*.5,false,step%2 == 0,pose)
-			assert(hips.is_finite() and hips.y > .1 and hips.y < 1.6)
+			assert(hips.is_finite() and hips.y > .08 and hips.y < 1.6)
 			for q in pose: assert(absf(q.length()-1) < .01)
 	# Faster gaits cover more ground a cycle, and a mirrored pose swaps the legs.
 	assert(Motion.clip("walk").span < Motion.clip("jog").span and Motion.clip("jog").span < Motion.clip("sprint").span)
@@ -61,7 +63,7 @@ func run():
 	var left := 9.0
 	for frame in 60:
 		game._physics_process(DT)
-		if game.players[11].event == "dive":
+		if game.players[11].event in game.players[11].DIVES:
 			left = (50.5-game.ball.position.x)/26.0
 			break
 	assert(left > .05 and left < .4)
@@ -124,7 +126,7 @@ func run():
 	for frame in 100: game._physics_process(DT)
 	assert(game.spot(9).distance_to(Vector3(44,0,3)) > 3 and game.spot(8).distance_to(game.spot(9)) < 6)
 	assert(game.stats[9].distance == metres)
-	for frame in 120: game._physics_process(DT)
+	for frame in 190: game._physics_process(DT)
 	assert(game.message != "GOAL!" and game.spot(9).length() < 20)
 
 	# Both devices reach the new action.

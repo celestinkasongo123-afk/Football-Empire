@@ -199,9 +199,21 @@ class People:
                 corner.append(np.stack([(x + np.clip(u, .01, .99) * w) / HEAD_SIZE[0], (y + np.clip(v, .02, .98) * t) / HEAD_SIZE[1]], -1))
         used = sorted({i for f in faces for i in f})
         remap = {v: k for k, v in enumerate(used)}
-        positions = self.stack(lambda v: v[used])
+        # The source has the upper row up behind the lip, where a smile never
+        # shows it. Lower and a little longer, it fills the gap between the lips.
+        upper = {i for k in h.groups["helper-upper-teeth"] for i in h.faces[k]}
+        row = np.array([i in upper for i in used])
+
+        def place(v):
+            at = v[used].copy()
+            top = at[row][:, 1].max()
+            at[row, 1] = top - (top - at[row, 1]) * 1.12 - .0062
+            at[row, 2] -= .0006
+            return at
+        rest = place(np.mean(self.shapes, 0))
+        positions = self.stack(place)
         weight = np.tile(SKULL, (len(used), 1))
-        return Soup(np.mean(self.shapes, 0)[used], [tuple(remap[i] for i in f) for f in faces], corner, np.concatenate([weight, positions], 1))
+        return Soup(rest, [tuple(remap[i] for i in f) for f in faces], corner, np.concatenate([weight, positions], 1))
 
     def write_heads(self, writer, soup, prefix, shirt):
         tri = triangles(soup.faces)

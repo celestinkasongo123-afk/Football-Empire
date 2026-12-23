@@ -1,4 +1,4 @@
-# Football Empire 0.15.0
+# Football Empire 0.16.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -92,9 +92,15 @@
 
 - Clubs, squads and shirt numbers of December 2026 with 6,575 real players in 24 leagues.
 
+## Pop-ups and personal movement (0.16.0)
+
+- Pop-up choosers with pictures of your own player, countries with search, clubs with crests and leagues with flags. They work with mouse, keyboard and controller.
+- A running style per player from identity, build and pace, tiredness, and eyes that follow the ball.
+- Six celebrations. Full body dances, a knee slide, and reactions of the other side.
+
 ## Movement and grounds (0.15.0)
 
-- 22 recorded clips for gaits, kicks, headers, tackles, falls, saves, catches, throws and a spin move, blended with the solved steps for sideways and backward movement.
+- 39 recorded clips for gaits in every direction, kicks, volleys, headers, tackles, trips, saves, catches, throws, dances and a spin move. Jockeying keeps solved steps.
 - Goalkeepers start their dive before the ball arrives, hold caught balls in their hands and place the ball for goal kicks. Scorers run to the corner.
 - Spin move on E or RT.
 - Photographed grass, earth, concrete, roof sheets and five skies.

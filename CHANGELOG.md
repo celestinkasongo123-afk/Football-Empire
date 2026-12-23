@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.16.0
+
+Choosing
+- Click a row in the player creator to open a pop-up with every choice: 111 countries with flags and a search field, or your own player on every hairstyle, beard, skin tone, face, tattoo, boot and celebration. Point at one to try it on the large figure.
+- The same pop-up picks clubs by their crests and the league in Real players.
+- The left arrow goes back. A click on it used to step forward, here and in Settings, Tactics, Kick Off and Rankings.
+
+Movement
+- Every player runs in their own way: stride, rhythm, arms, elbows, posture, knees, shoulders and hands follow from the person, their build and their pace. Tired players drop their arms and lean forward.
+- Players look at the ball and check over their shoulder. Off the ball they face it with sidesteps, diagonal and backward jogs, and they walk or jog when their place is near instead of always running.
+- New recorded moves: throw-ins with the ball held overhead, volleys, overhead kicks with the back to goal, trips and getting up again. Goalkeepers scoop low balls, roll or punt the ball out, block with the whole body and have a second dive.
+- Three new celebrations: knee slide, dance and hip hop. Each player has a favourite, and opponents and goalkeepers show their disappointment. The replay of a goal waits a second longer. Press Pass to go straight to it.
+- At a throw-in the taker stands still until the ball is thrown.
+
+Faces
+- Celebrating players smile with real upper teeth instead of an empty open mouth, and dark marks on the cheeks are gone.
+- Kick Off counts the real players of a club correctly.
+
 ## 0.15.0
 
 Movement

@@ -39,7 +39,9 @@ func run():
 	shoot(g,Vector3(38,0,0),Vector3(24,2,2))
 	play(g,1.0)
 	assert(g.home==1 and g.message=="GOAL!")
-	play(g,1.6)
+	play(g,1.4)
+	assert(seen.is_empty())	# The scorer celebrates first.
+	play(g,1.2)
 	assert(seen.size()==1 and seen[0][0]=="goal" and seen[0][1]>1.8)
 	assert(absf(g.ball.position.x)>52.5 and absf(g.ball.position.x)<54.5 and g.ball.position.y<.5)
 	assert(a.reel.kind=="goal" and a.reel.shooter==9)

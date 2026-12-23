@@ -71,9 +71,8 @@ static func panel(o,a,selected):
 		b.content = func(s,ink,active):
 			var h = step-10
 			Style.text(s,HELP[key][0],Rect2(34,0,440,h),32,ink)
-			Style.chevron(s,Vector2(560,h*.5),-10,ink if active else Style.LIME)
+			s.stepper(560,980,h*.5,ink if active else Style.LIME,10)
 			Style.text(s,values[key],Rect2(584,0,370,h),36,ink,true,Style.CENTRE)
-			Style.chevron(s,Vector2(980,h*.5),10,ink if active else Style.LIME)
 		b.focus_entered.connect(func():
 			shown[0] = key
 			detail.queue_redraw())

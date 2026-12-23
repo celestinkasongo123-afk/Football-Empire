@@ -41,9 +41,8 @@ func open(a, focus := ""):
 	mood.sideways = true
 	mood.content = func(s,ink,active):
 		Style.text(s,"Mentality",Rect2(34,0,300,82),32,ink)
-		Style.chevron(s,Vector2(430,41),-10,ink if active else LIME)
+		s.stepper(430,820,41,ink if active else LIME,10)
 		Style.text(s,a.TACTICS[c.tactic+1],Rect2(450,0,350,82),36,ink,true,Style.CENTRE)
-		Style.chevron(s,Vector2(820,41),10,ink if active else LIME)
 	var rival: int = c.kit_id(c.opponent_id())
 	var plan: Dictionary = Styles.plan(a.style_of(rival))
 	a.paint(94,786,860,126,func(s):

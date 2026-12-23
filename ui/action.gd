@@ -28,6 +28,12 @@ var sideways := false
 ## Draws the row itself instead of the label. Receives this button, the ink
 ## colour and the focus state.
 var content: Callable
+## Where the two arrows of a stepping row were drawn. A click on one of them
+## steps that way, a click anywhere else presses the row.
+var arrows := Vector2(-1,-1)
+## The arrow under the mouse: -1, 0 or 1.
+var hot := 0
+signal stepped
 
 func _init() -> void:
 	for state in ["normal","hover","focus","pressed","hover_pressed","disabled"]:
@@ -40,8 +46,38 @@ func _init() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	focus_entered.connect(queue_redraw)
 	focus_exited.connect(queue_redraw)
+	mouse_exited.connect(func():
+		hot = 0
+		queue_redraw())
+
+## Which way a click at `x` steps.
+func way_at(x: float) -> int:
+	if arrows.x < 0 or disabled or not nudge.is_valid(): return 0
+	if absf(x-arrows.x) <= 38: return -1
+	return 1 if x >= arrows.y-38 else 0
+
+## Draws both arrows and remembers where they are.
+func stepper(left: float, right: float, y: float, tone: Color, px := 9.0) -> void:
+	arrows = Vector2(left,right)
+	for way: int in [-1,1]:
+		var at := Vector2(left if way < 0 else right,y)
+		if hot == way: draw_circle(at,px*2.1,Color(tone,.22),true,-1,true)
+		Style.chevron(self,at,way*(px*1.2 if hot == way else px),tone)
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var over := way_at(event.position.x)
+		if over != hot:
+			hot = over
+			queue_redraw()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var way := way_at(event.position.x)
+		if way != 0:
+			accept_event()
+			grab_focus()
+			stepped.emit()
+			nudge.call(way)
+			return
 	if sideways and nudge.is_valid():
 		for way in [["ui_left",-1],["ui_right",1]]:
 			if event.is_action_pressed(way[0],true):
@@ -95,12 +131,15 @@ func _draw() -> void:
 	if mark != "":
 		Style.icon(self,mark,Vector2(left+size.y*.22,size.y*.5),size.y*.50,ink if active or disabled else Style.LIME)
 		left += size.y*.58+4
-	if part[2]:
+	var steps: bool = nudge.is_valid() and part[1] != ""
+	if part[2] and not steps:
 		Style.chevron(self,Vector2(right-6,size.y*.5),font_px*.30,ink if active or strong else Style.LIME)
 		right -= 26
+	if steps: right -= 34
 	if part[1] != "":
 		var room := right-left
 		var wide := minf(Style.measure(part[1],font_px),room*.58)
 		Style.text(self,part[1],Rect2(right-wide,0,wide,size.y),font_px,value_ink,false,Style.RIGHT)
-		right -= wide+18
+		if steps: stepper(right-wide-24,size.x-28,size.y*.5,ink if active else Style.LIME,minf(9,font_px*.30))
+		right -= wide+(48 if steps else 18)
 	Style.text(self,part[0].to_upper() if strong else part[0],Rect2(left,0,right-left,size.y),font_px,ink,strong,Style.CENTRE if centred else Style.LEFT)
