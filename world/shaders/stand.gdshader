@@ -4,9 +4,29 @@ render_mode cull_disabled, specular_disabled;
 uniform float glow = 1.;
 uniform float lamps = 1.;
 uniform float seats_visible = 1.;
+// What the glass mirrors: the sky by day, next to nothing at night.
+uniform vec3 mirror : source_color = vec3(0.);
+// Red: cast walls. Green: worn floors. Blue: roof sheets.
+uniform sampler2D building : filter_linear_mipmap, repeat_enable;
 varying flat float kind;
+varying vec3 place;
+varying vec3 face;
+varying float gap;
 
-void vertex() { kind = COLOR.a; }
+void vertex() {
+	kind = COLOR.a;
+	place = VERTEX;
+	face = NORMAL;
+	gap = distance(CAMERA_POSITION_WORLD,VERTEX);
+}
+
+// Relative brightness of a photographed surface, laid on in metres.
+float cast(vec3 n) {
+	vec3 side = abs(n);
+	if (side.y > .75) return texture(building,place.xz*.21).g*2.;
+	vec2 at = vec2(side.x > side.z ? place.z : place.x,place.y);
+	return side.y > .2 ? texture(building,vec2(at.x*.34,at.y*.1)).b*2. : dot(texture(building,at*.13).rg,vec2(1.5,.5));
+}
 
 void fragment() {
 	vec3 tone = COLOR.rgb;
@@ -15,19 +35,22 @@ void fragment() {
 	ALBEDO = tone;
 	if (kind > .9) {
 		ROUGHNESS = .8;
+		if (gap < 90.) ALBEDO = tone*mix(cast(face),1.,smoothstep(60.,90.,gap));
 	} else if (kind > .7) {
 		// Pale stairways between seating blocks.
 		float aisle = 1.-smoothstep(.52,.56,edge);
 		ALBEDO = mix(tone*.30,tone*.86+vec3(.004),aisle);
+		// Stains on the steps can only be seen from nearby.
+		if (gap < 34.) ALBEDO *= mix(1.,texture(building,vec2(UV.x,place.y+UV.y)*.31).g*2.,.8*(1.-smoothstep(22.,34.,gap)));
 	} else if (kind > .5) {
 		if (edge < .56) discard;
 		float x = fract((UV.x-.75)/.6);
 		float pixel = fwidth(UV.x)/.6;
-		float gap = smoothstep(.40,.46,abs(x-.5));
-		if (gap > .5 && pixel < .12) discard;
-		ALBEDO = tone*(.62+.38*UV.y)*(1.-.5*gap);
+		float space = smoothstep(.40,.46,abs(x-.5));
+		if (space > .5 && pixel < .12) discard;
+		ALBEDO = tone*(.62+.38*UV.y)*(1.-.5*space);
 	} else if (kind > .3) {
-		ALBEDO = tone*.35;
+		ALBEDO = tone*.35*(.55+.9*texture(building,vec2(UV.x*.34,UV.y*.6)).b);
 		float rib = smoothstep(.0,.05,abs(fract(UV.x/3.)-.5)-.03);
 		EMISSION = tone*glow*mix(.12,.95,pow(UV.y,1.6))*mix(.35,1.,rib);
 	} else if (kind < .12) {
@@ -45,7 +68,9 @@ void fragment() {
 		float guest = max(smoothstep(.17,.14,head),step(UV.y,.26)*step(abs(fract(across*5.+warm*3.)-.5),.34))*step(.3,warm);
 		vec3 pane = room*lit*mix(.45,1.,UV.y)*(1.-.85*guest*(1.-smoothstep(.02,.08,pixel)));
 		ALBEDO = mix(vec3(.018,.026,.042),vec3(.05,.06,.08),frame);
-		EMISSION = pane*(1.-frame)*glow*.85+vec3(.004,.007,.013);
+		float slope = .35+.65*pow(clamp(UV.y,0.,1.),1.5);
+		vec3 sheen = mirror*slope*(.82+.36*fract(sin(bay*41.7)*917.3))*(1.-.6*frame);
+		EMISSION = pane*(1.-frame)*glow*.85+vec3(.004,.007,.013)+sheen;
 		ROUGHNESS = .25;
 	} else {
 		vec2 cell = vec2(fract(UV.x/.9)-.5,(UV.y-.5)*.95/.9);

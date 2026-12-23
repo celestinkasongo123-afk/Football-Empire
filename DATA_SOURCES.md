@@ -169,3 +169,10 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 
 - Clubs of players and 3,698 added men (name, birth date, nation, position, foot): the FC 27 ratings pages at ea.com named above, 23 December 2026. Heights of added men from the FC 26 table. Twelve surprising moves were checked against English Wikipedia and all were right.
 - Shirt numbers: squad lists in club articles on English Wikipedia, December 2026.
+
+## 0.15.0 movement, grounds and skies
+
+- Movement: 20 clips from Adobe Mixamo (mixamo.com), downloaded by the project owner on 23 December 2026: goalkeeper dive, catches, throw, idle, directing and placing the ball, pass, kick, penalty kick, headers, receive, knee, slide tackles, spin and jogs. Mixamo allows use inside games and does not allow passing on the clips as files. The repository holds joint tables made for this game's skeleton, not the clips.
+- Walk, sprint, run and idle: Universal Animation Library by Quaternius (quaternius.com), CC0, glTF copy at github.com/J-Ponzo/gltf-universal-animation-library.
+- ambientCG.com, CC0: Grass004, Grass005, Concrete034, Concrete044D.
+- Poly Haven (polyhaven.com), CC0: brown_mud_dry, corrugated_iron_02 and the pure skies kloofendal_48d_partly_cloudy, kloofendal_overcast, overcast_soil, belfast_sunset and kloppenheim_02.

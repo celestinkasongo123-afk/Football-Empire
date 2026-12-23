@@ -191,3 +191,12 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 ## Version 0.14.0
 
 - `tools/import_transfers.py` ties EA teams to clubs by shared players or by name, moves players, adds missing ones as `ea-` ids and drops men no source lists at their club any more. Order of the data tools: `import_squads.py`, `import_transfers.py`, `import_numbers.py`, `import_ratings.py`.
+
+## Version 0.15.0
+
+- `world/motion.gd` samples `art/athlete/motion.res`: hip positions and thirteen joint rotations per frame, in the order `athlete.gd` creates its pivots. `sample` can mirror a pose. `gaits` returns the two gaits around a speed and the metres they cover in a cycle, which sets the step rate, so feet do not slide.
+- `athlete.gd::animate` blends in this order: solved steps (`_solved`, for sideways, backward and jockeying movement), recorded stance and gait (`_recorded`), the ball in the arms (`_carry`), then the current action. Actions listed in `TAKES` play a clip through `_perform`, the others keep their code in `_overlay`. Everything still drives the same pivots, so replays need nothing new. Portraits keep the solved stance.
+- `match.gd` has a block of functions that only change what is drawn: `foresee` starts dives and turns the hands to the ball, `show_ball` draws the ball in the hands, `rejoice` moves the scoring team after a goal. `cradled` is the goalkeeper who caught the ball. The match keeps the ball on the ground beside him. Replays also record the drawn ball.
+- `spin_move` sets `skill_time` and `skill_rest`. `wins_ball` lowers the chance of a tackle during it.
+- `tools/bake_motion.py` turns clips into joint tables and `tools/build_motion.gd` packs them. `tools/bake_ground.py` writes `art/ground` and `art/sky`, then run `tools/set_imports.py`.
+- The lawn picture stores brightness relative to its own mean, so `turf_colour` keeps charge of the mowing pattern and the colour. The sky dome is drawn last. It used to be painted over the whole screen first.

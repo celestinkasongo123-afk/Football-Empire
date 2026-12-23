@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.15.0
+
+Movement
+- Walking, jogging, sprinting, shots, crosses, passes, first touches, headers, sliding tackles and falls use recorded human movement instead of worked out poses. Feet still grip the ground at every speed.
+- Goalkeepers dive as the shot arrives, reach for the ball with both hands, jump for high ones and get up again. They keep their eyes on the ball while they shuffle across.
+- A caught ball stays in the goalkeeper's hands until he throws or kicks it. At a goal kick he puts it down first.
+- After a goal the scorer runs to the corner and team mates follow.
+- New move: press E or RT while running with the ball to spin past a defender. Good dribblers in the other teams use it too. It costs some speed and needs a moment before the next one.
+- Getting up after a sliding tackle takes a moment.
+
+Pitch, stadium and sky
+- Grass from photographs with relief in the light, natural colour changes and real earth in worn goalmouths. The blades no longer look like dark clumps.
+- Concrete, steps and roof sheets show wear. Glass fronts mirror the sky by day.
+- Photographed skies for sunny, overcast, rainy, evening and night matches. The sun stands where the shadows say it is.
+- Rain keeps the pitch green, and evening light is warmer.
+
 ## 0.14.0
 
 Transfers

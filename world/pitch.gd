@@ -1,6 +1,6 @@
 extends Node3D
 ## Playing surface, paint and the blades drawn around low cameras.
-const BLADES := 42000
+const BLADES := 52000
 const SPAN := 15.0
 # Above this lens height a blade is thinner than a pixel at 1080p.
 const LENS_LIMIT := 7.5
@@ -19,10 +19,16 @@ func _ready() -> void:
 	plane.size = ground
 	field.mesh = plane
 	surface.shader = preload("res://world/shaders/turf.gdshader")
-	surface.set_shader_parameter("turf",preload("res://art/turf.png"))
+	_textures(surface)
 	field.material_override = surface
 	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(field)
+
+func _textures(material: ShaderMaterial) -> void:
+	material.set_shader_parameter("turf",preload("res://art/turf.png"))
+	material.set_shader_parameter("lawn",preload("res://art/ground/turf_photo.webp"))
+	material.set_shader_parameter("relief",preload("res://art/ground/turf_normal.webp"))
+	material.set_shader_parameter("earth",preload("res://art/ground/earth.webp"))
 
 # Built on demand because most cameras never come low enough to need it.
 func _grow() -> void:
@@ -34,9 +40,9 @@ func _grow() -> void:
 		var yaw := n*1.9+rng.randf()
 		var side := Vector3(cos(yaw),0,sin(yaw))
 		var out := Vector3(-side.z,0,side.x)
-		var root := Vector3(rng.randf_range(-.02,.02),0,rng.randf_range(-.02,.02))
-		var tall := rng.randf_range(.026,.044)
-		var width := rng.randf_range(.0021,.0034)
+		var root := Vector3(rng.randf_range(-.034,.034),0,rng.randf_range(-.034,.034))
+		var tall := rng.randf_range(.024,.046)
+		var width := rng.randf_range(.0016,.0028)
 		var mid := root+out*tall*.16+Vector3.UP*tall*.58
 		var tip := root+out*tall*.52+Vector3.UP*tall
 		for p: Vector3 in [root-side*width,mid-side*width*.8,root+side*width,
@@ -53,7 +59,7 @@ func _grow() -> void:
 		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(rng.randf()*SPAN,0,rng.randf()*SPAN)))
 		batch.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),rng.randf(),rng.randf()))
 	blade_material.shader = preload("res://world/shaders/blades.gdshader")
-	blade_material.set_shader_parameter("turf",preload("res://art/turf.png"))
+	_textures(blade_material)
 	blade_material.set_shader_parameter("span",SPAN)
 	blades = MultiMeshInstance3D.new()
 	blades.name = "Blades"

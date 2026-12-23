@@ -1,6 +1,10 @@
 // Shared by the pitch surface and the blades standing on it, so mowing
 // bands, wear and paint always agree. Coordinates are metres on the XZ plane.
 uniform sampler2D turf : filter_linear_mipmap_anisotropic, repeat_enable;
+// Photographed lawn and bare earth, both relative to their own mean.
+uniform sampler2D lawn : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D relief : filter_linear_mipmap, repeat_enable;
+uniform sampler2D earth : filter_linear_mipmap, repeat_enable;
 uniform bool detailed = true;
 uniform bool rings = false;
 uniform float wetness = 0.;
@@ -36,21 +40,30 @@ float bands(vec2 m, float soft) {
 	return smoothstep(-soft,soft,sin((rings ? length(m)*.74 : m.x*.5983986)));
 }
 
+// How far the grass is worn away: goalmouths, penalty spots, the centre.
+float worn(vec2 m) {
+	vec2 p = abs(m);
+	float goalmouth = 1.-smoothstep(.4,6.2,length((p-vec2(51.2,0.))*vec2(1.7,.8)));
+	float centre = 1.-smoothstep(.2,2.6,min(length(m),length(p-vec2(41.5,0.))));
+	return (goalmouth*.72+centre*.34)*smoothstep(.26,.66,textureLod(turf,m*.16,0.).b+goalmouth*.2);
+}
+
 // view is the horizontal direction from the camera towards the surface.
 vec3 turf_colour(vec2 m, vec2 view, float soft) {
 	float along = bands(m,soft);
 	float across = rings ? .5 : smoothstep(-soft,soft,sin(m.y*.5550));
 	// Blades rolled away from the viewer catch the light, towards it look dark.
 	float lean = (along*2.-1.)*(.62+.38*abs(view.y))+(across*2.-1.)*.36*(.35+.65*abs(view.x));
-	vec3 tone = mix(vec3(.066,.124,.026),vec3(.112,.190,.040),clamp(.5+.44*lean,0.,1.));
+	vec3 tone = mix(vec3(.078,.132,.031),vec3(.128,.196,.047),clamp(.5+.44*lean,0.,1.));
 	vec2 p = abs(m);
 	float apron = smoothstep(0.,.12,max(p.x-53.4,p.y-34.9));
-	tone = mix(tone,vec3(.072,.128,.029),apron);
-	float goalmouth = 1.-smoothstep(.4,6.2,length((p-vec2(51.2,0.))*vec2(1.7,.8)));
-	float centre = 1.-smoothstep(.2,2.6,min(length(m),length(p-vec2(41.5,0.))));
+	tone = mix(tone,vec3(.084,.134,.034),apron);
+	// Growth is never even: broad thin areas and smaller lush or dry spots.
 	float patches = textureLod(turf,m*.021,0.).b;
-	float wear = (goalmouth*.72+centre*.34)*smoothstep(.26,.66,textureLod(turf,m*.16,0.).b+goalmouth*.2);
-	tone *= .86+.28*patches;
-	tone = mix(tone,vec3(.118,.112,.047),wear);
-	return tone*mix(1.,.72,wetness);
+	float spots = textureLod(turf,m.yx*.083+.37,0.).b;
+	tone *= .80+.26*patches+.16*spots;
+	tone = mix(tone,tone*vec3(1.22,1.02,.80),smoothstep(.50,.78,spots)*.55);
+	tone = mix(tone,vec3(.128,.114,.056),worn(m)*.9);
+	// Rain darkens and deepens the colour.
+	return tone*mix(vec3(1.),vec3(.70,.84,.62),wetness);
 }

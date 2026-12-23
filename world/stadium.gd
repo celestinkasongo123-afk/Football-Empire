@@ -20,19 +20,21 @@ const WEATHER = ["Sunny","Overcast","Rain","Evening","Night"]
 const LOOK := {
 	"pitch":[-50.,-60.,-62.,-21.,-66.],
 	"yaw":[-36.,-28.,-30.,-52.,-24.],
-	"key":[1.95,.92,.80,1.80,1.85],
-	"key_tone":["fff3df","e9eef6","d6e4f7","ffedd8","f4f6ff"],
-	"fill":[.34,.22,.26,.40,.55],
+	"key":[1.95,.92,.80,2.15,1.85],
+	"key_tone":["fff3df","e9eef6","d6e4f7","ffe2bd","f4f6ff"],
+	"fill":[.34,.22,.26,.52,.55],
 	"fill_tone":["bcd6ff","dfe8f5","c4d8f2","b4c4f5","b9d0ff"],
-	"ambient":[.54,.80,.72,.66,.42],
-	"ambient_tone":["b9d2f5","ccd6e3","a9bccf","b4c2e6","a3b6d6"],
+	"ambient":[.54,.80,.72,.74,.42],
+	"ambient_tone":["b9d2f5","ccd6e3","a9bccf","cbc4da","a3b6d6"],
 	"horizon":["b9d8ee","c3ccd4","8495a5","ffb27a","16284c"],
-	"zenith":["2d6fc4","8b98a6","4b5a69","3b3f7d","04070f"],
-	"cloud":[.42,.95,1.,.55,.32],
-	"cloud_tone":["ffffff","dfe4e9","77848f","ff9d74","1c2a47"],
-	"fog":[.0004,.0009,.0030,.0009,.0022],
-	"fog_tone":["bfd8ee","c0cad3","8b9cab","b79aa6","1d3156"],
+	"sky":["sunny","overcast","rain","evening","night"],
+	"sky_gain":[1.35,1.15,.62,1.45,.075],
+	"sky_tint":["ffffff","ffffff","dfe8f5","ffe6cf","9fb8ff"],
+	"sky_turn":[.50,.55,.0,.60,.30],
+	"fog":[.0004,.0009,.0022,.0007,.0022],
+	"fog_tone":["bfd8ee","c0cad3","8b9cab","c4a493","1d3156"],
 	"lamps":[.35,1.3,2.1,2.3,3.1],
+	"mirror":["5f7f9c","66727e","454f5a","80675f","0a1020"],
 	"soffit":[.10,.20,.34,.42,.55],
 	"led":[.92,.95,1.05,1.15,1.28],
 	"crowd":[1.02,.78,.60,.72,.56],
@@ -181,10 +183,11 @@ func _light() -> void:
 	sphere.radius = 320.
 	sphere.height = 640.
 	gradient.shader = preload("res://world/shaders/sky.gdshader")
-	gradient.set_shader_parameter("clouds",preload("res://art/turf.png"))
 	dome.mesh = sphere
 	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	dome.material_override = gradient
+	# Drawn after everything that covers it.
+	dome.sorting_offset = -4000.
 	add_child(dome)
 	var sky_node := WorldEnvironment.new()
 	sky_node.environment = env
@@ -245,6 +248,7 @@ func _goal(side: int) -> void:
 
 func _stands() -> void:
 	stand_material.shader = preload("res://world/shaders/stand.gdshader")
+	stand_material.set_shader_parameter("building",preload("res://art/ground/building.webp"))
 	board_material.shader = preload("res://world/shaders/boards.gdshader")
 	board_material.set_shader_parameter("adverts",preload("res://art/boards.png"))
 	board_material.set_shader_parameter("club",colours[0])
@@ -596,12 +600,15 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	environment.tonemap_exposure = _pick("exposure")
 	environment.glow_enabled = level > 0
 	environment.glow_intensity = _pick("bloom")
-	for key in ["horizon","zenith","cloud_tone"]:
-		gradient.set_shader_parameter(key,Color(_pick(key)))
-	gradient.set_shader_parameter("cover",_pick("cloud"))
-	gradient.set_shader_parameter("stars",1. if weather==4 else 0.)
+	# Only the sky in use is kept in memory.
+	gradient.set_shader_parameter("photo",load("res://art/sky/%s.webp"%_pick("sky")))
+	gradient.set_shader_parameter("horizon",Color(_pick("horizon")))
+	gradient.set_shader_parameter("photo_gain",_pick("sky_gain"))
+	gradient.set_shader_parameter("photo_tint",Color(_pick("sky_tint")))
+	gradient.set_shader_parameter("turned",_pick("sky_turn"))
 	stand_material.set_shader_parameter("glow",_pick("soffit"))
 	stand_material.set_shader_parameter("lamps",_pick("lamps"))
+	stand_material.set_shader_parameter("mirror",Color(_pick("mirror")))
 	board_material.set_shader_parameter("power",_pick("led"))
 	crowd.light(Color(_pick("crowd_tone")),_pick("crowd")*1.5)
 	flag_material.set_shader_parameter("power",_pick("crowd"))

@@ -36,6 +36,10 @@ The supporter atlas is rendered from the finished model, so it needs a display:
 godot --rendering-driver opengl3 --script tools/bake_crowd.gd
 ```
 
+## Movement
+
+`tools/bake_motion.py` puts Mixamo and Quaternius clips on this skeleton and `tools/build_motion.gd` packs them into `art/athlete/motion.res`.
+
 ## What each file does
 
 - `human.py`: loads the base mesh and applies morph targets.

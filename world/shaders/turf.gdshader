@@ -14,17 +14,45 @@ void fragment() {
 	float white = paint(d,fwidth(d));
 	float leaf = .5;
 	if (detailed) {
-		// Two rotated scales hide the repeat of the baked grass tile.
-		vec3 near = texture(turf,m*.714).rgb;
+		// Two turned samples swap places slowly, so no tile can be made out. Only
+		// the seams between them need both. Gradients are taken outside the branches.
+		vec2 dx = dFdx(m);
+		vec2 dy = dFdy(m);
+		float turnover = smoothstep(.45,.55,textureLod(turf,m*.047,0.).b);
+		bool relieved = pixel < .040;
+		vec3 photo = vec3(0.);
+		vec2 slope = vec2(0.);
+		if (turnover < .995) {
+			vec3 one = textureGrad(lawn,m*.62,dx*.62,dy*.62).rgb;
+			photo += one*one*(1.-turnover);
+			if (relieved) slope += (textureGrad(relief,m*.62,dx*.62,dy*.62).rg*2.-1.)*(1.-turnover);
+		}
+		if (turnover > .005) {
+			mat2 spin = mat2(vec2(.41,.29),vec2(-.29,.41));
+			vec3 two = textureGrad(lawn,spin*m+.43,spin*dx,spin*dy).rgb;
+			photo += two*two*turnover;
+			if (relieved) slope += (textureGrad(relief,spin*m+.43,spin*dx,spin*dy).rg*2.-1.)*turnover;
+		}
+		// Stored as the root of a quarter of the ratio to the mean.
+		photo *= 4.;
 		vec3 far = texture(turf,vec2(m.y*.31-m.x*.17,m.x*.31+m.y*.17)).rgb;
-		leaf = near.r*.68+far.r*.32;
-		tone *= .34+1.32*leaf;
-		tone = mix(tone,tone*vec3(1.42,1.05,.62),(near.g-.5)*1.1);
-		white *= smoothstep(.16,.40,leaf+(1.-smoothstep(.0,.012,pixel))*.0+.12);
+		leaf = clamp(dot(photo,vec3(.3,.6,.1))*.5,0.,1.);
+		tone *= mix(vec3(1.),photo,.86)*(.80+.40*far.r);
+		float bare = worn(m);
+		if (bare > .02) {
+			vec3 soil = textureGrad(earth,m*.55,dx*.55,dy*.55).rgb;
+			soil *= soil*4.;
+			float shows = smoothstep(.35,.85,bare+(.5-leaf)*.5);
+			tone = mix(tone,vec3(.105,.082,.052)*mix(vec3(1.),soil,.62),shows*.8);
+		}
+		white *= smoothstep(.10,.34,leaf+.06);
+		// Light catches single blades close by and evens out further away.
+		slope *= (1.-smoothstep(.006,.040,pixel))*.85;
+		NORMAL = normalize((VIEW_MATRIX*vec4(slope.x,1.,-slope.y,0.)).xyz);
 	}
-	ALBEDO = mix(tone,vec3(.72,.76,.70)*(.62+.6*leaf),white*.93);
-	ROUGHNESS = mix(.86,.42,wetness*(.6+.4*sin(m.x*.7)*sin(m.y*.9)));
-	SPECULAR = mix(.22,.5,wetness);
+	ALBEDO = mix(tone,vec3(.70,.73,.68)*(.58+.62*leaf),white*.92);
+	ROUGHNESS = mix(.80,.56,wetness*(.6+.4*sin(m.x*.7)*sin(m.y*.9)));
+	SPECULAR = mix(.26,.34,wetness);
 	// Thin blades glow slightly when the floodlights sit behind them.
 	float grazing = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),4.);
 	ALBEDO *= 1.+grazing*.38;

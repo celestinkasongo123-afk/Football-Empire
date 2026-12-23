@@ -17,14 +17,17 @@ void vertex() {
 	float fade = 1.-smoothstep(span*.32,span*.49,length(base-centre));
 	fade *= step(abs(base.x),64.)*step(abs(base.y),43.);
 	float angle = INSTANCE_CUSTOM.x*6.283;
-	float tall = (.62+.62*INSTANCE_CUSTOM.y)*fade;
+	float tall = (.46+.58*INSTANCE_CUSTOM.y)*fade*(1.-.8*worn(base));
 	mat2 turn = mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
 	vec2 spread = turn*point.xz;
 	float sway = point.y*point.y*24.*(INSTANCE_CUSTOM.z-.35+.12*sin(clock*1.7+base.x*.8+base.y));
 	vec3 world = vec3(base.x+spread.x+sway*.3,point.y*tall-.002,base.y+spread.y+sway*.2);
 	float tip = clamp(point.y/.042,0.,1.);
-	tint = turf_colour(base,normalize(gap+vec2(1e-4)),.03)*(.66+.66*tip)*(.88+.34*INSTANCE_CUSTOM.w);
-	tint = mix(tint,tint*vec3(1.38,1.05,.66),INSTANCE_CUSTOM.z*.5);
+	// Close to the lawn below, so that single blades stand out only by their shape.
+	tint = turf_colour(base,normalize(gap+vec2(1e-4)),.03)*(.80+.46*tip)*(.84+.42*INSTANCE_CUSTOM.w);
+	tint = mix(tint,tint*vec3(1.32,1.05,.70),INSTANCE_CUSTOM.z*.55);
+	float above = normalize(CAMERA_POSITION_WORLD-vec3(base.x,0.,base.y)).y;
+	tint *= 1.+pow(1.-clamp(above,0.,1.),4.)*.38;
 	tint = mix(tint,vec3(.66,.70,.63)*(.42+.72*tip),paint(markings(base),.02)*.93);
 	VERTEX = world;
 	NORMAL = normalize(vec3(spread.x*6.,1.,spread.y*6.));

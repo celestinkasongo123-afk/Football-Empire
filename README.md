@@ -1,6 +1,8 @@
-# Football Empire 0.14.0
+# Football Empire 0.15.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**Real movement** — Players run, shoot, cross, tackle, dive and catch with recorded human movement. Goalkeepers hold the ball in their hands, and scorers run off to celebrate. Press E or RT with the ball to spin past a defender.
 
 **Player growth** — Goals, assists and good ratings raise your overall after every career match, and the result screen shows by how much. Settings → Matchday → Player growth makes it faster or slower.
 
@@ -82,6 +84,7 @@ Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in
 | Shield or jockey | Ctrl | LT |
 | Finesse shot | Ctrl + K | LT + B |
 | Chip shot | Q + K | LB + B |
+| Spin past a defender while running with the ball | E | RT |
 | Header or volley on a high incoming pass | Hold K | Hold B |
 | Sliding tackle | L | X |
 | Assisted positioning or teammate pressure in Player Career | Hold Q | Hold LB |

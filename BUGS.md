@@ -1,7 +1,12 @@
-# Known limitations in 0.14.0
+# Known limitations in 0.15.0
+
+- Recorded movement covers running forwards. Sideways and backward steps, throw-ins, volleys, standing tackles and gestures are still posed by code.
+- Kicks start at the moment of contact, because the ball leaves as soon as you press the key. The swing before it is not shown.
+- A header is played for every aerial ball at head height with the same jump. Two players do not grapple with each other.
+- The goalkeeper's body can move up to 70 cm away from the position the match uses during a dive.
+- The new grounds cost the same as before in the software renderer (574 against 566 ms a frame) and about 11 MB more video memory. They have not been measured on a GTX 1650.
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
-- Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.
 - Some market values in the source table are invented. The importer drops values that are not rounded and estimates those players from their club and caps.
 - Neck tattoos are soft up close because the neck has few texels.
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.

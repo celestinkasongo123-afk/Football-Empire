@@ -1,3 +1,14 @@
+# Verification for 0.15.0
+
+Same machine and method as 0.14.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 59 suites passed headlessly with isolated saves and no logged errors. New suite `motion` checks every clip and its mirror image, that feet travel at the speed of the body, a dive that starts before the ball arrives, a caught ball in the hands until it is released, the spin move, the run after a goal and that the new action exists for keyboard and controller.
+
+- Sole of the planted foot against ground speed: within 5% on average from 2 to 9 m/s, 17% too slow at a walk of 1.2 m/s.
+- Animating 22 players takes 0.51 to 0.65 ms a frame on this machine, against 0.44 to 0.46 before.
+- A broadcast frame at 1080p on High takes 574 ms in the software renderer, against 566 before. Textures take about 11 MB more.
+- Six computer matches: 4.0 goals and 12.0 shots a match, against 4.2 and 12.0 in 0.13.0 with the same seeds. Interceptions fell from 3.7 to 1.7.
+- Pictures of every action, all five skies, two club grounds and the practice ground were looked at in 1080p.
+- Careers opened both ways between this version, 0.13.0 and 0.11.0. `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.14.0
 
 Same machine and method as 0.13.0. All 58 suites passed headlessly with isolated saves and no logged errors. `squads` checks that each of 6,575 real players appears once, opens careers with 23 of them and plays. `ratings` also checks that nobody is listed twice at a club. Careers opened both ways between this version, 0.13.0 and 0.11.0. A 38-round season with 24 leagues takes 10.3 seconds. `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.

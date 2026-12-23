@@ -1,4 +1,4 @@
-# Football Empire 0.14.0
+# Football Empire 0.15.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -91,6 +91,13 @@
 ## Current squads (0.14.0)
 
 - Clubs, squads and shirt numbers of December 2026 with 6,575 real players in 24 leagues.
+
+## Movement and grounds (0.15.0)
+
+- 22 recorded clips for gaits, kicks, headers, tackles, falls, saves, catches, throws and a spin move, blended with the solved steps for sideways and backward movement.
+- Goalkeepers start their dive before the ball arrives, hold caught balls in their hands and place the ball for goal kicks. Scorers run to the corner.
+- Spin move on E or RT.
+- Photographed grass, earth, concrete, roof sheets and five skies.
 
 ## Match presentation and play
 
