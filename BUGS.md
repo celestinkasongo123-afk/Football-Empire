@@ -1,4 +1,4 @@
-# Known limitations in 0.12.0
+# Known limitations in 0.12.1
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
 - Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.

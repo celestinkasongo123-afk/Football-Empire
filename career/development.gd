@@ -36,6 +36,17 @@ static func adjust_rating(p: Dictionary, rating: int) -> void:
 	for key in TRAITS:
 		p[key] = clampi(p[key] + delta, 20, 99)
 
+## How fast the created player grows, set by the options.
+static var pace := 1.3
+
+## What one match teaches. Goals and assists count most, a good rating helps
+## and every goal counts, the fourth and later ones a little less.
+static func lesson(minutes: int, goals: int, assists: int, rating: float) -> float:
+	if minutes<=0: return 0.0
+	var haul := minf(goals,3)+maxf(0,goals-3)*.4
+	var made := minf(assists,3)+maxf(0,assists-3)*.4
+	return .07*minutes/90.0+.17*haul+.14*made+.07*maxf(0,rating-6.5)
+
 static func age_squads(c) -> void:
 	for team in c.rosters.size():
 		for p in c.rosters[team]:

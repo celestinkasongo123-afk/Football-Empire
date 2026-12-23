@@ -531,6 +531,9 @@ func result(a):
 		Style.chip(s,Rect2(26,24,260,38),"YOUR MATCH" if g.mode=="player" else "PLAYER OF THE MATCH",LIME,NAVY,25,true)
 		Style.text(s,"%.1f"%line.rating,Rect2(26,72,220,110),118,Style.score(line.rating),true)
 		Style.text(s,"MATCH RATING",Rect2(30,176,240,30),23,SOFT)
+		if g.mode=="player" and a.growth>=.05:
+			Style.text(s,"+%.1f"%a.growth,Rect2(236,84,170,64),58,LIME,true)
+			Style.text(s,"OVERALL %.1f"%a.career.skill,Rect2(238,146,190,30),24,WHITE)
 		Style.text(s,player_name(a,star).to_upper(),Rect2(28,210,370,52),42,WHITE,true)
 		var facts = [["Goals",line.goals],["Assists",line.assists],["Shots",line.shots],["Passes","%d/%d"%[line.completed,line.passes]],["Tackles",line.tackles],["Km","%.1f"%(line.distance/1000.0)]]
 		for i in facts.size():

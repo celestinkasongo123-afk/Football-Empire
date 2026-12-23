@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.1
+
+Faster growth in Player Career
+- Goals and assists teach about twice as much, in the academy and in the first team. Every goal counts, the fourth and later ones a little less. A good rating helps too.
+- Cup, international, trial and U18 international matches now count towards your overall.
+- Players who keep performing at their potential slowly raise it, up to 99.
+- The result screen shows how much your overall went up.
+- Settings > Matchday > Player growth: Normal, Fast or Slow. Slow is a little slower than 0.12.0 was.
+
 ## 0.12.0
 
 Contracts in Player Career

@@ -654,14 +654,25 @@ func _penalties():
 	shootout.setup(game)
 	shootout.panel(self)
 
+var growth := 0.0	# overall gained in the last match
+
 func result(home,away,goals,assists):
+	var before = career.skill if game.mode=="player" else 0.0
+	if not _settle(home,away,goals,assists): return
+	growth = career.skill-before if game.mode=="player" else 0.0
+	result_screen()
+
+## Books a finished match. False while it is not decided or already counted.
+func _settle(home,away,goals,assists) -> bool:
 	if cup_fixture.get("academy",false) or cup_fixture.get("youth",false):
-		if cup_fixture.get("recorded",false): return
+		if cup_fixture.get("recorded",false): return false
 		if cup_fixture.get("cup",false) and home==away and shootout==null:
 			_penalties()
-			return
+			return false
 		cup_fixture.recorded = true
 		if cup_fixture.get("youth",false):
+			game.performance(9)
+			career.learn(game.stats[9])
 			preload("res://career/cups.gd").youth_fixture(career,[home,away,goals,assists])
 			career._save()
 		elif cup_fixture.has("free"):
@@ -675,10 +686,12 @@ func result(home,away,goals,assists):
 		else:
 			career.simulate([home,away,goals,assists,game.stats])
 	elif not cup_fixture.is_empty():
-		if cup_fixture.has("winner"): return
+		if cup_fixture.has("winner"): return false
 		if home==away and shootout==null:
 			_penalties()
-			return
+			return false
+		game.performance(9)
+		career.learn(game.stats[9])
 		var cup = career.cups[career.season][cup_fixture.key]
 		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away,goals,assists],shootout.scores if shootout else [])
 		for row in cup.games:
@@ -686,7 +699,7 @@ func result(home,away,goals,assists):
 		career._save()
 	elif game.mode!="quick":
 		career.advance(home,away,goals,assists,game.stats)
-	result_screen()
+	return true
 
 func result_screen():
 	matchday.result(self)

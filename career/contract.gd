@@ -290,6 +290,7 @@ static func trial_result(c, team: int, stats: Dictionary) -> Dictionary:
 	p.trial_day = str([c.season,c.week])
 	var report := {"club":team,"passed":good,"rating":stats.rating,"involved":stats.goals+stats.assists,"passes":stats.completed}
 	p.trial_report = report
+	c.learn(stats)
 	c.fitness = maxi(45,c.fitness-8)
 	if good:
 		if not p.has("trials"): p.trials = {}

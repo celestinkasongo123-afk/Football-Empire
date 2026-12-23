@@ -1,6 +1,8 @@
-# Football Empire 0.12.0
+# Football Empire 0.12.1
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**Player growth** — Goals, assists and good ratings raise your overall after every career match, and the result screen shows by how much. Settings → Matchday → Player growth makes it faster or slower.
 
 **Contracts** — In Player Career your contract can run out. Open Transfers → Contract talks in the last season, or listen to clubs that want you for the next one. Without a club you still train, play trial matches and get new offers every round.
 

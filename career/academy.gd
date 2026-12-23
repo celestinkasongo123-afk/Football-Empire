@@ -98,7 +98,7 @@ static func resolve_cup(c,score=[],pens=[]):
 			var goals = score[2] if live else int(fit and gf>0 and rng.randf()<.35)
 			var assists = score[3] if live else int(fit and gf>goals and rng.randf()<.25)
 			Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,true)
-			var points = reward(c,r,fit,win,goals,assists,false)
+			var points = reward(c,r,fit,win,goals,assists,false,_rating(score))
 			r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win})
 		else:
@@ -110,7 +110,7 @@ static func resolve_cup(c,score=[],pens=[]):
 		cup.won = winners[0]==c.club_id
 		c.Legacy._story(c,cup.champion+" win the Academy Cup!")
 
-static func reward(c,r,fit,win,goals,assists,league):
+static func reward(c,r,fit,win,goals,assists,league,rating=0.0):
 	if not fit: return 0
 	var points = 1+int(league and c.trained)+int(win)+mini(2,goals+assists)
 	r.apps+=1
@@ -118,8 +118,12 @@ static func reward(c,r,fit,win,goals,assists,league):
 	r.assists+=assists
 	r.merit+=points
 	c.trust = mini(100,c.trust+mini(2,points-1))
-	c._improve(.12*points)
+	if rating<=0: rating = 6.5+goals*.8+assists*.5
+	c._improve(maxf(.12*points,.05+c.Development.lesson(90,goals,assists,rating)))
 	return points
+
+static func _rating(score) -> float:
+	return score[4][9].get("rating",0.0) if score.size()>4 and score[4].size()==22 else 0.0
 
 static func fixture(c):
 	if not available(c): return {}
@@ -197,7 +201,7 @@ static func advance(c,score):
 				if roll<.22*c.Development.goal_share(c.squad()[9].position): goals+=1
 				elif roll>.78: assists+=1
 		Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,false)
-		var points = reward(c,r,fit,gf>ga,goals,assists,true)
+		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score))
 		r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty()})
 	if c.week!=c.rounds() or table[c.club_id].played!=c.rounds(): return
@@ -228,6 +232,7 @@ static func trial_result(c,stats):
 	var passed = stats.reds==0 and (stats.completed>=5 or stops>=2 or stats.goals+stats.assists>0)
 	var gain = mini(100-c.trust,7 if passed else 1)
 	c.trust+=gain
+	c.learn(stats)
 	r.trials[c.season] = {"passed":passed,"trust":gain,"passes":stats.completed,"stops":stops,
 		"goals":stats.goals,"assists":stats.assists,"week":c.week,"club":c.club}
 	if passed:

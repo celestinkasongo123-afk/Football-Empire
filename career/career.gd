@@ -332,10 +332,23 @@ func _improve(gain: float) -> void:
 	if mode == "player":
 		var p: Dictionary = squad()[9]
 		cap = maxf(skill, p.potential)
-		gain *= clampf((32.0 - p.age) / 12.0, 0.15, 1.0) * (0.7 + 0.3 * fitness / 100.0)
-	skill = minf(cap, skill + gain * clampf((100 - skill) / 30, 0.15, 1.0))
+		gain *= clampf((32.0 - p.age) / 12.0, 0.15, 1.0) * (0.7 + 0.3 * fitness / 100.0) * Development.pace
+	var next := skill + gain * clampf((100 - skill) / 30, 0.15, 1.0)
+	if mode == "player" and next > cap and squad()[9].age < 31:
+		# Whoever keeps performing at his limit slowly raises it.
+		var pro: Dictionary = squad()[9]
+		pro.beyond = pro.get("beyond",0.0) + (next - cap) * 0.35
+		if pro.beyond >= 1.0 and pro.potential < 99:
+			pro.beyond -= 1.0
+			pro.potential += 1
+	skill = minf(cap, next)
 	if mode == "player":
 		Development.adjust_rating(squad()[9], roundi(skill))
+
+## Growth from a played cup, international or trial match.
+func learn(line: Dictionary) -> void:
+	if mode != "player": return
+	_improve(Development.lesson(line.get("minutes",90),line.goals,line.assists,line.get("rating",6.5)))
 
 func _strength(team: int) -> float:
 	var sum := 0
@@ -439,7 +452,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 				bonus = 0.06 * personal
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
-		_improve(0.06*minutes/90.0 + 0.12 * (personal + created) + bonus)
+		_improve(Development.lesson(minutes,personal,created,performance) + bonus)
 	else:
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()

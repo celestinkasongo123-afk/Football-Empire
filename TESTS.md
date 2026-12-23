@@ -1,3 +1,17 @@
+# Verification for 0.12.1
+
+Same machine and method as 0.12.0. All 57 suites passed headlessly with isolated saves and no logged errors. New suite `growth` covers goals, minutes, academy, cup matches, the moving limit, the option and the result page.
+
+Overall of a 60-rated academy striker without training, after 10 and after 37 rounds:
+
+| Goals a match | 0.12.0 | 0.12.1 |
+|---|---|---|
+| 0 | 61.2, 64.4 | 61.6, 65.8 |
+| 1 | 62.4, 68.9 | 64.5, 76.0 |
+| 3 | 64.8, 77.1 | 70.4, 88.7 |
+
+Careers opened both ways between this version and 0.11.0. `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.12.0
 
 Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Menus were inspected on Mesa llvmpipe, a software renderer, at 1920 × 1080. All 56 suites passed headlessly with isolated saves and no logged errors, as did the world and registration data checks.
