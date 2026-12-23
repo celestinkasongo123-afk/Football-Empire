@@ -156,3 +156,9 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 - All sponsors and kit makers are invented. Logos are drawn by `tools/bake_sponsors.py` with these fonts, which are not shipped as fonts: Montserrat, Orbitron, Righteous, Pacifico, Playfair Display, Audiowide, Comfortaa, Michroma, Abril Fatface, Kanit, Quicksand, Space Grotesk, Racing Sans One and Unbounded (SIL OFL 1.1) and Syncopate (Apache 2.0), from the @fontsource packages.
 - Photographs of real shirts supplied by the user and news about 2026-27 kits were used as inspiration for collars, print colours and types of design. No design, logo or artwork was copied.
 - Starting play styles in `game/styles.gd` were assigned by hand from general knowledge of how clubs and national teams tend to play. They are a game setting, not data.
+
+## 0.13.0 player ratings
+
+- FC 26 overall, potential and attributes: `data/players.csv` in github.com/ismailoksuz/EAFC26-DataHub, a copy of the Kaggle set rovnez/fc-26-fifa-26-player-data with 18,405 men, dated 19 September 2025. The numbers originate from EA SPORTS FC 26. The repository states no licence. The source file is not included, only the derived `data/ratings.json`.
+- FC 27 overalls of 73 players in `tools/fc27_top.txt` were collected in December 2026 from search results for EA's ratings pages and articles by ldshop.gg, u7buy.com, soccergaming.com, sportsdunia.com, football-italia.net, realsport101.com, dexerto.com and beebom.com.
+- The usual overall per age in the creator is the middle half of the outfield players of each age in the FC 26 table, smoothed so that it never drops before 35.

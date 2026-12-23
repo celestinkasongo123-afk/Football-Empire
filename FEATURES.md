@@ -1,4 +1,4 @@
-# Football Empire 0.12.1
+# Football Empire 0.13.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -82,6 +82,11 @@
 - Injuries, bookings and bans for every club in the active league, with automatic cover from the bench and a Medical room.
 - Growth follows goals, assists and ratings in every played career match and shows on the result screen. An option sets the speed.
 - Treatment choices for your own injuries, limping after bad fouls and an option for how often injuries happen.
+
+## Ratings and starting age (0.13.0)
+
+- Overall, potential and attributes of real players from FC 26 and published FC 27 numbers, estimates for the rest.
+- Created players start at any age from 16 to 36 with a rolled overall that is typical for it.
 
 ## Match presentation and play
 

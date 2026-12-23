@@ -1,3 +1,12 @@
+# Verification for 0.13.0
+
+Same machine and method as 0.12.0. All 58 suites passed headlessly with isolated saves and no logged errors. New suite `ratings` checks that every real player has a valid rating, that published numbers arrive unchanged, attributes, league levels and national sides. `creator` rolls 60 players for each age from 16 to 36.
+
+- Ratings forecast against the 73 published FC 27 overalls: average distance 1.55, mean error -1.2, largest 5.
+- Twelve computer matches with real squads: 3.7 goals and 11.6 shots a match, against 3.5 and 11.5 with the old attributes.
+- Careers opened both ways between this version and 0.8.4, 0.10.0 and 0.11.0.
+- `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.12.1
 
 Same machine and method as 0.12.0. All 57 suites passed headlessly with isolated saves and no logged errors. New suite `growth` covers goals, minutes, academy, cup matches, the moving limit, the option and the result page.

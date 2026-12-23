@@ -1,4 +1,4 @@
-# Known limitations in 0.12.1
+# Known limitations in 0.13.0
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
 - Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.
@@ -7,6 +7,9 @@
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.
 - Created players listed as AM now start behind the striker instead of up front. Match balance was checked with a small sample only.
 - Colours marked as worn before come from general knowledge and from kit colours published for 2026-27. They are not a complete history, and a colour called fresh may have been worn long ago.
+- Only 73 ratings are published FC 27 numbers. FC 26 numbers from September 2025 are moved on by a year with a forecast that missed the published ones by 1.5 points on average and 5 at most. 2,654 players, many in Brazil and smaller leagues, are estimates.
+- eFootball ratings are not used. The only open file found lists eight special cards on a different scale.
+- Careers started before 0.13.0 keep their old ratings.
 - Contracts only run out for the created player. Other players and managers' squads keep theirs without an end date.
 - A free agent keeps his place in the old club's squad list until he signs, so a few league pages still show him there. He is never selected.
 - Injuries and bans follow the league you play in. Other leagues are simulated without them, and cup and international matches cause none.

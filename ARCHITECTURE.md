@@ -182,3 +182,8 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::risk` is set from the option for career league matches. `injure` marks the statistics row with `hurt`, slows the player and adds a timeline event.
 - `ui/contract.gd` and `ui/medical.gd` hold the pages. `start_game` accepts a trial fixture with `free` set to the club index.
 - `Development.lesson` turns minutes, goals, assists and rating into growth and `Development.pace` scales it from the options. `career.gd::learn` applies it to matches outside the league. `_improve` stores growth beyond the potential in `beyond` on the player and raises the potential by one for each full point.
+
+## Version 0.13.0
+
+- `tools/import_ratings.py` writes `data/ratings.json`, keyed like `data/squads.json`. `Registrations.grade` applies overall, potential and attributes, `estimate` reads the overall and `origin` tells where it came from. Attributes far below a player's level are lifted, because the match needs some defending from every outfield player.
+- `Development.AGES` holds the usual overall range per age, `roll` draws from it and `promise` sets the potential. `set_origin` takes an optional age and rating. `stage` is still stored: 0 under 18, 1 under 23, otherwise 2.
