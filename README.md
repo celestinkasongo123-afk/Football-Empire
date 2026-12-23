@@ -1,14 +1,20 @@
-# Football Empire 0.6.9
+# Football Empire 0.11.0
 
-[Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip) · [Crosses](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Crossing.mp4) · [Exhibition](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Gameplay.mp4) · [82 full-resolution screenshots](screenshots/)
+[Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip)
 
-Sign in to GitHub if prompted. If the download does not start, select FootballEmpire-Windows.zip from the file list and click **Download raw file**. On Windows choose **Extract All**, then launch **FootballEmpire.exe**. This prototype is unsigned. No Godot installation is required.
+Sign in to GitHub if prompted. If the download does not start, select FootballEmpire-Windows.zip from the file list and click **Download raw file**. On Windows choose **Extract All**, then launch **FootballEmpire.exe**. The game is unsigned, so Windows may ask before it starts. No Godot installation is required.
 
-Select Player Career or Manager Career and choose **New Career +** to start separately. Choose a numbered save to continue it. Back up old careers before upgrading. Open **World football** to browse other leagues, scouting and the historical player directory. Select Existing player in Player Career to use one of 33 imported outfield players. Four clubs have partial December 2025 squads.
+New since 0.6.9: rebuilt footballers, stadiums and menus, 24 leagues with real squads, academy, loans and agents, a full player creator, new kits and sponsors every season, automatic replays and eight play styles. The [changelog](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/CHANGELOG.md) lists everything.
 
-[Controls and saves](https://github.com/celestinkasongo123-afk/Football-Empire/tree/100efb2) · [Tests](https://github.com/celestinkasongo123-afk/Football-Empire/blob/100efb2/TESTS.md) · [Limitations](https://github.com/celestinkasongo123-afk/Football-Empire/blob/100efb2/BUGS.md)
+Careers from 0.6.9 and later open in this version. Back up your save folder before upgrading. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
-Open World football → Scouting in another league to compare overseas offers. Contract, scouting, club record and bracket screenshots were captured in this version. Other media are from previous builds.
+[Controls and saves](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/README.md) · [Tests](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/TESTS.md) · [Limitations](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/BUGS.md)
+
+## Media from earlier versions
+
+The videos and screenshots below were recorded in 0.6.9 or earlier. Players, stadiums, kits and menus look different now.
+
+[Crosses](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Crossing.mp4) · [Exhibition](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Gameplay.mp4) · [Internationals](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/International.mp4) · [Penalties](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/Penalties.mp4) · [82 screenshots](screenshots/)
 
 ![Offer](screenshots/contract.png)
 ![Wages](screenshots/window.png)
