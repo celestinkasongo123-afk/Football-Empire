@@ -52,7 +52,9 @@ func run():
 		match kind:
 			"tackle","slide": assert(player.pelvis.position.y < .75)
 			"dive": assert(player.head.global_position.x < -.7)
-			"catch","throw": assert(player.shoulders[1].rotation.x > .8)
+			"throw": assert(player.shoulders[1].rotation.x > .8)
+			"catch": assert(player.hands().z < player.torso.global_position.z-.3 and player.hands().y > 1.1)
+			"claim": assert(player.hands().y > 1.7 and player.pelvis.position.y > 1.1)
 			"header","volley": assert(player.pelvis.position.y > 1.0)
 			"celebrate": assert(player.elbows[1].global_position.y > player.shoulders[1].global_position.y)
 		player.animate(0,duration,false)

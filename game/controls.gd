@@ -35,6 +35,15 @@ static func install():
 		trigger.axis = JOY_AXIS_TRIGGER_LEFT
 		trigger.axis_value = 1
 		InputMap.action_add_event("shield",trigger)
+	if not InputMap.has_action("skill"):
+		InputMap.add_action("skill",0.4)
+		var turn := InputEventKey.new()
+		turn.physical_keycode = KEY_E
+		InputMap.action_add_event("skill",turn)
+		var pull := InputEventJoypadMotion.new()
+		pull.axis = JOY_AXIS_TRIGGER_RIGHT
+		pull.axis_value = 1
+		InputMap.action_add_event("skill",pull)
 	for i in 4:
 		var axis = InputEventJoypadMotion.new()
 		axis.axis = JOY_AXIS_LEFT_X if i < 2 else JOY_AXIS_LEFT_Y

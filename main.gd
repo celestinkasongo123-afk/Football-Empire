@@ -29,6 +29,7 @@ const GUIDE = [
 	["Finesse shot","Ctrl + K","LT + B"],
 	["Chip","Q + K","LB + B"],
 	["Shield or jockey","Ctrl","LT"],
+	["Spin past a defender","E","RT"],
 	["Switch player","Q","LB"],
 	["Change camera","C","View"],
 	["Pause","Esc","Start"]

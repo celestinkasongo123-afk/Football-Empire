@@ -161,6 +161,7 @@ func _record(game) -> void:
 	# Rebuilding a shirt/rig for a substitution invalidates prior joint IDs.
 	if not _valid():
 		_parts = [game.ball]
+		if game.ball.get_child_count(): _parts.append(game.ball.get_child(0))
 		for player in game.players:
 			_pivots(player)
 		_frames.clear()
