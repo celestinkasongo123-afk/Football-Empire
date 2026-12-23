@@ -80,7 +80,7 @@ func _draw() -> void:
 		Style.slab(self,area,Style.blue("1c4c97"),Style.blue("12356f"),cut)
 		draw_rect(Rect2(0,size.y-5,size.x-cut*.62,5),Style.LIME)
 	elif strong:
-		Style.slab(self,area,Style.blue("3a78ff"),Style.blue("1b49d6"),cut)
+		ink = Style.action(self,area,cut)
 	else:
 		Style.slab(self,area,Style.blue("15366a"),Style.blue("0e2852"),cut)
 		draw_rect(Rect2(0,0,size.x,1.5),Color("ffffff24"))

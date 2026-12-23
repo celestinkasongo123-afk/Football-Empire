@@ -1,6 +1,21 @@
 # Verification for 0.9.0
 
-PENDING
+Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa 25.2.8 llvmpipe, a software renderer, at 1920 × 1080. All 48 suites passed headlessly with isolated saves and no logged errors, as did four world data checks and two registration checks.
+
+- Changed tests: `club_kits`, `presentation` and `national` looked for badge and number nodes on the old player model. They now read the badge, flag, shorts cut and lettering from the kit material that is drawn. `national` also failed on 0.8.4 itself, because caps, international goals and the journal are stored on the player since 0.8.0. It now checks that exactly those three fields change.
+- Saves: a fictional and a real career from 0.6.9, a career with every new look from 0.7.0, and player, academy and manager careers from 0.8.4 opened, advanced a round, opened the main pages and started a match. A career made here opened in 0.8.4 and did the same.
+- `tests/screens.gd` now covers the academy, agent, loans, inbox, free agents, kit choice, club grounds and league score displays. About 80 views were inspected.
+- `tests/package.sh` built the Windows x64 executable with the official 4.7.2 template, verified the ZIP and ran a 22-player match from the extracted pack in Linux Godot.
+
+Rendering cost at the Bernabéu at night on the software renderer, 10 frames per preset. These numbers compare the two versions only and do not predict performance on a graphics card.
+
+| Preset | 0.8.4 | 0.9.0 | Draw calls | Triangles | Video memory |
+|---|---:|---:|---:|---:|---:|
+| Low | 11.28 FPS | 6.79 FPS | 196 → 211 | 0.28M → 0.21M | 109 → 155 MB |
+| Medium | 3.42 FPS | 1.80 FPS | 227 → 271 | 0.59M → 0.42M | 141 → 189 MB |
+| High | 2.95 FPS | 1.61 FPS | 237 → 273 | 0.84M → 0.44M | 173 → 221 MB |
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
 
 # Verification for 0.8.4 private
 

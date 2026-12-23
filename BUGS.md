@@ -1,7 +1,7 @@
 # Known limitations in 0.9.0
 
 - Role labels and pitch slots disagree for some outfield places. `career/career.gd` ROLES labels index 1 RB and 2 LB, 6 RW, 8 ST and 10 LW, while `game/match.gd` SHAPE places 1 at left back, 2 at centre back, 6 in midfield, 8 on the left wing and 10 on the right wing. This predates 0.9.0 and was left alone because it changes match balance and career statistics.
-- The new visuals cost about twice as much as 0.6.9 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.
+- The new visuals cost nearly twice as much as 0.8.4 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.
 - Faces are natural in proportion but not likenesses. Registered players get a generated appearance. Contrasting sleeves show a slightly uneven edge under the arm in close replays. There is no depth of field or motion blur in the Compatibility renderer.
 - `world/head_model.gd` is no longer used by the footballers.
 - Badges are 160 pixels wide, so they look soft at the largest menu sizes. The Bernabéu, San Siro and other named grounds are recognisable layouts, not replicas.

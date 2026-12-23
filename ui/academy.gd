@@ -33,8 +33,8 @@ func _targets(s,a,c,r,area):
 		var x = area.position.x+i*w
 		var done = t[1]>=t[2]
 		Style.text(s,t[0],Rect2(x,area.position.y,w-150,40),26,SOFT)
-		Style.text(s,"%d / %d"%[t[1],t[2]],Rect2(x+w-190,area.position.y-4,150,46),42,LIME if done else WHITE,true,Style.RIGHT)
-		Style.meter(s,Rect2(x,area.position.y+50,w-40,16),float(t[1])/t[2],LIME if done else Style.GOLD)
+		Style.text(s,"%d / %d"%[t[1],t[2]],Rect2(x+w-198,area.position.y-4,150,46),42,LIME if done else WHITE,true,Style.RIGHT)
+		Style.meter(s,Rect2(x,area.position.y+50,w-48,16),float(t[1])/t[2],LIME if done else Style.GOLD)
 
 func show(a,table=false,page=0):
 	var c = a.career
@@ -57,7 +57,7 @@ func show(a,table=false,page=0):
 	if ready: note = "Sign now, or stay and play for the U18 titles."
 	elif not Academy.available(c): note = "Rest until your fitness is back to 55 and any injury has cleared."
 	a.paint(582,214,1244,262,func(s):
-		_targets(s,a,c,r,Rect2(28,84,1240,70))
+		_targets(s,a,c,r,Rect2(28,84,1228,70))
 		Style.text(s,note,Rect2(28,190,1188,44),28,WHITE))
 	var session = r.get("session",r.get("last_session",{}))
 	var mentor = a.home.tile(a,582,494,613,418,mentors.bind(a))

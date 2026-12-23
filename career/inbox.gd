@@ -19,7 +19,7 @@ static func update(c):
 	if c.mode!="player" or c.background: return
 	var p=c.squad()[9]
 	if c.week in [3,14] and not c.offers.is_empty():
-		send(c,"deadline","Last round to decide","%d offer(s) expire after this league fixture."%c.offers.size(),"Offers")
+		send(c,"deadline","Last round to decide","%d offer%s after this league match."%[c.offers.size()," expires" if c.offers.size()==1 else "s expire"],"Offers")
 	var d=c.match_plan()
 	if p.get("previous_role","")!=d.role:
 		p.previous_role=d.role

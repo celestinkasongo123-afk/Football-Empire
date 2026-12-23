@@ -19,6 +19,9 @@ static func money(value) -> String:
 		whole = whole.left(-3)
 	return ("−" if value<0 else "")+"£"+whole+out
 
+static func plural(count,word) -> String:
+	return "%d %s%s"%[count,word,"" if count==1 else "s"]
+
 static func thousands(value) -> String:
 	return money(value).trim_prefix("£")
 
@@ -269,9 +272,9 @@ func review(a,index,years=0,incentive=false):
 	a.panel(1200,214,626,698,"Your terms","U18 move" if youth else "Budget %s"%millions(c.budgets[offer.club]))
 	a.paint(1200,214,626,698,func(s):
 		var y = 68
-		for line in ["LENGTH","PAY","PLAYING TIME","WAGE"] if not youth else ["LENGTH","WAGE"]:
+		for line in ["LENGTH","PAY","PLAYING TIME"] if not youth else ["LENGTH"]:
 			Style.text(s,line,Rect2(26,y,400,30),22,Style.MUTE)
-			y += 152 if line!="PLAYING TIME" else 236)
+			y += 152)
 	for i in [1,2,3]:
 		var pick = a.button("%d year%s"%[i,"" if i==1 else "s"],316,review.bind(a,index,i,incentive),1218+(i-1)*197,190,66)
 		pick.centred = true
@@ -287,7 +290,7 @@ func review(a,index,years=0,incentive=false):
 		for i in 3:
 			var clause = a.button(["No minutes clause","180 minutes in six rounds","360 minutes, wage 5% lower"][i],620+i*62,set_minutes.bind(a,index,years,incentive,i*180),1218,584,56)
 			clause.chosen = minutes==180*i
-		y = 852
+		y = 838
 	if offer.has("reply"): a.home.type(a,offer.reply,1226,y-2 if not youth else y+10,26,580,LIME)
 	else: a.button("Ask for 12% more",y-6,counter.bind(a,index,years,incentive),1218,584,58).mark = "talk"
 	a.button("Back to offers",930,transfers.bind(a),94,330,72)
@@ -623,10 +626,10 @@ func coach_review(a):
 				var g = r.games[i]
 				var y = i*76
 				if i%2==0: s.draw_rect(Rect2(18,y,1248,72),Color("ffffff0c"))
-				Style.outcome(s,Rect2(34,y+20,32,32),"W" if g.hit else "L")
+				Style.check(s,Vector2(50,y+36),g.hit)
 				Style.text(s,g.opponent,Rect2(92,y,420,72),31,WHITE)
 				Style.text(s,"%d min"%g.minutes,Rect2(530,y,130,72),27,SOFT)
-				Style.text(s,"%d goals   •   %d assists"%[g.goals,g.assists],Rect2(680,y,320,72),27,SOFT)
+				Style.text(s,"%s   •   %s"%[plural(g.goals,"goal"),plural(g.assists,"assist")],Rect2(680,y,320,72),27,SOFT)
 				Style.text(s,"%.2f"%g.rating,Rect2(1010,y,110,72),38,Style.score(g.rating),true,Style.RIGHT)
 				Style.text(s,"Met" if g.hit else "Missed",Rect2(1130,y,120,72),27,LIME if g.hit else Style.MUTE,false,Style.RIGHT))
 	if not r.get("active",false):
@@ -734,7 +737,7 @@ func _manager(a,c,p):
 			Style.prose(s,p.feedback,Rect2(70,190,814,110),34,WHITE,2))
 	else:
 		for i in 2:
-			var b = a.home.tile(a,890,282+i*170,918,156,act.bind(a,Pathway.talk.bind(c,i==0),1))
+			var b = a.home.tile(a,890,288+i*150,918,128,act.bind(a,Pathway.talk.bind(c,i==0),1))
 			b.title = ["ASK FOR MORE MINUTES","COMMIT TO TRAINING"][i]
 			b.note = ["+3 trust with form of 6.8 or better, otherwise −2","+1 trust"][i]
 			b.mark = ["clock","cone"][i]
@@ -829,7 +832,7 @@ func _country(a,c,p):
 	a.paint(542,592,1284,170,func(s):
 		for i in 3:
 			var ok = [p.age>=18,c.fitness>=60,c.skill+2*(c.form-6.5)+Cups.experience(c)>=69][i]
-			Style.outcome(s,Rect2(32,6+i*50,32,32),"W" if ok else "L")
+			Style.check(s,Vector2(48,22+i*50),ok)
 			Style.text(s,["Aged 18 or over for the senior team","Fitness of 60 or more","Overall and form good enough for the squad"][i],Rect2(86,i*50,800,44),28,WHITE if ok else SOFT)
 			Style.text(s,["Age %d"%p.age,"Fitness %d"%c.fitness,"%.1f overall, %.1f form"%[c.skill,c.form]][i],Rect2(880,i*50,376,44),27,SOFT,false,Style.RIGHT))
 	a.button("Senior record",782,a.global_ui.international.bind(a,c.competition_key),542,633,130).mark = "globe"

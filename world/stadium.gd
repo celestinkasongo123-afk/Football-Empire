@@ -293,8 +293,10 @@ func _stands() -> void:
 func _landmarks() -> void:
 	var kind: String = bowl.design.get("name","")
 	var pale: bool = colours[0].get_luminance() < .5
-	for at: Vector3 in bowl.cards:
-		_box(at+Vector3(-.34,.98,0),Vector3(.05,.62,.56),WHITE if pale else colours[0].lightened(.12))
+	for card: Array in bowl.cards:
+		var tone: Color = WHITE if pale else Color("15181f")
+		if not card[1]: tone = colours[0].darkened(rng.randf()*.16)
+		_box(card[0]+Vector3(-.34,.94,0),Vector3(.05,.56,.60),tone)
 	if not bowl.cards.is_empty():
 		# The name of the end hangs from the back wall above its last row.
 		_sign(Vector3(61+bowl.depth+1.9,bowl.top+2.7,0),PI/2,bowl.design.sign,1.9,WHITE)

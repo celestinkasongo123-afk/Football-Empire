@@ -32,6 +32,8 @@ const HOUSE := Color("cbff40")
 static var LIME := HOUSE
 static var HOT := Color("e0ff8a")
 static var WARM := Color("b4ec24")
+## Main buttons carry the second colour of a league.
+static var ACT := Color("3a78ff")
 static var dye := {}
 static var league := {}
 
@@ -44,6 +46,12 @@ static func theme(palette: Dictionary) -> void:
 	LIME = palette.get("accent",HOUSE)
 	HOT = Color("e0ff8a") if palette.is_empty() else LIME.lightened(.38)
 	WARM = Color("b4ec24") if palette.is_empty() else LIME.darkened(.13)
+	ACT = Color("3a78ff") if palette.is_empty() else Color(palette.stripe).lerp(Color(palette.panel),.12)
+
+## Plate of a main button. Returns the ink that reads on it.
+static func action(c: CanvasItem, area: Rect2, cut: float) -> Color:
+	slab(c,area,ACT.lightened(.06),ACT.darkened(.24),cut)
+	return NAVY if ACT.srgb_to_linear().get_luminance() > .36 else WHITE
 
 ## A house blue, moved to the hue of the league on screen. Luminance is kept,
 ## so text stays as readable as it is on the original.
@@ -202,6 +210,13 @@ static func outcome(c: CanvasItem, area: Rect2, letter: String) -> void:
 	rounded(c,area,tone,5)
 	if letter in ["W","D","L"]:
 		text(c,letter,area,roundi(area.size.y*.72),WHITE,false,CENTRE)
+
+## Tick or cross for a condition.
+static func check(c: CanvasItem, at: Vector2, ok: bool, r := 16.0) -> void:
+	c.draw_circle(at,r,Color("49c96d") if ok else Color("e8584f"),true,-1,true)
+	if ok: c.draw_polyline(PackedVector2Array([at+Vector2(-.46,.05)*r,at+Vector2(-.12,.40)*r,at+Vector2(.48,-.38)*r]),Color.WHITE,r*.24,true)
+	else:
+		for way in [-1,1]: c.draw_line(at+Vector2(-.36,-.36*way)*r,at+Vector2(.36,.36*way)*r,Color.WHITE,r*.24,true)
 
 ## Two-sided comparison bar that grows outwards from the middle.
 static func duel(c: CanvasItem, area: Rect2, left: float, right: float, a: Color, b: Color) -> void:

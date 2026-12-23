@@ -149,13 +149,13 @@ func panel(a,focus_index=0):
 			if changed: Style.chip(s,Rect2(188,26,170,38),"CHANGE KIT",Style.GOLD,Style.NAVY,24,true)
 			a.home.paint_crest(s,id,Rect2(34,92,196,208))
 			Style.text(s,power,Rect2(262,116,170,96),92,Style.grade(power),true)
-			Style.text(s,"SQUAD",Rect2(266,204,160,30),23,SOFT)
+			Style.text(s,"SQUAD",Rect2(266,204,160,30),23,Color(WHITE,.85))
 			for k in 5:
 				var full = clampf((power-54)/6.0-k,0,1)
 				_star(s,Vector2(278+k*32,258),13,full)
 			Style.text(s,name_for(id).to_upper(),Rect2(32,326,440,76),62,WHITE,true)
-			Style.text(s,U.titles[division],Rect2(34,400,420,36),28,SOFT)
-			Style.text(s,("%d real names, %d generated"%[count,18-count]) if count and not quick else "Generated players",Rect2(34,438,420,34),24,Style.MUTE)
+			Style.text(s,U.titles[division],Rect2(34,400,420,36),28,WHITE)
+			Style.text(s,("%d real names, %d generated"%[count,18-count]) if count and not quick else "Generated players",Rect2(34,438,420,34),24,Color(WHITE,.78))
 			s.draw_rect(Rect2(34,484,300,8),kit.shirt)
 			s.draw_rect(Rect2(334,484,60,8),kit.trim))
 		for part in [["League",U.titles[division],true],["Club",name_for(id),false]]:

@@ -18,6 +18,7 @@ const NAVY = Style.NAVY
 const PRACTICE = preload("res://art/menu_practice.webp")
 static var logos := {}
 static var recent := {}
+static var faint := []
 
 class Mark extends Control:
 	var scale_by := 1.0
@@ -58,6 +59,11 @@ func paint_crest(s,index,area):
 	if logos[index] is String:
 		Crest.paint(s,area,index,logos[index])
 		return
+	if faint.is_empty(): faint = JSON.parse_string(FileAccess.get_file_as_string("res://data/badge_tones.json"))
+	if app.career.Universe.keys[index] in faint:
+		# Navy and black badges need something pale behind them on dark plates.
+		s.draw_circle(area.get_center(),minf(area.size.x,area.size.y)*.56,Color("eef3fbe6"),true,-1,true)
+		area = area.grow(-minf(area.size.x,area.size.y)*.09)
 	var whole = logos[index].get_size()
 	var k = minf(area.size.x/whole.x,area.size.y/whole.y)
 	s.draw_texture_rect(logos[index],Rect2(area.position+(area.size-whole*k)*.5,whole*k),false)
@@ -419,8 +425,9 @@ func _fixture(s,_ink,active,a,c,decision,youth):
 	Style.text(s,"V",Rect2(335,104,100,80),72,LIME,true,Style.CENTRE)
 	# Call to action along the bottom edge.
 	var bar = Rect2(0,316,770,88)
-	Style.slab(s,bar,Style.HOT if active else Style.blue("3472ff"),Style.WARM if active else Style.blue("1b49d6"),40)
-	var ink = NAVY if active else WHITE
+	var ink = NAVY
+	if active: Style.slab(s,bar,Style.HOT,Style.WARM,40)
+	else: ink = Style.action(s,bar,40)
 	if not youth.is_empty():
 		Style.text(s,"PLAY FOR YOUR COUNTRY" if called else "PLAY ACADEMY MATCH",Rect2(34,322,440,76),50,ink,true)
 		var r = a.Academy.record(c)

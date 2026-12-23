@@ -26,6 +26,16 @@ func shot(id: String, open: Callable):
 func need(ids: Array) -> bool:
 	return views.is_empty() or ids.any(func(id): return id in views)
 
+func club(key: String) -> int:
+	return app.career.Universe.keys.find(key)
+
+func begin(mode: String, key: String):
+	var u = app.career.Universe
+	var d = u.locate(club(key))
+	app.career = preload("res://career/career.gd").new()
+	app.career.use_new_slot(mode)
+	app.career.begin(mode,d,club(key)-u.offsets[d])
+
 func play(minutes: float):
 	seed(321)
 	for tick in 60*240:
@@ -42,15 +52,16 @@ func run():
 	await shot("settings",app.options.panel.bind(app))
 	await shot("controls",app.guide.bind(app.title))
 	await shot("select_quick",func():
-		app.selection.sides = [0,7]
+		app.selection.sides = [club("de.borussia-dortmund"),club("de.fc-bayern-munchen")]
 		app.selection.choose(app,"quick"))
 	await shot("select_player",func():
-		app.selection.sides = [13,1]
+		app.selection.sides = [club("it.ac-milan"),37]
 		app.selection.choose(app,"player"))
+	await shot("leagues",func(): app.selection.leagues(app,0))
 	await shot("existing",func(): app.selection.players(app))
-	app.selection.sides = [0,1]
+	app.selection.sides = [36,37]
 	app.career.use_new_slot("player")
-	app.career.begin("player",0,0,false)
+	app.career.begin("player",3,1,false)
 	await shot("create_look",app.profile.bind(true))
 	await shot("create_bio",func():
 		app.profile(true)
@@ -121,7 +132,7 @@ func run():
 	if need(["night","goal","halftime","quick_result"]):
 		app.options.venue = 1
 		app.options.weather = 4
-		app.selection.sides = [0,6]
+		app.selection.sides = [club("de.borussia-dortmund"),club("de.fc-bayern-munchen")]
 		app.selection.kind = "quick"
 		app.start_game("quick",true)
 		app.hud()
@@ -195,12 +206,12 @@ func run():
 						return)
 	if need(["manager","xi","bench","scouting","exchange","select_club"]):
 		await shot("select_club",func():
-			app.selection.sides = [30,31]
+			app.selection.sides = [club("es.fc-barcelona"),37]
 			app.selection.kind = "manager"
 			app.selection.panel(app))
 		app.career = preload("res://career/career.gd").new()
 		app.career.use_new_slot("manager")
-		app.career.begin("manager",0,3)
+		app.career.begin("manager",6,3)
 		await shot("manager",app.hub)
 		await shot("xi",app.lineup_screen.bind(1))
 		await shot("scouting",func(): app.global_ui.show_panel(app,1,2))
@@ -211,8 +222,137 @@ func run():
 			app.pause()
 			await shot("bench",func(): app.club_ui.bench(app,3))
 			app.leave()
+	await _career()
+	await _academy()
+	await _match_day()
 	print("Screen captures complete")
 	quit()
+
+## Contract talks, agent, loans, inbox and the manager's free agent market.
+func _career():
+	var held = app.career
+	if need(["contract","inbox","coach","training","talks","agent","country","milestones","loan","bid","incentive"]):
+		begin("player","be.rsc-anderlecht")
+		var c = app.career
+		c.set_origin(2,"Right","DR Congo","ST")
+		await shot("contract",func(): app.club_ui.review(app,0,3,true))
+		for i in 2: c.simulate()
+		await shot("training",func(): app.club_ui.pathway(app,0))
+		await shot("talks",func(): app.club_ui.pathway(app,1))
+		await shot("agent",func(): app.club_ui.pathway(app,2))
+		await shot("country",func(): app.club_ui.pathway(app,3))
+		await shot("coach",func():
+			app.club_ui.Coach.start(c,true)
+			c.trust = 80
+			c.advance(2,0,1,1)
+			c.advance(1,1,0,0)
+			app.club_ui.coach_review(app))
+		await shot("inbox",func(): app.club_ui.inbox(app))
+		await shot("milestones",func(): app.club_ui.pathway(app,4))
+		begin("player","be.rsc-anderlecht")
+		c = app.career
+		c.set_origin(2,"Right","DR Congo","ST")
+		c.Pathway.loan(c,c.Pathway.hosts(c)[0],true)
+		c.trust = 90
+		for i in 2: c.advance(1,0,1,0)
+		await shot("loan",func(): app.club_ui.loan_report(app))
+		for i in 2: c.advance(2,0,1,1)
+		await shot("bid",func(): app.club_ui.loan_report(app))
+	if need(["agents","manager_hub"]):
+		begin("manager","de.borussia-dortmund")
+		await shot("manager_hub",app.hub)
+		await shot("agents",func(): app.club_ui.agents(app,2,0))
+	app.career = held
+
+func _academy():
+	if not need(["academy_hub","academy","mentors","trial","academy_table","academy_fixtures","academy_squads","golden_boot","graduates","academy_history","academy_contract","academy_round","youth_hub","graduate_hub","academy_cup"]): return
+	var held = app.career
+	begin("player","de.borussia-dortmund")
+	var c = app.career
+	c.set_origin(0,"Right","Germany","ST")
+	var ui = app.academy_ui
+	await shot("academy_hub",app.hub)
+	await shot("mentors",func(): ui.mentors(app))
+	ui.enrol(app,0)
+	for i in 2: c.simulate([3,1,1,0])
+	c.fitness = 90
+	await shot("youth_hub",app.hub)
+	await shot("academy",func(): ui.show(app))
+	for i in 5:
+		c.train()
+		c.simulate([2,0,1,1] if i%2 else [1,1,0,0])
+	await shot("trial",func(): ui.trial(app))
+	await shot("academy_table",func(): ui.details(app,true))
+	await shot("academy_history",func(): ui.details(app,false))
+	await shot("academy_fixtures",func(): ui.calendar(app))
+	await shot("academy_squads",func(): ui.scouts(app))
+	await shot("golden_boot",func(): ui.leaders(app))
+	await shot("academy_contract",func(): ui.contract(app))
+	await shot("academy_round",app.simulate)
+	if need(["graduates","graduate_hub","academy_cup"]):
+		while c.week<c.rounds(): c.simulate([3,0,1,0])
+		await shot("academy_cup",func(): ui.calendar(app))
+		c.simulate([3,0,1,0])
+		app.Academy.promote(c)
+		for i in 3: c.simulate()
+		await shot("graduates",func(): ui.graduates(app))
+		await shot("graduate_hub",app.hub)
+	app.career = held
+
+## League colours, club grounds and kit choice around a match.
+func _match_day():
+	if not need(["ground","kits","kits_keepers","ground_end","hud_pl","hud_es","hud_de","hud_it","academy_ground","cup_brand","trial_result","objectives","objectives_result"]): return
+	var held = app.career
+	app.options.venue = 0
+	app.options.weather = 4
+	app.selection.kind = "quick"
+	for item in [["hud_pl","en.liverpool-fc","en.manchester-city-fc"],["hud_es","es.real-madrid-cf","es.fc-barcelona"],["hud_de","de.borussia-dortmund","de.fc-bayern-munchen"],["hud_it","it.ac-milan","it.juventus-fc"]]:
+		var extra = ["ground","ground_end","kits","kits_keepers"] if item[0]=="hud_de" else []
+		if not need([item[0]]+extra): continue
+		app.selection.sides = [club(item[1]),club(item[2])]
+		app.start_game("quick",true)
+		if extra:
+			await shot("ground",func(): pass)
+			await shot("ground_end",app.next_angle)
+			await shot("kits",func(): app.wardrobe.open(app))
+			await shot("kits_keepers",func(): app.wardrobe.toggle(app))
+		app.hud()
+		play(8.0)
+		await shot(item[0],func(): app._process(.016))
+		app.leave()
+	if need(["academy_ground","trial_result"]):
+		begin("player","en.chelsea-fc")
+		var c = app.career
+		c.set_origin(0,"Right","England","AM")
+		for i in 4: c.simulate([3,0,1,0])
+		app.options.weather = 0
+		app.start_game("player",true,app.Academy.fixture(c))
+		await shot("academy_ground",func(): pass)
+		app.leave()
+		app.start_game("player",true,app.Academy.trial_fixture(c))
+		app.hud()
+		app.game.stats[9].completed = 6
+		app.game.over = true
+		await shot("trial_result",func(): app.result(1,2,0,0))
+		app.leave()
+		app.options.weather = 4
+	if need(["objectives","objectives_result","cup_brand"]):
+		begin("player","be.rsc-anderlecht")
+		var c = app.career
+		c.set_origin(2,"Right","DR Congo","ST")
+		c.trust = 80
+		app.start_game("player",false)
+		play(9.0)
+		await shot("objectives",func(): app._process(.016))
+		var line = app.game.stats[9]
+		line.completed = 5
+		line.on_target = 1
+		app.game.over = true
+		await shot("objectives_result",func(): app.result(app.game.home,app.game.away,app.game.goals,app.game.assists))
+		app.leave()
+		while c.week<6: c.simulate()
+		await shot("cup_brand",func(): app.global_ui.cups(app,c.competition_key,1,2))
+	app.career = held
 
 func _shootout():
 	var held = app.career

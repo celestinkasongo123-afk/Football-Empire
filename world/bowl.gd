@@ -85,7 +85,7 @@ var lip := 0.0
 var lamps: Array[Vector3] = []
 var covered := false
 
-## Where supporters hold up a card: position and outward direction.
+## Where the home end holds up cards: position, and whether it is in a letter.
 var cards := []
 
 func plan(layout: Dictionary, home: Color, away: Color) -> void:
@@ -310,10 +310,12 @@ func _lettered(z: float, row: int) -> bool:
 func _seat(people: Dictionary, block: Block, d: float, y: float, shade: float, rng: RandomNumberGenerator, fill: float, bank_row := -1) -> void:
 	var run := block.marks(d)
 	var length := run[-1]
-	var count := int((length-1.5)/SEAT)
+	# Aisles stay clear, except on a standing end.
+	var margin := .75 if bank_row<0 else .1
+	var count := int((length-margin*2)/SEAT)
 	var segment := 0
 	for k in count:
-		var x := .75+(k+.5)*(length-1.5)/count
+		var x := margin+(k+.5)*(length-margin*2)/count
 		while segment<run.size()-2 and x>run[segment+1]:
 			segment += 1
 		people.capacity += 1
@@ -324,7 +326,7 @@ func _seat(people: Dictionary, block: Block, d: float, y: float, shade: float, r
 		people.at.append(point)
 		people.away.append(int(block.side==(3 if design.has("kop") else 1)))
 		people.kop.append(int(bank_row>=0))
-		if bank_row>=0 and _lettered(point.z,bank_row): cards.append(point)
+		if bank_row>=0: cards.append([point,_lettered(point.z,bank_row)])
 		people.shade.append(shade)
 
 func _walls() -> void:

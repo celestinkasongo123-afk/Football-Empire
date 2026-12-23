@@ -120,8 +120,10 @@ func score_plate(a,s,area,px=96):
 	var edge = area.size.y*.62
 	for side in 2:
 		var x = mid-px*1.35-edge if side==0 else mid+px*1.35
+		# Long names stop short of the minute in the middle.
+		var room = minf(edge*1.05,absf(x+edge*.5-mid)-72)
 		emblem(a,s,side,Rect2(x,area.position.y+area.size.y*.10,edge,edge*1.07))
-		Style.text(s,[a.home_name,a.rival][side].to_upper(),Rect2(x-edge*.55,area.position.y+area.size.y*.76,edge*2.1,area.size.y*.20),roundi(area.size.y*.155),WHITE,true,Style.CENTRE)
+		Style.text(s,[a.home_name,a.rival][side].to_upper(),Rect2(x+edge*.5-room,area.position.y+area.size.y*.76,room*2,area.size.y*.20),roundi(area.size.y*.155),WHITE,true,Style.CENTRE)
 	Style.text(s,"%d – %d"%[g.home,g.away],Rect2(mid-px*1.4,area.position.y+area.size.y*.10,px*2.8,edge),px,LIME,true,Style.CENTRE)
 
 # ---- before the match ----
@@ -138,7 +140,7 @@ func preview(a):
 	var crowd = stadium.attendance
 	var place = stadium.venue_name
 	a.paint(0,0,1920,1080,func(s):
-		Style.fade(s,Rect2(0,0,1920,210),Style.blue("030c22d8"),Style.blue("030c2200"),true)
+		Style.fade(s,Rect2(0,0,1920,250),Color(Style.blue("030c22d8"),.97),Style.blue("030c2200"),true)
 		Style.fade(s,Rect2(0,640,1920,440),Style.blue("030c2200"),Style.blue("030c22f2"),true)
 		Art.logo(s,96,46,.95)
 		Style.text(s,"MATCHDAY",Rect2(232,40,500,66),54,WHITE,true)
@@ -176,10 +178,10 @@ func preview(a):
 	start.strong = true
 	if g.lineup.size()==22:
 		a.button("Lineups",944,a.reports.lineups.bind(a),1060,310,76)
-	a.tour_button = a.button("View    /    "+ANGLES[a.match_angle],140,a.next_angle,1060,310,64)
+	a.tour_button = a.button("View    /    "+ANGLES[a.match_angle],140,a.next_angle,94,300,64)
 	a.tour_button.mark = "camera"
 	if a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36):
-		a.button("Choose kits",140,a.wardrobe.open.bind(a),1386,440,64).mark = "shirt"
+		a.button("Choose kits",140,a.wardrobe.open.bind(a),408,300,64).mark = "shirt"
 	a.home.footer(a,"",false,[["A","Select"],["B","Leave match"]],962)
 
 const ANGLES = ["Wide","Home end","Touchline","Tunnel"]
@@ -437,7 +439,8 @@ func result(a):
 	var g = a.game
 	a.clear("result")
 	var title = "FULL TIME"
-	var note = competition(a)+("   •   "+round_label(a) if round_label(a)!="" else "")
+	# The league is already in the header of its own pages.
+	var note = "   •   ".join([competition(a),round_label(a)].filter(func(part): return part!="" and part!=a.brand.get("title","")))
 	var fixture = a.cup_fixture
 	if fixture.get("trial",false): title = "TRIAL REVIEW"
 	elif fixture.get("academy",false):
@@ -508,7 +511,7 @@ func _outcomes(a):
 	var reward = ""
 	if a.cup_fixture.get("trial",false):
 		var report = a.Academy.record(a.career).trials[a.career.season]
-		facts = [["Passes",report.passes,5],["Stops",report.stops,2],["Goals and assists",report.goals+report.assists,1]]
+		facts = [["Passes",report.passes,5],["Stops",report.stops,2],["Goals, assists",report.goals+report.assists,1]]
 		reward = "+%d TRUST"%report.trust+("   +3 MERIT" if report.passed else "")
 	elif a.cup_fixture.get("academy",false):
 		var line = a.Academy.record(a.career).history[0]
@@ -517,7 +520,7 @@ func _outcomes(a):
 		facts.pop_front()
 	elif row.has("challenge") and row.challenge.has("bonus"):
 		facts = a.ChallengeUI.facts(row)
-		reward = "NO BONUS" if row.reds else "+%d TRUST"%row.challenge.bonus
+		reward = "+%d TRUST"%row.challenge.bonus if row.challenge.bonus else "NO BONUS"
 	if facts.is_empty(): return
 	a.paint(1010,944,816,72,func(s):
 		Style.panel(s,Rect2(0,0,816,72),"","",LIME,18)
@@ -529,7 +532,7 @@ func _outcomes(a):
 			var fact = facts[i]
 			var done = fact[1]>=fact[2]
 			var x = 22+i*cell
-			Style.text(s,fact[0],Rect2(x,8,cell-96,34),24,SOFT)
+			Style.text(s,fact[0],Rect2(x,8,cell-88,34),23,SOFT)
 			Style.text(s,"%d / %d"%[fact[1],fact[2]],Rect2(x+cell-96,8,76,34),28,LIME if done else WHITE,true,Style.RIGHT)
 			Style.meter(s,Rect2(x,48,cell-20,9),float(fact[1])/maxf(1,fact[2]),LIME if done else Style.GOLD))
 
