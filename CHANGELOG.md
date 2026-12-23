@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.1
+
+Fewer goals
+- A match now ends with three to five goals on average. In 0.16.0 a keen player saw about nine in a 3 minute match and eighteen in a 6 minute one.
+- Long matches no longer bring many more goals. Goalkeepers are stricter and teams choose their shots more carefully when there is more time.
+- Close chances are now the best ones. Shots from further out miss more often and rarely go in. It used to be the other way round.
+- Goalkeepers stand between the ball and the middle of the goal instead of at the near post, need a moment to react, and then reach as far as their dive.
+- At penalties they pick a side. About three out of four go in.
+- Defenders meet a runner on the way instead of chasing behind.
+- Settings → Matchday → Goals: Normal, More or Fewer.
+- Because goals are harder to get, your first two goals and assists in a match teach more than before.
+
 ## 0.16.0
 
 Choosing

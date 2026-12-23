@@ -14,7 +14,13 @@ func run():
 	game.shoot(9)
 	assert(game.flight.x > 30)
 	game.players[11].position = Vector3(50,0,0)
-	game.ball.position = Vector3(49.75,1,0.88)
+	# Right after the shot there is no time to get a hand there.
+	game.ball.position = Vector3(49.75,1,0.80)
+	game.shot_age = 0.05
+	game.move_ball(1.0/60)
+	assert(game.saves[1] == 0)
+	game.ball.position = Vector3(49.75,1,0.80)
+	game.shot_age = 0.5
 	game.move_ball(1.0/60)
 	assert(game.saves[1] == 1 and game.flight.z > 5 and game.possession < 0)
 	game.players[20].position = Vector3(-40,0,2)

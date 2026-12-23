@@ -210,3 +210,9 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `Motion.ROUND` holds the clips for moving at 45, 90, 135 and 180 degrees to the way a player faces. The left side is mirrored half a cycle later.
 - `match.gd`: `urgency` slows small changes of position, `faces_ball` decides who keeps facing the ball, `senses` passes on what players look at and how tired they are. Attacking runs and recovery runs keep full speed.
 - `tools/athlete/people.py::teeth` places the upper teeth where a smile shows them.
+
+## Version 0.16.1
+
+- `match.gd::rigor` grows with the square root of the match length and takes the Goals setting through `strictness`. It widens the spread of shots, extends `save_reach` and makes computer teams choosier about shooting.
+- `save_reach` depends on the time since the shot: the body at first, the whole dive after about half a second, plus the goalkeeper's skill. `gamble` holds the guess at a penalty.
+- `keeper_position` stands on the line from the ball to the middle of the goal. A chasing defender runs to where the carrier will be.

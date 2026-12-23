@@ -8,14 +8,15 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3
 }
 const LENGTHS = [3,6,9,12]
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring"]
 var replays = 0
 var growth = 0
+var scoring = 0
 var injuries = 0
 var quality = 1
 var zoom = 1.0
@@ -77,6 +78,7 @@ func display(window: Window):
 
 func apply(a):
 	preload("res://career/development.gd").pace = [1.3,2.1,.75][growth]
+	preload("res://game/match.gd").strictness = [0.0,-.55,.55][scoring]
 	preload("res://career/medical.gd").level = [1.0,.4,0.0][injuries]
 	Engine.max_fps = limit
 	a.get_viewport().msaa_3d = [Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][level(aa)]
@@ -124,7 +126,7 @@ func values() -> Dictionary:
 		"grass":levels[grass],"detail":levels[detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
 		"replays":["All chances","Goals only","Off"][replays],"injuries":["Normal","Rare","Off"][injuries],
-		"growth":["Normal","Fast","Slow"][growth]}
+		"growth":["Normal","Fast","Slow"][growth],"scoring":["Normal","More","Fewer"][scoring]}
 
 ## Number of steps shown as pips, and the current one.
 func count(key) -> int:

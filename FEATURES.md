@@ -1,4 +1,4 @@
-# Football Empire 0.16.0
+# Football Empire 0.16.1
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -91,6 +91,10 @@
 ## Current squads (0.14.0)
 
 - Clubs, squads and shirt numbers of December 2026 with 6,575 real players in 24 leagues.
+
+## Scoring (0.16.1)
+
+- Three to five goals a match at 3, 6, 9 and 12 minutes, better odds from close range, goalkeepers with positioning, reaction and reach, a guess at penalties and a Goals setting.
 
 ## Pop-ups and personal movement (0.16.0)
 

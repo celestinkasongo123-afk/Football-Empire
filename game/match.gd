@@ -244,7 +244,7 @@ func foresee(dt: float) -> void:
 		p.grab_weight = smoothstep(.34,.12,eta)
 		if eta < .25 and shot_age >= 0 and p.event not in down:
 			p.reach_height = clampf(at.y/2.3,0,1)
-			if absf(aside) > .55: gesture(i,dive_for(at.y,shot_age+eta),aside)
+			if absf(aside) > .55: gesture(i,dive_for(at.y,shot_age+eta),-aside if gamble < 0 else aside)
 			elif at.y > 1.75: gesture(i,"claim")
 	directing -= dt
 	if directing < 0:
@@ -627,7 +627,9 @@ func _physics_process(dt: float):
 	for team in 2:
 		since_loss[team] += dt
 		var exclude := controlled if team == 0 and (support or spot(controlled).distance_to(ground()) > 5) else -1
-		chase[team] = nearest(team, ground() + flight.slide(Vector3.UP) * 0.25, exclude)
+		# Against a carrier the man ahead steps out, not the one chasing behind.
+		var due := velocity[possession]*0.40 if possession >= 0 and possession/11 != team else flight.slide(Vector3.UP)*0.25
+		chase[team] = nearest(team, ground()+due, exclude)
 		pressure[team] = -1
 		swarm[team] = -1
 		contain[team] = false
@@ -711,7 +713,9 @@ func decide():
 	if hold < 0.42 - (attributes[i].control - 70) * 0.004:
 		return
 	var distance := spot(i).distance_to(forward(i) * 52.5)
-	if distance < 17 or (distance < 23 + mentality(i/11) * 2 + plan.shoot and hold > 1.3):
+	# With more time on the clock teams work for a better chance.
+	var picky := rigor()-1.0
+	if distance < 17-3.5*picky or (distance < 23-4.5*picky + mentality(i/11) * 2 + plan.shoot and hold > 1.3+0.7*picky):
 		var keeper := (1 - i/11) * 11
 		if spot(keeper).dot(forward(i)) < 46 and distance > 10:
 			shoot(i,"chip")
@@ -1147,6 +1151,24 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 	var direction := offset.normalized().rotated(Vector3.UP,randf_range(-error,error))
 	release(i, direction * speed + Vector3.UP * lift)
 
+# Longer matches bring more chances. Goalkeepers and defences are stricter then,
+# so that a 12 minute match does not end with four times the goals of a short one.
+# The Goals setting shifts it: below zero for more goals, above for fewer.
+static var strictness := 0.0
+var gamble := 0
+func rigor() -> float:
+	return clampf(sqrt(duration_seconds/180.0),0.8,2.0)+strictness
+
+# How far a goalkeeper gets to a shot. Right in front of them only the body is in
+# the way. With time to react the whole dive counts.
+func save_reach(i: int, flown: float) -> float:
+	var late := rigor()-1.0
+	var skill: float = (attributes[i].defending-74)*0.009
+	# At a penalty they pick a side before the kick, and it may be the wrong one.
+	if gamble < 0: return 0.62
+	if gamble > 0: return lerpf(0.7,2.25+skill,smoothstep(0.05,0.36,flown))
+	return lerpf(0.46+0.20*late+skill*0.4,0.98+1.0*late+skill,smoothstep(0.06,0.46,flown))
+
 func shoot(i: int, kind := "standard"):
 	if possession != i or throw_in:
 		return
@@ -1155,8 +1177,10 @@ func shoot(i: int, kind := "standard"):
 	var difficulty := dispersion(i,look.normalized(),"finishing")
 	# Transparent chance estimate based on shot distance, opening angle and pressure.
 	var chance := clampf(0.96*exp(-range_m/11.5)*maxf(0.1,look.normalized().dot(forward(i)))/difficulty,0.008,0.92)
+	gamble = 0
 	if penalty_kick:
 		chance = 0.76
+		gamble = 1 if randf() < 0.45 else -1
 	stats[i].xg += chance
 	stats[i].shots += 1
 	if previous >= 0:
@@ -1167,7 +1191,7 @@ func shoot(i: int, kind := "standard"):
 	shots[i / 11] += 1
 	var side := randf_range(-3.4, 3.4)
 	if i == controlled:
-		var error := (0.18 if style == 1 and i == STAR else 0.55)*difficulty
+		var error := (0.06+range_m*0.072)*difficulty*(0.62 if style == 1 and i == STAR else 1.0)*(1.0+0.30*(rigor()-1.0))
 		var keeper_z := spot(11).z
 		if absf(aim.z) < 0.1:
 			side = (-2.1 if keeper_z >= 0 else 2.1) + randf_range(-error, error)
@@ -1177,7 +1201,7 @@ func shoot(i: int, kind := "standard"):
 		side = -signf(spot((1 - i/11) * 11).z) * randf_range(1.7, 3.7)
 	if i != controlled:
 		# The computer misses too: distance, pressure and finishing spread the shot.
-		side += randf_range(-1,1)*difficulty*(0.35+range_m*0.055)
+		side += randf_range(-1,1)*difficulty*(0.62+range_m*0.092)*(1.0+0.42*(rigor()-1.0))
 	if kind == "power":
 		side += randf_range(-1.15,1.15)*difficulty
 	elif kind == "finesse":
@@ -1196,7 +1220,9 @@ func shoot(i: int, kind := "standard"):
 	if header:
 		speed *= 0.64
 	var duration := maxf(0.15, offset.length() / speed)
-	var rise := randf_range(0.35,1.65) if i == controlled else randf_range(0.30,1.75)+maxf(0,randf_range(-1.2,1.0))*difficulty
+	# From further out more shots climb over the bar.
+	var climb := maxf(0,randf_range(-1.1,1.0))*difficulty*(0.35+range_m*0.055)
+	var rise := randf_range(0.35,1.65)+climb*0.62 if i == controlled else randf_range(0.30,1.75)+climb*1.25
 	var lift := minf(9.0, rise / duration + 4.9 * duration)
 	spin = 0
 	if kind == "power":
@@ -1272,7 +1298,9 @@ func keeper_position(i: int) -> Vector3:
 		var path := flight.rotated(Vector3.UP,spin*eta*0.5)
 		return Vector3(spot(i).x,0,clampf(p.z + eta * path.z,-3.6,3.6))
 	if possession >= 0 and possession/11 != i/11 and p.dot(attack) < -39 and absf(p.z) < 11:
-		return -attack*51 + (p + attack*51).limit_length(5)
+		# Out to narrow the angle, but never onto the striker's toes.
+		var out := p+attack*51
+		return -attack*51 + out.limit_length(minf(4.6,out.length()*0.40))
 	if possession < 0:
 		if lofted and last_touch/11 != i/11 and landing.distance_to(goal) < 9 and (landing-p).dot(flight)>0:
 			var time_left := p.distance_to(landing)/maxf(1,flight.slide(Vector3.UP).length())
@@ -1280,7 +1308,9 @@ func keeper_position(i: int) -> Vector3:
 				return landing
 		if p.dot(attack) < -40 and absf(p.z) < 8:
 			return p + flight.slide(Vector3.UP) * 0.15
-	return -attack * 50 + Vector3.BACK * clampf(p.z * 0.42, -3, 3)
+	# On the line from the ball to the middle of the goal, so both corners are
+	# equally far away.
+	return -attack * 50.3 + Vector3.BACK * clampf(p.z * 2.2/maxf(2.2,(p+attack*52.5).dot(attack)), -2.7, 2.7)
 
 # Towards goal, bending around the nearest opponent in the way.
 func dribble_line(i: int) -> Vector3:
@@ -1332,7 +1362,11 @@ func destination(i: int) -> Vector3:
 	if i == target:
 		return meeting_point(i)
 	if (chase[team] == i and (possession < 0 or possession / 11 != team)):
-		return p + flight.slide(Vector3.UP) * 0.19
+		if possession < 0: return p + flight.slide(Vector3.UP) * 0.19
+		# Meet the runner on the way instead of following in their tracks.
+		var path := velocity[possession]
+		var apart := spot(i).distance_to(p)
+		return p + path*clampf((apart-1.2)/17.0,0.0,0.55)
 	var shape: Vector3 = SHAPE[slot_for(i)] * attack.x
 	var push := mentality(team) * 4.0
 	var attacking := last_touch >= 0 and last_touch / 11 == team
@@ -1438,6 +1472,7 @@ func move_player(i: int, dt: float):
 		slide_player = i
 		velocity[i] = (ground()-spot(i)).normalized() * 10
 		gesture(i,"slide")
+	if i%11 == 0 and shot_age >= 0 and last_touch/11 != i/11: speed *= 0.48 if gamble == 0 else 0.0 # Shuffling across, the dive does the rest.
 	if throw_in and i == possession:
 		# Both feet stay behind the line until the ball is in play.
 		drive = Vector3.ZERO
@@ -1743,8 +1778,10 @@ func move_ball(dt: float):
 				continue
 			var strong := false
 			var keeper := i % 11 == 0 and spot(i).dot(forward(i)) < -36 and absf(spot(i).z) < 20.16 and absf(ground().z) < 20.16 and ground().dot(forward(i)) < -36
+			var shot := shot_age >= 0 and last_touch / 11 != i / 11
 			var reach := 1.15 if keeper else (0.59 if flight.length() > 24 else 0.96)
 			reach += ((attributes[i].defending if keeper else attributes[i].control) - 70) * 0.004
+			if keeper and shot: reach = save_reach(i,shot_age)
 			if i == target and lofted and flight.y < 0:
 				reach += 0.35
 			elif target >= 0 and i / 11 == target / 11 and i != target and flight.length() > 4.5 and not keeper:
@@ -1780,7 +1817,7 @@ func move_ball(dt: float):
 					audio.cue("save")
 					say("SAVE!")
 					strong = flight.length() > 15 or ground().distance_to(spot(i)) > 0.5
-					if flight.length() > 18 and ground().distance_to(spot(i)) > 0.68:
+					if flight.length() > 18 and ground().distance_to(spot(i)) > 0.66:
 						# Fingertip parry: the ball stays live for a follow-up.
 						var side := 1 if ball.position.z > spot(i).z else -1
 						# Pushed wide and out of the middle, away from a rebound.

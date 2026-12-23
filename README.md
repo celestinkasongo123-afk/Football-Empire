@@ -1,6 +1,8 @@
-# Football Empire 0.16.0
+# Football Empire 0.16.1
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**Goals** — Matches end with three to five goals on average, whatever their length. Settings → Matchday → Goals gives you more or fewer.
 
 **Choosing from pictures** — In the player creator click a row to see every choice at once, with your own player on each hairstyle, beard, tattoo, boot and celebration. Point at one to try it on. The small arrows go one step back or forward.
 

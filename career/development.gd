@@ -56,12 +56,12 @@ static func promise(age: int, rating: int) -> int:
 static var pace := 1.3
 
 ## What one match teaches. Goals and assists count most, a good rating helps
-## and every goal counts, the fourth and later ones a little less.
+## and every goal counts, the third and later ones a little less.
 static func lesson(minutes: int, goals: int, assists: int, rating: float) -> float:
 	if minutes<=0: return 0.0
-	var haul := minf(goals,3)+maxf(0,goals-3)*.4
-	var made := minf(assists,3)+maxf(0,assists-3)*.4
-	return .07*minutes/90.0+.17*haul+.14*made+.07*maxf(0,rating-6.5)
+	var haul := .25*minf(goals,2)+.12*clampf(goals-2,0,1)+.06*maxf(0,goals-3)
+	var made := .19*minf(assists,2)+.10*clampf(assists-2,0,1)+.05*maxf(0,assists-3)
+	return .07*minutes/90.0+haul+made+.07*maxf(0,rating-6.5)
 
 static func age_squads(c) -> void:
 	for team in c.rosters.size():

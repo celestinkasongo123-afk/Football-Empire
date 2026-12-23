@@ -1,5 +1,6 @@
-# Known limitations in 0.16.0
+# Known limitations in 0.16.1
 
+- The number of goals was balanced with a scripted player and between computer teams. How many you score depends on how you play, and the Goals setting is there to adjust it. Results still vary: single matches with six or seven goals happen.
 - Standing tackles, jockeying, gestures and the knee slide are still posed by code.
 - Running styles are drawn from a player's identity and build. They are not copied from how real players run.
 - Dances last longer than the break after a goal, so a match shows only their beginning. The creator plays them in full.

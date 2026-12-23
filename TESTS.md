@@ -1,3 +1,19 @@
+# Verification for 0.16.1
+
+Same machine and method as 0.16.0. All 61 suites passed headlessly with isolated saves and no logged errors. New suite `scoring` shoots at a goalkeeper from 8, 14 and 24 metres, takes penalties and checks that match length and the Goals setting have the right effect.
+
+Goals a match with a scripted player who dribbles, sprints, calls for the ball and shoots at the far corner from up to 18 metres:
+
+| Match length | 0.16.0 | 0.16.1 |
+|---|---|---|
+| 3 minutes | 8.9 (7 matches, up to 7-5) | 3.3 (14 matches, at most 5) |
+| 6 minutes | 17.8 (4 matches, up to 11-8) | 4.6 (5 matches, at most 6) |
+| 9 and 12 minutes | not measured | 3.3 (4 matches, before the last small change) |
+
+- The scripted player scores 1.4 goals a match instead of 5.6 at 3 minutes, and 2 instead of 11.5 at 6 minutes.
+- Goals per hundred free shots by the player from 8, 14 and 24 m: 74, 61 and 21. By the computer: 53, 29 and 5. Penalties: 75.
+- Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.16.0
 
 Same machine and method as 0.15.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 60 suites passed headlessly with isolated saves and no logged errors. New suite `picker` clicks with a real mouse event on both arrows and the middle of a row, opens the pop-up of every creator row with more than three choices, searches countries and picks clubs. `pad` steers a pop-up with a controller. `motion` checks all 39 clips.
