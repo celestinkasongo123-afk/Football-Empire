@@ -117,10 +117,10 @@ func show_panel(app):
 	pitch.clip_contents = true
 	pitch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var lineup = app.career.squad()
-	var plan = app.TACTICS[app.career.tactic+1].to_upper()
+	var plan = app.Styles.title(app.style_of(app.career.kit_id(app.career.club_id))).to_upper()+("" if app.career.tactic==0 else "   •   "+app.TACTICS[app.career.tactic+1].to_upper())
 	app.paint(PANEL.position.x,PANEL.end.y-92,300,92,func(s):
 		Style.text(s,"4–3–3",Rect2(26,6,200,48),46,Style.LIME,true)
-		Style.text(s,plan,Rect2(28,50,220,30),25,Style.WHITE))
+		Style.text(s,plan,Rect2(28,50,264,30),23,Style.WHITE))
 	app.home.type(app,"BENCH",98,790,25,120,Style.LIME,true)
 	hint = app.home.type(app,"",196,791,24,1056,Style.SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	details = app.paint(SIDE.position.x,SIDE.position.y,SIDE.size.x,SIDE.size.y,_details.bind(app))

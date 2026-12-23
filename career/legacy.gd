@@ -153,6 +153,13 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 
 # Per-appearance production plus availability and title credit. Career rankings
 # accumulate season impact, the best annual peak and individual honours.
+## The record book of a career that has not played yet, so that choices made
+## before the first match have somewhere valid to live.
+static func ready(c) -> Dictionary:
+	if c.legacy.is_empty():
+		c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}
+	return c.legacy
+
 static func merit(row: Dictionary) -> float:
 	var impact: float
 	match role(row.position):

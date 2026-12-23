@@ -14,7 +14,7 @@ const PAPER = Color("f7fbff")
 const DIM = Color("b4caee")
 const PANEL = Color("0f2b58")
 # Pages that belong to a loaded career and carry its club plate.
-const CAREER_PAGES = ["academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive"]
+const CAREER_PAGES = ["academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -24,7 +24,7 @@ const GUIDE = [
 	["Through ball / tackle","Space","Y"],
 	["Cross or loft / slide tackle","L","X"],
 	["Lofted through ball","Q + L","LB + X"],
-	["Shoot","K","B"],
+	["Shoot / tell a teammate to shoot","K","B"],
 	["Power shot","Shift + K","RB + B"],
 	["Finesse shot","Ctrl + K","LT + B"],
 	["Chip","Q + K","LB + B"],
@@ -40,6 +40,13 @@ var home_name = "Northport FC"
 var reports = preload("res://ui/report.gd").new()
 var last_screen = "pause"
 var replay_bar: ColorRect
+var reel := {}	# chance waiting to be shown again
+var reel_age := 0.0
+var since_replay := 99.0
+var automatic := false	# the replay on screen started by itself
+var breather := 0.0	# short pause before play goes on after a replay
+var tactics_ui = preload("res://ui/tactics.gd").new()
+const Styles = preload("res://game/styles.gd")
 var interval_seen := false
 var career = preload("res://career/career.gd").new()
 const Kits = preload("res://game/kits.gd")
@@ -336,8 +343,7 @@ func train():
 	hub()
 
 func tactics():
-	career.set_tactic((career.tactic+2)%3-1)
-	hub()
+	tactics_ui.open(self)
 
 var shootout
 var cup_fixture = {}
@@ -416,6 +422,16 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.set_meta("home_colour",Kits.strip(host_id,0).shirt)
 	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false)
 	game.finished.connect(result)
+	if not drill:
+		game.scene_ready.connect(keep_chance)
+		reel = {}
+		since_replay = 99.0
+		breather = 0.0
+		if national:
+			for side in 2: game.set_style(side,Styles.nation([home_name,rival][side]))
+		else:
+			# Youth sides copy the first team.
+			for side in 2: game.set_style(side,style_of(match_ids[side]))
 	add_child(game)
 	options.apply(self)
 	if trial:
@@ -492,12 +508,18 @@ func _process(delta):
 	pad.tick(self,delta)
 	if page == "replay":
 		if Input.is_action_just_pressed("camera"): game.rig.cycle(game)
-		if not game.rig.playback(game,delta):
+		reel_age += delta
+		var skip = automatic and reel_age>.3 and (Input.is_action_just_pressed("pass_ball") or Input.is_action_just_pressed("ui_accept"))
+		if skip or not game.rig.playback(game,delta):
 			stop_replay()
 		else:
 			replay_bar.size.x = 1732*game.rig.progress()
 
 	if page == "match":
+		if breather>0:
+			breather -= delta
+			if breather<=0: game.process_mode = Node.PROCESS_MODE_INHERIT
+		if show_chance(delta): return
 		if game.second_half and game.message=="Half time" and not interval_seen:
 			interval_seen = true
 			pause()
@@ -532,7 +554,7 @@ func _input(event):
 				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
 				else: selection.choose(self,selection.kind)
 			"academy_sub": academy_ui.show(self)
-			"academy","club","legacy","formation","tables","global": hub()
+			"academy","club","legacy","formation","tables","global","tactics": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
 			"bench": pause()
@@ -570,7 +592,24 @@ func step_tab(event) -> bool:
 	return false
 
 func pause():
+	breather = 0.0
 	matchday.pause(self)
+
+## Next play style for the side you run in this match.
+func change_style(back=pause,label="Style"):
+	var keys = Styles.ORDER
+	game.set_style(0,keys[(keys.find(game.plan_keys[0])+1)%keys.size()])
+	back.call()
+	for item in canvas.get_children():
+		if item is Button and item.text.begins_with(label):
+			item.grab_focus()
+			break
+
+## How a club plays this season. A manager's own choice comes first.
+func style_of(id) -> String:
+	if career.mode=="manager" and Kits.season==career.season and id==career.kit_id(career.club_id) and Styles.ALL.has(career.legacy.get("style")):
+		return career.legacy.style
+	return Styles.of(career.Universe.keys[id],Kits.season,Kits.fame(id))
 
 func change_plan():
 	game.strategy = (game.strategy+2)%3-1
@@ -709,6 +748,7 @@ func return_from_stats():
 	else: pause()
 
 func start_replay():
+	automatic = false
 	if not game.rig.start_replay(game):
 		label("Play a few seconds to record a replay.",716,924,25,DIM,400)
 		return
@@ -716,4 +756,44 @@ func start_replay():
 
 func stop_replay():
 	game.rig.stop_replay(game)
-	pause()
+	if not automatic:
+		pause()
+		return
+	automatic = false
+	since_replay = 0.0
+	hud()
+	hint_time = 0.0
+	# A moment to find your player again before the ball is live.
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	breather = .4
+
+## The match reports goals, big saves and near misses. Goals are shown at once,
+## everything else as soon as the ball is dead or in the goalkeeper's hands.
+func keep_chance(kind,span):
+	if drill or options.replays==2 or (options.replays==1 and kind!="goal"): return
+	if kind!="goal" and since_replay<12: return
+	reel = game.rig.clip(span)
+	reel.kind = kind
+	reel.shooter = game.last_touch if kind=="goal" else game.last_shot
+	reel_age = 0.0
+
+func show_chance(delta) -> bool:
+	since_replay += delta
+	if reel.is_empty(): return false
+	reel_age += delta
+	if reel.kind!="goal" and not (game.delay>0 or game.keeper_holds()):
+		if reel_age>12: reel = {}
+		return false
+	var shown = reel
+	reel = {}
+	if game.over or not game.rig.playable(shown): return false
+	var last = shown.frames.size()-1
+	var tail = maxi(0,last-62)
+	# Goals get a second look from behind the net in slow motion.
+	var passes = [[4,0,last,.85],[3,tail,last,.42]] if shown.kind=="goal" else [[3,0,last,.55]] if shown.kind=="save" else [[4 if randf()<.4 else 3,0,last,.6]]
+	if not game.rig.start_replay(game,shown,passes): return false
+	automatic = true
+	reel_age = 0.0
+	game.process_mode = Node.PROCESS_MODE_DISABLED
+	matchday.replay(self,shown)
+	return true

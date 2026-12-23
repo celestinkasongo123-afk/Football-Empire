@@ -14,7 +14,19 @@ Sponsors
 - A launch screen opens every new season with the three kits, the sponsor and the kit maker. Browse the other clubs in the league from there or from Kits on the career hub.
 - Managers choose between three sponsor offers when a deal runs out.
 
+Replays
+- Goals, big saves, shots off the woodwork and near misses are shown again on their own. Goals get a second look in slow motion from behind the net. Press Pass (J or A) to skip.
+- Settings > Matchday > Replays: All chances, Goals only or Off. At most one replay of a chance every 12 seconds of play, goals always.
+- The ball ends up in the net after a goal, and a near miss flies on to the boards before the goal kick.
+
+Play styles
+- Eight styles: Balanced, Tiki-taka, Gegenpressing, Park the bus, Counter-attack, Wing play, Route one and Total football. They change the line, width, pressing, passing length, patience and runs of all eleven players.
+- About 90 well-known clubs and 33 countries start with a style that suits their reputation. The rest get one that fits their strength, and some clubs change style over the years.
+- Managers pick their style on the new Tactics page, which shows the shape with and without the ball and how the next opponent plays. In Player Career the coach decides. Kick Off and manager matches can also change it before kick-off and in the pause menu.
+
 Match
+- Press K (B on a controller) while a teammate has the ball and he shoots. Out of range he drives on and shoots once he gets there.
+- Goalkeepers wait for a free teammate, look long only when nobody is free, and cannot be tackled with the ball in their hands. Defenders near their own goal pass early to a free player or clear it.
 - Everyone lines up in the position on their card. Right backs play on the right, wingers on their own wing and the striker up front. The squad screen matches the pitch.
 - Visitors wear their own away or third kit when shirts are too alike.
 - Arms no longer show through the sleeve hems.

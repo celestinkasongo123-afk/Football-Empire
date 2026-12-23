@@ -60,6 +60,11 @@ func run():
 	app.simulate()
 	app.train()
 	app.tactics()
+	assert(app.page=="tactics" and app.first.has_focus())
+	await capture("tactics")
+	app.tactics_ui.shift(app,1)
+	assert(app.career.tactic!=0 and app.first.has_focus())
+	app.hub()
 	await process_frame
 	await process_frame
 	await capture("career")
@@ -120,6 +125,10 @@ func run():
 		app.game._physics_process(1.0/60)
 		if app.game.message=="Half time" and not app.interval_seen:
 			app._process(0)
+			if app.page=="replay":
+				# A chance just before the break is shown first.
+				app.stop_replay()
+				app._process(0)
 			assert(app.page=="pause")
 			await capture("halftime")
 			app.hud()

@@ -157,6 +157,8 @@ func preview(a):
 		emblem(a,s,1,Rect2(1428,24,150,160))
 		Style.text(s,a.home_name.to_upper(),Rect2(334,58,420,90),64,WHITE,true)
 		Style.text(s,a.rival.to_upper(),Rect2(980,58,420,90),64,WHITE,true,Style.RIGHT)
+		Style.text(s,a.Styles.title(g.plan_keys[0]).to_upper(),Rect2(337,24,420,36),26,LIME,true)
+		Style.text(s,a.Styles.title(g.plan_keys[1]).to_upper(),Rect2(977,24,420,36),26,LIME,true,Style.RIGHT)
 		Style.slab(s,Rect2(776,0,182,206),Style.HOT,Style.WARM,0,lean)
 		Style.text(s,"V" if g.minute<=0 else "%d – %d"%[g.home,g.away],Rect2(790,44,154,118),104 if g.minute<=0 else 60,NAVY,true,Style.CENTRE)
 		if g.mode!="quick" and not a.cup_fixture.has("country"):
@@ -180,8 +182,15 @@ func preview(a):
 		a.button("Lineups",944,a.reports.lineups.bind(a),1060,310,76)
 	a.tour_button = a.button("View    /    "+ANGLES[a.match_angle],140,a.next_angle,94,300,64)
 	a.tour_button.mark = "camera"
+	var row = [a.tour_button]
 	if a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36):
-		a.button("Choose kits",140,a.wardrobe.open.bind(a),408,300,64).mark = "shirt"
+		row.append(a.button("Choose kits",140,a.wardrobe.open.bind(a),408,300,64))
+		row[-1].mark = "shirt"
+	if g.mode!="player":
+		row.append(a.button("Play style    /    "+a.Styles.title(g.plan_keys[0]),140,a.change_style.bind(preview.bind(a),"Play style"),94+314*row.size(),460,64))
+		row[-1].mark = "tactics"
+	a.chain(row)
+	start.focus_neighbor_top = start.get_path_to(row[mini(1,row.size()-1)])
 	a.home.footer(a,"",false,[["A","Select"],["B","Leave match"]],962)
 
 const ANGLES = ["Wide","Home end","Touchline","Tunnel"]
@@ -396,6 +405,7 @@ func pause(a):
 		Style.tick(s,94,122,62,LIME,14)
 		Style.text(s,"HALF TIME" if half else "PAUSED",Rect2(146,106,700,92),88,WHITE,true))
 	var items = [["Resume",a.hud,"forward"],["Controls",a.guide.bind(a.pause),"pad"],["Tactics    /    "+a.TACTICS[g.strategy+1],a.change_plan,"tactics"]]
+	if not a.drill and g.mode!="player": items.append(["Style    /    "+a.Styles.title(g.plan_keys[0]),a.change_style,"tactics"])
 	if g.mode=="manager": items.append(["Substitutions    /    %d of 5"%g.used_reserves.size(),a.club_ui.bench.bind(a),"swap"])
 	items.append_array([["Match report",a.show_stats,"chart"],["Instant replay",a.start_replay,"clock"],["Settings",a.options.panel.bind(a),"gear"],["Leave match",a.leave,"exit"]])
 	for i in items.size():
@@ -417,8 +427,11 @@ func pause(a):
 		stat_rows(s,g,Rect2(34,222,628,520),59,0,9))
 	a.home.footer(a,"",false,[["A","Select"],["B","Resume"]],1006)
 
-func replay(a):
+const SCENES = {"goal":"GOAL","save":"BIG SAVE","miss":"SO CLOSE","post":"OFF THE WOODWORK"}
+
+func replay(a,scene={}):
 	a.clear("replay")
+	if not scene.is_empty(): _scene_card(a,scene)
 	a.paint(0,0,1920,1080,func(s):
 		Style.fade(s,Rect2(0,0,1920,170),Style.blue("030c22b0"),Style.blue("030c2200"),true)
 		Style.fade(s,Rect2(0,900,1920,180),Style.blue("030c2200"),Style.blue("030c22d0"),true)
@@ -431,7 +444,32 @@ func replay(a):
 			Style.text(s,line,Rect2(382,50,1200,62),36,WHITE,true)
 		s.draw_rect(Rect2(94,968,1732,6),Color("ffffff30")))
 	a.replay_bar = a.rect(94,968,1,6,LIME)
-	a.home.footer(a,"",false,[["VIEW","Camera angle"],["B","Close"]],994)
+	a.home.footer(a,"",false,[["VIEW","Camera angle"],["B","Close"]] if scene.is_empty() else [["A","Skip"],["VIEW","Camera angle"]],994)
+	if scene.is_empty() or OS.has_environment("FE_TEST"): return
+	# A league-coloured wipe covers the cut from live play.
+	var wipe = a.paint(-1500,0,2600,1080,func(s):
+		Style.slab(s,Rect2(0,0,2300,1080),Style.HOT,Style.WARM,0,1080*Style.SLANT)
+		Style.slab(s,Rect2(2120,0,420,1080),Style.blue("0f2f63"),Style.blue("07193a"),0,1080*Style.SLANT))
+	wipe.position.x = -340
+	wipe.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).tween_property(wipe,"position:x",2000.0,.38)
+
+## Who had the chance and what became of it.
+func _scene_card(a,scene):
+	var g = a.game
+	var i = scene.shooter
+	if i<0: return
+	var goal = scene.kind=="goal"
+	if scene.kind=="save": i = (1-i/11)*11 # The goalkeeper made the headline.
+	var own = goal and not g.incidents.is_empty() and g.incidents.back().kind=="own_goal"
+	var who = player_name(a,i) if g.lineup.size() else "No. %s"%shirt_number(g,i)
+	var words = "OWN GOAL" if own else SCENES[scene.kind]
+	a.paint(94,836,900,100,func(s):
+		var lean = 100*Style.SLANT
+		var wide = maxf(Style.measure(who.to_upper(),46,true),Style.measure(words,28,true))+190
+		Style.slab(s,Rect2(0,0,wide,100),Style.blue("0f2f63f2"),Style.blue("07193af6"),0,lean)
+		Style.slab(s,Rect2(0,0,20+lean,100),g.kits[i/11].shirt,g.kits[i/11].shirt.darkened(.2),0,lean)
+		Style.text(s,words,Rect2(74,10,700,34),28,LIME,true)
+		Style.text(s,who.to_upper(),Rect2(74,38,800,56),46,WHITE,true))
 
 # ---- after the match ----
 

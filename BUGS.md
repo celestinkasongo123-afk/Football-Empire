@@ -7,6 +7,9 @@
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.
 - Created players listed as AM now start behind the striker instead of up front. Match balance was checked with a small sample only.
 - Colours marked as worn before come from general knowledge and from kit colours published for 2026-27. They are not a complete history, and a colour called fresh may have been worn long ago.
+- Play styles only change played matches. Simulated results still use squad strength and mentality.
+- Club styles at the start are a judgement from general knowledge, not data, and do not follow real coaching changes.
+- A replay of a chance is skipped when a substitution rebuilt a player in the meantime.
 - Kits, sponsors and kit makers are invented apart from club badges and colours. Two brands with similar names can exist in one country.
 - Fictional leagues keep their original kits in the first season.
 - The new visuals cost nearly twice as much as 0.8.4 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.

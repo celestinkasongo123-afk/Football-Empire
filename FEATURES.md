@@ -69,6 +69,13 @@
 - Shirt sponsors follow contracts. Managers sign the present sponsor again or pick a new one for a payment into the club budget.
 - Kick Off always uses the first season's kits.
 
+## Replays, shouts and play styles (0.11.0)
+
+- Automatic replays of goals, big saves, the woodwork and near misses, with a card that names the player. Change camera with C or skip with Pass. The match itself is frozen and unchanged.
+- K or B tells the teammate on the ball to shoot in Player Career.
+- Eight play styles for all clubs and national teams, a Tactics page in both careers and styles on the match preview.
+- Goalkeepers look for the safest pass before they release the ball.
+
 ## Match presentation and play
 
 - Weighted skeletal body animation, foot placement, expressions, venue variations, crowd response, weather and display controls.

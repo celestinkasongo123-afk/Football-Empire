@@ -139,6 +139,7 @@ func _offers(offers: Array) -> Array:
 func sign(offer: Dictionary):
 	var c = app.career
 	var key: String = Kits.key_of(c.kit_id(c.club_id))
+	c.Legacy.ready(c)
 	if not c.legacy.has("sponsors"): c.legacy.sponsors = {}
 	if not c.legacy.sponsors.has(key): c.legacy.sponsors[key] = []
 	var last: int = Kits.deal(c.kit_id(c.club_id),c.season-1).brand

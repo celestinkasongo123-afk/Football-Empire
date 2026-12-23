@@ -8,12 +8,13 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size()
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3
 }
 const LENGTHS = [3,6,9,12]
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays"]
+var replays = 0
 var quality = 1
 var zoom = 1.0
 var limit = 60
@@ -117,7 +118,8 @@ func values() -> Dictionary:
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
 		"grass":levels[grass],"detail":levels[detail],"weather":Stadium.WEATHER[weather],
-		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length]}
+		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
+		"replays":["All chances","Goals only","Off"][replays]}
 
 ## Number of steps shown as pips, and the current one.
 func count(key) -> int:

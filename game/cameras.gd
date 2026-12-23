@@ -5,6 +5,7 @@ extends RefCounted
 const MODES := ["Broadcast", "Chase", "Tele", "Dynamic", "Pro", "Tactical"]
 const SAMPLE_RATE := 30
 const WINDOW := 6 * SAMPLE_RATE + 1
+const ANGLES := 5
 var zoom := 1.0:
 	set(value):
 		zoom = clampf(value, 0.75, 1.30)
@@ -30,10 +31,17 @@ var _live_cursor: bool
 var _live_mode: String
 var _elapsed := 0.0
 var _angle := 0
+# What is being shown: pose and visibility per sample, oldest first, and the
+# passes over it as [camera, first sample, last sample, speed].
+var _reel: Array = []
+var _reel_mask := PackedInt32Array()
+var _passes: Array = []
+var _pass := 0
+var _goal := 1.0
 
 func cycle(game) -> void:
 	if not _live.is_empty():
-		_angle = (_angle + 1) % 3
+		_angle = (_angle + 1) % ANGLES
 		_replay_view(game)
 		return
 	game.camera_name = MODES[(MODES.find(game.camera_name) + 1) % MODES.size()]
@@ -166,9 +174,33 @@ func _record(game) -> void:
 		_visibility[_head] = _visible_mask(game)
 		_head = (_head + 1) % WINDOW
 
-func start_replay(game) -> bool:
+## Copy of the last `seconds` of play. Poses are never changed once recorded,
+## so the reel only holds references and stays valid while the match goes on.
+func clip(seconds: float) -> Dictionary:
+	if not _valid() or _frames.size() < 2: return {}
+	var count := mini(_frames.size(), roundi(seconds * SAMPLE_RATE) + 1)
+	var out := {"frames": [], "mask": PackedInt32Array(), "parts": _parts}
+	for i in count:
+		var at := (_head + _frames.size() - count + i) % _frames.size()
+		out.frames.append(_frames[at])
+		out.mask.append(_visibility[at])
+	return out
+
+## Whether a kept clip still fits the players on the pitch. A substitution
+## rebuilds a figure, and older clips of it cannot be shown any more.
+func playable(reel: Dictionary) -> bool:
+	return _live.is_empty() and _valid() and not reel.is_empty() and reel.frames.size() > 1 and is_same(reel.parts, _parts)
+
+func start_replay(game, reel := {}, passes := []) -> bool:
 	if not _live.is_empty() or _frames.size() < 2 or not _valid():
 		return false
+	if reel.is_empty(): reel = clip(99.0)
+	elif not playable(reel): return false
+	_reel = reel.frames
+	_reel_mask = reel.mask
+	_passes = passes.duplicate() if passes.size() else [[0, 0, _reel.size() - 1, 0.0]]
+	_pass = 0
+	_goal = signf(_reel.back()[0].origin.x)
 	_live = _pose()
 	_live_mask = _visible_mask(game)
 	_live_view = game.view.transform
@@ -178,23 +210,40 @@ func start_replay(game) -> bool:
 	game.camera_name = "Replay"
 	game.cursor.visible = false
 	game.spot_ring.visible = false
-	_angle = 0
-	_elapsed = 0
+	_angle = _passes[0][0]
+	_elapsed = _passes[0][1]
 	playback(game, 0)
 	return true
 
+## Share of the whole replay shown so far.
 func progress() -> float:
-	return _elapsed / maxf(1, _frames.size() - 1)
+	var done := 0.0
+	var total := 0.0
+	for i in _passes.size():
+		var length := float(_passes[i][2] - _passes[i][1])
+		total += length
+		if i < _pass: done += length
+		elif i == _pass: done += _elapsed - _passes[i][1]
+	return done / maxf(1, total)
 
 func playback(game, delta: float) -> bool:
 	if _live.is_empty():
 		return false
-	var last := _frames.size() - 1
-	_elapsed = clampf(_elapsed + delta * SAMPLE_RATE * replay_speed, 0, last)
+	var cut: Array = _passes[_pass]
+	var speed: float = cut[3] if cut[3] > 0 else replay_speed
+	_elapsed += delta * SAMPLE_RATE * speed
+	if _elapsed >= cut[2] and _pass < _passes.size() - 1:
+		# Next camera.
+		_pass += 1
+		cut = _passes[_pass]
+		_elapsed = cut[1]
+		_angle = cut[0]
+	var last: int = cut[2]
+	_elapsed = clampf(_elapsed, 0, last)
 	var i := floori(_elapsed)
-	_apply_mask(game, _visibility[(_head + i) % WINDOW])
-	var before := _frames[(_head + i) % WINDOW]
-	var after := _frames[(_head + mini(i+1, last)) % WINDOW]
+	_apply_mask(game, _reel_mask[i])
+	var before: Array = _reel[i]
+	var after: Array = _reel[mini(i+1, last)]
 	# Restart placements are cuts, not passes. Never tween through a reset.
 	var blend := _elapsed - i
 	if before[0].origin.distance_squared_to(after[0].origin) > 9:
@@ -206,11 +255,11 @@ func playback(game, delta: float) -> bool:
 	for player in game.players:
 		player.follow()
 	_replay_view(game)
-	return _elapsed < last
+	return _elapsed < last or _pass < _passes.size() - 1
 
 func _replay_view(game) -> void:
 	var view: Camera3D = game.view
-	_apply_mask(game, _visibility[(_head + floori(_elapsed)) % _visibility.size()])
+	_apply_mask(game, _reel_mask[floori(_elapsed)])
 	# Frame the duel rather than the bare ball: everyone near it pulls the
 	# focus, weighted by distance so the picture never jumps between players.
 	var ball: Vector3 = game.ball.position
@@ -233,10 +282,19 @@ func _replay_view(game) -> void:
 			offset = Vector3(sin(pan)*reach, -.12, cos(pan)*reach)
 		1:
 			offset = Vector3(10.5, 2.2, -5)
+		3:
+			# Behind the goal, low and to one side: the shot comes at the lens.
+			var side := -1.0 if ball.z > 0.4 else 1.0
+			focus = Vector3(lerpf(ball.x, _goal*46.0, .35), maxf(.9, ball.y*.6+.5), ball.z*.8)
+			offset = Vector3(_goal*58.6, 2.5, side*4.6) - focus
+		4:
+			# Level with the edge of the area, from the main stand.
+			focus = Vector3(lerpf(ball.x, _goal*47.0, .45), maxf(1.0, ball.y*.7), ball.z*.75)
+			offset = Vector3(_goal*37.0, 5.2, 33.0) - focus
 		_:
 			offset = Vector3(-5, 19, 24)
-	view.position = (focus + offset).clamp(Vector3(-56, 0, -39), Vector3(56, 50, 39))
-	view.fov = [36, 38, 42][_angle] / zoom
+	view.position = (focus + offset).clamp(Vector3(-59, 0, -39), Vector3(59, 50, 39))
+	view.fov = [36, 38, 42, 42, 23][_angle] / zoom
 	view.look_at(focus)
 	# Nobody walks through the lens.
 	for player: Node3D in game.players:
@@ -256,3 +314,5 @@ func stop_replay(game) -> void:
 	game.cursor.visible = _live_cursor
 	game.camera_name = _live_mode
 	_live.clear()
+	_reel = []
+	_reel_mask = PackedInt32Array()

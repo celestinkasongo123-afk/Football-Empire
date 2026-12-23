@@ -4,7 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail"]],
-	["MATCHDAY",["length","venue","weather","zoom","volume"]]]
+	["MATCHDAY",["length","replays","venue","weather","zoom","volume"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
 	"resolution":["Window size","Size of the window when fullscreen is off."],
@@ -19,6 +19,7 @@ const HELP = {
 	"grass":["Grass","Blades near the camera and detail in the turf."],
 	"detail":["Stadium detail","Roof lights, flags, the skyline and stand details."],
 	"length":["Match length","Real minutes for a full 90-minute match."],
+	"replays":["Replays","Shows goals, big saves and near misses again. Press Pass to skip one."],
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],
 	"weather":["Conditions","Time of day and weather for the next match."],
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],

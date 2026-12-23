@@ -61,7 +61,7 @@ Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in
 | Move and aim | WASD or arrows | Left stick / D-pad |
 | Sprint | Shift | RB |
 | Pass or call | J | A |
-| Shoot | K | B |
+| Shoot, or tell the teammate on the ball to shoot (Player Career) | K | B |
 | Cross from wide attacking positions or lofted pass | L | X |
 | Through ball or tackle | Space | Y |
 | Lofted through ball | Q + L | LB + X |
