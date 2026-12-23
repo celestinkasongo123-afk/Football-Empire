@@ -1,7 +1,7 @@
 # Known limitations in 0.10.0
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
-- The squad list covers the World Cup 2026 squads only. Clubs without players there keep invented squads, and most clubs mix real and invented names. Shirt numbers and strong foot are missing for most real players.
+- Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.
 - Some market values in the source table are invented. The importer drops values that are not rounded and estimates those players from their club and caps.
 - Neck tattoos are soft up close because the neck has few texels.
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.

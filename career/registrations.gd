@@ -14,21 +14,29 @@ static var squads = {}
 static var cards = {}	# uid to source facts, for every known player
 static var countries = {}	# nation to its real players, best first
 static var plans = {}
+static var histories = {}
 
 static func _load():
 	if not database.is_empty(): return
+	var others = {}
 	database = JSON.parse_string(FileAccess.get_file_as_string("res://data/registrations.json"))
 	squads = JSON.parse_string(FileAccess.get_file_as_string("res://data/squads.json"))
 	for key in squads.clubs.keys()+[""]:
 		for row in squads.clubs[key] if key!="" else squads.free:
 			var card = {"club":key}
 			for i in squads.fields.size(): card[squads.fields[i]] = row[i]
-			for field in ["height","caps","worth","squad"]: card[field] = int(card[field])
+			for field in ["height","caps","worth","squad","shirt"]: card[field] = int(card[field])
 			cards[card.uid] = card
-			if card.squad:
-				if not countries.has(card.nation): countries[card.nation] = []
-				countries[card.nation].append(card)
+			var pool = countries if card.squad else others
+			if not pool.has(card.nation): pool[card.nation] = []
+			pool[card.nation].append(card)
+	# Countries without a published squad call up their best club players.
+	for name in others:
+		if not countries.has(name) and others[name].size()>=16 and others[name].any(func(card): return card.role=="GK"): countries[name] = others[name]
 	for list in countries.values(): list.sort_custom(func(a,b): return a.worth>b.worth if a.worth!=b.worth else a.uid<b.uid)
+	for name in countries: countries[name] = countries[name].slice(0,45)
+	for club in database.clubs.values():
+		for row in club: histories[row.uid] = row
 
 static func rows(key):
 	_load()
@@ -37,10 +45,7 @@ static func rows(key):
 ## Wikidata record of a player, with the team history, or an empty dictionary.
 static func record(uid):
 	_load()
-	for club in database.clubs.values():
-		for row in club:
-			if row.uid==uid: return row
-	return {}
+	return histories.get(uid,{})
 
 static func card(uid):
 	_load()
@@ -88,10 +93,15 @@ static func plan(key,keep_ten=false) -> Dictionary:
 	# Older Wikidata names stay where no newer list knows better.
 	for row in rows(key):
 		if cards.has(row.uid) or out.has(int(row.slot)): continue
-		out[int(row.slot)] = {"uid":row.uid,"name":row.name,"dob":row.dob,"nation":row.nation,"role":ROLES[int(row.slot)],"foot":"","height":0,"caps":0,"worth":0,"squad":0,"club":key}
+		out[int(row.slot)] = {"uid":row.uid,"name":row.name,"dob":row.dob,"nation":row.nation,"role":ROLES[int(row.slot)],"foot":"","height":0,"caps":0,"worth":0,"squad":0,"shirt":0,"club":key}
 	if keep_ten: out.erase(9)
 	plans[name] = out
 	return out
+
+## Established real players are not pushed out by free agents or graduates.
+## Fringe players can be released like anyone else.
+static func settled(p) -> bool:
+	return p.has("uid") and (p.rating>=74 or str(p.uid).left(1)=="Q")
 
 static func estimate(card) -> int:
 	if card.worth>0: return clampi(roundi(50+card.worth*.42),50,92)
@@ -111,6 +121,7 @@ static func _become(p,card):
 	if not row.is_empty():
 		if row.foot_ids.has("Q2183543"): p.foot = "Left"
 		if row.number>0: p.shirt = int(row.number)
+	if card.shirt>0: p.shirt = card.shirt
 	p.rating = estimate(card)
 	p.potential = maxi(p.rating,mini(95,p.rating+roundi(maxi(0,27-age)*.9)))
 	Development.attributes(p)
@@ -164,7 +175,8 @@ static func take_over(c,slot):
 	var spot = card(pro.uid).get("role","")
 	if spot in Development.POSITIONS: pro.position = spot
 	var height = pro.get("height_cm",178)
-	pro.merge({"stage":2 if pro.age>=23 else 1,"height_cm":height,"weight_kg":clampi(roundi(height*.95-96),60,95),"birthplace":"","shirt":slot+1})
+	var number = pro.get("shirt",slot+1)
+	pro.merge({"stage":2 if pro.age>=23 else 1,"height_cm":height,"weight_kg":clampi(roundi(height*.95-96),60,95),"birthplace":"","shirt":number})
 	pro.merge(c.DEFAULT_PROFILE.merged({"skin":tone},true))
 	if not known:
 		# Keep the look the player had in the squad list.

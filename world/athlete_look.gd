@@ -108,13 +108,13 @@ const REGIONS := {
 	"latin":{"tones":[1,2,1,0,3,1,2,1]},
 	"asia":{"tones":[0,1,0,1],"faces":[4,10,4,8,10],"hair":[0,0,1,0],"cuts":[4,29,27,10,26,29,21,27]}}
 const NATIONS := {
-	"north":["Sweden","Norway","Denmark","Finland","Iceland","Poland","Ukraine","Russia","Czech Republic","Slovakia","Hungary","Croatia","Serbia","Slovenia","Austria","Ireland","Scotland","Wales","Northern Ireland","Romania"],
+	"north":["Sweden","Norway","Denmark","Finland","Iceland","Poland","Ukraine","Russia","Czech Republic","Slovakia","Hungary","Croatia","Serbia","Slovenia","Austria","Ireland","Scotland","Wales","Northern Ireland","Romania","Bulgaria","Luxembourg","Estonia","Latvia","Lithuania","Belarus","Faroe Islands","Moldova"],
 	"west":["England","France","Germany","Netherlands","Belgium","Portugal","Switzerland","USA","United States","Canada","Australia","New Zealand"],
-	"south":["Spain","Italy","Greece","Turkey","Georgia","Albania","Kosovo","Bosnia and Herzegovina"],
-	"maghreb":["Morocco","Algeria","Tunisia","Egypt","Iran","Iraq","Saudi Arabia","Qatar","Jordan"],
-	"africa":["Nigeria","Ghana","Senegal","DR Congo","Congo DR","Cameroon","Guinea","Côte d'Ivoire","Mali","Gambia","South Africa","Jamaica","Haiti","Cape Verde","Curaçao"],
-	"latin":["Brazil","Colombia","Uruguay","Argentina","Chile","Peru","Ecuador","Paraguay","Mexico","Costa Rica","Honduras","Guatemala","Panama"],
-	"asia":["Japan","South Korea","Uzbekistan"]}
+	"south":["Spain","Italy","Greece","Turkey","Georgia","Albania","Kosovo","Bosnia and Herzegovina","Montenegro","North Macedonia","Israel","Cyprus","Malta","Armenia"],
+	"maghreb":["Morocco","Algeria","Tunisia","Egypt","Iran","Iraq","Saudi Arabia","Qatar","Jordan","Syria","Libya","Lebanon","Azerbaijan"],
+	"africa":["Nigeria","Ghana","Senegal","DR Congo","Congo DR","Cameroon","Guinea","Côte d'Ivoire","Mali","Gambia","South Africa","Jamaica","Haiti","Cape Verde","Curaçao","Suriname","Angola","Guinea-Bissau","Burkina Faso","Togo","Comoros","Zimbabwe","Mozambique","Gabon","Zambia","Congo","Benin","Kenya","Uganda","Tanzania","Burundi","Rwanda","Liberia","Sierra Leone","Equatorial Guinea","Central African Republic","Martinique","Guadeloupe","Trinidad and Tobago"],
+	"latin":["Brazil","Colombia","Uruguay","Argentina","Chile","Peru","Ecuador","Paraguay","Mexico","Costa Rica","Honduras","Guatemala","Panama","Venezuela","Dominican Republic","Bolivia","El Salvador"],
+	"asia":["Japan","South Korea","Uzbekistan","China","Indonesia","Thailand","Vietnam","Philippines"]}
 const BOOTS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0"]
 # Sixteen colours for boots and their details. The first six are the original pairs.
 const BOOT_COLOURS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0","ffd21f","ff8a1f","1d4ed8","0b1a3a","2fbf71","7c3aed","8b1e2d","9aa3b2","d4af37","5eead4"]

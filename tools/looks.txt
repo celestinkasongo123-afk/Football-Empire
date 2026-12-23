@@ -451,3 +451,204 @@ Alireza Beiranvand | GK 4 6 4 0 3
 Rúben Neves | DM 2 0 27 1 7
 Matt Turner | GK 1 0 0 2 7
 Jean Michaël Seri | CM 9 9 9 0 18
+
+Cole Palmer | AM 1 8 27 8 0 e1 0-3 21+1
+João Pedro|2001 | ST 5 5 23 0 18
+Estêvão | RW 5 8 11 0 0
+Levi Colwill | CB 6 8 11 0 0
+Robert Sánchez | GK 2 0 27 1 4
+Alejandro Garnacho | LW 3 8 10 4 4 a3 c1
+Roméo Lavia | DM 8 2 10 0 0
+Liam Delap | ST 1 5 27 8 4 e1
+Khvicha Kvaratskhelia | LW 2 6 26 1 3 h1
+Senny Mayulu | CM 8 2 10 0 0
+Lucas Chevalier | GK 1 8 27 8 0
+Matvey Safonov | GK 1 0 27 8 4 e1
+Robert Lewandowski | ST 1 0 27 2 4 e1 l1 20+2
+Marc-André ter Stegen | GK 1 0 27 4 4 e1
+Wojciech Szczęsny | GK 1 0 0 1 7 e1 l1
+Alejandro Balde | LB 7 2 11 0 0
+Fermín López | AM 2 8 27 8 0
+Andreas Christensen | CB 1 0 27 4 4 e1
+Rodrygo | RW 7 8 11 0 0
+Éder Militão | CB 7 2 9 0 18 a3
+Eduardo Camavinga | CM 8 2 15 0 0
+Trent Alexander-Arnold | RB 6 2 11 0 4
+Dean Huijsen | CB 1 8 27 4 0 e1
+Ferland Mendy | LB 9 2 9 0 18
+Dani Carvajal | RB 2 0 0 1 7
+Franco Mastantuono | RW 2 8 26 1 0
+Álvaro Carreras | LB 2 0 27 1 4
+Dani Ceballos | CM 2 6 27 1 4
+Andriy Lunin | GK 1 0 27 1 0
+Gonzalo García | ST 2 8 27 1 0
+Raúl Asencio | CB 2 0 27 1 4
+Jan Oblak | GK 1 0 26 1 7 e1
+Antoine Griezmann | AM 1 0 26 4 4 e1 a3
+Conor Gallagher | CM 1 8 26 5 0 e1
+Koke | CM 2 6 0 1 3 l1
+Robin Le Normand | CB 1 0 27 8 4 e1
+Pablo Barrios | CM 2 8 26 1 0
+Isco | AM 2 6 27 1 3
+Antony | RW 6 8 10 6 4 a3 c0
+Pablo Fornals | CM 2 0 27 1 4
+Gianluigi Donnarumma | GK 2 0 27 1 7 e1 21+2
+Savinho | RW 5 8 11 0 0
+Jack Grealish | LW 1 1 28 2 4 h2 15+2 a1
+Kyle Walker | RB 6 2 9 0 18
+Omar Marmoush | ST 4 6 30 0 4
+Kalvin Phillips | DM 5 5 9 0 7
+Rico Lewis | RB 4 8 11 1 0
+Dominik Szoboszlai | AM 1 0 27 1 4 e1 a3
+Jeremie Frimpong | RB 8 2 14 0 0
+Milos Kerkez | LB 1 8 27 1 0
+Hugo Ekitike | ST 8 2 11 0 18
+Curtis Jones | CM 6 8 11 0 0
+Conor Bradley | RB 1 8 0 2 0 e1
+Giorgi Mamardashvili | GK 2 0 27 1 4
+Joe Gomez | CB 7 2 10 0 4
+Wataru Endo | DM 2 4 0 0 0
+Federico Chiesa | RW 1 0 27 2 4 e1
+Rio Ngumoha | LW 8 8 11 0 0
+Harry Maguire | CB 1 5 21 2 4 e1 0+3 2+3
+Luke Shaw | LB 1 1 0 2 4 0+2
+Matthijs de Ligt | CB 1 5 27 4 4 e1 20+2
+Leny Yoro | CB 8 8 11 0 0
+Patrick Dorgu | LB 7 8 11 0 0
+Bryan Mbeumo | RW 8 2 14 0 18
+Benjamin Šeško | ST 1 8 27 2 0 e1
+Joshua Zirkzee | ST 6 2 28 0 4 21+2
+Mason Mount | AM 2 8 27 1 0
+André Onana | GK 9 2 9 0 18
+Riccardo Calafiori | CB 2 0 28 1 4
+Jurriën Timber | RB 6 2 10 0 0
+Ben White | RB 2 0 27 1 7
+Myles Lewis-Skelly | LB 7 8 11 0 0
+Ethan Nwaneri | AM 8 8 11 0 0
+Gabriel Jesus | ST 6 2 10 0 18
+Christian Nørgaard | DM 1 0 27 8 4 e1
+Max Dowman | RW 1 8 26 8 0
+James Maddison | AM 1 8 27 2 4 a3
+Dejan Kulusevski | RW 1 8 26 4 0 e1
+Dominic Solanke | ST 5 5 11 0 4
+Richarlison | ST 5 5 10 0 4 a3
+Guglielmo Vicario | GK 1 0 0 2 7
+Mohammed Kudus | RW 9 2 14 0 4
+Xavi Simons | AM 5 8 15 4 0
+João Palhinha | DM 3 6 27 1 7
+Destiny Udogie | LB 8 2 11 0 0
+Mathys Tel | LW 8 8 11 0 0
+Joelinton | CM 6 5 10 0 7 a3
+Sandro Tonali | CM 2 0 26 1 4
+Tino Livramento | RB 6 8 11 0 0
+Kieran Trippier | RB 1 0 27 2 4
+Nick Pope | GK 1 0 0 2 7 e1
+Harvey Barnes | LW 1 8 27 8 0
+Sven Botman | CB 1 5 27 4 4 e1
+Fabian Schär | CB 1 0 27 2 4
+Kiernan Dewsbury-Hall | CM 1 8 26 4 0 e1
+James Tarkowski | CB 1 5 0 1 3
+Jarrad Branthwaite | CB 1 8 27 4 0 e1
+Beto | ST 9 9 14 0 18
+Morgan Gibbs-White | AM 5 8 11 0 4
+Callum Hudson-Odoi | LW 8 2 14 0 4
+Murillo | CB 7 5 10 0 4
+Nikola Milenković | CB 1 0 27 1 4 21+2
+Matz Sels | GK 1 0 0 4 7 e1
+Jarrod Bowen | RW 1 0 0 2 7
+Danny Welbeck | ST 8 2 14 0 4
+Kaoru Mitoma | LW 2 10 26 0 0
+Yankuba Minteh | RW 9 2 14 0 0
+Carlos Baleba | DM 9 2 9 0 0
+Lewis Dunk | CB 1 5 0 1 3
+Adam Wharton | DM 1 8 26 8 0
+Eddie Nketiah | ST 8 2 9 0 18
+Tyrick Mitchell | LB 8 2 11 0 0
+Will Hughes | CM 0 8 26 6 0 e1
+Serhou Guirassy | ST 9 9 9 0 18
+Julian Brandt | AM 1 8 26 4 0 e1
+Emre Can | DM 3 6 27 0 7
+Niklas Süle | CB 1 1 27 4 4 0+4
+Karim Adeyemi | LW 6 8 14 0 0
+Jobe Bellingham | CM 5 8 11 0 0
+Serge Gnabry | RW 7 5 10 0 3
+Lennart Karl | RW 1 8 26 4 0
+Sacha Boey | RB 9 2 9 0 0
+Tom Bischof | CM 1 8 26 8 0
+Dušan Vlahović | ST 1 0 27 1 4 21+2
+Manuel Locatelli | DM 2 0 26 1 4
+Andrea Cambiaso | LB 2 0 27 1 4
+Michele Di Gregorio | GK 2 0 27 1 7
+Khéphren Thuram | CM 8 2 14 0 4
+Pierre Kalulu | CB 8 2 14 0 4
+Loïs Openda | ST 7 2 9 0 18
+Ademola Lookman | LW 8 2 14 0 18
+Marco Carnesecchi | GK 1 0 26 2 4
+Gianluca Scamacca | ST 2 0 27 1 7 a3 n3
+Paulo Dybala | AM 2 8 27 1 4 e2 a1
+Gianluca Mancini | CB 2 0 26 1 7
+Bryan Cristante | CM 2 0 27 1 7
+Mile Svilar | GK 1 0 27 2 4
+Matías Soulé | RW 2 8 26 1 0
+Lorenzo Pellegrini | AM 2 0 27 1 7
+Artem Dovbyk | ST 1 0 27 4 4 e1
+Rasmus Højlund | ST 1 8 27 4 0 e1
+Giovanni Di Lorenzo | RB 2 0 27 1 7
+Stanislav Lobotka | DM 1 0 27 1 7
+Frank Anguissa | CM 9 2 9 0 18
+David Neres | RW 5 8 11 0 4
+Matteo Politano | RW 2 0 27 1 7 a3
+Amir Rrahmani | CB 2 0 0 1 4
+Vanja Milinković-Savić | GK 1 0 27 1 7 21+3
+Alessandro Buongiorno | CB 2 0 27 1 4
+Nicolò Barella | CM 2 0 27 1 7 a3
+Alessandro Bastoni | CB 1 8 26 2 4
+Federico Dimarco | LB 2 0 27 1 7 a3
+Yann Sommer | GK 1 0 27 2 4 e1 l1
+Francesco Acerbi | CB 2 0 3 1 3 l2 a3
+Henrikh Mkhitaryan | CM 2 6 0 1 3 l1
+Piotr Zieliński | CM 1 0 27 8 0 e1
+Francesco Pio Esposito | ST 2 8 26 1 0
+Moise Kean | ST 9 2 14 0 4
+David de Gea | GK 1 0 26 4 7 e1 l1
+Albert Guðmundsson | AM 1 0 27 4 4 e1
+Nicolò Fagioli | CM 2 8 26 1 0
+Fikayo Tomori | CB 8 2 14 0 18
+Christopher Nkunku | ST 8 2 14 0 18
+Samuele Ricci | DM 2 8 26 1 0
+Matteo Gabbia | CB 2 0 27 1 4
+Ciro Immobile | ST 2 0 27 2 4 l1
+Mattia Zaccagni | LW 2 0 27 1 7 a3
+Domenico Berardi | RW 2 6 27 1 7 a3
+Victor Osimhen | ST 9 2 9 6 18 c0
+Mauro Icardi | ST 2 0 27 1 7 a3 n3
+Lucas Torreira | DM 2 6 27 1 4
+Gabriel Sara | CM 3 8 27 0 4
+Milan Škriniar | CB 1 5 0 2 4 20+2
+Marco Asensio | AM 2 0 27 1 4
+Talisca | AM 5 5 10 0 4
+Tammy Abraham | ST 8 2 14 0 18
+Hugo Lloris | GK 2 0 27 1 4 l1
+Alexandre Lacazette | ST 7 2 9 0 7
+Corentin Tolisso | CM 1 0 27 2 7
+Mason Greenwood | RW 6 8 10 0 4
+Pierre-Emerick Aubameyang | ST 6 2 10 0 18 l1
+Leonardo Balerdi | CB 2 0 27 1 4
+Geronimo Rulli | GK 2 0 27 1 4
+Paul Pogba | CM 7 2 10 0 18
+Ansu Fati | LW 8 8 11 0 0
+Takumi Minamino | AM 2 10 27 0 0
+Olivier Giroud | ST 2 0 27 1 3 l1
+Jordan Henderson | CM 1 0 0 8 4 e1 l1
+Neymar | LW 4 8 10 0 4 a3 n3
+Memphis Depay | ST 6 5 10 0 7 a3 n1
+Thiago Silva | CB 6 2 9 0 4 l2
+Hulk | ST 5 5 0 0 7 l1
+Philippe Coutinho | AM 4 6 27 0 4 a3
+Ángel Di María | RW 2 0 27 1 4 l2 0-5 a3
+Leandro Paredes | DM 2 0 27 1 7 a3 n1
+Edinson Cavani | ST 3 0 28 1 4 h2 l1
+Sergio Ramos | CB 2 0 27 1 3 l1 a3 n3
+Sergio Canales | AM 1 0 27 4 4 e1
+Keylor Navas | GK 3 6 0 0 4 l2
+Jamie Vardy | ST 1 0 0 2 4 l2 0-3

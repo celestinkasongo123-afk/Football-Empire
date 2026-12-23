@@ -144,6 +144,8 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 ## 0.10.0 squads and looks
 
 - `data/squads.json` comes from [FIFA World Cup 2026 Dataset](https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset), CC0-1.0, downloaded in December 2026. Names, birth dates, nations, clubs, heights and caps are copied. `worth` is an estimate by `tools/import_squads.py`. Values that are not round are treated as invented and dropped.
+- Club squads, strong foot and detailed positions come from [transfermarkt-datasets](https://github.com/dcaribou/transfermarkt-datasets), CC0-1.0, `players.csv` as of July 2026. `tools/market_clubs.json` pairs its club names with the clubs in the game. At most 24 players a club are kept, plus cup squad members and described players.
+- Shirt numbers in `tools/shirt_numbers.json` are facts read from club squad lists on English Wikipedia and from Wikidata (CC0) in December 2026 by `tools/import_numbers.py`. No text was copied.
 - `tools/looks.txt` was written by hand from general knowledge. No photograph, scan, video or other likeness data was used. Looks are resemblances made from the same options as the creator.
 - `hair_cards.webp`, `head_ink.png` and `arm_ink.png` are drawn by `tools/athlete/build.py` and `ink.py`. Tattoo designs are original and do not copy a real person's tattoo.
 - Screenshots of EA Sports FC supplied by the user were used as a quality reference for skin and hair only. No asset, texture or design was copied.

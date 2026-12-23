@@ -1,4 +1,5 @@
 extends SceneTree
+const Registry = preload("res://career/registrations.gd")
 const Alumni = preload("res://career/graduates.gd")
 func _initialize(): call_deferred("run")
 func run():
@@ -13,7 +14,7 @@ func run():
 	for roster in c.rosters:
 		for p in roster:
 			# Real players keep their place until they retire after 36.
-			if p.has("uid") and p.age<=34: protected_ids.append(p.id)
+			if Registry.settled(p) and p.age<=34 and (p.rating>=78 or p.uid.left(1)=="Q"): protected_ids.append(p.id)
 	for i in 6: c.simulate([3,0,2,0])
 	a.Academy.promote(c)
 	assert(not a.Academy.active(c))

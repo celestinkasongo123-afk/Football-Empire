@@ -33,7 +33,7 @@ func run():
 				assert((card.role=="GK")==(p.position=="GK"))
 				if card.height>150: assert(p.height_cm==card.height)
 	print("%d real players at their clubs, each once"%seen.size())
-	assert(seen.size()>700)
+	assert(seen.size()>5000)
 
 	# Described looks use styles that exist and reach the model.
 	Look.likeness({"uid":"none"})
@@ -53,7 +53,7 @@ func run():
 	assert(Look.likeness({"uid":names["Erling Haaland"].uid,"skin":1}).size()==2)
 
 	# Countries with a published squad field real players only.
-	for nation in ["France","Argentina","DR Congo","Japan","Morocco","USA","Turkey","Côte d'Ivoire"]:
+	for nation in ["France","Argentina","DR Congo","Japan","Morocco","USA","Turkey","Côte d'Ivoire","Italy","Nigeria","Denmark"]:
 		var side = Cup.national_side(c,nation,false)
 		assert(side.size()==11)
 		var used = {}
@@ -78,7 +78,7 @@ func run():
 		for slot in plan:
 			if slot in [0,11]: continue
 			ways += 1
-			if ways%30!=1: continue
+			if ways%240!=1: continue
 			var league = U.locate(n)
 			c.begin("player",league,n-U.offsets[league],false)
 			assert(R.take_over(c,slot))
@@ -95,14 +95,14 @@ func run():
 			d.simulate()
 			count += 1
 	print("%d careers on offer, %d opened, saved, loaded and played"%[ways,count])
-	assert(ways>650)
+	assert(ways>4000)
 
 	var a = preload("res://main.tscn").instantiate()
 	root.add_child(a)
 	a.selection.panel(a)
 	a.selection.players(a)
 	assert(a.first.has_focus())
-	a.selection.search = "mbappe"
+	a.selection.search = "kylian mbappe"
 	assert(a.selection.available().size()==1)
 	a.selection.search = "arsenal"
 	assert(a.selection.available().size()>=12)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Registry = preload("res://career/registrations.gd")
 
 static func pool(c):
 	return c.legacy.get("unsigned",[])
@@ -31,7 +32,7 @@ static func opening(c,team,entry):
 	var squad=c.rosters[team]
 	for slot in range(11,18):
 		var old=squad[slot]
-		if old.has("uid") or old.has("graduate") or old.get("signed_year",0)==c.season: continue
+		if Registry.settled(old) or old.has("graduate") or old.get("signed_year",0)==c.season: continue
 		if old.position!=entry.player.position: continue
 		if pick<0 or old.rating<squad[pick].rating: pick=slot
 	return pick

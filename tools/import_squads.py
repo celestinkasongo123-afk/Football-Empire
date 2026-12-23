@@ -5,7 +5,7 @@
 
 WORLD_CUP_DIR holds squads_and_players.csv and teams.csv from
 github.com/mominullptr/FIFA-World-Cup-2026-Dataset (CC0-1.0).
-TRANSFERMARKT_DIR, when given, holds players.csv and clubs.csv from
+TRANSFERMARKT_DIR, when given, holds players.csv from
 github.com/dcaribou/transfermarkt-datasets (CC0-1.0) and completes club squads.
 
 Names, birth dates, nations, clubs, heights and caps are copied. Nothing about
@@ -79,6 +79,10 @@ def guess_worth(people, looks):
         if p["worth"] and p["club"]: levels[p["club"]].append(p["worth"])
     for key, p in people.items():
         if p["worth"]: continue
+        # No value in a full club table means a youth or reserve player.
+        if not p["squad"]:
+            p["worth"] = 30
+            continue
         known = sorted(levels.get(p["club"], []))
         share = .8 if p["caps"] >= 40 else .6 if p["caps"] >= 15 else .35
         p["worth"] = looks.get(key, {}).get("worth") or (known[int(share * (len(known) - 1))] if len(known) >= 4 else round(38 + 11 * math.log10(1 + p["caps"])))
@@ -97,9 +101,11 @@ def read_looks(people):
         who, text = line.rsplit("|", 1)
         name, _, year = who.strip().partition("|")
         found = [k for k in dict.fromkeys(by_name.get(name.strip()) or by_name.get(plain(name), [])) if k[0].startswith(year.strip())]
-        if len(found) != 1:
-            missing.append(name.strip() + (" (%d matches)" % len(found) if found else ""))
+        if not found:
+            missing.append(name.strip())
             continue
+        # Common names belong to the best known player who carries them.
+        found.sort(key=lambda k: (-people[k]["squad"], -people[k]["worth"]))
         words = text.split()
         look = {"role": words[0], "shade": int(words[1]), "look": int(words[2]), "cut": int(words[3]), "hair_colour": int(words[4]), "beard": int(words[5]), "eyes": 0}
         pulls = [0.0] * 25
@@ -144,17 +150,22 @@ def main(cup, market=None):
     looks, missing = read_looks(people)
     for key, look in looks.items(): people[key]["role"] = people[key]["role"] or look["role"]
     guess_worth(people, looks)
+    shirts = HERE / "tools/shirt_numbers.json"
+    shirts = json.loads(shirts.read_text()) if shirts.exists() else {}
     out = {"license": "CC0-1.0", "date": DATE, "note": "Names, birth dates, nations, clubs, heights, feet and caps are source facts. Worth is an estimate made by tools/import_squads.py.",
         "sources": ["https://github.com/mominullptr/FIFA-World-Cup-2026-Dataset"] + (["https://github.com/dcaribou/transfermarkt-datasets"] if market else []),
-        "fields": ["uid", "name", "dob", "nation", "role", "foot", "height", "caps", "worth", "squad"], "clubs": defaultdict(list), "free": []}
+        "fields": ["uid", "name", "dob", "nation", "role", "foot", "height", "caps", "worth", "squad", "shirt"], "clubs": defaultdict(list), "free": []}
+    known_looks = {people[k]["uid"] for k in looks}
     for p in sorted(people.values(), key=lambda p: (-p["worth"], p["uid"])):
-        row = [p["uid"], p["name"], p["dob"], p["nation"], p["role"] or p["group"], p["foot"], p["height"], p["caps"], p["worth"], int(p["squad"])]
-        if p["club"]: out["clubs"][p["club"]].append(row)
+        row = [p["uid"], p["name"], p["dob"], p["nation"], p["role"] or p["group"], p["foot"], p["height"], p["caps"], p["worth"], int(p["squad"]), shirts.get(p["uid"], 0) if p["club"] else 0]
+        # Eighteen places and some cover are enough for a club.
+        if p["club"] and (len(out["clubs"][p["club"]]) < 24 or p["squad"] or p["uid"] in known_looks or (p["role"] == "GK" and sum(q[4] == "GK" for q in out["clubs"][p["club"]]) < 2)): out["clubs"][p["club"]].append(row)
         elif p["squad"]: out["free"].append(row)
     out["clubs"] = dict(sorted(out["clubs"].items()))
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("]],", "]],\n").replace("],[", "],\n[")
     (HERE / "data/squads.json").write_text(text + "\n")
-    faces = {people[k]["uid"]: {f: v for f, v in look.items() if f not in ("role", "worth")} for k, look in looks.items()}
+    listed = {row[0] for rows in [*out["clubs"].values(), out["free"]] for row in rows}
+    faces = {people[k]["uid"]: {f: v for f, v in look.items() if f not in ("role", "worth")} for k, look in looks.items() if people[k]["uid"] in listed}
     lines = ",\n".join(json.dumps(uid) + ":" + json.dumps(look, separators=(",", ":")) for uid, look in sorted(faces.items()))
     (HERE / "data/looks.json").write_text("{\n" + lines + "\n}\n")
     print(f"{len(faces)} described looks. Not in the tables: {', '.join(missing) or 'none'}")
@@ -163,27 +174,37 @@ def main(cup, market=None):
 
 
 def merge_market(people, folder, club):
-    names = {}
-    for c in table(folder / "clubs.csv"): names[c["club_id"]] = c["name"]
-    for r in table(folder / "players.csv"):
-        dob = (r.get("date_of_birth") or "")[:10]
-        if not dob or int(r.get("last_season") or 0) < 2025: continue
-        key = (dob, plain(r["name"]).split()[-1] if plain(r["name"]) else "")
-        where = club(names.get(r["current_club_id"], "")) or club(r.get("current_club_name", ""))
-        value = float(r.get("market_value_in_eur") or 0)
+    """Adds every active player of a club in the game, and fills in what the cup
+    squads lack. Club names are paired by hand in tools/market_clubs.json."""
+    pairs = json.loads((HERE / "tools/market_clubs.json").read_text())
+    born = defaultdict(list)
+    for key, p in people.items(): born[p["dob"]].append(key)
+    rows = [r for r in table(folder / "players.csv") if int(r["last_season"] or 0) >= 2025 and r["date_of_birth"]]
+    for r in rows:
+        dob = r["date_of_birth"][:10]
+        name = r["name"].strip()
+        words = {w for w in plain(name).split() if len(w) > 2}
+        where = pairs.get(r["current_club_name"]) or club(r["current_club_name"])
+        value = float(r["market_value_in_eur"] or 0)
         age = 2026 - int(dob[:4]) - (dob[5:] > "08-01")
-        fine = FINE.get(r.get("sub_position", ""), "")
-        foot = {"left": "Left", "right": "Right", "both": "Right"}.get(r.get("foot", ""), "")
-        p = people.get(key)
-        if p is None:
-            if not where: continue
-            nation = r.get("country_of_citizenship") or r.get("country_of_birth") or ""
-            p = people[key] = {"uid": "tm-" + r["player_id"], "name": r["name"], "dob": dob, "nation": NATIONS.get(nation, nation), "club": where, "group": "MID",
-                "role": "", "foot": "", "height": 0, "caps": int(float(r.get("international_caps") or 0)), "worth": 0, "squad": False}
-        if where: p["club"] = where
-        p["role"] = fine or p["role"]
-        p["foot"] = foot or p["foot"]
-        p["height"] = p["height"] or int(float(r.get("height_in_cm") or 0))
+        nation = r["country_of_citizenship"] or r["country_of_birth"]
+        nation = NATIONS.get(nation, nation)
+        height = int(float(r["height_in_cm"] or 0))
+        # The same birth date and a shared name, or the same date, club and country.
+        near = [k for k in born[dob] if words & {w for w in plain(people[k]["name"]).split() if len(w) > 2}]
+        near = near or [k for k in born[dob] if where and people[k]["club"] == where and people[k]["nation"] == nation]
+        if near:
+            p = people[near[0]]
+        else:
+            if not where or age > 41: continue
+            key = (dob, "tm" + r["player_id"])
+            p = people[key] = {"uid": "tm-" + r["player_id"], "name": name, "dob": dob, "nation": nation, "club": where, "group": "MID", "role": "", "foot": "",
+                "height": 0, "caps": int(float(r["international_caps"] or 0)), "worth": 0, "squad": False}
+        # A newer club outside the game takes the player off the club lists.
+        if r["current_club_name"]: p["club"] = where
+        p["role"] = FINE.get(r["sub_position"], "") or p["role"]
+        p["foot"] = {"left": "Left", "right": "Right", "both": "Right"}.get(r["foot"], "") or p["foot"]
+        p["height"] = p["height"] or height
         if value: p["worth"] = worth(value, age)
 
 

@@ -56,7 +56,8 @@
 ## Real players and the creator (0.10.0)
 
 - New careers use squad lists from July 2026. Real players keep their club, birth date, nation and height. Ratings, potential, contracts and results are simulated.
-- National teams with a published squad pick from it. Members whose club is not in the game still play for their country. Invented players can break in from the second season.
+- Established real players keep their place against free agents and graduates until they retire.
+- National teams with a published squad pick from it. Other countries use their best real club players. Members whose club is not in the game still play for their country. Invented players can break in from the second season.
 - The real players page sorts by estimated rating, filters by league and searches player, club or country without needing accents.
 - The player creator changes the figure as you step. Keyboard, mouse and controller reach every option. Position, stage, nation and foot are fixed once a career has started.
 - Careers from older versions keep their squads and looks.

@@ -2,7 +2,8 @@
 
 Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa llvmpipe, a software renderer, at 1920 × 1080. All 51 suites passed headlessly with isolated saves and no logged errors, as did four world data checks and two registration checks.
 
-- New suites: `control` covers first touch, tackles, calls and led passes. `creator` steps through every option and slider, types shirt numbers, saves, reloads and repairs damaged values. `squads` checks that each real player appears once, that described looks use existing styles, national sides, search and 23 or more takeovers.
+- A new career with 5,331 real players starts in 0.2 seconds, saves in 0.05 and loads in 0.2 on this machine. The save grows by about a tenth.
+- New suites: `control` covers first touch, tackles, calls and led passes. `creator` steps through every option and slider, types shirt numbers, saves, reloads and repairs damaged values. `squads` checks that each real player appears once, that described looks use existing styles, national sides, search and 19 takeovers from different clubs.
 - Changed suites: `registered` and `identities` follow the new squad lists. `graduates` no longer expects real players over 34 to be there two seasons later, because players retire after 36.
 - Ball behaviour, three two-minute matches a run with a randomly running player: losses by the dribbler's own touch fell from 17–26 a match to 0.7–3.7, pass completion rose from 51–62% to 77–90%, answered calls rose from 18–32% to 39–77%. Goals stayed at 0.7–3.0 a match.
 - Saves: careers from 0.6.9, 0.7.0, 0.8.4 and 0.9.0 opened, advanced a round, opened the main pages and started a match. Careers made here opened in 0.8.4 and 0.9.0 and did the same.

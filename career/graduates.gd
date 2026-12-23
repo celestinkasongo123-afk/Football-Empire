@@ -1,4 +1,5 @@
 extends RefCounted
+const Registry = preload("res://career/registrations.gd")
 const Pool = preload("res://career/prospects.gd")
 
 # Continue the home division's youth development after the user's promotion.
@@ -30,7 +31,7 @@ static func finish(c):
 			if p.age!=17 or p.apps<5: continue
 			for i in range(11,squad.size()):
 				var old = squad[i]
-				if old.has("uid") or (old.has("graduate") and old.age<=23) or old.id==10: continue
+				if Registry.settled(old) or (old.has("graduate") and old.age<=23) or old.id==10: continue
 				if c.Legacy.role(p.position)!=c.Legacy.role(old.position): continue
 				var score = p.rating+.4*p.potential+.2*(p.goals+p.assists)-.25*old.rating+.1*old.age
 				if score>value:

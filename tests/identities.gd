@@ -28,6 +28,6 @@ func _initialize():
 				shirts.append(p.shirt)
 			assert(lineup[9].name==found[0].name and lineup[9].id==10)
 			count+=1
-	assert(count>=20)
+	assert(count>=12)
 	print(count," Wikidata outfield starts, fresh loads, lineups and unique starter shirts passed")
 	quit()

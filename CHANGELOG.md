@@ -12,7 +12,8 @@ Faces and hair
 - Ten skin shades, fifteen hair colours, dyed tips, neck tattoos and arm tattoos.
 
 Real players
-- New careers place 768 real players at 246 clubs and 48 countries field their published World Cup 2026 squads. 443 players have a described look.
+- New careers place about 5,300 real players at their clubs, with real squads for almost every top-flight club in 17 countries. 48 countries field their published World Cup 2026 squads and others, such as Italy and Nigeria, pick their best club players. 634 players have a described look.
+- Fringe real players can be released or replaced. Established ones stay until they move or retire.
 - A player browser with search and league filter lets you take over any outfield player.
 
 Creator
