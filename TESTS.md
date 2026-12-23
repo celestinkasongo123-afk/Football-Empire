@@ -1,3 +1,25 @@
+# Verification for 0.11.0
+
+Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa llvmpipe, a software renderer, at 1920 × 1080. All 54 suites passed headlessly with isolated saves and no logged errors, as did the world and registration data checks.
+
+- New suites: `season_kits` checks contrast, one idea per shirt, sponsor contracts and exclusivity for all 442 clubs over eight seasons, plus the launch screen. `play_styles` checks club reputations, the defensive line, counter-pressing, goalkeeper passes, the shout to shoot and the Tactics page. `replays` checks that a replay leaves the match untouched, the net, near misses, skipping and the setting.
+- Changed suites: `roles_test`, `gameplay6`, `match_test` and `flow` follow the corrected positions, the Tactics page and automatic replays.
+- Goalkeepers, 240 catches in running matches: passes straight to an opponent fell from 7 to 0, possession lost within five seconds of the release from 23 to 19. They now hold the ball for 1.7 seconds on average instead of 0.4.
+- Play styles, five two-minute matches each against a balanced side: Tiki-taka 54% possession and 36 passes, Route one 40% and 24, Gegenpressing keeps its back line 14 metres and Park the bus 28 metres inside its own half, matches against Park the bus had 1.4 goals. The sample is too small to rank the styles by results.
+- Player Career matches with a scripted player: pass completion stayed at 83%, answered calls were 74% against 58% before in six matches each.
+- Saves: careers from 0.6.9, 0.7.0, 0.8.4, 0.9.0 and 0.10.0 opened, advanced a round, opened the main pages and started a match. Careers made here opened in 0.8.4, 0.9.0 and 0.10.0 and did the same.
+- `tests/package.sh` built the Windows x64 executable, verified the ZIP and ran a 22-player match from the extracted pack in Linux Godot.
+
+Rendering cost at the Bernabéu at night on the software renderer, 10 frames per preset. These numbers compare the two versions only and do not predict performance on a graphics card.
+
+| Preset | 0.10.0 | 0.11.0 | Draw calls | Triangles | Video memory |
+|---|---:|---:|---:|---:|---:|
+| Low | 7.09 FPS | 6.95 FPS | 213 → 217 | 0.26M → 0.26M | 161 → 166 MB |
+| Medium | 2.02 FPS | 1.83 FPS | 272 → 280 | 0.53M → 0.55M | 195 → 200 MB |
+| High | 1.76 FPS | 1.67 FPS | 274 → 290 | 0.55M → 0.60M | 227 → 232 MB |
+
+Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.10.0
 
 Godot 4.7.2 on Linux, four CPU cores, 15 GB RAM. Rendering used Mesa llvmpipe, a software renderer, at 1920 × 1080. All 51 suites passed headlessly with isolated saves and no logged errors, as did four world data checks and two registration checks.

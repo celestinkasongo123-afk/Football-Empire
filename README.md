@@ -2,6 +2,12 @@
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
+**New kits every season** — A launch screen shows your club's home, away and third shirt, where the colours come from and who sponsors them. Open it again with Kits on the career hub. Managers choose between three offers when a sponsor deal runs out.
+
+**Play styles** — Every club plays its own way, from Tiki-taka to Park the bus and Gegenpressing. Managers choose theirs under Tactics on the career hub, for one match before kick-off or in the pause menu.
+
+**Replays** — Goals, big saves and near misses are shown again. Press Pass to skip one. Settings → Matchday → Replays limits them to goals or turns them off.
+
 **League colours** — Career pages and the score display take the colours of the current league or tournament. Kick Off uses the home team's league.
 
 **Academy career** — Create a player with the Prospect entry to start at 16. The large tile on Central plays the next U18 match, or an U18 international in rounds 3, 9 and 15. Open Academy progress for mentors, the first team trial, table, fixtures, squads, Golden Boot and graduates. Six appearances, 12 merit and 45 trust bring a first team offer. You can also stay and graduate at 18. Finish in the top four with three rounds left to enter the Academy Cup.
