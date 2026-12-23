@@ -88,9 +88,14 @@ const SHADES = {"White":"f7f8fc","Cream":"f3ead2","Silver":"c4cad4","Grey":"8b95
 	"Salmon":"fb8b7a","Coral":"ff6257","Pink":"f59cc0","Hot pink":"ee2f86","Red":"d8152c","Crimson":"b3102f","Burgundy":"7a1530","Purple":"5c2a94","Lilac":"c3aae6","Brown":"5d3a26","Bronze":"a1683a","Sand":"dcc49a"}
 const DESIGNS = {"rails":"Stripes","sash":"Sash","halves":"Halves","check":"Checks","pinstripe":"Pinstripes","arrows":"Arrows","racing":"Racing bands","fade":"Fade","quarters":"Quarters","ribs":"Hoops",
 	"chevron":"Chevron","fadestripes":"Fading stripes","bolts":"Lightning","shards":"Facets","waves":"Waves","centre":"Centre stripe","brush":"Brush strokes","diamonds":"Diamonds","dots":"Halftone",
-	"contours":"Contour lines","shoulders":"Shoulder blocks","flash":"Side flashes","twin":"Chest band","marble":"Marble","splitfade":"Diagonal fade","trio":"Three lines","hoopfade":"Fading hoops","clean":"Classic","hooped":"Hoops"}
-const TONAL = ["shards","waves","contours","dots","marble","diamonds","pinstripe","brush","bolts","arrows","fade","check","rails","ribs","clean"]
-const BOLD = ["sash","halves","fadestripes","bolts","shards","waves","brush","diamonds","dots","shoulders","flash","trio","hoopfade","splitfade","marble","arrows","fade","centre","twin","quarters"]
+	"contours":"Contour lines","shoulders":"Shoulder blocks","flash":"Side flashes","twin":"Chest band","marble":"Marble","splitfade":"Diagonal fade","trio":"Three lines","hoopfade":"Fading hoops","clean":"Classic","hooped":"Hoops","splinters":"Shards of light","pixels":"Pixel stripes","beam":"Light beam","panels":"Overlapping panels"}
+# One idea per shirt. Quiet designs are a second tone of the shirt and leave room
+# for contrast sleeves, piping or cuffs. Loud ones and single features do not.
+const TONAL = ["splinters","panels","shards","waves","contours","dots","splinters","diamonds","pinstripe","bolts","arrows","fade","rails","ribs","clean","clean"]
+const BOLD = ["sash","halves","fadestripes","splinters","splinters","shards","waves","diamonds","shoulders","flash","trio","hoopfade","pixels","beam","centre","twin","quarters","bolts","rails","hooped"]
+const FEATURES = ["sash","halves","quarters","fadestripes","shoulders","flash","trio","hoopfade","pixels","beam","centre","twin","rails","hooped","check"]
+# Shirts here carry prints on both arms and the shoulders as well.
+const BUSY = ["br","ar","mx","co"]
 
 static func shade(tone: Color) -> String:
 	var best := ""
@@ -130,76 +135,123 @@ static func makers() -> Array:
 	_shopfront()
 	return trade.makers
 
-## A brand for this club. Some brands only advertise at home, so they are more
-## likely to be found there.
-static func _brand_for(id: int, rng: RandomNumberGenerator, not_these: Array) -> int:
-	_shopfront()
-	var land := key_of(id).get_slice(".",0)
-	var pool := []
-	for i in trade.brands.size():
-		if i in not_these: continue
-		var home: Array = trade.brands[i].home
-		if home.is_empty(): pool.append(i)
-		elif land in home: pool.append_array([i,i,i])
-	return pool[rng.randi()%pool.size()]
+# ---- shirt sponsors ----
+#
+# Every country keeps a book of deals, filled in season by season. Big businesses
+# back several clubs but only one in a league. Local companies back one club.
+static var book := {}
+static var book_key := ""
 
-## The shirt deal in force: brand, first and last season, and the brand before.
+static func _land(id: int) -> String:
+	return key_of(id).get_slice(".",0)
+
+static func _clubs_of(land: String) -> Array:
+	return range(36) if land=="fiction" else range(36,Universe.keys.size()).filter(func(id): return Universe.keys[id].get_slice(".",0)==land)
+
+static func _pools(land: String) -> Array:
+	_shopfront()
+	var big := []
+	var small := []
+	for i in trade.brands.size():
+		var row: Dictionary = trade.brands[i]
+		if row.big: big.append(i)
+		# A local company belongs to the first country on its list.
+		elif row.home[0]==land or land=="fiction" and row.home[0]=="en": small.append(i)
+	return [big,small]
+
+static func fame(id: int) -> int:
+	return int(_palette(id).get("fame",30))
+
+static func _ledger(land: String, year: int) -> Array:
+	var stamp := str(signings)
+	if stamp!=book_key:
+		book.clear()
+		sets.clear()
+		book_key = stamp
+	if not book.has(land): book[land] = {"clubs":_clubs_of(land),"pools":_pools(land),"years":[]}
+	var page: Dictionary = book[land]
+	while page.years.size()<year: page.years.append(_season_deals(page,page.years.size()+1))
+	return page.years
+
+static func _season_deals(page: Dictionary, year: int) -> Dictionary:
+	var past: Dictionary = page.years.back() if year>1 else {}
+	var out := {}
+	var taken := {}	# local brands in use
+	var league := {}	# league to its big brands
+	var open := []
+	var keep := func(id: int, terms: Dictionary):
+		out[id] = terms
+		if trade.brands[terms.brand].big:
+			var n: int = Universe.locate(id)
+			if not league.has(n): league[n] = {}
+			league[n][terms.brand] = true
+		else: taken[terms.brand] = true
+	# Running deals and signings by a manager come first, then renewals.
+	for id in page.clubs:
+		var row = signings.get(key_of(id),[]).filter(func(r): return int(r[0])==year)
+		var old: Dictionary = past.get(id,{})
+		if not row.is_empty():
+			var same: bool = old.get("brand",-1)==int(row[0][1])
+			keep.call(id,{"brand":int(row[0][1]),"since":old.since if same else year,"until":year+int(row[0][2])-1,"before":old.get("before",-1) if same else old.get("brand",-1),"signed":year})
+		elif not old.is_empty() and old.until>=year: keep.call(id,old)
+		else: open.append(id)
+	for id in open.duplicate():
+		var old: Dictionary = past.get(id,{})
+		var rng := _dice("%s renews %d"%[key_of(id),year])
+		if old.is_empty() or rng.randf()>=.32: continue
+		keep.call(id,old.merged({"until":year+rng.randi_range(1,3),"signed":year},true))
+		open.erase(id)
+	# The best known clubs choose first.
+	open.sort_custom(func(a,b): return fame(a)>fame(b) if fame(a)!=fame(b) else a<b)
+	for id in open:
+		var rng := _dice("%s signs %d"%[key_of(id),year])
+		var before: int = past.get(id,{}).get("brand",-1)
+		var rivals: Dictionary = league.get(Universe.locate(id),{})
+		var big: Array = page.pools[0].filter(func(i): return i!=before and not rivals.has(i))
+		var small: Array = page.pools[1].filter(func(i): return i!=before and not taken.has(i))
+		var pool: Array = big if not big.is_empty() and (small.is_empty() or rng.randf()<clampf((fame(id)-28)/50.0,.05,.96)) else small
+		keep.call(id,{"brand":pool[rng.randi()%pool.size()],"since":1-rng.randi_range(0,3) if year==1 else year,"until":rng.randi_range(1,4) if year==1 else year+rng.randi_range(1,4),"before":before,"signed":year})
+	return out
+
+## The shirt deal in force: brand, first and last season, the brand before and
+## the season in which it was signed or extended.
 static func deal(id: int, year := season) -> Dictionary:
-	var rng := _dice(key_of(id)+" sponsor")
-	var now := {"brand":_brand_for(id,rng,[]),"since":1-rng.randi_range(0,3),"until":rng.randi_range(1,4),"before":-1,"signed":1}
-	var rows: Array = signings.get(key_of(id),[])
-	for row in rows:
-		if row[0]>year: break
-		if row[0]>1 or rows.size()>0:
-			var last: int = deal_before(id,row[0],rows).brand
-			now = {"brand":int(row[1]),"since":int(row[0]),"until":int(row[0]+row[2]-1),"before":last if last!=int(row[1]) else -1,"signed":int(row[0])}
-			rng = _dice("%s %d"%[key_of(id),row[0]])
-	while now.until<year:
-		var start: int = now.until+1
-		var length := rng.randi_range(2,5)
-		# About a third of all deals are extended.
-		if rng.randf()<.32:
-			now.until += length
-			now.signed = start
-		else: now = {"brand":_brand_for(id,rng,[now.brand]),"since":start,"until":start+length-1,"before":now.brand,"signed":start}
-	return now
+	return _ledger(_land(id),year)[year-1][id]
 
 ## Offers a manager can choose from in the season a shirt deal runs out: the
-## present sponsor and two others, as brand, seasons and payment.
+## present sponsor and two others that are free, as brand, seasons and payment.
 static func proposals(id: int, year: int, strength: float) -> Array:
 	var rows: Array = signings.get(key_of(id),[])
 	if year<2 or rows.any(func(row): return int(row[0])==year) or deal(id,year).signed!=year: return []
 	var rng := _dice("%s offers %d"%[key_of(id),year])
-	var present: int = deal(id,year-1).brand
-	var picks := [present]
-	while picks.size()<3: picks.append(_brand_for(id,rng,picks))
+	var deals: Dictionary = _ledger(_land(id),year)[year-1]
+	var pools: Array = book[_land(id)].pools
+	var home: int = Universe.locate(id)
+	var busy := deals.keys().filter(func(other): return other!=id and (Universe.locate(other)==home or not trade.brands[deals[other].brand].big)).map(func(other): return deals[other].brand)
+	var picks := [deal(id,year-1).brand]
+	for pool in [pools[0],pools[1] if fame(id)<60 else pools[0]]:
+		var free: Array = pool.filter(func(i): return i not in busy and i not in picks)
+		picks.append(free[rng.randi()%free.size()])
 	var out := []
 	var worth := pow(maxf(strength-45,6.0)/40.0,2.0)*9000000
 	for i in 3:
 		var length: int = [2,1,4][(i+rng.randi()%3)%3]
-		out.append({"brand":picks[i],"seasons":length,"payment":50000*roundi(worth*(.55+.18*length)*rng.randf_range(.82,1.22)/50000)})
+		var size := 1.12 if trade.brands[picks[i]].big else .82
+		out.append({"brand":picks[i],"seasons":length,"payment":50000*maxi(1,roundi(worth*size*(.55+.18*length)*rng.randf_range(.85,1.2)/50000))})
 	return out
 
 ## The printed logo, white on black. Draw it with an additive material.
 static func logo(index: int) -> AtlasTexture:
-	return _print(brand(index).rect)
+	return _print(brand(index).rect,brand(index).sheet)
 
 static func maker_logo(index: int) -> AtlasTexture:
-	return _print(makers()[posmod(index,6)].rect)
+	return _print(makers()[posmod(index,6)].rect,0)
 
-static func _print(rect: Array) -> AtlasTexture:
+static func _print(rect: Array, sheet: int) -> AtlasTexture:
 	var out := AtlasTexture.new()
-	out.atlas = load("res://art/sponsors.png")
+	out.atlas = load("res://art/sponsors_%d.png"%sheet)
 	var size := out.atlas.get_size()
 	out.region = Rect2(rect[0]*size.x,rect[1]*size.y,rect[2]*size.x,rect[3]*size.y)
-	return out
-
-static func deal_before(id: int, year: int, rows: Array) -> Dictionary:
-	var kept := signings
-	signings = signings.duplicate()
-	signings[key_of(id)] = rows.filter(func(row): return row[0]<year)
-	var out := deal(id,year-1)
-	signings = kept
 	return out
 
 ## Seasons, first to last, in which this club wears its kit maker.
@@ -215,15 +267,53 @@ static func maker_of(id: int, year: int) -> int:
 static func _tone_on(shirt: Color, amount := 1.0) -> Color:
 	return shirt.lerp(Color("0a0c18") if shirt.get_luminance()>.30 else Color.WHITE,(.15 if shirt.get_luminance()>.30 else .13)*amount)
 
+static func _reads(a: Color, b: Color) -> float:
+	var x := a.srgb_to_linear().get_luminance()+.05
+	var y := b.srgb_to_linear().get_luminance()+.05
+	return maxf(x,y)/minf(x,y)
+
 static func _finish(kit: Dictionary, rng: RandomNumberGenerator, second: Color, third: Color) -> void:
-	kit.cuff = [0,1,2,3][rng.randi()%4]
-	kit.piping = [0,0,1,2][rng.randi()%4]
-	kit.weave = rng.randi()%6 if kit.pattern in ["clean","flash","shoulders","trio","centre","twin"] else 0
-	kit.accent = third
-	kit.collar = [second,second,kit.shirt,third][rng.randi()%4]
-	kit.gauge = [.052,.064,.078,.094,.118][rng.randi()%5]
-	kit.cut = rng.randi()%5
 	kit.trim = second
+	kit.accent = third
+	kit.gauge = [.058,.066,.078,.092,.108][rng.randi()%5]
+	kit.collar = [second,second,third,kit.shirt][rng.randi()%4]
+	kit.neck = [0,0,1,2,2][rng.randi()%5]
+	if kit.neck>0 and distance(kit.collar,kit.shirt)<.3: kit.collar = second
+	kit.loud = kit.pattern in FEATURES and kit.pattern not in ["trio","flash","shoulders","twin","centre","beam"] and distance(kit.weave_ink,kit.shirt)>.35
+	if kit.loud or kit.pattern in ["centre","beam","sash","shoulders"]: kit.neck = [0,2][rng.randi()%2]
+	if kit.pattern in ["centre","beam"]: kit.gauge = [.070,.080,.090][rng.randi()%3]
+	if kit.pattern=="splinters":
+		kit.gauge = [.078,.092,.108][rng.randi()%3]
+		# Light always, so the shards never look like cracks.
+		kit.weave_ink = kit.shirt.lerp(Color.WHITE,.62) if kit.shirt.get_luminance()<.72 else kit.shirt.lerp(second,.22)
+	kit.piping = 0
+	kit.weave = 0
+	kit.raglan = false
+	kit.cuff = [1,2,3][rng.randi()%3]
+	if kit.pattern in FEATURES:
+		# The design does the talking.
+		kit.cut = [0,0,3][rng.randi()%3]
+		kit.cuff = [1,2][rng.randi()%2]
+	else:
+		kit.cut = rng.randi()%5
+		if kit.pattern=="clean": kit.weave = rng.randi_range(1,5)
+		if distance(kit.arms,kit.shirt)<.05:
+			match rng.randi()%4:
+				0: kit.piping = 1
+				1: kit.piping = 2
+				2:
+					kit.arms = second
+					kit.raglan = rng.randf()<.6
+	if kit.raglan and kit.neck==1: kit.neck = 2
+	# Print in a club colour or gold when it reads well, like many real shirts.
+	var inks := [third,second,Color("d6ae4e"),Color("f7f8fc"),Color("0d0e14")]
+	if rng.randf()<.45: inks = [second,third,Color("f7f8fc"),Color("0d0e14")]
+	kit.print = inks[-1]
+	for tone in inks:
+		if _reads(tone,kit.shirt)>=3.4:
+			kit.print = tone
+			break
+	if _reads(kit.print,kit.shirt)<3.0: kit.print = Color("f7f8fc") if kit.shirt.get_luminance()<.45 else Color("0d0e14")
 
 static func _home(id: int, year: int) -> Dictionary:
 	var data := _palette(id)
@@ -237,9 +327,9 @@ static func _home(id: int, year: int) -> Dictionary:
 	var third := second
 	if data.past.size()>0 and rng.randf()<.40: third = Color(data.past[rng.randi()%data.past.size()])
 	match layout:
-		"stripes": kit.pattern = ["rails","rails","rails","fadestripes"][rng.randi()%4]
+		"stripes": kit.pattern = ["rails","rails","rails","pixels","fadestripes"][rng.randi()%5]
 		"hoops": kit.pattern = ["hooped","hooped","hooped","hoopfade"][rng.randi()%4]
-		"centre": kit.pattern = ["centre","centre","trio"][rng.randi()%3]
+		"centre": kit.pattern = ["centre","centre","beam","beam"][rng.randi()%4]
 		"halves","sash","check","quarters","pinstripe": kit.pattern = layout
 		"band","chevron": kit.pattern = "twin"
 		_:
@@ -250,7 +340,12 @@ static func _home(id: int, year: int) -> Dictionary:
 				kit.pattern = ["flash","shoulders","pinstripe","trio"][rng.randi()%4]
 				kit.weave_ink = second
 	_finish(kit,rng,second,third)
-	if kit.pattern in ["rails","fadestripes","hooped","hoopfade"] and layout!="plain": kit.piping = 0
+	if layout=="sleeves": kit.raglan = kit.pattern not in FEATURES and rng.randf()<.35
+	if layout=="stripes" and rng.randf()<.35:
+		# Plain shoulders in the darker club colour frame the stripes.
+		kit.arms = (shirt if shirt.get_luminance()<second.get_luminance() else second).lerp(Color("0a0c18"),.5)
+		kit.raglan = true
+	if kit.raglan and kit.neck==1: kit.neck = [0,2][rng.randi()%2]
 	if layout=="hoops":
 		kit.gauge = [.070,.078,.088][rng.randi()%3]
 		kit.cuff = 1
@@ -305,11 +400,11 @@ static func _change(id: int, year: int, index: int, taken: Array) -> Dictionary:
 	else:
 		kit.pattern = BOLD[rng.randi()%BOLD.size()]
 		# Strong prints use the trim colour, or a deep second tone.
-		kit.weave_ink = second if roll>.70 or kit.pattern in ["sash","halves","quarters","trio","centre","twin","flash","shoulders"] else _tone_on(shirt,2.6)
-		if kit.pattern in ["halves","quarters"] and rng.randf()<.7: kit.weave_ink = _tone_on(shirt,3.0)
+		var solid: bool = kit.pattern in ["sash","trio","centre","beam","twin","flash","shoulders"]
+		kit.weave_ink = second if solid or roll>.72 and kit.pattern in ["rails","hooped","fadestripes","pixels","hoopfade"] else _tone_on(shirt,2.2)
+		if kit.pattern in ["halves","quarters"]: kit.weave_ink = _tone_on(shirt,2.6)
 	_finish(kit,rng,second,third)
 	if kit.pattern in ["halves","quarters"]: kit.trim = kit.weave_ink
-	if rng.randf()<.16 and kit.pattern in TONAL: kit.arms = second
 	if year==1 and pick[1]=="now":
 		var real: Array = data.now[index-1]
 		kit.shorts = Color(real[2]) if real[2]!="" else shirt
@@ -321,7 +416,8 @@ static func _change(id: int, year: int, index: int, taken: Array) -> Dictionary:
 
 ## Home, away and third kit of a club for one season.
 static func season_set(id: int, year := season) -> Array:
-	var name := "%d %d %s"%[id,year,str(signings.get(key_of(id),""))]
+	_ledger(_land(id),year)
+	var name := "%d %d"%[id,year]
 	if sets.has(name): return sets[name]
 	var home := _home(id,year)
 	var away := _change(id,year,1,[home.shirt])
@@ -329,9 +425,12 @@ static func season_set(id: int, year := season) -> Array:
 	var out := [home,away,third]
 	var terms := deal(id,year)
 	var arm := _dice("%s arm %d"%[key_of(id),(year+hash(key_of(id))%3)/3])
-	var small := _brand_for(id,arm,[terms.brand]) if arm.randf()<.6 else -1
+	var busy := _land(id) in BUSY
+	var big: Array = _pools(_land(id))[0].filter(func(i): return i!=terms.brand)
+	var small: int = big[arm.randi()%big.size()] if arm.randf()<clampf(fame(id)/80.0+(.3 if busy else .0),.15,.95) else -1
+	var extra: int = big[arm.randi()%big.size()] if busy and arm.randf()<.6 else -1
 	for i in 3:
-		out[i].merge({"club":id,"sponsor":terms.brand,"arm_sponsor":small,"maker":maker_of(id,year),"season":year})
+		out[i].merge({"club":id,"sponsor":terms.brand,"arm_sponsor":small,"arm_both":busy,"shoulder_sponsor":extra if extra!=small and not out[i].raglan and out[i].pattern!="shoulders" and not out[i].loud else -1,"maker":maker_of(id,year),"season":year})
 		if id>=36: out[i].badge_id = id
 	if sets.size()>1600: sets.clear()
 	sets[name] = out

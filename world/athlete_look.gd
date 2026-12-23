@@ -124,7 +124,7 @@ const ACCENTS := ["e9edf5","15161f","15161f","f7f4ea","0b1a3a","ffffff"]
 # In the order the kit shader numbers them.
 const PATTERNS := ["chevron","yoke","sleeves","stripe","band","hoops","plain",
 	"rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs",
-	"fadestripes","bolts","shards","waves","centre","brush","diamonds","dots","contours","shoulders","flash","twin","marble","splitfade","trio","hoopfade","clean","hooped"]
+	"fadestripes","bolts","shards","waves","centre","brush","diamonds","dots","contours","shoulders","flash","twin","marble","splitfade","trio","hoopfade","clean","hooped","splinters","pixels","beam","panels"]
 const STRIPS := ["rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
 const CONTRAST_SLEEVES := ["yoke","sleeves","racing","quarters"]
 
@@ -571,16 +571,28 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 	var field := trim if contrast(shirt,trim) > 1.6 else Color("f4c542")
 	material.set_shader_parameter("crest",shirt.lerp(Color.BLACK,.18))
 	material.set_shader_parameter("crest_ink",field)
-	material.set_shader_parameter("brands",image("res://art/sponsors.png"))
+	material.set_shader_parameter("brands",image("res://art/sponsors_0.png"))
 	material.set_shader_parameter("maker",_rect(kit.maker_rect))
 	material.set_shader_parameter("badge",stamp_rect("badge%d"%posmod(club,4)))
 	material.set_shader_parameter("emblem",stamp_rect("emblem%d"%posmod(club/4+club,4)))
 	if club >= 0:
 		var r := _rect(kit.sponsor_rect)
 		material.set_shader_parameter("sponsor",r)
+		material.set_shader_parameter("sponsor_sheet",image("res://art/sponsors_%d.png"%int(kit.get("sponsor_sheet",0))))
 		# As wide as the chest allows, but no taller than two lines of print.
-		var size := Vector2(.240,.240*r.w/r.z)
-		if size.y > .074: size *= .074/size.y
+		var size := Vector2(.262,.262*r.w/r.z)
+		if size.y > .080: size *= .080/size.y
+		if kit.has("weave_ink"):
+			material.set_shader_parameter("season_kit",true)
+			for key in ["loud","raglan","neck","arm_both"]: material.set_shader_parameter(key,kit.get(key,0 if key == "neck" else false))
+			material.set_shader_parameter("badge_x",.104 if kit.pattern in ["centre","beam"] else .076)
+			if kit.has("keyline"): material.set_shader_parameter("keyline",kit.keyline)
+		if kit.has("shoulder_rect"):
+			var mini_brand := _rect(kit.shoulder_rect)
+			var wide := Vector2(.052,.052*mini_brand.w/mini_brand.z)
+			if wide.y > .020: wide *= .020/wide.y
+			material.set_shader_parameter("shoulder_brand",mini_brand)
+			material.set_shader_parameter("shoulder_size",wide)
 		material.set_shader_parameter("sponsor_size",size)
 		if kit.has("arm_rect"):
 			var small := _rect(kit.arm_rect)
@@ -616,6 +628,14 @@ static func emboss(material: ShaderMaterial, mark) -> void:
 	material.set_shader_parameter("mark_rect",Vector4(sheet_rect.position.x,sheet_rect.position.y,sheet_rect.size.x,sheet_rect.size.y))
 	var whole: Vector2 = mark.get_size()
 	material.set_shader_parameter("mark_size",whole/maxf(whole.x,whole.y))
+
+static func collar_material(base: Color, line: Color, lines: int) -> ShaderMaterial:
+	var material := shader("collar")
+	material.set_shader_parameter("cloth",image("res://art/cloth.png"))
+	material.set_shader_parameter("base",base)
+	material.set_shader_parameter("line",line)
+	material.set_shader_parameter("lines",lines)
+	return material
 
 static func headband_material(tone: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

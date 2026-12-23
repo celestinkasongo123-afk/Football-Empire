@@ -497,6 +497,39 @@ class People:
         colour = np.stack([np.array(shade), np.ones(len(verts)), np.ones(len(verts)), np.ones(len(verts))], -1)
         writer.mesh(key, verts, normal, tri, np.array(uv), color=colour)
 
+    def polo(self, writer, key, collar):
+        """A fold-down collar that follows the neck of the shirt and opens at the
+        front. Red runs from the fold to the free edge, for the trim lines."""
+        b = self.body
+        n = len(collar.verts) // 6
+        ring = collar.verts[:n]
+        centre = ring.mean(0)
+        around = np.arctan2(ring[:, 0] - centre[0], -(ring[:, 2] - centre[2]))
+        # Even steps from one side of the opening round the back to the other.
+        order = np.argsort(around)
+        steps = np.linspace(.15, 2 * np.pi - .15, 53)
+        at = np.where(steps > np.pi, steps - 2 * np.pi, steps)
+        wrap = lambda k: np.interp(at, np.concatenate([around[order] - 2 * np.pi, around[order], around[order] + 2 * np.pi]), np.tile(ring[order, k], 3))
+        base = np.stack([wrap(0), wrap(1), wrap(2)], -1)
+        out = np.stack([np.sin(at), np.zeros_like(at), -np.cos(at)], -1)
+        # Longer points at the front, a shallower leaf at the back.
+        front = np.clip((np.abs(np.abs(at)) < 1.2) * (1 - np.abs(at) / 1.2), 0, 1) ** .8
+        leaf = .034 + .020 * front
+        lean = np.stack([np.sign(np.sin(at)) * .30 * front, -np.ones_like(at), np.zeros_like(at)], -1)
+        up = np.array([0, 1., 0])
+        rows = [base + out * .002 + up * .006, base + out * .001 + up * .022, base + out * .003 + up * .0295, base + out * .009 + up * .0300]
+        rows += [base + out * (.009 + .012 * t + .010 * t * front)[:, None] * 1.0 + up * .0300 + lean * (leaf * t)[:, None] for t in (.35, .70, 1.0)]
+        tone = [0, 0, 0, .08, .35, .70, 1.0]
+        verts = np.concatenate(rows)
+        faces, m = [], len(at)
+        for r in range(len(rows) - 1):
+            for k in range(m - 1): faces.append((r * m + k, r * m + k + 1, (r + 1) * m + k + 1, (r + 1) * m + k))
+        tri = triangles(faces)
+        ends = np.minimum(np.abs(np.arange(m)), m - 1 - np.arange(m)) / 3.0
+        colour = np.concatenate([np.stack([np.full(m, v), np.clip(ends, 0, 1), np.ones(m), np.ones(m)], -1) for v in tone])
+        uv = np.concatenate([np.stack([steps * .8, np.full(m, v)], -1) for v in tone])
+        writer.mesh(key, verts - b.at["Head"], vertex_normals(verts, tri), tri, uv, color=colour)
+
     def headband(self, writer, key):
         """Elastic band around the hairline. Fits over every short cut."""
         b = self.body

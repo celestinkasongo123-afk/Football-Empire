@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.11.0
+
+Kits
+- Every club has a new home, away and third kit each season. Home shirts keep the club's colours and layout. Change shirts use a colour the club has worn before or, now and then, a fresh one.
+- 21 new designs, among them shards of light, pixel stripes, a light beam, overlapping panels, facets, contour lines and halftone. Polo collars, V necks, contrast shoulders, cuffs and piping vary by season.
+- One idea per shirt. Sponsors print straight onto the design with a fine outline where needed, centre stripes stop cleanly for the print, and backs leave whole stripes out behind the number.
+- The first season uses the real 2026-27 change colours of 292 clubs.
+
+Sponsors
+- 698 invented sponsors with their own logos. 36 big businesses back several clubs but only one in a league. 662 local companies back one club at a time in their own country.
+- Deals last one to five seasons and about one club in five changes sponsor each summer. Better known clubs attract bigger brands. Sleeves carry a second sponsor, and clubs in Brazil, Argentina, Mexico and Colombia add shoulders and both arms.
+- A launch screen opens every new season with the three kits, the sponsor and the kit maker. Browse the other clubs in the league from there or from Kits on the career hub.
+- Managers choose between three sponsor offers when a deal runs out.
+
+Match
+- Everyone lines up in the position on their card. Right backs play on the right, wingers on their own wing and the striker up front. The squad screen matches the pitch.
+- Visitors wear their own away or third kit when shirts are too alike.
+- Arms no longer show through the sleeve hems.
+- Shirt numbers now cover 4,334 real players.
+
 ## 0.10.0
 
 Ball and team-mates

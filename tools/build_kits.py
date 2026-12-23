@@ -105,6 +105,13 @@ def main(cache=""):
         if now:
             row["now"] = [s for s in now[1:] if s[0]]
             if row["now"]: tally["change kits"] += 1
+    # How well known a club is, from the squad estimates. Big sponsors look at it.
+    squads = json.loads((HERE / "data/squads.json").read_text())["clubs"]
+    hand = {line.split("|")[0].strip() for line in (HERE / "tools/club_colours.txt").read_text().splitlines() if "|" in line and not line.startswith("#")}
+    for key, row in out.items():
+        best = sorted((p[8] for p in squads.get(key, [])), reverse=True)[:11]
+        level = round(max(0, min(100, (sum(best) / 11 - 40) * 2.1))) if len(best) >= 8 else 0
+        row["fame"] = max(level, 42 if key in hand else 12)
     (HERE / "data/club_kits.json").write_text("{\n" + ",\n".join(json.dumps(k) + ":" + json.dumps(v, separators=(",", ":")) for k, v in sorted(out.items())) + "\n}\n")
     print(len(out), dict(tally))
 

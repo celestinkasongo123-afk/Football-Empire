@@ -16,8 +16,10 @@ func run():
 	var a = preload("res://main.tscn").instantiate()
 	root.add_child(a)
 	var U = a.career.Universe
-	assert(K.trade.is_empty() or K.trade.brands.size()==60)
 	assert(K.brand(0).has("rect") and K.makers().size()==6)
+	var brands = K.trade.brands
+	assert(brands.size()>=690 and brands.filter(func(b): return b.big).size()==36)
+	for b in brands: assert(ResourceLoader.exists("res://art/sponsors_%d.png"%int(b.sheet)) and (b.big or b.home.size()>0 or b.trade!=""))
 	var patterns = {}
 	var origins = {}
 	var changed := 0
@@ -29,6 +31,10 @@ func run():
 			assert(strips.size()==3)
 			for i in 3:
 				var kit = strips[i]
+				# One idea per shirt: a strong design never meets extra lines or a V neck.
+				if kit.pattern in K.FEATURES: assert(kit.piping==0 and kit.weave==0)
+				if kit.loud or kit.raglan: assert(kit.neck!=1)
+				assert(K._reads(kit.print,kit.shirt)>=3.0)
 				patterns[kit.pattern] = true
 				origins[kit.origin] = origins.get(kit.origin,0)+1
 				assert(kit.pattern in preload("res://world/athlete_look.gd").PATTERNS and kit.badge_id==id and kit.season==year)
@@ -36,7 +42,7 @@ func run():
 			# The home shirt keeps the club's colour every year.
 			assert(strips[0].shirt==K.season_set(id,1)[0].shirt)
 			var deal = K.deal(id,year)
-			assert(deal.brand in range(60) and deal.since<=year and deal.until>=year and deal.signed<=year)
+			assert(deal.brand in range(brands.size()) and deal.since<=year and deal.until>=year and deal.signed<=year)
 			if year>1:
 				terms_seen += 1
 				var before = K.deal(id,year-1)
@@ -47,6 +53,28 @@ func run():
 	print("Designs ",patterns.size(),"   colours ",origins,"   new sponsor in %.0f%% of seasons"%(100.0*changed/terms_seen))
 	assert(patterns.size()>=25 and origins.past>500 and origins.new>500 and origins.now>150)
 	assert(changed>terms_seen/12 and changed<terms_seen/3)
+	# Local companies back one club at a time, big ones a single club in a league.
+	var shared := {}
+	for year in [1,2,4,8]:
+		var local := {}
+		var leagues := {}
+		for id in range(36,U.keys.size()):
+			var n: int = K.deal(id,year).brand
+			if brands[n].big:
+				var spot = "%d %d"%[U.locate(id),n]
+				assert(not leagues.has(spot),spot)
+				leagues[spot] = true
+				shared[n] = shared.get(n,0)+1
+			else:
+				assert(not local.has(n),brands[n].name)
+				local[n] = true
+				assert(brands[n].home[0]==U.keys[id].get_slice(".",0))
+		print("Season ",year,": ",leagues.size()," clubs with a big sponsor, ",local.size()," with a local one")
+	assert(shared.values().max()>=8)
+	var stars := 0
+	for key in ["es.real-madrid-cf","en.manchester-city-fc","de.fc-bayern-munchen","en.arsenal-fc","fr.paris-saint-germain-fc","es.fc-barcelona"]:
+		if brands[K.deal(U.keys.find(key),1).brand].big: stars += 1
+	assert(stars>=5)
 	# The same season always gives the same kits.
 	var real = U.keys.find("es.real-madrid-cf")
 	var first = K.season_set(real,5).duplicate(true)
@@ -103,7 +131,7 @@ func run():
 	a.hub()
 	var offers = K.proposals(club,2,c._strength(c.club_id))
 	assert(a.page=="launch" and offers.size()==3 and offers[0].brand==K.deal(club,1).brand)
-	assert(offers.all(func(o): return o.payment>0 and o.seasons in range(1,5)))
+	assert(offers.all(func(o): return o.payment>0 and o.seasons in range(1,5)) and offers[1].brand!=offers[2].brand)
 	await capture("sponsor_offers")
 	var cash = c.budgets[c.club_id]
 	a.launch.sign(offers[1])

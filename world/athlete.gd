@@ -256,9 +256,20 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		# Longer hair is worn under the band, not through it.
 		if style.has("mesh") or style.has("extra"): elastic.scale = Vector3(1.09,1,1.10)
 		head.add_child(elastic)
+	if not keeper and kit_neck() == 2:
+		var fold := MeshInstance3D.new()
+		fold.name = "Polo"
+		fold.mesh = Look.mesh("polo")
+		fold.material_override = Look.collar_material(strip.collar,strip.accent if strip.accent != strip.collar else strip.shirt,1+posmod(int(strip.club),3))
+		fold.position = THROAT+SKULL
+		if not cinematic: fold.visibility_range_end = 30.0
+		torso.add_child(fold)
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)
+
+func kit_neck() -> int:
+	return int(strip.get("neck",0))
 
 # Resolved colours for this shirt, including keeper strips and legible inks.
 func _strip(team: int, kit: Dictionary) -> Dictionary:
@@ -271,10 +282,13 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	out.mark = Kits.flag(kit.country) if kit.has("country") else Kits.crest(int(kit.get("badge_id",-1)))
 	out.socks = kit.get("socks",out.shirt)
 	out.maker_rect = Kits.makers()[posmod(int(kit.get("maker",out.club)),6)].rect
-	out.sponsor_rect = Kits.brand(int(kit.get("sponsor",out.club*5+2))).rect
+	var backer: Dictionary = Kits.brand(int(kit.get("sponsor",out.club)))
+	out.sponsor_rect = backer.rect
+	out.sponsor_sheet = backer.sheet
 	if int(kit.get("arm_sponsor",-1)) >= 0: out.arm_rect = Kits.brand(int(kit.arm_sponsor)).rect
+	if int(kit.get("shoulder_sponsor",-1)) >= 0 and not keeper: out.shoulder_rect = Kits.brand(int(kit.shoulder_sponsor)).rect
 	if not keeper:
-		for field in ["weave_ink","accent","arms","collar","gauge","cuff","piping","weave"]:
+		for field in ["weave_ink","accent","arms","collar","gauge","cuff","piping","weave","loud","raglan","neck","arm_both"]:
 			if kit.has(field): out[field] = kit[field]
 	if keeper:
 		out.shirt = kit.get("keeper",Color("ffde39" if team == 0 else "45edb2"))
@@ -285,7 +299,18 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	out.ink = Look.ink(out.shirt,out.trim)
 	# Prints on a central stripe or band sit on the trim colour instead.
 	out.chest_ink = Look.ink(out.trim,out.shirt) if out.pattern == "band" else Look.ink(out.weave_ink,out.shirt) if out.pattern == "twin" and out.has("weave_ink") else Look.ink(out.shirt,out.trim)
-	if out.pattern in ["halves","quarters"] or (out.pattern in ["stripe","sash"] and out.club < 0):
+	if out.has("weave_ink"):
+		# One ink for sponsor and maker. It has to read on both colours of a loud
+		# design, or it gets a keyline that follows the letters.
+		var ground: Color = out.weave_ink if out.pattern == "twin" else out.shirt
+		var under: Color = out.weave_ink if out.pattern != "splinters" else out.shirt
+		var clear := func(c: Color) -> float: return minf(Look.contrast(c,ground),Look.contrast(c,under)*1.15)
+		var inks := [kit.get("print",out.chest_ink),Color.WHITE,Color("0b0d18")]
+		if clear.call(inks[0]) < 2.6: inks.sort_custom(func(a,b): return clear.call(a) > clear.call(b))
+		out.chest_ink = inks[0]
+		if clear.call(inks[0]) < 5.5 and out.get("loud",false):
+			out.keyline = Color("0b0d18") if inks[0].get_luminance() > .4 else Color.WHITE
+	elif out.pattern in ["halves","quarters"] or (out.pattern in ["stripe","sash"] and out.club < 0):
 		# These prints lie across both colours and must read on each of them.
 		var worst := func(c: Color) -> float: return minf(Look.contrast(c,out.shirt),Look.contrast(c,out.trim))
 		var options := [Color.WHITE,Color("0b0d18"),Color("f4c542")]

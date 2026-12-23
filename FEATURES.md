@@ -1,4 +1,4 @@
-# Football Empire 0.10.0
+# Football Empire 0.11.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -61,6 +61,13 @@
 - The real players page sorts by estimated rating, filters by league and searches player, club or country without needing accents.
 - The player creator changes the figure as you step. Keyboard, mouse and controller reach every option. Position, stage, nation and foot are fixed once a career has started.
 - Careers from older versions keep their squads and looks.
+
+## Kits and sponsors (0.11.0)
+
+- Three kits a season for all 442 clubs, worked out from the club and the season. Nothing is stored, so older careers get them too.
+- The launch screen names each colour and says whether the club has worn it before. Rotate the players or let them celebrate.
+- Shirt sponsors follow contracts. Managers sign the present sponsor again or pick a new one for a payment into the club budget.
+- Kick Off always uses the first season's kits.
 
 ## Match presentation and play
 

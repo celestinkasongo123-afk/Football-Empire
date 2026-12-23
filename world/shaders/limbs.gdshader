@@ -12,6 +12,7 @@ uniform vec3 wrap_color : source_color = vec3(1.);
 uniform int cover = 0;
 // Supporters wear long trousers.
 uniform bool trousers = false;
+uniform float sleeve_edge = .300;
 uniform sampler2D ink : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 ink_arms = vec2(0.);	// left and right
 uniform vec3 trouser_color : source_color = vec3(.02);
@@ -22,6 +23,8 @@ void vertex() {
 	if (state.b > .5) {
 		float lift = cover == 2 ? smoothstep(.86, .80, state.g) * .0022 : 0.;
 		VERTEX += NORMAL * lift;
+		// The arm is a little slimmer inside the sleeve, so it never breaks through.
+		VERTEX -= NORMAL * .0085 * smoothstep(sleeve_edge + .014, sleeve_edge - .012, state.g);
 	}
 }
 

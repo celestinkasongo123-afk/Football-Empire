@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Draws the shirt sponsors and kit makers into art/sponsors.png and lists them
+"""Draws the shirt sponsors and kit makers into art/sponsors*.png and lists them
 in data/sponsors.json. Every brand is invented for Football Empire.
+
+Big businesses back several clubs. Local companies are put together from the
+names and trades in LOCAL and back one club at a time.
 
     python3 tools/bake_sponsors.py FONT_DIR
 
 FONT_DIR holds unpacked @fontsource packages (SIL OFL, Syncopate is Apache 2.0).
 """
-import json, math, sys
+import json, math, random, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FINE, WIDE, TALL = 3, 2048, 2048
+GAP = 34  # room for the soft outline around a print
 FACES = {"mont": ("montserrat", 900), "monb": ("montserrat", 700), "orb": ("orbitron", 900), "right": ("righteous", 400), "pac": ("pacifico", 400), "play": ("playfair-display", 900),
     "auto": ("audiowide", 400), "comf": ("comfortaa", 700), "mich": ("michroma", 400), "abril": ("abril-fatface", 400), "kan": ("kanit", 800), "sync": ("syncopate", 700),
     "quick": ("quicksand", 700), "space": ("space-grotesk", 700), "race": ("racing-sans-one", 400), "unb": ("unbounded", 800)}
@@ -78,6 +82,60 @@ sakurane|SAKURANE||mich|side|flower|Electronics|jp
 copperfox|Copperfox||right|side|fox|Browser|
 gridiron|GRIDSON|STEEL|kan|box||Steel|de at
 """
+# Worldwide businesses. The rest of the list above works in one country or more,
+# for one club at a time.
+BIG = """aerovanta skylume volanta azurair halden cobalt orvia paylark vaultis telvio nexwave lumacell ventara solarque kairo velmont tarvos quantic orbitra
+wanderly ninety fortia farpost overlap tendoro swiftcargo touchline playverse cronova tradely kestrel byteharbor pixelforge arcadium medora lumen""".split()
+# country: number wanted | names | trades
+LOCAL = {
+    "en": (66, "Ashdown,Brindle,Carrowby,Dunmoor,Ellerby,Fenwold,Garside,Hartwell,Inglemere,Kelmarsh,Langholt,Netherby,Oakhurst,Penhale,Quarrington,Ravenshaw,Stanbury,Thornley,Underhill,Wexcombe,Yardlow,Blackmere", "Motors,Homes,Bakery,Windows,Tools,Kitchens,Dairy,Roofing,Travel,Storage,Furniture,Law"),
+    "sco": (18, "Glenbrae,Strathlorne,Invercraig,Kilbrandie,Dalmorran,Lochgarve,Corrieburn", "Homes,Ferries,Tweed,Salmon,Energy,Coaches"),
+    "de": (28, "Brennhof,Falkenried,Grünwalder,Hohenfels,Kastenau,Lindauer,Morgenrot,Rheintal,Steinbach,Tannhof", "Bau,Möbel,Technik,Reisen,Werkzeuge,Backwaren,Logistik,Fenster"),
+    "at": (32, "Alpenhof,Edelblick,Hochkar,Karwenda,Murtaler,Semmerlin,Traunfels,Wachauer,Zirbitz", "Holz,Milch,Reisen,Bau,Ski,Küchen"),
+    "fr": (30, "Boulard,Charvenne,Dumoulin,Fontanel,Girondel,Lavigny,Marchenoir,Perrelle,Rochebrune,Vauclin", "Immobilier,Assurances,Transports,Automobiles,Énergie,Bâtiment,Voyages"),
+    "it": (30, "Bellandi,Castelforte,Donatini,Lombardelli,Montevecchi,Pellegrana,Rossarini,Tiberina,Valdorica", "Costruzioni,Caffè,Assicurazioni,Auto,Pasta,Ceramiche,Trasporti"),
+    "es": (30, "Almendral,Bercial,Cortijera,Doñarama,Fuenteclara,Montesquiva,Olivarejo,Peñablanca,Riosalado,Torrealba", "Seguros,Construcciones,Aceites,Viajes,Muebles,Autos,Conservas"),
+    "pt": (28, "Alvorada,Beiralta,Carvalhosa,Douradense,Mondeguinho,Serralva,Tejosol,Vilaverdense", "Seguros,Construções,Cafés,Azeites,Transportes,Móveis"),
+    "nl": (28, "Boersma,Waterlander,Haverkamp,Kloosterman,Noordzijde,Poldermans,Veenhof,Zuiderduin", "Bouw,Bloemen,Verzekeringen,Transport,Keukens,Kaas,Fietsen"),
+    "be": (26, "Ardenelle,Dendermolen,Haspenhof,Leiedal,Meusegarde,Scheldekaai,Waaslander", "Bouw,Chocolat,Assurances,Transport,Keukens"),
+    "br": (32, "Aroeira,Cachoeirinha,Ipêverde,Jatobá,Maracatim,Pindorama,Sertaneja,Tucanaré,Vila Serena", "Construtora,Café,Supermercados,Seguros,Farmácias,Motos"),
+    "ar": (44, "Calafatense,Don Anselmo,El Ombú,La Criollita,Nahuelco,Pampeana,Quebrachal,Río Manso,Tacuarí,Yerba Luna,Viento Sur", "Seguros,Lácteos,Neumáticos,Construcciones,Autopartes,Viajes"),
+    "mx": (28, "Agavero,Barranca Azul,Cenotal,El Nopalito,Mariachiló,Sierra Roja,Tlalmaya,Xolotal", "Cementos,Tortillas,Seguros,Autobuses,Pinturas,Farmacias"),
+    "co": (30, "Andinara,Bochicana,Cafetal Real,Guayacán,Magdalena Sol,Nevadito,Orquidea,Zipabel", "Café,Seguros,Cementos,Buses,Flores,Lácteos"),
+    "gr": (24, "Aegeos,Delphion,Kallistra,Meltemia,Olympara,Thalassia,Kyma Blue", "Ferries,Foods,Hotels,Cement,Marine"),
+    "tr": (28, "Anadora,Bosfora,Kapadoki,Toroslu,Marmarena,Efesli,Pamukkal,Karadenizli", "Turizm,Enerji,Mobilya,Beton,Tekstil,Tarim"),
+    "jp": (30, "Akatsuki,Hoshizora,Kazemori,Sakuragi,Tsubame,Umikaze,Yamabiko,Asagiri,Fujimidai", "Denki,Foods,Rail,Motors,Paper,Tea,Homes"),
+    "cn": (26, "Baihe,Changfeng,Fenghuang,Jinlong,Longteng,Qingshan,Yunhai,Hongqiao", "Motors,Property,Foods,Energy,Steel,Logistics"),
+    "ma": (26, "Atlasia,Argania,Medinaya,Rifana,Zelliga,Sahelia,Toubkal Sud", "Ciments,Assurances,Huiles,Tourisme,Transports"),
+    "dz": (26, "Tassilia,Numidica,Aurésia,Saharis,Kabylia Nord,Hoggarene,Mitidjane", "Ciments,Eaux,Électro,Transports,Semoulerie"),
+    "eg": (28, "Nilara,Karnaka,Lotusa,Delta Sun,Pharona,Sinaya,Red Dune", "Cement,Cotton,Foods,Steel,Tourism,Tiles"),
+}
+MARKS = {"Motors": "ring,bull,arrow", "Homes": "roof", "Windows": "grid", "Tools": "hex", "Dairy": "drop", "Travel": "pin,palm", "Reisen": "peak,pin", "Voyages": "pin", "Viajes": "palm,pin", "Energy": "bolt,turbine", "Energie": "turbine", "Énergie": "sun,turbine",
+    "Bau": "bricks", "Bouw": "bricks", "Bâtiment": "bricks", "Construcciones": "bricks", "Costruzioni": "bricks", "Construções": "bricks", "Construtora": "bricks", "Café": "cup", "Cafés": "cup", "Caffè": "cup", "Tea": "cup", "Seguros": "shield", "Assurances": "shield",
+    "Assicurazioni": "shield", "Verzekeringen": "shield", "Law": "column", "Immobilier": "roof", "Property": "roof", "Logistik": "arrow", "Transport": "arrow", "Transports": "arrow", "Transportes": "arrow", "Trasporti": "arrow", "Logistics": "arrow", "Ferries": "anchor",
+    "Marine": "wave,anchor", "Hotels": "sun", "Tourisme": "sun", "Tourism": "sun", "Turizm": "sun,palm", "Aceites": "leaf", "Azeites": "leaf", "Huiles": "leaf", "Flores": "flower", "Bloemen": "flower", "Cotton": "flower", "Milch": "drop", "Lácteos": "drop", "Eaux": "drop",
+    "Holz": "leaf", "Ski": "peak", "Farmácias": "cross", "Farmacias": "cross", "Rail": "chevrons", "Coaches": "chevrons", "Buses": "chevrons", "Autobuses": "chevrons", "Denki": "signal", "Électro": "signal", "Technik": "hex", "Steel": "hex", "Salmon": "wave", "Foods": "leaf"}
+
+
+def local_brands():
+    """Rows like BRANDS, picked the same way every time."""
+    rows = []
+    for land, (count, names, trades) in LOCAL.items():
+        dice = random.Random("local " + land)
+        pairs = [(n, t) for n in names.split(",") for t in trades.split(",")]
+        dice.shuffle(pairs)
+        # Spread the names before any is used again.
+        used = {}
+        pairs.sort(key=lambda p: (used.__setitem__(p[0], used.get(p[0], 0) + 1), used[p[0]])[1])
+        for n, t in pairs[:count]:
+            loud = dice.random() < .55
+            layout = dice.choice(["side", "side", "side", "top", "under", "under", "box", "word"])
+            font = dice.choice(["mont", "monb", "right", "play", "auto", "comf", "abril", "kan", "sync", "quick", "space", "race", "unb"] + (["pac"] if not loud else []))
+            mark = dice.choice(MARKS.get(t, "ring,spark,loop,kite,waveform,peakmark,twin,bars").split(","))
+            rows.append((land + "-" + "".join(c for c in (n + t).lower() if c.isalnum()), n.upper() if loud and font != "pac" else n, "" if layout in ("word", "box") and dice.random() < .5 else t.upper(), font, layout, mark, t, land))
+    return rows
+
+
 MAKERS = ["slant", "peakmark", "loop", "spark", "kite", "waveform"]
 
 
@@ -207,6 +265,8 @@ def symbol(kind, n):
         d.ellipse(box(.40, .40, .60, .60), 0)
     elif kind == "fox":
         d.polygon(p((.04, .06), (.36, .28), (.64, .28), (.96, .06), (.88, .56), (.5, .96), (.12, .56)), 255); d.polygon(p((.5, .96), (.36, .62), (.64, .62)), 0)
+    elif kind == "bolt":
+        d.polygon(p((.60, .0), (.14, .58), (.46, .58), (.36, 1.), (.86, .38), (.54, .38)), 255)
     # Kit makers
     elif kind == "slant":
         for k in range(3): d.polygon(p((.20 + .16 * k, .2), (.30 + .16 * k, .2), (.10 + .16 * k, .8), (.0 + .16 * k, .8)), 255)
@@ -259,30 +319,36 @@ def logo(fonts, text, second, key, layout, mark):
 
 def main(folder):
     fonts = Path(folder)
-    sheet = Image.new("L", (WIDE, TALL))
-    out = {"note": "Invented brands. No real sponsor is shown.", "brands": [], "makers": []}
-    x, y, row = 8, 8, 0
+    sheets = [Image.new("L", (WIDE, TALL))]
+    out = []
+    x, y, row = GAP, GAP, 0
 
     def place(im):
         nonlocal x, y, row
-        if x + im.width + 10 > WIDE: x, y, row = 8, y + row + 10, 0
-        sheet.paste(im, (x, y))
-        rect = [x / WIDE, y / TALL, im.width / WIDE, im.height / TALL]
-        x += im.width + 10
+        if x + im.width + GAP > WIDE: x, y, row = GAP, y + row + GAP, 0
+        if y + im.height + GAP > TALL:
+            sheets.append(Image.new("L", (WIDE, TALL)))
+            x, y, row = GAP, GAP, 0
+        sheets[-1].paste(im, (x, y))
+        rect = [round(v, 6) for v in (x / WIDE, y / TALL, im.width / WIDE, im.height / TALL)]
+        x += im.width + GAP
         row = max(row, im.height)
-        assert y + row < TALL
-        return [round(v, 6) for v in rect]
-    for line in BRANDS.strip().splitlines():
-        key, text, second, font, layout, mark, trade, home = line.split("|")
+        return rect
+    makers = [{"id": mark, "rect": place(symbol(mark, 110 * FINE).resize((110, 110), Image.LANCZOS))} for mark in MAKERS]
+    rows = [tuple(line.split("|")) for line in BRANDS.strip().splitlines()]
+    rows.sort(key=lambda r: r[0] not in BIG)
+    for n, (key, text, second, font, layout, mark, trade, home) in enumerate(rows + local_brands()):
         name = " ".join(filter(None, [text, second]))
-        name = name if text != text.lower() and text != text.upper() else name.title()
-        out["brands"].append({"id": key, "name": name.replace("+ Energy", "+ Energy"), "trade": trade, "home": home.split(), "rect": place(logo(fonts, text, second, font, layout, mark))})
-    for mark in MAKERS: out["makers"].append({"id": mark, "rect": place(symbol(mark, 110 * FINE).resize((110, 110), Image.LANCZOS))})
-    bottom = y + row + 8
-    sheet.save(ROOT / "art/sponsors.png", optimize=True)
-    lines = ",\n".join(json.dumps(b, ensure_ascii=False, separators=(",", ":")) for b in out["brands"])
-    (ROOT / "data/sponsors.json").write_text('{"note":%s,\n"brands":[\n%s],\n"makers":%s}\n' % (json.dumps(out["note"]), lines, json.dumps(out["makers"], separators=(",", ":"))), encoding="utf8")
-    print(len(out["brands"]), "brands,", len(MAKERS), "makers, used", bottom, "of", TALL)
+        name = text + (" " + second.title() if second else "") if text not in (text.lower(), text.upper()) else name.title()
+        art = logo(fonts, text, second, font, layout, mark)
+        if key not in BIG: art = art.resize((round(art.width * .68), round(art.height * .68)), Image.LANCZOS)
+        rect = place(art)
+        out.append({"id": key, "name": name, "trade": trade, "home": home.split() if home or key in BIG else [["en", "es", "de", "it", "fr", "nl"][n % 6]], "big": key in BIG, "sheet": len(sheets) - 1, "rect": rect})
+    for old in (ROOT / "art").glob("sponsors*.png"): old.unlink()
+    for n, sheet in enumerate(sheets): sheet.save(ROOT / f"art/sponsors_{n}.png", optimize=True)
+    lines = ",\n".join(json.dumps(b, ensure_ascii=False, separators=(",", ":")) for b in out)
+    (ROOT / "data/sponsors.json").write_text('{"note":"Invented brands. No real sponsor is shown.",\n"brands":[\n%s],\n"makers":%s}\n' % (lines, json.dumps(makers, separators=(",", ":"))), encoding="utf8")
+    print(len(out), "brands,", sum(b["big"] for b in out), "big,", len(sheets), "sheets")
 
 
 main(sys.argv[1])

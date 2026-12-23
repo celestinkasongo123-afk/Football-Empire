@@ -1,11 +1,14 @@
-# Known limitations in 0.10.0
+# Known limitations in 0.11.0
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
 - Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.
 - Some market values in the source table are invented. The importer drops values that are not rounded and estimates those players from their club and caps.
 - Neck tattoos are soft up close because the neck has few texels.
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.
-- Role labels and pitch slots disagree for some outfield places. `career/career.gd` ROLES labels index 1 RB and 2 LB, 6 RW, 8 ST and 10 LW, while `game/match.gd` SHAPE places 1 at left back, 2 at centre back, 6 in midfield, 8 on the left wing and 10 on the right wing. This predates 0.9.0 and was left alone because it changes match balance and career statistics.
+- Created players listed as AM now start behind the striker instead of up front. Match balance was checked with a small sample only.
+- Colours marked as worn before come from general knowledge and from kit colours published for 2026-27. They are not a complete history, and a colour called fresh may have been worn long ago.
+- Kits, sponsors and kit makers are invented apart from club badges and colours. Two brands with similar names can exist in one country.
+- Fictional leagues keep their original kits in the first season.
 - The new visuals cost nearly twice as much as 0.8.4 in the software renderer used for testing. They have not been measured on a GTX 1650. Medium is the suggested starting preset.
 - Faces are natural in proportion but not likenesses. Registered players get a generated appearance. Contrasting sleeves show a slightly uneven edge under the arm in close replays. There is no depth of field or motion blur in the Compatibility renderer.
 - `world/head_model.gd` is no longer used by the footballers.

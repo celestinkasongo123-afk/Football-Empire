@@ -113,6 +113,7 @@ def meshes(body, parts, k, pack, work):
     people.bun(writer, "hair_bun", np.array([0, .118, .082]), .030)
     people.bun(writer, "hair_topknot", np.array([0, .152, .020]), .026)
     people.headband(writer, "headband")
+    people.polo(writer, "polo", parts["collar"])
     # Strips root anywhere on the scalp, the hairline test drops the rest. Extra
     # rows along the front keep the scalp from showing through.
     whole = lambda n, low: [np.array([np.cos(i * 2.39996) * np.sqrt(1 - y * y), y, np.sin(i * 2.39996) * np.sqrt(1 - y * y)]) for i, y in ((i, 1 - (1 - low) * (i + .5) / n) for i in range(n))]

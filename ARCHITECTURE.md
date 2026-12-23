@@ -162,3 +162,11 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `ui/creator.gd` describes each option once. New keys must be added to `LOOKS` in `career/career.gd`, which removes damaged values on load, and to `key_for` in `ui/faces.gd`. The four original fields always hold values older builds accept.
 - `career/registrations.gd` places real players. `plan` gives a club's players by slot, `card` the source facts and `nation` a country squad. `data/squads.json` and `data/looks.json` are written by `tools/import_squads.py`. Edit `tools/looks.txt` to change a described look, then run the importer.
 - A look edited in the creator is stored on the player and wins over `data/looks.json`.
+
+## Version 0.11.0
+
+- `Development.PLACES` maps the first eleven squad places to pitch spots, and `Development.place` applies the created player's position. Match, squad screen and roles use it. `match.gd::at_slot` finds the player at a spot.
+- `game/kits.gd` designs season kits. `season_set(id, year)` returns home, away and third. `_home` keeps the club's layout, `_change_colour` steps through past or fresh colours in a fixed order per club, and `_finish` applies the one-idea rule. Dice are seeded with the club key and season, so results repeat.
+- Shirt deals are kept in a book per country (`_ledger`), filled season by season: running deals, manager signings, renewals, then new deals with the best known clubs first. `Kits.season` and `Kits.signings` are set by `main.gd::_kit_room`. Signings are stored in `legacy.sponsors`, the last launch seen in `legacy.launch`.
+- `kit.gdshader` patterns 17 to 38 are season designs. `season_kit` turns off the cleared boxes, `keyline` outlines the sponsor, `raglan`, `neck` and `badge_x` place shoulders, V insert and badges. The polo collar is `polo.res` with `collar.gdshader`.
+- `data/club_kits.json` is written by `tools/build_kits.py`, `data/sponsors.json` and `art/sponsors_*.png` by `tools/bake_sponsors.py`. Sheets load only when a shirt needs them.

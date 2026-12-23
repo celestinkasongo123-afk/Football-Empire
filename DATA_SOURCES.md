@@ -149,3 +149,9 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 - `tools/looks.txt` was written by hand from general knowledge. No photograph, scan, video or other likeness data was used. Looks are resemblances made from the same options as the creator.
 - `hair_cards.webp`, `head_ink.png` and `arm_ink.png` are drawn by `tools/athlete/build.py` and `ink.py`. Tattoo designs are original and do not copy a real person's tattoo.
 - Screenshots of EA Sports FC supplied by the user were used as a quality reference for skin and hair only. No asset, texture or design was copied.
+
+## 0.11.0 kits and sponsors
+
+- `tools/club_colours.txt` was written by hand from general knowledge. `tools/article_kits.json` holds shirt, shorts and sock colour values from the kit boxes of club articles on English Wikipedia, read in December 2026. Only the colour values are kept. Clubs without either use the colours of their badge.
+- All sponsors and kit makers are invented. Logos are drawn by `tools/bake_sponsors.py` with these fonts, which are not shipped as fonts: Montserrat, Orbitron, Righteous, Pacifico, Playfair Display, Audiowide, Comfortaa, Michroma, Abril Fatface, Kanit, Quicksand, Space Grotesk, Racing Sans One and Unbounded (SIL OFL 1.1) and Syncopate (Apache 2.0), from the @fontsource packages.
+- Photographs of real shirts supplied by the user and news about 2026-27 kits were used as inspiration for collars, print colours and types of design. No design, logo or artwork was copied.
