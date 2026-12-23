@@ -3,7 +3,7 @@
 Same machine and method as 0.12.0. All 58 suites passed headlessly with isolated saves and no logged errors. New suite `ratings` checks that every real player has a valid rating, that published numbers arrive unchanged, attributes, league levels and national sides. `creator` rolls 60 players for each age from 16 to 36.
 
 - FC 26 moved on by a year against FC 27: average distance 1.51 over 4,789 men. Market estimate: 2.39 over 5,544. eFootball converted: about 2.1 over the men in both games.
-- Twelve computer matches with real squads: 3.7 goals and 11.6 shots a match, against 3.5 and 11.5 with the old attributes.
+- Twelve computer matches with real squads: 3.3 goals and 10.3 shots a match, against 3.5 and 11.5 with the old attributes.
 - Careers opened both ways between this version and 0.8.4, 0.10.0 and 0.11.0.
 - `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
 
