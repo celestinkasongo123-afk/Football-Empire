@@ -98,6 +98,13 @@ def main(cache, offline=""):
                     extra += 1
         print(extra, "more from Wikidata")
     (HERE / "tools/shirt_numbers.json").write_text(json.dumps(out, separators=(",", ":")).replace(",", ",\n") + "\n")
+    # The game reads them from the squad file.
+    store = HERE / "data/squads.json"
+    data = json.loads(store.read_text())
+    place = data["fields"].index("shirt")
+    for rows in data["clubs"].values():
+        for row in rows: row[place] = out.get(row[0], 0)
+    store.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("]],", "]],\n").replace("],[", "],\n[") + "\n")
     print(f"{len(out)} numbers from {found} of {len(clubs)} club articles")
     print("no list:", ", ".join(title[k] for k in clubs if not any(r[0] in out for r in clubs[k]))[:900])
 

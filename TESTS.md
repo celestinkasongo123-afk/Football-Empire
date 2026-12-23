@@ -1,3 +1,7 @@
+# Verification for 0.14.0
+
+Same machine and method as 0.13.0. All 58 suites passed headlessly with isolated saves and no logged errors. `squads` checks that each of 6,575 real players appears once, opens careers with 23 of them and plays. `ratings` also checks that nobody is listed twice at a club. Careers opened both ways between this version, 0.13.0 and 0.11.0. A 38-round season with 24 leagues takes 10.3 seconds. `tests/package.sh` built and checked the Windows package. Not tested: native Windows, a physical controller, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.13.0
 
 Same machine and method as 0.12.0. All 58 suites passed headlessly with isolated saves and no logged errors. New suite `ratings` checks that every real player has a valid rating, that published numbers arrive unchanged, attributes, league levels and national sides. `creator` rolls 60 players for each age from 16 to 36.

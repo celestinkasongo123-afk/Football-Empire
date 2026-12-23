@@ -187,3 +187,7 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 
 - `tools/import_ratings.py` writes `data/ratings.json`, keyed like `data/squads.json`. `Registrations.grade` applies overall, potential and attributes, `estimate` reads the overall and `origin` tells where it came from. Attributes far below a player's level are lifted, because the match needs some defending from every outfield player.
 - `Development.AGES` holds the usual overall range per age, `roll` draws from it and `promise` sets the potential. `set_origin` takes an optional age and rating. `stage` is still stored: 0 under 18, 1 under 23, otherwise 2.
+
+## Version 0.14.0
+
+- `tools/import_transfers.py` ties EA teams to clubs by shared players or by name, moves players, adds missing ones as `ea-` ids and drops men no source lists at their club any more. Order of the data tools: `import_squads.py`, `import_transfers.py`, `import_numbers.py`, `import_ratings.py`.

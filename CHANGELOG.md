@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0
+
+Transfers
+- Clubs match December 2026. 1,235 players moved, among them Rodri and Anthony Gordon to Barcelona, Bruno Guimarães to Arsenal and Mohamed Salah to Trabzonspor. 547 more left clubs that no longer list them.
+- 3,698 real players were added, so 6,575 now play in the 24 leagues, up from 5,331. The Championship, League Two and most Chinese clubs have real squads.
+- 6,218 real shirt numbers for the new squads.
+- 8,048 players have their exact FC 27 rating.
+- New careers and Kick Off use the new squads. Careers already started keep theirs.
+
 ## 0.13.0
 
 Real player ratings

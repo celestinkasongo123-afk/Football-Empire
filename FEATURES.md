@@ -1,4 +1,4 @@
-# Football Empire 0.13.0
+# Football Empire 0.14.0
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
@@ -87,6 +87,10 @@
 
 - Overall and attributes of real players from FC 27, potential from FC 26, eFootball for leagues EA lacks, estimates for the rest.
 - Created players start at any age from 16 to 36 with a rolled overall that is typical for it.
+
+## Current squads (0.14.0)
+
+- Clubs, squads and shirt numbers of December 2026 with 6,575 real players in 24 leagues.
 
 ## Match presentation and play
 

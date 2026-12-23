@@ -26,7 +26,7 @@ func run():
 				if not p.has("uid"): continue
 				assert(not seen.has(p.uid),p.name)
 				seen[p.uid] = p
-				assert(p.position==R.ROLES[slot] and p.rating in range(50,93) and p.potential>=p.rating and p.potential<=95 and p.age in range(15,46))
+				assert(p.position==R.ROLES[slot] and p.rating in range(45,94) and p.potential>=p.rating and p.potential<=95 and p.age in range(15,46))
 				var card = R.card(p.uid)
 				if card.is_empty(): continue
 				assert(p.name==card.name and p.nation==card.nation and p.dob==card.dob)

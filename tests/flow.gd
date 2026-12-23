@@ -80,6 +80,11 @@ func run():
 	app.formation.cards[15].grab_focus()
 	assert(app.formation.selected==9 and app.formation.cards[9].pinned)
 	await capture("comparison")
+	# The overall is rolled in the creator. A trusted player starts whatever came up.
+	app.career.trust = 100
+	app.career.fitness = 100
+	app.career.skill = maxf(app.career.skill,85)
+	app.career.squad()[9].rating = 85
 	app.start_game("player",true)
 	await process_frame
 	await capture("stadium")

@@ -164,3 +164,8 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 - eFootball overalls of ordinary cards in Brazil, Argentina, Colombia, Japan, Turkey, Portugal, the Netherlands, Scotland, Mexico and Greece: pesdb.net, read on 23 December 2026. The numbers are by Konami. They are converted with a straight line through the men who are in both games.
 - None of the source files is included, only the derived `data/ratings.json`. Its last number per row names the source.
 - The usual overall per age in the creator is the middle half of the outfield players of each age in FC 27.
+
+## 0.14.0 transfers
+
+- Clubs of players and 3,698 added men (name, birth date, nation, position, foot): the FC 27 ratings pages at ea.com named above, 23 December 2026. Heights of added men from the FC 26 table. Twelve surprising moves were checked against English Wikipedia and all were right.
+- Shirt numbers: squad lists in club articles on English Wikipedia, December 2026.

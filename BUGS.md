@@ -1,4 +1,4 @@
-# Known limitations in 0.13.0
+# Known limitations in 0.14.0
 
 - Looks of real players are resemblances written from general knowledge, not scans or photographs. They can be out of date, and players without a description get a generated look for their country.
 - Squads are from July 2026, so later transfers are missing. Second divisions and newly promoted clubs keep mostly invented squads, because the source covers first divisions only. Shirt numbers are known for part of the players and come from a later date, the rest wear a squad number.
@@ -7,9 +7,10 @@
 - Strand hair costs more triangles than the old caps. It has only been measured on software rendering, not on a GTX 1650.
 - Created players listed as AM now start behind the striker instead of up front. Match balance was checked with a small sample only.
 - Colours marked as worn before come from general knowledge and from kit colours published for 2026-27. They are not a complete history, and a colour called fresh may have been worn long ago.
-- 1,054 of 8,102 real players have estimated ratings, mostly in Mexico, Colombia, Japan and Brazil. Estimates from market worth miss FC 27 by 2.4 points on average, FC 26 numbers moved on by a year by 1.5.
+- 827 of 9,954 real players have estimated ratings, mostly in Mexico, Colombia, Japan and Brazil. Estimates from market worth miss FC 27 by 2.4 points on average, FC 26 numbers moved on by a year by 1.5.
 - EA does not publish potential, so it comes from FC 26 or an estimate. eFootball gives an overall only, so those players have attributes typical for their position.
-- Clubs are those of July 2026. Later transfers in FC 27 are not applied.
+- Clubs follow FC 27 in December 2026. EA has no licence for most clubs in Japan, Colombia, Egypt, Morocco, Algeria and parts of Brazil and Greece, so those keep their squads of July 2026 or invented players.
+- Names of 3,698 added players come from EA and can be longer or shorter than the usual form.
 - Careers started before 0.13.0 keep their old ratings.
 - Contracts only run out for the created player. Other players and managers' squads keep theirs without an end date.
 - A free agent keeps his place in the old club's squad list until he signs, so a few league pages still show him there. He is never selected.
