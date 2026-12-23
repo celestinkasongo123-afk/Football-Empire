@@ -88,7 +88,7 @@ func run():
 	for n in 12:
 		await physics_frame
 	Input.action_release("right")
-	assert(app.game.players[9].position.x > -0.6)
+	assert(app.game.controlled==9)
 	assert(app.game.stats[9].distance > 0.0)
 	await capture("broadcast")
 	app.game.camera_name = "Chase"

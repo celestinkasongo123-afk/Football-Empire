@@ -362,6 +362,14 @@ func dashboard(a,tab="Central"):
 			var latest_mail = c.Inbox.rows(c)
 			Style.text(s,"AGENT INBOX",Rect2(108,18,290,28),25,ink if active else LIME)
 			Style.prose(s,latest_mail[0].title if latest_mail.size() else "No messages yet",Rect2(108,46,300,66),27,ink,2)
+	# The kit room sits between the news and the inbox.
+	wide -= 212
+	var room = tile(a,94+wide+12,804,200,126,a.launch.open.bind(a))
+	room.accessibility_name = "Club kits and sponsor"
+	room.content = func(s,ink,active):
+		var strips = a.Kits.season_set(c.kit_id(c.club_id)) if c.kit_id(c.club_id)>=36 or c.season>1 else [a.club_kit()]
+		Style.text(s,"KITS",Rect2(18,14,120,30),27,ink if active else LIME,true)
+		for i in strips.size(): _jersey(s,Rect2(16+i*58,46,52,62),strips[i])
 	var story = tile(a,94,804,wide,126,a.legacy_ui.show_panel.bind(a,"News"))
 	var line = news[0].text if news.size() else c.club+" face "+c.opponent()+" in the season opener"
 	story.accessibility_name = "Club news. "+line
@@ -392,6 +400,24 @@ func dashboard(a,tab="Central"):
 		Style.text(s,"%d / %d %s"%[c.progress(),c.objective(),"goals + assists" if player else "points"],Rect2(300,18,250,28),25,ink,false,Style.RIGHT)
 		Style.meter(s,Rect2(110,66,436,20),float(c.progress())/c.objective(),NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
 	footer(a,_status(c),c.save_error,TABS)
+
+## Small flat shirt in a kit's colours.
+func _jersey(s,box,kit):
+	var at = func(x,y): return box.position+Vector2(x,y)*box.size
+	var body = PackedVector2Array([at.call(.26,.02),at.call(.40,.02),at.call(.50,.10),at.call(.60,.02),at.call(.74,.02),at.call(.80,.30),at.call(.78,1.0),at.call(.22,1.0),at.call(.20,.30)])
+	s.draw_colored_polygon(PackedVector2Array([at.call(.26,.02),at.call(.0,.22),at.call(.10,.44),at.call(.24,.34)]),kit.get("arms",kit.shirt))
+	s.draw_colored_polygon(PackedVector2Array([at.call(.74,.02),at.call(1.0,.22),at.call(.90,.44),at.call(.76,.34)]),kit.get("arms",kit.shirt))
+	s.draw_colored_polygon(body,kit.shirt)
+	var ink = kit.get("weave_ink",kit.trim)
+	match kit.pattern:
+		"rails","fadestripes","stripe": for k in 3: s.draw_rect(Rect2(at.call(.28+k*.17,.12),Vector2(.09*box.size.x,.86*box.size.y)),ink)
+		"hooped","ribs","hoops","hoopfade": for k in 4: s.draw_rect(Rect2(at.call(.22,.24+k*.19),Vector2(.56*box.size.x,.09*box.size.y)),ink)
+		"halves": s.draw_rect(Rect2(at.call(.5,.10),Vector2(.28*box.size.x,.90*box.size.y)),ink)
+		"sash": s.draw_line(at.call(.27,.10),at.call(.74,.92),ink,box.size.x*.13)
+		"centre": s.draw_rect(Rect2(at.call(.40,.10),Vector2(.20*box.size.x,.90*box.size.y)),ink)
+		"twin","band": s.draw_rect(Rect2(at.call(.21,.36),Vector2(.58*box.size.x,.20*box.size.y)),ink)
+	body.append(body[0])
+	s.draw_polyline(body,Color("ffffff60"),1.2,true)
 
 func _status(c):
 	return "SAVE FAILED   •   CHECK DISK SPACE" if c.save_error else "AUTOSAVE ON"

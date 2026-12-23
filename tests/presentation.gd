@@ -21,7 +21,7 @@ func run():
 		var kit = K.pair(id,36)[0]
 		cuts[kit.cut] = true
 		styles[kit.pattern] = true
-	assert(cuts.size()==5 and styles.size()==10)
+	assert(cuts.size()==5 and styles.size()>=16)
 	for d in range(3,U.ids.size()):
 		a.match_ids = [U.offsets[d],U.offsets[d]+1]
 		assert(a.LeagueStyle.PALETTES.has(U.ids[d]))

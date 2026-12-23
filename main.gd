@@ -217,6 +217,12 @@ func follow_faces(node):
 const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
 
 ## Recolours the interface for a league, a tournament or, when empty, the house.
+## Tells the kit room which season and which sponsor signings to show.
+func _kit_room():
+	var exhibition = is_instance_valid(game) and game.mode=="quick" or page in HOUSE_PAGES
+	Kits.season = 1 if exhibition or career.mode=="" else maxi(1,career.season)
+	Kits.signings = {} if exhibition else career.legacy.get("sponsors",{})
+
 func wear(palette):
 	brand = palette
 	Style.theme(palette)
@@ -226,6 +232,7 @@ func clear(next):
 	tabs = []
 	var moved = next!=page
 	page = next
+	_kit_room()
 	wear({} if next in HOUSE_PAGES else LeagueStyle.resolve(self))
 	first = null
 	for child in canvas.get_children():
@@ -303,7 +310,13 @@ func recover(kind):
 	else:
 		home.type(self,"No working backup found.",410,790,30,1100,Style.CORAL,false,HORIZONTAL_ALIGNMENT_CENTER)
 
+var launch = preload("res://ui/launch.gd").new()
+
 func hub(tab="Central"):
+	# A new season opens with the new kits, once.
+	if tab=="Central" and launch.due(career):
+		launch.open(self)
+		return
 	if tab=="Squad":
 		formation.show_panel(self)
 		return
@@ -529,6 +542,7 @@ func _input(event):
 				else: title()
 			"lineup": hub("Squad")
 			"profile": creator.leave()
+			"launch": launch.done()
 			"archive": hub("Records")
 			"confirm": hub()
 		get_viewport().set_input_as_handled()

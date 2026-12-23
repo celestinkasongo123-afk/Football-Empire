@@ -1,0 +1,218 @@
+# Club colours by hand from general knowledge.
+# key end | home shirt, second colour, shorts, socks, layout | colours worn on earlier change shirts
+# Layouts: plain stripes hoops halves sash sleeves centre band check pinstripe quarters chevron
+en.arsenal-fc | red white white red sleeves | yellow navy black pink teal burgundy gold
+en.aston-villa-fc | claret sky white sky sleeves | white black navy sky yellow
+en.chelsea-fc | royal white royal white plain | yellow white black orange turquoise crimson cream
+en.liverpool-fc | red white red red plain | white yellow green black purple turquoise grey cream
+en.manchester-city-fc | sky white white sky plain | black maroon navy yellow purple white orange lime
+en.manchester-united-fc | red black white black plain | white black navy blue green yellow pink grey
+en.tottenham-hotspur-fc | white navy navy white plain | navy sky yellow purple black teal brown
+en.newcastle-united-fc | black white black black stripes | white green purple maroon sky yellow orange navy
+en.everton-fc | royal white white white plain | white yellow pink salmon black navy green grey
+en.west-ham-united-fc | claret sky white claret sleeves | white sky navy black yellow
+en.leeds-united-fc | white royal white white plain | yellow blue navy pink green black
+en.nottingham-forest-fc | red white white red plain | white black yellow green navy
+en.crystal-palace-fc | royal red royal royal stripes | white yellow black sky
+en.brighton-hove-albion-fc | royal white royal white stripes | yellow black pink teal orange
+en.brentford-fc | red white black black stripes | yellow black blue purple
+en.fulham-fc | white black black white plain | red black navy yellow
+en.afc-bournemouth | red black black black stripes | yellow green pink white blue
+en.burnley-fc | claret sky white claret sleeves | sky white black yellow green
+en.sunderland-afc | red white black red stripes | blue navy yellow white green
+en.leicester-city-fc | royal white royal royal plain | white black pink green orange grey
+en.wolverhampton-wanderers-fc | amber black black amber plain | white black blue teal purple
+en.southampton-fc | red white black red stripes | yellow blue navy black teal
+en.norwich-city-fc | yellow green green yellow plain | green blue black pink lilac
+en.watford-fc | yellow black black yellow plain | black white green red
+en.ipswich-town-fc | royal white white royal plain | orange black white burgundy
+en.sheffield-united-fc | red white black black stripes | black yellow pink blue green
+en.blackburn-rovers-fc | royal white white royal halves | red black yellow
+en.coventry-city-fc | sky white sky sky plain | brown black yellow navy green
+en.hull-city-afc | amber black black amber stripes | white black blue green
+en.middlesbrough-fc | red white red red band | black blue white navy
+en.birmingham-city-fc | royal white white royal plain | yellow white black red
+en.bristol-city-fc | red white white red plain | white purple green black yellow
+en.cardiff-city-fc | royal white royal royal plain | yellow red white black green
+en.swansea-city-afc | white black white white plain | black purple red orange navy
+en.derby-county-fc | white black black white plain | navy sky yellow black
+en.stoke-city-fc | red white white red stripes | black sky yellow navy green
+en.west-bromwich-albion-fc | navy white white navy stripes | yellow green red black
+en.portsmouth-fc | royal white white red plain | white gold black pink
+en.millwall-fc | navy white navy navy plain | white yellow green orange black
+en.queens-park-rangers-fc | royal white white white hoops | red black yellow orange pink
+en.charlton-athletic-fc | red white white red plain | white black blue yellow
+en.preston-north-end-fc | white navy navy white plain | yellow navy black red
+en.oxford-united-fc | yellow navy navy navy plain | black red white purple
+es.real-madrid-cf | white gold white white plain | purple black navy pink orange teal grey green
+es.fc-barcelona | blaugrana crimson blaugrana blaugrana stripes | yellow orange teal black pink sky gold white lime
+es.club-atletico-de-madrid | red white royal red stripes | navy yellow black blue grey
+es.athletic-club | red white black black stripes | green navy sky black white
+es.real-sociedad-de-futbol | royal white white royal stripes | black green gold burgundy pink
+es.real-betis-balompie | green white white green stripes | black white pink purple
+es.sevilla-fc | white red white white plain | red black navy mint
+es.valencia-cf | white black black white plain | orange black yellow red sky
+es.villarreal-cf | yellow navy yellow yellow plain | navy black burgundy white
+es.rcd-espanyol-de-barcelona | royal white royal royal stripes | red yellow black green
+es.rc-celta-de-vigo | sky white white sky plain | black maroon white navy
+es.getafe-cf | royal white royal royal plain | red white black
+es.ca-osasuna | red navy navy red plain | black white green navy
+es.girona-fc | red white red red stripes | navy sky black yellow
+es.rcd-mallorca | red black black black plain | black white gold sky
+es.rayo-vallecano-de-madrid | white red white white sash | black red sky pink
+es.deportivo-alaves | royal white royal royal stripes | black yellow red white
+es.rc-deportivo-la-coruna | royal white royal royal stripes | orange black white burgundy
+es.malaga-cf | sky white white sky stripes | purple navy black green
+es.ud-las-palmas | yellow blue blue yellow plain | black white blue
+es.cadiz-cf | yellow blue blue yellow plain | black red blue
+es.granada-cf | red white white red hoops | black green navy
+es.real-zaragoza | white royal royal royal plain | red yellow black orange
+es.real-valladolid-cf | purple white white purple stripes | black green yellow
+es.levante-ud | royal claret royal royal stripes | yellow white black orange
+es.elche-cf | white green white white band | green black sky
+es.real-oviedo | royal white white royal plain | yellow white black
+es.real-racing-club-de-santander | white black black white plain | green black navy
+es.sporting-gijon | red white blue red stripes | green black navy
+de.fc-bayern-munchen | red white red red plain | white black navy grey gold mint turquoise
+de.borussia-dortmund | yellow black black yellow plain | black white grey
+de.bayer-04-leverkusen | red black black red plain | white black yellow navy
+de.rb-leipzig | white red red white plain | navy red blue green black orange
+de.borussia-monchengladbach | white green white white plain | green black lilac grey
+de.fc-schalke-04 | royal white white royal plain | white black green orange
+de.hamburger-sv | white red red blue plain | blue black pink navy
+de.sv-werder-bremen | green white white green plain | white orange black grey
+de.eintracht-frankfurt | black red black black stripes | white red grey gold
+de.vfb-stuttgart | white red white white band | red black navy yellow
+de.vfl-wolfsburg | green white green green plain | white navy black blue
+de.1-fc-koln | white red white white plain | red black grey
+de.1-fc-union-berlin | red white red red plain | white black grey olive
+de.sc-freiburg | red black black red plain | white grey green navy
+de.1-fsv-mainz-05 | red white white red plain | white black navy
+de.fc-augsburg | white red white white plain | green red black
+de.tsg-1899-hoffenheim | royal white royal royal plain | white black lime
+de.fc-st-pauli-1910 | brown white brown brown plain | white black red
+de.hertha-bsc | royal white royal royal stripes | pink black red white
+it.juventus-fc | white black white black stripes | pink blue yellow navy black teal
+it.ac-milan | red black white black stripes | white black gold purple mint navy
+it.fc-internazionale-milano | blue black black black stripes | white yellow grey orange green
+it.ssc-napoli | azure white white azure plain | white red navy green black grey
+it.as-roma | burgundy gold burgundy burgundy plain | white black navy grey orange
+it.ss-lazio | sky white white white plain | yellow navy black white
+it.acf-fiorentina | purple white purple purple plain | white red yellow blue teal
+it.atalanta-bc | royal black black royal stripes | white black red green
+it.torino-fc | maroon white white maroon plain | white navy black blue
+it.bologna-fc-1909 | red navy white navy stripes | white navy green
+it.genoa-cfc | red navy navy navy halves | white yellow black
+it.sampdoria | royal white white royal band | white red black
+it.udinese-calcio | white black black black stripes | yellow blue black
+it.parma-calcio-1913 | white black black white plain | yellow navy black
+it.hellas-verona-fc | royal yellow royal royal plain | yellow white black
+it.cagliari-calcio | red navy navy navy halves | white navy black sky
+it.us-lecce | yellow red blue yellow stripes | white navy black
+it.us-sassuolo-calcio | green black black green stripes | white black navy
+it.como-1907 | royal white white royal plain | white burgundy black
+it.ac-pisa-1909 | royal black black black stripes | white red green
+it.venezia-fc | black orange black black plain | white green orange gold
+it.palermo-fc | pink black black pink plain | black white blue
+it.us-cremonese | grey red red grey stripes | white red black
+fr.paris-saint-germain-fc | navy red navy navy centre | white red pink black purple grey
+fr.olympique-de-marseille | white sky white white plain | blue orange navy black yellow teal
+fr.olympique-lyonnais | white royal white white centre | red navy black purple
+fr.as-monaco-fc | red white red red halves | black green navy purple gold
+fr.lille-osc | red navy navy red plain | white navy mint
+fr.racing-club-de-lens | yellow red black yellow stripes | black white teal red
+fr.stade-rennais-fc-1901 | red black black red plain | white black green
+fr.ogc-nice | red black black black stripes | white yellow grey teal
+fr.fc-nantes | yellow green yellow yellow plain | green white black
+fr.as-saint-etienne | green white white green plain | white black orange
+fr.rc-strasbourg-alsace | royal white white royal plain | white red black pink
+fr.toulouse-fc | purple white purple purple plain | white black pink
+fr.stade-brestois-29 | red white white red plain | white black navy
+fr.fc-lorient | orange black black orange plain | white black green
+fr.le-havre-ac | sky navy navy sky halves | white navy pink
+fr.angers-sco | black white black black stripes | white blue gold
+fr.fc-metz | maroon white white maroon plain | white black grey
+fr.aj-auxerre | white blue white white plain | blue black sky
+nl.afc-ajax | white red white white centre | black navy blue turquoise gold
+nl.psv | red white white white stripes | black navy purple gold
+nl.feyenoord-rotterdam | red white black black halves | black green gold navy
+nl.az | red white white red plain | white black navy
+nl.fc-twente-65 | red white red red plain | white black sky
+nl.fc-utrecht | red white white red halves | white blue black
+nl.fc-groningen | white green white white band | green black purple
+nl.sc-heerenveen | royal white white royal stripes | white black orange
+pt.sport-lisboa-e-benfica | red white white red plain | white black grey yellow
+pt.fc-porto | royal white royal white stripes | black orange navy yellow grey
+pt.sporting-clube-de-portugal | green white black green hoops | black gold white navy
+pt.sporting-clube-de-braga | red white white red sleeves | white black navy gold
+pt.vitoria-guimaraes | white black black white plain | black gold red
+be.club-brugge-kv | royal black black royal stripes | white yellow black
+be.rsc-anderlecht | purple white white purple plain | white black gold pink
+be.standard-liege | red white red red plain | white black navy
+be.krc-genk | royal white royal royal plain | white black red
+be.royal-antwerp-fc | red white white red plain | white black yellow
+be.union-saint-gilloise | yellow royal royal yellow plain | royal white black
+sco.celtic-fc | green white white green hoops | yellow black white pink teal
+sco.rangers-fc | royal white white black plain | white orange black red navy
+sco.aberdeen-fc | red white red red plain | white black navy gold
+sco.heart-of-midlothian | maroon white white maroon plain | white yellow black silver
+sco.hibernian-fc | green white white green sleeves | purple black yellow
+sco.dundee-united | tangerine black black tangerine plain | white black purple
+sco.motherwell-fc | amber claret claret amber band | claret white sky
+tr.galatasaray | crimson gold crimson crimson halves | white black orange turquoise purple
+tr.fenerbahce | navy yellow navy navy stripes | white yellow turquoise black
+tr.besiktas | black white black black stripes | white red grey
+tr.trabzonspor | claret sky claret claret stripes | white sky black
+tr.istanbul-basaksehir | orange navy navy orange plain | navy white turquoise
+gr.olympiakos-piraeus | red white white white stripes | black white gold navy
+gr.panathinaikos | green white white green plain | white black lime
+gr.aek-athen | yellow black black yellow plain | black white orange
+gr.paok-saloniki | black white black black stripes | white grey purple
+at.rb-salzburg | white red red white plain | navy red black
+at.rapid-wien | green white white green plain | white red blue black
+at.austria-wien | purple white white purple plain | white black pink
+at.sturm-graz | black white black black plain | white green red
+br.cr-flamengo | red black white red hoops | white black gold
+br.se-palmeiras | green white white green plain | white sky yellow black
+br.sc-corinthians-paulista | white black black white plain | black purple orange grey brown
+br.sao-paulo-fc | white red white white band | red black yellow
+br.santos-fc | white black white white plain | black sky grey
+br.gremio-fbpa | sky black black white stripes | white black navy
+br.sc-internacional | red white white white plain | white black navy
+br.ca-mineiro | black white black black stripes | white yellow grey
+br.cruzeiro-ec | royal white white royal plain | white yellow navy
+br.fluminense-fc | maroon green white white stripes | white green grey
+br.cr-vasco-da-gama | black white black black sash | white red gold
+br.botafogo-fr | black white black grey stripes | white black grey
+br.ec-bahia | white royal royal red plain | royal red yellow
+ar.boca-juniors | navy gold navy navy band | gold white pink purple black
+ar.river-plate | white red black white sash | red black grey purple
+ar.racing-club | sky white navy sky stripes | navy black white
+ar.independiente | red white red red plain | white navy black
+ar.san-lorenzo | navy red navy navy stripes | white red grey
+ar.estudiantes | red white black white stripes | black white navy
+ar.velez-sarsfield | white royal white white chevron | royal black green
+ar.newell-s-old-boys | red black black black halves | white black gold
+ar.rosario-central | royal yellow royal royal stripes | white yellow black
+mx.cf-america | yellow navy navy yellow plain | navy white red black
+mx.deportivo-guadalajara | red white navy red stripes | white navy black
+mx.cruz-azul | royal white white royal plain | white red black
+mx.uanl-tigres | yellow royal royal yellow plain | royal white black pink
+mx.cf-monterrey | navy white navy navy stripes | white orange black
+mx.pumas-unam | navy gold navy navy plain | white gold black
+mx.santos-laguna | green white white green hoops | black white purple
+co.atletico-nacional | green white white green stripes | white black grey
+co.millonarios | royal white white royal plain | white black orange
+co.america-de-cali | red white red red plain | white black navy
+eg.al-ahly-sc | red white white red plain | white black gold
+eg.zamalek | white red white white band | black red navy
+ma.raja-casablanca | green white green green plain | white black gold
+ma.wydad-ac | red white red red plain | white black navy
+jp.urawa-red-diamonds | red black white black plain | white black grey
+jp.kashima-antlers | red navy navy red plain | white navy black
+jp.kawasaki-frontale | sky black white sky plain | white black pink
+jp.yokohama-f-marinos | royal white white red plain | white pink black
+jp.gamba-osaka | royal black black royal stripes | white gold black
+jp.cerezo-osaka | pink navy navy pink stripes | white navy black
+jp.vissel-kobe | crimson white crimson crimson stripes | white black navy
+jp.sanfrecce-hiroshima | purple white purple purple plain | white black red

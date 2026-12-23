@@ -54,7 +54,7 @@ static func key_for(player: Dictionary, kit: Dictionary) -> String:
 	var person := ""
 	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink"]:
 		person += str(player.get(field,""))+","
-	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),kit.get("club",-1)]
+	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),"%s.%s"%[kit.get("club",-1),kit.get("season",0)]]
 
 ## Returns the finished portrait, or null while it is being prepared.
 func portrait(player: Dictionary, kit: Dictionary) -> Texture2D:

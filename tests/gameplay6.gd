@@ -10,6 +10,9 @@ func run():
 	var game = preload("res://game/match.gd").new()
 	root.add_child(game)
 	game.set_physics_process(false)
+	assert(game.possession==8 and game.controlled==8 and game.slot_for(8)==game.CENTRE)
+	game.controlled = 9
+	game.give(9,Vector3.ZERO)
 	game.aim = Vector3.RIGHT
 	Input.action_press("sprint")
 	for tick in 80:
@@ -30,6 +33,7 @@ func run():
 	assert(game.possession == 9 and game.velocity[9].x < -4 and game.stats[9].losses == 0)
 	assert(game.ground().distance_to(game.spot(9)) < 1.8)
 	game.kickoff(0)
+	game.give(9,game.spot(9))
 	game.players[8].position = Vector3(33,0,-9)
 	game.players[10].position = Vector3(33,0,9)
 	game.chase[1] = 16
@@ -39,6 +43,7 @@ func run():
 	assert(game.marks[16]==-1 and game.marks[17]==-1)
 	for crowded in [false,true]:
 		game.kickoff(0)
+		game.give(9,game.spot(9))
 		game.pass_to(9,8,true)
 		game.landing = Vector3(47,0,1)
 		game.ball.position = Vector3(40,4,1)

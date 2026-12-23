@@ -222,7 +222,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		beard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# From the stands the painted shadow is enough.
 		if not cinematic: beard.visibility_range_end = 26.0
-	var limbs := Look.limb_material(look,accessory,strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim,shine)
+	var limbs := Look.limb_material(look,accessory,strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim),shine)
 	if profile.get("spectator",false):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
@@ -270,6 +270,12 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	# National shirts wear the flag, clubs their own badge when there is one.
 	out.mark = Kits.flag(kit.country) if kit.has("country") else Kits.crest(int(kit.get("badge_id",-1)))
 	out.socks = kit.get("socks",out.shirt)
+	out.maker_rect = Kits.makers()[posmod(int(kit.get("maker",out.club)),6)].rect
+	out.sponsor_rect = Kits.brand(int(kit.get("sponsor",out.club*5+2))).rect
+	if int(kit.get("arm_sponsor",-1)) >= 0: out.arm_rect = Kits.brand(int(kit.arm_sponsor)).rect
+	if not keeper:
+		for field in ["weave_ink","accent","arms","collar","gauge","cuff","piping","weave"]:
+			if kit.has(field): out[field] = kit[field]
 	if keeper:
 		out.shirt = kit.get("keeper",Color("ffde39" if team == 0 else "45edb2"))
 		out.shorts = Color("182239")
@@ -278,7 +284,7 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 		out.pattern = "chevron"
 	out.ink = Look.ink(out.shirt,out.trim)
 	# Prints on a central stripe or band sit on the trim colour instead.
-	out.chest_ink = Look.ink(out.trim,out.shirt) if out.pattern == "band" else Look.ink(out.shirt,out.trim)
+	out.chest_ink = Look.ink(out.trim,out.shirt) if out.pattern == "band" else Look.ink(out.weave_ink,out.shirt) if out.pattern == "twin" and out.has("weave_ink") else Look.ink(out.shirt,out.trim)
 	if out.pattern in ["halves","quarters"] or (out.pattern in ["stripe","sash"] and out.club < 0):
 		# These prints lie across both colours and must read on each of them.
 		var worst := func(c: Color) -> float: return minf(Look.contrast(c,out.shirt),Look.contrast(c,out.trim))

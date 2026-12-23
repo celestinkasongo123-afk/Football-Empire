@@ -123,7 +123,8 @@ const BOOT_TONES := [[0,1],[1,0],[2,0],[3,1],[4,9],[5,1]]
 const ACCENTS := ["e9edf5","15161f","15161f","f7f4ea","0b1a3a","ffffff"]
 # In the order the kit shader numbers them.
 const PATTERNS := ["chevron","yoke","sleeves","stripe","band","hoops","plain",
-	"rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
+	"rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs",
+	"fadestripes","bolts","shards","waves","centre","brush","diamonds","dots","contours","shoulders","flash","twin","marble","splitfade","trio","hoopfade","clean","hooped"]
 const STRIPS := ["rails","sash","halves","check","pinstripe","arrows","racing","fade","quarters","ribs"]
 const CONTRAST_SLEEVES := ["yoke","sleeves","racing","quarters"]
 
@@ -549,8 +550,16 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 	material.set_shader_parameter("leg_trim",trim if contrast(shorts,trim) > 1.5 else shirt)
 	material.set_shader_parameter("ring",trim if contrast(socks,trim) > 1.5 else shirt)
 	material.set_shader_parameter("pattern",maxi(0,PATTERNS.find(kit.pattern)))
+	var full: bool = kit.pattern in CONTRAST_SLEEVES
+	material.set_shader_parameter("weave_ink",kit.get("weave_ink",trim))
+	material.set_shader_parameter("accent",kit.get("accent",trim))
+	material.set_shader_parameter("arms",kit.get("arms",trim if full else shirt))
+	material.set_shader_parameter("collar",kit.get("collar",trim))
+	material.set_shader_parameter("gauge",kit.get("gauge",.078))
+	material.set_shader_parameter("sleeve_end",kit.get("cuff",0))
+	material.set_shader_parameter("piping",kit.get("piping",0))
 	# Busy shirts keep a plain weave.
-	material.set_shader_parameter("weave_style",0 if kit.pattern in STRIPS and kit.pattern != "racing" else posmod(club,6) if club >= 0 else 4)
+	material.set_shader_parameter("weave_style",kit.weave if kit.has("weave") else 0 if kit.pattern in STRIPS and kit.pattern != "racing" else posmod(club,6) if club >= 0 else 4)
 	material.set_shader_parameter("cut",kit.get("cut",-1))
 	material.set_shader_parameter("plain_print",kit.get("plain_print",false))
 	emboss(material,kit.get("mark"))
@@ -562,25 +571,37 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 	var field := trim if contrast(shirt,trim) > 1.6 else Color("f4c542")
 	material.set_shader_parameter("crest",shirt.lerp(Color.BLACK,.18))
 	material.set_shader_parameter("crest_ink",field)
-	material.set_shader_parameter("maker",stamp_rect("maker"))
+	material.set_shader_parameter("brands",image("res://art/sponsors.png"))
+	material.set_shader_parameter("maker",_rect(kit.maker_rect))
 	material.set_shader_parameter("badge",stamp_rect("badge%d"%posmod(club,4)))
 	material.set_shader_parameter("emblem",stamp_rect("emblem%d"%posmod(club/4+club,4)))
 	if club >= 0:
-		var r := stamp_rect("sponsor%d"%posmod(club*5+2,8))
+		var r := _rect(kit.sponsor_rect)
 		material.set_shader_parameter("sponsor",r)
-		# The atlas is twice as wide as it is tall.
-		material.set_shader_parameter("sponsor_size",Vector2(.235,.235*r.w/(r.z*2)))
+		# As wide as the chest allows, but no taller than two lines of print.
+		var size := Vector2(.240,.240*r.w/r.z)
+		if size.y > .074: size *= .074/size.y
+		material.set_shader_parameter("sponsor_size",size)
+		if kit.has("arm_rect"):
+			var small := _rect(kit.arm_rect)
+			var arm := Vector2(.058,.058*small.w/small.z)
+			if arm.y > .026: arm *= .026/arm.y
+			material.set_shader_parameter("arm_brand",small)
+			material.set_shader_parameter("arm_brand_size",arm)
 	else:
 		material.set_shader_parameter("sponsor",Vector4.ZERO)
 	material.set_shader_parameter("letters",lettering(number,surname))
 	if kit.get("plain",false):
 		# Everyday clothes for supporters: no crest, maker, sponsor or number.
-		for mark in ["maker","badge","emblem","sponsor"]:
+		for mark in ["maker","badge","emblem","sponsor","arm_brand"]:
 			material.set_shader_parameter(mark,Vector4.ZERO)
 		material.set_shader_parameter("letters",lettering("",""))
 		material.set_shader_parameter("leg_trim",shorts)
 		material.set_shader_parameter("ring",socks)
 	return material
+
+static func _rect(r: Array) -> Vector4:
+	return Vector4(r[0],r[1],r[2],r[3])
 
 ## A full colour badge or flag on the chest and shorts. Badges share one sheet,
 ## so the shader also needs to know which part of it to read.

@@ -4,7 +4,6 @@ extends RefCounted
 const Kits = preload("res://game/kits.gd")
 const Style = preload("res://ui/style.gd")
 const TITLES = ["Matchday","Home","Away","Third"]
-const NAMES = {"rails":"Stripes","sash":"Sash","halves":"Halves","check":"Checks","pinstripe":"Pinstripes","arrows":"Arrows","racing":"Racing bands","fade":"Fade","quarters":"Quarters","ribs":"Hoops","chevron":"Chevron"}
 var initial = []
 var chosen = [-1,-1]
 var draft = []
@@ -68,7 +67,7 @@ func show(a,focus):
 			Style.chip(s,Rect2(28,26,130,38),["HOST","VISITOR"][int(i!=a.game.get_meta("host_side"))],Style.LIME,Style.NAVY,25,true)
 			a.matchday.emblem(a,s,i,Rect2(32,88,168,178))
 			Style.text(s,[a.home_name,a.rival][i].to_upper(),Rect2(32,288,400,70),56,Style.WHITE,true)
-			Style.text(s,"Goalkeeper" if keepers else NAMES.get(kit.pattern,kit.pattern.capitalize()),Rect2(34,356,380,38),29,Color(Style.WHITE,.9))
+			Style.text(s,"Goalkeeper" if keepers else Kits.DESIGNS.get(kit.pattern,kit.pattern.capitalize()),Rect2(34,356,380,38),29,Color(Style.WHITE,.9))
 			for j in parts.size():
 				Style.rounded(s,Rect2(34+j*94,418,80,44),parts[j][1],7,Color("ffffff80"),2)
 				Style.text(s,parts[j][0],Rect2(34+j*94,466,80,30),21,Color(Style.WHITE,.85),false,Style.CENTRE))

@@ -8,7 +8,7 @@ func run():
 	var game = preload("res://game/match.gd").new()
 	game.configure("player", 70, 0)
 	for i in 22:
-		game.lineup.append({"rating":70,"style":1,"skin":1,"hair":1,"boots":1})
+		game.lineup.append({"rating":70,"style":1,"skin":1,"hair":1,"boots":1,"position":"ST"})
 	root.add_child(game)
 	assert(game.style == 1)
 	game.shoot(9)

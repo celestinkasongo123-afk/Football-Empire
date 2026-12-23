@@ -5,11 +5,13 @@ signal finished(home: int, away: int, goals: int, assists: int)
 # All distances in metres, velocities in metres per second. Team 0 attacks east.
 const SHAPE = [
 	Vector3(-49,0,0), Vector3(-26,0,-25), Vector3(-32,0,-9),
-	Vector3(-32,0,9), Vector3(-26,0,25), Vector3(-18,0,0),
-	Vector3(-10,0,-13), Vector3(-10,0,13), Vector3(-3,0,-22),
+	Vector3(-32,0,9), Vector3(-26,0,25), Vector3(-18,0,-3),
+	Vector3(-7,0,-9), Vector3(-12,0,11), Vector3(-3,0,-22),
 	Vector3(-1,0,0), Vector3(-3,0,22)
 ]
-const STAR = 9
+const STAR = 9	# squad place of the created player
+const CENTRE = 9	# pitch spot of the centre forward
+const Development = preload("res://career/development.gd")
 const RADIUS = 0.11
 var duration_seconds := 180.0
 
@@ -72,13 +74,17 @@ var aim := Vector3.ZERO
 var shots := [0, 0]
 var passes := [0, 0]
 var time_on_ball := [0.0, 0.0]
-var role_slot := STAR
+var role_slot: int = Development.PLACES[STAR]
 var stats: Array[Dictionary] = []
 
 func slot_for(i: int) -> int:
-	if i == STAR: return role_slot
-	if i == role_slot: return STAR
-	return i % 11
+	return Development.place(i,STAR,role_slot) if i < 11 else Development.PLACES[i-11]
+
+## The player of a team who stands at a pitch spot.
+func at_slot(team: int, slot: int) -> int:
+	for i in range(team*11,team*11+11):
+		if slot_for(i) == slot: return i
+	return team*11
 
 var attributes: Array[Dictionary] = []
 var added_time := 0
@@ -177,7 +183,7 @@ func _ready():
 		profile = profile.merged({"kit":kits[i/11]},true)
 		prepare_player(i,profile)
 		if mode == "player" and i == STAR and lineup.size() > STAR:
-			role_slot = preload("res://career/development.gd").role_slot(profile.get("position","AM"))
+			role_slot = Development.role_slot(profile.get("position","AM"))
 			style = int(profile.get("style",0))
 		dress(player,i,profile)
 		players.append(player)
@@ -231,7 +237,7 @@ func kickoff(team: int):
 		if stats[i].reds:
 			continue
 		var p: Vector3 = SHAPE[slot_for(i)] * forward(i).x
-		if slot_for(i) == STAR:
+		if slot_for(i) == CENTRE:
 			p.x = (-0.6 if i / 11 == team else -10.0) * forward(i).x
 		players[i].position = p
 		facing[i] = forward(i)
@@ -239,8 +245,9 @@ func kickoff(team: int):
 		velocity[i] = Vector3.ZERO
 		cooldown[i] = 0.0
 	delay = 0.0
-	controlled = STAR if not stats[STAR].reds else nearest(0,Vector3.ZERO)
-	var taker := role_slot if team==0 else 11 + STAR
+	controlled = STAR if mode == "player" else at_slot(0,CENTRE)
+	if stats[controlled].reds: controlled = nearest(0,Vector3.ZERO)
+	var taker := at_slot(team,CENTRE)
 	if stats[taker].reds:
 		taker = nearest(team,Vector3.ZERO)
 		players[taker].position = -forward(taker) * 0.6
@@ -895,8 +902,7 @@ func destination(i: int) -> Vector3:
 		shape.z *= 0.72
 		# Cover the corresponding forward while keeping the line compact.
 		if shape.dot(attack) < -26:
-			var winger: int = (1-team) * 11 + [10, 9, 9, 8][slot-1]
-			if team == 1: winger = slot_for(winger)
+			var winger := at_slot(1-team,[10, 9, 9, 8][slot-1])
 			shape.z = lerpf(shape.z, spot(winger).z, 0.32)
 		shape.x = attack.x * maxf(-44, shape.dot(attack))
 		if turnover > 0 and p.dot(attack)<0:

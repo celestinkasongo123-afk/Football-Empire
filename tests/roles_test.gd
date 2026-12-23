@@ -16,9 +16,15 @@ func run():
 		assert(c.objective()>0 and c.squad()[9].finishing<c.squad()[9].potential)
 	c.set_origin(1,"Left","Nigeria","CB")
 	app.start_game("player")
-	assert(app.game.controlled==9 and app.game.possession==3)
+	assert(app.game.controlled==9 and app.game.possession==8)
 	assert(app.game.spot(9).x < -30)
-	assert(app.game.slot_for(3)==9)
+	assert(app.game.slot_for(4)==Dev.PLACES[9])
+	# Everyone lines up on the side their position names.
+	var g2 = app.game
+	for i in range(11,22):
+		var side = {"LB":-1,"LW":-1,"RB":1,"RW":1}.get(g2.lineup[i].position,0)
+		if side: assert(signf(g2.SHAPE[g2.slot_for(i)].z)==side)
+	assert(g2.slot_for(19)==9 and g2.lineup[19].position=="ST")
 	app.leave()
 	c.begin("manager")
 	app.start_game("manager")
@@ -30,7 +36,7 @@ func run():
 	var new_id = c.squad()[12].id
 	g.stats[3].goals = 1
 	assert(not g.replace(3,11,c.squad()[11]))
-	assert(not g.can_replace(9))
+	assert(not g.can_replace(g.possession))
 	assert(g.replace(3,12,c.squad()[12]))
 	assert(g.stats.size()==22 and g.attributes.size()==22)
 	assert(g.lineup[3].id==new_id and c.squad()[3].id==old_id)

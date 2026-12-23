@@ -157,7 +157,7 @@ static func enter(c, game, decision: Dictionary) -> void:
 	game.incidents.back().name = starter.name+" → "+game.lineup[9].name
 	game.kickoff(rng.randi_range(0,1))
 	var objective := "Complete a pass" if decision.minutes <= 15 else "Complete three passes"
-	if game.home < game.away and game.role_slot >= 8:
+	if game.home < game.away and (game.role_slot >= 8 or game.role_slot == 6):
 		objective = "Get a shot on target"
 	elif game.home > game.away and game.role_slot <= 5:
 		objective = "Protect the lead"

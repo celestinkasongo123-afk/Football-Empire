@@ -509,6 +509,18 @@ func _rollover() -> void:
 	season += 1
 	week = 1
 	_reset_table()
+	if not background: _unveil()
+
+# The season's kits need no storage. Only the news does.
+func _unveil() -> void:
+	var kits = load("res://game/kits.gd")
+	kits.signings = legacy.get("sponsors",{})
+	var id: int = kit_id(club_id)
+	var terms: Dictionary = kits.deal(id,season)
+	var strips: Array = kits.season_set(id,season)
+	var line := "%s unveil their new kits, with %s away and %s as third colour."%[club,kits.shade(strips[1].shirt).to_lower(),kits.shade(strips[2].shirt).to_lower()]
+	if terms.since==season and terms.before>=0: line += " %s replace %s on the shirt."%[kits.brand(terms.brand).name,kits.brand(terms.before).name]
+	Legacy._story(self,line)
 
 var slot := 0
 

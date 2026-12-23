@@ -5,12 +5,10 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Face = preload("res://ui/face.gd")
 const DEVELOPMENT = preload("res://career/development.gd")
-# Card centres inside the pitch panel. In Player Career the player's chosen
-# position swaps two of these, mirroring game/match.gd without touching the
-# stored roster.
+# Card centres inside the pitch panel by pitch spot, as in game/match.gd.
 const CENTRES = [
 	Vector2(580,502),Vector2(172,368),Vector2(402,394),Vector2(758,394),Vector2(988,368),
-	Vector2(580,268),Vector2(330,226),Vector2(830,226),
+	Vector2(580,268),Vector2(404,206),Vector2(812,236),
 	Vector2(196,88),Vector2(580,76),Vector2(964,88)
 ]
 const LINKS = [[0,2],[0,3],[1,2],[3,4],[2,5],[3,5],[1,6],[4,7],[5,6],[5,7],[6,8],[7,10],[6,9],[7,9],[8,9],[9,10]]
@@ -127,7 +125,7 @@ func show_panel(app):
 	hint = app.home.type(app,"",196,791,24,1056,Style.SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	details = app.paint(SIDE.position.x,SIDE.position.y,SIDE.size.x,SIDE.size.y,_details.bind(app))
 	app.follow_faces(details)
-	var star_slot = 9 if manager else DEVELOPMENT.role_slot(lineup[9].position)
+	var star_slot = DEVELOPMENT.PLACES[9] if manager else DEVELOPMENT.role_slot(lineup[9].position)
 	var kit = app.club_kit()
 	var tone = app.home.tone_of(app)
 	for i in lineup.size():
@@ -136,7 +134,7 @@ func show_panel(app):
 		card.kit = kit
 		card.faces = app.faces
 		card.tone = tone
-		var place = star_slot if i==9 else 9 if i==star_slot else i
+		var place = DEVELOPMENT.place(i,9,star_slot)
 		if place<11:
 			var at = PANEL.position+CENTRES[place]-CARD*.5
 			app.put(card,at.x,at.y,CARD.x,CARD.y)
@@ -155,8 +153,7 @@ func show_panel(app):
 # explicitly so every card is reachable, including after a role change.
 func _link_controls(tabs,star_slot):
 	var by_place = cards.duplicate()
-	by_place[9] = cards[star_slot]
-	by_place[star_slot] = cards[9]
+	for i in 11: by_place[DEVELOPMENT.place(i,9,star_slot)] = cards[i]
 	var top = tabs.filter(func(t): return t.current)[0]
 	by_place.append(top)
 	# left, up, right, down in pitch order. Index 18 is the open tab.

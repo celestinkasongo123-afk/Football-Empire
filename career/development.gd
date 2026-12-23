@@ -69,11 +69,21 @@ static func age_squads(c) -> void:
 # Choose an outfield job at creation. The saved profile remains at index nine
 # so transfers, shirt changes and legacy saves retain a consistent identity.
 const POSITIONS = ["AM","ST","LW","RW","CM","DM","CB","LB","RB"]
-const SLOTS = [9,9,8,10,7,5,3,1,4]
+const SLOTS = [6,9,8,10,7,5,3,1,4]
+# Where each of the first eleven squad places lines up. Squad order is GK RB LB
+# CB CB DM RW CM ST AM LW. Pitch spots run from left to right in every line.
+const PLACES = [0,4,1,2,3,5,10,7,9,6,8]
+
+## Pitch spot of a squad place. The created player's position takes its spot and
+## whoever stood there moves to the spot that is left over.
+static func place(index: int, own := 9, spot := 6) -> int:
+	if index>=11: return index
+	if index==own: return spot
+	return PLACES[own] if PLACES[index]==spot else PLACES[index]
 
 static func role_slot(position: String) -> int:
 	var index = POSITIONS.find(position)
-	return SLOTS[index] if index>=0 else 9
+	return SLOTS[index] if index>=0 else PLACES[9]
 
 static func goal_share(position: String) -> float:
 	match position:
