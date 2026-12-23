@@ -92,8 +92,8 @@ func _frame(game, dt: float) -> void:
 			fov = 54
 			response = 3.5
 		_:
-			location = Vector3(focus.x * 0.88, 14.8 + spread * 0.6, minf(42, focus.z + 25))
-			fov = 41 + minf(20, spread * 0.65)
+			location = Vector3(focus.x * 0.88, 12.4 + spread * 0.6, minf(42, focus.z + 25.5))
+			fov = 38 + minf(20, spread * 0.65)
 	if game.camera_name not in ["Chase", "Pro"]:
 		if hold > 0:
 			var shift := (anchor - focus) * hold
@@ -202,32 +202,53 @@ func playback(game, delta: float) -> bool:
 		var a: Transform3D = before[j]
 		var b: Transform3D = after[j]
 		_parts[j].transform = a if a.origin.distance_squared_to(b.origin) > 9 else a.interpolate_with(b, blend)
+	for player in game.players:
+		player.follow()
 	_replay_view(game)
 	return _elapsed < last
 
 func _replay_view(game) -> void:
 	var view: Camera3D = game.view
-	var focus: Vector3 = game.ball.position
-	focus.y = maxf(focus.y, 0.85)
+	_apply_mask(game, _visibility[(_head + floori(_elapsed)) % _visibility.size()])
+	# Frame the duel rather than the bare ball: everyone near it pulls the
+	# focus, weighted by distance so the picture never jumps between players.
+	var ball: Vector3 = game.ball.position
+	var focus := Vector3(ball.x, maxf(ball.y, .85), ball.z)
+	var total := 1.0
+	for player: Node3D in game.players:
+		if player.visible:
+			var gap: float = Vector2(player.position.x - ball.x, player.position.z - ball.z).length()
+			var weight := exp(-gap * gap / 14.0) * 1.4
+			focus += (player.position + Vector3.UP * 1.02) * weight
+			total += weight
+	focus /= total
+	var company := minf(1, (total - 1) / 1.4)
 	var offset: Vector3
 	match _angle:
 		0:
 			var pan := lerpf(-0.7, 0.7, progress())
+			var reach := lerpf(10.5, 6.6, company)
 			# Pitch-side operator: long grass, tall players, floodlights behind.
-			offset = Vector3(sin(pan)*9.4, .95, cos(pan)*9.4)
+			offset = Vector3(sin(pan)*reach, -.12, cos(pan)*reach)
 		1:
-			offset = Vector3(13, 3.6, -6)
+			offset = Vector3(10.5, 2.2, -5)
 		_:
 			offset = Vector3(-5, 19, 24)
 	view.position = (focus + offset).clamp(Vector3(-56, 0, -39), Vector3(56, 50, 39))
-	view.fov = (36 if _angle == 0 else 42) / zoom
+	view.fov = [36, 38, 42][_angle] / zoom
 	view.look_at(focus)
+	# Nobody walks through the lens.
+	for player: Node3D in game.players:
+		if player.visible and view.position.distance_to(player.position + Vector3.UP) < 3.4:
+			player.visible = false
 
 func stop_replay(game) -> void:
 	if _live.is_empty():
 		return
 	for i in _parts.size():
 		_parts[i].transform = _live[i]
+	for player in game.players:
+		player.follow()
 	_apply_mask(game, _live_mask)
 	game.view.transform = _live_view
 	game.view.fov = _live_fov

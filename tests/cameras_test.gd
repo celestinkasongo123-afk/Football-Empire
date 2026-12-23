@@ -10,6 +10,14 @@ func capture(title: String):
 	await RenderingServer.frame_post_draw
 	assert(root.get_texture().get_image().save_png(path + "/" + title + ".png") == OK)
 
+# The visible body must match its joints, not only the joints the recording.
+func skinned(player) -> bool:
+	for i in player.pivots.size():
+		var bone: Transform3D = player.body.get_bone_pose(player.drives[i])
+		if not bone.is_equal_approx(player.pivots[i].transform):
+			return false
+	return true
+
 func run():
 	preload("res://game/controls.gd").install()
 	var game = preload("res://game/match.gd").new()
@@ -74,8 +82,9 @@ func run():
 	assert(is_equal_approx(player.position.x, 3.0))
 	assert(game.players[18].visible and not pose.is_equal_approx(player.thighs[1].transform))
 	rig.replay_speed = 0.5
+	assert(skinned(player))
 	assert(rig.playback(game, 1.0 / 30))
-	assert(is_equal_approx(player.position.x, 3.05))
+	assert(is_equal_approx(player.position.x, 3.05) and skinned(player))
 	for i in 3:
 		await capture("camera_replay_" + str(i))
 		var before: Transform3D = game.view.transform
@@ -91,7 +100,7 @@ func run():
 	rig.stop_replay(game)
 	assert(game.camera_name == "Broadcast" and game.cursor.visible)
 	assert(camera.is_equal_approx(game.view.transform))
-	assert(pose.is_equal_approx(player.thighs[1].transform))
+	assert(pose.is_equal_approx(player.thighs[1].transform) and skinned(player))
 	assert(ball.is_equal_approx(game.ball.transform))
 	assert(live.is_equal_approx(player.transform))
 	assert(not game.players[18].visible)

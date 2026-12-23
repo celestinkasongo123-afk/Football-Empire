@@ -14,6 +14,8 @@ func run():
 	root.add_child(app)
 	await process_frame
 	var settings = app.options
+	assert(settings.weather==4) # Matches start under floodlights.
+	settings.weather = 0
 	settings.panel(app)
 	await shot("options")
 	for key in ["aa","shadows","render_scale","weather","venue","vsync","borderless","crowd"]:

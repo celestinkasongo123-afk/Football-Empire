@@ -367,7 +367,9 @@ func replay(a):
 		s.draw_colored_polygon(PackedVector2Array([Vector2(128,66),Vector2(156,81),Vector2(128,96)]),NAVY)
 		Style.text(s,"REPLAY",Rect2(168,50,160,62),46,NAVY,true)
 		if not a.drill:
-			Style.text(s,"%s %d – %d %s"%[a.home_name.to_upper(),a.game.home,a.game.away,a.rival.to_upper()],Rect2(370,50,900,62),40,WHITE,true)
+			var line = "%s  %d – %d  %s"%[a.home_name.to_upper(),a.game.home,a.game.away,a.rival.to_upper()]
+			Style.slab(s,Rect2(336,50,Style.measure(line,36,true)+92,62),Color("0f2f63f2"),Color("07193af2"),0,62*Style.SLANT)
+			Style.text(s,line,Rect2(382,50,1200,62),36,WHITE,true)
 		s.draw_rect(Rect2(94,968,1732,6),Color("ffffff30")))
 	a.replay_bar = a.rect(94,968,1,6,LIME)
 	a.home.footer(a,"",false,[["VIEW","Camera angle"],["B","Close"]],994)

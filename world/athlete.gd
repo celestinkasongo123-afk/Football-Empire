@@ -563,8 +563,16 @@ func _overlay(t: float) -> void:
 				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,elbow,w)
 			fist = lerpf(fist,1.0 if celebration == 2 else -.05,w)
 
-# Secondary joints follow from the posed pivots, then everything is skinned.
 func _finish(run: float) -> void:
+	follow()
+	var wind := snappedf(clampf(run*1.1+(.5 if event != "" else 0.0),0,1),.1)
+	if wind != flutter:
+		flutter = wind
+		(outfit.material_override as ShaderMaterial).set_shader_parameter("flutter",wind)
+
+# Secondary joints follow from the posed pivots, then everything is skinned.
+# Replays restore the pivots themselves and call this to move the body.
+func follow() -> void:
 	# The neck carries part of every head turn.
 	var nod := head.basis.orthonormalized()
 	var neck := Basis.IDENTITY.slerp(nod,.45)
@@ -592,10 +600,6 @@ func _finish(run: float) -> void:
 		_pose(19+i*4+3,Vector3(roll[i]*.55,0,0))
 	for index in pivots.size():
 		body.set_bone_pose(drives[index],pivots[index].transform)
-	var wind := snappedf(clampf(run*1.1+(.5 if event != "" else 0.0),0,1),.1)
-	if wind != flutter:
-		flutter = wind
-		(outfit.material_override as ShaderMaterial).set_shader_parameter("flutter",wind)
 
 func _pose(index: int, angles: Vector3) -> void:
 	var rest := rests[index]

@@ -13,6 +13,8 @@ const SOFT = Style.SOFT
 const GOLD = Style.GOLD
 const PAGE = 10
 
+const PROMPTS = [["A","Select"],["LB+RB","Switch tab"],["B","Back"]]
+
 func absent(a):
 	var c = a.career
 	var plan = c.match_plan()
@@ -77,6 +79,7 @@ func show_panel(a,index=-1,tab=0,page=0):
 	var w = c.world.get(key,{})
 	a.clear("global")
 	a.home.base(a,true)
+	a.home.footer(a,"",false,PROMPTS)
 	var tabs = _tabs(i,active)
 	tab = mini(tab,tabs.size()-1)
 	var view = tabs[tab]
@@ -261,6 +264,7 @@ func find_players(query):
 func archive(a,query="",page=0):
 	a.clear("global")
 	a.home.base(a,true)
+	a.home.footer(a,"",false,PROMPTS)
 	_strip(a,1 if a.career.world.size() else 0,"PLAYER ARCHIVE")
 	var rows = find_players(query)
 	a.panel(94,214,470,734,"Find a player")
@@ -300,6 +304,7 @@ func cups(a,league,year=0,selected=0):
 	var national = key in Cups.NATIONAL
 	a.clear("global")
 	a.home.base(a,true)
+	a.home.footer(a,"",false,PROMPTS)
 	var places = c.world.keys()
 	places.push_front(c.competition_key)
 	_strip(a,maxi(0,places.find(league)),"CUPS")
