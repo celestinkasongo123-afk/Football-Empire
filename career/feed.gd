@@ -6,7 +6,19 @@ extends RefCounted
 const MEDIA := ["Matchday Daily","The Far Post","Touchline Radio","Ninety Minutes","Second Ball","The Terrace View"]
 const FIRST := ["north","south","terrace","upper","row","old","little","mighty","sunday","away","corner","ultra","loyal","lucky","rainy","proud","block","half"]
 const LAST := ["stand","dave","mia","end","seat","queen","boots","scarf","fan","sam","nora","pie","ticket","ravi","lena","goalpost","whistle","ola","tom","ines"]
-const KEEP := 36
+const KEEP := 48
+# What goes with a post: "match" is a photograph of the player from this match,
+# "score", "star", "table", "stat" and "next" are graphics, the rest are scenes.
+const PICS := {
+	"fan.goal":["match","","fans_seat self selfie","match"],"fan.goal.lost":["match",""],"fan.brace":["match","fans_joy"],"fan.hattrick":["match"],"fan.assist":["match",""],"fan.great":["match","fans_seat self selfie"],"fan.bad":["","* half low"],
+	"fan.win":["fans_seat self selfie","fans_joy","fans_back","fans_seat","fans_sing"],"fan.draw":["","fans_worry","fans_seat"],"fan.loss":["fans_sad","","wet","fans_worry"],"fan.rout":["fans_joy","fans_flags","fans_seat self selfie"],"fan.crushed":["fans_sad","wet"],
+	"fan.derby.win":["fans_smoke","fans_flags"],"fan.derby.loss":["fans_sad","fans_worry"],"fan.cup":["fans_scarves","fans_back"],"fan.cup.out":["fans_sad"],"fan.trophy":["night half hoist","fans_smoke"],
+	"fan.missed":["","spot"],"fan.red":["","* half argue"],"fan.sub":["","tunnel half stare"],"fan.adored":["fans_flags","fans_seat self selfie"],"fan.unwanted":[""],"fan.absent":["","medical half hip"],
+	"rival.lost":["","fans_worry"],"rival.won":[""],
+	"press.goal":["match","stat"],"press.hattrick":["match"],"press.quiet":["* half stare","* half low"],"press.none":["ground"],"press.form":["stat"],"press.dry":["* half relief"],"press.table":["table"],"press.rumour":["train full dribble","* half stare"],
+	"press.trophy":["night half hug"],"press.captain":["tunnel half mean captain"],"press.score":["score2"],"press.europe":["fans_flags"],
+	"club.win":["score"],"club.loss":["score"],"club.draw":["score"],"club.star":["star"],"club.trophy":["night half hoist"],"club.derby":["score"],"club.next":["next"],"club.train":["train full run+","train full dribble"],"club.shirt":["dressing"]
+}
 
 const POSTS := {
 	# supporters of the own club
@@ -56,6 +68,9 @@ const POSTS := {
 	"club.star":["Player of the match, chosen by you: {P}.","{g} for {P} today. The match ball is on its way."],
 	"club.trophy":["CHAMPIONS OF THE {T}. This one is for you.","It's coming home with us. {t} winners."],
 	"club.derby":["{D}: {s}. Sleep well, everybody.","The city has spoken. {s}."],
+	"club.next":["Next up: {h} against {v}. See you there.","Save the date: {h} v {v}, round {w}.","The next one is {h} v {v}. Bring your voice."],
+	"club.train":["Back on the training pitch. Eyes on the next one.","Sun, cones and a lot of running. Just another day at the office.","Working on the small things. They decide the big ones."],
+	"club.shirt":["The dressing room is ready. Are you?","Everything is in its place. A few hours to go."],
 	# reactions to own posts
 	"back.calm":["This is why we love {p}. Always about the team.","Class. Pure class."],
 	"back.bold":["The confidence! Never change, {p}.","{p} said it so the rest of us don't have to."],
@@ -84,10 +99,12 @@ static func handle(rng: RandomNumberGenerator) -> String:
 	return FIRST[rng.randi()%FIRST.size()]+"_"+LAST[rng.randi()%LAST.size()]+("" if rng.randf() < .35 else str(rng.randi_range(2,99)))
 
 ## One post at the top. heat 0 to 1 decides how many people like it.
-static func add(c, life: Dictionary, by: String, name: String, text: String, heat := .4, mark := "") -> void:
+static func add(c, life: Dictionary, by: String, name: String, text: String, heat := .4, mark := "", pic := {}, kind := "") -> void:
 	var rng := _dice(c,[text,life.posts.size()])
 	var reach: float = maxf(900,life.followers)*{"you":.11,"club":.05,"brand":.04,"press":.03,"fan":.008,"rival":.005}[by]
 	life.posts.push_front({"by":by,"name":name,"text":text,"likes":maxi(3,int(reach*(.35+heat)*rng.randf_range(.5,1.5))),"season":c.season,"week":mini(c.week,c.rounds()),"mark":mark})
+	if not pic.is_empty(): life.posts[0].pic = pic
+	if kind != "": life.posts[0].kind = kind
 	while life.posts.size() > KEEP: life.posts.pop_back()
 	life.fresh = int(life.get("fresh",0))+int(by != "you")
 
@@ -112,7 +129,7 @@ static func _say(c, life: Dictionary, kind: String, words: Dictionary, rng: Rand
 	var by := kind.get_slice(".",0)
 	var name: String = {"press":MEDIA[rng.randi()%MEDIA.size()],"club":c.club}.get(by,"")
 	if by in ["fan","rival","back"]: name = "@"+handle(rng)
-	add(c,life,"fan" if by == "back" else by,name,_fill(rows[pick],words),heat,"own" if by in ["fan","club","back"] else "")
+	add(c,life,"fan" if by == "back" else by,name,_fill(rows[pick],words),heat,"own" if by in ["fan","club","back"] else "",_pic(c,kind,words,rng),kind)
 
 static func after(c, life: Dictionary, facts: Dictionary) -> void:
 	var p: Dictionary = c.squad()[9]
@@ -170,6 +187,118 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 	if facts.get("won_cup",false): kinds.append(["press.trophy",.9])
 	kinds.append(["club.trophy" if facts.get("won_cup",false) else "club.derby" if facts.get("derby",false) and gap > 0 else "club.star" if there and (facts.goals >= 2 or facts.get("best",false)) and gap >= 0 else "club.win" if gap > 0 else "club.draw" if gap == 0 else "club.loss",.6])
 	for item in kinds: _say(c,life,item[0],words,rng,item[1])
+	if c.week < c.rounds() and not facts.get("cup",false):
+		# The club looks ahead.
+		var pair: Array = []
+		for g in c.fixtures(c.week+1): if c.club_id in g: pair = g
+		if pair.size() and rng.randf() < .55: _say(c,life,"club.next",words.merged({"h":c.CLUBS[pair[0]],"v":c.CLUBS[pair[1]],"w":c.week+1},true),rng,.35)
+		elif rng.randf() < .5: _say(c,life,["club.train","club.shirt"][rng.randi()%2],words,rng,.3)
+
+## The picture of a post as a small dictionary, or {}.
+static func _pic(c, kind: String, words: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	var rows: Array = PICS.get(kind,[""])
+	var what: String = rows[rng.randi()%rows.size()]
+	match what:
+		"": return {}
+		"score": return {"k":"score","c":c.club,"o":words.o,"s":words.s,"t":words.t}
+		"score2": return {"k":"score","c":words.x,"o":words.y,"s":words.s2,"t":""}
+		"star": return {"k":"star","r":words.r,"g":words.g,"a":words.a}
+		"stat": return {"k":"stat","g":words.G,"a":words.A,"r":words.r,"n":words.k}
+		"next": return {"k":"next","c":words.h,"o":words.v,"w":words.w}
+		"table":
+			var top: Array = c.standings()
+			var me: int = top.find_custom(func(r): return r.name == c.club)
+			var list := []
+			for i in top.size(): if i < 4 or i == me and me >= 4 or i == 4 and me < 4: list.append([i+1,top[i].name,top[i].pts])
+			return {"k":"table","rows":list.slice(0,5)}
+		"match": return {"k":"match","s":"* half fists" if words.g > 0 else "* full run"}
+	return {"k":"scene","s":what}
+
+## Photographs of the match that was just played go to the posts that wait for one.
+static func illustrate(c, rows: Array, season: int, week: int) -> void:
+	if not c.squad()[9].get("life") is Dictionary: return
+	var name: String = c.squad()[9].name
+	var mine := rows.filter(func(r): return r.get("name","") == name)
+	mine.sort_custom(func(a,b): return a.weight > b.weight)
+	var n := 0
+	for post in c.squad()[9].life.posts:
+		if post.season != season or post.week != week or post.get("pic",{}).get("k","") != "match" or post.pic.has("f"): continue
+		if n >= mine.size(): break
+		post.pic.f = mine[n].file
+		n += 1
+
+## The person behind a name in the feed. Always the same one.
+static func person(name: String) -> Dictionary:
+	var id := absi(hash(name))
+	return {"id":100000+id%800000,"spectator":true,"number":5,"age":19+id%38,"face":[0,4,3,0,5,2,6,0][id%8],"weight_kg":64+id%34,"height_cm":166+id%24}
+
+const REACT := {
+	"good":["Read it twice. Still smiling.","This is why I get up on Sundays.","Framing this one.","I was there. I will always have been there.","More of this, please. Every week.","Told everybody at work about it."],
+	"bad":["I'll skip the pictures, thanks.","Hurts to read. Hurt more to watch.","Next week. It's always next week.","Reading this with one eye closed."],
+	"calm":["Good read.","Interesting. Let's see.","Didn't have that on my list.","Now it gets exciting.","Can't wait."],
+	"player":["{p} deserves every word.","Give {p} the pen, the ball and the keys to the city.","{p}! That's it, that's the comment.","My kid wants the {p} haircut now."],
+	"club":["{c} are fun to watch right now.","Nobody talks about {c} enough.","Respect, {c}."]
+}
+
+## What a supporter writes under a story.
+static func reaction(c, facts: Dictionary, rng: RandomNumberGenerator) -> String:
+	var ours: bool = facts.get("c","") == c.club
+	var kind: String = facts.kind
+	var group := "calm"
+	if kind in ["report_loss","cuplost","cupout","derby_loss","crisis","injured","banned","decaptain"]: group = "bad"
+	elif not ours: group = "club" if rng.randf() < .5 else "calm"
+	elif facts.get("p","") != "" and rng.randf() < .45: group = "player"
+	elif kind in ["report_win","hattrick","cupwin","champion","cupnext","derby_win","derby_goal","streak","milestone","opener","run","captain","giving"]: group = "good"
+	var rows: Array = REACT[group]
+	return rows[rng.randi()%rows.size()].replace("{p}",surname(facts.get("p",""))).replace("{c}",facts.get("c",c.club))
+
+const REPLY := {
+	"up":["YES!","Look at that picture.","Goosebumps.","Best club in the world, don't @ me.","My wallpaper from today on.","Love this.","That smile says everything.","I've been smiling since the whistle.","Somebody print this in A1.","What a time to support this club."],
+	"down":["Not today.","I can't look.","We'll be back.","Heads up. All of you.","Chin up, we've seen worse. I was there in the rain.","Pain."],
+	"selfie":["Great seat!","Which block are you in?","That scarf is older than me.","You were on TV!","See you at the next one."],
+	"rival":["Enjoy it while it lasts.","We'll see you in the return match.","Lucky. Again."],
+	"fact":["The numbers don't lie.","Mad season.","Source: my own eyes.","I need this on a shirt.","Now do the one from last year."],
+	"star":["What a player.","How is {p} this calm?","One of our own, no matter where from.","Captain of my heart.","Never leave, please."],
+	"own.calm":["Class act.","Thank YOU.","This is what the shirt is about."],"own.bold":["Haha, love it.","Talk is cheap. Oh wait, you scored.","The confidence!"],"own.sharp":["Respect for saying it.","Honest. I like that.","Now show it on the pitch."],"own.tease":["OH NO YOU DIDN'T.","The neighbours are typing...","Screenshot saved."]
+}
+
+## Comments under a post, always the same for the same post.
+static func replies(c, post: Dictionary, count := 5) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([post.text,post.season,post.week,"replies"])
+	var kind: String = post.get("kind","")
+	var pools: Array = ["up","fact"]
+	if post.by == "you": pools = ["own."+post.get("tone","calm"),"star","star"]
+	elif kind.contains("loss") or kind.contains("out") or kind in ["fan.crushed","fan.bad","fan.red","fan.missed","fan.goal.lost","press.quiet","press.dry","fan.absent"]: pools = ["down","down","rival"]
+	elif post.get("pic",{}).get("s","").contains("selfie"): pools = ["selfie","selfie","up"]
+	elif post.by == "press": pools = ["fact","star","up"]
+	elif kind in ["club.star","fan.adored","fan.great","fan.goal","fan.brace","fan.hattrick"]: pools = ["star","up","up"]
+	var out := []
+	var used := []
+	var guard := 0
+	while out.size() < count and guard < 40:
+		guard += 1
+		var rows: Array = REPLY[pools[rng.randi()%pools.size()]]
+		var line: String = rows[rng.randi()%rows.size()].replace("{p}",surname(c.squad()[9].name))
+		if line in used: continue
+		used.append(line)
+		out.append({"name":"@"+handle(rng),"text":line,"likes":maxi(1,int(post.likes*rng.randf_range(.001,.03)))})
+	return out
+
+## Words everybody uses this week.
+static func trends(c) -> Array:
+	var life: Dictionary = c.squad()[9].life
+	var last: Dictionary = life.get("last",{})
+	var tight := func(words: String) -> String: return "#"+"".join(Array(words.replace(".","").replace("&","and").split(" ",false)).map(func(w): return w.left(1).to_upper()+w.substr(1)))
+	var out := [[tight.call(c.club),life.followers*.031]]
+	if last.get("derby",false): out.push_front([tight.call(last.derby_name.trim_prefix("the ")),life.followers*.06])
+	if last.get("goals",0) >= 3: out.push_front(["#Hattrick",life.followers*.052])
+	if last.get("best",false): out.append(["#PlayerOfTheMatch",life.followers*.022])
+	if last.get("cup",false): out.append([tight.call(last.get("cup_name","Cup")),life.followers*.027])
+	out.append([tight.call(surname(c.squad()[9].name)),life.followers*.019])
+	if c.week <= c.rounds(): out.append(["#Round%d"%c.week,life.followers*.012+4000])
+	out.append(["#Matchday",life.followers*.008+3000])
+	return out.slice(0,5)
 
 static func surname(name: String) -> String:
 	var words := name.split(" ",false)
@@ -181,7 +310,7 @@ static func bought(c, life: Dictionary, id: String) -> void:
 	var p: Dictionary = c.squad()[9]
 	var line: String = {"car":"Seen at the training ground this morning: {P} and a very loud car.","flat":"{P} is said to have moved to the city centre.","house":"{P} has bought a house by the water, neighbours say.",
 		"pitch":"Children in the home town of {P} have a new pitch. No press was invited. We heard anyway.","school":"{P} opens a football school. Two hundred places, no fees."}.get(id,"")
-	if line != "": add(c,life,"press",MEDIA[_dice(c,id).randi()%MEDIA.size()],_fill(line,{"P":p.name}),.9 if id in ["pitch","school"] else .5)
+	if line != "": add(c,life,"press",MEDIA[_dice(c,id).randi()%MEDIA.size()],_fill(line,{"P":p.name}),.9 if id in ["pitch","school"] else .5,"",{"k":"scene","s":"train half thumb" if id in ["pitch","school"] else "train half smile"})
 
 ## What the player may post this round, one of three or four.
 static func drafts(c) -> Array:
@@ -197,7 +326,7 @@ static func drafts(c) -> Array:
 
 static func posted(c) -> bool: return c.squad()[9].life.get("spoke","") == str([c.season,c.week])
 
-static func post(c, index: int) -> Dictionary:
+static func post(c, index: int, pic := {}) -> Dictionary:
 	var life: Dictionary = c.squad()[9].life
 	var list := drafts(c)
 	if posted(c) or index not in range(list.size()): return {}
@@ -206,7 +335,8 @@ static func post(c, index: int) -> Dictionary:
 	var by: Dictionary = {"calm":{"fans":1.0,"mates":1.0},"bold":{"fans":1.5,"press":1.5,"mates":-.5},"sharp":{"press":2.0,"fans":.5,"mates":-.5},"tease":{"fans":3.0,"press":2.0,"trust":-1}}[item.tone]
 	var done: Dictionary = preload("res://career/life.gd").shift(c,by,"Your post")
 	var last: Dictionary = life.get("last",{})
-	add(c,life,"you",c.squad()[9].name,item.text,.7)
+	add(c,life,"you",c.squad()[9].name,item.text,.7 if pic.is_empty() else .95,"",pic,"")
+	life.posts[0].tone = item.tone
 	_say(c,life,"back."+item.tone,{"p":surname(c.squad()[9].name),"P":c.squad()[9].name,"o":last.get("opponent","their")},_dice(c,"reply"),.4)
 	c._save()
 	return done

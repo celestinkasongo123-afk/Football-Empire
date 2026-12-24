@@ -258,6 +258,7 @@ func _flow():
 		a.interview.tick(a,.1)
 		assert(a.interview.figure.model.talking>0)
 		a.interview.next(a)
+	if a.page=="paper": a.paper.finish(a)
 	assert(a.page=="hub" and a.game==null and life.calm+life.bold+life.sharp>said)
 	a.queue_free()
 	await process_frame

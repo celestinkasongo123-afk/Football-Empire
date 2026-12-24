@@ -74,7 +74,8 @@ static func settle(c, rival_id: int, scored: int, conceded: int, personal: int, 
 	var lines: Array = WON if scored>conceded else DREW if scored==conceded else LOST
 	var title := called(derby)
 	var text: String = lines[(c.season*7+c.week)%lines.size()]%[title,c.club]
-	c.Legacy._story(c,text.left(1).to_upper()+text.substr(1))
+	text = text.left(1).to_upper()+text.substr(1)
+	preload("res://career/newsroom.gd").file(c,"derby_win" if scored>conceded else "derby_draw" if scored==conceded else "derby_loss",text,{"c":c.club,"o":c.CLUBS[rival_id],"t":title,"d":text,"s":"%d–%d"%[scored,conceded]})
 	if not played: return
 	var p = c.squad()[9]
 	var change: int = derby.heat if scored>conceded else -maxi(1,derby.heat-1) if scored<conceded else 0

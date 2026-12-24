@@ -27,7 +27,7 @@ const HELP = {
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],
 	"weather":["Conditions","Time of day and weather for the next match."],
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],
-	"interviews":["Interviews","A reporter waits after some of your matches in Player Career. Big moments leaves only debuts, hat-tricks, derbies, finals and the like."],
+	"interviews":["Interviews","A reporter waits after some of your matches in Player Career. Big moments leaves only debuts, hat-tricks, derbies, finals and the like. Off also keeps the newspapers of the next morning away."],
 	"walkout":["Walk-out","Both teams come out of the tunnel before the match. Press Pass to skip it."],
 	"volume":["Master volume","Everything you hear."],
 	"stands":["Crowd","Songs, cheers and groans from the stands."],

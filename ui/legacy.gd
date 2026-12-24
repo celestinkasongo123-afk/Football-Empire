@@ -58,6 +58,9 @@ static func person(app,id):
 	return null
 
 func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current:=false):
+	if tab=="News":
+		app.news_ui.open(app)
+		return
 	app.clear("legacy")
 	app.home.base(app,true)
 	app.home.hub_nav(app,"Legacy")
@@ -87,7 +90,6 @@ func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current
 		"Trophies": Cabinet.show(app,page)
 		"Rankings": _ranking(app,store,page,group,metric,current)
 		"Awards": _awards(app,store,page,metric)
-		"News": _news(app,store,page)
 
 func _dashboard(app,store):
 	var c = app.career
@@ -225,19 +227,3 @@ static func topic(line: String) -> String:
 	for pair in [["win the league","trophy"],["wins the","trophy"],["lifts the","trophy"],["called up","globe"],["represents","globe"],["scores","ball"],["scored in","ball"],["reaches","star"],["appearance number","star"],["leads","whistle"]]:
 		if pair[0] in line: return pair[1]
 	return "news"
-
-func _news(app,store,page):
-	app.panel(94,272,1732,676)
-	var shown = store.news.slice(page*7,(page+1)*7)
-	app.paint(112,288,1696,570,func(s):
-		for n in shown.size():
-			var item = shown[n]
-			var y = n*81
-			if n%2==0: s.draw_rect(Rect2(0,y,1696,78),Color("ffffff0c"))
-			var id = topic(item.text)
-			Style.icon(s,id,Vector2(48,y+39),44,GOLD if id=="trophy" else LIME)
-			Style.text(s,"SEASON %d"%item.season,Rect2(96,y+12,150,28),22,SOFT)
-			Style.text(s,"ROUND %d"%item.week,Rect2(96,y+38,150,28),22,SOFT)
-			Style.text(s,item.text.replace("     •     ","   •   "),Rect2(262,y,1410,78),30,WHITE))
-	if page>0: app.button("Newer",868,show_panel.bind(app,"News",page-1),112,340,62)
-	if (page+1)*7<store.news.size(): app.button("Older",868,show_panel.bind(app,"News",page+1),1468,340,62)

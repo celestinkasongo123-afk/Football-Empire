@@ -1,5 +1,11 @@
-# Known limitations in 0.21.0
+# Known limitations in 0.22.0
 
+- Pictures are made of the game's own players and grounds. They are not photographs of real people or places. Stadium pictures show the type of ground, not the building itself.
+- Photographers work in the matches you play in a career, not in exhibitions, training and simulated matches. On a computer that runs below 42 frames per second they only take pictures while play has stopped.
+- The album lies next to the save in the folder `photos`. A save that is copied without it still works and shows other pictures.
+- Pictures of the studio are made when a page is opened, so a coloured plate can stand in for a moment.
+- Articles are written from sentences with gaps and come back after a while.
+- Manager Career has the illustrated news and the newspapers, but no social feed.
 - Interviews come after matches you play in the league and club cups, not after simulated, academy or international matches. The answers are read, not spoken.
 - Questions do not name opponents, because they are recorded as whole sentences.
 - The feed is written from sentences with gaps. After several seasons they come back. Real people are written about but never quoted.

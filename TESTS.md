@@ -1,3 +1,16 @@
+# Verification for 0.22.0
+
+Same machine and method as 0.21.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 67 suites passed headlessly on the final code with isolated saves and no logged errors.
+
+New suite `news` checks that 32 sentences of all versions are recognised with their facts, that articles have no gaps, that every scene of the script names an existing place, view and pose, one full season in both careers with at least 16 kinds of stories and no story twice, album files with their limit and foreign files left alone, pictures and comments of posts, all pages, and the way from a hat-trick over result, interview and newspaper to the album. `life` and `rivals` were extended.
+
+Other checks
+- 16 careers in eight leagues, 24 rounds each: 84 stories every time, none unrecognised, no gaps.
+- Rendered: more than 50 staged scenes with two sets of players, four computer matches with their photographs, the lift of a cup, and all pages at 1920 × 1080.
+- Careers opened both ways between this version and 0.21.0 in both modes, from 0.11.0 and 0.13.0 here, and from here in 0.20.0 and 0.16.1.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600. What a photograph costs on that computer is estimated, not measured.
+
 # Verification for 0.21.0
 
 Same machine and method as 0.20.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 66 suites passed headlessly on the final code with isolated saves and no logged errors.

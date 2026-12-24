@@ -223,7 +223,7 @@ static func sign_deal(c, index: int) -> bool:
 	var o: Dictionary = life.offers.pop_at(index)
 	life.deals.append({"kind":o.kind,"brand":o.brand,"pay":o.pay,"left":o.rounds,"rounds":o.rounds,"goal":o.goal,"bonus":o.bonus,"done":0,"paid":0,"icon":o.icon})
 	shift(c,{"press":1.5},"Deal with "+o.brand)
-	Feed.add(c,life,"brand",o.brand,"Welcome to the team, %s. More soon."%c.squad()[9].name,.9)
+	Feed.add(c,life,"brand",o.brand,"Welcome to the team, %s. More soon."%c.squad()[9].name,.9,"",{"k":"brand","b":o.brand})
 	c._save()
 	return true
 

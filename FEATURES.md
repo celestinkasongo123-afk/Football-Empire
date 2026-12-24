@@ -1,5 +1,9 @@
-# Football Empire 0.21.0
+# Football Empire 0.22.0
 
+- Photographs of every career match, taken in the match itself, for news, feed, newspapers and an album of 64 pictures.
+- Illustrated news with front page, sections, articles, galleries and newspapers after great matches, in Player and Manager Career.
+- A picture library of grounds, stands and supporters in the colours of every club and a studio for all other scenes.
+- A scrolling social feed with photographs, match graphics, comments, likes, trends and own posts with a picture.
 - Interviews after matches with a spoken reporter, 50 questions by occasion, three kinds of answers and a personality that follows from them.
 - Standing with supporters, team mates and media with effects on passes, contracts, sponsors, a banner in the stand and the captain's armband.
 - A feed about real events of the career with own posts and followers, sponsor deals with targets, and nine things to buy with an effect.

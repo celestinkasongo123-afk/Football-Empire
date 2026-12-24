@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.22.0
+
+Photographs
+- Photographers follow every career match you play. They catch the strike, the save, the celebration, the card and the trophy lift from the side of the pitch, with a long lens and a blurred background. What you see in the news is what happened in your match.
+- Everything else is photographed in a studio with the players of your career, in their strips of the season: signings in front of the club wall, training, the dressing room, the medical room, duels, bicycle kicks, cups.
+- 40 pictures of stadiums, stands and supporters, shown in the colours of any club. Every type of ground has its own.
+- The album under News keeps up to 64 pictures of a career, with a full screen view.
+
+News
+- A front page led by a large photograph, with sections for the club, the league and the world.
+- Every story opens as an article with text, a gallery and what supporters say about it. 47 kinds of stories.
+- More news: results elsewhere with their scorers, the race for the Golden Boot, runs and crises, young players, transfers, grounds, the next opponent, and hat-tricks and champions from the other leagues.
+- After a hat-trick, a derby, a debut, a final or a title the newspapers lie on the table the next morning.
+- Older careers get pictures and articles for the news they already have.
+
+Social media
+- The feed is a timeline that scrolls, with pictures of the match, selfies from the stands, crowds, and graphics of clubs and papers: full-time scores, the next match, the player of the match, the table, your numbers.
+- Every supporter has a face. Posts can be opened, liked and have comments.
+- Your own post can carry a photograph from the match, a selfie or a picture from training.
+- Trending topics of the week. Clubs announce the next match, sponsors present you.
+
+Other changes
+- The news on the hub show their picture. Legacy → News leads to the new pages.
+
 ## 0.21.0
 
 Interviews

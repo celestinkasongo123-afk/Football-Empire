@@ -21,6 +21,7 @@ var hero := 9
 var crew := []	# player and place of everybody else
 var strap: Control
 var lifted := false
+var pictured := false
 
 ## What was won with this match, or {}. `season` is the one before the result was booked.
 func earned(a, season: int) -> Dictionary:
@@ -53,6 +54,7 @@ func open(a, won: Dictionary) -> void:
 	clock = 0.0
 	shot = -1
 	lifted = false
+	pictured = false
 	crew = []
 	hero = 9 if g.mode=="player" and not g.stats[9].reds else Walkout._best(g,0)
 	for i in 22: g.players[i].visible = i<11 and not g.stats[i].reds
@@ -231,6 +233,10 @@ func tick(a, dt: float) -> void:
 		g.box.speak("trophy.lift",{"side":0,"i":hero},6,.15,2)
 		g.box.chip_in("yell.goal",.9)
 		g.box.speak("chat:trophy",{"side":0,"i":hero},3,2.2,9)
+	if clock>LIFT+1.1 and not pictured:
+		pictured = true
+		var man_at_work = g.get_node_or_null("Photographer")
+		if man_at_work: man_at_work.take("trophy",hero,130)
 	if lifted: for p in bursts.slice(0,2): if clock>LIFT+2.2: p.emitting = false
 	# Cannons fire once, the rest keeps going.
 	var stadium = g.get_child(0)
@@ -313,6 +319,7 @@ func finish(a) -> void:
 		p.visible = not g.stats[i].reds
 	if is_instance_valid(stage): stage.queue_free()
 	bursts = []
+	a._trophy_picture()
 	a.result_screen()
 
 func _titles(s, a) -> void:

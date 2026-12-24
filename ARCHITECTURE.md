@@ -271,3 +271,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `ui/interview.gd` and `ui/life.gd` are the pages. `main.gd::result` prepares `talk`, `depart()` leads from the result to the interview or the hub.
 - The reporter's questions are read from interviews.json by `tools/voice/script.py` as the event `ask`, spoken by speaker I. `Commentary.ask()` plays one without the queue of the commentators.
 - `athlete.gd` has `armband()` and `talking`, `match.gd::lead_out` chooses the captains, `stadium.gd::banner` hangs the cloth.
+
+## 0.22.0 pictures
+
+- `world/lens.gd` takes one photograph of any World3D: a colour pass, a second pass that turns distance into blur (`focus.gdshader` on a sheet only this camera sees, layer 20) and a canvas pass that develops both (`develop.gdshader`). Markers of the game are on layer 19 and never in a picture. It draws nothing while idle and reads the result a few frames later.
+- `game/photographer.gd` listens to `match.gd::moment`, plans pictures, looks for a place with a clear view (`frame_shot`) and keeps 16 of them with a weight. `harvest()` returns the best. `main.gd::_print_pictures` stores them after a match is booked, `_trophy_picture` adds the lift.
+- `career/album.gd` writes WebP files to `user://photos/<mode>_<slot>` on a worker thread and lists them in `legacy.album`. The list moves with the player, the files are optional.
+- `career/newsroom.gd` files stories (`legacy.news`, 84 at most) and turns one into kind, facts, article and scenes. Sentences of older versions are recognised by `SHAPES`, new ones carry `kind` and `x`. Texts are in `data/newsroom.json`. `round_over` looks at results, tables, transfers and other leagues, `ahead` at the next match, `illustrate` hands out photographs, `big` finds the story for the newspapers. `career.sheet` holds the scorers of the round being booked and is not saved. None of this uses the random numbers of the career.
+- A scene is a line such as `night half hoist`: place, view, poses. `ui/pictures.gd` turns it into people, strips, colours and badges. `ui/photo_desk.gd` makes one picture at a time with `ui/poses.gd`, `world/props.gd` and the library in `art/photos`, and keeps 44. Cameras in `VIEWS` are the ones the library was shot with.
+- `tools/bake_photos.gd` and `.py` shoot and pack the library. Marker pink and cyan become club colours in `plate.gdshader`.
+- `ui/news.gd` and `ui/paper.gd` are the pages. The feed in `ui/life.gd` is one long control behind a window, cards ask for their picture when they come near. `Feed.PICS` says what goes with a post.

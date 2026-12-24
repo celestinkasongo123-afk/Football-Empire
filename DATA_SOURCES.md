@@ -223,3 +223,8 @@ Voices of 0.17.0, replaced in 0.18.0:
 
 - The questions, answers and posts were written for this game. Reporter, radio station, newspapers, supporters and sponsors are invented. Posts never quote real people.
 - The reporter's voice is the preset Imogen of ZONOS3-Mini (Apache 2.0), recorded as in 0.18.0. No real reporter was imitated.
+
+## 0.22.0 pictures and articles
+
+- All pictures are rendered from the game itself, the library in `art/photos` by `tools/bake_photos.gd`. No photographs of real people, places or events were used.
+- Articles, headlines, posts and comments were written for this game. Newspapers, reporters and supporters are invented. Real people are named in stories about results of the simulation and are never quoted.

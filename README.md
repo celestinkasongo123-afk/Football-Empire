@@ -1,6 +1,8 @@
-# Football Empire 0.21.0
+# Football Empire 0.22.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**News and pictures** — Photographers stand at the side of the pitch in every career match. Their pictures lead the news on the career hub, the feed and, after a great night, the front page of tomorrow's newspaper. News → Album keeps the best of them.
 
 **Life around the pitch** — In Player Career a reporter waits after some of your matches, and how you answer decides what supporters, team mates, the media and your manager think of you. Open Life on the career hub for the feed, your standing, sponsors and the things your money can buy. Settings → Matchday → Interviews keeps only the big moments or switches them off.
 

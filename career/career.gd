@@ -109,6 +109,7 @@ var rosters: Array = []
 var table: Array = []
 var seed_state := 0
 var archive: Array = []
+var sheet := {}	# who scored in the round that is being booked, by club. Not saved.
 var rng := RandomNumberGenerator.new()
 
 func begin(kind: String, league: int = 0, team: int = 0, save_now := true) -> void:
@@ -417,6 +418,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		preload("res://career/academy.gd").advance(self,academy_score)
 		Universe.advance(self)
 	results = []
+	sheet = {}
 	history.append("S%d W%02d   %s   %d – %d   %s" % [season, week, club, home, away, opponent()])
 	for pair in fixtures():
 		var a: int = pair[0]
@@ -479,6 +481,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
+	preload("res://career/newsroom.gd").round_over(self)
 	if mode=="player" and week<rounds() and squad()[9].get("loan",{}).get("end",-1)==week:
 		Pathway.recall(self)
 	week += 1
@@ -491,6 +494,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Contract.update(self)
 	Inbox.update(self)
 	preload("res://career/rivals.gd").preview(self)
+	preload("res://career/newsroom.gd").ahead(self)
 	_save()
 
 ## The league match just played, for the world around the player.

@@ -159,6 +159,16 @@ static func prose(c: CanvasItem, value: String, area: Rect2, px: int, tone := SO
 	c.draw_multiline_string(UI,area.position+Vector2(0,px),value,LEFT,area.size.x,px,lines,tone)
 	return UI.get_multiline_string_size(value,LEFT,area.size.x,px,lines).y
 
+## A headline over several lines. The type shrinks until it fits. Returns its height.
+static func banner(c: CanvasItem, value: String, area: Rect2, px: int, tone := WHITE, lines := 3, align := LEFT) -> float:
+	var high := 0.0
+	while true:
+		high = DISPLAY.get_multiline_string_size(value,align,area.size.x,px,-1).y
+		if px <= 20 or high <= minf(area.size.y,DISPLAY.get_height(px)*lines+2): break
+		px -= 2
+	if c: c.draw_multiline_string(DISPLAY,area.position+Vector2(0,DISPLAY.get_ascent(px)),value,align,area.size.x,px,lines,tone)
+	return high
+
 # ---- panels and parts ----
 
 static func panel(c: CanvasItem, area: Rect2, title := "", note := "", accent := LIME, cut := 26.0) -> void:
@@ -420,6 +430,17 @@ static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := W
 			line.call([16,32,28,32])
 		"heart":
 			line.call([5,25,14,25,19,14,27,36,32,25,43,25])
+		"love","loved":
+			var heart := PackedVector2Array()
+			for i in 41:
+				var t := TAU*i/40.0
+				heart.append(pt.call(24+1.12*16*pow(sin(t),3),22-1.12*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))))
+			if id == "loved": c.draw_colored_polygon(heart.slice(0,40),tone)
+			else: c.draw_polyline(heart,tone,w,true)
+		"share":
+			line.call([10,24,10,40,38,40,38,24])
+			line.call([24,30,24,8])
+			line.call([15,16,24,7,33,16])
 		"speed":
 			line.call([5,16,17,16])
 			line.call([3,25,14,25])

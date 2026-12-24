@@ -93,7 +93,7 @@ static func _update(rows: Dictionary, player: Dictionary, club: String, line: Di
 static func _story(c, text: String):
 	var news = c.legacy.news
 	news.push_front({"season":c.season,"week":mini(c.week,c.rounds()),"text":text})
-	if news.size()>48:
+	if news.size()>preload("res://career/newsroom.gd").KEEP:
 		news.pop_back()
 
 static func record(c, team: int, rival: int, scored: int, conceded: int, stats: Array, personal: int, created: int):
@@ -111,6 +111,7 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 			participants[9] = roster[decision.reserve]
 		lines = _simulate(roster,scored,conceded,personal,created,c.season*100000+c.week*100+team,decision)
 	var best = -1
+	var scored_by = []
 	lines = lines.duplicate()
 	for i in 11:
 		if lines[i].has("replaced"):
@@ -144,10 +145,13 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 					_story(c,"%s reaches %d league goals against %s." % [p.name,mark,opponent])
 		if total.apps in [50,100,200,300,400] and c.mode=="player" and p.id==10:
 			_story(c,"%s makes league appearance number %d for %s." % [p.name,total.apps,club])
+		if line.goals: scored_by.append([p.id,p.name,line.goals])
 		for field in ["goals","assists","clean"]:
 			var old = store.records.get(field,{}).get("value",0)
 			if season[field] > old:
 				store.records[field] = {"value":season[field],"name":p.name,"id":p.id,"season":c.season}
+	scored_by.sort_custom(func(a,b): return a[2]>b[2])
+	c.sheet[team] = {"goals":scored_by,"best":[participants[best].id,participants[best].name] if best>=0 else [-1,""]}
 	if team == c.club_id and best >= 0:
 		_story(c,"%s  %d–%d  %s     •     %s leads %s with a %.1f rating." % [club,scored,conceded,opponent,participants[best].name,club,lines[best].rating])
 

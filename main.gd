@@ -14,7 +14,7 @@ const PAPER = Color("f7fbff")
 const DIM = Color("b4caee")
 const PANEL = Color("0f2b58")
 # Pages that belong to a loaded career and carry its club plate.
-const CAREER_PAGES = ["academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
+const CAREER_PAGES = ["news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -68,6 +68,11 @@ func club_kit():
 
 var pad = preload("res://ui/pad.gd").new()
 var faces = preload("res://ui/faces.gd").new()
+var desk = preload("res://ui/photo_desk.gd").new()
+var news_ui = preload("res://ui/news.gd").new()
+var paper = preload("res://ui/paper.gd").new()
+const Album = preload("res://career/album.gd")
+const Newsroom = preload("res://career/newsroom.gd")
 # Callbacks for the tab strip on screen, each with whether it is the open one.
 var tabs := []
 var formation = preload("res://ui/formation.gd").new()
@@ -112,6 +117,8 @@ func _ready():
 	var layer = CanvasLayer.new()
 	add_child(layer)
 	add_child(faces)
+	add_child(desk)
+	desk.badge = home.paint_crest
 	layer.add_child(canvas)
 	canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -484,6 +491,11 @@ func start_game(mode,show_intro=false,fixture={}):
 			ChallengeUI.Rules.start(game.stats[9],career.squad()[9].position)
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
+	desk.hurry()
+	if not drill and mode!="quick":
+		var man = preload("res://game/photographer.gd").new()
+		game.add_child(man)
+		man.setup(game)
 	if not drill:
 		var star = mode=="player" and career.Life.active(career) and not national and not academy and not trial
 		game.lead_out(star and career.Life.captain(career))
@@ -569,6 +581,9 @@ func _process(delta):
 		ceremony.tick(self,delta)
 		return
 	if page=="interview": interview.tick(self,delta)
+	if page=="paper": paper.tick(self,delta)
+	if page in ["article","photo"]: news_ui.tick(self,delta)
+	if page=="life": life_ui.tick(self,delta)
 	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES
 	if page=="kick":
 		shootout.tick(self,delta)
@@ -622,7 +637,10 @@ func _input(event):
 			"walkout": walkout.finish(self)
 			"ceremony": ceremony.finish(self)
 			"interview": interview.next(self)
-			"life": hub()
+			"paper": paper.finish(self)
+			"article","photo": news_ui.back(self)
+			"news": hub()
+			"life": life_ui.back(self)
 			"preview","practice_results": leave()
 			"lineups","wardrobe": preview_match()
 			"guide":
@@ -705,11 +723,20 @@ func change_plan():
 
 ## From the result back to the career, past the reporters if they want something.
 func depart():
-	if talk.is_empty(): leave()
+	if talk.is_empty(): morning()
 	else:
 		var list = talk
 		talk = []
-		interview.open(self,list,leave)
+		interview.open(self,list,morning)
+
+## Great matches are in the newspapers the next morning.
+func morning():
+	var story_now = {} if match_round.is_empty() or options.interviews==2 else Newsroom.big(career,match_round[0],match_round[1])
+	match_round = []
+	if story_now.is_empty(): leave()
+	else: paper.open(self,story_now,leave)
+
+var match_round = []	# season and round of the match that was just played
 
 var talk = []	# questions that wait after this match
 
@@ -734,7 +761,9 @@ var growth := 0.0	# overall gained in the last match
 func result(home,away,goals,assists):
 	var before = career.skill if game.mode=="player" else 0.0
 	var season = career.season
+	match_round = [career.season,career.week]
 	if not _settle(home,away,goals,assists): return
+	_print_pictures()
 	growth = career.skill-before if game.mode=="player" else 0.0
 	var won = ceremony.earned(self,season)
 	talk = []
@@ -744,6 +773,37 @@ func result(home,away,goals,assists):
 		talk = preload("res://career/press.gd").due(career,facts,options.interviews)
 	if won.is_empty() or OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY"): result_screen()
 	else: ceremony.open(self,won)
+
+## The photographers hand in their pictures.
+func _print_pictures():
+	var man = game.get_node_or_null("Photographer")
+	if man==null or game.mode=="quick" or drill:
+		match_round = []
+		return
+	var shots = man.harvest()
+	for shot in shots:
+		if shot.i>=0 and game.lineup.size()==22:
+			shot.who = game.lineup[shot.i].id
+			shot.name = game.lineup[shot.i].name
+			shot.club = home_name if shot.i<11 else rival
+	var rows = Album.store(career,shots,{"season":match_round[0],"week":match_round[1],"match":"%s %d–%d %s"%[home_name,game.home,game.away,rival]})
+	for i in rows.size(): desk.keep("file:"+Album.path(career,rows[i].file),shots[i].image.duplicate())
+	Newsroom.illustrate(career,rows,match_round[0],match_round[1])
+	preload("res://career/feed.gd").illustrate(career,rows,match_round[0],match_round[1])
+	if rows.size(): career._save()
+
+## The lift itself, taken after everything else had been handed in.
+func _trophy_picture():
+	var man = game.get_node_or_null("Photographer")
+	if man==null or match_round.is_empty(): return
+	var shots = man.roll.filter(func(p): return p.kind=="trophy")
+	if shots.is_empty(): return
+	var shot = shots.back()
+	if game.lineup.size()==22: shot.merge({"who":game.lineup[shot.i].id,"name":game.lineup[shot.i].name,"club":home_name},true)
+	var row = Album.store(career,[shot],{"season":match_round[0],"week":match_round[1],"match":"%s %d–%d %s"%[home_name,game.home,game.away,rival]})[0]
+	desk.keep("file:"+Album.path(career,row.file),shot.image.duplicate())
+	Newsroom.crown(career,row,match_round[0],match_round[1])
+	career._save()
 
 ## Books a finished match. False while it is not decided or already counted.
 func _settle(home,away,goals,assists) -> bool:

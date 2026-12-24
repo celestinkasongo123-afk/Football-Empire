@@ -392,7 +392,6 @@ func dashboard(a,tab="Central"):
 		b.mark = actions[i][2]
 		b.px = 34
 
-	var news = c.legacy.get("news",[])
 	var wide = 1142
 	if player:
 		# The agent's inbox shares the row with the news.
@@ -416,13 +415,16 @@ func dashboard(a,tab="Central"):
 		var strips = a.Kits.season_set(c.kit_id(c.club_id)) if c.kit_id(c.club_id)>=36 or c.season>1 else [a.club_kit()]
 		Style.text(s,"KITS",Rect2(18,14,120,30),27,ink if active else LIME,true)
 		for i in strips.size(): _jersey(s,Rect2(16+i*58,46,52,62),strips[i])
-	var story = tile(a,94,804,wide,126,a.legacy_ui.show_panel.bind(a,"News"))
-	var line = news[0].text if news.size() else c.club+" face "+c.opponent()+" in the season opener"
+	var story = tile(a,94,804,wide,126,a.news_ui.open.bind(a))
+	var top = a.news_ui.stories(a,"Top stories")[0]
+	var line = a.Newsroom.headline(c,top)
+	var view = a.news_ui.Pictures.of(a,top)[0]
 	story.accessibility_name = "Club news. "+line
 	story.content = func(s,ink,active):
-		Style.icon(s,"news",Vector2(62,63),58,ink if active else LIME)
-		Style.text(s,"CLUB NEWS",Rect2(122,18,500,28),25,ink if active else LIME)
-		Style.prose(s,line,Rect2(122,46,wide-150,66),29 if wide>900 else 26,ink,2)
+		a.news_ui.Pictures.paint(a,s,view,Rect2(8,8,196,110))
+		Style.text(s,"NEWS",Rect2(222,12,wide-240,28),25,ink if active else LIME)
+		Style.banner(s,line,Rect2(222,40,wide-246,76),34 if wide>900 else 30,ink,2)
+	a.desk.developed.connect(story.queue_redraw.unbind(1))
 	if player and (in_academy or c.squad()[9].has("academy")):
 		var r = a.Academy.record(c)
 		var path = tile(a,1250,804,576,126,a.academy_ui.show.bind(a))
