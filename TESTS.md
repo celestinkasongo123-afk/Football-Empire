@@ -18,7 +18,7 @@ What came of set pieces on the final settings, between two real first elevens, b
 
 About a tenth of the corners ending in goals is more than in real football. It includes second balls.
 
-Matches between real squads at 3 and 6 minutes, 92 of them in five runs, the last 18 on the final settings: 3.1 to 4.3 goals (3.2 in the last run), 1.6 to 2.1 corners, 0.4 free kicks in range, 1.4 to 2.4 further out and a penalty in about one match of thirty. Before, the same script counted no corner in 19 matches and one free kick in six. Cards after the last change: about 1.2 yellows and 0.1 reds a match, both teams together.
+Matches between real squads at 3 and 6 minutes, 37 on the final settings: 3.6 and 4.1 goals in two runs, 2 corners, 0.5 free kicks in range, 1.3 further out, 4 penalties in all, 1.1 yellow cards and 0.05 red cards, both teams together. Earlier runs with 92 matches had 3.1 to 4.3 goals. Before, the same script counted no corner in 19 matches and one free kick in six.
 
 Recordings: 38 new clips. Speech recognition understood all of them to at least 80%. Nobody has listened to them on a PC yet.
 

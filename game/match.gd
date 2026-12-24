@@ -1660,10 +1660,10 @@ func last_man(offender: int) -> bool:
 		if k != offender and not stats[k].reds and spot(k).distance_to(goal) < at.distance_to(goal)+1.0 and absf(spot(k).z-at.z) < 16: return false
 	return true
 
-# Too late, and the man goes down. Defenders take more care in their own area.
+# Too late, and the man goes down. In a crowded area it happens a little sooner.
 func mistimed(i: int, trailing: bool) -> bool:
 	var risk_taken: float = .30+(.10 if trailing else 0.0)+(.02 if plans[i/11].counter > 1.0 else 0.0)-(attributes[i].defending-72)*.003
-	if spot(possession).dot(forward(possession)) > 36 and absf(spot(possession).z) < 20.16: risk_taken *= .75
+	if spot(possession).dot(forward(possession)) > 36 and absf(spot(possession).z) < 20.16: risk_taken *= 1.7
 	# Nobody wants to be the last man who fouls, or to be booked twice.
 	if last_man(i): risk_taken *= .3
 	if stats[i].yellows: risk_taken *= .5
