@@ -1,10 +1,10 @@
-# Football Empire 0.17.0
+# Football Empire 0.18.0
 
 [Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip)
 
 Sign in to GitHub if prompted. If the download does not start, select FootballEmpire-Windows.zip from the file list and click **Download raw file**. On Windows choose **Extract All**, then launch **FootballEmpire.exe**. The game is unsigned, so Windows may ask before it starts. No Godot installation is required.
 
-New since 0.6.9: two commentators who call real players by name, recorded crowds that sing, roar and groan, 111 derbies with card displays, a walk-out from the tunnel, a player of the match, balanced scores, recorded human movement with a running style for every player, pop-up choosers in the player creator, real FC 27 ratings and transfers, new kits every season, play styles, replays, contracts and injuries. The [changelog](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/CHANGELOG.md) lists everything.
+New since 0.6.9: two commentators with characters of their own who tease and interrupt each other and call real players by name, recorded crowds that sing, roar and groan, 111 derbies with card displays, a walk-out from the tunnel, a player of the match, balanced scores, recorded human movement with a running style for every player, pop-up choosers in the player creator, real FC 27 ratings and transfers, new kits every season, play styles, replays, contracts and injuries. The [changelog](https://github.com/celestinkasongo123-afk/Football-Empire/blob/main/CHANGELOG.md) lists everything.
 
 Careers from 0.6.9 and later open in this version. Back up your save folder before upgrading. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
