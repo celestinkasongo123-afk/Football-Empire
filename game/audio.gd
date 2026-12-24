@@ -64,10 +64,10 @@ static func buses() -> void:
 			AudioServer.add_bus_effect(0,ceiling)
 		if id == "Crowd":
 			var duck := AudioEffectCompressor.new()
-			duck.threshold = -30.0
-			duck.ratio = 1.4
+			duck.threshold = -33.0
+			duck.ratio = 2.2
 			duck.attack_us = 9000.0
-			duck.release_ms = 420.0
+			duck.release_ms = 650.0
 			duck.sidechain = &"Voice"
 			AudioServer.add_bus_effect(at,duck)
 

@@ -59,7 +59,7 @@ def sounds(text, lang="en-gb"):
     if lang in OPEN: p = re.sub(r"(?<!ˈ)a(?=$|[ ,!.])", "ə", p)
     p = re.sub(r"(?<=ˈ)e", "ɛ", p)
     p = re.sub(r"(?<=ˈ)o(?!ː)", "ɔː" if lang in OPEN else "ɒ", p)
-    return "".join(c for c in p if c in K.VOCAB)
+    return p.strip()
 
 
 # Famous names where the spelling misleads, in the symbols the voice model uses.

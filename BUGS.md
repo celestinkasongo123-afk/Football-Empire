@@ -1,8 +1,11 @@
-# Known limitations in 0.17.0
+# Known limitations in 0.18.0
 
-- The commentators are synthetic voices. They were checked with speech recognition and measurements, not by ear on a PC. Raised voices are made by lifting the pitch of calm ones and can sound a little artificial.
-- They know the surnames of players rated 73 or higher at the start, the game's own surnames and about 500 common ones. Others are left out or described without a name. Foreign names are close, not perfect. If a player's surname is shared, the pronunciation follows the best known one.
-- They speak English only and avoid he and she.
+- The commentators are synthetic voices of invented people. They were checked with speech recognition, sound recognition for names and measurements, not by ear on a PC.
+- Names are recorded on their own and set into the lines, so a small seam can be heard around a name.
+- They know the surnames of players rated 73 or higher at clubs in the career leagues and 78 or higher elsewhere, the game's own surnames and about 500 common ones. Others are left out. Foreign names are close, not perfect. If a surname is shared, the pronunciation follows the best known player.
+- Names of players rated 83 or higher, the game's own and most common ones also exist as a shout. Others are said a little higher instead.
+- They speak English only and call players he, as the game only has men's leagues.
+- After many matches in a row conversations come back. The one told longest ago comes first.
 - The crowd sings without words you can make out. There are no club songs.
 - Derbies in the U18 league and the national cup have the titles, sound and card display but do not change trust.
 - Head to head records in a career begin with this version. Before the first league meeting the titles show real results since 2023 where the database has them.

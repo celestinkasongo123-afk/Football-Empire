@@ -858,7 +858,8 @@ func show_chance(delta) -> bool:
 	if not game.rig.start_replay(game,shown,passes): return false
 	automatic = true
 	reel_age = 0.0
-	if shown.kind!="goal" or randf()<.4: game.box.speak("replay.goal" if shown.kind=="goal" else "replay",{},1,.3,2.5)
+	if randf()<.45: game.box.speak("chat:replay" if shown.kind=="goal" else "chat:replay.chance",{},2,.4,3.0)
+	elif shown.kind!="goal" or randf()<.4: game.box.speak("replay.goal" if shown.kind=="goal" else "replay",{},1,.3,2.5)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	matchday.replay(self,shown)
 	return true

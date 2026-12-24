@@ -1,8 +1,9 @@
 extends Node
-## The commentary box: a lead voice and a second one for opinions. It listens to
-## the match, decides what is worth saying and strings recorded pieces together,
-## so names and clubs fit into the lines. The script is tools/voice/lines.txt,
-## recorded by tools/voice/bake_voice.py. Nothing here changes the match.
+## The commentary box: Rupert, who calls the match, and Cormac, who played it. It
+## listens to the match, decides what is worth saying and strings recorded pieces
+## together, so names and clubs fit into the lines. In quiet spells the two talk to
+## each other. The match can interrupt them, and they pick the thread up again.
+## The scripts are tools/voice/lines.txt and chat.txt. Nothing here changes the match.
 
 const Sound := preload("res://game/audio.gd")
 const INDEX := "res://data/voice.json"
@@ -12,6 +13,8 @@ const TAIL := ["júnior","junior","jr","jr.","neto","filho","sobrinho","ii","iii
 static var index := {}
 static var groups := {}	# decoded parts of the bank, a few at a time
 static var recent: Array[String] = []
+static var heard_before: Array[String] = []	# conversations of earlier evenings
+const MEMORY := "user://commentary.cfg"
 static var bank: FileAccess
 
 signal spoken(words: String)
@@ -19,13 +22,27 @@ signal spoken(words: String)
 var game
 var story := {}	# what the career knows about this match, see main.gd
 var caption := ""
+var speaker := ""
+const PEOPLE := {"R":"Rupert","C":"Cormac"}
 var log: Array[String] = []
 var hushed := false:
 	set(value):
 		hushed = value
-		if is_instance_valid(voice): voice.stream_paused = value
-var voice := AudioStreamPlayer.new()
-var spare := AudioStreamPlayer.new()	# takes over when a line is cut short
+		for mouth in [voice,spare,aside]:
+			if is_instance_valid(mouth): mouth.stream_paused = value
+## One of three mouths: two for the conversation, so that an answer can come in a
+## little early, and one for shouts from the second seat while the first talks.
+class Mouth extends AudioStreamPlayer:
+	var left := 0.0
+	func _init() -> void: bus = &"Voice"
+	func run(dt: float) -> void:
+		if left <= 0: return
+		left -= dt
+		if left <= 0: stop()
+
+var voice := Mouth.new()
+var spare := Mouth.new()
+var aside := Mouth.new()
 var rng := RandomNumberGenerator.new()
 var pieces: Array = []
 var left := 0.0
@@ -36,6 +53,14 @@ var waiting: Array[Dictionary] = []
 var clock := 0.0
 var heard := {}	# when each kind of event was last heard
 var told := {}	# remarks made once per match
+## How often the two of them chat: 1 as written, below for less, 0 for never.
+static var chattiness := 1.0
+var chat: Array = []	# turns of the conversation that are still to come
+var spoken_turns := 0
+var gap := 0.0
+var since_chat := 6.0
+var lost_thread := 0.0	# seconds in which a broken off story can still be mentioned
+var guess := ""	# what Cormac predicted before kick-off
 var carrier := -1
 var last_named := -1
 var behind := [false,false]
@@ -47,9 +72,7 @@ func _ready() -> void:
 	rng.randomize()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Sound.buses()
-	for mouth in [voice,spare]:
-		mouth.bus = &"Voice"
-		add_child(mouth)
+	for mouth in [voice,spare,aside]: add_child(mouth)
 	_load()
 	game = get_parent()
 	if game.has_signal("session_complete"): set_process(false)	# nobody comments on training
@@ -58,7 +81,12 @@ func _ready() -> void:
 static func _load() -> void:
 	if not index.is_empty(): return
 	var data = JSON.parse_string(FileAccess.get_file_as_string(INDEX)) if FileAccess.file_exists(INDEX) else null
-	index = data if data is Dictionary else {"lines":{},"names":{},"loud":{},"clubs":{},"nations":{},"grounds":{},"fixtures":{},"numbers":[[],[]],"groups":[]}
+	index = data if data is Dictionary else {"lines":{},"names":{},"loud":{},"clubs":{},"nations":{},"grounds":{},"fixtures":{},"numbers":[[],[]],"groups":[],"chat":{}}
+	var memory := ConfigFile.new()
+	if memory.load(MEMORY) == OK:
+		for id in memory.get_value("chat","told",[]):
+			if id is String: heard_before.append(id)
+
 
 ## The part of a name that is said out loud. tools/voice/people.py has the same rule.
 static func key(full: String) -> String:
@@ -109,11 +137,18 @@ static func _group(id: int) -> AudioStream:
 func called(i: int) -> String:
 	if i < 0 or game.lineup.size() != 22: return ""
 	var own := str(game.lineup[i].get("called",""))
-	return own if own != "" else key(str(game.lineup[i].get("name","")))
+	# A name picked in an older version may no longer be recorded.
+	return own if own != "" and index.names.has(own) else key(str(game.lineup[i].get("name","")))
 
 func _slot(slot: String, data: Dictionary) -> Array:
 	var side: int = data.get("side",0)
 	match slot:
+		"ha":
+			# The words begin while the laugh is still fading.
+			var rows: Array = index.lines.get("laugh.r" if data.get("who","R") == "R" else "laugh.co",[])
+			if rows.is_empty(): return []
+			var at: Array = rows[rng.randi()%rows.size()].parts[0]
+			return [at,1.0,"",maxf(0.0,minf(at[2]*.001-1.0,.9))]
 		"p","p!","q":
 			var i: int = data.get("j" if slot == "q" else "i",-1)
 			var word := called(i)
@@ -149,8 +184,13 @@ func _surname(i: int) -> String:
 
 ## Puts a line together, or returns nothing when a name has not been recorded.
 func compose(event: String, data := {}) -> Dictionary:
+	var line := _pick(event,index.lines.get(event,[]),data)
+	if not line.is_empty(): line.who = "C" if event.ends_with(".co") or event.begins_with("yell") else "R"
+	return line
+
+func _pick(event: String, rows: Array, data: Dictionary) -> Dictionary:
 	var fit := []
-	for row in index.lines.get(event,[]):
+	for row in rows:
 		var parts := []
 		var text: String = row.text
 		for part in row.parts:
@@ -159,21 +199,28 @@ func compose(event: String, data := {}) -> Dictionary:
 				if found.is_empty():
 					parts.clear()
 					break
-				parts.append([found[0],found[1]])
+				parts.append([found[0],found[1],found[3] if found.size() > 3 else 0.0])
 				text = text.replace("{%s}"%part.trim_suffix("!") if text.contains("{%s}"%part.trim_suffix("!")) else "{%s}"%part,found[2])
-			else: parts.append([part,1.0])
-		if not parts.is_empty(): fit.append({"parts":parts,"text":text.replace("..",".").replace("!!","!").replace("!.","!"),"row":row.text})
+			else: parts.append([part,1.0,0.0])
+		if not parts.is_empty(): fit.append({"parts":parts,"text":text.replace("!!","!").replace("!.","!"),"row":row.text})
 	if fit.is_empty(): return {}
+	# Something not said lately, or else whatever was said longest ago.
 	var fresh := fit.filter(func(f): return not recent.has(event+f.row))
-	var pick: Dictionary = (fresh if fresh.size() else fit)[rng.randi()%(fresh.size() if fresh.size() else fit.size())]
-	recent.append(event+pick.row)
-	if recent.size() > 90: recent.pop_front()
+	if fresh.is_empty():
+		fit.sort_custom(func(x,y): return recent.rfind(event+x.row) < recent.rfind(event+y.row))
+		fresh = fit.slice(0,maxi(1,fit.size()/3))
+	var pick: Dictionary = fresh[rng.randi()%fresh.size()]
+	if event != "":
+		recent.append(event+pick.row)
+		if recent.size() > 140: recent.pop_front()
 	return pick
 
 ## Asks for a line. weight: 0 small talk, 5 a goal. It waits for its turn and is
 ## dropped when it comes more than `keep` seconds late.
 func speak(event: String, data := {}, weight := 1, wait := 0.0, keep := 1.2) -> void:
-	if not index.lines.has(event): return
+	if event.begins_with("chat:"):
+		if chattiness <= 0: return
+	elif not index.lines.has(event): return
 	waiting.append({"event":event,"data":data,"rank":weight,"wait":wait,"keep":keep})
 
 func flush(below := 9) -> void:
@@ -182,12 +229,73 @@ func flush(below := 9) -> void:
 func busy() -> bool:
 	return left > 0 or not pieces.is_empty()
 
+## A conversation about a topic that the two have not had lately. Every turn has to
+## be recorded in full, names included. False when there is nothing to say.
+func talk(topic: String, data := {}, weight := 1, wait := 0.0) -> bool:
+	if chattiness <= 0 or not chat.is_empty(): return false
+	var rows: Array = index.chat.get(topic,[])
+	var best := []
+	var age := -1
+	var order := range(rows.size())
+	for k in order.size():
+		var other := rng.randi_range(k,order.size()-1)
+		var swap = order[k]
+		order[k] = order[other]
+		order[other] = swap
+	for k in order:
+		var turns := []
+		for row in rows[k]:
+			var turn := _pick("",[row],data.merged({"who":row.who}))
+			if turn.is_empty(): break
+			turn.who = row.who
+			turn.tone = int(row.tone)
+			turn.funny = row.get("funny",false)
+			turns.append(turn)
+		if turns.size() < rows[k].size(): continue
+		# Never told first, then the one that was told longest ago.
+		var at := heard_before.rfind("%s %d"%[topic,k])
+		var since := 9999 if at < 0 else heard_before.size()-at
+		if since > age:
+			age = since
+			best = [turns,"%s %d"%[topic,k]]
+	if best.is_empty(): return false
+	heard_before.append(best[1])
+	if heard_before.size() > 160: heard_before.pop_front()
+	chat = best[0]
+	spoken_turns = 0
+	chat_rank = weight
+	gap = wait
+	since_chat = 0.0
+	rest = rng.randf_range(13,25)/clampf(chattiness,.4,1.0)
+	return true
+
+var chat_rank := 1
+var rest := 9.0	# seconds of play before the next story
+
+## The match goes first. Whoever was telling a story has to stop.
+func break_off() -> void:
+	if chat.is_empty(): return
+	if spoken_turns > 0 and chat_rank <= 1: lost_thread = 16.0
+	chat = []
+
+## A shout from the second seat, over whatever is being said.
+func chip_in(event: String, wait: float) -> void:
+	shouts.append([wait,event])
+var shouts := []
+
 func _begin(line: Dictionary, weight: int) -> void:
 	var cut := busy()
+	# Nobody laughs at a joke that was never finished.
+	if cut: shouts = shouts.filter(func(s): return not s[1].begins_with("laugh"))
+	if line.get("funny",false) and rng.randf() < .8:
+		var span := 0.0
+		for piece in line.parts: span += piece[0][2]*.001/piece[1]-piece[2]
+		chip_in("laugh.co" if line.who == "R" else "laugh.r",span-rng.randf_range(.15,.45))
 	rank = weight
 	quiet = 0.0
 	pieces = line.parts.duplicate()
 	caption = line.text
+	speaker = PEOPLE[line.who]
 	log.append(line.text)
 	if log.size() > 200: log.pop_front()
 	spoken.emit(caption)
@@ -196,33 +304,51 @@ func _begin(line: Dictionary, weight: int) -> void:
 func _next(cut := false) -> void:
 	var piece: Array = pieces.pop_front()
 	var at: Array = piece[0]
-	left = at[2]*.001/piece[1]+(.03 if pieces.size() else 0.0)
+	left = at[2]*.001/piece[1]-piece[2]+(rng.randf_range(.0,.09) if pieces.size() else 0.0)
 	if Sound.silent() or hushed: return
-	if cut:
+	# The other mouth speaks, so the last word before it can ring out.
+	var old := voice
+	voice = spare
+	spare = old
+	if cut and old.playing:
 		# Whoever was talking trails off instead of stopping dead.
-		var old := voice
-		voice = spare
-		spare = old
 		var fade := create_tween()
 		fade.tween_property(old,"volume_db",-45.0,.09)
 		fade.tween_callback(old.stop)
-	voice.volume_db = 0.0
-	voice.stream = _group(at[0])
-	voice.pitch_scale = piece[1]
-	voice.play(at[1]*.001)
+	_utter(voice,at,piece[1],0.0)
+
+func _utter(mouth: Mouth, at: Array, pitch: float, volume: float) -> void:
+	mouth.volume_db = volume
+	mouth.stream = _group(at[0])
+	mouth.pitch_scale = pitch
+	mouth.play(at[1]*.001)
+	mouth.left = at[2]*.001/pitch
 
 func _process(dt: float) -> void:
 	if hushed or index.lines.is_empty(): return
 	clock += dt
+	since_chat += dt
+	lost_thread -= dt
+	for mouth in [voice,spare,aside]: mouth.run(dt)
+	for k in range(shouts.size()-1,-1,-1):
+		shouts[k][0] -= dt
+		if shouts[k][0] > 0: continue
+		var shout := compose(shouts[k][1])
+		if not shout.is_empty():
+			log.append("("+shout.text+")")
+			if not Sound.silent(): _utter(aside,shout.parts[0][0],1.0,-5.0 if shouts[k][1].begins_with("laugh") else -3.0)
+		shouts.remove_at(k)
 	if left > 0:
 		left -= dt
-		if left <= 0:
+		# Quick answers overlap the last syllable.
+		var early := .10 if chat.size() and gap < .06 else 0.0
+		if left <= early:
+			left = 0.0
 			if pieces.size(): _next()
 			else:
-				voice.stop()
 				rank = -1
 				caption = ""
-				pause = .12
+				pause = rng.randf_range(.05,.32)
 				spoken.emit("")
 	else:
 		quiet += dt
@@ -234,11 +360,23 @@ func _process(dt: float) -> void:
 	if best >= 0:
 		var next: Dictionary = waiting[best]
 		var urgent: bool = next.rank >= 4 and next.rank > rank or next.rank == 3 and rank <= 1
-		if not busy() and (pause <= 0 or next.rank >= 3) or busy() and urgent:
+		if not busy() and (pause <= 0 or next.rank >= 3) and (chat.is_empty() or next.rank >= 3) or busy() and urgent and not str(next.event).begins_with("chat:"):
 			waiting.remove_at(best)
-			var line := compose(next.event,next.data)
-			if not line.is_empty(): _begin(line,next.rank)
+			var line := {}
+			if str(next.event).begins_with("chat:"): talk(str(next.event).trim_prefix("chat:"),next.data,next.rank)
+			else: line = compose(next.event,next.data)
+			if not line.is_empty():
+				break_off()
+				_begin(line,next.rank)
 	waiting = waiting.filter(func(w): return w.wait > -w.keep)
+	if chat.size() and not busy():
+		gap -= dt
+		if gap <= 0:
+			var turn: Dictionary = chat.pop_front()
+			_begin(turn,chat_rank)
+			spoken_turns += 1
+			# People do not wait for each other. A shocked answer comes at once, a dry one a beat later.
+			gap = rng.randf_range(0.0,.05) if rng.randf() < .4 else rng.randf_range(.10,.38)
 	if game.has_method("ground") and game.ball and game.can_process() and not game.over: _watch(dt)
 
 # ---- following the match ----
@@ -261,17 +399,34 @@ func intro() -> void:
 	var place := "welcome" if index.grounds.has(str(story.get("ground",""))) else "welcome.plain"
 	if place == "welcome" and _chance(.6): place = {"night":"welcome.night","rain":"welcome.rain"}.get(story.get("sky",""),"welcome")
 	speak(place,{},2,.8,9)
-	speak("teams",{"side":host},2,1.0,12)
+	speak("chat:intro",{},2,1.0,14)
+	speak("teams",{"side":host},2,1.2,24)
 	var stakes := str(story.get("stakes",""))
 	if story.get("derby","") != "":
-		speak("derby."+story.derby if index.lines.has("derby."+story.derby) else "derby",{},2,1.2,16)
-		speak("derby.co",{},1,1.3,20)
-	elif stakes != "": speak(stakes,{},2,1.2,16)
-	else: speak("teams.co",{},1,1.3,20)
+		speak("derby."+story.derby if index.lines.has("derby."+story.derby) else "derby",{},2,1.4,30)
+		speak("chat:derby",{},1,1.5,40)
+	elif stakes != "":
+		speak(stakes,{},2,1.4,30)
+		if stakes == "final": speak("chat:final",{},1,1.5,40)
 	var star := _star()
 	if star >= 0:
-		speak("star."+story.star if story.get("star","") != "" else "star",{"i":star},1,1.4,24)
-		speak("debut.co" if story.get("star","") == "debut" else "star.co",{},1,1.5,28)
+		speak("star."+story.star if story.get("star","") != "" else "star",{"i":star},1,1.6,44)
+		speak("debut.co" if story.get("star","") == "debut" else "star.co",{},1,1.7,48)
+	# Cormac sticks his neck out, and hears about it afterwards.
+	guess = ["home","away","draw","goals","tight"][rng.randi()%5]
+	speak("chat:predict."+guess,{},1,1.8,60)
+
+## Whether the prediction came true: 1 yes, -1 no, 0 when nobody will bring it up.
+func verdict() -> int:
+	var lead: int = (game.home-game.away)*(1 if story.get("host",0) == 0 else -1)
+	var total: int = game.home+game.away
+	match guess:
+		"home": return 1 if lead > 0 else -1
+		"away": return 1 if lead < 0 else -1
+		"draw": return 1 if lead == 0 else -1
+		"goals": return 1 if total >= 4 else -1 if total <= 1 else 0
+		"tight": return 1 if total <= 1 else -1 if total >= 3 else 0
+	return 0
 
 func _state(side: int) -> String:
 	var ours: int = [game.home,game.away][side]
@@ -305,6 +460,7 @@ func _goal(i: int) -> void:
 	elif game.shot_from < 7.5 and _chance(.6): kind = "goal.tap"
 	elif side != story.get("host",0) and not star and _chance(.3): kind = "goal.away"
 	speak(kind,{"i":i,"side":side},5,.12,2)
+	if side == story.get("host",0) or star or _chance(.4): chip_in("yell.goal",rng.randf_range(.5,1.3))
 	var next := _state(side)
 	if next != "": speak(next,{"side":side},4,.8,5)
 	behind[1-side] = behind[1-side] or [game.home,game.away][1-side] < [game.home,game.away][side]
@@ -315,8 +471,10 @@ func _goal(i: int) -> void:
 	elif star and _chance(.4): view = "goal.star.co"
 	elif game.previous >= 0 and _chance(.4): view = "goal.pass.co"
 	if star and story.get("milestone",-1) == tally: speak("milestone",{},4,1.0,8)
-	speak(view,{},3,1.4,8)
-	speak("score",{"side":story.get("host",0)},2,4.6,9)
+	if guess == "tight" and game.home+game.away == 2 and once("broken"): speak("chat:predict.broken",{},3,1.4,8)
+	else: speak(view,{},3,1.4,8)
+	speak("score",{"side":story.get("host",0)},2,4.6,12)
+	if game.home+game.away >= 5 and once("thriller"): speak("chat:thriller",{},1,6.0,10)
 
 func _on_moment(kind: String, i: int) -> void:
 	# A ball that rattles between post and bar is one event.
@@ -338,12 +496,14 @@ func _on_moment(kind: String, i: int) -> void:
 			flush(6)
 			speak("goal.own",{},5,.12,2)
 			speak(_state(1-side),{"side":1-side},4,.8,5)
-			speak("goal.own.co",{},3,1.4,8)
+			chip_in("yell.close",.5)
+			speak("chat:own" if _chance(.5) else "goal.own.co",{},3,1.4,8)
 			speak("score",{"side":story.get("host",0)},2,4.6,9)
 			behind[side] = behind[side] or [game.home,game.away][side] < [game.home,game.away][1-side]
 		"shot":
 			flush(3)
 			if game.shot_kind == "penalty": return
+			if game.shot_from < 20 and _chance(.35): chip_in("yell.shot",0.0)
 			if game.shot_kind == "header": speak("header",who,3,0.0,.25)
 			elif _chance(.8): speak("shot.long" if game.shot_from > 23 else "shot.close" if game.shot_from < 13 and _chance(.6) else "shot",who,3,0.0,.25)
 		"save":
@@ -351,52 +511,65 @@ func _on_moment(kind: String, i: int) -> void:
 			if game.shot_kind == "penalty": speak("penalty.saved",who,5,.1,1)
 			else:
 				speak("save.big" if game.shot_from < 17 and game.flight.length() > 15 or _chance(.3) else "save",who,4,.1,.9)
-				if _chance(.5): speak("save.co",{},2,1.0,2.5)
+				if _chance(.4): chip_in("yell.close",.25)
+				if _chance(.3): speak("chat:save",{},2,.7,2.5)
+				elif _chance(.5): speak("save.co",{},2,1.0,2.5)
 		"gather": speak("save.easy",who,3,.15,1.0)
 		"miss":
 			flush(4)
 			if game.shot_kind == "penalty": speak("penalty.missed",who,5,.05,1)
 			else:
 				speak("miss.close" if game.shot_from < 11 else "miss.over" if game.ball.position.y > 2.3 else "miss.wide",who,4,.1,1)
-				if _chance(.5): speak("miss.co",{},2,1.1,2.5)
+				if game.shot_from < 16 and _chance(.5): chip_in("yell.close",.2)
+				if _chance(.38 if game.shot_from < 18 else .15): speak("chat:miss",{},2,.8,2.5)
+				elif _chance(.45): speak("miss.co",{},2,1.1,2.5)
 		"post":
 			flush(4)
 			speak("post",who,5,.05,1)
-			if _chance(.6): speak("post.co",{},2,1.4,3)
+			chip_in("yell.close",.35)
+			speak("chat:post" if _chance(.5) else "post.co",{},2,1.2,3)
 		"tackle":
 			carrier = -1
-			if game.slide_player == i and game.sliding > 0: speak("tackle.slide",who,2,.1,.8)
+			if game.slide_player == i and game.sliding > 0:
+				if _chance(.4): chip_in("yell.tackle",.1)
+				speak("tackle.slide",who,2,.1,.8)
+				if _chance(.3): speak("chat:tackle",{},1,1.0,2)
 			elif _chance(.32): speak("tackle",who,1,.2,.8)
 			if _chance(.10): speak("tackle.co",{},1,1.4,1.5)
 		"intercept": if _chance(.22): speak("intercept",who,1,.15,.7)
-		"skill": speak("skill",who,2,.25,.8)
+		"skill":
+			speak("skill",who,2,.25,.8)
+			if _chance(.3): speak("chat:skill",{},1,1.0,1.6)
 		"through": if _chance(.55): speak("through",who,2,.2,.6)
 		"cross": if _chance(.7): speak("cross",who,2,.05,.5)
 		"foul","yellow","red":
 			flush(4)
 			speak(kind,who,{"foul":2,"yellow":3,"red":5}[kind],.35,2)
-			if kind != "foul" or _chance(.3): speak(kind+".co",{},2,1.6,3)
+			if kind == "yellow" and _chance(.5): speak("chat:yellow",{},2,1.0,3)
+			elif kind != "foul" or _chance(.35): speak(kind+".co",{},2,1.2,3)
 			if kind == "foul" and game.ground().dot(game.forward(game.possession) if game.possession >= 0 else Vector3.RIGHT) > 22: speak("freekick",{},1,1.7,2)
 		"penalty":
 			speak("penalty",who,5,.3,2)
-			speak("penalty.co",{},3,1.0,4)
+			speak("chat:penalty" if _chance(.4) else "penalty.co",{},3,.8,4)
 			speak("penalty.wait",who,3,1.6,5)
-		"offside": speak("offside",who,3,.3,1.5)
+		"offside":
+			speak("offside",who,3,.3,1.5)
+			if _chance(.35): speak("chat:offside",{},1,1.0,2.5)
 		"corner": if _chance(.8): speak("corner",who,2,.3,1.2)
 		"injury":
 			speak("injury",who,3,.9,3)
-			speak("injury.co",{},2,1.6,4)
+			speak("chat:injury" if _chance(.5) else "injury.co",{},2,1.4,4)
 		"sub":
 			speak("sub",who,2,.2,3)
 			speak("sub.on",who,2,.5,5)
-			if _chance(.5): speak("sub.co",{},1,.9,6)
+			if _chance(.6): speak("chat:sub" if _chance(.3) else "sub.co",{},1,.9,6)
 		"added":
 			speak("added.close" if game.second_half and absi(game.home-game.away) <= 1 else "added",{},2,.4,3)
 		"half":
 			flush(5)
 			speak("halftime",{},4,.5,3)
 			speak("score",{"side":story.get("host",0)},3,1.0,6)
-			speak("halftime.co",{},2,1.4,9)
+			speak("chat:halftime",{},2,1.4,14)
 		"extra": flush(5)
 		"full": _full()
 
@@ -418,7 +591,13 @@ func _full() -> void:
 		speak(word,winner,4,.8,7)
 	speak("score",{"side":story.get("host",0)},3,1.0,10)
 	speak("motm",{"i":game.best()},3,1.4,15)
-	speak("motm.co" if _chance(.5) else "fulltime.co",{},2,1.6,20)
+	speak("chat:motm" if _chance(.35) else "chat:fulltime.draw" if lead == 0 else "chat:fulltime.win" if _chance(.6) else "fulltime.co",{},2,1.6,26)
+	var truth := verdict()
+	if truth: speak("chat:predict.right" if truth > 0 else "chat:predict.wrong",{},2,1.8,40)
+	speak("chat:fulltime",{},1,2.0,60)
+	var memory := ConfigFile.new()
+	memory.set_value("chat","told",heard_before.slice(-160))
+	memory.save(MEMORY)
 
 # Names as the ball moves, and small talk when little happens.
 func _watch(dt: float) -> void:
@@ -450,28 +629,47 @@ func _watch(dt: float) -> void:
 				speak("run",{"i":i},1,0.0,.3)
 			elif game.since_loss[1-i/11] < 3.5 and run_from < 5 and gained > 9 and _chance(.02): speak("break",{},2,0.0,.3)
 			elif game.ground().dot(game.forward(i)) > 37 and absf(game.ground().z) < 19 and _chance(.03): speak("box",{},2,0.0,.3)
-	if quiet > 3.6 and waiting.is_empty() and not busy(): _chatter(i)
+	if waiting.is_empty() and not busy() and chat.is_empty() and quiet > (1.3 if since_chat > rest else 3.4): _chatter(i)
 
+## Nothing much is happening. A story, a remark, or just the name of whoever has the ball.
 func _chatter(i: int) -> void:
-	quiet = 2.0
-	if not _chance(.45): return
 	var minute: float = game.minute
 	var star := _star()
+	# Stories belong to midfield, not to the edge of the box.
+	var calm: bool = i >= 0 and absf(game.ground().x) < 27
+	if calm and since_chat > rest and _chance(.7):
+		if lost_thread > 0 and _chance(.6):
+			lost_thread = 0.0
+			if talk("interrupted"): return
+		var topics := ["quiet","quiet","quiet"]
+		if star >= 0 and minute > 12: topics.append("star")
+		if star >= 0 and minute > 35 and game.stats[star].minutes >= 40:
+			if game.stats[star].rating >= 8.0: topics += ["star.good","star.good"]
+			elif game.stats[star].rating < 5.8: topics.append("star.bad")
+		if story.has("sky") and story.sky != "": topics.append(story.sky)
+		if story.get("derby","") != "": topics.append("derby")
+		if minute > 25 and game.home+game.away == 0: topics += ["goalless","goalless"]
+		if game.home+game.away >= 5: topics.append("thriller")
+		if minute > 74: topics += ["late","late"]
+		if game.saves[0]+game.saves[1] >= 4: topics.append("keeper")
+		if game.audio.energy > .5: topics.append("crowd")
+		var topic: String = topics[rng.randi()%topics.size()]
+		if (topic == "quiet" or once("topic "+topic)) and talk(topic,{"i":star if star >= 0 else i}): return
+	quiet = 1.2
+	if not _chance(.5): return
 	var options := []
-	if spell > 11 and i >= 0: options += [["spell",{"side":spell_side}],["spell.co",{}]]
+	if spell > 9 and i >= 0: options += [["spell",{"side":spell_side}],["spell.co",{}]]
 	if i >= 0 and game.plan_keys[1-i/11] == "gegenpress" and once("press"): options.append(["press.co",{}])
 	if i >= 0 and game.plan_keys[1-i/11] == "bus" and minute > 15 and once("parked"): options.append(["parked.co",{}])
 	if minute > 28 and game.home+game.away == 0 and once("goalless%d"%int(minute/30)): options.append(["goalless",{}])
 	if minute > 55 and game.home == game.away and once("close"): options.append(["close.co",{}])
 	if minute > 78 and once("late"): options.append(["late.co",{}])
 	if minute > 62 and star >= 0 and game.energy[star] < .45 and once("tired"): options += [["tired",{"i":star}],["tired.co",{}]]
-	if star >= 0 and minute > 35 and game.stats[star].minutes >= 40:
-		if game.stats[star].rating >= 8.0 and once("good%d"%int(game.second_half)): options.append(["star.good.co",{}])
-		elif game.stats[star].rating < 5.8 and once("bad"): options.append(["star.bad.co",{}])
-	if minute > 8 and once("sky") and story.has("sky"): options.append([{"night":"night.co","rain":"rain.co","sun":"sun.co"}.get(story.sky,"crowd.co"),{}])
-	if game.audio.energy > .55 and once("crowd"): options.append(["crowd.co",{}])
+	if minute > 8 and story.get("sky","") != "" and once("sky"): options.append([story.sky+".co",{}])
 	if options.is_empty():
-		if i >= 0: speak("touch",{"i":i,"side":i/11},0,0.0,.3)
+		if i >= 0 and i != last_named:
+			last_named = i
+			speak("touch",{"i":i,"side":i/11},0,0.0,.3)
 		return
 	var row: Array = options[rng.randi()%options.size()]
 	speak(row[0],row[1],0,0.0,.5)

@@ -1,0 +1,608 @@
+# Conversations between the two commentators. [topic], then exchanges separated by empty lines.
+# R is Rupert, the lead. C is Cormac, who played 412 games as a centre-half in the lower leagues
+# and scored three goals, one of them at the wrong end. The digit is the tone: 0 relaxed, 1 lively, 2 shouting.
+# [laugh] and [chuckle] are acted, not spoken. {p} is the player the topic is about.
+# ^ at the end of a line: the other one laughs before it is quite over.
+
+[intro]
+R0 Cormac, you're looking very pleased with yourself.
+C0 They've got the good pies in, Rupert. That's all I'll say. ^
+
+R0 How are the knees tonight, Cormac?
+C0 Ah, one of them says rain. The other one's not speaking to me.
+
+R0 I've done my homework for this one. Eleven pages.
+C0 I've done mine as well. They're playing football. In boots.
+R0 [chuckle] We're in safe hands, then.
+
+R0 You must have played in a few games like this.
+C0 I kicked people in a few games like this. It's not the same thing. ^
+
+C0 I love this bit. Nobody's made a mistake yet.
+R0 Give it five minutes.
+C0 I used to give it two. ^
+
+R0 Any butterflies before kick-off, back in your day?
+C0 Butterflies? I had seagulls.
+R0 [laugh] Seagulls!
+
+C0 You've got the big scarf on, I see.
+R0 It's freezing up here!
+C0 It's a mild evening, Rupert. You're wearing a duvet. ^
+
+R0 And beside me, as ever, four hundred and twelve professional appearances...
+C0 And three goals. Don't forget the three goals.
+R0 I was being kind.
+
+[predict.home]
+R0 Go on then. How do you see this one going?
+C0 Home win. The crowd's up for it, and the visitors look like they've had a long day on the bus.
+
+R0 A prediction, please, and I'm writing it down.
+C0 Home side to win. Write it in pen, Rupert.
+
+[predict.away]
+R0 So, who's winning this?
+C0 The visitors. I just have a feeling. And I had it before the pie.
+
+R0 Come on, stick your neck out.
+C0 Away win. There. I've said it, and now I'll need a police escort.
+
+[predict.draw]
+R0 What's your prediction?
+C0 A draw. Nobody happy, everybody moaning. Perfect football. ^
+
+R0 And your scoreline tonight?
+C0 All square at the end. I'd put my house on it. Well, my shed. ^
+
+[predict.goals]
+R0 Are we going to see goals?
+C0 Loads. I've seen these two defend.
+R0 That's a little harsh.
+C0 It's a compliment to the strikers, so it is.
+
+[predict.tight]
+R0 Will there be many goals in this?
+C0 Not a chance. One, if we're lucky. Bring a book.
+
+[predict.right]
+R1 You called that before kick-off! I have it in writing.
+C0 I know. I'd like it framed, please.
+
+R0 Well, I have to say it. You were right.
+C0 Say it again, Rupert. Slowly.
+R0 [chuckle] No.
+
+R0 Exactly as you predicted, Cormac. I'm slightly annoyed.
+C0 Forty years in football. It had to happen once.
+
+C0 Who told you? Who told you before kick-off?
+R0 You did, Cormac. You also told me it would rain.
+C0 The knee told you that. Separate department.
+
+[predict.wrong]
+R0 Now, I have your prediction here in my notebook...
+C0 I don't remember any prediction.
+R0 It's in pen, Cormac.
+
+R0 So, about that prediction of yours...
+C0 Is that the time? I should get to the car. ^
+
+R1 You couldn't have been more wrong!
+C0 I could, you know. You should have heard my other one. ^
+
+R0 That's not quite what you told me before the game.
+C0 Football, Rupert. It makes fools of us all. Me more than you, today.
+
+[predict.broken]
+R1 Not many goals, somebody said. Bring a book, somebody said.
+C0 I'm closing the book.
+
+R1 Remind me, who said there wouldn't be a goal in this?
+C0 I was talking about a different match.
+
+[quiet]
+R0 Three goals in four hundred games. That's quite a record.
+C0 One of them was from forty yards.
+R0 Really?
+C0 It was a back pass. Wrong end. ^
+
+C0 My old manager had one tactic. He'd point at the ball and shout, that.
+R0 Just that?
+C0 Just that. We won the league.
+
+R0 What did you have for breakfast before a match?
+C0 Steak and a cup of tea.
+R0 Now it's all avocado and electrolytes.
+C0 I marked a fella called Avocado once. Lovely feet.
+R0 [laugh] You did not.
+
+C0 Do you ever switch that pen off?
+R0 I'm keeping a tally of throw-ins.
+C0 Who for?
+R0 For me, Cormac. For me.
+
+R0 I read that players run seven miles in a match these days.
+C0 I did seven miles once. The bus broke down. ^
+
+C0 See the way he's set himself there? That's lovely. Nobody ever talks about it.
+R0 You always say that about defenders.
+C0 Because nobody ever talks about it!
+
+R0 Did you swap shirts often?
+C0 I tried. They'd look at mine and say, no, you're grand. ^
+
+C0 If I'd had boots like that, I'd have been a winger.
+R0 What colour were yours?
+C0 Mud. ^
+
+R0 The pitch looks immaculate.
+C0 We had a pitch with a slope. You attacked uphill in the first half, and in the second half you just fell. ^
+
+C0 It's gone a bit quiet.
+R0 Would you like me to talk about possession percentages?
+C0 It's not that quiet, Rupert.
+
+R0 You're humming.
+C0 I'm not.
+R0 You are. It's been ten minutes.
+C0 That's my knee. ^
+
+C0 I'll tell you who I'd hate to mark out there.
+R0 Who?
+C0 All of them. I'm fifty-three. ^
+
+R0 Were you ever quick?
+C0 I was quick to sit down. ^
+
+C0 They've all got their own nutritionist now, you know.
+R0 And you had?
+C0 A chip shop with my name over the door. Not my shop. Just very fond of me.
+
+R0 I do admire a team that keeps its shape.
+C0 I lost my shape around ninety-eight.
+R0 [chuckle] I wasn't going to say anything.
+
+C0 This is a chess match, this.
+R0 Do you play chess?
+C0 No. But I've seen people look this worried doing it.
+
+R0 What would your old manager say to them now?
+C0 I can't repeat it. There are families watching. ^
+
+C0 I used to talk to strikers the whole game. Put them off.
+R0 What did you say?
+C0 I'd tell them about my kitchen. New tiles. They hated it. ^
+
+R0 A little bit of patience needed here.
+C0 I haven't got any. I left it at home with my reading glasses.
+
+C0 Have you got any of those mints left?
+R0 You had them all before kick-off.
+C0 That was nerves.
+
+R0 Your phone's ringing.
+C0 It's my mother. She'll be asking why I'm being so hard on the full-backs. ^
+
+C0 I'd love to see somebody just boot it. Just once. For me.
+R0 It's a different game now, Cormac.
+C0 It's a sadder game.
+
+R0 Best player you ever faced?
+C0 Couldn't tell you. I only saw the back of him. ^
+
+C0 That bench looks very comfortable.
+R0 Heated seats, I believe.
+C0 Heated? We had a plank. We shared the plank.
+
+R0 I do love this stadium.
+C0 It's the stairs I don't love. Four flights, Rupert. I'm still up there on the second.
+
+C0 Nobody's shouting man on. Do they not shout man on any more?
+R0 I'm sure they do.
+C0 I shouted it at my own wedding. ^
+
+R0 They look well drilled, don't they?
+C0 They do. You can always tell. Eleven lads all pointing at the same space.
+
+C0 What does your notebook say about him?
+R0 It says he likes dogs.
+C0 That's the best thing in it. ^
+
+R0 A bit of a lull. Tell us a story, Cormac.
+C0 We played a cup tie in fog once. I scored.
+R0 You scored?
+C0 Nobody can prove I didn't. ^
+
+R0 What are you looking for, when a game's like this?
+C0 The full-backs. If they're brave, everybody's brave.
+
+C0 There's a gap there between the two centre-halves. You could park a van in it.
+R0 Has anybody noticed?
+C0 One fella has. Watch him. He keeps drifting over.
+
+R0 It's all about the midfield at the moment, isn't it?
+C0 It is. Whoever wins that little fight in the middle gets to play. The rest get to run.
+
+C0 I'd be telling the winger, stay out there. Get chalk on your boots.
+R0 And if the ball never comes?
+C0 Then you've lovely clean chalk. ^
+
+R0 Is it harder to play with the ball or without it?
+C0 Without. Nobody claps you for standing in the right place.
+
+R0 How do you keep your concentration for ninety minutes?
+C0 I talked. Non-stop. The others begged me to lose concentration. ^
+
+C0 That's a young team, that. You can see it. They look at each other after every mistake.
+R0 What would settle them?
+C0 One fella telling them it's grand. Even if it isn't.
+
+R0 Have you ever tried yoga? For the knees?
+C0 I got into one of the shapes. It took two people to get me out. ^
+
+C0 My wife thinks I do the weather.
+R0 On television?
+C0 I've never corrected her. ^
+
+R0 I had a trial once, you know.
+C0 For football?
+R0 For parking.
+
+C0 You ever play yourself, Rupert?
+R0 Left wing, for my school.
+C0 And?
+R0 I had a note. ^
+
+C0 I can smell onions.
+R0 The burger van's just below us.
+C0 I'll be two minutes.
+R0 Cormac. Cormac!
+
+R0 Somebody has written in to say they enjoy your stories.
+C0 Is it my mother?
+R0 It's in very similar handwriting. ^
+
+C0 I trained in the sea once. The manager said the salt was good for us.
+R0 Was it?
+C0 We lost the goalkeeper for an hour. ^
+
+R0 What was your nickname in the dressing room?
+C0 Turbo.
+R0 Really?
+C0 They were being cruel, Rupert. ^
+
+C0 I'd a song, you know. The supporters had a song for me.
+R0 How did it go?
+C0 Very slowly. ^
+
+R0 These two managers know each other well.
+C0 They do. That's why they're not looking at each other.
+
+C0 I love a manager who never sits down.
+R0 Did yours?
+C0 Mine never got up. He'd a flask and a whistle, and he used both. ^
+
+R0 You can tell how much this means to them.
+C0 Look at the socks. Socks down, shirt out. That's a player who's working.
+
+C0 They should bring back the sponge.
+R0 The magic sponge?
+C0 Broken leg, bad back, tax problem. Cold sponge. Off you go. ^
+
+R0 Your mother's favourite memory of you playing?
+C0 She was at the bingo. ^
+
+C0 What time is your train?
+R0 Ten past.
+C0 You'll miss it. I've a story about a donkey.
+R0 I'll get the next one.
+
+R0 I sometimes wonder what the players say to each other out there.
+C0 Mostly, whose man was that.
+
+C0 I roomed with a lad who sleepwalked in full kit.
+R0 That's rather impressive.
+C0 He took throw-ins. ^
+
+R0 It's a lovely sound, isn't it? A well struck pass.
+C0 It is. I heard it often. Going past me. ^
+
+C0 I'm not saying I'm cold. But I've put my crisps inside my coat.
+R0 Why?
+C0 To warm them up. ^
+
+R0 Discipline. That's what's impressed me.
+C0 It's boring and it's beautiful. Like my wife's brother. Well. It's boring. ^
+
+C0 The best advice I ever got was from a kit man.
+R0 Go on.
+C0 He said, son, never play up front. ^
+
+[star]
+R0 {p}.
+C0 I like this one, you know.
+R0 You said that about the last three.
+C0 I've a big heart, Rupert.
+
+R0 What do you make of the number ten?
+C0 Good balance, good head, wants the ball. You can't teach wanting it.
+
+C0 See that little look over the shoulder there? Before the ball even comes?
+R0 I did, actually.
+C0 That's a footballer. That's the whole job, that look.
+
+R0 {p}. You had your doubts, as I recall.
+C0 I've no doubts. I've never had a doubt. Delete the recordings.
+
+[star.good]
+R1 This is turning into some performance.
+C1 It's a joy, so it is. I'd have pulled a hamstring just watching.
+
+C0 I'm running out of nice things to say here.
+R0 That's not like you.
+C0 No, usually I don't start.
+
+R0 What do you do against somebody in this mood?
+C0 Go down injured. That's what I did. ^
+
+[star.bad]
+R0 Not a day to remember so far for the number ten.
+C0 No. But listen, I had four hundred of those. You get up, you go again.
+
+C0 You can see it's weighing on the shoulders a wee bit.
+R0 What would help?
+C0 One good tackle. It wakes you up. Him and the other fella.
+
+[rain]
+C0 I told you. The knee never lies.
+R0 It's raining, Cormac. Everyone can see it's raining.
+C0 The knee knew on Tuesday. ^
+
+R0 Slippery out there. Tricky for defenders?
+C0 Tricky? It's heaven. You slide in at the halfway line and get up in the car park. ^
+
+[night]
+C0 You can't beat it, can you? Floodlights on, bit of breath in the air.
+R0 And a flask of soup.
+C0 You've soup? How long have you had soup?
+
+[sun]
+C0 I've not put cream on. I'll be like a tomato by half-time.
+R0 I have factor fifty in the bag.
+C0 Of course you do.
+
+[derby]
+R0 The first derby you played in. What do you remember?
+C0 The first tackle. Then the ceiling of the ambulance. ^
+
+C0 I'd neighbours who didn't speak to me for a year after one of these.
+R0 Because you lost?
+C0 Because I parked on their lawn.
+R0 [laugh] Right.
+
+R1 You can feel this one in your chest, can't you?
+C1 Oh, it's magic! I'd have the boots on now if somebody would tie them for me.
+
+[final]
+R0 Did you ever win a cup, Cormac?
+C0 I won a raffle. I kissed it and held it up to the crowd and everything. ^
+
+[goalless]
+C0 I'd take anything now. A corner. A dog on the pitch.
+R0 The dog would be the best player.
+C0 The dog would get a yellow. ^
+
+R0 Still nothing on the scoreboard.
+C0 It's tense, that's what we say. When it's bad, we say it's tense.
+R0 It is rather tense.
+
+[thriller]
+R1 I've run out of space in the notebook!
+C1 Throw it away, Rupert! Just watch!
+
+C1 What are the defenders doing? No, honestly, what are they doing?
+R1 Would you rather have a nil-nil?
+C0 I'd rather have a word.
+
+[late]
+C0 This is when your legs start sending you letters.
+R0 Letters?
+C0 Dear Cormac, we are leaving. ^
+
+R0 How do you see out the last few minutes?
+C0 Corner flag, big backside, and pray. ^
+
+[keeper]
+C0 Goalkeepers are mad. Every one of them. I've shared a room with four.
+R0 Mad in a good way?
+C0 One of them brought a toaster. ^
+
+R0 You played in goal once, didn't you?
+C0 Twenty minutes. I let in five, and I got man of the match from their supporters. ^
+
+[miss]
+C0 My granny puts that away.
+R0 Is that right?
+C0 She'd have put it bottom corner and then asked had you eaten.
+
+R0 Be honest. Would you have scored that?
+C0 From there? No. I'd have hit the fella selling the programmes. ^
+
+C1 Ah, no! No, no, no!
+R0 You're taking this very personally.
+C0 I'd stood up, Rupert. I'd stood up for that.
+
+R0 It looked easier to score.
+C0 It always does from up here with a pie.
+
+[post]
+C1 I had my arms in the air!
+R0 You did. You spilled my tea.
+
+R0 What does that feel like, hitting the post?
+C0 I wouldn't know. I was never that close. ^
+
+[save]
+C1 How? How has he got a hand to that?
+R1 I was already writing down the goal!
+C0 Cross it out. Cross it out!
+
+R1 Absolutely tremendous.
+C0 I'd buy that keeper a dinner. A big dinner, with a pudding.
+
+[offside]
+R0 Was that off, from where you're sitting?
+C0 I played four hundred games with my arm up. I say everything's off.
+
+C0 That's tight, that is. That's a toenail.
+R0 A toenail is a toenail.
+C0 Then he should cut them. ^
+
+[yellow]
+C0 For that? For that? In my day you'd shake hands after that!
+R0 In your day you'd be in hospital after that.
+C0 And we'd shake hands there. ^
+
+R0 No complaints about the card?
+C0 He got the ball. And the man. And a bit of the referee. ^
+
+[tackle]
+C1 Oh, I felt that! That's gorgeous!
+R0 You're the only person I know who applauds tackles.
+C0 There's dozens of us, Rupert.
+
+R1 Now that's one for you, Cormac.
+C1 That's going on my wall.
+
+[skill]
+C0 I hate that. It's brilliant, and I hate it.
+R0 [chuckle] A few bad memories?
+C0 I went for a pie once and the winger was still going round me. ^
+
+R1 Did you see that?
+C0 I did. So did the defender. He'll be seeing it all night.
+
+[own]
+C0 Ah, the poor fella. I know that walk. I invented that walk.
+R0 You did score one of those.
+C0 It was a great finish. ^
+
+[penalty]
+R0 Did you ever take a penalty?
+C0 One. They found the ball in the spring. ^
+
+R0 Where would you put it?
+C0 Down the middle. Then I'd put myself on a bus. ^
+
+[sub]
+R0 The board goes up.
+C0 I loved seeing my number. Forty minutes' rest and first to the hot water.
+
+[injury]
+C0 That's a sore one. You feel that on the stairs in the morning.
+R0 Let's hope it's nothing serious.
+
+[halftime]
+R0 So, half-time thoughts?
+C0 I'd like a sausage roll.
+R0 About the football, Cormac.
+C0 I'd like a sausage roll, and more width.
+
+R0 What's being said in there right now?
+C0 Depends on the manager. One of mine just used to sit there and eat an orange at us.
+R0 [laugh] At you?
+C0 It was terrifying.
+
+C0 I enjoyed that. Honestly. I forgot I was working.
+R0 You did stop talking for a while.
+C0 And you noticed, and you enjoyed it.
+
+R0 What would you change?
+C0 Get it wide earlier, get bodies in the box, and stop passing it to the other lot.
+R0 That last one feels important.
+
+C0 That needs a cup of tea and a bit of shouting.
+R0 In that order?
+C0 Shouting first. Then nobody spills.
+
+[replay]
+R0 Let's have another look.
+C0 Ah, look at that. Watch the run, not the ball. There. There it is.
+
+C0 Go on, show it again. I've nowhere to be.
+R0 It gets better every time.
+
+R0 And from this angle?
+C0 From this angle it's even worse for the defender. God help him.
+
+C0 See the keeper's feet there? Gone. Wrong foot. Goodnight.
+R0 Nothing he could do.
+C0 He could have stayed at home. ^
+
+[replay.chance]
+R0 Let's have another look.
+C0 Ah, look at that. Watch the run, not the ball. There. There it is.
+
+R0 Look how close that is.
+C0 A coat of paint. That's all that's in it.
+
+C0 Show me the keeper again. Show me his face.
+R0 He looks relieved.
+C0 He looks like a man who's found his wallet. ^
+
+R0 What could he have done better there?
+C0 Nothing. Sometimes the ball just doesn't like you.
+
+R0 Here it is from behind the goal.
+C0 Oh, that's worse. That's so much worse. Turn it off. ^
+
+[fulltime.win]
+R1 What did you make of that?
+C1 I loved it. They ran, they fought, they kept their heads. That's all you can ask.
+
+R0 The right result?
+C0 On the balance of it, yeah. And on the balance of my nerves, thank God it's over.
+
+[fulltime.draw]
+R0 A fair result?
+C0 It is. Nobody deserved to lose it, and nobody looked like they wanted to win it.
+
+R0 They'll both wonder what might have been.
+C0 They will. I wonder what might have been every time I see a buffet. ^
+
+[fulltime]
+R0 Cormac, a pleasure as always.
+C0 Is it? You looked in pain.
+R0 [chuckle] That was the football.
+
+R0 That's all from us. Are you walking to the station?
+C0 With these knees? You're carrying me. ^
+
+C0 Right. Last one to the car park buys the chips.
+R0 You can't run.
+C0 I can start early, though. Goodnight, everybody!
+
+[motm]
+C0 No arguments from me. Best on the park by a mile.
+R0 A mile?
+C0 A good mile. An Irish mile.
+
+[interrupted]
+R0 Sorry, Cormac, you were in the middle of a story.
+C0 It's gone. It was a good one, too.
+
+R0 You were saying?
+C0 Doesn't matter. It had a goat in it. ^
+
+C0 Where was I?
+R0 Nowhere good.
+C0 Fair enough.
+
+C0 I'll finish that one at half-time.
+R0 Please don't.
+
+[crowd]
+C1 Would you listen to that! That goes right through you!
+R1 The stand is actually shaking!
+C0 That's me. I'm tapping my foot. ^

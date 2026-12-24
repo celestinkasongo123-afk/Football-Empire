@@ -13,6 +13,9 @@ func flat(box) -> Array:
 	for row in box.index.numbers: out.append_array(row)
 	for rows in box.index.lines.values():
 		for row in rows: out.append_array(row.parts.filter(func(p): return p is Array))
+	for talks in box.index.chat.values():
+		for talk in talks:
+			for row in talk: out.append_array(row.parts.filter(func(p): return p is Array))
 	return out
 
 func run():
@@ -25,7 +28,7 @@ func run():
 		assert(Box.knows(row[1]),row[1]+" is not recorded")
 	# Every clip lies inside a readable stream, clear of its neighbours.
 	var clips := flat(Box)
-	assert(clips.size()>4000)
+	assert(clips.size()>3400,str(clips.size()))
 	var ends := {}
 	for at in clips:
 		assert(int(at[0]) in range(Box.index.groups.size()) and at[1]>=0 and at[2]>120 and at[2]<9000)
@@ -52,6 +55,16 @@ func run():
 	print("Known by name: %d of %d first-team players in five leagues"%[known,asked])
 	assert(known>asked*.9)
 	for club in preload("res://career/career.gd").LAST: assert(Box.knows(club.to_lower()),club)
+	# Every conversation has two people in it and no stage directions in the captions.
+	var talks := 0
+	for topic in Box.index.chat:
+		assert(Box.index.chat[topic].size()>0,topic)
+		for talk in Box.index.chat[topic]:
+			talks += 1
+			assert(talk.size()>=2 and talk.any(func(t): return t.who=="R") and talk.any(func(t): return t.who=="C"),str(topic))
+			for turn in talk: assert(not "[" in turn.text and turn.parts.size()>0)
+	print("%d conversations about %d topics"%[talks,Box.index.chat.size()])
+	assert(talks>100)
 	# A match: names, one line at a time, and a goal goes first.
 	var c = preload("res://career/career.gd").new()
 	c.background = true
@@ -64,19 +77,73 @@ func run():
 	var box = g.box
 	box.rng.seed = 3
 	Box.recent.clear()
+	Box.heard_before.clear()
 	box.story = {"clubs":[U.keys[c.kit_id(2)],U.keys[c.kit_id(5)]],"titles":[c.CLUBS[2],c.CLUBS[5]],"host":0,"ground":"Anfield","sky":"night","derby":"merseyside","derby_name":"Merseyside derby"}
 	for event in Box.index.lines:
 		for side in 2:
 			var line = box.compose(event,{"i":side*11+9,"j":side*11+8,"side":side})
 			if line.is_empty(): continue
 			assert(not "{" in line.text and line.text.strip_edges()!="" and line.parts.size()>0,line.text)
+	g.process_mode = Node.PROCESS_MODE_DISABLED	# only what is asked for, no remarks about the play
+	# The two of them talk in turns, and do not tell the same story twice.
+	var told := {}
+	for k in Box.index.chat.quiet.size():
+		assert(box.talk("quiet"))
+		assert(not told.has(box.chat[0].text+box.chat[-1].text))
+		told[box.chat[0].text+box.chat[-1].text] = true
+		box.chat = []
+	assert(box.talk("quiet") and box.chat.size()>=2)
+	var turns: int = box.chat.size()
+	box.log.clear()
+	var people := {}
+	for f in 2400:
+		box._process(DT)
+		if box.busy(): people[box.speaker] = true
+	assert(box.log.filter(func(t): return not t.begins_with("(")).size()==turns and people.size()==2 and not box.busy(),str(box.log))
+	# A goal breaks a story off, and later one of them asks where they were.
+	box.talk("quiet")
+	while box.spoken_turns<1 or not box.busy(): box._process(DT)
+	box.speak("goal",{"i":9,"side":0},5)
+	box._process(DT)
+	assert(box.chat.is_empty() and box.rank==5 and box.lost_thread>0)
+	for f in 400: box._process(DT)
+	# A shout from the second seat does not wait for the first voice.
+	box.speak("spell",{"side":0},1)
+	box._process(DT)
+	box.log.clear()
+	box.chip_in("yell.goal",0.0)
+	box._process(DT)
+	assert(box.busy() and box.log.size()==1 and box.log[0].begins_with("("))
+	for f in 400: box._process(DT)
+	# A punchline makes the other one laugh, unless a shot comes in between.
+	var laughs := 0
+	for n in 12:
+		box.log.clear()
+		box.chat = [{"parts":box.compose("halftime").parts,"text":"A joke","who":"C","tone":0,"funny":true}]
+		for f in 240: box._process(DT)
+		laughs += box.log.filter(func(t): return t.begins_with("(")).size()
+	assert(laughs>=6 and laughs<=12,str(laughs))
+	for f in 400: box._process(DT)
+	# Predictions are held against him.
+	for row in [["home",2,0,1],["home",0,1,-1],["away",0,1,1],["draw",1,1,1],["draw",1,0,-1],["goals",3,2,1],["goals",1,0,-1],["tight",0,0,1],["tight",2,1,-1],["tight",1,1,0]]:
+		box.guess = row[0]
+		g.home = row[1]
+		g.away = row[2]
+		assert(box.verdict()==row[3],str(row))
+	g.home = 0
+	g.away = 0
+	Box.chattiness = 0.0
+	assert(not box.talk("quiet"))
+	Box.chattiness = 1.0
+	box.told.clear()
+	box.log.clear()
 	assert(box.compose("goal",{"i":9}).size() and box.compose("score",{"side":0}).text.count(",")==2)
 	box.intro()
-	box.speak("spell.co",{},0)
-	for f in 1500: box._process(DT)
-	assert(box.log.size()>=4 and not box.busy())
+	for f in 3000: box._process(DT)
+	assert(box.log.size()>=8 and not box.busy() and box.guess!="")
 	print("Before kick-off: "," / ".join(box.log))
 	box.log.clear()
+	g.process_mode = Node.PROCESS_MODE_INHERIT
 	g.open_play()
 	var talking := 0
 	var frames := 0
@@ -93,16 +160,17 @@ func run():
 			scored += 1
 			for k in 40: box._process(DT)
 			assert(box.rank==5,"A goal must cut in")
-	for f in 1600: box._process(DT)
+	for f in 4200: box._process(DT)
 	var share := talking*100/frames
 	print("%d–%d, %d lines, talking %d%% of the time"%[g.home,g.away,box.log.size(),share])
-	print(" / ".join(box.log.slice(0,45)))
-	print(" … ".join(box.log.slice(-8)))
-	assert(share>20 and share<80 and box.log.size()>25)
+	print(" / ".join(box.log.slice(0,70)))
+	print(" … ".join(box.log.slice(-14)))
+	assert(share>25 and share<88 and box.log.size()>30)
 	for i in box.log.size():
 		# Bare names and score lines may come back, sentences not that soon.
 		if box.log[i].split(" ").size()>4: assert(box.log.slice(maxi(0,i-8),i).count(box.log[i])==0,box.log[i])
-	assert(box.log.any(func(t): return "whistle" in t or "over" in t or "Full time" in t))
+	assert(box.log.any(func(t): return "that is that" in t or "all over" in t or "Full time" in t))
+	assert(FileAccess.file_exists(Box.MEMORY),"Stories told are remembered for the next match")
 	assert(box.log.any(func(t): return "player of the match" in t))
 	assert(g.stats.filter(func(r): return r.get("motm",false)).size()==1)
 	# Off in the settings means off, and pausing holds the line.

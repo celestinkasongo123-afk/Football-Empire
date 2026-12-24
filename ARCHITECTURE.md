@@ -228,3 +228,12 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `career/rivals.gd` reads `data/rivals.json`. League records are kept in `legacy.versus` under `our key|their key` as won, drawn, lost, goals for and against. `motm`, `derby_goals` and `called` sit on the created player. Older builds ignore all of them.
 - `ui/walkout.gd` places and animates the players while the match is disabled. `Match.open_play()` gives the first whistle. `Stadium.tifo()` raises the cards, which are drawn in the crowd shader.
 - The skies are stored as lossy WebP instead of BPTC. That saves 27 MB on disk. Only one is loaded at a time.
+
+## 0.18.0 conversations and new voices
+
+- `Commentary.talk(topic, data, weight, wait)` takes a conversation from `index.chat`. Its turns wait in `chat` and are spoken one by one with gaps of 0 to 0.4 seconds, some answers overlap the last syllable. `speak("chat:topic", …)` queues one like any other line. Between two turns only weights of 3 and more get in, during a turn a shot (3) or a goal (5) does. `break_off()` drops the rest and `lost_thread` remembers for 16 seconds that a story was cut.
+- Three `Mouth` players: two take turns so that lines can overlap and ring out, `aside` is for `chip_in()`, shouts from the second seat over the first voice.
+- A turn marked `funny` (^ in chat.txt) makes the other one laugh shortly before it ends. The slot `ha` ([laugh] in the script) puts one of the recorded laughs in front of the words, which begin while it fades.
+- `heard_before` lists conversations by topic and number and is kept in `user://commentary.cfg` with 160 entries. It is not part of a career.
+- `guess` holds Cormac's prediction and `verdict()` compares it with the result.
+- Recording: `tools/voice/script.py` lists every clip, `record.py` makes them with two local speech servers and keeps the best of several takes, `speech.py` talks to the servers and does the checks, `booth.py` gives all takes the same microphone, room and levels by tone, and `bake_voice.py` packs them. `refs/` holds the six voice samples that excited lines are based on.

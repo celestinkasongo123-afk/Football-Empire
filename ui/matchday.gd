@@ -34,7 +34,7 @@ class Caption extends Control:
 	var shown := ""
 	func _ready(): mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _process(_dt):
-		var words: String = box.caption if is_instance_valid(box) else ""
+		var words: String = box.speaker+":  "+box.caption if is_instance_valid(box) and box.caption != "" else ""
 		if words != shown:
 			shown = words
 			queue_redraw()
@@ -42,7 +42,11 @@ class Caption extends Control:
 		if shown == "": return
 		var wide := minf(size.x,Style.measure(shown,27)+56)
 		Style.rounded(self,Rect2((size.x-wide)*.5,0,wide,size.y),Color("030a1cc8"),10)
-		Style.text(self,shown,Rect2((size.x-wide)*.5+20,0,wide-40,size.y),27,Style.WHITE,false,Style.CENTRE)
+		var left := (size.x-wide)*.5+26
+		var name := shown.get_slice(":",0)+":  "
+		Style.text(self,name,Rect2(left,0,200,size.y),27,Style.LIME if name.begins_with("R") else Style.GOLD)
+		var used := Style.measure(name,27)
+		Style.text(self,shown.substr(name.length()),Rect2(left+used,0,wide-48-used,size.y),27,Style.WHITE)
 
 # ---- shared pieces ----
 

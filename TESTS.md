@@ -1,3 +1,22 @@
+# Verification for 0.18.0
+
+Same machine and method as 0.17.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 63 suites passed headlessly with isolated saves and no logged errors. `commentary`, `replays`, `rivals`, `picker`, `settings6` and `shootout` were run again after the last recordings.
+
+`commentary` now also checks that all 156 conversations have two speakers and complete recordings, that no story is told twice before the others, that turns are spoken in order, that a goal breaks a story off, that shouts from the second seat overlap, that a punchline gets a laugh, all ten outcomes of the predictions, the Banter setting, and that stories told are remembered between matches. Scripted 3 minute matches have about 110 lines and speech in two thirds of the time.
+
+Recordings
+- Speech recognition (Whisper base) understood every one of the 777 spoken sentences to at least 80%, nearly all of them word for word. Of the 116 shouts 113 passed as well, single cries such as "GOAL!" are written differently by the recogniser.
+- Names were compared sound by sound with their pronunciation in the language of the player. Takes that were off were repeated up to five times with other spellings. About 3% stayed doubtful, mostly very short ones.
+- Voice pitch in the middle: 100 Hz for Rupert at rest and 200 to 290 Hz when he shouts at a goal. In 0.17.0 it was 129 and 198.
+- A sound classifier was used to pick laughs. The first attempts were only breaths and were thrown away.
+- 970 of 1,056 first-team players in five leagues are known by name.
+- Nobody has listened to it on a PC yet.
+- In a recorded match with the crowd playing, speech recognition followed the stories as well as the calls. Relaxed talk had been too quiet at first and was raised.
+
+The voice bank has 15.1 MB instead of 17.8. Careers are not touched by this version.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.17.0
 
 Same machine and method as 0.16.1: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 63 suites passed headlessly with isolated saves and no logged errors. Five of them failed in the first complete run and passed after fixes: four found that matches without line-ups broke the commentary, and `picker` had to learn that very long lists are cut until you search.

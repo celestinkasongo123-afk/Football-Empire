@@ -191,9 +191,17 @@ Crowd and ball, cut and mixed by `tools/bake_sound.py`:
 - SSE Library CROWDS and SPORTS, USC Cinema and Sunset Editorial collections, CC0: archive.org/details/SSE_Library_CROWDS and SSE_Library_SPORTS. Football cheers, oohs, applause and a rubber ball that became the kicks.
 - Whistles and the net are synthesised in the same script.
 
-Voices, made by `tools/voice/bake_voice.py`:
+Voices of 0.17.0, replaced in 0.18.0:
 
 - Kokoro-82M by hexgrad, Apache 2.0, in the ONNX version of onnx-community on huggingface.co. The lead is a blend of its voices bm_george and bm_fable, the second voice of bm_lewis and am_michael. No real commentator was imitated or used as a reference. The model is not part of the game, only recordings made with it.
 - espeak-ng turned spelling into sounds on the development machine. It is not part of the game either.
 - The script, the list of common surnames, nicknames and the pronunciation of about 170 famous names were written for this game.
 - `data/rivals.json` was written by hand from general knowledge of football rivalries. The heat from 1 to 3 is a game setting. Head to head results before a career come from data/world.json.
+
+## 0.18.0 voices
+
+- ZONOS3-Mini by Zyphra, Apache 2.0, with the preset voices Rupert and Cillian that come with it: talk, names, clubs and grounds.
+- Chatterbox Turbo by Resemble AI, MIT: shouting. It follows the synthetic samples in `tools/voice/refs`.
+- VoxCPM2 by OpenBMB, Apache 2.0: made the two excited samples from the calm synthetic ones, and the laughs.
+- All three ran on the development machine with llama.cpp (MIT). Checks used Whisper base.en through faster-whisper (MIT) wav2vec2-lv-60-espeak-cv-ft by Meta (Apache 2.0) and YAMNet by Google (Apache 2.0). No model is part of the game, only recordings made with them.
+- Rupert, Cormac and everything they say about themselves are invented. No real commentator was imitated or used as a reference. The script was written for this game.

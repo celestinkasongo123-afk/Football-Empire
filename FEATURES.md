@@ -1,6 +1,6 @@
-# Football Empire 0.17.0
+# Football Empire 0.18.0
 
-- Two computer-voiced commentators with about 500 lines and 2,700 spoken surnames, fitted to score, scorer, derby, table and career. Optional captions.
+- Two commentators with characters of their own, about 510 lines, 156 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
 - Recorded crowds, kicks and bounces mixed by the state of the match, with separate volumes for crowd and commentary.
 - 111 derbies with card mosaics, louder stands, head to head records, manager messages, trust, news and milestones.
 - Walk-out from the tunnel with a line-up of both teams, and a player of the match in every game.

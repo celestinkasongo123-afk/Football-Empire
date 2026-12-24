@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.18.0
+
+The commentators talk to each other
+- Meet Rupert and Cormac. Rupert calls the match, over-prepared and always cold. Cormac played 412 games as a centre-half in the lower leagues, scored three goals, one of them at the wrong end, and has a knee that forecasts rain.
+- 156 conversations: before kick-off, in quiet spells, at replays, after misses, cards, tackles and own goals, at half-time and when it is all over. They tease each other, answer quickly, talk over each other now and then, and laugh over the end of a good line.
+- Cormac predicts how the match will go before kick-off, and Rupert reminds him of it afterwards.
+- The match goes first. A shot or a goal cuts a story off, and one of them may ask later where they were. Stories you have heard are remembered and not told again for a long time.
+- While Rupert shouts at a goal, Cormac shouts along.
+
+New voices
+- Both voices are new and recorded with speech models that act a line instead of reading it. They hesitate and trail off, and a goal is really shouted: his voice rises from about 100 to 250 Hz. The old ones had one tone and one loudness.
+- Quiet talk is quieter than excited talk, and both sit in the same small room.
+- 510 single lines were rewritten to be shorter and looser. Every name, club and ground was recorded again.
+- Settings → Sound → Banter: Normal, Less or Off. Captions show who is speaking.
+
 ## 0.17.0
 
 Commentary

@@ -5,7 +5,7 @@ const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail"]],
 	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","venue","weather","zoom"]],
-	["SOUND",["volume","stands","voice","captions"]]]
+	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
 	"resolution":["Window size","Size of the window when fullscreen is off."],
@@ -31,6 +31,7 @@ const HELP = {
 	"volume":["Master volume","Everything you hear."],
 	"stands":["Crowd","Songs, cheers and groans from the stands."],
 	"voice":["Commentary","Two commentators who follow the match. Off switches them off completely."],
+	"banter":["Banter","How often Rupert and Cormac chat with each other when the game is quiet."],
 	"captions":["Captions","Shows what the commentators say at the bottom of the screen."]}
 
 static func tab_for(key: String) -> int:
