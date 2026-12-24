@@ -26,7 +26,7 @@ static func collection(c) -> Array:
 		var at := out.find_custom(func(item): return item.name==row.name)
 		if at<0: out.append({"name":row.name,"kind":row.kind,"rows":[row]})
 		else: out[at].rows.append(row)
-	const RANK := ["World Cup","Champions League","league","nations","Copa Libertadores","Europa League","CAF Champions League","AFC Champions League","cup","award","boot","glove"]
+	const RANK := ["World Cup","Champions League","league","nations","Copa Libertadores","Europa League","CAF Champions League","AFC Champions League","cup","youth","award","boot","glove"]
 	out.sort_custom(func(a,b): return RANK.find(a.kind)<RANK.find(b.kind) if a.kind!=b.kind else a.rows.size()>b.rows.size())
 	return out
 

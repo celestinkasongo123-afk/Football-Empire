@@ -1,18 +1,28 @@
 extends RefCounted
 
+## Mail of the player. In the academy older letters of the first team are left out.
 static func rows(c):
-	return c.squad()[9].get("mail",[])
+	var mail=c.squad()[9].get("mail",[])
+	if not preload("res://career/academy.gd").active(c): return mail
+	return mail.filter(func(m): return m.link not in FIRST_TEAM)
 
 static func unread(c):
 	return rows(c).filter(func(m):return not m.read).size()
 
+# Pages that belong to the first team. Somebody in the academy is not part of it.
+const FIRST_TEAM := ["Manager","Cups","Contract","Loan report","Life"]
+
 static func send(c,key,title,body,link):
 	var p=c.squad()[9]
+	if link in FIRST_TEAM and preload("res://career/academy.gd").active(c):
+		# The medical staff look after everybody.
+		if key!="fit": return
+		link="Medical"
 	if not p.has("mail"): p.mail=[]
 	var id=str([c.season,c.week,c.competition_key,c.club_id,key])
 	for m in p.mail:
 		if m.id==id: return
-	p.mail.push_front({"id":id,"date":"S%02d  R%02d"%[c.season,c.week],"title":title,"body":body,"link":link,"read":false})
+	p.mail.push_front({"id":id,"date":"S%02d  R%02d"%[c.season,mini(c.week,c.rounds())],"title":title,"body":body,"link":link,"read":false})
 	if p.mail.size()>40: p.mail.pop_back()
 
 static func update(c):

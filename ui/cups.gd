@@ -6,7 +6,8 @@ const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
 const History = preload("res://ui/legacy.gd")
 const Cups = preload("res://career/cups.gd")
-const Tour = preload("res://career/tournaments.gd")
+## Rules and results behind the pages. ui/youth.gd puts career/youth.gd here.
+var Tour = preload("res://career/tournaments.gd")
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const GOLD = Style.GOLD
@@ -81,7 +82,7 @@ func _first(c) -> String:
 	for name in Tour.edition(c): if Tour.PLANS.has(name) and me in Tour.edition(c)[name].clubs: return name
 	return Tour.country(league)
 
-static func _name(what: String) -> String:
+func _name(what: String) -> String:
 	return what if what in Cups.NATIONAL else Tour.title(what)
 
 func _league_of(c, code: String) -> String:
@@ -141,6 +142,9 @@ func _play(a, c, f: Dictionary):
 	a.first = play
 	play.grab_focus()
 
+## What stands for a side in a table: the number of a club.
+func _mark(c, club: String): return c.Universe.keys.find(club)
+
 func _badge(s, c, club: String, area: Rect2):
 	var n: int = c.Universe.keys.find(club)
 	if n>=0: app.home.paint_crest(s,n,Rect2(area.position+Vector2((area.size.x-area.size.y/1.07)*.5,0),Vector2(area.size.y/1.07,area.size.y)))
@@ -150,7 +154,8 @@ func _badge(s, c, club: String, area: Rect2):
 ## One table in two halves. The first eight are through, sixteen go into play-offs.
 func _table(a, c, t: Dictionary):
 	var rows: Array = Tour.table(t)
-	var me = Tour.own(c)
+	var zones = _zones(t)
+	var me = Tour.mine(c,t)
 	var half = ceili(rows.size()/2.0)
 	a.paint(532,272,1294,676,func(s):
 		var h = 33.0
@@ -163,23 +168,28 @@ func _table(a, c, t: Dictionary):
 				var r = rows[i]
 				var y = 32+n*h
 				var mine = r.club==me
-				var zone = LIME if i<8 else GOLD if i<24 else Color(Style.MUTE,.5)
+				var zone = Color(Style.MUTE,.5)
+				for z in range(zones.size()-1,-1,-1): if i<zones[z][0]: zone = zones[z][2]
 				if mine: Style.fade(s,Rect2(x,y,616,h-2),Color(LIME,.34),Color(LIME,.05))
 				elif n%2==0: s.draw_rect(Rect2(x,y,616,h-2),Color("ffffff0b"))
 				s.draw_rect(Rect2(x,y,5,h-2),zone)
 				Style.text(s,i+1,Rect2(x+10,y,34,h-2),22,SOFT,false,Style.CENTRE)
 				_badge(s,c,r.club,Rect2(x+48,y+3,28,h-8))
-				Style.text(s,Tour.club(c,r.club),Rect2(x+82,y,216,h-2),23,LIME if mine else WHITE if i<24 else SOFT)
+				Style.text(s,Tour.club(c,r.club),Rect2(x+82,y,216,h-2),23,LIME if mine else WHITE if i<zones[-1][0] else SOFT)
 				var facts = [[r.played,300],[r.wins,344],[r.draws,388],[r.losses,432],["%+d"%r.gd if r.gd else "0",482]]
 				for fact in facts: Style.text(s,fact[0],Rect2(x+fact[1],y,54,h-2),22,SOFT,false,Style.CENTRE)
 				Style.text(s,r.pts,Rect2(x+542,y,54,h-2),26,LIME if mine else WHITE,true,Style.CENTRE)
 		var x = 24
-		for item in [["Round of 16",LIME],["Play-offs",GOLD],["Out",Color(Style.MUTE,.6)]]:
-			s.draw_rect(Rect2(x,642,14,14),item[1])
-			x += 24+Style.text(s,item[0],Rect2(x+22,634,240,30),22,SOFT)+24)
+		for item in zones+[[0,"Out",Color(Style.MUTE,.6)]]:
+			if zones[-1][0]>=rows.size() or zones[0][0]==1 and item[0]==0: break
+			s.draw_rect(Rect2(x,642,14,14),item[2])
+			x += 24+Style.text(s,item[1],Rect2(x+22,634,240,30),22,SOFT)+24)
+
+## Up to which place a table leads where: [place, words, colour].
+func _zones(_t: Dictionary) -> Array: return [[8,"Round of 16",LIME],[24,"Play-offs",GOLD]]
 
 func _groups(a, c, t: Dictionary):
-	var me = Tour.own(c)
+	var me = Tour.mine(c,t)
 	a.paint(532,272,1294,676,func(s):
 		for g in t.groups.size():
 			var x = 22+(g%2)*632
@@ -236,7 +246,7 @@ func _matches(a, c, t: Dictionary):
 			elif turn: note = "agg. %d–%d"%[tie.legs[0][1]+(leg[1] if leg!=null else 0),tie.legs[0][0]+(leg[0] if leg!=null else 0)] if tie.legs.size()>0 else ""
 			elif tie.get("aet",false) and at[2]==t.format[at[1]][1]-1 and leg!=null: note = "a.e.t."
 			games.append([tie.b if turn else tie.a,tie.a if turn else tie.b,(leg[1] if turn else leg[0]) if leg!=null else null,(leg[0] if turn else leg[1]) if leg!=null else null,note])
-	var me = Tour.own(c)
+	var me = Tour.mine(c,t)
 	# The own match comes first.
 	games.sort_custom(func(p,q): return int(me in [p[0],p[1]])>int(me in [q[0],q[1]]))
 	var lines = maxi(9,ceili(games.size()/2.0))
@@ -264,10 +274,12 @@ func _matches(a, c, t: Dictionary):
 
 # ---- the way to the final ----
 
+func _columns(t: Dictionary) -> int: return 5 if Tour.PLANS.has(t.key) else 4
+
 func _ladder(s, c, t: Dictionary):
-	var me = Tour.own(c)
+	var me = Tour.mine(c,t)
 	# The last four or five rounds. Earlier ones of a national cup are under Matches.
-	var many = mini(5 if Tour.PLANS.has(t.key) else 4,t.format.size())
+	var many = mini(_columns(t),t.format.size())
 	# Only the last three rounds are kept of cups abroad.
 	var lost = t.format.size()-t.rounds.size() if t.has("top") else 0
 	if lost>0: many = mini(many,t.rounds.size())
@@ -320,5 +332,5 @@ func _scorers(a, c, t: Dictionary):
 	var marks = {}
 	for i in rows.size():
 		if c.mode=="player" and rows[i][0]==c.squad()[9].id: marks[i] = LIME
-		lines.append([i+1,c.Universe.keys.find(rows[i][2]),rows[i][1],Tour.club(c,rows[i][2]),rows[i][3]])
+		lines.append([i+1,_mark(c,rows[i][2]),rows[i][1],Tour.club(c,rows[i][2]),rows[i][3]])
 	a.table(554,286,1250,[{"title":"#","w":90,"align":1,"display":true,"tone":SOFT},{"kind":"crest","w":80},{"title":"PLAYER","w":500},{"title":"CLUB","w":420,"tone":SOFT},{"title":"GOALS","w":160,"align":1,"display":true}],lines,56,marks)

@@ -7,10 +7,11 @@ const Pictures = preload("res://ui/pictures.gd")
 const Newsroom = preload("res://career/newsroom.gd")
 const Album = preload("res://career/album.gd")
 const Feed = preload("res://career/feed.gd")
-const TABS = ["Top stories","Club","League","World","Album"]
+const TABS = ["Top stories","Club","Youth","League","World","Album"]
 const LEAGUE = ["result","boot","table","run","crisis","kid","transfer","preview","ground","interest"]
 const WORLD = ["world_goals","world_champion","world_mark","world_run","europe","called"]
 const PER_PAGE = 8
+const Academy = preload("res://career/academy.gd")
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const NAVY = Style.NAVY
@@ -27,11 +28,20 @@ func stories(a, tab: String) -> Array:
 	if tab == "Top stories": return _ranked(c,rows)
 	return rows.filter(func(item):
 		var kind: String = Newsroom.read(c,item).kind
+		if tab == "Youth": return is_young(kind)
+		if is_young(kind): return tab == "World" and kind in ["youth_world","talent"]
 		return tab == "League" and kind in LEAGUE or tab == "World" and kind in WORLD or tab == "Club" and kind not in LEAGUE and kind not in WORLD)
+
+static func is_young(kind: String) -> bool: return kind.begins_with("youth") or kind == "talent"
 
 ## The front page starts with what mattered most in the latest round.
 func _ranked(c, rows: Array) -> Array:
 	var out := rows.duplicate()
+	if Academy.active(c):
+		# The first team has its own section. Here the academy comes first.
+		out = rows.filter(func(item):
+			var facts := Newsroom.read(c,item)
+			return is_young(facts.kind) or facts.kind in ["youth","called","interest"] or facts.get("p","") == c.squad()[9].name and facts.kind not in ["preview","ground"] or facts.c != c.club and facts.get("o","") != c.club and facts.kind in LEAGUE+WORLD)
 	if out.is_empty(): return out
 	var now: int = out[0].season*100+out[0].week
 	var worth := func(item) -> int:
@@ -39,7 +49,7 @@ func _ranked(c, rows: Array) -> Array:
 		var fresh: int = item.season*100+item.week
 		var value := fresh*100
 		if now-fresh <= 1: value = now*100
-		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34}.get(kind,20)
+		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38}.get(kind,20)
 		if item.has("photo"): value += 8
 		return value
 	var order := {}

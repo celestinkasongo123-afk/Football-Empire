@@ -170,7 +170,7 @@ static func apply(c):
 	_level(c)
 
 # Average eleven of a division in which hardly any club has a real squad.
-const DIVISION := {"at.2":59.0}
+const DIVISION := {"at.2":59.0,"ma.1":65.0,"dz.1":63.0,"eg.1":66.0}
 
 ## Invented squads play at the level of their division, so that a cup between
 ## divisions has the right favourites. Their own differences are kept in part.

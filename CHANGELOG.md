@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.23.0
+
+The academy
+- As long as you are in the academy, nobody writes to you about the first team. No selection notes, no cup draws, no derby previews. Old letters of that kind disappear from the inbox as well.
+- The academy coach writes instead: a welcome, a report every six rounds, the trial, the contract offer, draws and results of your youth cups.
+- The hub shows the matches, the table, the fixtures and the cups of the youth teams. The news lead with the academy, the first team has its own section.
+
+Youth competitions for clubs
+- UEFA Youth League: the 36 clubs of the Champions League with their U19 teams, six matchdays, ten youth champions who join for the round of 32, a final in Nyon.
+- U20 Copa Libertadores, CAF and AFC Youth Champions League, and a Youth Intercontinental Cup between the four winners.
+- The youth cup of your country, such as the FA Youth Cup or the Coppa Italia Primavera, with a new draw for every round.
+- The Riviera Youth Cup: eight academies from eight countries in the middle of the season. Your club is always invited.
+- An Under-21 League for players from 18 to 21 who are not in the first team that round. Good matches there bring trust and form.
+
+Youth national teams
+- U18 and U21 World Cups with 32 nations in eight groups.
+- U18 and U21 editions of the European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. They decide who goes to the next World Cup.
+- The Olympic tournament for U23 teams every four years, the Toulon Tournament, and a U21 Finalissima between the champions of Europe and South America.
+- Qualifying play-offs, so every country has a chance. 83 more countries have shirts, 123 in all, and 12 new flags.
+- You are called up when you are good enough. The youth page tells you what the coach is waiting for. Real young players make up the squads where the game knows them.
+- Youth caps and goals for every age group, top scorer prizes, and all trophies in the cabinet, with the lift on the pitch.
+
+Talents
+- A world ranking of the best players under 22, with your own place in it, and a World Talent of the Year at the end of every season.
+
+Other changes
+- Youth stories have their own section in the news, with pictures of the young teams.
+- Invented squads of the Moroccan, Algerian and Egyptian leagues are no longer stronger than most of Europe. This applies to new careers.
+
 ## 0.22.0
 
 Photographs

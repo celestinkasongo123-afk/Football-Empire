@@ -1,3 +1,19 @@
+# Verification for 0.23.0
+
+Same machine and method as 0.22.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 69 suites passed headlessly on the final code with isolated saves and no logged errors.
+
+New suites
+- `youthcups`: 123 countries with shirt, code and flag, 30 rounds of academy mail and front pages without the first team, the Under-21 League, managers, the fictional leagues, careers that are already under way, all pages, a youth international with penalties if needed, a youth final with its trophy.
+- `youthworld`: three seasons in which all 23 competitions take place and have a winner, calendars, fields, squads within the age limit, qualification, caps, prizes, size of the save.
+
+Other checks
+- Growth over two seasons with three clubs each: at 16 from 60 to 76.5–80.2 after one season (0.22.0: 75.4–77.8), at 19 from 66 to 72.0–81.4 (71.1–80.8).
+- Careers in England, Brazil, Morocco and Japan without errors.
+- Careers opened both ways between this version and 0.22.0 in both modes, from 0.11.0 and 0.13.0 here, and from here in 0.20.0 and 0.16.1.
+- Rendered at 1920 × 1080: hub, inbox, news and academy of a 17 year old, all youth pages, a U21 World Cup match and its result.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.22.0
 
 Same machine and method as 0.21.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 67 suites passed headlessly on the final code with isolated saves and no logged errors.

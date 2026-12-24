@@ -1,5 +1,9 @@
-# Football Empire 0.22.0
+# Football Empire 0.23.0
 
+- Eight youth competitions for clubs from the national youth cup to the UEFA Youth League, and an Under-21 League between academy and first team.
+- Fifteen tournaments of U18, U21 and U23 national teams with groups, play-offs, qualification, call-ups, youth caps and prizes for 123 countries.
+- An academy that is a world of its own: mail, hub, fixtures and news without the first team.
+- A world ranking of talents and a World Talent of the Year.
 - Photographs of every career match, taken in the match itself, for news, feed, newspapers and an album of 64 pictures.
 - Illustrated news with front page, sections, articles, galleries and newspapers after great matches, in Player and Manager Career.
 - A picture library of grounds, stands and supporters in the colours of every club and a studio for all other scenes.

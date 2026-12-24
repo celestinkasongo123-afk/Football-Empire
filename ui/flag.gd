@@ -84,7 +84,15 @@ const FLAGS = {
 	"South Africa":"h:de3831,002395;p:ffffff,0,0,8,0,30,13,60,13,60,27,30,27,8,40,0,40;p:007a4d,0,0,3,0,29,16,60,16,60,24,29,24,3,40,0,40;p:ffb612,0,7,20,20,0,33;p:000000,0,10.4,15,20,0,29.6",
 	"Tunisia":"h:e70013;c:30,20,9.4,ffffff;c:30,20,6.8,e70013;c:32,20,5.4,ffffff;s:32.6,20,3.6,e70013","Kosovo":"h:244aa5;p:d0a650,25,14,33,12,37,17,35,23,30,29,25,25,22,19;s:18,8,1.8,ffffff;s:24,6,1.8,ffffff;s:30,5.4,1.8,ffffff;s:36,6,1.8,ffffff;s:42,8,1.8,ffffff",
 	"Georgia":"h:ffffff;r:26,0,8,40,ff0000;r:0,16,60,8,ff0000;r:11,6,4,8,ff0000;r:9,8,8,4,ff0000;r:45,6,4,8,ff0000;r:43,8,8,4,ff0000;r:11,26,4,8,ff0000;r:9,28,8,4,ff0000;r:45,26,4,8,ff0000;r:43,28,8,4,ff0000",
-	"Gambia":"h:ce1126*6,ffffff,0c1c8c*4,ffffff,3a7728*6"
+	"Gambia":"h:ce1126*6,ffffff,0c1c8c*4,ffffff,3a7728*6",
+	"China":"h:de2910;s:10,10.4,6,ffde00;s:20,4,2,ffde00;s:24,8,2,ffde00;s:24,14,2,ffde00;s:20,18,2,ffde00",
+	"United Arab Emirates":"h:00732f,ffffff,000000;r:0,0,16,40,ff0000",
+	"Oman":"h:ffffff,db161b,008000;r:0,0,16,40,db161b;s:8,7,4,ffffff",
+	"Bahrain":"h:ce1126;p:ffffff,0,0,16,0,24,4,16,8,24,12,16,16,24,20,16,24,24,28,16,32,24,36,16,40,0,40",
+	"Thailand":"h:a51931,f4f5f8,2d2a4a*2,f4f5f8,a51931","Vietnam":"h:da251d;s:30,21,12,ffff00",
+	"India":"h:ff9933,ffffff,138808;c:30,20,5,000080;c:30,20,4,ffffff;c:30,20,1.2,000080","Kuwait":"h:007a3d,ffffff,ce1126;p:000000,0,0,15,13.3,15,26.7,0,40",
+	"El Salvador":"h:0f47af,ffffff,0f47af;c:30,20,4.4,3f8f4f;c:30,20,2.8,ffd700","Trinidad and Tobago":"h:da1a35;p:ffffff,0,0,20,0,60,40,40,40;p:000000,3,0,17,0,57,40,43,40",
+	"Sierra Leone":"h:1eb53a,ffffff,0072c6","Uganda":"h:000000,fcdc04,d90000,000000,fcdc04,d90000;c:30,20,6,ffffff;c:30,20,2.6,9c5a2b"
 }
 const ALIAS = {"United States":"USA","Congo DR":"DR Congo","Türkiye":"Turkey","Korea Republic":"South Korea"}
 static var cache := {}

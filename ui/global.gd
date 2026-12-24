@@ -63,6 +63,7 @@ func _strip(a,index,open):
 	var tabs = _tabs(i,i==a.career.league_id)
 	for j in tabs.size(): items.append([tabs[j].to_upper(),210,show_panel.bind(a,index,j)])
 	items.append(["CUPS",170,cups.bind(a,keys[index])])
+	items.append(["YOUTH",180,a.youth_ui.show.bind(a)])
 	items.append(["PLAYER ARCHIVE",290,archive.bind(a)])
 	var strip = a.home.nav(a,items,open)
 	for b in strip:

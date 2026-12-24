@@ -34,6 +34,8 @@ func earned(a, season: int) -> Dictionary:
 		var name: String = a.global_ui.short_title(c.league_id)
 		return {"kind":"league","name":name,"title":name.to_upper()+" CHAMPIONS","season":season}
 	if f.get("winner","")!=a.home_name or f.get("academy",false): return {}
+	if f.has("young"):
+		return {"kind":"World Cup" if "World Cup" in f.key else "nations" if f.has("country") else "youth","name":f.key,"title":f.key.to_upper()+" WINNERS","season":season} if f.final else {}
 	if f.get("final",false):
 		return {"kind":f.tour if a.cups_ui.Tour.PLANS.has(f.tour) else "cup","name":f.key,"title":f.key.to_upper()+" WINNERS","season":season}
 	if a.matchday.round_label(a)=="FINAL":

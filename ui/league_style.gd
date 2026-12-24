@@ -43,13 +43,23 @@ const CUPS = {
 	"European Championship":"0d205b 0a43a3 acffda fc4643 1",
 	"Copa América":"131d45 253c84 a2eaff d33249 3",
 	"Asian Cup":"281837 5c2860 ffcbda e75c43 1",
-	"Gold Cup":"17182c 3c3449 ffde76 d79427 3"
+	"Gold Cup":"17182c 3c3449 ffde76 d79427 3",
+	"UEFA Youth League":"061b33 0a3f63 7dffd8 2f8fff 2","U20 Copa Libertadores":"0a2a1c 126345 c8ff7a ff6a3a 3","CAF Youth Champions League":"16281a 28603a ffe066 3fd07a 0","AFC Youth Champions League":"0b2340 1a4d7f 8ff3ff ff9f4a 1",
+	"Youth Intercontinental Cup":"14142e 35356b ffe28a 7a8bff 2","Youth Cup":"2a1020 6b1f45 ffb3d1 ff4f7a 0","Riviera Youth Cup":"06283a 0b5f7d fff08a ff7f5a 1","Under-21 League":"1a1d2b 3a4160 9dff8a 5a8dff 3",
+	"U18 World Cup":"2a1236 5b2470 ffd96b ff5fa2 2","U21 World Cup":"0f1d44 1f3f8a ffd96b 3fc9ff 2","U18 European Championship":"0a1f4f 123f9a b6ff8a ff5a5a 1","U21 European Championship":"08243f 0c5688 9ff3ff ffb03a 1",
+	"U18 Copa América":"10264a 1f4a86 ffef8a 38c8ff 3","U21 Copa América":"132045 27408f a8f0ff ff4a5f 3","U18 Africa Cup of Nations":"0a2a18 0f6338 ffd94a ff5a3a 0","U21 Africa Cup of Nations":"2a1a08 6e4410 ffe27a 2fc46a 0",
+	"U18 Gold Cup":"1c1a2e 453e63 ffe58a ff9a3a 3","U21 Gold Cup":"221a10 5c4520 ffe58a 58b6ff 3","U18 Asian Cup":"2b1530 653072 ffd2f0 5ad0ff 1","U21 Asian Cup":"10243c 1f5478 bff5ff ff7a5a 1",
+	"Olympic Football Tournament":"0b1f3f 154a8f ffffff ffc23a 2","Toulon Tournament":"0d1c45 1d3f96 ff8a8a ffffff 1","U21 Finalissima":"1a0f2c 47246e ffe9a8 b48aff 2"
 }
 
 static func tournament(key):
 	return palette(key,key.to_upper(),CUPS[key])
 
 static func resolve(a):
+	if is_instance_valid(a.game) and a.cup_fixture.get("young","") in CUPS:
+		var look = tournament(a.cup_fixture.young)
+		look.title = a.cup_fixture.key.to_upper()
+		return look
 	if is_instance_valid(a.game) and a.cup_fixture.get("key","") in CUPS:
 		return tournament(a.cup_fixture.key)
 	var u = a.career.Universe

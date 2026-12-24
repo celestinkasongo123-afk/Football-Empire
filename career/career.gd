@@ -493,6 +493,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	preload("res://career/graduates.gd").rotate(self)
 	Contract.update(self)
 	Inbox.update(self)
+	preload("res://career/youth.gd").letters(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()
@@ -544,6 +545,7 @@ func _rollover() -> void:
 	records.append(line)
 	if mode=="player": Pathway.recall(self)
 	_reset_objective()
+	preload("res://career/youth.gd").season_over(self)
 	Development.age_squads(self)
 	if not background: Medical.new_season(self)
 	for entry in preload("res://career/free_agents.gd").pool(self).duplicate():

@@ -47,6 +47,7 @@ static func draw(c):
 static func advance(c):
 	Tournaments.advance(c)
 	if c.mode=="player" and c.week in [3,9,15]: youth_fixture(c)
+	preload("res://career/youth.gd").advance(c)
 	if c.week<5: return
 	if not c.cups.has(c.season): c.cups[c.season] = draw(c)
 	for key in c.cups[c.season]:

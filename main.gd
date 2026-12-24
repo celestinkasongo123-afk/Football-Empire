@@ -14,7 +14,7 @@ const PAPER = Color("f7fbff")
 const DIM = Color("b4caee")
 const PANEL = Color("0f2b58")
 # Pages that belong to a loaded career and carry its club plate.
-const CAREER_PAGES = ["news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
+const CAREER_PAGES = ["youth","news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -80,6 +80,8 @@ const Academy = preload("res://career/academy.gd")
 const LeagueStyle = preload("res://ui/league_style.gd")
 const ChallengeUI = preload("res://ui/challenge.gd")
 var academy_ui = preload("res://ui/academy.gd").new()
+var youth_ui = preload("res://ui/youth.gd").new()
+const Youth = preload("res://career/youth.gd")
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 ## Palette of the league or tournament on screen. Empty on the shared pages.
 var brand := {}
@@ -379,12 +381,13 @@ func start_game(mode,show_intro=false,fixture={}):
 	shootout = null
 	cup_fixture = fixture
 	var national = fixture.has("country")
-	var academy = fixture.get("academy",false)
+	var young = fixture.has("young")	# youth cups and youth internationals
+	var academy = fixture.get("academy",false) or young and not national
 	var trial = fixture.get("trial",false)
 	if mode=="player" and career.Contract.unattached(career) and fixture.is_empty():
 		hub()
 		return
-	if mode=="player" and not national and not academy and not career.match_plan().minutes:
+	if mode=="player" and not young and not national and not academy and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
 	interval_seen = false
@@ -433,6 +436,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			game.lineup = Academy.side(career,career.club_id)+first_team.duplicate(true)
 			home_name = "Academy XI"
 			rival = "First team"
+		elif young: game.lineup = Youth.sides(career,fixture)
 		elif academy:
 			game.lineup = Academy.side(career,career.club_id)+Academy.side(career,fixture.other)
 		elif national:
@@ -462,7 +466,13 @@ func start_game(mode,show_intro=false,fixture={}):
 			host_name = selection.name_for(host_id)
 		game.set_meta("ground_profile",preload("res://world/grounds.gd").profile(career.Universe.keys[host_id],host_name,academy))
 		game.set_meta("home_colour",Kits.strip(host_id if fixture.get("ground","")=="" else match_ids[0],0).shirt)
-	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false) and fixture.get("decider",true)
+	if fixture.get("arena","")!="":
+		var arena = preload("res://world/grounds.gd").profile("",fixture.arena)
+		arena.name = fixture.arena
+		if national: arena.style = 4 if "World Cup" in fixture.key or "Olympic" in fixture.key else 2
+		game.set_meta("ground_profile",arena)
+		game.set_meta("home_colour",game.kits[1 if away else 0].shirt)
+	game.knockout = fixture.decider if young else fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false) and fixture.get("decider",true)
 	game.carry = fixture.get("carry",[0,0]).duplicate()
 	game.finished.connect(result)
 	if mode!="quick" and fixture.is_empty(): game.risk = career.Medical.level
@@ -652,6 +662,7 @@ func _input(event):
 				if selection.kind=="quick" or career.slots(selection.kind).is_empty(): title()
 				else: selection.choose(self,selection.kind)
 			"academy_sub": academy_ui.show(self)
+			"youth": youth_ui.back(self)
 			"academy","club","legacy","formation","tables","global","tactics": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
@@ -828,6 +839,18 @@ func _settle(home,away,goals,assists) -> bool:
 			career._save()
 		else:
 			career.simulate([home,away,goals,assists,game.stats])
+	elif cup_fixture.has("young"):
+		if cup_fixture.get("booked",false): return false
+		if cup_fixture.decider and home==away and shootout==null:
+			_penalties()
+			return false
+		cup_fixture.booked = true
+		game.performance(9)
+		Youth.book(career,cup_fixture,[home,away,goals,assists],shootout.scores if shootout else [],game)
+		if cup_fixture.decider:
+			var kicks = shootout.scores if shootout else [0,0]
+			cup_fixture.winner = home_name if home+kicks[0]>away+kicks[1] else rival
+		career._save()
 	elif cup_fixture.has("tour"):
 		if cup_fixture.get("booked",false): return false
 		if cup_fixture.decider and home+cup_fixture.carry[0]==away+cup_fixture.carry[1] and shootout==null:

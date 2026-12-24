@@ -86,7 +86,7 @@ static func surname(name: String) -> String: return preload("res://career/feed.g
 static func _fill(text: String, facts: Dictionary) -> String:
 	var who := str(facts.get("p",""))
 	text = text.replace("{P}",who).replace("{p}",surname(who))
-	for key in ["c","o","s","n","r","t","d","w","gf"]: text = text.replace("{%s}"%key,str(facts.get(key,"")))
+	for key in ["c","o","s","n","r","t","d","w","gf","u"]: text = text.replace("{%s}"%key,str(facts.get(key,"")))
 	return text
 
 ## Everything an article page needs.
@@ -95,7 +95,7 @@ static func article(c, item: Dictionary) -> Dictionary:
 	var plan: Dictionary = book[facts.kind]
 	var rng := _dice(item)
 	var usable := func(line: String) -> bool:
-		for key in ["P","p","c","o","s","n","r","t"]: if "{%s}"%key in line and str(facts.get(key.to_lower() if key == "P" else key,"")) == "": return false
+		for key in ["P","p","c","o","s","n","r","t","u","d"]: if "{%s}"%key in line and str(facts.get(key.to_lower() if key == "P" else key,"")) == "": return false
 		return true
 	var pick := func(rows: Array) -> String:
 		var good := rows.filter(usable)
@@ -111,7 +111,7 @@ static func article(c, item: Dictionary) -> Dictionary:
 	for rows in plan.body:
 		var line: String = pick.call(rows)
 		if line != "" and line != out.lead: out.body.append(line)
-	if out.lead != item.text and "•" not in item.text and facts.kind not in ["report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
+	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
 	out.outlet = preload("res://career/feed.gd").MEDIA[rng.randi()%6]
 	out.writer = "Imogen Hale" if out.outlet == "Touchline Radio" else WRITERS[1+rng.randi()%(WRITERS.size()-1)]
 	return out
@@ -123,10 +123,10 @@ static func big(c, season: int, week: int) -> Dictionary:
 	var most := 0
 	for item in c.legacy.get("news",[]):
 		if item.season < season or item.season == season and item.week < week: break
-		if item.season != season or item.week != week or item.get("kind","") not in ["","derby_win"]: continue
+		if item.season != season or item.week != week or item.get("kind","") not in ["","derby_win","youth_title"]: continue
 		var facts := read(c,item)
 		var ours: bool = facts.c == c.club and (c.mode == "manager" or facts.get("p",c.squad()[9].name) == c.squad()[9].name)
-		var worth: int = {"champion":100 if facts.c == c.club else 0,"cupwin":96,"cuplost":60,"hattrick":80 if ours else 0,"derby_win":56,"derby_goal":64,"debut":50 if ours else 0,"milestone":48 if ours else 0,"opener":44}.get(facts.kind,0)
+		var worth: int = {"champion":100 if facts.c == c.club else 0,"cupwin":96,"cuplost":60,"youth_title":84,"hattrick":80 if ours else 0,"derby_win":56,"derby_goal":64,"debut":50 if ours else 0,"milestone":48 if ours else 0,"opener":44}.get(facts.kind,0)
 		if facts.kind == "streak" and ours and int(facts.n) >= 6: worth = 46
 		if facts.kind == "report_win" and int(facts.gf)-int(facts.ga) >= 5: worth = 40
 		if worth > most:
@@ -159,6 +159,14 @@ static func scenes(c, item: Dictionary, count := 1) -> Array:
 static func front(c) -> Array:
 	var news: Array = c.legacy.get("news",[])
 	if news.size() >= 3: return news
+	if preload("res://career/academy.gd").active(c):
+		var pair: Array = preload("res://career/academy.gd").games(c,c.week)[0]
+		var rival: String = c.CLUBS[pair[0]+pair[1]-c.club_id]
+		var now := {"season":c.season,"week":c.week}
+		var p: Dictionary = c.squad()[9]
+		return news+[{"text":"The U18s of %s begin against %s."%[c.club,rival],"kind":"youth_preview","x":{"c":c.club,"o":rival,"w":c.week,"p":p.name,"who":p.id,"young":true,"n":18,"d":"A new season, a new team, and everybody wants to be seen."}}.merged(now),
+			{"text":"%s joins the academy of %s."%[p.name,c.club],"kind":"youth","x":{"c":c.club,"p":p.name,"who":p.id,"d":"%s joins the academy of %s."%[p.name,c.club]}}.merged(now),
+			{"text":"The supporters of %s are ready."%c.club,"kind":"fans","x":{"c":c.club}}.merged(now)]
 	var home: bool = c.week <= c.rounds() and c.fixtures()[0][0] == c.club_id
 	var host: String = c.club if home else c.opponent()
 	var x := {"c":c.club if home else c.opponent(),"o":c.opponent() if home else c.club,"t":arena(c,host),"w":c.week,"d":"The season is young, and both sides still believe in everything."}
@@ -180,7 +188,7 @@ static func illustrate(c, rows: Array, season: int, week: int) -> void:
 			continue
 		if item.has("photo"): continue
 		var facts := read(c,item)
-		var want: Array = {"hattrick":["joy","strike"],"opener":["joy","strike"],"milestone":["joy","strike"],"streak":["joy","strike"],"debut":["portrait","strike"],"derby_goal":["joy","strike"],"derby_win":["joy"],"cupnext":["joy"],
+		var want: Array = {"hattrick":["joy","strike"],"opener":["joy","strike"],"milestone":["joy","strike"],"streak":["joy","strike"],"debut":["portrait","strike"],"derby_goal":["joy","strike"],"derby_win":["joy"],"cupnext":["joy"],"youth_title":["trophy","joy"],"youth_next":["joy","strike"],"youth_match":["joy","strike"],"youth_out":["sorrow","strike"],
 			"cupwin":["trophy"],"champion":["trophy"],"banned":["card"]}.get(facts.kind,[])
 		if facts.kind.begins_with("report"):
 			report = item
@@ -209,7 +217,7 @@ static func illustrate(c, rows: Array, season: int, week: int) -> void:
 static func crown(c, row: Dictionary, season: int, week: int) -> void:
 	for item in c.legacy.get("news",[]):
 		if item.season < season: break
-		if item.season == season and item.week == week and read(c,item).kind in ["cupwin","champion"]:
+		if item.season == season and item.week == week and read(c,item).kind in ["cupwin","champion","youth_title"]:
 			item.photo = row.file
 			return
 
@@ -223,6 +231,7 @@ static func round_over(c) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([c.club,c.season,c.week,"news"])
 	_scorers(c)
+	_academy(c)
 	var room := 3
 	room -= _transfers(c,2)
 	room -= _worlds(c,1)
@@ -234,6 +243,18 @@ static func round_over(c) -> void:
 	for idea: Callable in ideas:
 		if room <= 0: break
 		if idea.call(c,rng): room -= 1
+
+## The U18 league match of somebody in the academy.
+static func _academy(c) -> void:
+	var Academy = preload("res://career/academy.gd")
+	if not Academy.active(c): return
+	for row in Academy.record(c).history:
+		if row.season != c.season or row.week != c.week: break
+		if row.get("cup",false): continue
+		var p: Dictionary = c.squad()[9]
+		var d := "%s missed the match."%p.name if not row.fit else "%s scored %d."%[p.name,row.goals] if row.goals > 0 else "%s set up %d."%[p.name,row.assists] if row.assists > 0 else "%s played from start to finish."%p.name
+		file(c,"youth_report","%s U18 %d–%d %s."%[c.club,row.gf,row.ga,row.rival],{"c":c.club,"o":row.rival,"s":"%d–%d"%[row.gf,row.ga],"w":row.week,"d":d,"p":p.name,"who":p.id,"young":true,"n":18})
+		break
 
 ## Goals of our own match, named in the report.
 static func _scorers(c) -> void:
@@ -377,6 +398,17 @@ static func _worlds(c, most: int) -> int:
 static func ahead(c) -> void:
 	if c.background or c.legacy.is_empty() or c.week > c.rounds(): return
 	_load()
+	var Academy = preload("res://career/academy.gd")
+	if Academy.active(c):
+		# Somebody in the academy looks forward to the next match of the U18s.
+		var pair: Array = Academy.games(c,c.week)[0]
+		var away: bool = pair[0] != c.club_id
+		var rival: String = c.CLUBS[pair[0]+pair[1]-c.club_id]
+		var table: Array = Academy.standings(c,c.season)
+		var place := func(name: String) -> String: return preload("res://career/tournaments.gd")._nth(table.find_custom(func(r): return r.name == name)+1)
+		file(c,"youth_preview","%s U18 against %s U18 in round %d."%[rival if away else c.club,c.club if away else rival,c.week],{"c":c.club,"o":rival,"w":c.week,"p":c.squad()[9].name,"who":c.squad()[9].id,"young":true,"n":18,
+			"d":"%s are %s in the academy league, %s are %s."%[c.club,place.call(c.club),rival,place.call(rival)] if c.week > 3 else "The academy league is young, and so are the players."})
+		return
 	var home: bool = c.fixtures()[0][0] == c.club_id
 	var other: String = c.opponent()
 	var host: String = c.club if home else other

@@ -1,5 +1,11 @@
-# Known limitations in 0.22.0
+# Known limitations in 0.23.0
 
+- Youth internationals take place during the season next to club matches, not in the summer break, because a career has no days between seasons.
+- Youth World Cups follow the names U18 and U21 that were asked for. The real tournaments are for U17 and U20.
+- Four competitions are invented: the CAF and AFC Youth Champions League, the Riviera Youth Cup and the U21 Finalissima. The Under-21 League has one match against each club, every second round.
+- Youth teams abroad are invented, apart from young players the game knows. Their names are mixed from the names of real players of the country.
+- In Manager Career the youth competitions can be followed but not played.
+- Careers that began before this version draw their youth competitions with the next round. Matches of earlier weeks are simulated without you.
 - Pictures are made of the game's own players and grounds. They are not photographs of real people or places. Stadium pictures show the type of ground, not the building itself.
 - Photographers work in the matches you play in a career, not in exhibitions, training and simulated matches. On a computer that runs below 42 frames per second they only take pictures while play has stopped.
 - The album lies next to the save in the folder `photos`. A save that is copied without it still works and shows other pictures.

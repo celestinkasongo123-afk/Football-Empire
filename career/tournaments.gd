@@ -54,6 +54,8 @@ static func title(key: String) -> String: return key if PLANS.has(key) else CUPS
 static func own(c) -> String:
 	return "" if c.Contract.unattached(c) else c.registrations[c.club_id]
 
+static func mine(c, _t: Dictionary) -> String: return own(c)
+
 static func real(c) -> bool: return c.league_id >= 3
 
 ## Club key -> [league state, place in its lists].
@@ -814,6 +816,7 @@ static func honours(c) -> Array:
 				if player and line.title and line.player_id == p.id:
 					out.append({"name":"Champions League" if key == "Champions League" else title(country(key)),"kind":"Champions League" if key == "Champions League" else "cup","season":season,"club":line.club,
 						"note":"%d–%d against %s"%[line.gf,line.ga,line.opponent],"goals":line.goals})
+	out.append_array(preload("res://career/youth.gd").honours(c))
 	out.sort_custom(func(a,b): return a.season > b.season)
 	return out
 

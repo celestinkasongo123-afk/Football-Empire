@@ -39,7 +39,7 @@ static func scene(a, words: String, facts: Dictionary, seed_id: int) -> Dictiona
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_id
 	var star := star_of(c,facts)
-	var squad := Newsroom.squad_of(c,club)
+	var squad := Newsroom.squad_of(c,club) if not facts.get("young",false) else preload("res://career/youth.gd").crew(c,club,int(facts.get("n",18)))
 	if star.is_empty() and squad.size() > 10: star = squad[1+rng.randi()%10]
 	if star.is_empty():
 		spec.erase("view")
@@ -51,7 +51,7 @@ static func scene(a, words: String, facts: Dictionary, seed_id: int) -> Dictiona
 	if poses[0] in ["strike","volley","scissor","header","dribble","run"]: turn = (.75 if rng.randf() < .5 else -.75)+rng.randf_range(-.2,.2)
 	var forward := 1.3 if full else 0.0
 	if part[2] == "duel" or duel.size() == 2:
-		var other := Newsroom.squad_of(c,facts.get("o",""))
+		var other := Newsroom.squad_of(c,facts.get("o","")) if not facts.get("young",false) else preload("res://career/youth.gd").crew(c,facts.get("o",""),int(facts.get("n",18)))
 		var rival: Dictionary = other[2+rng.randi()%9] if other.size() > 10 else {}
 		if not rival.is_empty():
 			var theirs := colours(a,facts.o)

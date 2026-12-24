@@ -90,6 +90,7 @@ func show(a,table=false,page=0):
 	if ready: a.button("Review contract",930,contract.bind(a),94,380,72).strong = true
 	else: a.button("Match history",930,details.bind(a),94,380,72)
 	if Academy.trial_available(c): a.button("Trial invitation",930,trial.bind(a),492,340,72).mark = "star"
+	a.button("Youth cups",930,a.youth_ui.show.bind(a),846 if Academy.trial_available(c) else 790,278 if Academy.trial_available(c) else 330,72).mark = "trophy"
 	a.button("Transfers",930,a.club_ui.transfers.bind(a),1138,330,72).mark = "transfer"
 	a.button("Career hub",930,a.hub,1486,340,72)
 
@@ -273,6 +274,14 @@ func calendar(a,page=-1):
 					Style.text(s,str(game[2+k])+pens,Rect2(404,y+8+k*56,122,52),34,LIME if won else SOFT,true,Style.RIGHT)
 			y += 138)
 	a.panel(672,214,1154,698,"Under 18 league","Round %d of %d"%[c.week,c.rounds()])
+	# Youth cups and internationals of the same rounds, as far as they are drawn.
+	var extra = {}
+	for t in a.Youth.edition(c).values():
+		var me = a.Youth.mine(c,t)
+		if t.key=="Under-21 League" or me not in t.clubs or c.squad()[9].age>t.age: continue
+		var when = t.lines.map(func(l): return l.week)
+		if a.Youth.alive(t,me) and t.winner=="": when.append_array(t.weeks.slice(t.done))
+		for w in when: extra[w] = "globe" if t.nations else extra.get(w,"trophy")
 	a.paint(690,274,1118,630,func(s):
 		for i in mini(ROWS,c.rounds()-page*ROWS):
 			var week = page*ROWS+i+1
@@ -289,6 +298,7 @@ func calendar(a,page=-1):
 			a.home.paint_crest(s,a.home.index_of(a,opponent),Rect2(146,y+5,44,45))
 			Style.text(s,c.CLUBS[opponent],Rect2(208,y,600,54),30,ink)
 			if next: Style.text(s,"NEXT",Rect2(900,y,200,54),34,ink,true,Style.RIGHT)
+			if extra.has(week): Style.icon(s,extra[week],Vector2(846,y+27),30,Style.NAVY if next else Style.GOLD)
 			for row in r.history:
 				if row.season==c.season and row.week==week and not row.get("cup",false):
 					Style.text(s,"%d – %d"%[row.gf,row.ga],Rect2(900,y,150,54),33,WHITE,true,Style.RIGHT)

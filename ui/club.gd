@@ -924,13 +924,13 @@ func inbox(a,page=0):
 	var mail = c.Inbox.rows(c)
 	var unread = c.Inbox.unread(c)
 	a.clear("club")
-	a.header("Agent inbox    /    "+("%d unread"%unread if unread else "All read"))
+	a.header(("Academy inbox    /    " if a.Academy.active(c) else "Agent inbox    /    ")+("%d unread"%unread if unread else "All read"))
 	if mail.is_empty():
 		a.panel(94,214,1732,698)
 		a.paint(94,214,1732,698,func(s):
 			Style.icon(s,"mail",Vector2(866,250),140,Color(SOFT,.55))
 			Style.text(s,"NOTHING NEW",Rect2(40,350,1652,60),52,WHITE,true,Style.CENTRE)
-			Style.text(s,"Selection, contract and loan updates arrive after matches.",Rect2(40,412,1652,40),28,SOFT,false,Style.CENTRE))
+			Style.text(s,"The academy coach writes after your matches." if a.Academy.active(c) else "Selection, contract and loan updates arrive after matches.",Rect2(40,412,1652,40),28,SOFT,false,Style.CENTRE))
 	for i in mini(5,mail.size()-page*5):
 		var m = mail[page*5+i]
 		var b = a.home.tile(a,94,214+i*140,1732,128,open_mail.bind(a,m))
@@ -938,7 +938,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
@@ -966,6 +966,9 @@ func open_mail(a,m):
 	elif m.link=="Contract": a.contract_ui.talks(a)
 	elif m.link=="Medical": a.medical_ui.open(a)
 	elif m.link=="Cups": a.global_ui.cups(a,a.career.competition_key)
+	elif m.link=="Youth":
+		if m.id.contains("academy "): a.academy_ui.show(a)
+		else: a.youth_ui.show(a,"Talents" if m.id.contains("talent") else "Overview")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)

@@ -228,3 +228,8 @@ Voices of 0.17.0, replaced in 0.18.0:
 
 - All pictures are rendered from the game itself, the library in `art/photos` by `tools/bake_photos.gd`. No photographs of real people, places or events were used.
 - Articles, headlines, posts and comments were written for this game. Newspapers, reporters and supporters are invented. Real people are named in stories about results of the simulation and are never quoted.
+
+## 0.23.0 youth football
+
+- Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
+- Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.

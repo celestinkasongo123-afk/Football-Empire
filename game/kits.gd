@@ -465,7 +465,28 @@ const NATIONAL = {
 	"Japan":"JPN 1539be ffffff","South Korea":"KOR ed2545 182542","Australia":"AUS ffd335 006b52","Iran":"IRN ffffff dc1632",
 	"Qatar":"QAT 901034 ffffff","Saudi Arabia":"KSA 006645 ffffff","Iraq":"IRQ 128953 ffffff","Uzbekistan":"UZB ffffff 3586ff",
 	"USA":"USA ffffff 142853","Canada":"CAN e3122d ffffff","Mexico":"MEX 10754c ffffff","Jamaica":"JAM ffdf17 128046",
-	"Panama":"PAN e11028 ffffff","Costa Rica":"CRC d81730 283979","Honduras":"HON ffffff 154dd8","Guatemala":"GUA ffffff 67bbee"
+	"Panama":"PAN e11028 ffffff","Costa Rica":"CRC d81730 283979","Honduras":"HON ffffff 154dd8","Guatemala":"GUA ffffff 67bbee",
+	"Sweden":"SWE ffd100 005293","Austria":"AUT d8122a ffffff","Turkey":"TUR c8102e ffffff","Poland":"POL ffffff dc143c",
+	"Switzerland":"SUI d8161d ffffff","Norway":"NOR ba0c2f 00205b","Guinea":"GUI ce1126 fcd116","Ukraine":"UKR ffd700 0057b7",
+	"Ireland":"IRL 169b62 ffffff","Czech Republic":"CZE c8102e 11457e","Scotland":"SCO 10204b ffffff","Russia":"RUS b21e2c ffffff",
+	"Denmark":"DEN c8102e ffffff","Croatia":"CRO ffffff e3001b","Greece":"GRE ffffff 0d5eaf","Hungary":"HUN c8102e 436f4d",
+	"Serbia":"SRB c6363c ffffff","Wales":"WAL c8102e 00ad36","Venezuela":"VEN 7b1533 ffffff","Suriname":"SUR 377e3f ffffff",
+	"Angola":"ANG cc092f 151515","Bulgaria":"BUL ffffff 00966e","Guinea-Bissau":"GNB ce1126 009e49","Israel":"ISR 1f5fc4 ffffff",
+	"Burkina Faso":"BFA 009e49 ef2b2d","Indonesia":"IDN ce1126 ffffff","Togo":"TOG ffce00 006a4e","Montenegro":"MNE c40308 d4af3a",
+	"North Macedonia":"MKD d20000 ffe600","Comoros":"COM 009639 ffffff","Cyprus":"CYP 1c4aa5 ffffff","Mauritania":"MTN 00a95c ffd700",
+	"Luxembourg":"LUX ed2939 ffffff","Zimbabwe":"ZIM ffd200 006400","Mozambique":"MOZ d21034 151515","Gabon":"GAB fcd116 3a75c4",
+	"Syria":"SYR ce1126 ffffff","Armenia":"ARM d90012 0033a0","Malta":"MLT cf142b ffffff","Estonia":"EST 1b7fd1 151515",
+	"Dominican Republic":"DOM 002d62 ce1126","Zambia":"ZAM 198a00 ef7d00","Congo":"CGO dc241f fbde4a","Benin":"BEN fcd116 008751",
+	"Libya":"LBY e70013 239e46","Latvia":"LVA 9e3039 ffffff","Lithuania":"LTU fdb913 006a44","Bolivia":"BOL 007934 ffffff",
+	"Belarus":"BLR c8313e 4aa657","Azerbaijan":"AZE c8102e 0092bc","Kenya":"KEN bb0000 151515","Cape Verde":"CPV 003893 ffffff",
+	"Curaçao":"CUW 002b7f f9e814","Haiti":"HAI 00209f d21034","Jordan":"JOR ffffff ce1126","New Zealand":"NZL ffffff 111111",
+	"Côte d'Ivoire":"CIV f77f00 ffffff","Slovakia":"SVK 0b4ea2 ffffff","Bosnia and Herzegovina":"BIH 1e3c96 ffffff","Northern Ireland":"NIR 00844a ffffff",
+	"Romania":"ROU fcd116 002b7f","Slovenia":"SVN ffffff 005da4","Albania":"ALB e41e20 151515","Mali":"MLI fcd116 14b53a",
+	"Finland":"FIN ffffff 003580","Iceland":"ISL 02529c ffffff","South Africa":"RSA ffb612 007a4d","Tunisia":"TUN ffffff e70013",
+	"Kosovo":"KOS 244aa5 ffd24a","Georgia":"GEO ffffff e1121a","Gambia":"GAM ce1126 0c1c8c","China":"CHN c8102e ffde00",
+	"United Arab Emirates":"UAE ffffff ce1126","Oman":"OMA c8102e ffffff","Bahrain":"BHR ce1126 ffffff","Thailand":"THA 241d4f ffffff",
+	"Vietnam":"VIE da251d ffdd00","India":"IND 1f6fd6 ffffff","Kuwait":"KUW 1c63b7 ffffff","El Salvador":"SLV 0047ab ffffff",
+	"Trinidad and Tobago":"TRI da1a35 151515","Sierra Leone":"SLE 1eb53a ffffff","Uganda":"UGA d90000 fcdc04"
 }
 
 const FLAGS = {
@@ -512,7 +533,8 @@ const FLAGS = {
 }
 
 static func flag(country):
-	return load("res://art/flags/"+FLAGS[country]+".png")
+	# Countries without a picture of their own get the drawn flag.
+	return load("res://art/flags/"+FLAGS[country]+".png") if FLAGS.has(country) else load("res://ui/flag.gd").texture(country)
 
 static func national(country,index=0):
 	var data = NATIONAL[country].split(" ")

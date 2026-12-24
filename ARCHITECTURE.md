@@ -281,3 +281,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - A scene is a line such as `night half hoist`: place, view, poses. `ui/pictures.gd` turns it into people, strips, colours and badges. `ui/photo_desk.gd` makes one picture at a time with `ui/poses.gd`, `world/props.gd` and the library in `art/photos`, and keeps 44. Cameras in `VIEWS` are the ones the library was shot with.
 - `tools/bake_photos.gd` and `.py` shoot and pack the library. Marker pink and cyan become club colours in `plate.gdshader`.
 - `ui/news.gd` and `ui/paper.gd` are the pages. The feed in `ui/life.gd` is one long control behind a window, cards ask for their picture when they come near. `Feed.PICS` says what goes with a post.
+
+## 0.23.0 youth football
+
+- `career/youth.gd` owns every youth competition in `legacy.youth[season][key]`, in the shape of `career/tournaments.gd` plus `age`, `nations`, `pre` (qualifying days), `span` (days in all), `weeks` and `host`. It has the same functions (`edition`, `table`, `locate`, `stage`, `upcoming`, `alive`, `scorers`), so `ui/youth.gd` extends `ui/cups.gd` and only replaces `Tour`, badges, zones and groups. `mine(c, t)` is the club or the country of the career.
+- `advance()` runs after the senior cups in `cups.gd`. `draw()` makes the season: clubs from the draw of the senior cups, nations by strength and by the `order` of the last continental championship. `role()` says whether the player takes part and why not, `fixture()` and `sides()` prepare a match, `book()` and `_play()` end in `_result()`.
+- `eleven()` keeps light entries per round in a static memo. Nations use young players of all leagues by country (`_pool`) and invented ones at `nation_level`. `side()` makes complete players only for a match that is played.
+- Random numbers come from `Tour._dice` with the salt of the career. The dice of the career itself are not touched, so league results do not change.
+- `inbox.gd::FIRST_TEAM` lists the links that are not delivered, or shown, while `Academy.active()`. `Youth.letters()` is the academy coach. `Newsroom.ahead` and `_academy` write the academy league, `ui/news.gd::_ranked` keeps the first team off the front page.
+- Fixtures carry `young` with the key of the competition. `main.gd` treats them as academy matches for clubs and as internationals for countries. `arena` names a ground outside the club directory.
+- `talents()` ranks players under 22 of all leagues, `season_over()` gives the prize before everybody gets older.

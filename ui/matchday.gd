@@ -65,6 +65,7 @@ func round_label(a,mode="") -> String:
 	if mode=="quick" or a.drill: return ""
 	if a.cup_fixture.get("academy",false) or a.cup_fixture.get("youth",false):
 		return "ROUND %d"%a.career.week if a.cup_fixture.key=="Academy League" else ""
+	if a.cup_fixture.has("young"): return a.cup_fixture.stage.to_upper()
 	if a.cup_fixture.has("tour"):
 		return a.cup_fixture.stage.to_upper()+["","   •   FIRST LEG","   •   SECOND LEG"][a.cup_fixture.leg]
 	if not a.cup_fixture.is_empty():
@@ -175,14 +176,14 @@ func story(a) -> Dictionary:
 		var gap = c._strength(c.club_id)-c._strength(c.opponent_id())
 		if absf(gap)>=6.5: out.outsider = 0 if gap<0 else 1
 	elif round_label(a)=="FINAL": out.stakes = "final"
-	elif a.cup_fixture.has("country"): out.stakes = "international"
-	elif a.cup_fixture.get("stage","").begins_with("Matchday"): out.stakes = "group"
+	elif a.cup_fixture.has("country") and not a.cup_fixture.has("young"): out.stakes = "international"
+	elif a.cup_fixture.get("stage","").begins_with("Matchday") or a.cup_fixture.get("stage","").begins_with("Group"): out.stakes = "group"
 	elif not a.cup_fixture.get("academy",false): out.stakes = "knockout"
 	if a.cup_fixture.has("tour"):
 		out.night = "europe" if a.cups_ui.Tour.PLANS.get(a.cup_fixture.tour,{}).get("region","")=="Europe" else "cup"
 		out.leg = a.cup_fixture.leg
 		out.carry = a.cup_fixture.carry
-	if g.mode!="player" or a.cup_fixture.get("academy",false): return out
+	if g.mode!="player" or a.cup_fixture.get("academy",false) or a.cup_fixture.has("young"): return out
 	var p = c.squad()[9]
 	var life = c.legacy.get("lifetime",{}).get(p.id,{})
 	var season = c.legacy.get("current",{}).get(p.id,{})
@@ -628,6 +629,7 @@ func result(a):
 	if fixture.get("trial",false): title = "TRIAL REVIEW"
 	elif fixture.get("academy",false):
 		if fixture.cup: title = "TIE WON" if a.Academy.record(a.career).history[0].get("win",false) else "KNOCKED OUT"
+	elif fixture.has("young") and not fixture.has("winner"): note = "%s   •   %s"%[fixture.key,fixture.stage]
 	elif fixture.has("tour") and not fixture.has("winner"):
 		var sum = [g.home+fixture.carry[0],g.away+fixture.carry[1]]
 		if fixture.leg==1: note = "First leg   •   The return is in round %d"%_return(a,fixture)
@@ -716,6 +718,15 @@ func _outcomes(a):
 		facts = [["Merit",line.points,0],["First team offer" if a.Academy.ready(a.career) else "Academy total",a.Academy.record(a.career).merit,12]]
 		reward = "OFFER READY" if a.Academy.ready(a.career) else "+%d MERIT"%line.points
 		facts.pop_front()
+	elif a.cup_fixture.has("young"):
+		var p = a.career.squad()[9]
+		if a.cup_fixture.has("country"):
+			var caps = p.get("youth_caps",{}).get(a.cup_fixture.age,[0,0,0])
+			facts = [["U%d caps"%a.cup_fixture.age,caps[0],0],["U%d goals"%a.cup_fixture.age,caps[1],0]]
+		else:
+			var lines = a.Youth.edition(a.career)[a.cup_fixture.young].lines if a.Youth.edition(a.career).has(a.cup_fixture.young) else []
+			facts = [["Matches",lines.filter(func(l): return l.appeared).size(),0],["Goals",lines.reduce(func(sum,l): return sum+l.goals,0),0]]
+		reward = a.cup_fixture.key.to_upper()
 	elif row.has("challenge") and row.challenge.has("bonus"):
 		facts = a.ChallengeUI.facts(row)
 		reward = "+%d TRUST"%row.challenge.bonus if row.challenge.bonus else "NO BONUS"
@@ -731,7 +742,7 @@ func _outcomes(a):
 			var done = fact[1]>=fact[2]
 			var x = 22+i*cell
 			Style.text(s,fact[0],Rect2(x,8,cell-88,34),23,SOFT)
-			Style.text(s,"%d / %d"%[fact[1],fact[2]],Rect2(x+cell-96,8,76,34),28,LIME if done else WHITE,true,Style.RIGHT)
+			Style.text(s,"%d / %d"%[fact[1],fact[2]] if fact[2]>0 else str(fact[1]),Rect2(x+cell-96,8,76,34),28,LIME if done else WHITE,true,Style.RIGHT)
 			Style.meter(s,Rect2(x,48,cell-20,9),float(fact[1])/maxf(1,fact[2]),LIME if done else Style.GOLD))
 
 func practice(a,completed,scored):
