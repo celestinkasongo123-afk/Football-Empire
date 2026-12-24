@@ -495,6 +495,36 @@ C0 One. They found the ball in the spring. ^
 R0 Where would you put it?
 C0 Down the middle. Then I'd put myself on a bus. ^
 
+[europe]
+R0 Where's the furthest you ever travelled for a match?
+C0 Carlisle. On a bus with no heating. It felt like Siberia. ^
+
+C0 They play music before these games now. Proper music. With a choir.
+R0 What did you have?
+C0 A fella with a whistle. ^
+
+[cup]
+R0 The cup has its shocks, doesn't it?
+C0 I was one of them. Nobody expected me to be picked. ^
+
+R0 Did you enjoy the cup, Cormac?
+C0 My mother only came to cup games. She said the league was too long. ^
+
+[legs]
+R0 Two legs, Cormac. How do you play the first one?
+C0 Like you've lent somebody money. Carefully. ^
+
+[trophy]
+R0 Did you ever win anything, Cormac?
+C0 A meat raffle. Nineteen ninety-four. I still have the photograph. ^
+
+R0 How heavy is it, do you think?
+C0 When you've won it? It weighs nothing at all.
+
+C0 Look at them. They won't sleep for a week.
+R0 Would you?
+C0 I'd sleep with that in the bed. ^
+
 [freekick]
 R0 Would you want to be in that wall?
 C0 I've been in that wall. You cup your hands and you think about your family. ^

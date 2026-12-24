@@ -3,9 +3,10 @@ extends RefCounted
 
 const Legacy = preload("res://career/legacy.gd")
 const Style = preload("res://ui/style.gd")
+var Cabinet = preload("res://ui/cabinet.gd").new()
 const Backdrop = preload("res://ui/portrait_backdrop.gd")
 const Preview = preload("res://ui/player_preview.gd")
-const TABS = ["Legacy","Rankings","Awards","News"]
+const TABS = ["Legacy","Trophies","Rankings","Awards","News"]
 const GOLD = Style.GOLD
 static var LIME: Color:
 	get: return Style.LIME
@@ -63,8 +64,8 @@ func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current
 	var store = app.career.legacy
 	var strip = []
 	for i in TABS.size():
-		var b = app.home.tile(app,94+242*i,204,250,52,show_panel.bind(app,TABS[i]))
-		b.caption = ["CAREER","RANKINGS","AWARDS","NEWS"][i]
+		var b = app.home.tile(app,94+222*i,204,228,52,show_panel.bind(app,TABS[i]))
+		b.caption = ["CAREER","TROPHIES","RANKINGS","AWARDS","NEWS"][i]
 		b.tab = true
 		b.current = tab==TABS[i]
 		b.accessibility_name = TABS[i]
@@ -83,6 +84,7 @@ func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current
 	app.paint(1240,204,586,52,func(s): Style.text(s,"Since %d/%02d, round %d"%[2025+store.start,(2026+store.start)%100,store.round],Rect2(0,0,586,52),25,SOFT,false,Style.RIGHT))
 	match tab:
 		"Legacy": _dashboard(app,store)
+		"Trophies": Cabinet.show(app,page)
 		"Rankings": _ranking(app,store,page,group,metric,current)
 		"Awards": _awards(app,store,page,metric)
 		"News": _news(app,store,page)

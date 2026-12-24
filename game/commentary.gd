@@ -409,9 +409,16 @@ func intro() -> void:
 	if story.get("derby","") != "":
 		speak("derby."+story.derby if index.lines.has("derby."+story.derby) else "derby",{},2,1.4,30)
 		speak("chat:derby",{},1,1.5,40)
-	elif stakes != "":
+	elif stakes == "final" or story.get("night","") == "" and stakes != "":
 		speak(stakes,{},2,1.4,30)
 		if stakes == "final": speak("chat:final",{},1,1.5,40)
+	elif story.get("night","") != "":
+		speak("night."+story.night,{},2,1.4,30)
+		if story.get("leg",0) == 1: speak("leg.first",{},2,1.5,34)
+		elif story.get("leg",0) == 2:
+			var ahead: int = story.carry[0]-story.carry[1]
+			speak("leg.level" if ahead == 0 else "leg.lead" if ahead > 0 else "leg.behind",{"side":0},2,1.5,34)
+		speak("night."+story.night+".co" if _chance(.5) else "chat:legs" if story.get("leg",0) == 1 and _chance(.6) else "chat:"+story.night,{},1,1.5,40)
 	var star := _star()
 	if star >= 0:
 		speak("star."+story.star if story.get("star","") != "" else "star",{"i":star},1,1.6,44)
@@ -485,6 +492,10 @@ func _goal(i: int) -> void:
 	if star and story.get("milestone",-1) == tally: speak("milestone",{},4,1.0,8)
 	if guess == "tight" and game.home+game.away == 2 and once("broken"): speak("chat:predict.broken",{},3,1.4,8)
 	else: speak(view,{},3,1.4,8)
+	if story.get("leg",0) == 2:
+		# What it means over both legs.
+		var gap: int = (game.home+story.carry[0]-game.away-story.carry[1])*(1 if side == 0 else -1)
+		if gap in [0,1]: speak("agg.level" if gap == 0 else "agg.ahead",{},4,2.0,6)
 	speak("score",{"side":story.get("host",0)},2,4.6,12)
 	if game.home+game.away >= 5 and once("thriller"): speak("chat:thriller",{},1,6.0,10)
 
@@ -634,6 +645,7 @@ func _watch(dt: float) -> void:
 	if game.second_half:
 		for row in [["quarter",75.0],["ten",80.0],["five",85.0]]:
 			if minute >= row[1] and minute < row[1]+3 and once(row[0]): speak(row[0],{},2,.2,4)
+		if minute > 77 and minute < 79 and story.get("leg",0) == 2 and not game.level() and once("through"): speak("agg.through",{},2,.2,4)
 	if i >= 0:
 		if i/11 != spell_side:
 			spell_side = i/11
@@ -675,6 +687,7 @@ func _chatter(i: int) -> void:
 			elif game.stats[star].rating < 5.8: topics.append("star.bad")
 		if story.has("sky") and story.sky != "": topics.append(story.sky)
 		if story.get("derby","") != "": topics.append("derby")
+		if story.get("night","") != "": topics.append(story.night)
 		if minute > 25 and game.home+game.away == 0: topics += ["goalless","goalless"]
 		if game.home+game.away >= 5: topics.append("thriller")
 		if minute > 74: topics += ["late","late"]

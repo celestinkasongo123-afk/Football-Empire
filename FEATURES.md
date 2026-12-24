@@ -1,7 +1,9 @@
-# Football Empire 0.19.0
+# Football Empire 0.20.0
 
+- Champions League and Europa League with 36 clubs, a league phase and two-legged ties, Copa Libertadores, CAF and AFC Champions League with groups, and 21 national cups with every club. Qualification through league tables and cup wins, scorers, prize money and archives.
+- A trophy lift on the pitch after finals and league titles, 12 original 3D trophies and a cabinet for them.
 - Free kicks, corners and penalties you aim yourself, with bend, dip and power, a wall that jumps and blocks, runners, markers and duels in the air. Set-piece takers in both careers and a training ground for all of them.
-- Two commentators with characters of their own, about 540 lines, 161 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
+- Two commentators with characters of their own, about 560 lines, 169 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
 - Recorded crowds, kicks and bounces mixed by the state of the match, with separate volumes for crowd and commentary.
 - 111 derbies with card mosaics, louder stands, head to head records, manager messages, trust, news and milestones.
 - Walk-out from the tunnel with a line-up of both teams, and a player of the match in every game.
@@ -36,7 +38,7 @@
 
 - Play U18 international friendlies with age-eligible lineups, national kits and a separate record. A played draw ends at full time.
 
-- National teams have three kit variants and flag patches. Six national tournaments and the Champions League use competition-specific colours for brackets and matches.
+- National teams have three kit variants and flag patches. Six national tournaments and five continental club competitions use competition-specific colours for brackets and matches.
 
 - Three selectable club strips per real club. The pre-match dressing room shows shirts, shorts and socks, goalkeeper colours and clash warnings.
 
@@ -54,7 +56,7 @@
 - Adjustable match durations, a broadcast competition strip and AI support spacing. Starting shirt clashes are resolved on the match copy.
 
 - Belgium, Scotland, Austria, Greece and Turkey use 2025–26 club lists with generated fixtures.
-- Play domestic and Champions League ties when qualified. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. 393 clubs have sourced badges and 49 use original monograms.
+- Play every match of a national cup and a continental competition. Playable senior international tournaments include the World Cup, European Championship, Copa América, Africa Cup of Nations, Gold Cup and Asian Cup. 393 clubs have sourced badges and 49 use original monograms.
 - Player Career tracks senior call-ups and separate U18 friendlies. Review played and simulated caps, goals, assists and senior titles. Youth appearances and contributions increase manager trust.
 
 - Adult players can retire and take charge at the same club. An academy graduate takes their squad place. The manager inherits the standings, budget, match history and other leagues.

@@ -204,7 +204,7 @@ func run():
 		await shot(id.to_lower(),func(): app.legacy_ui.show_panel(app,id))
 	await shot("world",func(): app.global_ui.show_panel(app))
 	await shot("worldresults",func(): app.global_ui.show_panel(app,1,1))
-	await shot("cups",func(): app.global_ui.cups(app,c.competition_key,2,0))
+	await shot("cups",func(): app.global_ui.cups(app,c.competition_key,2))
 	await shot("international",func(): app.global_ui.international(app,c.competition_key))
 	await shot("clubcups",func(): app.global_ui.club_record(app,c.competition_key))
 	await shot("search",func(): app.global_ui.archive(app))
@@ -371,7 +371,7 @@ func _match_day():
 		await shot("objectives_result",func(): app.result(app.game.home,app.game.away,app.game.goals,app.game.assists))
 		app.leave()
 		while c.week<6: c.simulate()
-		await shot("cup_brand",func(): app.global_ui.cups(app,c.competition_key,1,2))
+		await shot("cup_brand",func(): app.global_ui.cups(app,c.competition_key,1,"World Cup"))
 	app.career = held
 
 func _shootout():

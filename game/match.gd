@@ -113,6 +113,7 @@ var delay := 0.0
 var notice := 0.0
 var restart := -1
 var knockout := false
+var carry := [0,0]	# goals of the first leg, own side first
 var extra_period := 0
 var second_half := false
 var over := false
@@ -459,6 +460,9 @@ func _ready():
 
 ## The first whistle, once the players are ready and the titles are gone.
 var opened := false
+## All square, with the first leg if there was one.
+func level() -> bool: return home+carry[0] == away+carry[1]
+
 func open_play() -> void:
 	if opened: return
 	opened = true
@@ -642,7 +646,7 @@ func _physics_process(dt: float):
 		moment.emit("added",-1)
 		say("+%d min" % added_time)
 	if second_half and minute >= limit + added_time:
-		if knockout and ((extra_period==0 and home==away) or extra_period==1):
+		if knockout and ((extra_period==0 and level()) or extra_period==1):
 			minute = limit
 			extra_period+=1
 			added_time = 0

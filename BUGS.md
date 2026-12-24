@@ -1,5 +1,13 @@
-# Known limitations in 0.19.0
+# Known limitations in 0.20.0
 
+- Continental competitions only have clubs of the 21 countries in the game, so places are shared out differently from the real access lists. There is no Conference League, no qualifying round and no continental cup for Mexico.
+- Qualification for the first season uses results on record. For Belgium, Scotland, Greece and Turkey that is 2024–25, for some leagues outside Europe only part of a season. Points that are halved or taken away in real life are not known, and real cup winners are not in the data.
+- Cup matches take place in rounds of your own league. Nobody is cup-tied after a transfer, yellow cards are not added up, and there are no squad lists.
+- National cups are drawn openly in every round. Clubs below the divisions in the game are missing. Replays and seeded rounds are left out.
+- National cups abroad keep only their last three rounds once the season is over.
+- Scorers of simulated cup matches are chosen by position and rating.
+- The trophy lift comes after matches you play. A final or title that is simulated goes to the news and the cabinet. In Player Career you always lift it first.
+- Trophies are original designs, not copies of the real ones.
 - Offside at free kicks into the box is judged by the usual rule at the moment of the kick. Attackers start level with the last defenders.
 - Runners at set pieces follow one plan with five zones. There are no routines you can design, and markers do not hold or block.
 - Two players in the air do not touch each other. The winner of a duel is decided by height, heading, distance and some luck.
@@ -81,7 +89,7 @@
 - National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench. Youth internationals are friendlies only, with generated replacements for missing positions.
 - The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
 
-- Eight-team annual knockout formats use the top eight in each division and eight European league leaders at the draw. World Cup fields use previous continental champions plus preset entrants. National ratings use 72 for missing players. No official qualification rules or financial rewards. Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
+- Tournaments of national teams have eight teams every year. World Cup fields use previous continental champions plus preset entrants. National ratings use 72 for missing players. No official qualification rules for them. Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
 
 - No native Windows, physical controller, listening or target-hardware benchmark was performed for this release. The unsigned x64 ZIP was checked using Linux Godot. Cloud software OpenGL lacks VSync. A previous Mobile trial fell back to OpenGL without VK_KHR_surface. Forward+ remains unverified.
 - Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Passes assume the receiver continues their current run. Changing direction after release can leave the ball behind. Pass targets are capped at 64 m. Automatic runner selection can differ from your intended target.
@@ -92,4 +100,4 @@
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.
-- No cinematic trophy ceremony. The in-game awards screen presents results and shortlists.
+- Personal awards are presented on the awards page, without a ceremony.

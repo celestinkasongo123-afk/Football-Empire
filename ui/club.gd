@@ -34,6 +34,11 @@ func calendar(a):
 	a.header("Calendar    /    "+c.club)
 	var rows = ceili(c.rounds()/2.0)
 	var step = minf(60,660.0/rows)
+	# Rounds with a cup match of the own club, as far as they are drawn.
+	cup_weeks = [6,12,20] if a.cups_ui.Tour.waiting(c) else []
+	for t in a.cups_ui.Tour.edition(c).values():
+		if a.cups_ui.Tour.alive(t,a.cups_ui.Tour.own(c)): cup_weeks.append_array(a.cups_ui.Tour.weeks(c,t).slice(t.done))
+		for line in t.lines: cup_weeks.append(line.week)
 	for half in 2:
 		var x = 94+half*874
 		a.panel(x,214,858,700)
@@ -53,6 +58,8 @@ func calendar(a):
 		Style.text(s,"Cup round",Rect2(x+44,0,150,72),25,SOFT)
 		Style.icon(s,"transfer",Vector2(x+216,36),32,LIME)
 		Style.text(s,"Transfer window",Rect2(x+244,0,220,72),25,SOFT))
+
+var cup_weeks := []
 
 func _calendar_row(s,a,c,n,area):
 	var pair = c.fixtures(n)[0]
@@ -74,7 +81,7 @@ func _calendar_row(s,a,c,n,area):
 	a.home.paint_crest(s,a.home.index_of(a,rival),Rect2(218,y+2,h,h-4))
 	Style.text(s,c.CLUBS[rival],Rect2(230+h,y,356,h),px+1,ink)
 	var mark = 620
-	if n in [6,12,20]: Style.icon(s,"trophy",Vector2(mark,y+h*.5),h*.62,Style.NAVY if next else Style.GOLD)
+	if n in cup_weeks: Style.icon(s,"trophy",Vector2(mark,y+h*.5),h*.62,Style.NAVY if next else Style.GOLD)
 	if n<=3 or n in [12,13,14]: Style.icon(s,"transfer",Vector2(mark+36,y+h*.5),h*.62,Style.NAVY if next else Color(LIME,.75))
 	if next:
 		Style.text(s,"NEXT",Rect2(690,y,126,h),px+4,ink,true,Style.RIGHT)
@@ -930,7 +937,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
@@ -957,6 +964,7 @@ func open_mail(a,m):
 	if m.link=="Offers": transfers(a)
 	elif m.link=="Contract": a.contract_ui.talks(a)
 	elif m.link=="Medical": a.medical_ui.open(a)
+	elif m.link=="Cups": a.global_ui.cups(a,a.career.competition_key)
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)
 	else: pathway(a,2 if m.link=="Agent" else 1)

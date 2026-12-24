@@ -26,7 +26,7 @@ func run():
 	await capture("callup")
 	var fixture = Cup.fixture(c,key)
 	assert(fixture.country=="DR Congo")
-	a.global_ui.cups(a,c.competition_key,1,2)
+	a.global_ui.cups(a,c.competition_key,1,key)
 	assert(a.brand.key==key)
 	await capture("bracket")
 	for b in a.canvas.get_children():

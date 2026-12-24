@@ -167,6 +167,34 @@ static func apply(c):
 			p.potential = maxi(p.potential,p.rating)
 			Development.attributes(p)
 
+	_level(c)
+
+# Average eleven of a division in which hardly any club has a real squad.
+const DIVISION := {"at.2":59.0}
+
+## Invented squads play at the level of their division, so that a cup between
+## divisions has the right favourites. Their own differences are kept in part.
+static func _level(c):
+	var known = []
+	var invented = {}
+	for n in c.rosters.size():
+		var team = c.rosters[n].slice(0,11)
+		var mean = team.reduce(func(sum,p): return sum+p.rating,0)/11.0
+		if team.filter(func(p): return p.has("uid")).size()>=5: known.append(mean)
+		else: invented[n] = mean
+	if invented.is_empty() or known.size()<5 and not DIVISION.has(c.competition_key): return
+	known.sort()
+	var level = DIVISION.get(c.competition_key,known[known.size()/2] if not known.is_empty() else 0.0)
+	var middle = invented.values().reduce(func(sum,v): return sum+v,0.0)/invented.size()
+	for n in invented:
+		var shift = roundi(level+(invented[n]-middle)*.4-invented[n])
+		for slot in c.rosters[n].size():
+			var p = c.rosters[n][slot]
+			if p.has("uid") or (c.mode=="player" and n==c.club_id and slot==9): continue
+			p.rating = clampi(p.rating+shift,48,84)
+			p.potential = maxi(p.rating,p.potential+shift)
+			Development.attributes(p)
+
 ## Whether this career was started with the full squad lists.
 static func modern(c) -> bool:
 	for league in [c]+c.world.values():

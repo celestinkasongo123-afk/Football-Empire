@@ -250,3 +250,14 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `ui/dead_ball.gd` draws marker, path, gauges and buttons over the match.
 - `career/duties.gd` names the takers. The created player keeps `duties` with the club they were given at, `pens`, `pen_goals`, `pen_misses` and `free_goals`; a manager's choice is `legacy.takers`. Older builds ignore all of them. `sets.assign()` receives ids, because substitutions change who stands where.
 - `game/set_piece_drill.gd` is a match that starts the next set piece by itself. The mode is `practice free`, `practice penalty` or `practice corner`.
+
+## 0.20.0 club competitions and trophies
+
+- `career/tournaments.gd` holds the rules in `PLANS` (access, matchdays, groups, weeks as shares of a season, knockout format) and the state in `legacy.cups` by season. The comment at its top describes the fields. `Universe.move` carries them along when a player changes the league.
+- A competition moves in steps, a matchday or one leg each. `weeks()` maps the steps to rounds of the career's league, so the same plan fits seasons of 22 to 46 rounds. `advance()` runs after every league round and plays all steps that are due. The own match is already in it if it was played.
+- `draw()` runs after the first round of a season. `order()` reads the last complete season of each league from its archive, or from data/world.json before the career began. `_league_phase()` takes rounds of a wheel, swaps seats until nobody meets a club of the same country and the four quarters of the field are spread, and walks closed ways through the games so that everyone hosts half of them.
+- `fixture()` gives the match of the week as a dictionary for `main.start_game`: `tour`, `stage`, `leg`, `carry` (first leg), `decider`, `final`, `ground`. `book()` takes the result back. `match.gd` has `carry` and `level()`.
+- `career/cups.gd` keeps the tournaments of national teams. Club cups that an older version has drawn are still in `c.cups` and end there, `waiting()` checks for them. Older builds ignore `legacy.cups`.
+- `ui/cups.gd` draws all pages of a competition. `honours()` in tournaments.gd lists everything won for `ui/cabinet.gd`.
+- `world/trophy.gd` turns trophies on a lathe (`lathe`, `tube`, `loft`), `world/shaders/metal.gdshader` reflects a small studio instead of the scene, so they look the same at night and in menus.
+- `ui/ceremony.gd` runs like the walk-out: the match is disabled, `tick()` moves players, trophy and camera. `earned()` decides whether there is one. `athlete.gd` has `hoist` (trophy at the chest or overhead), `joy` (arms in the air) and `mirth` (the smile). Tests skip it unless FE_CEREMONY is set.

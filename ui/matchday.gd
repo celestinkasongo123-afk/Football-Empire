@@ -65,6 +65,8 @@ func round_label(a,mode="") -> String:
 	if mode=="quick" or a.drill: return ""
 	if a.cup_fixture.get("academy",false) or a.cup_fixture.get("youth",false):
 		return "ROUND %d"%a.career.week if a.cup_fixture.key=="Academy League" else ""
+	if a.cup_fixture.has("tour"):
+		return a.cup_fixture.stage.to_upper()+["","   •   FIRST LEG","   •   SECOND LEG"][a.cup_fixture.leg]
 	if not a.cup_fixture.is_empty():
 		var cup = a.career.cups.get(a.career.season,{}).get(a.cup_fixture.key,{})
 		return {8:"QUARTER-FINAL",4:"SEMI-FINAL",2:"FINAL"}.get(cup.get("teams",[]).size(),"KNOCKOUT")
@@ -174,7 +176,12 @@ func story(a) -> Dictionary:
 		if absf(gap)>=6.5: out.outsider = 0 if gap<0 else 1
 	elif round_label(a)=="FINAL": out.stakes = "final"
 	elif a.cup_fixture.has("country"): out.stakes = "international"
+	elif a.cup_fixture.get("stage","").begins_with("Matchday"): out.stakes = "group"
 	elif not a.cup_fixture.get("academy",false): out.stakes = "knockout"
+	if a.cup_fixture.has("tour"):
+		out.night = "europe" if a.cups_ui.Tour.PLANS.get(a.cup_fixture.tour,{}).get("region","")=="Europe" else "cup"
+		out.leg = a.cup_fixture.leg
+		out.carry = a.cup_fixture.carry
 	if g.mode!="player" or a.cup_fixture.get("academy",false): return out
 	var p = c.squad()[9]
 	var life = c.legacy.get("lifetime",{}).get(p.id,{})
@@ -412,6 +419,12 @@ func _score_bug(a):
 			Style.slab(s,Rect2(body+(18 if side==0 else 292),y+54,154 if side==0 else 167,6),g.kits[side].shirt,null,0,6*Style.SLANT))
 	a.clock_label = a.home.type(a,"",left+clock+2,top+2,36,122,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
 	a.score = a.home.type(a,"",left+body+168,top-1,42,138,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
+	a.tally = null
+	if a.cup_fixture.get("leg",0)==2:
+		# Both legs together, beside the name of the competition or below the score.
+		var x = left+body+162 if mode==1 else left+tab+width+3
+		a.paint(x,top+64,150,28,func(s): Style.slab(s,Rect2(0,0,150,28),Style.GOLD,null,0,28*Style.SLANT))
+		a.tally = a.home.type(a,"",x,top+62,22,150,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Our player on the left, the opponent nearest the ball on the right.
 func _nameplates(s,a):
@@ -468,6 +481,7 @@ func tick(a,delta):
 	else:
 		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
+		if is_instance_valid(a.tally): a.tally.text = "AGG  %d – %d"%[g.home+g.carry[0],g.away+g.carry[1]]
 	if a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[9])
 	a.hint_time = maxf(0,a.hint_time-delta)
 	a.direction.modulate.a = clampf(a.hint_time,0,1)
@@ -594,6 +608,10 @@ func _scene_card(a,scene):
 
 # ---- after the match ----
 
+func _return(a,fixture) -> int:
+	var next = a.cups_ui.Tour.upcoming(a.career,a.cups_ui.Tour.edition(a.career)[fixture.tour])
+	return next.get("week",a.career.week+1)
+
 func result(a):
 	var g = a.game
 	a.clear("result")
@@ -604,9 +622,18 @@ func result(a):
 	if fixture.get("trial",false): title = "TRIAL REVIEW"
 	elif fixture.get("academy",false):
 		if fixture.cup: title = "TIE WON" if a.Academy.record(a.career).history[0].get("win",false) else "KNOCKED OUT"
+	elif fixture.has("tour") and not fixture.has("winner"):
+		var sum = [g.home+fixture.carry[0],g.away+fixture.carry[1]]
+		if fixture.leg==1: note = "First leg   •   The return is in round %d"%_return(a,fixture)
+		else:
+			var rows = a.cups_ui.Tour.table(a.cups_ui.Tour.edition(a.career)[fixture.tour])
+			var me = a.cups_ui.Tour.own(a.career)
+			if a.cups_ui.Tour.edition(a.career)[fixture.tour].groups.is_empty(): note = "%s   •   %s in the table"%[note,a.home.ordinal(rows.find_custom(func(r): return r.club==me)+1).to_lower()]
 	elif not fixture.is_empty() and not fixture.get("youth",false):
 		title = "TIE WON" if a.cup_fixture.winner==a.home_name else "KNOCKED OUT"
 		note = a.cup_fixture.winner+(" win %d–%d on penalties"%[a.shootout.scores.max(),a.shootout.scores.min()] if a.shootout else " win after extra time" if g.extra_period else " go through")
+		if fixture.get("leg",0)==2 and not a.shootout: note = "%s   •   %d–%d on aggregate"%[note,maxi(g.home+fixture.carry[0],g.away+fixture.carry[1]),mini(g.home+fixture.carry[0],g.away+fixture.carry[1])]
+		if fixture.get("final",false): title = "WINNERS" if a.cup_fixture.winner==a.home_name else "RUNNERS-UP"
 	a.home.base(a)
 	a.home.heading(a,"","")
 	a.paint(94,120,1732,72,func(s):

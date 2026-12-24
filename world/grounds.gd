@@ -449,7 +449,7 @@ const NAMES = {
 }
 
 # Shared stadiums share structure. Home supporter colours are assigned in Stadium.
-const LARGE = ["Celtic Park","Ibrox Stadium","La Bombonera","El Monumental","Estadio Azteca","Cairo International Stadium","Ali Sami Yen Spor Kompleksi","Saitama Stadium 2002","Nissan Stadium","Estadio BBVA","Anfield","Old Trafford","Signal Iduna Park","San Siro","Allianz Arena","Santiago Bernabéu","Camp Nou","Maracanã","Stadio Olimpico","Emirates Stadium","Tottenham Hotspur Stadium","London Stadium","Etihad Stadium","Estádio da Luz","Parc des Princes"]
+const LARGE = ["Metropolitano","Celtic Park","Ibrox Stadium","La Bombonera","El Monumental","Estadio Azteca","Cairo International Stadium","Ali Sami Yen Spor Kompleksi","Saitama Stadium 2002","Nissan Stadium","Estadio BBVA","Anfield","Old Trafford","Signal Iduna Park","San Siro","Allianz Arena","Santiago Bernabéu","Camp Nou","Maracanã","Stadio Olimpico","Emirates Stadium","Tottenham Hotspur Stadium","London Stadium","Etihad Stadium","Estádio da Luz","Parc des Princes"]
 const SMALL = ["Crown Ground","The Hive Stadium","Holker Street","Hayes Lane","Abbey Stadium","Whaddon Road","Broadfield Stadium","Gresty Road","Highbury Stadium","Wetherby Road","Moor Lane","FAC-Platz","Sportplatz Stripfing","St Mirren Park","Falkirk Stadium","Estadio Guillermo Laza","Dean Court","Het Kuipje","Stade Joseph Marien","Sincil Bank","Kenilworth Road","Craven Cottage","Loftus Road","Dender Football Complex"]
 
 static func profile(key,club,academy=false):

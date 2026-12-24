@@ -210,6 +210,38 @@
 [final]
 1 It's the final. This is the one they all wanted.
 1 Cup final day. There's nothing like it.
+[night.europe]
+0 A European night. You can feel it in the air.
+0 There's nothing quite like a European night.
+[night.europe.co]
+0 The pies cost more on European nights. It's worth it.
+0 I never played in Europe. I went on holiday there once.
+[night.cup]
+0 It's the cup. Anything can happen. It usually does.
+0 A cup tie. No second chances.
+[night.cup.co]
+0 I scored in the cup once. Off my shin. It still counts.
+[leg.first]
+0 First leg. It won't be settled tonight.
+0 Ninety minutes now, and ninety more to come.
+[leg.level]
+0 All square from the first leg. So it's winner takes all.
+[leg.lead]
+0 {c}. They bring a lead from the first leg.
+[leg.behind]
+0 {c}. They've got some catching up to do from the first leg.
+[agg.level]
+2 And that's level on aggregate!
+[agg.ahead]
+2 And now they lead on aggregate!
+[agg.through]
+1 As it stands, they're going through.
+[trophy.wait]
+0 And now, the moment they've all dreamed about.
+0 Here it comes. Just look at that thing.
+[trophy.lift]
+2 There it is! Up it goes!
+2 Champions! Look at that! They've done it!
 [knockout]
 0 It's a knockout. Win, or go home.
 0 No second chances today. That's the beauty of a cup.

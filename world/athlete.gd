@@ -143,6 +143,9 @@ func _expression(delta: float, run: float) -> void:
 		"instep","finesse","volley","scissor","header","dive","stretch","block","cross","punt","throw":
 			target = Vector2(-.1,1)
 			open = .10
+	if mirth > 0:
+		target = target.lerp(Vector2(.92,-.4),mirth)
+		open = lerpf(open,.20,mirth)
 	mood = mood.lerp(target,1-exp(-9*delta))
 	shout = lerpf(shout,open,1-exp(-10*delta))
 	face.set_blend_shape_value(1,maxf(0,mood.x))
@@ -178,6 +181,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	cradle = false
 	overhead = false
 	shielding = false
+	hoist = -1.0
+	joy = 0.0
+	mirth = 0.0
 	head_turn = 0.0
 	gaze = Vector3.INF
 	tired = 0.0
@@ -450,6 +456,11 @@ var cradle := false
 var overhead := false	# a throw-in waiting to be taken
 var shielding := false	# standing in a wall
 var shield_weight := 0.0
+# Celebrating with a trophy: carried before the chest (0) or held up high (1), and
+# the arms in the air of everybody else.
+var hoist := -1.0
+var joy := 0.0
+var mirth := 0.0	# how much they beam
 var cradle_weight := 0.0
 var aim_yaw := 0.0
 # The ball a goalkeeper stretches for, how much the arms follow it, and how high
@@ -670,6 +681,20 @@ func _carry(delta: float) -> void:
 		for i in 2: _aim(i,Vector3(.075,-.27,-.11),Vector3(-.155,-.20,-.13),shield_weight)
 		torso.rotation.x += -.07*shield_weight
 		head.rotation.x += -.05*shield_weight
+	if hoist >= 0 and event == "":
+		var up := smoothstep(0,1,hoist)
+		for i in 2:
+			_aim(i,Vector3(.165,-.265,-.035).lerp(Vector3(.135,.27,-.075),up),Vector3(-.065,-.055,-.255).lerp(Vector3(-.055,.275,-.010),up),1.0)
+		torso.rotation.x += lerpf(-.02,.10,up)
+		head.rotation.x += lerpf(-.12,.20,up)
+		return
+	if joy > 0 and event == "":
+		var beat := own_clock*5.2+uneven*9
+		for i in 2:
+			var wave := .16*sin(beat+i*.9)
+			_aim(i,Vector3(.17+.05*sin(beat*.5+i),.25,-.05+wave*.4),Vector3(.02-.10*wave,.27,-.03+wave*.5),joy)
+		torso.rotation.y += .10*sin(beat*.5)*joy
+		head.rotation.x += .14*joy
 	cradle_weight = move_toward(cradle_weight,1.0 if cradle or overhead else 0.0,delta*5)
 	if cradle_weight <= 0 or event != "": return
 	if overhead: Motion.sample(Motion.clip("throw"),0,false,false,blend_b)

@@ -1,3 +1,24 @@
+# Verification for 0.20.0
+
+Same machine and method as 0.19.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 65 suites passed headlessly on the final code with isolated saves and no logged errors. `cups`, `livecup` and `club_record` were rewritten for the new competitions. `commentary` looked for a line in lower case only.
+
+New suite `tournaments` checks
+- that the first season follows the real table of 2025–26, that no club plays in two continental competitions, that everybody has one match a matchday, half of them at home, never meets the same club twice and never one from its own country in the league phase,
+- that every step finds its own round in seasons of 22, 34 and 38 rounds,
+- a whole season: all 26 competitions end, no level tie without a winner, the first eight skip the play-offs, the last twelve are out, league places and the cup winners qualify for the next season, archives, saving and loading,
+- that cups drawn by an older version are finished the old way,
+- a semi-final over two legs on the pitch with extra time and penalties, a final on neutral ground, the ceremony from start to end and the cabinet.
+
+Other checks
+- Four careers of four to five seasons in England, Brazil, Austria and the fictional world. Every competition ended, saves loaded. The cups take 620 to 770 KB of a save after that.
+- A league round takes 390 ms on this machine instead of 330, the longest 755 instead of 640. Saves of a first season grow from 8.9 to 9.1 MB.
+- 60 Austrian cups with new squads: 52 went to the first division. With the old squads it was 16.
+- Careers opened both ways between this version and 0.19.0 in Player and Manager Career, from 0.11.0 and 0.13.0 here, and from here in 0.13.0 and 0.16.1.
+- Rendered at 1920 × 1080 or half of it: hub, tables, groups, matchdays, knockout pages, scorers, past seasons, calendar, cup record, preview, score display with both legs, result, all twelve trophies, the cabinet and the ceremony for three competitions.
+- 37 new recordings. The recorder keeps the best of up to three takes by speech recognition. Nobody has listened to them on a PC yet.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600. The confetti has not been measured on a graphics card.
+
 # Verification for 0.19.0
 
 Same machine and method as 0.18.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 64 suites passed headlessly on the final code with isolated saves and no logged errors. Earlier complete runs found four things: line-ups without ids stopped the choice of a taker, the wall reached 2.70 m, a set piece could be left over at the end of a half, and the commentators repeated a sentence within eight lines. `youth` and `commentary` were adapted because matches now have more stoppages.

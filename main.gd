@@ -35,6 +35,7 @@ const GUIDE = [
 	["Pause","Esc","Start"]
 ]
 var club_ui = preload("res://ui/club.gd").new()
+var cups_ui = preload("res://ui/cups.gd").new()
 var duties_ui = preload("res://ui/duties.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
 var options = preload("res://ui/settings.gd").new()
@@ -91,6 +92,7 @@ var notice: Control
 var bar: ColorRect
 var radar
 var dead_ball
+var tally
 var drill_kind := "crossing"
 var plates: Control
 var goal_card: Control
@@ -233,7 +235,7 @@ func follow_faces(node):
 	faces.ready_for.connect(node.queue_redraw.unbind(1))
 
 # Pages during which the commentators keep talking.
-const MATCH_PAGES = ["match","replay","preview","walkout","lineups","wardrobe","kick","shootout","result","report"]
+const MATCH_PAGES = ["match","replay","preview","walkout","ceremony","lineups","wardrobe","kick","shootout","result","report"]
 const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
 
 ## Recolours the interface for a league, a tournament or, when empty, the house.
@@ -447,9 +449,14 @@ func start_game(mode,show_intro=false,fixture={}):
 	if not national and not drill:
 		var host_id = match_ids[int(away)]
 		var host_name = career.CLUBS[fixture.get("free",career.club_id)] if trial else rival if away else home_name
+		if fixture.get("ground","")!="":
+			# A final on neutral ground.
+			host_id = career.Universe.keys.find(fixture.ground)
+			host_name = selection.name_for(host_id)
 		game.set_meta("ground_profile",preload("res://world/grounds.gd").profile(career.Universe.keys[host_id],host_name,academy))
-		game.set_meta("home_colour",Kits.strip(host_id,0).shirt)
-	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false)
+		game.set_meta("home_colour",Kits.strip(host_id if fixture.get("ground","")=="" else match_ids[0],0).shirt)
+	game.knockout = fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false) and fixture.get("decider",true)
+	game.carry = fixture.get("carry",[0,0]).duplicate()
 	game.finished.connect(result)
 	if mode!="quick" and fixture.is_empty(): game.risk = career.Medical.level
 	if not drill:
@@ -497,6 +504,7 @@ func retry_drill():
 var story := {}	# what this match is about, see matchday.story
 var caption
 var walkout = preload("res://ui/walkout.gd").new()
+var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
 var tour_button: Button
@@ -546,6 +554,9 @@ func _process(delta):
 	if page=="walkout":
 		walkout.tick(self,delta)
 		return
+	if page=="ceremony":
+		ceremony.tick(self,delta)
+		return
 	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES
 	if page=="kick":
 		shootout.tick(self,delta)
@@ -583,6 +594,10 @@ func _input(event):
 		walkout.finish(self)
 		get_viewport().set_input_as_handled()
 		return
+	if page=="ceremony" and ceremony.clock>.8 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pass_ball")):
+		ceremony.finish(self)
+		get_viewport().set_input_as_handled()
+		return
 	var back = event is InputEventJoypadButton and event.button_index==JOY_BUTTON_B and event.pressed and page!="match"
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
 		options.change(self,"fullscreen",page=="settings")
@@ -593,6 +608,7 @@ func _input(event):
 					pause()
 			"pause": hud()
 			"walkout": walkout.finish(self)
+			"ceremony": ceremony.finish(self)
 			"preview","practice_results": leave()
 			"lineups","wardrobe": preview_match()
 			"guide":
@@ -692,9 +708,12 @@ var growth := 0.0	# overall gained in the last match
 
 func result(home,away,goals,assists):
 	var before = career.skill if game.mode=="player" else 0.0
+	var season = career.season
 	if not _settle(home,away,goals,assists): return
 	growth = career.skill-before if game.mode=="player" else 0.0
-	result_screen()
+	var won = ceremony.earned(self,season)
+	if won.is_empty() or OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY"): result_screen()
+	else: ceremony.open(self,won)
 
 ## Books a finished match. False while it is not decided or already counted.
 func _settle(home,away,goals,assists) -> bool:
@@ -719,6 +738,20 @@ func _settle(home,away,goals,assists) -> bool:
 			career._save()
 		else:
 			career.simulate([home,away,goals,assists,game.stats])
+	elif cup_fixture.has("tour"):
+		if cup_fixture.get("booked",false): return false
+		if cup_fixture.decider and home+cup_fixture.carry[0]==away+cup_fixture.carry[1] and shootout==null:
+			_penalties()
+			return false
+		cup_fixture.booked = true
+		game.performance(9)
+		career.learn(game.stats[9])
+		var Tour = preload("res://career/tournaments.gd")
+		Tour.book(career,cup_fixture,[home,away,goals,assists],shootout.scores if shootout else [],game)
+		if cup_fixture.decider:
+			var kicks = shootout.scores if shootout else [0,0]
+			cup_fixture.winner = home_name if home+cup_fixture.carry[0]+kicks[0]>away+cup_fixture.carry[1]+kicks[1] else rival
+		career._save()
 	elif not cup_fixture.is_empty():
 		if cup_fixture.has("winner"): return false
 		if home==away and shootout==null:

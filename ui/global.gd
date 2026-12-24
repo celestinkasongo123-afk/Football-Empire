@@ -301,48 +301,8 @@ func archive(a,query="",page=0):
 
 const ROUNDS = {8:"Quarter-final",4:"Semi-final",2:"Final"}
 
-func cups(a,league,year=0,selected=0):
-	var c = a.career
-	if year==0: year = c.season
-	var keys = [league]+Cups.NATIONAL.keys()
-	if c.league_id>=3: keys.insert(1,"Champions League")
-	var key = keys[selected]
-	var edition = c.cups.get(year,{})
-	var national = key in Cups.NATIONAL
-	a.clear("global")
-	if key in a.LeagueStyle.CUPS: a.wear(a.LeagueStyle.tournament(key))
-	a.home.base(a,true)
-	a.home.footer(a,"",false,PROMPTS)
-	var places = c.world.keys()
-	places.push_front(c.competition_key)
-	_strip(a,maxi(0,places.find(league)),"CUPS")
-	a.panel(94,214,420,734,"Competitions")
-	for i in keys.size():
-		var b = a.row("National cup" if i==0 else keys[i],108,272+i*59,392,54,cups.bind(a,league,year,i),func(s,ink,active):
-			if i>0 or Flag.paint(s,Rect2(18,15,36,24),country(league))==0:
-				Style.icon(s,"globe" if keys[i] in Cups.NATIONAL else "trophy",Vector2(36,27),30,ink if active else GOLD)
-			Style.text(s,"Domestic cup" if i==0 else keys[i],Rect2(70,0,300,54),25,ink))
-		b.chosen = i==selected
-	if c.season>1:
-		var pick = a.button("Season    /    %d–%02d"%[2025+year,(2026+year)%100],754,cups.bind(a,league,posmod(year,c.season)+1,selected),108,392,54)
-		pick.nudge = func(by): cups(a,league,clampi(year+by,1,c.season),selected)
-	if c.mode=="player":
-		a.button("International record",816,international.bind(a,league),108,392,54).mark = "globe"
-		a.button("Club cup record",878,club_record.bind(a,league),108,392,54).mark = "trophy"
-	var title = short_title(U.ids.find(league))+" cup" if selected==0 else key
-	a.panel(532,214,1294,734,title,"Season %d–%02d"%[2025+year,(2026+year)%100],GOLD)
-	if not edition.has(key):
-		a.paint(532,272,1294,670,func(s):
-			History.trophy(s,Vector2(647,230),1.3)
-			Style.text(s,"THE DRAW IS STILL TO COME",Rect2(40,420,1214,66),56,WHITE,true,Style.CENTRE)
-			Style.text(s,"Eight teams go in after round 5.",Rect2(40,486,1214,40),29,SOFT,false,Style.CENTRE))
-		return
-	a.paint(532,214,1294,734,_bracket.bind(a,edition[key],national,2 if key=="World Cup" else 0))
-	if year==c.season:
-		var fixture = Cups.fixture(c,key)
-		if not fixture.is_empty():
-			var play = a.button("Play cup match    /    "+fixture.opponent,864,a.start_game.bind(c.mode,true,fixture),1230,572,70)
-			play.strong = true
+func cups(a,league,year=0,what=""):
+	a.cups_ui.open(a,league,year,what)
 
 func _bracket(s,a,cup,national,later):
 	var games = cup.games.duplicate()
@@ -454,9 +414,9 @@ func club_record(a,league,page=0):
 	if rows.is_empty(): a.home.type(a,"Your next club cup result will appear here.",560,620,30,1240,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var lines = []
 	for r in rows.slice(page*7,(page+1)*7):
-		var pens = " (%d–%d)"%r.kicks if r.has("kicks") else " (pens)" if r.gf==r.ga else ""
-		lines.append(["S%d   R%02d"%[r.season,r.week],["Champions League" if r.competition=="Champions League" else "Domestic cup",WHITE],ROUNDS[r.stage],History.badge(a,r.club),History.badge(a,r.opponent),r.opponent,
-			"W" if r.won else "L","%d–%d%s"%[r.gf,r.ga,pens],r.goals if r.appeared else "–",r.assists if r.appeared else "–",["Played" if r.played else "Simulated" if r.appeared else "Left out",SOFT]])
+		var pens = " (%d–%d)"%r.kicks if r.has("kicks") else " (pens)" if r.gf==r.ga and not r.get("draw",false) else ""
+		lines.append(["S%d   R%02d"%[r.season,r.week],[r.competition if r.stage is String or r.competition=="Champions League" else "Domestic cup",WHITE],r.stage if r.stage is String else ROUNDS[r.stage],History.badge(a,r.club),History.badge(a,r.opponent),r.opponent,
+			"D" if r.get("draw",false) else "W" if r.won else "L","%d–%d%s"%[r.gf,r.ga,pens],r.goals if r.appeared else "–",r.assists if r.appeared else "–",["Played" if r.played else "Simulated" if r.appeared else "Left out",SOFT]])
 	if not lines.is_empty():
 		a.table(550,432,1258,[{"title":"ROUND","w":120,"tone":SOFT},{"title":"COMPETITION","w":196},{"title":"STAGE","w":140,"tone":SOFT},{"kind":"crest","w":52},{"kind":"crest","w":52},{"title":"OPPONENT","w":222},{"kind":"result","w":50},{"title":"SCORE","w":148,"align":1},{"title":"G","w":56,"align":1},{"title":"A","w":56,"align":1},{"title":"","w":166,"align":2}],lines,62)
 	a.button("Cups",930,cups.bind(a,league),94,300,72)

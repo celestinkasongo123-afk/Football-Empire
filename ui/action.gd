@@ -28,6 +28,7 @@ var sideways := false
 ## Draws the row itself instead of the label. Receives this button, the ink
 ## colour and the focus state.
 var content: Callable
+var bare := false	# no plate of its own
 ## Where the two arrows of a stepping row were drawn. A click on one of them
 ## steps that way, a click anywhere else presses the row.
 var arrows := Vector2(-1,-1)
@@ -99,6 +100,10 @@ func parts() -> Array:
 
 func _draw() -> void:
 	var active := has_focus()
+	if bare:
+		# Somebody else drew what lies below, only the content goes on top.
+		if content.is_valid(): content.call(self,Style.WHITE,active)
+		return
 	var area := Rect2(Vector2.ZERO,size)
 	var cut := minf(18.0,size.y*.28)
 	var ink := Style.WHITE

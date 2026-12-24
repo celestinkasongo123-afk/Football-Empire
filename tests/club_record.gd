@@ -1,5 +1,6 @@
 extends SceneTree
 const Cup = preload("res://career/cups.gd")
+const Tour = preload("res://career/tournaments.gd")
 
 func _initialize():
 	call_deferred("run")
@@ -11,42 +12,51 @@ func run():
 	var c = a.career
 	c.begin("player",12,c.Universe.lists[12].find("be.rsc-anderlecht"))
 	c.set_origin(2,"Right","DR Congo","ST")
-	for i in 5: c.advance(5,0,2,1)
+	c.advance(5,0,2,1)
 	assert(Cup.club_record(c).is_empty())
-	var before = c.season_goals
-	for key in ["be.1","Champions League"]:
-		var f = Cup.fixture(c,key)
-		assert(not f.is_empty())
-		a.start_game("player",false,f)
-		a.game.set_physics_process(false)
-		a.game.finished.emit(3,1,1,1)
-		a.leave()
-		assert(c.resume("player") and c.season_goals==before)
-		assert(Cup.fixture(c,key).is_empty())
-	assert(Cup.club_record(c).size()==2)
-	for row in Cup.club_record(c):
-		assert(row.won and row.played and row.goals==1 and row.assists==1 and row.gf==3)
-	for i in 6: c.simulate()
-	Cup.resolve(c,"be.1",c.cups[1]["be.1"],[2,0,2,0])
-	c.simulate()
-	assert(Cup.club_record(c).size()==4)
-	for i in 7: c.simulate()
-	Cup.resolve(c,"be.1",c.cups[1]["be.1"],[1,1,0,1],[5,4])
-	c.simulate()
+	# Play every cup match and win it. The national final goes to penalties.
+	var nights = 0
+	while c.season==1 and c.week<c.rounds():
+		for f in Tour.due(c):
+			var before = c.season_goals
+			nights += 1
+			if f.tour=="be" and f.final:
+				Tour.book(c,f,[1,1,0,1],[5,4])
+				assert(Tour.fixture(c,f.tour).is_empty())
+				continue
+			if nights<=3:
+				a.start_game("player",false,f)
+				a.game.set_physics_process(false)
+				a.game.finished.emit(3,1,1,1)
+				a.leave()
+			else: Tour.book(c,f,[3,1,1,1],[])
+			assert(c.resume("player") if nights<=3 else true)
+			assert(c.season_goals==before and Tour.fixture(c,f.tour).is_empty())
+		c.trust = 90
+		c.fitness = 95
+		c.form = 8.0
+		c.squad()[9].erase("hurt")
+		c.squad()[9].erase("suspension")
+		c.simulate()
+	assert(nights>=10,"%d cup nights"%nights)
+	c._save()
 	assert(c.resume("player"))
 	var rows = Cup.club_record(c)
-	assert(rows.size()>=5)
+	assert(rows.size()>=nights)
 	var titles = 0
 	for r in rows:
 		assert(r.goals+r.assists<=r.gf)
-		if r.title and r.competition=="be.1":
+		if r.title and r.competition=="Belgian Cup":
 			assert(r.kicks==[5,4] and r.gf==1 and r.goals==0 and r.assists==1)
 			titles+=1
-	assert(titles==1)
+	assert(titles==1,"The national cup is won once")
+	assert(Tour.honours(c).any(func(h): return h.name=="Belgian Cup" and h.season==1 and "penalties" in h.note))
+	assert(c.squad()[9].journal.any(func(line): return "Belgian Cup winner" in line))
 	a.global_ui.club_record(a,"be.1")
 	await capture("cuprecord")
 	a.global_ui.cups(a,"be.1",1)
 	await capture("clubbracket")
+	# A cup of an older save still ends the way it began.
 	var old = {"teams":[[c.club,70],["Visitors",75]],"games":[]}
 	c.trust=0
 	Cup.resolve(c,"be.1",old)
@@ -82,12 +92,12 @@ func run():
 	a.global_ui.show_panel(a,index,3)
 	await capture("window")
 	var cash = c.earnings
+	rows = Cup.club_record(c)
 	for n in c.world["de.1"].rosters.size():
 		var deal = U.terms(c,"de.1",n)
 		if deal.is_empty(): continue
 		a.global_ui.offer(a,index,n,3)
 		await capture("contract")
-
 		if c.Universe.move(c,"de.1",n):
 			assert(c.earnings==cash+deal.bonus and c.wage==deal.wage)
 			moved = true

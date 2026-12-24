@@ -211,3 +211,10 @@ Voices of 0.17.0, replaced in 0.18.0:
 - The run-up of set-piece takers is the first part of the Mixamo clip "Soccer Penalty Kick" that the kick already used. Only its joint table is stored.
 - 38 new recordings of the commentators (26 lines and five conversations), made with ZONOS3-Mini and Chatterbox Turbo as in 0.18.0. The script was written for this game.
 - Who is good at set pieces follows from the ratings already in the database. Real clubs' actual takers are not recorded.
+
+## 0.20.0 competitions and trophies
+
+- Clubs in the first season's competitions follow from match results already in data/world.json: 2025–26 for England, Spain, Germany, Italy, France, the Netherlands, Portugal and Austria, 2024–25 for Belgium, Scotland, Greece and Turkey, and the latest results on record elsewhere. This is a calculation for the game. It is not an official access list.
+- The format with 36 clubs, eight matchdays, play-offs and two legs follows the public rules of the European competitions since 2024. Shares per country, dates and prize money are game settings.
+- Names of competitions belong to their organisers. Trophies, colours and stages are original. None of the real trophies was copied.
+- 37 new recordings of the commentators, made as in 0.18.0.

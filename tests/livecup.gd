@@ -1,5 +1,5 @@
 extends SceneTree
-const Cup = preload("res://career/cups.gd")
+const Tour = preload("res://career/tournaments.gd")
 func _initialize():
 	call_deferred("run")
 func run():
@@ -8,30 +8,37 @@ func run():
 	root.add_child(a)
 	var c = a.career
 	c.begin("manager",12,c.Universe.lists[12].find("be.rsc-anderlecht"))
-	for i in 5: c.advance(5,0,0,0)
+	c.advance(5,0,0,0)
+	var played = {}
+	while c.week<c.rounds() and played.size()<2:
+		for f in Tour.due(c):
+			if not played.has(f.key): played[f.key] = await play(a,c,f)
+		c.simulate()
+	assert(played.size()==2,"A European night and a national cup: %s"%played)
+	print("Domestic and European live lineups, 120 ticks, forced result, reload and duplicate prevention passed")
+	quit()
+
+func play(a,c,f):
 	var league = c.archive.duplicate(true)
-	for key in ["be.1","Champions League"]:
-		var f = Cup.fixture(c,key)
-		assert(not f.is_empty())
-		a.global_ui.cups(a,"be.1",1,0 if key=="be.1" else 1)
-		if key=="Champions League": await capture("cupentry")
+	var week = c.week
+	for key in [f.tour]:
+		var games = Tour.edition(c)[key].duplicate(true)
+		a.global_ui.cups(a,"be.1",1,key)
+		await capture("cupentry")
 		a.start_game(c.mode,false,f)
 		assert(a.game.players.size()==22 and a.rival==f.opponent)
 		assert(a.game.lineup[11].id==f.roster[0].id)
 		a.game.set_physics_process(false)
 		for tick in 120: a.game._physics_process(1.0/60)
-		if key=="Champions League": await capture("cupmatch")
+		await capture("cupmatch")
 		a.game.home=3
 		a.game.away=1
 		a.game.finished.emit(3,1,0,0)
-		assert(a.cup_fixture.winner==c.club)
+		assert(a.cup_fixture.booked and (not f.decider or a.cup_fixture.winner==c.club))
 		a.leave()
-		assert(c.resume("manager") and c.week==6 and c.archive==league)
-		assert(Cup.fixture(c,key).is_empty() and c.cups[1][key].games.size()==4)
-	c.simulate()
-	assert(c.cups[1]["Champions League"].games.size()==4)
-	print("Domestic and European live lineups, 120 ticks, forced result, reload and duplicate prevention passed")
-	quit()
+		assert(c.resume("manager") and c.week==week and c.archive==league)
+		assert(Tour.fixture(c,key).is_empty() and Tour.edition(c)[key]!=games)
+	return true
 func capture(title):
 	var path = OS.get_environment("FE_CAPTURE")
 	if path=="": return

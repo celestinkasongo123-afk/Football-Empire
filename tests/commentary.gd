@@ -172,7 +172,7 @@ func run():
 		if box.log[i].split(" ").size()>4: assert(box.log.slice(maxi(0,i-8),i).count(box.log[i])==0,box.log[i])
 	assert(box.log.any(func(t): return "that is that" in t or "all over" in t or "Full time" in t))
 	assert(FileAccess.file_exists(Box.MEMORY),"Stories told are remembered for the next match")
-	assert(box.log.any(func(t): return "player of the match" in t))
+	assert(box.log.any(func(t): return "player of the match" in t.to_lower()))
 	assert(g.stats.filter(func(r): return r.get("motm",false)).size()==1)
 	# Off in the settings means off, and pausing holds the line.
 	var sound = preload("res://game/audio.gd")

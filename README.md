@@ -1,6 +1,8 @@
-# Football Empire 0.19.0
+# Football Empire 0.20.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**European nights and trophies** — The Champions League and Europa League have 36 clubs, eight matchdays and two-legged knockout ties, and every club plays in its national cup. Finish high in the league or win the cup to qualify. Win a final or the league on the pitch and you lift the trophy in front of the stands. Everything you have won stands in Legacy → Trophies.
 
 **Set pieces** — Take free kicks, penalties and corners yourself. Aim with the stick or WASD, bend the ball with Q and E, hold Shift for dip, and hold K for power. L crosses it and J plays it short. In Player Career ask your manager for them under Development → Manager → Set pieces. Managers choose the takers under Tactics. The Training ground on the main menu gives you eight tries of each.
 
@@ -44,7 +46,7 @@
 
 **Overseas transfers** — Open World football, select another league and choose Scouting. Check why a club is unavailable or open its offer to compare terms before signing.
 
-**Club cup record** — Open World football → Cups → Club cup record to review domestic and Champions League ties across seasons and transfers.
+**Club cup record** — Open World football → Cups → Club cup record to review every cup match across seasons and transfers.
 
 **Club artwork** — The club badges and flags belong to their owners. Sources are listed in [DATA_SOURCES.md](DATA_SOURCES.md). No club, league or federation endorses this game.
 
@@ -54,7 +56,7 @@
 
 **Match duration** — Settings → Matchday → Match length cycles through 3, 6, 9 and 12 minutes. Changes take effect at the next kickoff.
 
-**Cup matches** appear under Play cup match on the career dashboard when eligible. Play before advancing league rounds 6, 12 and 20 or the game simulates the tie. You can play both domestic and European ties in the same week. Open World football → Cups to browse each draw and International record for senior or U18 appearances. When selected, choose International on the dashboard, then Play cup match before advancing the league. The game simulates skipped matches. The World Cup runs at rounds 8, 14 and 22.
+**Cup nights** — When your club has a cup match, it comes up on the large tile of the career hub before the league match of the round. Play it there, or press Simulate to skip both. The calendar marks the rounds with a trophy. World football → Cups shows tables, matchdays, the way to the final and the best scorers of every competition, and the tournaments of national teams. If you are called up, International on the hub leads to that match. Careers that had already drawn their cups in an older version finish them first and get the new competitions next season.
 
 **Retirement** is available from age 18 in Player Career under Saves → Retire into management. Confirm Become manager to take over your current club in a new Manager Career slot. Your player save remains playable independently.
 

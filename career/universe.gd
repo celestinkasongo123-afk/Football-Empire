@@ -242,6 +242,11 @@ static func move(c,key,n):
 		if c.legacy.is_empty():
 			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}
 		c.legacy.lifetime[pro.id] = old.legacy.lifetime[pro.id].duplicate(true)
+	# Cups belong to the career, not to the league that was left.
+	for field in ["cups","salt"]:
+		if old.legacy.has(field):
+			c.Legacy.ready(c)[field] = old.legacy[field]
+			old.legacy.erase(field)
 	c.signed = true
 	c.wage = deal.wage
 	c.earnings+=deal.bonus

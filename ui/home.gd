@@ -10,6 +10,7 @@ const Prompts = preload("res://ui/prompts.gd")
 const Flag = preload("res://ui/flag.gd")
 const Legacy = preload("res://career/legacy.gd")
 const Cups = preload("res://career/cups.gd")
+const Tour = preload("res://career/tournaments.gd")
 const Coach = preload("res://career/coach.gd")
 static var LIME: Color:
 	get: return Style.LIME
@@ -276,18 +277,30 @@ const SUBTABS = [["A","Select"],["LB+RB","Switch tab"],["B","Back"]]
 ## Match the hub offers next: a youth call-up, then the academy, then the club.
 func next_match(a,c) -> Dictionary:
 	var youth = Cups.youth_call(c)
-	return youth if not youth.is_empty() else a.Academy.fixture(c)
+	if not youth.is_empty(): return youth
+	youth = a.Academy.fixture(c)
+	if not youth.is_empty(): return youth
+	# Cup nights come before the league match of the round.
+	var due = Tour.due(c)
+	return due[0] if not due.is_empty() else {}
 
 ## Knockout or national fixture waiting this round, if there is one.
 func cup_action(a,c):
 	for key in [c.competition_key,"Champions League"]:
 		if not Cups.fixture(c,key).is_empty():
-			return ["PLAY CUP MATCH","Knockout tie","trophy",a.global_ui.cups.bind(a,c.competition_key,c.season,0 if key==c.competition_key else 1)]
+			return ["PLAY CUP MATCH","Knockout tie","trophy",a.global_ui.cups.bind(a,c.competition_key,c.season,key)]
 	if c.mode=="player":
 		for key in Cups.NATIONAL:
 			if not Cups.fixture(c,key).is_empty():
-				var index = Cups.NATIONAL.keys().find(key)+(2 if c.league_id>=3 else 1)
-				return ["INTERNATIONAL","National team","globe",a.global_ui.cups.bind(a,c.competition_key,c.season,index)]
+				return ["INTERNATIONAL","National team","globe",a.global_ui.cups.bind(a,c.competition_key,c.season,key)]
+	# Otherwise the next cup match of the club.
+	var best = {}
+	for t in Tour.edition(c).values():
+		var next = Tour.upcoming(c,t)
+		if not next.is_empty() and (best.is_empty() or next.week<best.week): best = next.merged({"cup":t})
+	if not best.is_empty():
+		var when = "tonight" if best.week==c.week else "round %d"%best.week
+		return ["CUPS","%s, %s"%[best.stage,when],"trophy",a.global_ui.cups.bind(a,c.competition_key,c.season,best.cup.key)]
 	return ["WORLD FOOTBALL","Leagues and cups","globe",a.global_ui.show_panel.bind(a)]
 
 func dashboard(a,tab="Central"):
@@ -448,7 +461,41 @@ func _jersey(s,box,kit):
 func _status(c):
 	return "SAVE FAILED   •   CHECK DISK SPACE" if c.save_error else "AUTOSAVE ON"
 
+## A cup night on the large tile, in the colours of the competition.
+func _cup_night(s,active,a,c,decision,f):
+	var look = a.LeagueStyle.tournament(f.tour) if f.tour in a.LeagueStyle.CUPS else {}
+	var glow: Color = look.get("accent",LIME)
+	Style.fade(s,Rect2(0,0,770,300),Color(look.get("base",Color("04102a")),.86),Color(look.get("panel",Color("04102a")),.55),true)
+	Style.text(s,f.key.to_upper(),Rect2(34,18,440,40),36,glow,true)
+	var where = "NEUTRAL GROUND" if f.final else "AWAY" if f.away else "HOME"
+	var leg = ["","   •   FIRST LEG","   •   SECOND LEG"][f.leg]
+	Style.text(s,f.stage.to_upper()+leg+"   •   "+where,Rect2(330,22,406,34),25,WHITE,false,Style.RIGHT)
+	var pair = [c.kit_id(c.club_id),f.id]
+	var names = [c.club,f.opponent]
+	if f.away:
+		pair.reverse()
+		names.reverse()
+	for i in 2:
+		var x = 60+i*400
+		paint_crest(s,pair[i],Rect2(x+60,72,136,146))
+		Style.text(s,names[i].to_upper(),Rect2(x-30,226,316,38),35,WHITE,true,Style.CENTRE)
+	Style.text(s,"V",Rect2(335,104,100,80),72,glow,true,Style.CENTRE)
+	if f.leg==2:
+		var sum = [f.carry[1],f.carry[0]] if f.away else f.carry
+		Style.text(s,"%d – %d from the first leg"%sum,Rect2(185,266,400,28),25,SOFT,false,Style.CENTRE)
+	else: Style.text(s,"The league match of round %d follows"%c.week,Rect2(185,266,400,28),23,SOFT,false,Style.CENTRE)
+	var bar = Rect2(0,316,770,88)
+	var ink = NAVY
+	if active: Style.slab(s,bar,Style.HOT,Style.WARM,40)
+	else: ink = Style.action(s,bar,40)
+	Style.text(s,"COME ON AS SUB" if decision.role=="Substitute" else "PLAY CUP FINAL" if f.final else "PLAY CUP MATCH",Rect2(34,322,430,76),54,ink,true)
+	Style.icon(s,"trophy",Vector2(664,360),52,ink)
+	Style.chevron(s,Vector2(730,356),13,ink,4.5)
+
 func _fixture(s,_ink,active,a,c,decision,youth):
+	if youth.has("tour"):
+		_cup_night(s,active,a,c,decision,youth)
+		return
 	var called = youth.has("country")
 	var junior = youth.get("academy",false)
 	var pair = [c.club_id,youth.other if junior else c.opponent_id()]

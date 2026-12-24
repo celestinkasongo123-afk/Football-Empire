@@ -1,5 +1,6 @@
 extends RefCounted
 const Registry = preload("res://career/registrations.gd")
+const Tournaments = preload("res://career/tournaments.gd")
 
 const AFRICA = ["DR Congo","Nigeria","Morocco","Senegal","Ghana","Egypt","Algeria","Cameroon"]
 const WORLD = ["Brazil","Argentina","France","England","Germany","Spain","Japan","Belgium"]
@@ -13,27 +14,10 @@ const NATIONAL = {
 	"Gold Cup":["USA","Canada","Mexico","Jamaica","Panama","Costa Rica","Honduras","Guatemala"]
 }
 
-static func club_entry(c,key,rank):
-	var league = c if key==c.competition_key else c.world[key]
-	var table = league.table.duplicate()
-	table.sort_custom(c.Universe.higher)
-	var name = table[rank].name
-	var team = league.rosters[c.Universe.groups[league.league_id].find(name)]
-	var power = 0.0
-	for p in team.slice(0,11): power+=p.rating
-	return [name,power/11]
-
+# National teams only. Club competitions are in tournaments.gd since 0.20.0. Seasons
+# that were drawn before that still have club cups here and finish them.
 static func draw(c):
 	var entries = {}
-	for key in [c.competition_key]+c.world.keys():
-		var teams = []
-		for rank in 8: teams.append(club_entry(c,key,rank))
-		entries[key] = teams
-	if c.league_id>=3:
-		var europe = []
-		for key in ["en.1","es.1","de.1","it.1","fr.1","nl.1","pt.1","be.1"]:
-			europe.append(entries[key][0])
-		entries["Champions League"] = europe
 	for title in NATIONAL:
 		var nations = NATIONAL[title].duplicate()
 		if title=="World Cup" and c.cups.has(c.season-1):
@@ -61,6 +45,7 @@ static func draw(c):
 	return edition
 
 static func advance(c):
+	Tournaments.advance(c)
 	if c.mode=="player" and c.week in [3,9,15]: youth_fixture(c)
 	if c.week<5: return
 	if not c.cups.has(c.season): c.cups[c.season] = draw(c)
@@ -340,6 +325,7 @@ static func club_record(c):
 		for cup in edition.values():
 			for line in cup.get("club_results",[]):
 				if line.player_id==id: rows.append(line)
+	rows.append_array(Tournaments.record(c).filter(func(line): return line.player_id==id))
 	rows.sort_custom(func(a,b):
 		if a.season!=b.season: return a.season>b.season
 		if a.week!=b.week: return a.week>b.week

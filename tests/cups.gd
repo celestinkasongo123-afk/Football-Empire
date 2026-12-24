@@ -15,19 +15,20 @@ func run():
 	for i in 22:
 		c.simulate()
 		if i in [7,13,21]:
-			assert(c.resume("manager") and c.cups[1].size()==31)
+			assert(c.resume("manager") and c.cups[1].size()==6)
 			for cup in c.cups[1].values():
 				assert(cup.games.size()==(4 if i==7 else 6 if i==13 else 7))
 				assert(cup.teams.size()+cup.games.size()==8)
-	for i in 8:
-		a.global_ui.cups(a,"be.1",1,i)
-		await capture(["belgium","europe","afcon","worldcup","euro","copa","asia","gold"][i])
-	for i in 14: c.simulate()
+	for key in ["be.1","Champions League"]+c.cups[1].keys():
+		a.global_ui.cups(a,"be.1",1,key)
+		await capture(key.to_snake_case())
+	while c.season==1: c.simulate()
+	for i in 6: c.simulate()
 	assert(c.season==2 and c.resume("manager"))
 	var qualifiers = c.cups[2]["World Cup"].teams.map(func(t): return t[0])
 	for region in preload("res://career/cups.gd").NATIONAL:
 		if region!="World Cup": assert(c.cups[1][region].teams[0][0] in qualifiers)
-	print("Anderlecht, 31 brackets, all knockout rounds and reloads passed")
+	print("Anderlecht, six tournaments of national teams, all knockout rounds and reloads passed")
 	quit()
 func capture(title):
 	var path = OS.get_environment("FE_CAPTURE")

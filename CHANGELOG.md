@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.20.0
+
+European nights
+- The Champions League and the Europa League now have 36 clubs each and a league phase of eight matchdays, four at home and four away. The first eight go straight to the round of 16, the next sixteen into play-offs. Ties are played over two legs, the final on neutral ground.
+- In the first season the clubs come from the real final tables of 2025–26 as far as the results are on record. After that your own league tables decide, and the cup winners play in the Europa League.
+- The Copa Libertadores and the Champions Leagues of Africa and Asia run beside them with groups, so careers in Brazil, Argentina, Colombia, Egypt, Morocco, Algeria, Japan and China have continental nights too.
+- Every club plays in its national cup, not just the best eight. In the FA Cup 64 clubs from three divisions meet. Spain and Italy play their semi-finals over two legs.
+- The second leg shows the score of both together. Extra time and penalties come only when a tie is level after both.
+
+- Invented squads now play at the level of their division, so the favourites of a cup are the right ones. Before, made-up second division clubs in Austria were stronger than the real first division. This applies to new careers.
+
+In your career
+- Cup matches are offered on the large tile of the hub before the league match, in the colours of the competition.
+- New pages for every competition: table or groups, matchdays, the way to the final and the best scorers, for past seasons as well.
+- The draw arrives in your inbox. Results, qualification and exits are in the news. Cup matches pay a wage, prize money goes to the club, and wins and goals add trust.
+
+Trophies
+- Win a final or the league on the pitch and there is a ceremony: the trophy on its stand, your player waiting with it, the lift with confetti and the whole team, and a flight around the stage. Any key skips it.
+- Twelve original trophies in 3D, among them a golden boot, a glove and a star for personal prizes.
+- Legacy → Trophies is a cabinet with everything you have won, turning on glass shelves, with the season, the final and your goals.
+
+Commentary
+- 19 new lines and eight conversations about European nights, the cup, two legs, the score of both matches together and the trophy.
+
 ## 0.19.0
 
 Free kicks
