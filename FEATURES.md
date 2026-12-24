@@ -1,9 +1,12 @@
-# Football Empire 0.20.0
+# Football Empire 0.21.0
 
+- Interviews after matches with a spoken reporter, 50 questions by occasion, three kinds of answers and a personality that follows from them.
+- Standing with supporters, team mates and media with effects on passes, contracts, sponsors, a banner in the stand and the captain's armband.
+- A feed about real events of the career with own posts and followers, sponsor deals with targets, and nine things to buy with an effect.
 - Champions League and Europa League with 36 clubs, a league phase and two-legged ties, Copa Libertadores, CAF and AFC Champions League with groups, and 21 national cups with every club. Qualification through league tables and cup wins, scorers, prize money and archives.
 - A trophy lift on the pitch after finals and league titles, 12 original 3D trophies and a cabinet for them.
 - Free kicks, corners and penalties you aim yourself, with bend, dip and power, a wall that jumps and blocks, runners, markers and duels in the air. Set-piece takers in both careers and a training ground for all of them.
-- Two commentators with characters of their own, about 560 lines, 169 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
+- Two commentators with characters of their own, about 570 lines, 172 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
 - Recorded crowds, kicks and bounces mixed by the state of the match, with separate volumes for crowd and commentary.
 - 111 derbies with card mosaics, louder stands, head to head records, manager messages, trust, news and milestones.
 - Walk-out from the tunnel with a line-up of both teams, and a player of the match in every game.

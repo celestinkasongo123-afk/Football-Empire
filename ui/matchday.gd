@@ -197,6 +197,12 @@ func story(a) -> Dictionary:
 				out.milestone = mark-goals
 				if mark-goals==1 and not out.has("star"): out.star = "milestone"
 				break
+	var known = c.Life.of(c) if c.Life.active(c) else {}
+	if not known.is_empty():
+		# What the box may say about the player's standing.
+		if c.Life.captain(c): out.fame = "captain"
+		elif known.fans>=78 and out.host==0: out.fame = "loved"
+		elif known.fans<24: out.fame = "doubted"
 	var facts = [p.position]
 	if int(season.get("goals",0)): facts.append("%d goal%s this season"%[season.goals,"" if season.goals==1 else "s"])
 	elif int(season.get("apps",0)): facts.append("%d appearance%s this season"%[season.apps,"" if season.apps==1 else "s"])
@@ -686,7 +692,7 @@ func result(a):
 			Style.text(s,facts[i][1],Rect2(16+i*108,292,102,50),40,WHITE,true,Style.CENTRE)
 			Style.text(s,facts[i][0],Rect2(16+i*108,342,102,30),21,SOFT,false,Style.CENTRE))
 	a.follow_faces(card)
-	var go = a.button("Continue",944,a.leave,94,440,72)
+	var go = a.button("To the interview" if not a.talk.is_empty() else "Continue",944,a.depart,94,440,72)
 	go.strong = true
 	a.button("Match report",944,a.show_stats,552,440,72).mark = "chart"
 	_outcomes(a)

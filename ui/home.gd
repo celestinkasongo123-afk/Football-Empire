@@ -303,6 +303,13 @@ func cup_action(a,c):
 		return ["CUPS","%s, %s"%[best.stage,when],"trophy",a.global_ui.cups.bind(a,c.competition_key,c.season,best.cup.key)]
 	return ["WORLD FOOTBALL","Leagues and cups","globe",a.global_ui.show_panel.bind(a)]
 
+## What is new off the pitch.
+func _life_note(c) -> String:
+	var life = c.Life.of(c)
+	if life.offers.size(): return "%d sponsor offer%s"%[life.offers.size(),"" if life.offers.size()==1 else "s"]
+	var fresh = int(life.get("fresh",0))
+	return "%d new post%s"%[fresh,"" if fresh==1 else "s"] if fresh>0 else c.Life.short(life.followers)+" followers"
+
 func dashboard(a,tab="Central"):
 	var c = a.career
 	var player = c.mode=="player"
@@ -373,7 +380,7 @@ func dashboard(a,tab="Central"):
 	var actions = [
 		["SIMULATE","Skip to the result","forward",a.simulate],["CALENDAR",c.match_date(),"calendar",a.club_ui.calendar.bind(a)],
 		["TRANSFERS","%d offers"%c.offers.size() if player and c.offers.size()!=1 else "1 offer" if player else "League business","transfer",a.club_ui.transfers.bind(a)],
-		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics],
+		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics] if not player else ["LIFE",_life_note(c),"heart",a.life_ui.open.bind(a)],
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
 		cup]
 	if player and c.squad()[9].has("uid"): actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]

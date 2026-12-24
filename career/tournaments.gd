@@ -650,7 +650,11 @@ static func book(c, f: Dictionary, score: Array, pens: Array, game = null) -> vo
 			_decide(tie)
 	if game and game.lineup.size() == 22:
 		for i in 22: _count(t,game.lineup[i].id,game.lineup[i].name,me if i < 11 else other,game.stats[i].goals)
-	_result(c,t,me,other,score[0],score[1],tie,{"played":true,"appeared":true,"goals":score[2],"assists":score[3]} if c.mode == "player" else {})
+	var line := {"played":true,"appeared":true,"goals":score[2],"assists":score[3]}
+	if game:
+		var row: Dictionary = game.stats[9]
+		line.merge({"rating":float(row.rating),"red":row.reds > 0,"missed":row.pens > row.pen_goals,"best":row.get("motm",false)})
+	_result(c,t,me,other,score[0],score[1],tie,line if c.mode == "player" else {})
 
 ## What a result means for the career: the record, money, trust and the news.
 static func _result(c, t: Dictionary, me: String, other: String, scored: int, conceded: int, tie: Dictionary, line: Dictionary) -> void:
@@ -681,6 +685,9 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 		# A medal for the final, or for having helped on the way there.
 		line.title = line.appeared or t.lines.filter(func(l): return l.appeared).size() >= 3
 	if over: _tell(c,t,other,tie,won,last,line)
+	c.Life.after(c,{"opponent":line.opponent,"gf":scored,"ga":conceded,"goals":line.goals,"assists":line.assists,"minutes":90 if line.appeared else 0,
+		"rating":line.get("rating",clampf(6.4+line.goals+line.assists*.7+gap*.3,1,10)),"cup":true,"cup_name":t.name,"stage":line.stage,"leg":line.leg,"over":over,"won":over and won,"won_cup":last and won,"final":last,
+		"pens":tie.has("pens"),"red":line.get("red",false),"missed":line.get("missed",false),"best":line.get("best",false),"played":line.played,"europe":PLANS.has(t.key)})
 
 static func _tell(c, t: Dictionary, other: String, tie: Dictionary, won: bool, last: bool, line: Dictionary) -> void:
 	var name := club(c,other)

@@ -1,3 +1,17 @@
+# Verification for 0.21.0
+
+Same machine and method as 0.20.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 66 suites passed headlessly on the final code with isolated saves and no logged errors.
+
+New suite `life` checks the relations and their limits, the personality, that unknown players get no offers, three deals at most, pay, bonus and end of a deal, all purchases, gaining and losing the armband, that all 50 questions are recorded, can happen and have consequences, that big moments always and ordinary matches sometimes bring a reporter, the setting, 90 varied matches of the feed without a gap or an early repetition, own posts, saving, careers of older versions, damaged data and academy players, that team mates pass more often to a player they like, and the way from a hat-trick through result and interview back to the hub. It found that a cup match simulated in the same round replaced the match that had just been played.
+
+Other checks
+- Three seasons with a scripted star at a top club: supporters 50 to 91, team mates 50 to 79, media 30 to 78, followers 0.3 to 128 million. An 18 year old at a promoted club: 49 to 80, 49 to 75, 30 to 69 and 14 thousand to 116 million, always simulated and with fast growth.
+- Careers opened both ways between this version and 0.20.0 in Player and Manager Career, from 0.11.0 and 0.13.0 here, and from here in 0.13.0 and 0.16.1.
+- 61 new recordings. All of them were understood by speech recognition. Nobody has listened to them on a PC yet.
+- Rendered at 1920 × 1080: hub, all four pages of Life, interview before and after an answer, banner and armband in a match, settings.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.20.0
 
 Same machine and method as 0.19.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 65 suites passed headlessly on the final code with isolated saves and no logged errors. `cups`, `livecup` and `club_record` were rewritten for the new competitions. `commentary` looked for a line in lower case only.

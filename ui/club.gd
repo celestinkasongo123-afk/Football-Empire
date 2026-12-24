@@ -201,7 +201,7 @@ func _contract(a,c,later=false):
 		var used = Style.measure(money(c.wage),58,true)
 		Style.text(s,"last wage" if c.Contract.unattached(c) else "a week",Rect2(40+used,140,140,40),26,SOFT))
 	a.follow_faces(plate)
-	a.stats(122,508,590,270,[["Seasons left","None" if c.Contract.unattached(c) else "Last one" if c.years==1 else c.years,Style.GOLD if c.years==1 else LIME],["Career earnings",millions(c.earnings)],["Manager trust",c.trust],["Club budget",millions(c.budgets[c.club_id])]],2)
+	a.stats(122,508,590,270,[["Seasons left","None" if c.Contract.unattached(c) else "Last one" if c.years==1 else c.years,Style.GOLD if c.years==1 else LIME],["Bank account",millions(c.earnings)],["Manager trust",c.trust],["Club budget",millions(c.budgets[c.club_id])]],2)
 	var bonus = p.get("incentive",{})
 	if not bonus.is_empty():
 		a.home.type(a,"Bonus %s   •   %s   •   %d of 3 ratings   •   round %d of 6"%[money(bonus.reward),bonus.status.to_lower(),bonus.hits,bonus.rounds],122,770,22,584,Style.GOLD)
@@ -703,6 +703,7 @@ func pathway(a,tab=0,page=0):
 		4: _milestones(a,c,p,page)
 	a.button("Development",930,development.bind(a),94,330,72)
 	a.button("Career hub",930,a.hub,442,330,72)
+	if tab==1: a.button("Team tactics",930,a.tactics,790,330,72).mark = "tactics"
 	tabs[tab].grab_focus()
 
 func _portrait(a,c,p,x=94,w=430):
@@ -802,7 +803,7 @@ func _agent(a,c,p):
 		Style.text(s,money(c.wage),Rect2(28,150,300,60),58,LIME,true)
 		Style.text(s,"a week",Rect2(30,208,200,32),25,SOFT))
 	a.follow_faces(card)
-	a.stats(122,556,590,250,[["Seasons left","None" if c.Contract.unattached(c) else "Last one" if c.years==1 else c.years,Style.GOLD if c.years==1 else LIME],["Career earnings",millions(c.earnings)],["Reputation","%d / 100"%Pathway.reputation(c)],["Offers",c.offers.size()]],2)
+	a.stats(122,556,590,250,[["Seasons left","None" if c.Contract.unattached(c) else "Last one" if c.years==1 else c.years,Style.GOLD if c.years==1 else LIME],["Bank account",millions(c.earnings)],["Reputation","%d / 100"%Pathway.reputation(c)],["Offers",c.offers.size()]],2)
 	a.button("Transfer centre",824,transfers.bind(a),112,604,70).mark = "transfer"
 	if p.has("loan"):
 		var loan = p.loan
@@ -937,7 +938,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
@@ -965,6 +966,7 @@ func open_mail(a,m):
 	elif m.link=="Contract": a.contract_ui.talks(a)
 	elif m.link=="Medical": a.medical_ui.open(a)
 	elif m.link=="Cups": a.global_ui.cups(a,a.career.competition_key)
+	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)
 	else: pathway(a,2 if m.link=="Agent" else 1)

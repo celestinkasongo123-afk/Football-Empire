@@ -184,7 +184,7 @@ func ended(a):
 	var t = Contract.talks(c)
 	var open = t.get("status","")=="Open"
 	a.panel(632,214,1194,330,"Thank you, "+p.name.get_slice(" ",0),"Season %d"%c.season)
-	a.stats(664,292,1130,220,[["League matches",row.get("apps",0)],["Goals",row.get("goals",0)],["Assists",row.get("assists",0)],["Overall","%.1f"%c.skill],["Last wage",money(c.wage)],["Career earnings",a.club_ui.millions(c.earnings)]],3)
+	a.stats(664,292,1130,220,[["League matches",row.get("apps",0)],["Goals",row.get("goals",0)],["Assists",row.get("assists",0)],["Overall","%.1f"%c.skill],["Last wage",money(c.wage)],["Bank account",a.club_ui.millions(c.earnings)]],3)
 	var tiles = []
 	if open:
 		var stay = a.home.tile(a,632,562,1194,110,talks.bind(a))

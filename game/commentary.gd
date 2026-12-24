@@ -123,6 +123,29 @@ static func sample(host: Node, word: String) -> void:
 	player.play(at[1]*.001)
 	host.get_tree().create_timer(at[2]*.001).timeout.connect(player.queue_free)
 
+## The reporter asks a question of data/interviews.json. Returns how long it takes.
+static func ask(host: Node, words: String) -> float:
+	_load()
+	hush(host)
+	for row in index.get("lines",{}).get("ask",[]):
+		if row.text != words: continue
+		var at: Array = row.parts[0]
+		if Sound.silent(): return at[2]*.001
+		Sound.buses()
+		var player := AudioStreamPlayer.new()
+		player.name = "Reporter"
+		player.bus = &"Voice"
+		player.stream = _group(at[0])
+		host.add_child(player)
+		player.play(at[1]*.001)
+		host.get_tree().create_timer(at[2]*.001+.03).timeout.connect(func(): if is_instance_valid(player): player.queue_free())
+		return at[2]*.001
+	return 0.0
+
+static func hush(host: Node) -> void:
+	for node in host.get_children():
+		if node is AudioStreamPlayer and str(node.name).begins_with("Reporter"): node.queue_free()
+
 static func _group(id: int) -> AudioStream:
 	if groups.has(id): return groups[id]
 	if bank == null: bank = FileAccess.open(BANK,FileAccess.READ)
@@ -420,7 +443,10 @@ func intro() -> void:
 			speak("leg.level" if ahead == 0 else "leg.lead" if ahead > 0 else "leg.behind",{"side":0},2,1.5,34)
 		speak("night."+story.night+".co" if _chance(.5) else "chat:legs" if story.get("leg",0) == 1 and _chance(.6) else "chat:"+story.night,{},1,1.5,40)
 	var star := _star()
-	if star >= 0:
+	if star >= 0 and story.get("fame","") != "" and story.get("star","") in ["","form"]:
+		speak("star."+story.fame,{"i":star},1,1.6,44)
+		speak("chat:"+{"captain":"captain","loved":"banner","doubted":"doubted"}[story.fame],{"i":star},1,1.7,48)
+	elif star >= 0:
 		speak("star."+story.star if story.get("star","") != "" else "star",{"i":star},1,1.6,44)
 		speak("debut.co" if story.get("star","") == "debut" else "star.co",{},1,1.7,48)
 	# Cormac sticks his neck out, and hears about it afterwards.

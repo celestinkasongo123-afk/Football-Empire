@@ -113,6 +113,7 @@ var delay := 0.0
 var notice := 0.0
 var restart := -1
 var knockout := false
+var bond := 0.0	# how much team mates look for the created player, -1 to 1
 var carry := [0,0]	# goals of the first leg, own side first
 var extra_period := 0
 var second_half := false
@@ -460,6 +461,22 @@ func _ready():
 
 ## The first whistle, once the players are ready and the titles are gone.
 var opened := false
+## Who wears the armband on each side. The created player only if the manager says so.
+func lead_out(star := false) -> void:
+	for side in 2:
+		var pick := -1
+		var most := -INF
+		for i in range(side*11+1,side*11+11):
+			if lineup.size() != 22 or i == STAR and mode == "player": continue
+			var p: Dictionary = lineup[i]
+			var weight: float = float(p.get("rating",60))+minf(8,maxf(0,float(p.get("age",24))-22))
+			if weight > most:
+				most = weight
+				pick = i
+		if side == 0 and star: pick = STAR
+		if pick >= 0 and players[pick].has_method("armband"):
+			players[pick].armband(Color("ffd23c") if kits[side].shirt.get_luminance() < .72 else Color("d8283c"))
+
 ## All square, with the first leg if there was one.
 func level() -> bool: return home+carry[0] == away+carry[1]
 
@@ -890,6 +907,11 @@ func answer_call(i: int) -> bool:
 		return false
 	if call_kind == "shoot":
 		return told_to_shoot(i)
+	if bond < -.3 and call_age < .05 and flair.randf() < -bond*.45:
+		# Nobody is in a hurry to help someone they do not get on with.
+		call_kind = ""
+		say("They look the other way",0.8)
+		return false
 	if i % 11 == 0:
 		# The goalkeeper only gives it to you when it is safe.
 		var rolled := keeper_margin(i,STAR,false)
@@ -1060,7 +1082,7 @@ func receiver(i: int, lead := false) -> int:
 		score += energy[j] * 1.5
 		if j == STAR and mode == "player" and i != controlled:
 			# Team mates look for the player when they are free.
-			score += clampf(spot(nearest(1-team,spot(j))).distance_to(spot(j))-2.0,0,4)*1.6
+			score += clampf(spot(nearest(1-team,spot(j))).distance_to(spot(j))-2.0,0,4)*(1.6+bond*.9)+bond*2.4
 		if i == controlled and aim.length() > 0.2:
 			score += 40 * offset.normalized().dot(aim.normalized())
 		for k in range((1-team)*11, (1-team)*11+11):

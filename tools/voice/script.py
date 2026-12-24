@@ -47,6 +47,8 @@ def lines():
         if row.startswith("["): now = chat.setdefault(row[1:-1], []); talk = []
         elif re.match(r"[RC]\d ", row): talk.append((row[0], int(row[1]), row[3:].removesuffix(" ^")))
         elif not row and now is not None and talk: now.append(talk); talk = []
+    # The reporter's questions are written next to the answers.
+    events["ask"] = [(0, q["ask"]) for q in json.loads((ROOT / "data/interviews.json").read_text())["questions"]]
     return events, chat
 
 
@@ -55,7 +57,7 @@ def laughed_at():
     return {row[3:-2] for row in (HERE / "chat.txt").read_text().splitlines() if row.endswith(" ^")}
 
 
-def speaker(event): return "C" if event.endswith(".co") or event.startswith("yell") else "R"
+def speaker(event): return "I" if event == "ask" else "C" if event.endswith(".co") or event.startswith("yell") else "R"
 
 
 def sentences():

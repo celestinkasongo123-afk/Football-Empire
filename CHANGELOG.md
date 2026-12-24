@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.21.0
+
+Interviews
+- After some matches in Player Career a reporter from the radio waits for you. 50 questions fit what has just happened: a debut, a hat-trick, a derby, a red card, a missed penalty, a cup final, a long wait for a goal, a contract that runs out. They are spoken by a new voice.
+- Three ways to answer every time: for the team, sure of yourself, or straight. What you say moves supporters, team mates, the media and the manager, and the same answer does not go down the same way after a win and after a defeat. You can also say nothing.
+- After five answers people know who you are: the professional, the showman or the straight talker, each with an advantage.
+
+Your standing
+- Supporters, team mates and media each have an opinion of you that moves with every match. Goals and derbies count for the stands, assists for the dressing room.
+- Team mates who like you look for you more often on the pitch. If they do not, some calls go unanswered.
+- When the supporters adore you, a banner with your number and name hangs in the stand at home matches. Popular players get better contracts.
+- With the trust of the manager and the team you become captain. The armband is on your sleeve, and captains of all other teams wear one too.
+
+The feed
+- Supporters, media and clubs write about what really happened in your career, from your goals to results elsewhere. 134 different posts to draw from, and none comes back soon.
+- Post something yourself once a round and see how people take it. After a derby you may tease the neighbours.
+- Followers, from a few thousand to more than a hundred million.
+
+Money
+- Sponsors ask you as you become known: boots first, then drinks, games, fashion, cars and watches. They pay every round and a bonus for goals and assists. Up to three at a time.
+- Your wages can be spent on nine things with an effect, from an own chef to a football school.
+
+Other changes
+- Life takes the place of Tactics on the hub of Player Career. The coach's tactics are under Development → Manager → Team tactics.
+- Rupert and Cormac mention the armband, the banner and an impatient crowd.
+
 ## 0.20.0
 
 European nights

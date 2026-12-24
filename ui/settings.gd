@@ -8,12 +8,12 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"captions":2,"banter":3
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"interviews":3,"captions":2,"banter":3
 }
 const LENGTHS = [3,6,9,12]
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","captions","stands","voice","banter"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","interviews","captions","stands","voice","banter"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -35,6 +35,7 @@ var detail = 0
 var venue = 0
 var weather = 4 # Night: the floodlit bowl is the game at its best.
 var walkout = 0
+var interviews = 0
 var captions = 1	# 0 shows them
 var banter = 0
 var stands = 80	# volume of the crowd and of the commentary
@@ -133,7 +134,7 @@ func values() -> Dictionary:
 		"borderless":"On" if borderless else "Off","render_scale":"%d%%"%SCALES[render_scale],
 		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off",
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
-		"walkout":["On","Off"][walkout],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
+		"walkout":["On","Off"][walkout],"interviews":["Normal","Big moments","Off"][interviews],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
 		"grass":levels[grass],"detail":levels[detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],

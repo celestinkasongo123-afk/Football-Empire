@@ -4,6 +4,7 @@ const Terms=preload("res://career/terms.gd")
 const Pathway=preload("res://career/pathway.gd")
 const Contract=preload("res://career/contract.gd")
 const Medical=preload("res://career/medical.gd")
+const Life = preload("res://career/life.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -447,10 +448,14 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if not free: Inbox.advance(self,minutes)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
-			form = lerpf(form, performance, 0.3)
-			trust = clampi(trust + roundi((performance - 6.5) * 2), 0, 100)
+			# Quiet at home, and people who say what they think, get over a bad day sooner.
+			var soft: float = (.5 if Life.has(self,"house") and performance < form else 1.0) * (.75 if performance < form and Life.active(self) and Life.nature(Life.of(self)) == "sharp" else 1.0)
+			form = lerpf(form, performance, 0.3 * soft)
+			var step := roundi((performance - 6.5) * 2)
+			if step < -2 and Life.active(self) and Life.nature(Life.of(self)) == "calm": step = -2
+			trust = clampi(trust + step, 0, 100)
 			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
-		if not free: fitness = clampi(fitness + 2, 45, 100)
+		if not free: fitness = clampi(fitness + 2 + (2 if Life.has(self,"chef") else 0), 45, 100)
 		squad()[9].fitness = fitness
 		goals += personal
 		assists += created
@@ -464,12 +469,13 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 				bonus = 0.06 * personal
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
-		_improve(Development.lesson(minutes,personal,created,performance) + bonus)
+		_improve((Development.lesson(minutes,personal,created,performance) + bonus) * (1.08 if Life.has(self,"coach") else 1.0))
 	else:
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()
 	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
 	if stats.size()==22: preload("res://career/duties.gd").settle(self,stats)
+	if mode=="player" and not background: Life.after(self,_facts(home,away,personal,created,minutes,played_rating,stats))
 	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
@@ -486,6 +492,15 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Inbox.update(self)
 	preload("res://career/rivals.gd").preview(self)
 	_save()
+
+## The league match just played, for the world around the player.
+func _facts(home: int, away: int, personal: int, created: int, minutes: int, performance: float, stats: Array) -> Dictionary:
+	var rivals = preload("res://career/rivals.gd")
+	var derby: Dictionary = rivals.between(rivals.key_of(self,club_id),rivals.key_of(self,opponent_id()))
+	var line: Dictionary = stats[9] if stats.size()==22 else {}
+	return {"opponent":opponent(),"gf":home,"ga":away,"goals":personal,"assists":created,"minutes":minutes,"rating":performance if minutes>0 else 0.0,
+		"derby":derby.get("heat",0)>=2,"derby_name":rivals.called(derby),"red":line.get("reds",0)>0,"missed":line.get("pens",0)>line.get("pen_goals",0),
+		"best":line.get("motm",false),"played":stats.size()==22}
 
 func _record(index: int, scored: int, conceded: int) -> void:
 	var row: Dictionary = table[index]

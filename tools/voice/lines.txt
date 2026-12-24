@@ -813,3 +813,11 @@
 [replay.goal]
 0 Let's enjoy that one more time.
 0 Oh, go on. One more look.
+[star.captain]
+0 {p}. Wearing the armband these days.
+0 And leading them out is {p}.
+[star.loved]
+0 {p}. There's a banner with that name on it in here.
+0 {p}. They were singing that name before the warm-up was over.
+[star.doubted]
+0 {p}. Not everybody in here is convinced, mind.

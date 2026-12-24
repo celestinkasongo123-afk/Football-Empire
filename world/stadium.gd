@@ -645,6 +645,46 @@ func set_atmosphere(value: float) -> void:
 		crowd.react(clampf(value+cheers.x-cheers.y*.85,0.,1.),clampf(value+cheers.y-cheers.x*.85,0.,1.))
 	board_material.set_shader_parameter("party",smoothstep(.1,.35,cheers.x))
 
+## A cloth that supporters hang over the front of the far stand for one player.
+func banner(words: String, cloth: Color, ink: Color) -> void:
+	if bowl == null or bowl.blocks.is_empty(): return
+	var front := -41.0
+	for block in bowl.blocks:
+		var at: Vector3 = block.at(.5,0)
+		if at.z < -35 and absf(at.x) < 30: front = maxf(front,at.z)
+	var wide := clampf(3.2+words.length()*.98,8.0,17.0)
+	var sheet := MeshInstance3D.new()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 41:
+		# It sags between the knots and is not quite flat.
+		var f := i/40.0
+		var sag := .10*absf(sin(f*PI*5.0))
+		for low in [0.0,1.0]:
+			tool.set_normal(Vector3(.25*sin(f*31.0),0,1).normalized())
+			tool.add_vertex(Vector3((f-.5)*wide,2.95-sag-low*(1.75-sag*.6),.05*sin(f*31.0)*(.4+low)))
+	sheet.mesh = tool.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = cloth
+	m.roughness = .9
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sheet.material_override = m
+	sheet.position = Vector3(-24,0,front+.16)
+	sheet.name = "Banner"
+	add_child(sheet)
+	var label := Label3D.new()
+	label.text = words
+	label.font = preload("res://art/Display.ttf")
+	label.font_size = 128
+	label.pixel_size = 1.28/128.0
+	label.modulate = ink
+	label.outline_size = 0
+	label.shaded = true
+	label.position = Vector3(0,2.02,.13)
+	sheet.add_child(label)
+	var room := label.font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,128).x*label.pixel_size
+	if room > wide-.8: label.pixel_size *= (wide-.8)/room
+
 ## Home supporters hold up coloured cards, 0 none and 1 all of them.
 var cards := 0.0
 func tifo(share: float) -> void:

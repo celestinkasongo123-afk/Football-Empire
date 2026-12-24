@@ -655,3 +655,17 @@ R0 Please don't.
 C1 Would you listen to that! That goes right through you!
 R1 The stand is actually shaking!
 C0 That's me. I'm tapping my foot. ^
+
+[captain]
+R0 Were you ever captain, Cormac?
+C0 Once. The captain missed the bus. ^
+
+[banner]
+C0 Look, somebody's made a banner.
+R0 Did you ever have a banner?
+C0 I had one with my name on it. It said out. ^
+
+[doubted]
+R0 The crowd are a little restless with {p}.
+C0 I had that for ten years. You start to miss it when it stops. ^
+

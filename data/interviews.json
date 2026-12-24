@@ -1,0 +1,555 @@
+{
+ "note": "Interviews after matches. Written for this game. Answers are calm, bold and sharp, in this order. The questions are recorded by tools/voice.",
+ "questions": [
+  {
+   "id": "debut1",
+   "when": "debut",
+   "weight": 3,
+   "ask": "Your first senior match. How were the nerves?",
+   "answers": [
+    "The others looked after me from the first minute.",
+    "What nerves? I was born for this.",
+    "I was shaking. Then the whistle went and it was only football."
+   ]
+  },
+  {
+   "id": "debut2",
+   "when": "debut",
+   "weight": 3,
+   "ask": "You've waited your whole life for that shirt. Was it what you imagined?",
+   "answers": [
+    "Better. My family were up there watching.",
+    "It suits me, doesn't it? Get used to it.",
+    "It was faster and harder than I thought. I have work to do."
+   ]
+  },
+  {
+   "id": "hat1",
+   "when": "hattrick",
+   "weight": 3,
+   "ask": "Three goals. Does the match ball go home with you?",
+   "answers": [
+    "It stays in the dressing room until everybody has signed it.",
+    "It's already in my bag.",
+    "It should have been four. That annoys me."
+   ]
+  },
+  {
+   "id": "hat2",
+   "when": "hattrick",
+   "weight": 3,
+   "ask": "A hat-trick. When did you know it was going to be one of those nights?",
+   "answers": [
+    "When I saw how hard everybody was running for each other.",
+    "When I woke up this morning.",
+    "After the second. Their defence had stopped believing."
+   ]
+  },
+  {
+   "id": "brace1",
+   "when": "brace",
+   "weight": 2,
+   "ask": "Two goals tonight. Which one do you like better?",
+   "answers": [
+    "The one where the pass did all the work.",
+    "Both. I couldn't choose between my children either.",
+    "Neither was perfect. But they count."
+   ]
+  },
+  {
+   "id": "winner1",
+   "when": "winner",
+   "weight": 2,
+   "ask": "That was the goal that won it. Talk us through it.",
+   "answers": [
+    "Good movement from the others gave me the space. I only had to finish.",
+    "I saw the gap before anybody else did. That's my job.",
+    "They gave me half a yard. You can't do that."
+   ]
+  },
+  {
+   "id": "goal1",
+   "when": "goal",
+   "weight": 1,
+   "ask": "Another goal for you. Is this the best you've played?",
+   "answers": [
+    "The team makes it easy for me at the moment.",
+    "You haven't seen my best yet.",
+    "No. I lost the ball too often before that."
+   ]
+  },
+  {
+   "id": "goal2",
+   "when": "goal",
+   "weight": 1,
+   "ask": "You looked so calm in front of goal. What goes through your head?",
+   "answers": [
+    "Nothing. We practise it every week.",
+    "That the goalkeeper has no chance.",
+    "That I missed one like it last month, and I hated it."
+   ]
+  },
+  {
+   "id": "assist1",
+   "when": "assist",
+   "weight": 1,
+   "ask": "You set that goal up. Is making one as good as scoring one?",
+   "answers": [
+    "It's better. Two people are happy.",
+    "If I give you a ball like that, you have to score.",
+    "I'd rather have scored. I'm honest about that."
+   ]
+  },
+  {
+   "id": "motm1",
+   "when": "motm",
+   "weight": 2,
+   "ask": "Player of the match. What does that mean to you?",
+   "answers": [
+    "It belongs to all eleven of us.",
+    "I'll put it with the others.",
+    "I'd swap it for a better first half."
+   ]
+  },
+  {
+   "id": "bad1",
+   "when": "bad",
+   "weight": 1,
+   "ask": "Not your best evening. What went wrong?",
+   "answers": [
+    "I'll look at it with the coaches and do it better on the training pitch.",
+    "One quiet night. Ask me again next week.",
+    "I was poor. There's no other word for it."
+   ]
+  },
+  {
+   "id": "bad2",
+   "when": "bad",
+   "weight": 1,
+   "ask": "You looked frustrated out there. Were you?",
+   "answers": [
+    "A little, but with myself, not with the others.",
+    "I want the ball. Always. If that looks like frustration, fine.",
+    "Yes. We made it far too easy for them."
+   ]
+  },
+  {
+   "id": "win1",
+   "when": "win",
+   "weight": 1,
+   "ask": "Three points. What pleased you most about that?",
+   "answers": [
+    "How we defended together when it got difficult.",
+    "That we knew we'd win before we came out.",
+    "The points. The football can be better."
+   ]
+  },
+  {
+   "id": "win2",
+   "when": "win",
+   "weight": 1,
+   "ask": "That looked comfortable. Was it?",
+   "answers": [
+    "It never is. The other side made us work for it.",
+    "For us, yes.",
+    "We switched off after the goal. That has to stop."
+   ]
+  },
+  {
+   "id": "rout1",
+   "when": "big_win",
+   "weight": 2,
+   "ask": "A night when everything came off. How good is this team?",
+   "answers": [
+    "Good enough to know that next week starts at nothing.",
+    "There's nobody in this league I'd be afraid of.",
+    "Good. But they made it easy for us tonight."
+   ]
+  },
+  {
+   "id": "draw1",
+   "when": "draw",
+   "weight": 1,
+   "ask": "One point. Is that one gained, or two lost?",
+   "answers": [
+    "We take it, and we stay together.",
+    "Two lost. We're better than them.",
+    "Two lost, and we only have ourselves to blame."
+   ]
+  },
+  {
+   "id": "nil1",
+   "when": "goalless",
+   "weight": 1,
+   "ask": "No goals. Were you missing something in the last third?",
+   "answers": [
+    "The last pass. It'll come if we keep working.",
+    "A bit of courage. Give me the ball earlier.",
+    "We were too slow. People paid to see more than that."
+   ]
+  },
+  {
+   "id": "loss1",
+   "when": "loss",
+   "weight": 1,
+   "ask": "A hard one to take. How's the mood in there?",
+   "answers": [
+    "Quiet. But nobody is pointing a finger at anybody.",
+    "Angry. That's good. Wait for the next match.",
+    "Bad. It should be."
+   ]
+  },
+  {
+   "id": "loss2",
+   "when": "loss",
+   "weight": 1,
+   "ask": "What did the manager say to you at the end?",
+   "answers": [
+    "That stays in the dressing room.",
+    "That he needs me at my best on Saturday. He'll get it.",
+    "Nothing nice. He was right."
+   ]
+  },
+  {
+   "id": "heavy1",
+   "when": "heavy_loss",
+   "weight": 2,
+   "ask": "That's a heavy defeat. How do you explain it to the fans?",
+   "answers": [
+    "We say sorry, and then we work.",
+    "One bad night. Judge us in May.",
+    "I can't. They ran more than we did. That's a disgrace."
+   ]
+  },
+  {
+   "id": "run1",
+   "when": "run",
+   "weight": 2,
+   "ask": "You just can't stop scoring. How long can it go on?",
+   "answers": [
+    "As long as the others keep finding me.",
+    "How many matches are left?",
+    "It'll stop one day. I try not to think about it."
+   ]
+  },
+  {
+   "id": "dry1",
+   "when": "drought",
+   "weight": 1,
+   "ask": "It's been a while since your last goal. Is it on your mind?",
+   "answers": [
+    "I help the team in other ways. The goal will come.",
+    "Strikers have a clock inside. Mine is about to ring.",
+    "Every night, to be honest."
+   ]
+  },
+  {
+   "id": "dry2",
+   "when": "drought_end",
+   "weight": 3,
+   "ask": "You've waited a long time for that goal. What did it feel like?",
+   "answers": [
+    "Everybody ran to me. They knew what it meant.",
+    "I told you it would come.",
+    "Like taking off a very heavy coat."
+   ]
+  },
+  {
+   "id": "derby1",
+   "when": "derby_win",
+   "weight": 3,
+   "ask": "You've won the derby. What will this city be like tonight?",
+   "answers": [
+    "Loud. Our people have earned it.",
+    "It's our city. It always was.",
+    "Half of it will be quiet. I can live with that."
+   ]
+  },
+  {
+   "id": "derby2",
+   "when": "derby_loss",
+   "weight": 3,
+   "ask": "Losing a derby. Does it hurt more than other defeats?",
+   "answers": [
+    "Yes. We owe our supporters something now.",
+    "It does. And they should remember that we play them again.",
+    "It should hurt. If it doesn't, you're at the wrong club."
+   ]
+  },
+  {
+   "id": "derby3",
+   "when": "derby_goal",
+   "weight": 3,
+   "ask": "A goal in the derby. They'll be singing your name for years, won't they?",
+   "answers": [
+    "They should sing about the whole team tonight.",
+    "I heard them. I liked it.",
+    "Until the next one. Football forgets quickly."
+   ]
+  },
+  {
+   "id": "old1",
+   "when": "former",
+   "weight": 2,
+   "ask": "You've just played against your old club. How strange was that?",
+   "answers": [
+    "Strange. There are good people over there.",
+    "I wanted to show them what they gave away.",
+    "For ten minutes. Then it's a match like any other."
+   ]
+  },
+  {
+   "id": "cup1",
+   "when": "cup_through",
+   "weight": 2,
+   "ask": "You're in the next round. Do you believe you can win this thing?",
+   "answers": [
+    "One round after the other.",
+    "I didn't come here to take part.",
+    "If we play like that again, no. If we improve, yes."
+   ]
+  },
+  {
+   "id": "cup2",
+   "when": "cup_out",
+   "weight": 2,
+   "ask": "Out of the cup. How long does that stay with you?",
+   "answers": [
+    "A day or two. Then the next match helps.",
+    "Until I win it next year.",
+    "For a long time. Those chances don't come back."
+   ]
+  },
+  {
+   "id": "euro1",
+   "when": "europe",
+   "weight": 1,
+   "ask": "What is it about these European nights?",
+   "answers": [
+    "The lights, the noise, and your team mates next to you.",
+    "The best want to play against the best. That's why I'm here.",
+    "Every mistake gets punished. I love that."
+   ]
+  },
+  {
+   "id": "leg1",
+   "when": "first_leg",
+   "weight": 2,
+   "ask": "Half the job is done. How do you see the second leg?",
+   "answers": [
+    "We'll prepare as if it was nil nil.",
+    "I can hardly wait. We'll finish it.",
+    "It's open. Anybody who says otherwise is lying to you."
+   ]
+  },
+  {
+   "id": "final1",
+   "when": "final_win",
+   "weight": 4,
+   "ask": "You've got a winner's medal around your neck. What do you say?",
+   "answers": [
+    "Thank you, to every single one in that dressing room.",
+    "I said I'd win it. Now I want the next one.",
+    "I can't feel my legs, and I've never been happier."
+   ]
+  },
+  {
+   "id": "title1",
+   "when": "title",
+   "weight": 4,
+   "ask": "Champions. After all those months, how does it feel?",
+   "answers": [
+    "Like something we built together, brick by brick.",
+    "We were the best. The table doesn't lie.",
+    "Like relief. I haven't slept properly since March."
+   ]
+  },
+  {
+   "id": "final2",
+   "when": "final_loss",
+   "weight": 4,
+   "ask": "So close. What do you say to your team mates now?",
+   "answers": [
+    "That I'm proud of them. All of them.",
+    "That we'll be back here, and then it's ours.",
+    "Nothing. There's nothing to say tonight."
+   ]
+  },
+  {
+   "id": "red1",
+   "when": "red",
+   "weight": 3,
+   "ask": "You didn't get to finish the match. What happened there?",
+   "answers": [
+    "It was my mistake. I've said sorry to the others.",
+    "I went for the ball. I'd do it again.",
+    "The referee wanted to be seen. That's all I'll say."
+   ]
+  },
+  {
+   "id": "pen1",
+   "when": "pen_miss",
+   "weight": 3,
+   "ask": "You missed from the spot. Will you take the next one?",
+   "answers": [
+    "If the team still wants me to.",
+    "Of course. Give me the ball.",
+    "Ask me when my stomach has settled."
+   ]
+  },
+  {
+   "id": "pen2",
+   "when": "pens_win",
+   "weight": 3,
+   "ask": "You've won it on penalties. How do you prepare for that?",
+   "answers": [
+    "You look at your team mates in the circle, and it gets quieter.",
+    "You pick a corner and you don't change your mind.",
+    "You don't. Nobody can practise that walk."
+   ]
+  },
+  {
+   "id": "sub1",
+   "when": "sub_good",
+   "weight": 2,
+   "ask": "You came off the bench and changed it. Are you happy with that role?",
+   "answers": [
+    "If it helps the team, I'll start from the car park.",
+    "I showed what I can do in half an hour. Imagine ninety minutes.",
+    "No. Nobody is happy on the bench."
+   ]
+  },
+  {
+   "id": "sub2",
+   "when": "sub",
+   "weight": 1,
+   "ask": "You started on the bench today. Did the manager explain why?",
+   "answers": [
+    "He doesn't have to. Everybody here is good.",
+    "He'll have a harder decision next week.",
+    "He did. I didn't agree with him."
+   ]
+  },
+  {
+   "id": "move1",
+   "when": "transfer",
+   "weight": 2,
+   "ask": "There's talk about your future. Will you still be here next season?",
+   "answers": [
+    "I have a contract, and I like it here.",
+    "Good players get talked about. Let's see.",
+    "I don't know. That's the truth."
+   ]
+  },
+  {
+   "id": "deal1",
+   "when": "contract",
+   "weight": 2,
+   "ask": "Your contract is running out. What happens now?",
+   "answers": [
+    "The club knows what I think. The rest is between us.",
+    "The club knows what I'm worth.",
+    "Somebody has to pick up the phone. It hasn't been ringing much."
+   ]
+  },
+  {
+   "id": "cap1",
+   "when": "captain",
+   "weight": 2,
+   "ask": "You wore the armband tonight. Has it changed you?",
+   "answers": [
+    "It makes you listen more than you talk.",
+    "No. I was always loud.",
+    "It gets heavier when you lose."
+   ]
+  },
+  {
+   "id": "top1",
+   "when": "top",
+   "weight": 1,
+   "ask": "You're top of the table. Dare you say the word title?",
+   "answers": [
+    "The next match. Those are the words I'd say.",
+    "Title. There. Was that so hard?",
+    "We've done nothing yet. People fall from up there."
+   ]
+  },
+  {
+   "id": "low1",
+   "when": "bottom",
+   "weight": 1,
+   "ask": "You're near the bottom of the table. Is this team better than that?",
+   "answers": [
+    "Yes, and we'll show it together.",
+    "Much better. Watch us climb.",
+    "The table says no. The table is right at the moment."
+   ]
+  },
+  {
+   "id": "fit1",
+   "when": "return",
+   "weight": 2,
+   "ask": "You're back after your injury. How does the body feel?",
+   "answers": [
+    "Good. The medical people did a wonderful job.",
+    "Better than before. Bad news for the others.",
+    "It hurts. But not where it used to."
+   ]
+  },
+  {
+   "id": "young1",
+   "when": "young",
+   "weight": 1,
+   "ask": "You're so young, and people already talk about you. How do you keep your feet on the ground?",
+   "answers": [
+    "My mother still makes me do the dishes.",
+    "Why should I? The view is better up here.",
+    "I read what they write after a bad match. That helps."
+   ]
+  },
+  {
+   "id": "old2",
+   "when": "veteran",
+   "weight": 1,
+   "ask": "You're one of the older ones now. How many seasons are left in those legs?",
+   "answers": [
+    "As many as I can help the young ones with.",
+    "Ask the defenders who tried to catch me.",
+    "I count matches, not seasons."
+   ]
+  },
+  {
+   "id": "any1",
+   "when": "any",
+   "weight": 1,
+   "ask": "What do you want people to say about you at the end of the season?",
+   "answers": [
+    "That I was a good team mate.",
+    "That nobody was better.",
+    "That I never hid."
+   ]
+  },
+  {
+   "id": "any2",
+   "when": "any",
+   "weight": 1,
+   "ask": "The fans stayed behind to sing. What does that do to you?",
+   "answers": [
+    "It gives us all another pair of legs.",
+    "I could have played another ninety minutes.",
+    "It makes me nervous. You don't want to let them down."
+   ]
+  },
+  {
+   "id": "any3",
+   "when": "any",
+   "weight": 1,
+   "ask": "What do you do when you're not playing football?",
+   "answers": [
+    "I ring home. Every evening.",
+    "I watch football. Mostly my own goals.",
+    "I sleep. Badly after defeats."
+   ]
+  }
+ ]
+}

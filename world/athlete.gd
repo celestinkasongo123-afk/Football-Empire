@@ -146,6 +146,9 @@ func _expression(delta: float, run: float) -> void:
 	if mirth > 0:
 		target = target.lerp(Vector2(.92,-.4),mirth)
 		open = lerpf(open,.20,mirth)
+	if talking > 0:
+		# Syllables of different length, never wide open.
+		open = talking*(.03+.13*absf(sin(own_clock*8.3))*(.55+.45*sin(own_clock*3.1+1.0)))
 	mood = mood.lerp(target,1-exp(-9*delta))
 	shout = lerpf(shout,open,1-exp(-10*delta))
 	face.set_blend_shape_value(1,maxf(0,mood.x))
@@ -184,6 +187,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	hoist = -1.0
 	joy = 0.0
 	mirth = 0.0
+	talking = 0.0
 	head_turn = 0.0
 	gaze = Vector3.INF
 	tired = 0.0
@@ -365,6 +369,29 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	return out
 
 # Direction denotes local X. Positive dives go to the model's right.
+var band: MeshInstance3D
+
+## The captain's armband on the left sleeve.
+func armband(tint := Color("ffd23c")) -> void:
+	if not is_instance_valid(band):
+		band = MeshInstance3D.new()
+		var ring := CylinderMesh.new()
+		ring.top_radius = .0615
+		ring.bottom_radius = .0585
+		ring.height = .055
+		ring.cap_top = false
+		ring.cap_bottom = false
+		ring.radial_segments = 20
+		ring.rings = 1
+		band.mesh = ring
+		var m := StandardMaterial3D.new()
+		m.roughness = .7
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		band.material_override = m
+		band.position = Vector3(0,-.150,0)
+	if band.get_parent() == null: shoulders[0].add_child(band)
+	band.material_override.albedo_color = tint
+
 ## Seconds an action takes for this player.
 func length(kind: String) -> float:
 	if kind == "celebrate":
@@ -461,6 +488,7 @@ var shield_weight := 0.0
 var hoist := -1.0
 var joy := 0.0
 var mirth := 0.0	# how much they beam
+var talking := 0.0
 var cradle_weight := 0.0
 var aim_yaw := 0.0
 # The ball a goalkeeper stretches for, how much the arms follow it, and how high

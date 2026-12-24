@@ -261,3 +261,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `ui/cups.gd` draws all pages of a competition. `honours()` in tournaments.gd lists everything won for `ui/cabinet.gd`.
 - `world/trophy.gd` turns trophies on a lathe (`lathe`, `tube`, `loft`), `world/shaders/metal.gdshader` reflects a small studio instead of the scene, so they look the same at night and in menus.
 - `ui/ceremony.gd` runs like the walk-out: the match is disabled, `tick()` moves players, trophy and camera. `earned()` decides whether there is one. `athlete.gd` has `hoist` (trophy at the chest or overhead), `joy` (arms in the air) and `mirth` (the smile). Tests skip it unless FE_CEREMONY is set.
+
+## 0.21.0 life around the pitch
+
+- `career/life.gd` owns `life` on the created player: the relations `fans`, `mates` and `press`, counts of answers by tone, posts, sponsors and purchases. `of()` creates or repairs it, `shift()` changes relations with resistance towards the ends and keeps a log, `after()` receives the facts of a match from `career.gd::_facts` and `tournaments.gd::_result`. Nothing happens for managers, background leagues, free agents and academy players.
+- Effects: `bond()` goes to `match.gd` (`receiver`, `answer_call`), `market()` to salaries, `has()` is asked by growth, fitness and injuries, `nature()` softens trust or form. `captain` on the player holds the club the armband belongs to. `Selection` keeps its own status names.
+- `career/press.gd` names the `occasions()` of a match, picks questions from `data/interviews.json` in `due()` and applies `CASES` or `USUAL` in `answer()`. A test makes sure that every occasion in the script exists.
+- `career/feed.gd` fills templates. `used` on the player remembers the last 90, so the least recent one comes next.
+- `ui/interview.gd` and `ui/life.gd` are the pages. `main.gd::result` prepares `talk`, `depart()` leads from the result to the interview or the hub.
+- The reporter's questions are read from interviews.json by `tools/voice/script.py` as the event `ask`, spoken by speaker I. `Commentary.ask()` plays one without the queue of the commentators.
+- `athlete.gd` has `armband()` and `talking`, `match.gd::lead_out` chooses the captains, `stadium.gd::banner` hangs the cloth.

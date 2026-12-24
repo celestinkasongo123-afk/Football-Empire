@@ -45,6 +45,13 @@ const WON = ["%s belongs to %s. The celebrations go on long after the final whis
 const LOST = ["%s slips away from %s. A long, quiet journey home for the fans.","A painful %s for %s. The supporters wanted far more.","No bragging rights this time: %s ends badly for %s."]
 const DREW = ["%s ends level. %s leave with a point and plenty to argue about.","Honours even in %s. %s will have to wait for bragging rights."]
 
+## A derby in the middle of a sentence.
+static func called(derby: Dictionary) -> String:
+	if derby.is_empty(): return ""
+	if derby.id in ["title","old-rivals"]: return "the meeting of old rivals"
+	for word in ["El ","Le ","De ","Der ","O "]: if derby.name.begins_with(word): return derby.name
+	return derby.name if derby.id in ["fla-flu","grenal","italy"] else "the "+derby.name
+
 ## Books one league match of our club. Called once per round.
 static func settle(c, rival_id: int, scored: int, conceded: int, personal: int, created: int, minutes: int, stats: Array, performance: float) -> void:
 	if c.background or c.legacy.is_empty(): return
@@ -65,8 +72,7 @@ static func settle(c, rival_id: int, scored: int, conceded: int, personal: int, 
 		if star: _best(c)
 	if derby.is_empty(): return
 	var lines: Array = WON if scored>conceded else DREW if scored==conceded else LOST
-	var title: String = derby.name if derby.name.begins_with("El ") or derby.name.begins_with("Le ") or derby.name.begins_with("De ") or derby.name.begins_with("Der ") or derby.name.begins_with("O ") or derby.id in ["title","old-rivals","fla-flu","grenal","italy"] else "the "+derby.name
-	if derby.id in ["title","old-rivals"]: title = "the meeting of old rivals"
+	var title := called(derby)
 	var text: String = lines[(c.season*7+c.week)%lines.size()]%[title,c.club]
 	c.Legacy._story(c,text.left(1).to_upper()+text.substr(1))
 	if not played: return

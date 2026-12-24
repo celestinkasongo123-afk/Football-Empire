@@ -33,7 +33,7 @@ static func windows(c) -> void:
 static func salary(c, team: int) -> int:
 	var ability := pow(maxf(1, c.skill - 45), 2)
 	var reputation := clampf((c._strength(team) - 40) / 30.0, 0.6, 1.5)
-	return 50 * roundi(ability * reputation * (0.21 + c.form * 0.015))
+	return 50 * roundi(ability * reputation * (0.21 + c.form * 0.015) * c.Life.market(c))
 
 static func recruit(c) -> void:
 	c.offers = []

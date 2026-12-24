@@ -484,6 +484,15 @@ func start_game(mode,show_intro=false,fixture={}):
 			ChallengeUI.Rules.start(game.stats[9],career.squad()[9].position)
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
+	if not drill:
+		var star = mode=="player" and career.Life.active(career) and not national and not academy and not trial
+		game.lead_out(star and career.Life.captain(career))
+		if star:
+			var life = career.Life.of(career)
+			game.bond = career.Life.bond(career)
+			if life.fans>=75 and not away and fixture.get("ground","")=="":
+				var pro = career.squad()[9]
+				game.get_child(0).banner(("%d  %s"%[pro.get("shirt",pro.number),preload("res://career/feed.gd").surname(pro.name)]).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
 	if mode=="manager": game.sets.assign(preload("res://career/duties.gd").order(career))
 	walkout.places = []
 	story = matchday.story(self)
@@ -504,6 +513,8 @@ func retry_drill():
 var story := {}	# what this match is about, see matchday.story
 var caption
 var walkout = preload("res://ui/walkout.gd").new()
+var interview = preload("res://ui/interview.gd").new()
+var life_ui = preload("res://ui/life.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
@@ -557,6 +568,7 @@ func _process(delta):
 	if page=="ceremony":
 		ceremony.tick(self,delta)
 		return
+	if page=="interview": interview.tick(self,delta)
 	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES
 	if page=="kick":
 		shootout.tick(self,delta)
@@ -609,6 +621,8 @@ func _input(event):
 			"pause": hud()
 			"walkout": walkout.finish(self)
 			"ceremony": ceremony.finish(self)
+			"interview": interview.next(self)
+			"life": hub()
 			"preview","practice_results": leave()
 			"lineups","wardrobe": preview_match()
 			"guide":
@@ -689,7 +703,18 @@ func change_plan():
 			item.grab_focus()
 			break
 
+## From the result back to the career, past the reporters if they want something.
+func depart():
+	if talk.is_empty(): leave()
+	else:
+		var list = talk
+		talk = []
+		interview.open(self,list,leave)
+
+var talk = []	# questions that wait after this match
+
 func leave():
+	talk = []
 	cup_fixture = {}
 	var quick = game.mode=="quick"
 	game.queue_free()
@@ -712,6 +737,11 @@ func result(home,away,goals,assists):
 	if not _settle(home,away,goals,assists): return
 	growth = career.skill-before if game.mode=="player" else 0.0
 	var won = ceremony.earned(self,season)
+	talk = []
+	if game.mode=="player" and career.Life.active(career) and (cup_fixture.is_empty() or cup_fixture.has("tour")):
+		var facts = career.Life.of(career).get("last",{}).duplicate()
+		facts.title = won.get("kind","")=="league"
+		talk = preload("res://career/press.gd").due(career,facts,options.interviews)
 	if won.is_empty() or OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY"): result_screen()
 	else: ceremony.open(self,won)
 

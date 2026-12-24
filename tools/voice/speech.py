@@ -25,7 +25,7 @@ from phonemizer.backend import EspeakBackend
 
 WORK = Path(os.environ.get("VOICE_WORK", "."))
 REFS = Path(__file__).parent / "refs"
-VOICES = {"R": "Rupert_en-British_M_1", "C": "Cillian_en-Irish_M_1"}
+VOICES = {"R": "Rupert_en-British_M_1", "C": "Cillian_en-Irish_M_1", "I": "Imogen_en-British_F_1"}
 _backends = {}
 
 

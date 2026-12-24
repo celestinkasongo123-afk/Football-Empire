@@ -218,3 +218,8 @@ Voices of 0.17.0, replaced in 0.18.0:
 - The format with 36 clubs, eight matchdays, play-offs and two legs follows the public rules of the European competitions since 2024. Shares per country, dates and prize money are game settings.
 - Names of competitions belong to their organisers. Trophies, colours and stages are original. None of the real trophies was copied.
 - 37 new recordings of the commentators, made as in 0.18.0.
+
+## 0.21.0 interviews and feed
+
+- The questions, answers and posts were written for this game. Reporter, radio station, newspapers, supporters and sponsors are invented. Posts never quote real people.
+- The reporter's voice is the preset Imogen of ZONOS3-Mini (Apache 2.0), recorded as in 0.18.0. No real reporter was imitated.

@@ -163,7 +163,7 @@ static func _team(c, team: int, live: Array, minutes: int, rng: RandomNumberGene
 		var risk := .013*level*(1.3 if p.age>31 else 1.0)*(1.0+maxf(0,76-tired)/22.0)
 		if p.get("fragile",0)>0: risk *= 4.0
 		if played: risk *= .35
-		if _is_pro(c,p): risk *= minutes/90.0
+		if _is_pro(c,p): risk *= minutes/90.0*(.75 if c.Life.has(c,"recovery") else 1.0)
 		if line.get("hurt",false) or rng.randf()<risk:
 			_hurt(c,p,rng,team)
 			missing += 1

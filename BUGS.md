@@ -1,5 +1,12 @@
-# Known limitations in 0.20.0
+# Known limitations in 0.21.0
 
+- Interviews come after matches you play in the league and club cups, not after simulated, academy or international matches. The answers are read, not spoken.
+- Questions do not name opponents, because they are recorded as whole sentences.
+- The feed is written from sentences with gaps. After several seasons they come back. Real people are written about but never quoted.
+- Team mates have one common opinion of you. There are no single friendships or quarrels.
+- Things you buy stay for good and cost nothing afterwards. They cannot be seen in the game except in the feed.
+- The banner hangs in the far stand at home league and cup matches, not on neutral ground.
+- Captains of other teams are chosen by rating and age, not from data.
 - Continental competitions only have clubs of the 21 countries in the game, so places are shared out differently from the real access lists. There is no Conference League, no qualifying round and no continental cup for Mexico.
 - Qualification for the first season uses results on record. For Belgium, Scotland, Greece and Turkey that is 2024–25, for some leagues outside Europe only part of a season. Points that are halved or taken away in real life are not known, and real cup winners are not in the data.
 - Cup matches take place in rounds of your own league. Nobody is cup-tied after a transfer, yellow cards are not added up, and there are no squad lists.
