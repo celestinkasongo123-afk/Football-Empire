@@ -310,6 +310,18 @@
 [goal.penalty]
 2 In it goes! Coolest head in the building!
 2 {p!} Sent the keeper the wrong way!
+[goal.freekick]
+2 Oh, what a free kick! What a free kick!
+2 {p!} Straight from the free kick! Unbelievable!
+[goal.freekick.co]
+0 You could put three keepers in there and it's still a goal.
+0 He's been in after training, doing that. You can tell.
+[goal.corner]
+2 From the corner! It's in!
+2 {p!} He's got up highest! It's in!
+[goal.corner.co]
+0 Somebody's lost their man there. And he knows who he is.
+0 One good ball, one good leap. That's all it takes.
 [goal.derby]
 2 A goal in the derby! Oh, listen to this place!
 2 {p!} In the derby! They'll be singing that one for years!
@@ -621,6 +633,32 @@
 [freekick]
 0 That's a decent spot, this.
 0 Bit close for comfort.
+0 {p}. Standing over it.
+0 {p}. You can see what he's thinking.
+[freekick.co]
+0 If you're in that wall, you're allowed to be scared.
+0 Keeper's shouting at everybody. Nobody's listening.
+0 I was in the wall once. I closed my eyes.
+[freekick.wide]
+0 Chance to put one in the box here.
+0 {p}. Needs a good delivery.
+[delivery]
+1 In it comes!
+1 Whipped in!
+[wall]
+1 Into the wall!
+1 No, straight into the wall!
+[wall.co]
+0 Ah, that'll sting in the morning.
+0 That's brave. Or he never saw it.
+[claim]
+0 Keeper comes for it. And he's got it.
+0 Good hands.
+[punch]
+1 Punched away!
+[clear]
+0 Headed clear.
+1 Away! Get it away!
 [corner]
 0 Corner.
 0 It's behind. Corner.

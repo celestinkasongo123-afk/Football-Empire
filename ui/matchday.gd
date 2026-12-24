@@ -5,6 +5,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
 const Art = preload("res://ui/art.gd")
+const DeadBall = preload("res://ui/dead_ball.gd")
 static var LIME: Color:
 	get: return Style.LIME
 const WHITE = Style.WHITE
@@ -51,7 +52,7 @@ class Caption extends Control:
 # ---- shared pieces ----
 
 func competition(a) -> String:
-	if a.drill: return "CROSSING PRACTICE"
+	if a.drill: return DRILLS[a.drill_kind][0]
 	if not a.cup_fixture.is_empty():
 		return "NATIONAL CUP" if a.cup_fixture.key==a.career.competition_key else a.cup_fixture.key.to_upper()
 	if a.game.mode=="quick": return "EXHIBITION"
@@ -349,6 +350,9 @@ func hud(a):
 		a.caption.box = g.box
 		a.put(a.caption,360,806,1200,50)
 	a.bar = a.rect(150,1036,300,9,LIME)
+	a.dead_ball = DeadBall.new()
+	a.dead_ball.app = a
+	a.put(a.dead_ball,0,0,1920,1080)
 	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() else null
 	a.radar = preload("res://ui/radar.gd").new()
 	a.radar.game = g
@@ -357,9 +361,15 @@ func hud(a):
 	a.radar.visible = not a.drill
 	a.direction = a.home.Prompts.new()
 	a.direction.items = [["START","Pause"],["VIEW","Camera"]]
-	if a.drill: a.direction.items.push_front(["X","Cross"])
+	if a.drill and a.drill_kind=="crossing": a.direction.items.push_front(["X","Cross"])
 	a.direction.plate = true
 	a.put(a.direction,1370 if a.drill else 1520,48,520 if a.drill else 370,52)
+
+## Title, count on the pitch, count afterwards, and what is sharp and solid.
+const DRILLS = {"crossing":["CROSSING PRACTICE","Crosses","CROSSES COMPLETED",[7,5]],"free":["FREE KICKS","On target","ON TARGET",[3,1]],
+	"penalty":["PENALTIES","On target","ON TARGET",[7,5]],"corner":["CORNERS","Chances","CHANCES MADE",[3,1]]}
+
+func _met(a) -> int: return a.game.deliveries if a.drill_kind=="crossing" else a.game.first
 
 func _drill_bug(a):
 	a.paint(60,46,620,64,func(s):
@@ -454,7 +464,7 @@ func tick(a,delta):
 	var g = a.game
 	if a.drill:
 		a.clock_label.text = "%d / 8"%g.attempt
-		a.score.text = "Crosses   %d          Goals   %d"%[g.deliveries,g.home]
+		a.score.text = "%s   %d          Goals   %d"%[DRILLS[a.drill_kind][1],_met(a),g.home]
 	else:
 		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
@@ -481,15 +491,18 @@ func tick(a,delta):
 	var scored = g.message=="GOAL!" and not g.incidents.is_empty() and not a.drill
 	if scored!=a.goal_card.visible:
 		a.goal_card.visible = scored
-		a.radar.visible = not scored
 		if is_instance_valid(a.caption): a.caption.position.y = 736 if scored else 806
 		a.goal_card.queue_redraw()
 	elif scored and Engine.get_process_frames()%6==0:
 		a.goal_card.queue_redraw()
 	var words = "" if scored else g.message
-	if a.drill and g.waiting: words = "Pick your moment and cross into the box"
+	if a.drill and a.drill_kind=="crossing" and g.waiting: words = "Pick your moment and cross into the box"
 	if words=="" and a.toast_time>0: words = "Camera   •   "+a.shown_camera
 	a.notice.text = words
+	var busy = a.dead_ball.busy()
+	a.radar.visible = not (scored or busy or a.drill)
+	a.plates.visible = not busy
+	a.bar.visible = not busy
 	a.radar.queue_redraw()
 
 # ---- pause ----
@@ -519,11 +532,11 @@ func pause(a):
 	a.panel(1130,214,696,762,"","")
 	a.paint(1130,214,696,762,func(s):
 		if a.drill:
-			Style.text(s,"CROSSING PRACTICE",Rect2(28,26,640,54),44,WHITE,true,Style.CENTRE)
+			Style.text(s,DRILLS[a.drill_kind][0],Rect2(28,26,640,54),44,WHITE,true,Style.CENTRE)
 			Style.text(s,"Attempt %d of 8"%g.attempt,Rect2(28,84,640,40),28,SOFT,false,Style.CENTRE)
-			Style.text(s,"%d"%g.deliveries,Rect2(28,220,320,150),140,LIME,true,Style.CENTRE)
+			Style.text(s,"%d"%_met(a),Rect2(28,220,320,150),140,LIME,true,Style.CENTRE)
 			Style.text(s,"%d"%g.home,Rect2(348,220,320,150),140,LIME,true,Style.CENTRE)
-			Style.text(s,"Crosses completed",Rect2(28,372,320,40),27,SOFT,false,Style.CENTRE)
+			Style.text(s,DRILLS[a.drill_kind][2].capitalize(),Rect2(28,372,320,40),27,SOFT,false,Style.CENTRE)
 			Style.text(s,"Goals",Rect2(348,372,320,40),27,SOFT,false,Style.CENTRE)
 			return
 		score_plate(a,s,Rect2(0,16,696,176),86)
@@ -694,8 +707,10 @@ func practice(a,completed,scored):
 	a.home.heading(a,"","")
 	a.paint(94,120,1732,72,func(s):
 		Style.tick(s,0,6,60,LIME,13)
-		Style.text(s,"CROSSING PRACTICE",Rect2(46,0,1200,72),76,WHITE,true))
-	var grade = "SHARP" if completed>=7 else "SOLID" if completed>=5 else "KEEP GOING"
+		Style.text(s,DRILLS[a.drill_kind][0],Rect2(46,0,1200,72),76,WHITE,true))
+	var marks = DRILLS[a.drill_kind][3]
+	var reached = completed if a.drill_kind=="crossing" else scored
+	var grade = "SHARP" if reached>=marks[0] else "SOLID" if reached>=marks[1] else "KEEP GOING"
 	for i in 2:
 		var x = 94+i*874
 		a.panel(x,214,858,560)
@@ -705,7 +720,7 @@ func practice(a,completed,scored):
 			var used = Style.measure(value,250,true)
 			Style.text(s,value,Rect2(429-used*.5-54,130,used+20,250),250,WHITE,true)
 			Style.text(s,"/ 8",Rect2(429+used*.5-22,250,140,110),84,SOFT,true)
-			Style.text(s,["CROSSES COMPLETED","GOALS"][i],Rect2(40,396,778,56),46,LIME,true,Style.CENTRE)
+			Style.text(s,[DRILLS[a.drill_kind][2],"GOALS"][i],Rect2(40,396,778,56),46,LIME,true,Style.CENTRE)
 			for k in 8:
 				Style.slab(s,Rect2(129+k*76,480,70,16),LIME if k<value else Color("ffffff22"),null,0,16*Style.SLANT))
 	a.paint(94,790,1732,64,func(s): Style.text(s,grade,Rect2(0,0,1732,64),58,WHITE,true,Style.CENTRE))

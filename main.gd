@@ -29,12 +29,13 @@ const GUIDE = [
 	["Finesse shot","Ctrl + K","LT + B"],
 	["Chip","Q + K","LB + B"],
 	["Shield or jockey","Ctrl","LT"],
-	["Spin past a defender","E","RT"],
+	["Spin past a defender / bend a set piece","E","RT"],
 	["Switch player","Q","LB"],
 	["Change camera","C","View"],
 	["Pause","Esc","Start"]
 ]
 var club_ui = preload("res://ui/club.gd").new()
+var duties_ui = preload("res://ui/duties.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
 var options = preload("res://ui/settings.gd").new()
 var home_name = "Northport FC"
@@ -89,6 +90,8 @@ var drill := false
 var notice: Control
 var bar: ColorRect
 var radar
+var dead_ball
+var drill_kind := "crossing"
 var plates: Control
 var goal_card: Control
 var objectives: Control
@@ -376,7 +379,8 @@ func start_game(mode,show_intro=false,fixture={}):
 		global_ui.absent(self)
 		return
 	interval_seen = false
-	drill = mode=="practice"
+	drill = mode=="practice" or mode.begins_with("practice ")
+	drill_kind = mode.get_slice(" ",1) if " " in mode else "crossing"
 	if drill:
 		mode = "quick"
 	match_ids = selection.sides.duplicate()
@@ -390,7 +394,8 @@ func start_game(mode,show_intro=false,fixture={}):
 		home_name = fixture.country
 		rival = fixture.opponent
 	if drill:
-		game = preload("res://game/crossing_drill.gd").new()
+		game = preload("res://game/crossing_drill.gd").new() if drill_kind=="crossing" else preload("res://game/set_piece_drill.gd").new()
+		if drill_kind!="crossing": game.job = drill_kind
 		game.session_complete.connect(drill_results)
 	else:
 		game = preload("res://game/match.gd").new()
@@ -398,7 +403,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
 		if fixture.is_empty(): game.lineup = career.match_squads().duplicate(true)
-	elif not drill:
+	elif not drill or drill_kind!="crossing":
 		# Exhibitions field each club's opening eleven, so names, faces and
 		# abilities match the squad shown on the selection page.
 		for id in match_ids: game.lineup.append_array(selection.opening(id).players.slice(0,11).duplicate(true))
@@ -467,10 +472,12 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.say("Trial   •   5 passes, 2 stops or a goal contribution",4.0)
 	if mode=="player" and not national and not academy:
 		career.Selection.enter(career,game,career.match_plan())
+		if fixture.is_empty(): game.sets.assign(preload("res://career/duties.gd").order(career),career.squad()[9].id)
 		if fixture.is_empty():
 			ChallengeUI.Rules.start(game.stats[9],career.squad()[9].position)
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
+	if mode=="manager": game.sets.assign(preload("res://career/duties.gd").order(career))
 	walkout.places = []
 	story = matchday.story(self)
 	game.box.story = story
@@ -485,7 +492,7 @@ func drill_results(completed,scored):
 
 func retry_drill():
 	game.queue_free()
-	start_game("practice")
+	start_game("practice" if drill_kind=="crossing" else "practice "+drill_kind)
 
 var story := {}	# what this match is about, see matchday.story
 var caption
@@ -601,6 +608,8 @@ func _input(event):
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
 			"bench": pause()
+			"duties": duties_ui.way_back.call()
+			"training": title()
 			"replay": stop_replay()
 			"settings":
 				if game: pause()

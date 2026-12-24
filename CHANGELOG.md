@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.19.0
+
+Free kicks
+- You take them yourself. The camera stands behind the ball, a marker on the goal shows where you aim, and a dotted line shows the first part of the way there. Bend it left or right, make it dip, and hold Shoot for power. Too much power makes it wild.
+- A wall of three to five stands 9.15 metres away and covers the near post. It jumps, blocks low shots and deflects others. The goalkeeper covers the other side and sees the ball late.
+- Taker, wall and runners walk into place, and the taker has a full run-up from the movement clips you sent.
+- Cross it or play it short instead. Free kicks out wide are deliveries into the box.
+
+Corners
+- Aim a ring on the grass, swing the ball in or out, float it or drive it, or play it short.
+- Five team mates attack the near post, the middle, the far post, the penalty spot and the space behind. Defenders mark them, others guard the posts, and the goalkeeper decides whether to come.
+- Duels in the air depend on height, heading and position. Hold Shoot to win the header.
+
+Penalties
+- Inside a match you now aim them like a free kick. Close to the post is safer from the goalkeeper and easier to miss.
+
+In your career
+- Player Career: the best foot in the team takes the set pieces. Ask your manager for penalties, free kicks or corners and see how much trust that needs. Two missed penalties in a row and somebody else takes over.
+- While a team mate takes one you choose your place in the box and call for the ball.
+- Manager Career: choose all three takers on the Tactics page.
+- Your goals from free kicks and your penalties are counted, and the first one from a free kick goes into your journal.
+
+Matches
+- Corners, fouls and free kicks happen far more often. Goalkeepers turn shots round the post or over the bar, and late tackles are fouls. Before, most matches had no corner at all.
+- Bringing down the last man on the way to goal is a straight red card.
+- The commentators no longer repeat a sentence they have only just said.
+- Rupert and Cormac have 26 new lines and five new conversations about walls, corners and free kicks.
+
+Training ground
+- Free kicks, penalties and corners join the crossing practice on the main menu, eight tries each.
+
 ## 0.18.0
 
 The commentators talk to each other

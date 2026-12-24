@@ -1,3 +1,33 @@
+# Verification for 0.19.0
+
+Same machine and method as 0.18.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 64 suites passed headlessly on the final code with isolated saves and no logged errors. Earlier complete runs found four things: line-ups without ids stopped the choice of a taker, the wall reached 2.70 m, a set piece could be left over at the end of a half, and the commentators repeated a sentence within eight lines. `youth` and `commentary` were adapted because matches now have more stoppages.
+
+New suite `set_pieces` checks which fouls lead to what, the choice of takers, wall and distance, the resting clock, aim, bend and power from the keyboard, that the taker's foot meets the ball, blocks, landing of the wall, that the line on the screen is the way the ball goes, runs and duels at 30 corners, 20 penalties, a red card for the last man, half-time in the middle of a set piece, duties in both careers, and the three drills to their results page.
+
+What came of set pieces on the final settings, between two real first elevens, by script:
+
+| | tries | goal | saved | wall | missed | cleared, claimed or lost |
+|---|---|---|---|---|---|---|
+| Free kick from 18 to 28 m, computer | 168 | 7% | 53% | 2% | 25% | 13% |
+| Free kick, aimed anywhere the wall leaves open | 128 | 8% | 76% | 3% | 13% | |
+| Free kick, aimed at the top corner over the wall | 638 | 29% | 11% | 43% | 17% | |
+| Penalty, computer | 200 | 75% | 22% | | 4% | |
+| Penalty, aimed by the script | 200 | 69% | 31% | | 0% | |
+| Corner, computer | 200 | 11% | 12% | | 11% | 66% |
+| Corner, by the script | 167 | 8% | 4% | | 7% | 81% |
+
+About a tenth of the corners ending in goals is more than in real football. It includes second balls.
+
+Matches between real squads at 3 and 6 minutes, 92 of them in five runs, the last 18 on the final settings: 3.1 to 4.3 goals (3.2 in the last run), 1.6 to 2.1 corners, 0.4 free kicks in range, 1.4 to 2.4 further out and a penalty in about one match of thirty. Before, the same script counted no corner in 19 matches and one free kick in six. Cards after the last change: about 1.2 yellows and 0.1 reds a match, both teams together.
+
+Recordings: 38 new clips. Speech recognition understood all of them to at least 80%. Nobody has listened to them on a PC yet.
+
+Careers were opened both ways between this version and 0.18.0, in Player and Manager Career, from 0.11.0 and 0.13.0 here, and from here in 0.13.0 and 0.16.1. Saves with set-piece duties, takers and counted free kicks open in 0.13.0 and 0.18.0 and keep those entries.
+
+Checked in rendered pictures at 1920 × 1080: aim, wall, run-up, jump and view for free kicks on both sides, corners taken, awaited and defended, a penalty, the training ground menu and the pages for takers in both careers.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.18.0
 
 Same machine and method as 0.17.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 63 suites passed headlessly with isolated saves and no logged errors. `commentary`, `replays`, `rivals`, `picker`, `settings6` and `shootout` were run again after the last recordings.

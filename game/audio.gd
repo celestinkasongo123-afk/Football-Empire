@@ -179,6 +179,8 @@ func _on_moment(kind: String, i: int) -> void:
 		"corner","skill": if home: react("clap",-6.0)
 		"tackle": if home and noise.randf()<.3: react("clap",-9.0)
 		"yellow","foul": if not home: react("ooh",-7.0)
+		"freekick","delivery": response = maxf(response,.62 if home else .42)
+		"wall": react("ooh",-2.0 if home else -7.0)
 		"penalty": react("swell",1.0 if home else -5.0)
 		"red": react("swell" if not home else "ooh",0.0)
 		"sub": react("clap",-5.0)

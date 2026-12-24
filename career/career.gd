@@ -469,6 +469,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()
 	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
+	if stats.size()==22: preload("res://career/duties.gd").settle(self,stats)
 	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)

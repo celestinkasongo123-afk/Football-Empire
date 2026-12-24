@@ -148,11 +148,12 @@ func run():
 	var talking := 0
 	var frames := 0
 	var scored := 0
-	while not g.over and frames<14000:
+	while not g.over and frames<21000:
 		frames += 1
 		if g.possession==g.controlled and g.ground().x>24 and frames%20==0: g.shoot(g.possession)
 		elif g.possession==g.controlled and frames%50==0: g.pass_to(g.possession,g.receiver(g.possession),false)
 		var before: int = g.home+g.away
+		if g.sets.human() and g.sets.age>2.0 and g.sets.run<0: g.sets._go({"what":"shot" if g.sets.kind in ["free","penalty"] else "cross"})
 		g._physics_process(DT)
 		box._process(DT)
 		talking += int(box.busy())

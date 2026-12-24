@@ -86,7 +86,7 @@ def bake(rig, names, start, end, rate, rest=None):
 
 # Name in the game: source clip, first and last frame. Kicks, throws and saves start
 # a frame before the ball is met, because the match releases it at that moment.
-ACTIONS = {"instep": ("Soccer Penalty Kick", 23, 45), "cross": ("Soccer Pass", 13, 38), "finesse": ("Soccer Pass", 13, 34), "inside": ("Kick Soccerball", 4, 17),
+ACTIONS = {"instep": ("Soccer Penalty Kick", 23, 45), "approach": ("Soccer Penalty Kick", 0, 23), "cross": ("Soccer Pass", 13, 38), "finesse": ("Soccer Pass", 13, 34), "inside": ("Kick Soccerball", 4, 17),
     "receive": ("Receive Soccerball", 25, 47), "control": ("Kneeing Soccerball", 10, 26), "header": ("Header", 13, 36), "slide": ("Soccer Tackle", 18, 82),
     "dive": ("Goalkeeper Diving Save", 20, 102), "stretch": ("goalkeeper diving save", 17, 92), "block": ("goalkeeper body block (3)", 9, 98),
     "catch": ("Goalkeeper Catch", 6, 36), "claim": ("Goalkeeper Catch (1)", 17, 50), "scoop": ("goalkeeper scoop", 13, 58),
@@ -94,7 +94,7 @@ ACTIONS = {"instep": ("Soccer Penalty Kick", 23, 45), "cross": ("Soccer Pass", 1
     "direct": ("Goalkeeper Directing", 0, 230), "place": ("Goalkeeper Placing Ball", 0, 62), "beaten": ("goalkeeper miss", 38, 84), "spin": ("Soccer Spin", 0, 38),
     "throw": ("throw in", 41, 72), "volley": ("strike foward jog", 13, 37), "scissor": ("scissor kick", 18, 82),
     "dance": ("Dancing", 0, 242), "hiphop": ("Hip_Hop_Dancing", 0, 412)}
-KICKS = ("instep", "cross", "finesse", "inside", "receive", "control", "volley", "scissor", "punt")
+KICKS = ("instep", "approach", "cross", "finesse", "inside", "receive", "control", "volley", "scissor", "punt")
 # Two clips played after each other, the second one turned to fit the first.
 JOINED = {"fall": (("soccer trip", 3, 44), ("standing up", 3, 50), 7)}
 STILL = {"idle": "ual Idle_Loop", "guard": "Goalkeeper Idle", "restless": "offensive idle"}
@@ -226,6 +226,7 @@ def main(folders, library, target):
         if name in KICKS:
             near = ankles(rows[min(3, len(rows) - 1)])
             out[name]["leg"] = int(near[1].z < near[0].z)
+    out["approach"]["leg"] = out["instep"]["leg"]   # the same kick, up to the moment the ball is met
     for name, (one, two, over) in JOINED.items():
         rows = join(*[[list(r) for r in raw[k][a:b + 1]] for k, a, b in (one, two)], over)
         for r in rows: r[0] = r[2] = 0.0

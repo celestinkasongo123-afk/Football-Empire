@@ -495,6 +495,25 @@ C0 One. They found the ball in the spring. ^
 R0 Where would you put it?
 C0 Down the middle. Then I'd put myself on a bus. ^
 
+[freekick]
+R0 Would you want to be in that wall?
+C0 I've been in that wall. You cup your hands and you think about your family. ^
+
+C0 Did I ever tell you I took one of these?
+R0 Did it go in?
+C0 It went in a garden. ^
+
+R0 How many has he got in the wall?
+C0 Not enough. It's never enough.
+
+[corner]
+C0 They used to send me up for these. To annoy people.
+R0 And were you any good at it?
+C0 Ah, I was gifted. ^
+
+R0 Who's marking him?
+C0 Everybody's pointing at somebody else. That's how you know it's going well. ^
+
 [sub]
 R0 The board goes up.
 C0 I loved seeing my number. Forty minutes' rest and first to the hot water.

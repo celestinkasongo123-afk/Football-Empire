@@ -759,14 +759,19 @@ func _manager(a,c,p):
 	if spoken:
 		a.paint(872,274,954,340,func(s):
 			Style.icon(s,"talk",Vector2(477,100),110,LIME)
-			Style.prose(s,p.feedback,Rect2(70,190,814,110),34,WHITE,2))
+			Style.prose(s,p.feedback,Rect2(70,180,814,70),30,WHITE,2))
 	else:
 		for i in 2:
-			var b = a.home.tile(a,890,288+i*150,918,128,act.bind(a,Pathway.talk.bind(c,i==0),1))
+			var b = a.home.tile(a,890,282+i*112,918,102,act.bind(a,Pathway.talk.bind(c,i==0),1))
 			b.title = ["ASK FOR MORE MINUTES","COMMIT TO TRAINING"][i]
 			b.note = ["+3 trust with form of 6.8 or better, otherwise −2","+1 trust"][i]
 			b.mark = ["clock","cone"][i]
-			b.px = 44
+			b.px = 38
+	var jobs = a.home.tile(a,890,506,918,102,a.duties_ui.open.bind(a,pathway.bind(a,1)))
+	jobs.title = "SET PIECES"
+	jobs.note = "Ask for penalties, free kicks or corners"
+	jobs.mark = "target"
+	jobs.px = 38
 	a.panel(872,652,954,260,"Playing time agreed","" if r.is_empty() else "Paused on loan" if p.has("loan") else r.status)
 	if r.is_empty():
 		a.home.type(a,"Agree minutes during contract talks to hold the club to them.",900,730,27,900,SOFT)

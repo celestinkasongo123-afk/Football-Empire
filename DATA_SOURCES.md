@@ -205,3 +205,9 @@ Voices of 0.17.0, replaced in 0.18.0:
 - VoxCPM2 by OpenBMB, Apache 2.0: made the two excited samples from the calm synthetic ones, and the laughs.
 - All three ran on the development machine with llama.cpp (MIT). Checks used Whisper base.en through faster-whisper (MIT) wav2vec2-lv-60-espeak-cv-ft by Meta (Apache 2.0) and YAMNet by Google (Apache 2.0). No model is part of the game, only recordings made with them.
 - Rupert, Cormac and everything they say about themselves are invented. No real commentator was imitated or used as a reference. The script was written for this game.
+
+## 0.19.0 set pieces
+
+- The run-up of set-piece takers is the first part of the Mixamo clip "Soccer Penalty Kick" that the kick already used. Only its joint table is stored.
+- 38 new recordings of the commentators (26 lines and five conversations), made with ZONOS3-Mini and Chatterbox Turbo as in 0.18.0. The script was written for this game.
+- Who is good at set pieces follows from the ratings already in the database. Real clubs' actual takers are not recorded.

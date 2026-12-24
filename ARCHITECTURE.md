@@ -237,3 +237,16 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `heard_before` lists conversations by topic and number and is kept in `user://commentary.cfg` with 160 entries. It is not part of a career.
 - `guess` holds Cormac's prediction and `verdict()` compares it with the result.
 - Recording: `tools/voice/script.py` lists every clip, `record.py` makes them with two local speech servers and keeps the best of several takes, `speech.py` talks to the servers and does the checks, `booth.py` gives all takes the same microphone, room and levels by tone, and `bake_voice.py` packs them. `refs/` holds the six voice samples that excited lines are based on.
+
+## 0.19.0 set pieces
+
+- `game/set_pieces.gd` is created by every match as `sets`. `fits()` says whether a foul or corner becomes one (`free`, `wide`, `corner`, `penalty`), `begin()` starts it after the usual delay. While `kind` is set, `match.gd` runs only `tick()`: the clock and the ordinary play rest. Places are written as depth and side for a team attacking +X.
+- `_arrange` gives everybody a place (`places`), a zone to attack (`zones`) or a man to mark (`marks`). `_legal` keeps opponents 9.15 m away. `_keys` reads the taker, `_decide` is the computer, which tries nine curves around the wall and keeps the clearest.
+- `solve()` and `float_to()` find the launch velocity by running the same steps as `move_ball()` until the curve meets the target. `preview()` runs them for the dotted line, so the line is the real path before the taker's error is added.
+- The run-up plays the clip `approach`, the first 23 frames of the penalty recording. The hips of the clip decide where the taker is, so that the foot meets the ball when it leaves. `instep` continues from there.
+- After the kick `follow()` moves the wall (`hop`), sends runners and markers through `errand()`, and `hits_wall()` and `duel()` are asked by `move_ball()`. `brave` is decided once at the kick: the goalkeeper comes for the ball or stays.
+- `view` overrides the match camera in `cameras.gd`. `linger()` hands it back a moment after the kick. `steer()` turns the stick to that camera.
+- `match.gd` has `dip` (extra gravity), `veil` (seconds a goalkeeper sees a shot later) and `crowded` (headers under pressure). `mistimed()` turns lost challenges into fouls, `last_man()` a foul into a red card. The rows of a player have `pens`, `pen_goals` and `free_goals`.
+- `ui/dead_ball.gd` draws marker, path, gauges and buttons over the match.
+- `career/duties.gd` names the takers. The created player keeps `duties` with the club they were given at, `pens`, `pen_goals`, `pen_misses` and `free_goals`; a manager's choice is `legacy.takers`. Older builds ignore all of them. `sets.assign()` receives ids, because substitutions change who stands where.
+- `game/set_piece_drill.gd` is a match that starts the next set piece by itself. The mode is `practice free`, `practice penalty` or `practice corner`.

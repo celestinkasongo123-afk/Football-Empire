@@ -1,5 +1,12 @@
-# Known limitations in 0.18.0
+# Known limitations in 0.19.0
 
+- Offside at free kicks into the box is judged by the usual rule at the moment of the kick. Attackers start level with the last defenders.
+- Runners at set pieces follow one plan with five zones. There are no routines you can design, and markers do not hold or block.
+- Two players in the air do not touch each other. The winner of a duel is decided by height, heading, distance and some luck.
+- After the walk into place everybody starts a few metres from where they should be, so a set piece begins with a cut.
+- Goals from free kicks and penalties are counted in played matches only. Simulated matches do not say how a goal was scored.
+- Throw-ins and free kicks far from goal are taken as before.
+- Shootouts after extra time keep their three directions.
 - The commentators are synthetic voices of invented people. They were checked with speech recognition, sound recognition for names and measurements, not by ear on a PC.
 - Names are recorded on their own and set into the lines, so a small seam can be heard around a name.
 - They know the surnames of players rated 73 or higher at clubs in the career leagues and 78 or higher elsewhere, the game's own surnames and about 500 common ones. Others are left out. Foreign names are close, not perfect. If a surname is shared, the pronunciation follows the best known player.
@@ -80,7 +87,7 @@
 - Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Passes assume the receiver continues their current run. Changing direction after release can leave the ball behind. Pass targets are capped at 64 m. Automatic runner selection can differ from your intended target.
 - Expressions are simple: blinking, effort and a smile. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
-- Teams keep their ends. Restart placement, offside, foul and card rules are simplified. In played matches there are no direct reds or dedicated in-match set-piece controls. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
+- Teams keep their ends. Restart placement, offside, foul and card rules are simplified. Straight reds are only given for bringing down the last man outside the area. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
 - Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, international youth tournaments or external manager job offers.
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.

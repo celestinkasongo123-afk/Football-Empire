@@ -5,6 +5,8 @@ extends Control
 const Style = preload("res://ui/style.gd")
 const KEYS = {"A":"ENTER","B":"ESC","LB":"Q","RB":"E","DPAD":"ARROWS","START":"ESC","VIEW":"C","X":"L"}
 static var pad := false
+## Other names for the keys, for prompts of the match instead of the menus.
+var names := {}
 var items := []
 var detail := ""
 var warn := false
@@ -34,7 +36,7 @@ func _draw():
 		x = 30.0
 	for item in items:
 		for key in item[0].split("+"):
-			x += Style.glyph(self,key if pad else KEYS.get(key,key),Vector2(x,(size.y-h)*.5),h,not pad)+6
+			x += Style.glyph(self,key if pad else names.get(key,KEYS.get(key,key)),Vector2(x,(size.y-h)*.5),h,not pad)+6
 		x += 6
 		x += Style.text(self,item[1],Rect2(x,0,420,size.y),26,Style.WHITE)+34
 	if detail!="":

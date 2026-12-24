@@ -1,13 +1,14 @@
-# Football Empire 0.18.0
+# Football Empire 0.19.0
 
-- Two commentators with characters of their own, about 510 lines, 156 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
+- Free kicks, corners and penalties you aim yourself, with bend, dip and power, a wall that jumps and blocks, runners, markers and duels in the air. Set-piece takers in both careers and a training ground for all of them.
+- Two commentators with characters of their own, about 540 lines, 161 conversations and 2,250 spoken surnames, fitted to score, scorer, derby, table and career. They answer, tease and interrupt each other. Optional captions with names.
 - Recorded crowds, kicks and bounces mixed by the state of the match, with separate volumes for crowd and commentary.
 - 111 derbies with card mosaics, louder stands, head to head records, manager messages, trust, news and milestones.
 - Walk-out from the tunnel with a line-up of both teams, and a player of the match in every game.
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
-- Two-tier stadium bowls with floodlit roof edges, LED ribbons, flags and an animated crowd in club colours. Sunny, Overcast, Rain, Evening and Night conditions. A separate training ground hosts Crossing Practice.
+- Two-tier stadium bowls with floodlit roof edges, LED ribbons, flags and an animated crowd in club colours. Sunny, Overcast, Rain, Evening and Night conditions. A separate training ground hosts the drills.
 - One interface style across every screen, with keyboard or controller hints that follow the last device used, tab switching on Q and E or the bumpers, rendered portraits, a goal card, match timeline and cup brackets.
 
 ## Career and clubs
@@ -124,7 +125,7 @@
 - D-pad and left stick move focus with delayed repeat. A activates the current choice, B goes back and Start pauses live play.
 - Team selection previews the two kits in 3D. Clubs use a reusable palette for shirt colour, trim, shorts, socks and one of six patterns. Kit selection considers the opponent, away status and goalkeeper colours. The scoreboard, radar and substitutions use match colours.
 
-- Home tiles open Player Career, Kick Off, Manager Career and Crossing Practice. The top bar includes Controls, Settings and Exit, and a shortcut continues the latest career. Career cards show the fixture, club crests, the created player's 3D portrait, ratings, news, table and season target.
+- Home tiles open Player Career, Kick Off, Manager Career and the Training ground. The top bar includes Controls, Settings and Exit, and a shortcut continues the latest career. Career cards show the fixture, club crests, the created player's 3D portrait, ratings, news, table and season target.
 - The squad pitch has eleven starter cards and seven reserves. Select a card and move focus to compare player attributes. Manager Career allows compatible starter and reserve swaps.
 - Close-up models use denser faces with blinking and expressions. Match models use lighter heads and lower detail at distance.
 
@@ -139,7 +140,7 @@
 - Movement includes acceleration, fatigue, sprint, shielding, jockeying, first-touch reception and attribute-based speed. On the ball use directional, driven, lofted and through passes, normal, power, chip and finesse shots, headers and volleys. Call for a pass when a teammate has possession.
 - Flight integrates gravity, drag, lateral spin, bounce, ground resistance and post or bar rebounds. Passing and shooting error consider marking pressure, facing, fatigue, attributes and foot preference.
 - AI uses team shape, pressure, runs into space, overlapping fullbacks, turnover response, lane coverage and late score adjustments. Keepers track shots, close space, catch and parry. Defenders tackle standing or sliding.
-- Rules include goals, own goals, throw-ins, goal kicks, corners, offside on reception, fouls, free kicks, penalty placement, cautions and second-yellow dismissals. See BUGS.md for simplifications.
+- Rules include goals, own goals, throw-ins, goal kicks, corners, offside on reception, fouls, free kicks, penalty placement, cautions, second yellows and straight reds for the last man. See BUGS.md for simplifications.
 - Live reports include individual ratings, goals, assists, shots, shots on target, pass accuracy, tackles, interceptions, expected goals and assists and metres covered. The timeline records goals, cards and substitutions.
 - Six adjustable live cameras and a six-second slow-motion replay buffer with three replay angles. Replays restore the field, score and camera without replaying simulation events.
 - Kit details, body scaling, articulated locomotion, head and foot movement, tackling, goalkeeping, aerial actions and celebrations. Stadium details include changing crowd density, dugouts, technical areas, roof trusses, skyline, pitch markings, nets and floodlights. Crowd sound responds to play. Menu, step, ball, whistle, post and save cues are synthesized.

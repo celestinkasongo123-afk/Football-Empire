@@ -24,12 +24,12 @@ const DURATIONS := {
 	"receive": .56, "control": .54, "fall": 2.45, "argue": 1.45,
 	"disappointed": 1.64, "relief": 1.55, "jump": .62, "call": .95,
 	"claim": 1.10, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
-	"stretch": 1.95, "block": 2.10, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
+	"approach": .7667, "stretch": 1.95, "block": 2.10, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
 }
 # Actions played from a recording: clip, end of the blend in and start of the
 # blend out as shares of the action, sideways travel that is kept.
 const TAKES := {
-	"instep":["instep",.09,.46,0.0], "cross":["cross",.09,.46,0.0], "finesse":["finesse",.10,.46,0.0],
+	"instep":["instep",.09,.46,0.0], "approach":["approach",.16,.999,0.0], "cross":["cross",.09,.46,0.0], "finesse":["finesse",.10,.46,0.0],
 	"inside":["inside",.14,.50,0.0], "outside":["inside",.14,.50,0.0],
 	"receive":["receive",.20,.55,0.0], "control":["control",.18,.60,0.0],
 	"volley":["volley",.10,.52,0.0], "scissor":["scissor",.05,.88,0.0], "throw":["throw",.06,.60,0.0],
@@ -177,6 +177,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	reach_height = .6
 	cradle = false
 	overhead = false
+	shielding = false
 	head_turn = 0.0
 	gaze = Vector3.INF
 	tired = 0.0
@@ -447,6 +448,8 @@ func locomotion(on_ball: bool, cautious: bool) -> void:
 var watch := 1.0
 var cradle := false
 var overhead := false	# a throw-in waiting to be taken
+var shielding := false	# standing in a wall
+var shield_weight := 0.0
 var cradle_weight := 0.0
 var aim_yaw := 0.0
 # The ball a goalkeeper stretches for, how much the arms follow it, and how high
@@ -661,6 +664,12 @@ func _look_around(delta: float) -> void:
 
 # Arms close around a ball that a goalkeeper has caught.
 func _carry(delta: float) -> void:
+	shield_weight = move_toward(shield_weight,1.0 if shielding else 0.0,delta*4)
+	if shield_weight > 0 and event == "":
+		# Hands in front, shoulders in, chin down.
+		for i in 2: _aim(i,Vector3(.075,-.27,-.11),Vector3(-.155,-.20,-.13),shield_weight)
+		torso.rotation.x += -.07*shield_weight
+		head.rotation.x += -.05*shield_weight
 	cradle_weight = move_toward(cradle_weight,1.0 if cradle or overhead else 0.0,delta*5)
 	if cradle_weight <= 0 or event != "": return
 	if overhead: Motion.sample(Motion.clip("throw"),0,false,false,blend_b)
@@ -747,7 +756,7 @@ func _perform(t: float) -> void:
 	var w := smoothstep(0,take[1],t)*(1-smoothstep(out,1,t))
 	var flip := lateral > 0 if event in DIVES or event == "spin" else kicking_leg == 0
 	if event == "celebrate": flip = false
-	if kick or event in ["receive","control","scissor"]: flip = clip.leg != kicking_leg
+	if kick or event in ["receive","control","scissor","approach"]: flip = clip.leg != kicking_leg
 	if blend_b.is_empty(): blend_b.resize(Motion.JOINTS)
 	var hips := Motion.sample(clip,t*(clip.count-1),false,flip,blend_b)
 	hips = Vector3(hips.x*take[3]*(1-smoothstep(.62,1,t)),hips.y,0)

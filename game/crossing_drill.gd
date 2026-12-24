@@ -14,6 +14,7 @@ var initial_completed := 0
 var sent := false
 
 func _ready():
+	sets.enabled = false
 	super()
 	next_ball()
 

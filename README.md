@@ -1,6 +1,8 @@
-# Football Empire 0.18.0
+# Football Empire 0.19.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**Set pieces** — Take free kicks, penalties and corners yourself. Aim with the stick or WASD, bend the ball with Q and E, hold Shift for dip, and hold K for power. L crosses it and J plays it short. In Player Career ask your manager for them under Development → Manager → Set pieces. Managers choose the takers under Tactics. The Training ground on the main menu gives you eight tries of each.
 
 **Commentary and crowd** — Rupert and Cormac follow every match, call real players by name, and tease each other when the game is quiet. Settings → Sound → Banter makes them chat less or not at all. In the player creator, Biography → Commentators say picks what they call you. The stands sing, roar and groan with the game. Settings → Sound has the volumes and captions.
 
@@ -66,7 +68,7 @@ Single-player 3D football prototype built with Godot 4.7.2 and GDScript. New gam
 
 On Windows x64 extract the entire release ZIP and launch FootballEmpire.exe. The executable is unsigned. From source run `godot --path .` at the repository root. Use F11 for fullscreen. Navigate with arrows, D-pad or left stick. Enter or A selects. Esc or B goes back. Q and E or the bumpers switch tabs. Button hints at the bottom of each screen follow the device you used last. Start pauses the match. Text entry requires a keyboard.
 
-**Crossing Practice** opens eight plays from alternating wings. Use L or X on the starting spot to cross immediately, or move first to pick your angle. Follow the attack for up to seven seconds. Your teammate can attempt a header or volley. The drill counts completed crosses and goals separately and does not change your career.
+**Crossing** on the Training ground opens eight plays from alternating wings. Use L or X on the starting spot to cross immediately, or move first to pick your angle. Follow the attack for up to seven seconds. Your teammate can attempt a header or volley. The drill counts completed crosses and goals separately and does not change your career.
 
 **Start another career** by choosing Player Career or Manager Career, then the new career button beside your save list. With no saves you go straight to club selection. Pick a league from the grid, cycle the club, then continue. Confirm Start career after creating your player. Cancelling creation leaves your previous career intact. Choose an existing numbered save to continue it.
 

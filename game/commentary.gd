@@ -203,6 +203,10 @@ func _pick(event: String, rows: Array, data: Dictionary) -> Dictionary:
 				text = text.replace("{%s}"%part.trim_suffix("!") if text.contains("{%s}"%part.trim_suffix("!")) else "{%s}"%part,found[2])
 			else: parts.append([part,1.0,0.0])
 		if not parts.is_empty(): fit.append({"parts":parts,"text":text.replace("!!","!").replace("!.","!"),"row":row.text})
+	# Better nothing than a sentence everybody still has in their ear. A goal is different.
+	var said := log.slice(-8)
+	var other := fit.filter(func(f): return f.text not in said or f.text.split(" ").size() <= 4)
+	if not other.is_empty() or not event.begins_with("goal"): fit = other
 	if fit.is_empty(): return {}
 	# Something not said lately, or else whatever was said longest ago.
 	var fresh := fit.filter(func(f): return not recent.has(event+f.row))
@@ -440,6 +444,10 @@ func _state(side: int) -> String:
 	if theirs-ours == 1: return "lead.back"
 	return ""
 
+## A header from the corner that has just been taken.
+func _cornered() -> bool:
+	return game.shot_kind == "header" and game.sets.origin == "corner" and game.sets.since < 4.0
+
 func _goal(i: int) -> void:
 	var side := i/11
 	flush(6)
@@ -451,6 +459,8 @@ func _goal(i: int) -> void:
 	elif star and story.get("first_ever",false) and once("first"): kind = "goal.career"
 	elif star and story.get("first_goal",false) and once("first"): kind = "goal.first"
 	elif game.shot_kind == "penalty": kind = "goal.penalty"
+	elif game.shot_kind == "free kick": kind = "goal.freekick"
+	elif _cornered() and _chance(.75): kind = "goal.corner"
 	elif tally == 2 and _chance(.6): kind = "goal.brace"
 	elif game.shot_kind in ["header","volley","rebound","chip"]: kind = "goal."+game.shot_kind
 	elif game.shot_from > 23: kind = "goal.long"
@@ -466,6 +476,8 @@ func _goal(i: int) -> void:
 	behind[1-side] = behind[1-side] or [game.home,game.away][1-side] < [game.home,game.away][side]
 	var view := "goal.co"
 	if tally == 3: view = "goal.hattrick.co"
+	elif game.shot_kind == "free kick": view = "goal.freekick.co"
+	elif _cornered() and _chance(.6): view = "goal.corner.co"
 	elif game.shot_kind == "header" and _chance(.6): view = "goal.header.co"
 	elif game.shot_from > 23 and _chance(.7): view = "goal.long.co"
 	elif star and _chance(.4): view = "goal.star.co"
@@ -502,7 +514,7 @@ func _on_moment(kind: String, i: int) -> void:
 			behind[side] = behind[side] or [game.home,game.away][side] < [game.home,game.away][1-side]
 		"shot":
 			flush(3)
-			if game.shot_kind == "penalty": return
+			if game.shot_kind in ["penalty","free kick"]: return
 			if game.shot_from < 20 and _chance(.35): chip_in("yell.shot",0.0)
 			if game.shot_kind == "header": speak("header",who,3,0.0,.25)
 			elif _chance(.8): speak("shot.long" if game.shot_from > 23 else "shot.close" if game.shot_from < 13 and _chance(.6) else "shot",who,3,0.0,.25)
@@ -547,7 +559,6 @@ func _on_moment(kind: String, i: int) -> void:
 			speak(kind,who,{"foul":2,"yellow":3,"red":5}[kind],.35,2)
 			if kind == "yellow" and _chance(.5): speak("chat:yellow",{},2,1.0,3)
 			elif kind != "foul" or _chance(.35): speak(kind+".co",{},2,1.2,3)
-			if kind == "foul" and game.ground().dot(game.forward(game.possession) if game.possession >= 0 else Vector3.RIGHT) > 22: speak("freekick",{},1,1.7,2)
 		"penalty":
 			speak("penalty",who,5,.3,2)
 			speak("chat:penalty" if _chance(.4) else "penalty.co",{},3,.8,4)
@@ -555,7 +566,23 @@ func _on_moment(kind: String, i: int) -> void:
 		"offside":
 			speak("offside",who,3,.3,1.5)
 			if _chance(.35): speak("chat:offside",{},1,1.0,2.5)
-		"corner": if _chance(.8): speak("corner",who,2,.3,1.2)
+		"corner":
+			if _chance(.8): speak("corner",who,2,.3,1.2)
+			if _chance(.35): speak("chat:corner",{},1,.9,2.5)
+		"freekick":
+			speak("freekick",who,2,.5,2)
+			speak("chat:freekick" if _chance(.4) else "freekick.co",{},1,1.0,2.5)
+		"freekick.wide": if _chance(.8): speak("freekick.wide",who,2,.5,2)
+		"delivery":
+			flush(3)
+			if _chance(.5): speak("delivery",who,2,.1,.6)
+		"wall":
+			flush(4)
+			speak("wall",who,3,.1,1)
+			if _chance(.6): speak("wall.co",{},2,.9,2.5)
+		"claim": speak("claim",who,2,.2,1)
+		"punch": speak("punch",who,3,.05,.8)
+		"clear": if _chance(.6): speak("clear",who,2,.1,.8)
 		"injury":
 			speak("injury",who,3,.9,3)
 			speak("chat:injury" if _chance(.5) else "injury.co",{},2,1.4,4)

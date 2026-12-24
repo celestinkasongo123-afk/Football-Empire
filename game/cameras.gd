@@ -62,6 +62,16 @@ func update(game, dt: float) -> void:
 
 func _frame(game, dt: float) -> void:
 	var view: Camera3D = game.view
+	if "sets" in game and not game.sets.view.is_empty():
+		# A dead ball has a place of its own to watch it from.
+		var shot: Dictionary = game.sets.view
+		var fresh := _last != "set piece"
+		view.position = shot.at if fresh else view.position.lerp(shot.at,1.0-exp(-5.0*dt))
+		_target = shot.look if fresh else _target.lerp(shot.look,1.0-exp(-5.0*dt))
+		view.look_at(_target)
+		view.fov = shot.fov/sqrt(zoom)
+		_last = "set piece"
+		return
 	var player: Vector3 = game.spot(game.controlled)
 	var ball: Vector3 = game.ball.position
 	var gap := ball - player
