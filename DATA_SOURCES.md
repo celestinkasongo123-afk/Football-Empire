@@ -40,7 +40,7 @@ python3 tools/results.py /tmp/results.sqlite /tmp/results.json
 
 - The 36 fictional clubs, names, position list and seeded squad generation are in `career/career.gd`. The seed is 481516 plus the league index. The original palettes and kit patterns are in game/kits.gd. Nation names are geographic labels. Player ages, nationalities, transfer budgets, attributes and deals are game data. Club IDs follow the fixed club list. Player IDs persist through squad changes and transfers.
 - In-career league results, news, awards, milestones and career records are generated from the selected save. Simulated games assign contributors using position and ability weights, a separate deterministic seed and the user's contributions. Played games use live statistics. Expected goals, match ratings and impact scores are original gameplay estimates without calibration against a professional dataset.
-- Motion, ball panels, stadium, turf, generated crests and trophies come from this project's GDScript. Footballers are covered under 0.9.0 below. The eight audio cues are synthesized in `game/audio.gd`. Six crest exceptions are listed below.
+- Motion, ball panels, stadium, turf, generated crests and trophies come from this project's GDScript. Footballers are covered under 0.9.0 below. Four short audio cues are synthesized in `game/audio.gd`, see 0.17.0 for the recordings. Six crest exceptions are listed below.
 - The four fictional sports illustrations in `art/matchday.png` were generated with OpenAI image generation for this game. They appear as in-game menu artwork. The menu references guided the layout. No reference screenshots or extracted assets are shipped.
 - Barlow Condensed Bold Italic and SemiBold in `art/` are from [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). The SIL Open Font License and copyright notice are in `licenses/BarlowCondensed.txt`.
 - The executable uses the official Godot 4.7.2 Windows x86-64 release template with Compatibility rendering. The engine license and bundled third-party notices are in `licenses/` and in the Windows ZIP.
@@ -181,3 +181,19 @@ Sponsors and kit makers' marks are drawn in code. `ui/flag.gd` uses the flag-ico
 
 - The Soccer Game Pack (52 clips), Dancing and Hip Hop Dancing from Adobe Mixamo (mixamo.com), downloaded by the project owner on 23 December 2026. Used: throw in, scissor kick, strike forward jog, trip, standing up, offensive idle, jogs to the side, back and diagonally, and the goalkeeper's sidestep, dive, body block, scoop, pass, drop kick and miss. Only joint tables for this game's skeleton are in the repository.
 - The knee slide and all personal running styles are original.
+
+## 0.17.0 sound, voices and rivalries
+
+Crowd and ball, cut and mixed by `tools/bake_sound.py`:
+
+- Stadium ambience Benfica - Vitória de Setubal, recorded by Carlos Felgueiras, public domain mark: archive.org/details/aporee_22905_26605. Hum, swell and the roar at a goal.
+- The Stadium of Light, Sunderland, matchday, recorded by grassiman, public domain mark: archive.org/details/aporee_38280_43777. Singing and applause.
+- SSE Library CROWDS and SPORTS, USC Cinema and Sunset Editorial collections, CC0: archive.org/details/SSE_Library_CROWDS and SSE_Library_SPORTS. Football cheers, oohs, applause and a rubber ball that became the kicks.
+- Whistles and the net are synthesised in the same script.
+
+Voices, made by `tools/voice/bake_voice.py`:
+
+- Kokoro-82M by hexgrad, Apache 2.0, in the ONNX version of onnx-community on huggingface.co. The lead is a blend of its voices bm_george and bm_fable, the second voice of bm_lewis and am_michael. No real commentator was imitated or used as a reference. The model is not part of the game, only recordings made with it.
+- espeak-ng turned spelling into sounds on the development machine. It is not part of the game either.
+- The script, the list of common surnames, nicknames and the pronunciation of about 170 famous names were written for this game.
+- `data/rivals.json` was written by hand from general knowledge of football rivalries. The heat from 1 to 3 is a game setting. Head to head results before a career come from data/world.json.

@@ -8,12 +8,12 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"captions":2
 }
 const LENGTHS = [3,6,9,12]
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","captions","stands","voice"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -34,6 +34,10 @@ var grass = 0
 var detail = 0
 var venue = 0
 var weather = 4 # Night: the floodlit bowl is the game at its best.
+var walkout = 0
+var captions = 1	# 0 shows them
+var stands = 80	# volume of the crowd and of the commentary
+var voice = 100
 var warning = ""
 var initial_size = Vector2i.ZERO
 var last_size = -1
@@ -49,7 +53,7 @@ func restore(a):
 			if get(key)<0 or get(key)>=CYCLES[key]:
 				set(key,0)
 		zoom = clampf(zoom,0.75,1.30) if is_finite(zoom) else 1.0
-		volume = clampi(volume,0,100)
+		for key in VOLUMES: set(key,clampi(get(key),0,100))
 		if limit not in [30,60,120,0]:
 			limit = 60
 	apply(a)
@@ -87,6 +91,10 @@ func apply(a):
 		display(a.get_window())
 	AudioServer.set_bus_mute(0,volume==0)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(volume/100.0,0.001)))
+	const Sound = preload("res://game/audio.gd")
+	Sound.level("Crowd",stands/80.0)
+	Sound.level("Pitch",1.0)
+	Sound.level("Voice",voice/140.0)
 	if a.game:
 		a.game.rig.zoom = zoom
 		for part in a.game.get_children():
@@ -95,13 +103,14 @@ func apply(a):
 			elif part.has_method("apply_quality"):
 				part.apply_quality(quality)
 
+const VOLUMES = ["volume","stands","voice"]
 const LIMITS = [30,60,120,0]
 func change(a,key,show=true,by=1):
 	if CYCLES.has(key):
 		set(key,posmod(get(key)+by,CYCLES[key]))
 	match key:
 		"zoom": zoom = snappedf(0.75+0.05*posmod(roundi((zoom-0.75)/0.05)+by,12),0.05)
-		"volume": volume = posmod(volume/20+by,6)*20
+		"volume","stands","voice": set(key,posmod(get(key)/20+by,6)*20)
 		"limit": limit = LIMITS[posmod(LIMITS.find(limit)+by,4)]
 		"fullscreen": fullscreen = not fullscreen
 		"borderless": borderless = not borderless
@@ -121,7 +130,8 @@ func values() -> Dictionary:
 	return {"fullscreen":"On" if fullscreen else "Off","resolution":"Default" if !resolution else "%d × %d"%[size.x,size.y],
 		"borderless":"On" if borderless else "Off","render_scale":"%d%%"%SCALES[render_scale],
 		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off",
-		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"quality":LEVELS[quality],
+		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
+		"walkout":["On","Off"][walkout],"captions":["On","Off"][captions],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
 		"grass":levels[grass],"detail":levels[detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
@@ -130,12 +140,12 @@ func values() -> Dictionary:
 
 ## Number of steps shown as pips, and the current one.
 func count(key) -> int:
-	return CYCLES[key] if CYCLES.has(key) else {"limit":4,"volume":6,"zoom":12}.get(key,2)
+	return CYCLES[key] if CYCLES.has(key) else {"limit":4,"volume":6,"stands":6,"voice":6,"zoom":12}.get(key,2)
 
 func index(key) -> int:
 	match key:
 		"limit": return LIMITS.find(limit)
-		"volume": return volume/20
+		"volume","stands","voice": return get(key)/20
 		"zoom": return roundi((zoom-0.75)/0.05)
 	return int(get(key))
 

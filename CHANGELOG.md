@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.17.0
+
+Commentary
+- Two commentators now follow every match. The first calls the action and names the players on the ball, the second gives an opinion after goals, saves, misses, cards and at half-time.
+- They know the score, who took the lead or came back, hat-tricks, own goals, penalties, a debut, a run of goals, a milestone that is one goal away, a former club, derbies, cup finals, the title race and relegation.
+- Real players are called by their surnames, with foreign names spoken close to how they sound at home. The voices are computer generated.
+- Biography → Commentators say: they use your surname if it is recorded. Otherwise pick one of the recorded names or a nickname, and hear each one as you point at it.
+- Settings → Sound: separate volumes for everything, the crowd and the commentary, and captions.
+
+Sound of the ground
+- Recorded crowds replace the artificial noise. The stands hum, sing after goals and in quiet spells, rise with every attack, roar for the home side, go quiet when the visitors score, groan at a miss and clap a good tackle or a substitution.
+- New kicks that follow the strength of the shot, bounces, the net, and a referee's whistle with one, two or three blasts.
+
+Derbies
+- 111 rivalries, from the North London derby and El Clásico to Fla-Flu and the Old Firm.
+- The home stands hold up a mosaic of cards, the crowd is louder, and the titles show the name of the derby and your record against that club.
+- In Player Career your manager writes to you in the week of a derby. A win lifts trust by up to 3 on top of the usual change, a defeat costs up to 2. The news and your milestones remember it.
+
+Before and after
+- Both teams walk out of the tunnel and line up before the match, with the camera passing along the faces. Press Pass to skip it, or switch it off under Settings → Matchday.
+- Every match has a player of the match, chosen from the ratings with a small bonus for the winning side. Your awards are counted on the Milestones page.
+
 ## 0.16.1
 
 Fewer goals

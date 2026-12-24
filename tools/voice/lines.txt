@@ -1,0 +1,717 @@
+# Commentary script. [event], then: tone (0 calm, 1 lifted, 2 shouting) and the line.
+# {p} player, {p!} player shouted, {c} club, {o} other club, {g} ground, {a} {b} goals of c and o.
+# Events ending in .co belong to the second voice.
+[welcome]
+0 Hello, and welcome to {g}.
+0 We're live from {g}.
+0 Thanks for joining us at {g}.
+0 It's matchday at {g}.
+[welcome.night]
+0 Good evening from {g}.
+0 The floodlights are on at {g}.
+[welcome.rain]
+0 A wet afternoon here at {g}.
+0 The rain is coming down at {g}.
+[welcome.plain]
+0 Hello, and welcome to the match.
+0 Thanks for joining us. We're nearly ready to go.
+0 The players are out, the stage is set.
+[teams]
+0 {c}, against {o}.
+0 {c} are at home to {o}.
+0 {c}, taking on {o}.
+[teams.co]
+0 I'm really looking forward to this one.
+0 This should be a cracking game.
+0 There's a real edge in the air today.
+0 Both managers will want a fast start.
+0 You can feel the anticipation in the stands.
+[derby]
+1 And this is no ordinary game. This is a derby.
+1 Derby day! Form goes out of the window.
+1 There's no love lost between these two.
+1 Two old rivals, ninety minutes, and bragging rights on the line.
+[derby.co]
+0 You don't need to motivate anyone for a game like this.
+0 These are the matches supporters talk about all year.
+0 The first tackle will tell us everything.
+0 You just can't afford to lose this one.
+[derby.north-london]
+1 It's the North London derby! These are the days that matter.
+1 Welcome to the North London derby. Bragging rights are on the line.
+[derby.merseyside]
+1 It's the Merseyside derby! These are the days that matter.
+1 Welcome to the Merseyside derby. Bragging rights are on the line.
+[derby.manchester]
+1 It's the Manchester derby! These are the days that matter.
+1 Welcome to the Manchester derby. Bragging rights are on the line.
+[derby.north-west]
+1 It's the North West derby! These are the days that matter.
+1 Welcome to the North West derby. Bragging rights are on the line.
+[derby.roses]
+1 It's Manchester United against Leeds! These are the days that matter.
+[derby.london]
+1 It's the London derby! These are the days that matter.
+[derby.west-london]
+1 It's the West London derby! These are the days that matter.
+[derby.dockers]
+1 It's the Dockers derby! These are the days that matter.
+1 Welcome to the Dockers derby. Bragging rights are on the line.
+[derby.south-london]
+1 It's the South London derby! These are the days that matter.
+[derby.m23]
+1 It's the M23 derby! These are the days that matter.
+[derby.tyne-wear]
+1 It's the Tyne-Wear derby! These are the days that matter.
+1 Welcome to the Tyne-Wear derby. Bragging rights are on the line.
+[derby.tees-wear]
+1 It's the Tees-Wear derby! These are the days that matter.
+[derby.second-city]
+1 It's the Second City derby! These are the days that matter.
+1 Welcome to the Second City derby. Bragging rights are on the line.
+[derby.black-country]
+1 It's the Black Country derby! These are the days that matter.
+1 Welcome to the Black Country derby. Bragging rights are on the line.
+[derby.east-lancashire]
+1 It's the East Lancashire derby! These are the days that matter.
+1 Welcome to the East Lancashire derby. Bragging rights are on the line.
+[derby.east-midlands]
+1 It's the East Midlands derby! These are the days that matter.
+[derby.south-coast]
+1 It's the South Coast derby! These are the days that matter.
+1 Welcome to the South Coast derby. Bragging rights are on the line.
+[derby.east-anglian]
+1 It's the East Anglian derby! These are the days that matter.
+1 Welcome to the East Anglian derby. Bragging rights are on the line.
+[derby.south-wales]
+1 It's the South Wales derby! These are the days that matter.
+1 Welcome to the South Wales derby. Bragging rights are on the line.
+[derby.severnside]
+1 It's the Severnside derby! These are the days that matter.
+[derby.yorkshire]
+1 It's the Yorkshire derby! These are the days that matter.
+[derby.lancashire]
+1 It's the Lancashire derby! These are the days that matter.
+[derby.title]
+1 Two sides who want the same trophy, and there's no love lost.
+1 These two have fought over titles for years.
+[derby.clasico]
+1 {r}. One of the great fixtures in world football.
+[derby.madrid]
+1 It's the Madrid derby! These are the days that matter.
+1 Welcome to the Madrid derby. Bragging rights are on the line.
+[derby.barcelona]
+1 It's the Barcelona derby! These are the days that matter.
+[derby.seville]
+1 It's the Seville derby! These are the days that matter.
+1 Welcome to the Seville derby. Bragging rights are on the line.
+[derby.basque]
+1 It's the Basque derby! These are the days that matter.
+1 Welcome to the Basque derby. Bragging rights are on the line.
+[derby.galician]
+1 It's the Galician derby! These are the days that matter.
+1 Welcome to the Galician derby. Bragging rights are on the line.
+[derby.valencian]
+1 It's the Valencian derby! These are the days that matter.
+[derby.andalusian]
+1 It's the Andalusian derby! These are the days that matter.
+[derby.klassiker]
+1 {r}. One of the great fixtures in world football.
+[derby.ruhr]
+1 It's the Ruhr derby! These are the days that matter.
+1 Welcome to the Ruhr derby. Bragging rights are on the line.
+[derby.rhine]
+1 It's the Rhine derby! These are the days that matter.
+1 Welcome to the Rhine derby. Bragging rights are on the line.
+[derby.north-german]
+1 It's the northern derby! These are the days that matter.
+1 Welcome to the northern derby. Bragging rights are on the line.
+[derby.rhine-main]
+1 It's the Rhine-Main derby! These are the days that matter.
+[derby.bavarian]
+1 It's the Bavarian derby! These are the days that matter.
+[derby.baden]
+1 It's the Baden-Württemberg derby! These are the days that matter.
+[derby.milan]
+1 It's the Milan derby! These are the days that matter.
+1 Welcome to the Milan derby. Bragging rights are on the line.
+[derby.turin]
+1 It's the Turin derby! These are the days that matter.
+1 Welcome to the Turin derby. Bragging rights are on the line.
+[derby.rome]
+1 It's the Rome derby! These are the days that matter.
+1 Welcome to the Rome derby. Bragging rights are on the line.
+[derby.italy]
+1 It's the Derby d'Italia! These are the days that matter.
+1 Welcome to the Derby d'Italia. Bragging rights are on the line.
+[derby.sun]
+1 It's the Derby of the Sun! These are the days that matter.
+[derby.old-rivals]
+1 These two sets of fans have never got along.
+[derby.emilian]
+1 It's the Emilian derby! These are the days that matter.
+[derby.classique]
+1 {r}. One of the great fixtures in world football.
+[derby.olympic]
+1 It's the clash of the Olympiques! These are the days that matter.
+[derby.paris]
+1 It's the Paris derby! These are the days that matter.
+[derby.north-french]
+1 It's the northern derby! These are the days that matter.
+1 Welcome to the northern derby. Bragging rights are on the line.
+[derby.riviera]
+1 It's the Riviera derby! These are the days that matter.
+[derby.breton]
+1 It's the Breton derby! These are the days that matter.
+[derby.klassieker]
+1 {r}. One of the great fixtures in world football.
+[derby.rotterdam]
+1 It's the Rotterdam derby! These are the days that matter.
+[derby.north-dutch]
+1 It's the northern derby! These are the days that matter.
+[derby.frisian]
+1 It's the Frisian derby! These are the days that matter.
+1 Welcome to the Frisian derby. Bragging rights are on the line.
+[derby.lisbon]
+1 It's the Lisbon derby! These are the days that matter.
+1 Welcome to the Lisbon derby. Bragging rights are on the line.
+[derby.o-classico]
+1 {r}. One of the great fixtures in world football.
+[derby.minho]
+1 It's the Minho derby! These are the days that matter.
+1 Welcome to the Minho derby. Bragging rights are on the line.
+[derby.madeira]
+1 It's the Madeira derby! These are the days that matter.
+[derby.fla-flu]
+1 {r}. One of the great fixtures in world football.
+[derby.rio]
+1 It's the Rio derby! These are the days that matter.
+1 Welcome to the Rio derby. Bragging rights are on the line.
+[derby.paulista]
+1 It's the São Paulo derby! These are the days that matter.
+1 Welcome to the São Paulo derby. Bragging rights are on the line.
+[derby.grenal]
+1 {r}. One of the great fixtures in world football.
+[derby.ba-vi]
+1 It's the Bahia derby! These are the days that matter.
+1 Welcome to the Bahia derby. Bragging rights are on the line.
+[derby.atletiba]
+1 It's the Curitiba derby! These are the days that matter.
+1 Welcome to the Curitiba derby. Bragging rights are on the line.
+[derby.minas]
+1 It's the Minas Gerais derby! These are the days that matter.
+1 Welcome to the Minas Gerais derby. Bragging rights are on the line.
+[derby.old-firm]
+1 It's the Old Firm! These are the days that matter.
+1 Welcome to the Old Firm. Bragging rights are on the line.
+[derby.superclasico]
+1 {r}. One of the great fixtures in world football.
+[derby.istanbul]
+1 It's the Istanbul derby! These are the days that matter.
+1 Welcome to the Istanbul derby. Bragging rights are on the line.
+[derby.cairo]
+1 It's the Cairo derby! These are the days that matter.
+1 Welcome to the Cairo derby. Bragging rights are on the line.
+[final]
+1 It's the final. One match, one trophy.
+1 This is what it's all about. Cup final day!
+[knockout]
+0 It's a knockout tie. Lose, and you're out.
+0 Cup football tonight, and there are no second chances.
+[title]
+1 There's a title race on, and these points are priceless.
+0 The league title could swing on results like this one.
+[drop]
+0 The threat of relegation hangs over this one.
+0 These are nervous times near the bottom of the table.
+[opener]
+0 A brand new season starts right here.
+0 The waiting is over. A new season is about to begin.
+[lastday]
+1 It's the final day of the season.
+[international]
+0 It's international football, and a nation is watching.
+0 There's nothing quite like playing for your country.
+[star]
+0 All eyes will be on {p}.
+0 The one to watch today, {p}.
+0 A big day ahead for {p}.
+[star.form]
+0 In red-hot form, {p}.
+0 Goals in game after game lately for {p}.
+[star.drought]
+0 Still waiting for that next goal, {p}.
+0 It's been a while since the last goal for {p}.
+[star.debut]
+1 And there's a debut today for {p}.
+1 A first ever appearance for {p}.
+[star.return]
+0 Facing a former club today, {p}.
+[star.captain]
+0 Leading the side out, {p}.
+[star.milestone]
+0 Closing in on a big milestone, {p}.
+[star.co]
+0 There's a lot of talent there. I can't wait to see more.
+0 That's a player who can change a game in a second.
+0 The whole stadium knows who to look out for.
+[debut.co]
+0 I remember my own debut. The legs feel like jelly for ten minutes.
+0 Just keep it simple early on, that's the advice.
+[kickoff]
+1 And we're under way!
+1 Here we go, then.
+1 The whistle goes, and we're off!
+0 We're up and running.
+1 It's time to play.
+[secondhalf]
+0 Back under way for the second half.
+0 The second half begins.
+0 Forty-five minutes to settle it.
+[goal]
+2 Goal! What a finish!
+2 It's in! What a goal!
+2 It's there! Brilliant!
+2 Oh, that's brilliant! It's a goal!
+2 Into the back of the net!
+2 Goal! The keeper had no chance!
+2 Beautifully done! What a goal!
+2 {p!} Goal!
+2 {p!} It's in!
+2 {p!} What a finish!
+2 {p!} Takes it superbly!
+2 {p!} Makes no mistake!
+2 {p!} Delivers when it matters!
+[goal.away]
+1 It's a goal. And that has silenced the home crowd.
+1 The visitors have scored!
+1 {p} scores. The home fans can't believe it.
+[goal.header]
+2 Headed in! What a header!
+2 A towering header! Goal!
+2 {p!} Heads it home!
+2 {p!} Rises highest, and it's in!
+[goal.volley]
+2 On the volley! Oh, what a strike!
+2 {p!} On the volley! Sensational!
+[goal.long]
+2 From distance! Oh, that is unbelievable!
+2 From way out! What a hit!
+2 {p!} From long range! Take a bow!
+2 {p!} An absolute rocket!
+[goal.tap]
+2 Tapped in! It couldn't be simpler!
+2 {p!} In the right place at the right time!
+2 {p!} A simple finish!
+[goal.solo]
+2 What a run! What a goal!
+2 {p!} All on their own! Magnificent!
+[goal.rebound]
+2 The rebound falls kindly, and it's in!
+2 {p!} First to the rebound!
+[goal.chip]
+2 Oh, what a chip! Delightful!
+2 {p!} The cheek of it! Over the keeper!
+[goal.finesse]
+2 Curled in! Oh, that's gorgeous!
+2 {p!} Bends it beautifully!
+[goal.penalty]
+2 Scores from the spot!
+2 {p!} Sends the keeper the wrong way!
+2 {p!} No mistake from twelve yards!
+[goal.derby]
+2 A goal in the derby! Listen to that noise!
+2 {p!} A derby goal! They'll never forget this!
+[goal.first]
+2 The first goal for the club! What a moment!
+2 {p!} Off the mark for the club!
+[goal.career]
+2 A first career goal! Remember the name!
+[goal.brace]
+2 That's two for the day!
+2 {p!} Again! That's a second goal!
+[goal.hattrick]
+2 A hat-trick! Sensational!
+2 {p!} The match ball is yours! A hat-trick!
+[goal.haul]
+2 Four goals! This is ridiculous!
+2 {p!} Again! There's just no stopping this!
+[goal.own]
+2 Oh no! It's an own goal!
+2 It's turned into the wrong net!
+[goal.own.co]
+0 You have to feel for the defender there.
+0 That's cruel, but football can be like that.
+[lead.open]
+1 The deadlock is broken.
+1 First blood to {c}.
+1 {c} have the lead.
+1 The opening goal goes to {c}.
+[lead.level]
+2 It's all square again!
+1 We're level!
+1 Back on level terms, {c}.
+[lead.turn]
+2 The comeback is complete!
+2 They've turned it around!
+1 And now it's {c} in front.
+[lead.two]
+1 Two goals in it now.
+1 That's a big cushion for {c}.
+1 {c} are in control here.
+[lead.rout]
+1 It's turning into a rout.
+0 This is becoming a very long day for {o}.
+1 They're running riot out there.
+[lead.back]
+1 A goal back! We've got a game on our hands.
+1 There's hope now for {c}.
+[lead.late]
+2 Is that the winner?
+2 So late in the game! Unbelievable drama!
+2 They've left it late! Oh, what drama!
+[lead.lateequal]
+2 At the death! They're level!
+[goal.co]
+0 That's a wonderful finish. You can't coach that.
+0 The composure in front of goal there is outstanding.
+0 The defending isn't great, but take nothing away from the finish.
+0 Look at the space they were given. You'll get punished every time.
+0 That's what good players do. One chance, one goal.
+0 The keeper will be disappointed, but it's so well struck.
+0 A lovely move from start to finish.
+0 You could see that coming. They've been knocking on the door.
+0 They've switched off at the back, and that's the price you pay.
+[goal.header.co]
+0 The timing of the jump is perfect. Great technique.
+0 You just can't lose your marker like that in the box.
+[goal.long.co]
+0 Sometimes you just have to hit it. What a strike that is.
+0 No keeper in the world is stopping that.
+[goal.pass.co]
+0 And don't forget the pass. It's an inch-perfect ball.
+0 Great vision to pick that out. That's half the goal.
+[goal.star.co]
+0 What a talent. The fans here absolutely love it.
+0 That's a big-game player right there.
+0 You're watching someone special here, I promise you.
+[goal.hattrick.co]
+0 Three goals! That's a day you never forget.
+[score]
+0 {c}, {a}. {o}, {b}.
+[shot]
+2 Shoots!
+2 Has a go!
+2 Goes for goal!
+1 Tries a shot!
+2 {p!} Shoots!
+2 {p!} Goes for it!
+[shot.long]
+2 From distance!
+1 Lets fly from range!
+[shot.close]
+2 Must score!
+2 A big chance here!
+2 {p!} Is through!
+2 Only the keeper to beat!
+[save]
+1 Good save.
+1 Saved by the goalkeeper.
+1 The keeper gets down well.
+1 It's kept out!
+1 {p}, with the save.
+[save.big]
+2 Oh, what a save!
+2 Brilliant goalkeeping!
+2 A stunning save!
+2 How did the keeper reach that?
+2 Fingertips! What a stop!
+[save.easy]
+0 Straight at the keeper.
+0 Comfortable for the goalkeeper.
+0 No trouble at all for the keeper.
+0 Gathered safely.
+[save.co]
+0 That's a save worth as much as a goal.
+0 The reflexes there are incredible.
+0 Great positioning. The keeper made that look easy.
+0 You have to put that away. But it is a very good save.
+[miss.wide]
+1 Wide!
+1 It's just wide!
+1 Drifts past the post.
+0 Off target.
+0 That one never troubled the keeper.
+1 Oh, so close!
+[miss.over]
+1 Over the bar!
+1 It's just over.
+0 High, and not very handsome.
+0 Into the stands.
+[miss.close]
+2 Oh, how did that stay out?
+2 What a miss! That was a glorious chance!
+1 That has to go in. It really has to.
+[miss.co]
+0 Leaning back, and there's only one place that's going.
+0 There was more time than it looked. Just take a touch.
+0 That's a big chance gone. You don't get many of those.
+0 Good idea, but the execution let it down.
+0 At least hit the target. Make the keeper work.
+[post]
+2 Off the post!
+2 It hits the woodwork!
+2 The frame of the goal saves them!
+[post.co]
+0 An inch the other way and we're all on our feet.
+0 The keeper was beaten all ends up there.
+[block]
+1 Blocked!
+1 A brave block.
+1 Somebody gets a body in the way.
+[through]
+1 That's a lovely ball through!
+1 Oh, that's a clever pass.
+1 They're in behind!
+1 What a ball that is!
+1 Splits the defence wide open!
+[cross]
+1 Here comes the cross.
+1 Swung in towards the middle.
+1 It's a dangerous ball into the box.
+[header]
+1 Gets a head on it!
+[break]
+1 They can break here.
+1 It's a counter-attack, and they've got numbers.
+1 They're coming forward at pace.
+[skill]
+1 Oh, that's lovely footwork!
+1 Beautiful skill!
+1 Leaves the defender for dead!
+1 {p}. Dancing past the challenge.
+[run]
+0 Driving forward now, {p}.
+0 Still going, {p}.
+1 This is a terrific run.
+[box]
+1 Into the penalty area now.
+1 This looks dangerous.
+[tackle]
+0 Good tackle.
+1 That's a superb challenge!
+0 Strong in the tackle, {p}.
+0 Wins it back cleanly.
+0 Great work defensively from {p}.
+[tackle.slide]
+1 Slides in, and gets the ball!
+1 What a sliding challenge that is!
+1 Oh, brave! And perfectly timed.
+[intercept]
+0 Read all the way by {p}.
+0 Cut out.
+0 It's given away.
+0 That's a loose pass.
+0 Intercepted by {p}.
+[tackle.co]
+0 Perfect timing. If you miss that, it's a foul.
+0 The fans love a tackle like that as much as a goal.
+[touch]
+0 {p}.
+0 {p}.
+0 {p}.
+0 Here's {p}.
+0 On the ball, {p}.
+0 Nicely taken by {p}.
+0 Out to {p}.
+0 Finds {p}.
+0 Now, {p}.
+[pass2]
+0 {p}, to {q}.
+0 {p}, looking for {q}.
+0 {p}. Finds {q}.
+[spell]
+0 Patient football from {c}.
+0 {c}, keeping it nicely.
+0 It's all {c} at the moment.
+0 They're passing it around with real confidence.
+0 The other side can't get near the ball right now.
+[spell.co]
+0 They're making the pitch look huge at the moment.
+0 This is good, patient stuff. Just waiting for the gap.
+0 At some point you have to turn that possession into chances.
+[press.co]
+0 Look at the press. They don't give you a second on the ball.
+0 They're hunting in packs out there. It must be exhausting.
+[parked.co]
+0 They've got ten players behind the ball. It's going to take something special.
+0 It's not pretty, but it's very well organised.
+[foul]
+0 Free kick given.
+0 The referee blows for a foul.
+0 That's a foul. No complaints.
+0 A bit late with the challenge, {p}.
+[foul.co]
+0 It's clumsy more than anything.
+0 I think the referee has got that right.
+0 You can't dive in like that.
+[yellow]
+1 And that's a yellow card.
+0 Into the book goes {p}.
+0 The referee reaches for the pocket. It's yellow.
+[yellow.co]
+0 That's a silly booking. Now it's walking on eggshells.
+0 No arguments with the yellow card for me.
+[red]
+2 It's a red card! Off you go!
+2 Red card! They're down to ten!
+1 And that's the end of the match for {p}.
+[red.co]
+0 That changes everything. It's a long way back with ten.
+[penalty]
+2 Penalty! The referee points to the spot!
+2 It's a penalty! No hesitation!
+[penalty.co]
+0 It's a rash challenge. You can't do that in the box.
+0 Now it's all about nerve.
+[penalty.wait]
+0 From twelve yards, {p}.
+0 Here's the run-up.
+[penalty.saved]
+2 Saved! The penalty is saved!
+2 The keeper's guessed right! What a save!
+[penalty.missed]
+2 The penalty is missed! Unbelievable!
+[freekick]
+0 A free kick in a useful position.
+0 This could be a chance to shoot.
+[corner]
+0 It's a corner.
+0 Corner kick to {c}.
+0 The big players are coming up for this one.
+[offside]
+0 The flag is up. Offside.
+0 Just went a fraction too early.
+0 Offside. That's a good line from the defence.
+[injury]
+0 That looks painful.
+0 There's a player down, and this might be a problem.
+[injury.co]
+0 Nobody likes to see that. Let's hope it's not serious.
+[sub]
+0 There's a change for {c}.
+0 A substitution now for {c}.
+[sub.on]
+0 On comes {p}.
+[sub.star]
+1 And here's a player the fans want to see. On comes {p}.
+0 Getting ready on the touchline, {p}.
+[sub.co]
+0 Fresh legs. They could really do with them.
+0 The manager's seen something and is changing it.
+[quarter]
+0 We're into the final quarter of an hour.
+0 Fifteen minutes to go.
+[ten]
+0 Ten minutes left on the clock.
+[five]
+1 Five minutes to go!
+1 Into the last five minutes.
+[added]
+1 We're into added time.
+1 Not long to go now!
+[added.close]
+1 One goal in it, and time is running out!
+1 It's still level! Who wants it more?
+[late.co]
+0 Tired legs, tired minds. This is when mistakes happen.
+0 You've got to throw everything forward now.
+0 Just see it out. Keep the ball in the corner.
+[tired]
+0 Looking a bit leggy now, {p}.
+[tired.co]
+0 You can see how much running went into that first hour.
+[goalless]
+0 Still goalless here.
+0 No goals yet, but it isn't for the want of trying.
+[close.co]
+0 There's nothing between these two sides.
+0 The next goal is going to be huge.
+[replay.goal]
+0 Let's enjoy that one again.
+0 And here's the goal once more.
+[halftime]
+0 That's half-time.
+0 And there's the whistle for half-time.
+[halftime.co]
+0 It's been a really good half of football.
+0 They'll both have plenty to talk about in the dressing room.
+0 It needs a spark, that. Let's hope for more after the break.
+[fulltime]
+1 And there's the final whistle!
+1 It's all over!
+1 That's it! Full time!
+[fulltime.win]
+1 The points go to {c}.
+1 A big win for {c}.
+1 It's a victory for {c}.
+[fulltime.draw]
+0 It ends all square.
+0 The points are shared.
+[fulltime.rout]
+1 A thumping win for {c}!
+1 A day to remember for {c}, and one to forget for {o}.
+[fulltime.derby]
+2 The derby belongs to {c}!
+1 The bragging rights belong to {c}.
+[fulltime.final]
+2 They've won the cup! What scenes!
+2 The trophy goes to {c}!
+[fulltime.upset]
+2 What an upset! Nobody saw that coming!
+[fulltime.co]
+0 They deserved that. They wanted it more all over the pitch.
+0 A really entertaining game. The fans got their money's worth.
+0 A few tired bodies in that dressing room tonight.
+0 It could have gone either way, to be honest.
+[motm]
+0 And the player of the match, {p}.
+0 The award for player of the match goes to {p}.
+[motm.co]
+0 No arguments from me. Outstanding from start to finish.
+0 That's the best performance I've seen in a while.
+[star.good.co]
+0 That's a top performance so far. Everything is coming off.
+0 The number of times that player has made the right decision today is remarkable.
+[star.bad.co]
+0 It's just not happening today. It might be time to keep it simple.
+0 Head up. Every player has days like this.
+[rain.co]
+0 The surface is quick with all this rain. The ball just skids on.
+[night.co]
+0 I love football under the lights. There's nothing better.
+[sun.co]
+0 What a beautiful day for football.
+[crowd.co]
+0 Listen to this crowd. You can hardly hear yourself think.
+0 The noise is unbelievable today.
+[shootout]
+1 It's going to penalties!
+[shootout.score]
+1 Scores!
+1 No mistake!
+1 Tucked away.
+[shootout.save]
+2 Saved!
+2 It's kept out!
+[shootout.miss]
+2 Missed!
+2 Oh, it's wide!
+[milestone]
+1 And that's another landmark goal in a remarkable career.
+[title.won]
+2 They are the champions!
+[replay]
+0 Let's have another look at that.
+0 Here it is again.
+0 Watch this.

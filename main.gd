@@ -229,6 +229,8 @@ func lineup_row(p,kit,x,y,w,callback,value,kind="rating",h=54):
 func follow_faces(node):
 	faces.ready_for.connect(node.queue_redraw.unbind(1))
 
+# Pages during which the commentators keep talking.
+const MATCH_PAGES = ["match","replay","preview","walkout","lineups","wardrobe","kick","shootout","result","report"]
 const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
 
 ## Recolours the interface for a league, a tournament or, when empty, the house.
@@ -469,7 +471,13 @@ func start_game(mode,show_intro=false,fixture={}):
 			ChallengeUI.Rules.start(game.stats[9],career.squad()[9].position)
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
-	if show_intro: preview_match()
+	walkout.places = []
+	story = matchday.story(self)
+	game.box.story = story
+	game.audio.host = game.get_meta("host_side",0)
+	game.audio.derby = story.get("heat",0)>=2 or story.get("stakes","") in ["final","title"]
+	game.audio.size = clampf(game.get_child(0).attendance/14000.0,.12,1.0)
+	if show_intro: matchday.arrive(self)
 	else: hud()
 
 func drill_results(completed,scored):
@@ -479,6 +487,9 @@ func retry_drill():
 	game.queue_free()
 	start_game("practice")
 
+var story := {}	# what this match is about, see matchday.story
+var caption
+var walkout = preload("res://ui/walkout.gd").new()
 var match_angle := 0
 var tour_time := 0.0
 var tour_button: Button
@@ -525,6 +536,10 @@ func hud():
 
 func _process(delta):
 	if page=="preview": matchday.tour(self,delta)
+	if page=="walkout":
+		walkout.tick(self,delta)
+		return
+	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES
 	if page=="kick":
 		shootout.tick(self,delta)
 		return
@@ -557,6 +572,10 @@ func _input(event):
 	if pad.handle(self,event):
 		get_viewport().set_input_as_handled()
 		return
+	if page=="walkout" and walkout.clock>.4 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pass_ball")):
+		walkout.finish(self)
+		get_viewport().set_input_as_handled()
+		return
 	var back = event is InputEventJoypadButton and event.button_index==JOY_BUTTON_B and event.pressed and page!="match"
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_F11:
 		options.change(self,"fullscreen",page=="settings")
@@ -566,6 +585,7 @@ func _input(event):
 				if event.is_action_pressed("pause_game"):
 					pause()
 			"pause": hud()
+			"walkout": walkout.finish(self)
 			"preview","practice_results": leave()
 			"lineups","wardrobe": preview_match()
 			"guide":
@@ -655,6 +675,8 @@ func leave():
 func _penalties():
 	shootout = preload("res://game/shootout.gd").new()
 	shootout.setup(game)
+	game.box.flush()
+	game.box.speak("shootout",{},5,.4,4)
 	shootout.panel(self)
 
 var growth := 0.0	# overall gained in the last match
@@ -836,6 +858,7 @@ func show_chance(delta) -> bool:
 	if not game.rig.start_replay(game,shown,passes): return false
 	automatic = true
 	reel_age = 0.0
+	if shown.kind!="goal" or randf()<.4: game.box.speak("replay.goal" if shown.kind=="goal" else "replay",{},1,.3,2.5)
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	matchday.replay(self,shown)
 	return true

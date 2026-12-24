@@ -1,4 +1,9 @@
-# Football Empire 0.16.1
+# Football Empire 0.17.0
+
+- Two computer-voiced commentators with about 500 lines and 2,700 spoken surnames, fitted to score, scorer, derby, table and career. Optional captions.
+- Recorded crowds, kicks and bounces mixed by the state of the match, with separate volumes for crowd and commentary.
+- 111 derbies with card mosaics, louder stands, head to head records, manager messages, trust, news and milestones.
+- Walk-out from the tunnel with a line-up of both teams, and a player of the match in every game.
 
 - Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.

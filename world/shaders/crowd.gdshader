@@ -8,6 +8,11 @@ uniform float clock = 0.;
 uniform float excitement = 0.;
 uniform vec3 light : source_color = vec3(1.);
 uniform float power = 1.;
+// A mosaic of cards held up before big matches.
+uniform float cards = 0.;
+uniform vec3 card_a : source_color = vec3(1.);
+uniform vec3 card_b : source_color = vec3(1.);
+varying flat vec4 card;
 varying flat vec2 cell;
 varying vec3 tint;
 
@@ -29,10 +34,17 @@ void vertex() {
 	vec3 world = feet+side*(VERTEX.x*size*mirror+sway)+rise*(VERTEX.y*size+hop);
 	VERTEX = (inverse(MODEL_MATRIX)*vec4(world,1.)).xyz;
 	tint = COLOR.rgb;
+	float along = abs(feet.x) > 54. ? feet.z : feet.x;
+	float stripe = step(.5,fract(along/9.+.25));
+	float middle = step(abs(along),11.)*step(abs(feet.y-7.),2.6);
+	card = vec4(mix(card_a,card_b,mix(stripe,1.-stripe,middle)),step(INSTANCE_CUSTOM.w*.92+.02,cards));
 	COLOR = vec4(light*power*INSTANCE_CUSTOM.z,1.);
 }
 
 void fragment() {
+	if (card.a > .5 && abs(UV.x-.5) < .34 && UV.y > .52 && UV.y < .86) {
+		ALBEDO = card.rgb*COLOR.rgb*(.86+.14*smoothstep(.52,.86,UV.y));
+	} else {
 	vec2 inside = clamp(vec2(UV.x,1.-UV.y),vec2(.008),vec2(.992));
 	vec2 at = (cell+inside)/vec2(8.,8.);
 	vec4 body = texture(atlas,at);
@@ -42,4 +54,5 @@ void fragment() {
 	float cloth = texture(shirts,at+vec2(0.,.5)).r;
 	vec3 tone = body.rgb+tint*cloth*cloth*1.25;
 	ALBEDO = tone*COLOR.rgb*(.55+.45*smoothstep(.0,.5,UV.y));
+	}
 }

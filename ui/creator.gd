@@ -6,6 +6,7 @@ const Style = preload("res://ui/style.gd")
 const Look = preload("res://world/athlete_look.gd")
 const Flag = preload("res://ui/flag.gd")
 const Development = preload("res://career/development.gd")
+const Commentary = preload("res://game/commentary.gd")
 static var LIME: Color:
 	get: return Style.LIME
 const WHITE = Style.WHITE
@@ -17,10 +18,10 @@ const SLIDERS = ["Face width","Face fullness","Forehead","Brow height","Brow ang
 const AREAS = [["Head",[0,1,2,14,15]],["Eyes",[5,6,7,8,3,4]],["Nose",[9,10,11,12,13]],["Mouth",[16,17,18,19]],["Jaw",[20,21,22]],["Ears",[23,24]]]
 const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_ink"]],["SHAPE",["area"]],
 	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","arm_ink","foot","style","celebration"]],
-	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","age","roll","nation"]]]
+	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","age","roll","nation","called"]]]
 # Where the camera goes for each option.
 const SHOTS = {"height_cm":"body","weight_kg":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
-	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body"}
+	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body","called":"head"}
 const BODY_ONLY = ["position","age","roll","nation","foot"]
 # Pictures on the tiles of the chooser. Rows without one show words or numbers.
 const PICTURES = {"shade":"head","look":"face","eyes":"eyes","brows":"eyes","lines":"face","neck_ink":"neck","arm_ink":"arms","cut":"head","hair_colour":"head","tips":"head",
@@ -81,13 +82,14 @@ func options(id: String) -> Array:
 		"age": return range(Development.YOUNGEST,Development.YOUNGEST+Development.AGES.size())
 		"roll": return ["Roll again"]
 		"nation": return nations()
+		"called": return called()
 	return []
 
 const LABELS = {"shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrows","lines":"Lines","freckles":"Freckles","neck_ink":"Neck tattoo","arm_ink":"Arm tattoos","area":"Part of the face",
 	"cut":"Hair","hair_colour":"Hair colour","tips":"Tips","recede":"Hairline","beard":"Facial hair","beard_colour":"Beard colour",
 	"height_cm":"Height","weight_kg":"Weight","foot":"Foot","style":"Play style","celebration":"Celebration","shirt":"Shirt number",
 	"print_name":"Name on shirt","sleeves":"Sleeves","wrist":"Wrist","headband":"Headband","boot_tone":"Boots","boot_accent":"Boot details",
-	"position":"Position","age":"Age","roll":"Overall","nation":"Nation"}
+	"position":"Position","age":"Age","roll":"Overall","nation":"Nation","called":"Commentators say"}
 
 static var countries := []
 static func nations() -> Array:
@@ -95,6 +97,18 @@ static func nations() -> Array:
 		countries = Flag.FLAGS.keys().filter(func(country): return country not in Flag.ALIAS)
 		countries.sort()
 	return countries
+
+## Names the commentators can say. The first entry follows the name above.
+static var recorded := []
+static func called() -> Array:
+	if recorded.is_empty(): recorded = ["Your surname"]+Commentary.names().map(func(word): return word.capitalize() if not "'" in word else word.left(1).to_upper()+word.substr(1))
+	return recorded
+
+## What they will say for the name as it stands, or nothing if it is not recorded.
+func _heard() -> String:
+	if value.called>0: return Commentary.names()[value.called-1]
+	var word = Commentary.key(name_field.text if is_instance_valid(name_field) and app.page=="profile" else name_draft)
+	return word if Commentary.knows(word) else ""
 
 # ---- opening and saving ----
 
@@ -114,7 +128,7 @@ func open(a,new_player=false):
 		"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
 		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),"neck_ink":int(p.get("neck_ink",0)),"arm_ink":int(p.get("arm_ink",0)),
 		"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
-		"position":maxi(0,Development.POSITIONS.find(p.position)),"age":(18 if new_player else int(p.age))-Development.YOUNGEST,"roll":0,"nation":maxi(0,nations().find(p.nation))}
+		"position":maxi(0,Development.POSITIONS.find(p.position)),"age":(18 if new_player else int(p.age))-Development.YOUNGEST,"roll":0,"nation":maxi(0,nations().find(p.nation)),"called":Commentary.names().find(p.get("called",""))+1}
 	if value.beard==1: value.beard = 0
 	for id in value: value[id] = clampi(value[id],0,options(id).size()-1)
 	pulls = p.get("pulls",[]).duplicate()
@@ -152,6 +166,8 @@ func save():
 	for id in ["tips","beard_colour"]:
 		if p[id]<0: p.erase(id)
 	p.birthplace = place_draft.strip_edges()
+	if value.called>0: p.called = Commentary.names()[value.called-1]
+	else: p.erase("called")
 	career.customize(name_draft,Look.SHADE_TONES[value.shade],OLD_HAIR[value.cut],mini(value.boot_tone,3),value.style)
 	app.hub()
 
@@ -181,7 +197,7 @@ func choose(id: String):
 		words = allowed.map(func(i): return words[i])
 	var pictured = PICTURES.has(id)
 	var size = Vector2(212,236) if pictured else Vector2(142,86) if numbers else Vector2(280,92)
-	var note = {"nation":"%d countries. You can play for the one you pick."%list.size(),"age":"Older players start with a higher overall.","shirt":"Numbers 1 to 99."}.get(id,"%d choices"%allowed.size())
+	var note = {"nation":"%d countries. You can play for the one you pick."%list.size(),"age":"Older players start with a higher overall.","shirt":"Numbers 1 to 99.","called":"Type a few letters. You hear each one you point at."}.get(id,"%d choices"%allowed.size())
 	app.picker.open(app,{"title":LABELS[id],"note":note,"words":words,"at":maxi(0,allowed.find(before)),"tile":size,"plain":numbers,
 		"figure":func(window):
 			var at = window.FIGURE
@@ -199,7 +215,8 @@ func choose(id: String):
 			value[id] = allowed[i]
 			if id=="age": overall = Development.roll(age())
 			_dress()
-			if id=="celebration": preview.celebrate(),
+			if id=="celebration": preview.celebrate()
+			if id=="called" and _heard()!="": Commentary.sample(app,_heard()),
 		"done":func(i):
 			value[id] = before if i<0 else allowed[i]
 			if id=="age" and i>=0: _roll()
@@ -259,6 +276,7 @@ func step(id: String, by := 1):
 			return
 		if id in ["age","roll"]: _roll()
 		if id=="shirt" and is_instance_valid(number_field): number_field.text = str(value.shirt+1)
+		if id=="called" and _heard()!="": Commentary.sample(app,_heard())
 	refresh()
 
 ## A new overall for the chosen age, different from the last one if possible.
@@ -317,7 +335,9 @@ func draw(open_tab: int, focus_id := ""):
 	number_field.max_length = 2
 	number_field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	number_field.text_changed.connect(_typed_number)
-	name_field.text_changed.connect(func(_text): card.queue_redraw())
+	name_field.text_changed.connect(func(_text):
+		card.queue_redraw()
+		if rows.has("called"): rows.called.queue_redraw())
 	name_field.text_submitted.connect(func(_text): place_field.grab_focus())
 	place_field.text_submitted.connect(func(_text): number_field.grab_focus())
 	number_field.text_submitted.connect(func(_text): _first().grab_focus())
@@ -382,6 +402,7 @@ func shown(id: String) -> String:
 	if id.begins_with("pull"): return "%+d"%roundi(pulls[int(id.trim_prefix("pull"))]*10)
 	if id=="age": return str(age())
 	if id=="roll": return "%d   •   roll again"%overall if fresh else str(overall)
+	if id=="called" and value.called==0: return "Your surname" if _heard()!="" else "No name   •   pick one"
 	return str(options(id)[value[id]])
 
 func refresh():

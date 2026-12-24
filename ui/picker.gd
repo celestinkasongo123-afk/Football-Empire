@@ -18,6 +18,7 @@ const WINDOW := Rect2(56,34,1808,962)
 const FIGURE := Rect2(1312,58,530,914)
 # More choices than this get a search field.
 const MANY := 40
+const MOST := 320
 
 var app
 var spec := {}
@@ -92,7 +93,10 @@ func fill() -> void:
 			child.queue_free()
 	tiles.clear()
 	var wanted := "" if field == null else plain(field.text)
-	var hits := range(spec.words.size()).filter(func(i): return wanted == "" or wanted in plain(str(spec.words[i])))
+	var all := range(spec.words.size()).filter(func(i): return wanted == "" or wanted in plain(str(spec.words[i])))
+	# Very long lists show their beginning until the search narrows them down.
+	var hits := all.slice(0,MOST)
+	if all.size() > MOST and wanted == "" and spec.at >= MOST: hits.push_front(spec.at)
 	var size: Vector2 = spec.tile
 	var room := box.size.x-34
 	var columns := maxi(1,int((room+12)/(size.x+12)))

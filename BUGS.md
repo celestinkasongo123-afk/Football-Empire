@@ -1,4 +1,11 @@
-# Known limitations in 0.16.1
+# Known limitations in 0.17.0
+
+- The commentators are synthetic voices. They were checked with speech recognition and measurements, not by ear on a PC. Raised voices are made by lifting the pitch of calm ones and can sound a little artificial.
+- They know the surnames of players rated 73 or higher at the start, the game's own surnames and about 500 common ones. Others are left out or described without a name. Foreign names are close, not perfect. If a player's surname is shared, the pronunciation follows the best known one.
+- They speak English only and avoid he and she.
+- The crowd sings without words you can make out. There are no club songs.
+- Derbies in the U18 league and the national cup have the titles, sound and card display but do not change trust.
+- Head to head records in a career begin with this version. Before the first league meeting the titles show real results since 2023 where the database has them.
 
 - The number of goals was balanced with a scripted player and between computer teams. How many you score depends on how you play, and the Goals setting is there to adjust it. Results still vary: single matches with six or seven goals happen.
 - Standing tackles, jockeying, gestures and the knee slide are still posed by code.
@@ -75,4 +82,4 @@
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.
-- No voice commentary, recorded chants, motion capture, licensed clubs or cinematic trophy ceremony. The in-game awards screen presents results and shortlists.
+- No cinematic trophy ceremony. The in-game awards screen presents results and shortlists.

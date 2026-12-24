@@ -883,7 +883,7 @@ func _milestones(a,c,p,page):
 		Style.text(s,fame,Rect2(28,0,504,220),220,LIME,true)
 		Style.meter(s,Rect2(28,236,504,20),fame/100.0)
 		Style.text(s,"Helps your agent in wage talks",Rect2(29,266,500,36),25,SOFT))
-	a.stats(122,622,510,264,[["League matches",row.get("apps",0)],["Goals",row.get("goals",0)],["Assists",row.get("assists",0)],["Awards",row.get("awards",0),Style.GOLD]],2)
+	a.stats(122,622,510,264,[["League matches",row.get("apps",0)],["Goals",row.get("goals",0)],["Assists",row.get("assists",0)],["Player of the match",p.get("motm",0),Style.GOLD]],2)
 	var log = p.get("journal",[])
 	a.panel(672,214,1154,698,"Milestones","%d so far"%log.size())
 	if log.is_empty():

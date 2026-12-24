@@ -32,6 +32,14 @@ var highlight_span := 0.0	# seconds between the shot and the end of the scene
 var last_shot := -1
 
 signal scene_ready(kind: String, span: float)
+## Something worth hearing about: kind and the player it belongs to. Sound and
+## commentary listen, nothing in the match depends on them.
+signal moment(kind: String, i: int)
+var shot_kind := ""
+var shot_from := 0.0	# metres to goal when the last shot was struck
+var carried_from := Vector3.ZERO	# where the carrier got the ball
+var solo := 0.0
+var parried := 99.0	# seconds since the last save
 var beyond := -1.0	# seconds a narrow miss keeps flying before the goal kick
 var missed := false
 
@@ -52,6 +60,7 @@ const RADIUS = 0.11
 var duration_seconds := 180.0
 
 var audio = preload("res://game/audio.gd").new()
+var box = preload("res://game/commentary.gd").new()
 var flagged: Array[int] = []
 var exempt := false
 var lineup: Array = []
@@ -189,6 +198,18 @@ func performance(i: int):
 		value -= (away if i == 0 else home) * 0.2
 	row.rating = snappedf(clampf(value,1,10),0.1)
 
+## Player of the match. A win counts for something, so does staying on.
+func best() -> int:
+	var pick := 0
+	var top := -1.0
+	for i in 22:
+		var won := (home > away) if i < 11 else (away > home)
+		var value: float = stats[i].rating+(0.45 if won else 0.0)+minf(0.0,(int(stats[i].minutes)-60)*0.01)
+		if value > top:
+			top = value
+			pick = i
+	return pick
+
 func record_event(kind: String, i: int):
 	incidents.append({"kind":kind, "player":i, "minute":ceili(minute), "second_half":second_half})
 	if lineup.size()==22:
@@ -214,6 +235,7 @@ func spin_move(i: int) -> void:
 	skill_by = i
 	skill_time = 0.72
 	skill_rest = 2.6
+	moment.emit("skill",i)
 	var rival := nearest(1-i/11,ground())
 	var side := 1.0
 	if rival >= 0: side = -1.0 if players[i].basis.x.dot(spot(rival)-spot(i)) > 0 else 1.0
@@ -427,8 +449,17 @@ func _ready():
 	add_child(spot_ring)
 	add_child(view)
 	view.current = true
+	add_child(box)
 	kickoff(0)
 	update_camera(1.0)
+
+## The first whistle, once the players are ready and the titles are gone.
+var opened := false
+func open_play() -> void:
+	if opened: return
+	opened = true
+	audio.cue("whistle")
+	moment.emit("kickoff",possession)
 
 func forward(i: int) -> Vector3:
 	return Vector3.RIGHT if i < 11 else Vector3.LEFT
@@ -494,7 +525,9 @@ func kickoff(team: int):
 	loose_by = -1
 	give(taker, Vector3.ZERO)
 	say("Kick off")
-	audio.cue("whistle")
+	if opened:
+		audio.cue("whistle")
+		moment.emit("kickoff",taker)
 
 func give(i: int, point: Vector3):
 	beyond = -1.0
@@ -511,8 +544,10 @@ func give(i: int, point: Vector3):
 			if possession >= 0:
 				stats[i].tackles += 1
 				stats[last_touch].losses += 1
+				moment.emit("tackle",i)
 			elif target >= 0:
 				stats[i].interceptions += 1
+				if shot_age < 0: moment.emit("intercept",i)
 		elif target >= 0:
 			stats[last_touch].completed += 1
 			gesture(i,"control" if lofted else "receive")
@@ -529,6 +564,7 @@ func give(i: int, point: Vector3):
 	previous = last_touch if target >= 0 and last_touch >= 0 and i / 11 == last_touch / 11 and i != last_touch else -1
 	last_touch = i
 	possession = i
+	carried_from = point
 	hold = 0.0
 	touch_timer = 0.0
 	touch_velocity = Vector3.ZERO
@@ -558,6 +594,7 @@ func _physics_process(dt: float):
 		rig.cycle(self)
 		update_camera(1.0)
 	_count_down(dt)
+	parried += dt
 	notice -= dt
 	if notice <= 0:
 		message = ""
@@ -583,6 +620,7 @@ func _physics_process(dt: float):
 	var limit := 90+15*extra_period if second_half else 45
 	if minute >= limit and minute < limit + 1 and added_time == 0 and lost_seconds >= 1:
 		added_time = clampi(roundi(lost_seconds * 0.5), 1, 5)
+		moment.emit("added",-1)
 		say("+%d min" % added_time)
 	if second_half and minute >= limit + added_time:
 		if knockout and ((extra_period==0 and home==away) or extra_period==1):
@@ -592,14 +630,17 @@ func _physics_process(dt: float):
 			lost_seconds = 0
 			for i in 22:
 				if not stats[i].reds: stats[i].minutes+=15
-			audio.cue("whistle")
+			audio.cue("whistle2")
+			moment.emit("extra",-1)
 			stop_play("Extra time" if extra_period==1 else "Extra time • second half",extra_period-1)
 			return
 		minute = limit + added_time
 		for i in 22:
 			performance(i)
 		over = true
-		audio.cue("whistle")
+		stats[best()].motm = true
+		audio.cue("whistle3")
+		moment.emit("full",-1)
 		finished.emit(home, away, goals, assists)
 		return
 	if minute >= 45 + added_time and not second_half:
@@ -609,6 +650,8 @@ func _physics_process(dt: float):
 		second_half = true
 		for i in 22:
 			energy[i] = minf(1, energy[i] + 0.35)
+		audio.cue("whistle2")
+		moment.emit("half",-1)
 		stop_play("Half time", 1)
 		return
 	var stick := Input.get_vector("left", "right", "up", "down")
@@ -1134,6 +1177,7 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 		lead_target = (spot(j)+movement+extra).clamp(Vector3(-51,0,-33),Vector3(51,0,33))
 		offset = (lead_target-ground()).limit_length(PASS_RANGE)
 	lead_target = ground()+offset
+	moment.emit("cross" if crossing else "through" if lead else "pass",j)
 	if airborne:
 		read_pass(i,12.0)
 		loft(i,offset,crossing)
@@ -1188,6 +1232,10 @@ func shoot(i: int, kind := "standard"):
 		stats[previous].xa += chance
 	shot_age = 0.0
 	last_shot = i
+	shot_from = range_m
+	solo = carried_from.distance_to(ground())
+	shot_kind = "penalty" if penalty_kick else "header" if header else "volley" if volley else "rebound" if parried < 3.0 else kind
+	moment.emit("shot",i)
 	shots[i / 11] += 1
 	var side := randf_range(-3.4, 3.4)
 	if i == controlled:
@@ -1591,6 +1639,7 @@ var limping := {}
 func injure(i: int) -> void:
 	if limping.has(i): return
 	limping[i] = true
+	moment.emit("injury",i)
 	stats[i].hurt = true
 	record_event("injury",i)
 
@@ -1642,6 +1691,8 @@ func award_foul(offender: int):
 	penalty_kick = penalty
 	say(("Penalty" if penalty else "Free kick") + card + ("   /   %s hurt"%(lineup[taker].name.get_slice(" ",lineup[taker].name.get_slice_count(" ")-1) if lineup.size() == 22 else "Player") if painful else ""), 2.6 if painful else 2.0)
 	audio.cue("whistle")
+	moment.emit("red" if row.reds else "yellow" if card != "" else "foul",offender)
+	if penalty: moment.emit("penalty",taker)
 
 # How hard this ball is to kill: its speed against the receiver, its height,
 # opponents nearby and the receiver's control. Returns the chance of a heavy touch.
@@ -1770,6 +1821,7 @@ func move_ball(dt: float):
 		if close and absf(ball.position.x) > 52.5 and not (absf(ball.position.z) < 3.66 and ball.position.y < 2.44):
 			beyond = 0.65
 			feature("miss",0.5)
+			moment.emit("miss",last_shot)
 		else:
 			boundary()
 	elif possession < 0:
@@ -1817,6 +1869,8 @@ func move_ball(dt: float):
 					audio.cue("save")
 					say("SAVE!")
 					strong = flight.length() > 15 or ground().distance_to(spot(i)) > 0.5
+					parried = 0.0
+					moment.emit("save" if strong else "gather",i)
 					if flight.length() > 18 and ground().distance_to(spot(i)) > 0.66:
 						# Fingertip parry: the ball stays live for a follow-up.
 						var side := 1 if ball.position.z > spot(i).z else -1
@@ -1836,6 +1890,7 @@ func move_ball(dt: float):
 					delay = 1.0
 					say("Offside")
 					audio.cue("whistle")
+					moment.emit("offside",i)
 				elif strike:
 					var height := ball.position.y
 					give(i,ground())
@@ -1872,6 +1927,7 @@ func boundary():
 			if last_touch / 11 == defending:
 				stats[last_touch].own_goals += 1
 				record_event("own_goal",last_touch)
+				moment.emit("own_goal",last_touch)
 			else:
 				if shot_age < 0:
 					stats[last_touch].shots += 1
@@ -1882,10 +1938,11 @@ func boundary():
 				if previous >= 0:
 					stats[previous].assists += 1
 				party = 0.0
+				moment.emit("goal",last_touch)
 				if not (players[last_touch].get("celebration") is int and players[last_touch].celebration >= 3): gesture(last_touch,"celebrate")
 			goals = stats[STAR].goals
 			assists = stats[STAR].assists
-			audio.cue("crowd")
+			moment.emit("net",-1)
 			feature("goal",2.7)
 			stop_play("GOAL!", defending)
 			delay = 4.4
@@ -1909,6 +1966,7 @@ func boundary():
 	exempt = true
 	if label == "Goal kick": gesture(i,"place")
 	throw_in = label == "Throw in"
+	if label == "Corner": moment.emit("corner",i)
 	delay = 0.85
 	say(label)
 
@@ -1946,7 +2004,9 @@ func rebound(origin: Vector3):
 				flight = flight.bounce(normal)*0.72
 				ball.position = origin+normal*0.02
 				audio.cue("post")
-				if shot_age >= 0: feature("post",1.1)
+				if shot_age >= 0:
+					feature("post",1.1)
+					moment.emit("post",last_shot)
 				return
 
 # A live substitution changes the match lineup only. Keep the outgoing
@@ -1983,4 +2043,5 @@ func replace(slot:int, reserve:int, incoming:Dictionary) -> bool:
 	record_event("substitution",slot)
 	incidents.back().name = old_name+" → "+incoming.name
 	say("Coming on    /    "+incoming.name,2.4)
+	moment.emit("sub",slot)
 	return true

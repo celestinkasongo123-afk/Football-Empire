@@ -3,7 +3,7 @@
 - `main.tscn` loads `main.gd`. The root owns a persistent CanvasLayer, the current career and one optional match. Screen transitions replace the controls. Pausing disables the match subtree while keeping menus active. A finished signal advances a career once, before displaying results.
 - `career/career.gd` implements a seeded roster generator, rotating league schedule, round simulation and versioned Variant data in user://. Saves write to a temporary file before rename. Object deserialization is disabled. Keep the FIELDS schema compatible or migrate it explicitly. Fixture order follows the calendar. Live result arguments put the user club first, even when away.
 - `game/match.gd` owns a fixed-step simulation in metres on the XZ plane. Indices 0–10 attack +X and 11–21 attack −X. Each side begins with a keeper. Possession identifies a dribbler or uses −1 for free flight. The controller evaluates movement, contact, ball motion and camera position in that order. Roster order supplies the starting XI. Team indices also drive the radar.
-- `game/controls.gd` registers keyboard, stick and button actions at startup. `game/audio.gd` builds short mono PCM samples.
+- `game/controls.gd` registers keyboard, stick and button actions at startup. `game/audio.gd` mixes the crowd and plays recorded and synthesised effects.
 - `world/` generates the stadium, articulated footballers and panelled ball in code. Static batches use MultiMesh. The stadium owns lighting. `ui/` draws menu artwork and radar.
 - `tests/run.sh` runs isolated SceneTree suites. Build products are excluded from Git. The Windows export preset embeds the game pack and excludes tests.
 
@@ -216,3 +216,15 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::rigor` grows with the square root of the match length and takes the Goals setting through `strictness`. It widens the spread of shots, extends `save_reach` and makes computer teams choosier about shooting.
 - `save_reach` depends on the time since the shot: the body at first, the whole dive after about half a second, plus the goalkeeper's skill. `gamble` holds the guess at a penalty.
 - `keeper_position` stands on the line from the ball to the middle of the goal. A chasing defender runs to where the carrier will be.
+
+## 0.17.0 sound, commentary and derbies
+
+- `match.gd` emits `moment(kind, player)` for everything worth hearing. `game/audio.gd` and `game/commentary.gd` listen. Neither changes the simulation or draws from the global random generator. Both keep running while the match subtree is disabled for replays and titles.
+- `game/audio.gd` keeps four crowd loops playing and moves their volumes with tension, song and size of the ground. It creates the buses Crowd, Pitch and Voice. A compressor on Crowd listens to Voice and lowers the stands while somebody speaks.
+- `game/commentary.gd` holds one queue. `speak(event, data, weight, wait, keep)` asks for a line. Higher weights cut in, late lines are dropped, and a line is only chosen if all its names are recorded. `story` comes from `ui/matchday.gd::story` and says what is at stake.
+- Lines are in `tools/voice/lines.txt`. `tools/voice/bake_voice.py` records every piece once into a cache and packs them into `art/voice/voice.bank`, a row of Ogg Vorbis streams with a few dozen clips each. `data/voice.json` lists stream, start and length. The bank is read with a seek per stream and about 24 streams stay in memory. `include_filter` in the export preset adds the bank.
+- `Commentary.key()` and `spoken()` in `tools/voice/people.py` must cut names the same way.
+- `tools/bake_sound.py` cuts the crowd loops and mixes the ball sounds from the recordings in DATA_SOURCES.md.
+- `career/rivals.gd` reads `data/rivals.json`. League records are kept in `legacy.versus` under `our key|their key` as won, drawn, lost, goals for and against. `motm`, `derby_goals` and `called` sit on the created player. Older builds ignore all of them.
+- `ui/walkout.gd` places and animates the players while the match is disabled. `Match.open_play()` gives the first whistle. `Stadium.tifo()` raises the cards, which are drawn in the crowd shader.
+- The skies are stored as lossy WebP instead of BPTC. That saves 27 MB on disk. Only one is loaded at a time.

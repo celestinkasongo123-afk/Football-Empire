@@ -1,6 +1,10 @@
-# Football Empire 0.16.1
+# Football Empire 0.17.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
+
+**Commentary and crowd** — Two commentators follow every match and call real players by name. In the player creator, Biography → Commentators say picks what they call you. The stands sing, roar and groan with the game. Settings → Sound has the volumes and captions.
+
+**Derbies** — 111 rivalries with their own titles, card displays in the stands and more at stake in your career. Both teams walk out of the tunnel before a match. Press Pass to skip it.
 
 **Goals** — Matches end with three to five goals on average, whatever their length. Settings → Matchday → Goals gives you more or fewer.
 

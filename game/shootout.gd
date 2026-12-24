@@ -86,7 +86,11 @@ func tick(app,dt):
 	var ball = Vector3(41.5+reach*u,0.11+(height-0.11)*u+4.905*FLIGHT*FLIGHT*u*(1-u),lateral*u)
 	if t>FLIGHT:
 		var after = t-FLIGHT
-		if previous<=CONTACT+FLIGHT: g.audio.cue("save" if saved else "whistle" if miss else "crowd")
+		if previous<=CONTACT+FLIGHT:
+			if saved: g.audio.cue("save")
+			if saved or miss: g.audio.react("ooh",0.0 if (side==g.audio.host) else -7.0)
+			else: g.audio.cheer(side==g.audio.host)
+			g.box.speak("shootout.save" if saved else "shootout.miss" if miss else "shootout.score",{"i":taker(),"side":side},4,.05,1.0)
 		ball.x+= -5.0*after if saved else minf(6.0,after*18) if miss else 1.32*(1-exp(-after*16))
 		ball.y=maxf(0.11,height-4.905*after*after)
 		if saved: ball.z+=after*(aim-1)*2.0

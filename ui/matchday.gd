@@ -28,6 +28,22 @@ class Toast extends Control:
 		Style.slab(self,Rect2(area.position,Vector2(26,size.y)),Style.LIME,null,0,size.y*Style.SLANT)
 		Style.text(self,text,area.grow_individual(-36,0,-18,0),34,WHITE,true,Style.CENTRE)
 
+## What the commentators are saying, above the radar.
+class Caption extends Control:
+	var box
+	var shown := ""
+	func _ready(): mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _process(_dt):
+		var words: String = box.caption if is_instance_valid(box) else ""
+		if words != shown:
+			shown = words
+			queue_redraw()
+	func _draw():
+		if shown == "": return
+		var wide := minf(size.x,Style.measure(shown,27)+56)
+		Style.rounded(self,Rect2((size.x-wide)*.5,0,wide,size.y),Color("030a1cc8"),10)
+		Style.text(self,shown,Rect2((size.x-wide)*.5+20,0,wide-40,size.y),27,Style.WHITE,false,Style.CENTRE)
+
 # ---- shared pieces ----
 
 func competition(a) -> String:
@@ -128,6 +144,62 @@ func score_plate(a,s,area,px=96):
 
 # ---- before the match ----
 
+const Rivals = preload("res://career/rivals.gd")
+
+## What is worth telling about this match: for the commentators, the walk-out
+## and the titles.
+func story(a) -> Dictionary:
+	var g = a.game
+	var c = a.career
+	var out := {"titles":[a.home_name,a.rival],"host":g.get_meta("host_side",0),"ground":g.get_child(0).venue_name,
+		"sky":["sun","","rain","","night"][clampi(a.options.weather,0,4)],"clubs":["",""]}
+	var kinds = g.get_child(0).WEATHER
+	out.sky = {"Night":"night","Rain":"rain","Sunny":"sun"}.get(kinds[a.options.weather],"night" if "ight" in kinds[a.options.weather] else "rain" if "ain" in kinds[a.options.weather] else "")
+	if a.cup_fixture.has("country"): out.clubs = [a.home_name,a.rival]
+	elif not a.drill and not a.cup_fixture.get("trial",false):
+		out.clubs = [c.Universe.keys[a.match_ids[0]],c.Universe.keys[a.match_ids[1]]]
+		var derby = Rivals.between(out.clubs[0],out.clubs[1])
+		if not derby.is_empty() and not a.cup_fixture.get("academy",false): out.merge({"derby":derby.id,"derby_name":derby.name,"heat":derby.heat})
+	if g.mode=="quick" or a.drill: return out
+	var league = a.cup_fixture.is_empty()
+	if league:
+		out.stakes = Rivals.stakes(c)
+		out.champions = Rivals.crown(c)
+		var gap = c._strength(c.club_id)-c._strength(c.opponent_id())
+		if absf(gap)>=6.5: out.outsider = 0 if gap<0 else 1
+	elif round_label(a)=="FINAL": out.stakes = "final"
+	elif a.cup_fixture.has("country"): out.stakes = "international"
+	elif not a.cup_fixture.get("academy",false): out.stakes = "knockout"
+	if g.mode!="player" or a.cup_fixture.get("academy",false): return out
+	var p = c.squad()[9]
+	var life = c.legacy.get("lifetime",{}).get(p.id,{})
+	var season = c.legacy.get("current",{}).get(p.id,{})
+	var goals = int(life.get("goals",0))
+	out.first_ever = goals==0
+	if league:
+		if int(life.get("apps",0))==0: out.star = "debut"
+		elif p.get("clubs_served",[]).has(c.opponent()): out.star = "return"
+		elif int(season.get("streak",0))>=3: out.star = "form"
+		for mark in c.Legacy.MILESTONES:
+			if goals<mark and mark-goals<=4 and mark>=25:
+				out.milestone = mark-goals
+				if mark-goals==1 and not out.has("star"): out.star = "milestone"
+				break
+	var facts = [p.position]
+	if int(season.get("goals",0)): facts.append("%d goal%s this season"%[season.goals,"" if season.goals==1 else "s"])
+	elif int(season.get("apps",0)): facts.append("%d appearance%s this season"%[season.apps,"" if season.apps==1 else "s"])
+	else: facts.append("First appearance of the season")
+	facts.append("%d overall"%int(c.skill))
+	out.facts = "   •   ".join(facts)
+	return out
+
+## First screen of a match: the walk-out, or the titles when it is switched off.
+func arrive(a):
+	if a.options.walkout==0 and not a.drill and a.game.minute<=0 and not OS.has_environment("FE_TEST"): a.walkout.open(a)
+	else:
+		preview(a)
+		if not OS.has_environment("FE_TEST") and a.game.minute<=0: a.game.box.intro()
+
 func preview(a):
 	var g = a.game
 	a.clear("preview")
@@ -171,8 +243,13 @@ func preview(a):
 					Style.outcome(s,Rect2(336+k*34 if side==0 else 1398-(form.length()-k)*34+4,141,30,30),form[k]))
 	var label = competition(a)
 	if round_label(a)!="": label += "   •   "+round_label(a)
-	a.paint(94,656,900,50,func(s):
-		Style.chip(s,Rect2(44,0,Style.measure(label,28,true)+58,46),label,LIME,NAVY,28,true))
+	var derby = a.story.get("derby_name","").to_upper()
+	a.paint(94,656,1500,50,func(s):
+		var wide = Style.measure(label,28,true)+58
+		Style.chip(s,Rect2(44,0,wide,46),label,LIME,NAVY,28,true)
+		if derby!="": Style.chip(s,Rect2(58+wide,0,Style.measure(derby,28,true)+58,46),derby,Style.GOLD,NAVY,28,true)
+		var past = meetings(a)
+		if past!="": Style.text(s,past,Rect2(80+wide+(Style.measure(derby,28,true)+72 if derby!="" else 0.0),2,900,44),24,SOFT))
 	if g.minute>0:
 		var words = "COMING ON IN MINUTE %d"%g.minute
 		var wide = Style.measure(words,28,true)+58
@@ -193,6 +270,20 @@ func preview(a):
 	a.chain(row)
 	start.focus_neighbor_top = start.get_path_to(row[mini(1,row.size()-1)])
 	a.home.footer(a,"",false,[["A","Select"],["B","Leave match"]],962)
+
+## Record against this opponent: ours in this career, or the last real results.
+func meetings(a) -> String:
+	if a.story.get("clubs",["",""])[1]=="" or a.cup_fixture.has("country") or a.cup_fixture.get("academy",false): return ""
+	if a.game.mode!="quick":
+		var row = Rivals.record(a.career,a.story.clubs[1])
+		if row[0]+row[1]+row[2]: return "Your league record   •   W%d  D%d  L%d"%row.slice(0,3)
+	var past = Rivals.history(a.career,a.story.clubs[0],a.story.clubs[1])
+	if past.is_empty(): return ""
+	var tally = [0,0,0]
+	for row in past:
+		var lead = (row[3]-row[4])*(1 if row[1]==a.story.clubs[0] else -1)
+		tally[0 if lead>0 else 1 if lead==0 else 2] += 1
+	return "Last %d meetings   •   W%d  D%d  L%d"%[past.size(),tally[0],tally[1],tally[2]] if past.size()>1 else "Last meeting   •   %s"%["Won","Drawn","Lost"][tally.find(1)]
 
 const ANGLES = ["Wide","Home end","Touchline","Tunnel"]
 
@@ -236,6 +327,8 @@ func hud(a):
 	a.clear("match")
 	var g = a.game
 	g.process_mode = Node.PROCESS_MODE_INHERIT
+	a.walkout.restore(a)
+	g.open_play()
 	a.shown_camera = g.camera_name
 	a.hint_time = 7.0
 	a.toast_time = 0.0
@@ -246,6 +339,11 @@ func hud(a):
 	a.goal_card = a.paint(460,760,1000,230,_goal.bind(a))
 	a.goal_card.visible = false
 	a.plates = a.paint(0,900,1920,180,_nameplates.bind(a))
+	a.caption = null
+	if a.options.captions==0 and not a.drill:
+		a.caption = Caption.new()
+		a.caption.box = g.box
+		a.put(a.caption,360,806,1200,50)
 	a.bar = a.rect(150,1036,300,9,LIME)
 	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() else null
 	a.radar = preload("res://ui/radar.gd").new()
@@ -380,6 +478,7 @@ func tick(a,delta):
 	if scored!=a.goal_card.visible:
 		a.goal_card.visible = scored
 		a.radar.visible = not scored
+		if is_instance_valid(a.caption): a.caption.position.y = 736 if scored else 806
 		a.goal_card.queue_redraw()
 	elif scored and Engine.get_process_frames()%6==0:
 		a.goal_card.queue_redraw()
@@ -445,6 +544,10 @@ func replay(a,scene={}):
 			Style.text(s,line,Rect2(382,50,1200,62),36,WHITE,true)
 		s.draw_rect(Rect2(94,968,1732,6),Color("ffffff30")))
 	a.replay_bar = a.rect(94,968,1,6,LIME)
+	if a.options.captions==0 and not a.drill:
+		a.caption = Caption.new()
+		a.caption.box = a.game.box
+		a.put(a.caption,360,770,1200,50)
 	a.home.footer(a,"",false,[["VIEW","Camera angle"],["B","Close"]] if scene.is_empty() else [["A","Skip"],["VIEW","Camera angle"]],994)
 	if scene.is_empty() or OS.has_environment("FE_TEST"): return
 	# A league-coloured wipe covers the cut from live play.
@@ -514,13 +617,11 @@ func result(a):
 	a.paint(94,532,1040,394,func(s):
 		for half in 2: stat_rows(s,g,Rect2(34+half*502,18,470,370),73,half*5,5)
 		s.draw_rect(Rect2(519,30,2,334),Color(Style.LINE,.25)))
-	# Player card: your own rating in Player Career, otherwise the best on the pitch.
-	var star = 9 if g.mode=="player" else 0
+	# Player card: your own rating in Player Career, otherwise the player of the match.
 	for i in 22:
 		g.performance(i)
-	if g.mode!="player":
-		for i in 22:
-			if g.stats[i].rating>g.stats[star].rating: star = i
+	var top = g.best()
+	var star = 9 if g.mode=="player" else top
 	var line = g.stats[star]
 	var kit = g.kits[star/11]
 	var tone = Style.vivid(kit.shirt)
@@ -528,7 +629,8 @@ func result(a):
 		Style.panel(s,Rect2(0,0,674,394))
 		Style.fade(s,Rect2(2,2,670,274),Color(tone,.08),Color(tone,.52))
 		if g.lineup.size()==22: a.Face.paint(s,Rect2(394,2,274,274),a.faces,g.lineup[star],kit)
-		Style.chip(s,Rect2(26,24,260,38),"YOUR MATCH" if g.mode=="player" else "PLAYER OF THE MATCH",LIME,NAVY,25,true)
+		Style.chip(s,Rect2(26,24,260,38),"YOUR MATCH" if star!=top else "PLAYER OF THE MATCH",LIME if star!=top else Style.GOLD,NAVY,25,true)
+		if star!=top: Style.text(s,"Player of the match:  "+surname(player_name(a,top)),Rect2(28,252,380,28),22,SOFT)
 		Style.text(s,"%.1f"%line.rating,Rect2(26,72,220,110),118,Style.score(line.rating),true)
 		Style.text(s,"MATCH RATING",Rect2(30,176,240,30),23,SOFT)
 		if g.mode=="player" and a.growth>=.05:

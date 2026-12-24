@@ -1,3 +1,21 @@
+# Verification for 0.17.0
+
+Same machine and method as 0.16.1: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 63 suites passed headlessly with isolated saves and no logged errors. Five of them failed in the first complete run and passed after fixes: four found that matches without line-ups broke the commentary, and `picker` had to learn that very long lists are cut until you search.
+
+New suites
+- `commentary` checks every one of the 4,745 clips against its stream, the rule that cuts surnames, first elevens of five leagues (973 of 1,056 known by name), all lines for both sides, a whole match with 84 lines, that a goal interrupts, that sentences do not repeat within eight lines, muting and pausing.
+- `rivals` checks 111 fixtures against the club database and the script, the manager's message, the walk-out from tunnel to line-up and skipping it, kick-off places afterwards, a derby win with trust, news, milestone and player of the match, saving, and a full season of head to head records.
+
+Voices and sound
+- Speech recognition (Whisper base) understood 121 of 123 recorded lines word for word. The two others were a number written in digits and a long drawn out "Goal!".
+- In a recorded minute of a match it also recognised most player names over the crowd. Commentary sits about 10 dB above the stands, and a goal is about 6 dB louder than normal play. Nobody has listened to the mix on a PC yet.
+- Loudness of 400 random clips: within 1 dB of each other on average.
+- Opening a voice stream takes 0.2 ms, at most 0.5 ms, on this machine. Frame times and draw calls are the same as in 0.16.1. Video memory grows by 11 MB because a sky is now unpacked in memory.
+
+Careers opened both ways between this version, 0.16.1, 0.13.0 and 0.11.0 in Player and Manager Career. `tests/package.sh` built the Windows package, started it with 22 players and opened the voice bank inside it. The ZIP has 103.2 MB. GitHub refuses files above 104.8 MB, so the script stops before that.
+
+Not tested: native Windows, a physical controller, sound by ear, a GTX 1650 or Ryzen 5 2600.
+
 # Verification for 0.16.1
 
 Same machine and method as 0.16.0. All 61 suites passed headlessly with isolated saves and no logged errors. New suite `scoring` shoots at a goalkeeper from 8, 14 and 24 metres, takes penalties and checks that match length and the Goals setting have the right effect.

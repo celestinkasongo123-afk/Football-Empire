@@ -9,7 +9,16 @@ godot --headless --import > "$out/import.log" 2>&1
 godot --headless --export-release 'Windows Desktop' "$out/FootballEmpire.exe" > "$out/export.log" 2>&1
 file "$out/FootballEmpire.exe" | grep 'PE32+.*x86-64'
 objdump -h "$out/FootballEmpire.exe" | grep pck
-zip -6j "$out/$name" "$out/FootballEmpire.exe" licenses/*.txt data/club_art.json README.md FEATURES.md BUGS.md DATA_SOURCES.md
+mkdir "$out/stage"
+cp "$out/FootballEmpire.exe" licenses/*.txt data/club_art.json README.md FEATURES.md BUGS.md DATA_SOURCES.md "$out/stage/"
+# 7-Zip packs plain ZIP files about three percent tighter than zip does.
+if command -v 7z >/dev/null; then
+  (cd "$out/stage" && 7z a -tzip -mx=9 -mfb=160 -mpass=3 -bso0 -bsp0 "$out/$name" ./*)
+else
+  (cd "$out/stage" && zip -q9 "$out/$name" ./*)
+fi
+# GitHub refuses files above 100 MiB.
+[ "$(stat -c %s "$out/$name")" -lt 104857600 ] || { echo "Package is too large: $(stat -c %s "$out/$name") bytes"; exit 1; }
 unzip -t "$out/$name"
 unzip -q "$out/$name" -d "$out/unpacked"
 cmp "$out/FootballEmpire.exe" "$out/unpacked/FootballEmpire.exe"

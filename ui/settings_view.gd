@@ -4,7 +4,8 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail"]],
-	["MATCHDAY",["length","scoring","growth","injuries","replays","venue","weather","zoom","volume"]]]
+	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","venue","weather","zoom"]],
+	["SOUND",["volume","stands","voice","captions"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
 	"resolution":["Window size","Size of the window when fullscreen is off."],
@@ -26,7 +27,11 @@ const HELP = {
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],
 	"weather":["Conditions","Time of day and weather for the next match."],
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],
-	"volume":["Master volume","Crowd, whistle and menu sounds."]}
+	"walkout":["Walk-out","Both teams come out of the tunnel before the match. Press Pass to skip it."],
+	"volume":["Master volume","Everything you hear."],
+	"stands":["Crowd","Songs, cheers and groans from the stands."],
+	"voice":["Commentary","Two commentators who follow the match. Off switches them off completely."],
+	"captions":["Captions","Shows what the commentators say at the bottom of the screen."]}
 
 static func tab_for(key: String) -> int:
 	for i in TABS.size():

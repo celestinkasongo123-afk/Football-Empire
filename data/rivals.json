@@ -1,0 +1,782 @@
+{
+"note": "Well-known rivalries: two clubs, id of the spoken line, name, and heat from 1 to 3. General football knowledge, written for this game.",
+"pairs": [
+[
+"en.arsenal-fc",
+"en.tottenham-hotspur-fc",
+"north-london",
+"North London derby",
+3
+],
+[
+"en.liverpool-fc",
+"en.everton-fc",
+"merseyside",
+"Merseyside derby",
+3
+],
+[
+"en.manchester-united-fc",
+"en.manchester-city-fc",
+"manchester",
+"Manchester derby",
+3
+],
+[
+"en.manchester-united-fc",
+"en.liverpool-fc",
+"north-west",
+"North West derby",
+3
+],
+[
+"en.manchester-united-fc",
+"en.leeds-united-fc",
+"roses",
+"Roses rivalry",
+2
+],
+[
+"en.chelsea-fc",
+"en.tottenham-hotspur-fc",
+"london",
+"London derby",
+2
+],
+[
+"en.arsenal-fc",
+"en.chelsea-fc",
+"london",
+"London derby",
+2
+],
+[
+"en.west-ham-united-fc",
+"en.tottenham-hotspur-fc",
+"london",
+"London derby",
+2
+],
+[
+"en.west-ham-united-fc",
+"en.chelsea-fc",
+"london",
+"London derby",
+1
+],
+[
+"en.arsenal-fc",
+"en.west-ham-united-fc",
+"london",
+"London derby",
+1
+],
+[
+"en.chelsea-fc",
+"en.fulham-fc",
+"west-london",
+"West London derby",
+1
+],
+[
+"en.brentford-fc",
+"en.fulham-fc",
+"west-london",
+"West London derby",
+1
+],
+[
+"en.chelsea-fc",
+"en.brentford-fc",
+"west-london",
+"West London derby",
+1
+],
+[
+"en.queens-park-rangers-fc",
+"en.fulham-fc",
+"west-london",
+"West London derby",
+2
+],
+[
+"en.queens-park-rangers-fc",
+"en.brentford-fc",
+"west-london",
+"West London derby",
+2
+],
+[
+"en.west-ham-united-fc",
+"en.millwall-fc",
+"dockers",
+"Dockers derby",
+3
+],
+[
+"en.charlton-athletic-fc",
+"en.millwall-fc",
+"south-london",
+"South London derby",
+2
+],
+[
+"en.charlton-athletic-fc",
+"en.crystal-palace-fc",
+"south-london",
+"South London derby",
+2
+],
+[
+"en.crystal-palace-fc",
+"en.brighton-hove-albion-fc",
+"m23",
+"M23 derby",
+2
+],
+[
+"en.newcastle-united-fc",
+"en.sunderland-afc",
+"tyne-wear",
+"Tyne-Wear derby",
+3
+],
+[
+"en.middlesbrough-fc",
+"en.sunderland-afc",
+"tees-wear",
+"Tees-Wear derby",
+2
+],
+[
+"en.aston-villa-fc",
+"en.birmingham-city-fc",
+"second-city",
+"Second City derby",
+3
+],
+[
+"en.west-bromwich-albion-fc",
+"en.wolverhampton-wanderers-fc",
+"black-country",
+"Black Country derby",
+3
+],
+[
+"en.blackburn-rovers-fc",
+"en.burnley-fc",
+"east-lancashire",
+"East Lancashire derby",
+3
+],
+[
+"en.nottingham-forest-fc",
+"en.derby-county-fc",
+"east-midlands",
+"East Midlands derby",
+2
+],
+[
+"en.southampton-fc",
+"en.portsmouth-fc",
+"south-coast",
+"South Coast derby",
+3
+],
+[
+"en.norwich-city-fc",
+"en.ipswich-town-fc",
+"east-anglian",
+"East Anglian derby",
+3
+],
+[
+"en.cardiff-city-fc",
+"en.swansea-city-afc",
+"south-wales",
+"South Wales derby",
+3
+],
+[
+"en.bristol-city-fc",
+"en.cardiff-city-fc",
+"severnside",
+"Severnside derby",
+2
+],
+[
+"en.leeds-united-fc",
+"en.sheffield-united-fc",
+"yorkshire",
+"Yorkshire derby",
+2
+],
+[
+"en.leeds-united-fc",
+"en.hull-city-afc",
+"yorkshire",
+"Yorkshire derby",
+1
+],
+[
+"en.sheffield-united-fc",
+"en.hull-city-afc",
+"yorkshire",
+"Yorkshire derby",
+1
+],
+[
+"en.blackburn-rovers-fc",
+"en.preston-north-end-fc",
+"lancashire",
+"Lancashire derby",
+2
+],
+[
+"en.bolton-wanderers-fc",
+"en.preston-north-end-fc",
+"lancashire",
+"Lancashire derby",
+2
+],
+[
+"en.bolton-wanderers-fc",
+"en.blackburn-rovers-fc",
+"lancashire",
+"Lancashire derby",
+1
+],
+[
+"en.liverpool-fc",
+"en.manchester-city-fc",
+"title",
+"Title rivals",
+2
+],
+[
+"es.real-madrid-cf",
+"es.fc-barcelona",
+"clasico",
+"El Clásico",
+3
+],
+[
+"es.real-madrid-cf",
+"es.club-atletico-de-madrid",
+"madrid",
+"Madrid derby",
+3
+],
+[
+"es.club-atletico-de-madrid",
+"es.getafe-cf",
+"madrid",
+"Madrid derby",
+1
+],
+[
+"es.rayo-vallecano-de-madrid",
+"es.getafe-cf",
+"madrid",
+"Madrid derby",
+1
+],
+[
+"es.rayo-vallecano-de-madrid",
+"es.real-madrid-cf",
+"madrid",
+"Madrid derby",
+1
+],
+[
+"es.fc-barcelona",
+"es.rcd-espanyol-de-barcelona",
+"barcelona",
+"Barcelona derby",
+2
+],
+[
+"es.sevilla-fc",
+"es.real-betis-balompie",
+"seville",
+"Seville derby",
+3
+],
+[
+"es.athletic-club",
+"es.real-sociedad-de-futbol",
+"basque",
+"Basque derby",
+3
+],
+[
+"es.athletic-club",
+"es.deportivo-alaves",
+"basque",
+"Basque derby",
+1
+],
+[
+"es.real-sociedad-de-futbol",
+"es.deportivo-alaves",
+"basque",
+"Basque derby",
+1
+],
+[
+"es.rc-celta-de-vigo",
+"es.rc-deportivo-la-coruna",
+"galician",
+"Galician derby",
+3
+],
+[
+"es.valencia-cf",
+"es.levante-ud",
+"valencian",
+"Valencian derby",
+2
+],
+[
+"es.valencia-cf",
+"es.villarreal-cf",
+"valencian",
+"Valencian derby",
+2
+],
+[
+"es.sevilla-fc",
+"es.malaga-cf",
+"andalusian",
+"Andalusian derby",
+1
+],
+[
+"de.fc-bayern-munchen",
+"de.borussia-dortmund",
+"klassiker",
+"Der Klassiker",
+3
+],
+[
+"de.borussia-dortmund",
+"de.fc-schalke-04",
+"ruhr",
+"Ruhr derby",
+3
+],
+[
+"de.1-fc-koln",
+"de.borussia-monchengladbach",
+"rhine",
+"Rhine derby",
+3
+],
+[
+"de.1-fc-koln",
+"de.bayer-04-leverkusen",
+"rhine",
+"Rhine derby",
+2
+],
+[
+"de.hamburger-sv",
+"de.sv-werder-bremen",
+"north-german",
+"Northern derby",
+3
+],
+[
+"de.eintracht-frankfurt",
+"de.1-fsv-mainz-05",
+"rhine-main",
+"Rhine-Main derby",
+2
+],
+[
+"de.fc-bayern-munchen",
+"de.fc-augsburg",
+"bavarian",
+"Bavarian derby",
+1
+],
+[
+"de.vfb-stuttgart",
+"de.sc-freiburg",
+"baden",
+"Baden-Württemberg derby",
+2
+],
+[
+"it.ac-milan",
+"it.fc-internazionale-milano",
+"milan",
+"Milan derby",
+3
+],
+[
+"it.juventus-fc",
+"it.torino-fc",
+"turin",
+"Turin derby",
+3
+],
+[
+"it.as-roma",
+"it.ss-lazio",
+"rome",
+"Rome derby",
+3
+],
+[
+"it.juventus-fc",
+"it.fc-internazionale-milano",
+"italy",
+"Derby d'Italia",
+3
+],
+[
+"it.juventus-fc",
+"it.ac-milan",
+"title",
+"Title rivals",
+2
+],
+[
+"it.juventus-fc",
+"it.ssc-napoli",
+"title",
+"Title rivals",
+2
+],
+[
+"it.as-roma",
+"it.ssc-napoli",
+"sun",
+"Derby of the Sun",
+2
+],
+[
+"it.acf-fiorentina",
+"it.juventus-fc",
+"old-rivals",
+"Old rivals",
+2
+],
+[
+"it.bologna-fc-1909",
+"it.parma-calcio-1913",
+"emilian",
+"Emilian derby",
+2
+],
+[
+"it.bologna-fc-1909",
+"it.us-sassuolo-calcio",
+"emilian",
+"Emilian derby",
+1
+],
+[
+"fr.paris-saint-germain-fc",
+"fr.olympique-de-marseille",
+"classique",
+"Le Classique",
+3
+],
+[
+"fr.olympique-lyonnais",
+"fr.olympique-de-marseille",
+"olympic",
+"Clash of the Olympiques",
+2
+],
+[
+"fr.paris-saint-germain-fc",
+"fr.paris-fc",
+"paris",
+"Paris derby",
+2
+],
+[
+"fr.lille-osc",
+"fr.racing-club-de-lens",
+"north-french",
+"Northern derby",
+3
+],
+[
+"fr.ogc-nice",
+"fr.as-monaco-fc",
+"riviera",
+"Riviera derby",
+2
+],
+[
+"fr.stade-rennais-fc-1901",
+"fr.stade-brestois-29",
+"breton",
+"Breton derby",
+2
+],
+[
+"fr.stade-rennais-fc-1901",
+"fr.fc-lorient",
+"breton",
+"Breton derby",
+2
+],
+[
+"fr.stade-brestois-29",
+"fr.fc-lorient",
+"breton",
+"Breton derby",
+1
+],
+[
+"nl.afc-ajax",
+"nl.feyenoord-rotterdam",
+"klassieker",
+"De Klassieker",
+3
+],
+[
+"nl.afc-ajax",
+"nl.psv",
+"title",
+"Title rivals",
+2
+],
+[
+"nl.psv",
+"nl.feyenoord-rotterdam",
+"title",
+"Title rivals",
+2
+],
+[
+"nl.feyenoord-rotterdam",
+"nl.sparta-rotterdam",
+"rotterdam",
+"Rotterdam derby",
+2
+],
+[
+"nl.feyenoord-rotterdam",
+"nl.sbv-excelsior",
+"rotterdam",
+"Rotterdam derby",
+1
+],
+[
+"nl.sparta-rotterdam",
+"nl.sbv-excelsior",
+"rotterdam",
+"Rotterdam derby",
+2
+],
+[
+"nl.fc-groningen",
+"nl.sc-heerenveen",
+"north-dutch",
+"Northern derby",
+2
+],
+[
+"nl.sc-heerenveen",
+"nl.sc-cambuur-leeuwarden",
+"frisian",
+"Frisian derby",
+3
+],
+[
+"pt.sport-lisboa-e-benfica",
+"pt.sporting-clube-de-portugal",
+"lisbon",
+"Lisbon derby",
+3
+],
+[
+"pt.sport-lisboa-e-benfica",
+"pt.fc-porto",
+"o-classico",
+"O Clássico",
+3
+],
+[
+"pt.fc-porto",
+"pt.sporting-clube-de-portugal",
+"title",
+"Title rivals",
+2
+],
+[
+"pt.sporting-clube-de-braga",
+"pt.vitoria-guimaraes",
+"minho",
+"Minho derby",
+3
+],
+[
+"pt.cs-maritimo",
+"pt.cd-nacional",
+"madeira",
+"Madeira derby",
+2
+],
+[
+"br.cr-flamengo",
+"br.fluminense-fc",
+"fla-flu",
+"Fla-Flu",
+3
+],
+[
+"br.cr-flamengo",
+"br.cr-vasco-da-gama",
+"rio",
+"Rio derby",
+3
+],
+[
+"br.botafogo-fr",
+"br.cr-flamengo",
+"rio",
+"Rio derby",
+2
+],
+[
+"br.botafogo-fr",
+"br.fluminense-fc",
+"rio",
+"Rio derby",
+2
+],
+[
+"br.fluminense-fc",
+"br.cr-vasco-da-gama",
+"rio",
+"Rio derby",
+2
+],
+[
+"br.botafogo-fr",
+"br.cr-vasco-da-gama",
+"rio",
+"Rio derby",
+2
+],
+[
+"br.sc-corinthians-paulista",
+"br.se-palmeiras",
+"paulista",
+"São Paulo derby",
+3
+],
+[
+"br.sc-corinthians-paulista",
+"br.sao-paulo-fc",
+"paulista",
+"São Paulo derby",
+2
+],
+[
+"br.se-palmeiras",
+"br.sao-paulo-fc",
+"paulista",
+"São Paulo derby",
+2
+],
+[
+"br.santos-fc",
+"br.sc-corinthians-paulista",
+"paulista",
+"São Paulo derby",
+2
+],
+[
+"br.santos-fc",
+"br.sao-paulo-fc",
+"paulista",
+"São Paulo derby",
+2
+],
+[
+"br.santos-fc",
+"br.se-palmeiras",
+"paulista",
+"São Paulo derby",
+2
+],
+[
+"br.gremio-fbpa",
+"br.sc-internacional",
+"grenal",
+"Grenal",
+3
+],
+[
+"br.ec-bahia",
+"br.ec-vitoria",
+"ba-vi",
+"Bahia derby",
+3
+],
+[
+"br.ca-paranaense",
+"br.coritiba-fbc",
+"atletiba",
+"Curitiba derby",
+3
+],
+[
+"br.cruzeiro-ec",
+"br.ca-mineiro",
+"minas",
+"Minas Gerais derby",
+3
+],
+[
+"sco.celtic-fc",
+"sco.rangers-fc",
+"old-firm",
+"Old Firm",
+3
+],
+[
+"ar.boca-juniors",
+"ar.river-plate",
+"superclasico",
+"Superclásico",
+3
+],
+[
+"tr.galatasaray",
+"tr.fenerbahce",
+"istanbul",
+"Istanbul derby",
+3
+],
+[
+"tr.galatasaray",
+"tr.besiktas",
+"istanbul",
+"Istanbul derby",
+2
+],
+[
+"tr.fenerbahce",
+"tr.besiktas",
+"istanbul",
+"Istanbul derby",
+2
+],
+[
+"eg.al-ahly-sc",
+"eg.zamalek",
+"cairo",
+"Cairo derby",
+3
+]
+]
+}

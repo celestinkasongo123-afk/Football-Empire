@@ -408,6 +408,7 @@ func simulate(academy_score:Array=[]) -> void:
 
 func advance(home: int, away: int, personal: int, created: int, stats: Array = [], academy_score:Array=[]) -> void:
 	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else match_plan().minutes
+	var played_rating := 6.0
 	if mode=="player" and minutes==0:
 		personal = 0
 		created = 0
@@ -440,6 +441,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
+		played_rating = performance
 		if not free: Terms.advance(self,minutes,performance)
 		if stats.size()==22: preload("res://career/challenge.gd").settle(self,stats[9])
 		if not free: Inbox.advance(self,minutes)
@@ -466,6 +468,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	else:
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()
+	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
 	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
@@ -480,6 +483,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	preload("res://career/graduates.gd").rotate(self)
 	Contract.update(self)
 	Inbox.update(self)
+	preload("res://career/rivals.gd").preview(self)
 	_save()
 
 func _record(index: int, scored: int, conceded: int) -> void:

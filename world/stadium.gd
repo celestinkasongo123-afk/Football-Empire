@@ -645,8 +645,20 @@ func set_atmosphere(value: float) -> void:
 		crowd.react(clampf(value+cheers.x-cheers.y*.85,0.,1.),clampf(value+cheers.y-cheers.x*.85,0.,1.))
 	board_material.set_shader_parameter("party",smoothstep(.1,.35,cheers.x))
 
+## Home supporters hold up coloured cards, 0 none and 1 all of them.
+var cards := 0.0
+func tifo(share: float) -> void:
+	cards = share
+	crowd.home.set_shader_parameter("card_a",colours[0])
+	var second: Color = match_node.kits[host_side].trim if match_node else Color.WHITE
+	crowd.home.set_shader_parameter("card_b",second if absf(second.get_luminance()-colours[0].get_luminance())>.18 else Color.WHITE)
+	crowd.home.set_shader_parameter("cards",share)
+
 func _process(dt: float) -> void:
 	elapsed += dt
+	if cards > 0 and match_node and match_node.get("opened"):
+		cards = maxf(0,cards-dt*.12)
+		crowd.home.set_shader_parameter("cards",cards)
 	cheers = cheers.move_toward(Vector2.ZERO,dt*.2)
 	board_material.set_shader_parameter("clock",elapsed)
 	if crowd_level > 0:
@@ -662,7 +674,7 @@ func _technical_area() -> void:
 	_box(Vector3(0,3.14,-41.25),Vector3(5.5,.25,7.25),NAVY)
 	_box(Vector3(0,1.5,-44.7),Vector3(5.5,3,.2),Color("#070915"))
 	_box(Vector3(0,3.1,-37.55),Vector3(5.5,.75,.28),BLUE)
-	_sign(Vector3(0,3.1,-37.39),PI,venue_name.to_upper(),.42,WHITE)
+	_sign(Vector3(0,3.1,-37.39),PI,venue_name.to_upper(),.42*minf(1.0,15.0/maxf(1,venue_name.length())),WHITE)
 	for i in 5:
 		_box(Vector3(0,2.98,-38.2-i*1.48),Vector3(3,.06,.13),WHITE)
 	for side: int in [-1,1]:

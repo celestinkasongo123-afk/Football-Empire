@@ -4,6 +4,7 @@ extends RefCounted
 const Art = preload("res://ui/art.gd")
 const Tile = preload("res://ui/tile.gd")
 const Style = preload("res://ui/style.gd")
+const Rivals = preload("res://career/rivals.gd")
 const Crest = preload("res://ui/crest.gd")
 const Prompts = preload("res://ui/prompts.gd")
 const Flag = preload("res://ui/flag.gd")
@@ -458,6 +459,12 @@ func _fixture(s,_ink,active,a,c,decision,youth):
 		for k in form.length():
 			Style.outcome(s,Rect2(x-30+(316-form.length()*29)*.5+14+k*29,269,24,24),form[k])
 	Style.text(s,"V",Rect2(335,104,100,80),72,LIME,true,Style.CENTRE)
+	if not junior and not called:
+		var derby = Rivals.between(Rivals.key_of(c,pair[0]),Rivals.key_of(c,pair[1]))
+		if not derby.is_empty():
+			var label = derby.name.to_upper()
+			var wide = Style.measure(label,25,true)+46
+			Style.chip(s,Rect2(385-wide*.5,60,wide,36),label,Style.GOLD,NAVY,25,true)
 	# Call to action along the bottom edge.
 	var bar = Rect2(0,316,770,88)
 	var ink = NAVY

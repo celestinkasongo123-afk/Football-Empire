@@ -86,11 +86,25 @@ func run():
 				assert(make.options(id).size()<=3 or id in ["area","roll"])
 				continue
 			opened += 1
-			assert(a.picker.tiles.size()>=make.options(id).size()-1)
+			var most: int = a.picker.MOST
+			assert(a.picker.tiles.size()>=mini(most,make.options(id).size()-1))
 			a.picker.tiles.values()[-1].grab_focus()
 			a.picker.choose(a.picker.tiles.keys()[-1])
-			assert(a.page=="profile" and make.value[id]==make.options(id).size()-1)
+			assert(a.page=="profile" and make.value[id]==mini(most,make.options(id).size())-1)
 			make.value[id] = before
+	# Thousands of recorded names: the search finds one, and it stays on the player.
+	make.draw(5)
+	make.press("called")
+	a.picker.field.text = "mbappe"
+	a.picker.fill()
+	assert(a.picker.tiles.size()==1)
+	a.picker.choose(a.picker.tiles.keys()[0])
+	assert(make.shown("called")=="Mbappé" and make._heard()=="mbappé")
+	make.value.called = 0
+	make.name_field.text = "Sam Qqxy"
+	assert("No name" in make.shown("called"))
+	make.name_field.text = "Sam Okafor"
+	assert(make.shown("called")=="Your surname")
 	assert(opened>=17)
 	assert(make.options("celebration").size()==6)
 	# Two choices are swapped by the row itself.
