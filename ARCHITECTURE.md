@@ -357,3 +357,12 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `career/hall.gd` adds up awards with `points()`. The real part is counted once, the ranking once per round.
 - `p.routine` is the training that `career.gd::_routine()` does at the start of a round.
 - With `FE_TEST` moments do not open by themselves unless `FE_MOMENTS` is set.
+
+## 0.29.0 the week
+
+- `career/week.gd`: `plan` on the player holds one activity for each number of days before a match, `week` what has been lived in this round (`state()`), `boost` what helps in the next match (`Skills.perks()` adds it). `club()` says what the club does on a day, `why()` why something is not possible, `live()` runs one day with the dice of the career, `finish()` the rest of the week, for a cup night only the days before it.
+- `finish()` is called by `career.gd::simulate()` and `main.gd::start_game()`. It does nothing without a plan, and `tire()` neither, so careers without plans give the same results as before.
+- `CLUB` and `OWN` hold every change of fitness. `forecast()` and `live()` both use them.
+- `match.gd::fresh` limits the energy of the created player for the whole match.
+- `story.fluent` and `story.licence` are kept for good. `retire_to_management()` hands the licence to the office.
+- `data/week.json` has the sentences, `ui/week.gd` the page.

@@ -114,6 +114,7 @@ var delay := 0.0
 var notice := 0.0
 var restart := -1
 var knockout := false
+var fresh := 1.0	# how much energy the created player can have today
 var perks := {}	# abilities of the created player, each 0 to 1
 var friend := -1	# slot of the closest team mate
 var bond := 0.0	# how much team mates look for the created player, -1 to 1
@@ -1579,7 +1580,7 @@ func move_player(i: int, dt: float):
 	var cautious := i == controlled and Input.is_action_pressed("shield")
 	sprint = sprint and not cautious and energy[i] > 0.08 and drive.length_squared() > 0.1
 	var cost := 1.0-.25*perk(i,"engine")-(.09*perk(STAR,"leader") if i < 11 else 0.0)
-	energy[i] = clampf(energy[i] + dt * ((-0.078 + 0.0006*(attributes[i].stamina-70))*cost if sprint else 0.037), 0, 1)
+	energy[i] = clampf(energy[i] + dt * ((-0.078 + 0.0006*(attributes[i].stamina-70))*cost if sprint else 0.037), 0, fresh if i == STAR else 1.0)
 	var haste := urgency(i)
 	var speed := running_speed(i,sprint,cautious)*haste
 	var accel := acceleration(i)*lerpf(.42,1.0,smoothstep(.5,1.0,haste))

@@ -1,5 +1,9 @@
-# Known limitations in 0.28.0
+# Known limitations in 0.29.0
 
+- The week belongs to the league calendar. In leagues of the game's own world a round is two weeks long, but only the last seven days are shown.
+- Cup matches and matches for the country take place on one day in the middle of the week, whatever their real date is. Two of them in one round share that day.
+- A week can be lived, but there are no scenes in 3D for the activities.
+- Only players who plan get tired from matches. This keeps older careers as they were.
 - Abilities belong to the created or chosen player only. Other players have attributes, no abilities.
 - Moments are texts with a picture. Scenes with 34 others in between can come back. Real team mates act in them but never speak in quotation marks.
 - Family and agent are invented, also for real players.

@@ -1,0 +1,340 @@
+extends RefCounted
+## The days between two matches. The club fills the mornings, the player the
+## afternoons. A plan is kept from week to week, so nobody has to do this again and
+## again. Whoever never opens the page lives exactly as before.
+##
+## On the player: `plan` is what happens 1 to 6 days before a match, `week` what has
+## been done so far, `boost` what helps in the next match.
+
+const Tour = preload("res://career/tournaments.gd")
+const Story = preload("res://career/story.gd")
+const Skills = preload("res://career/skills.gd")
+const LONG := 7
+const STEP := .25	# of a point, for one extra session
+
+# Name, icon, what it brings, group, and how often a week
+const ACTS := {
+	"free":["Free afternoon","clock","+2 fitness","Rest",9],
+	"rest":["Rest","heart","+6 fitness","Rest",9],
+	"physio":["Physio and ice bath","heart","+10 fitness, once a week","Rest",1],
+	"hobby":["Something else","star","A little better form","Rest",2],
+	"finishing":["Extra finishing","target","A quarter of a point, −8 fitness","Work",3],
+	"passing":["Extra passing","ball","A quarter of a point, −8 fitness","Work",3],
+	"control":["Extra ball control","forward","A quarter of a point, −8 fitness","Work",3],
+	"pace":["Extra sprints","speed","A quarter of a point, −9 fitness","Work",3],
+	"defending":["Extra defending","shield","A quarter of a point, −8 fitness","Work",3],
+	"stamina":["Extra endurance","chart","A quarter of a point, −9 fitness","Work",3],
+	"video":["Study the opponent","search","Reads passes and sees gaps in the next match","Match",1],
+	"setpieces":["Free kicks and penalties","whistle","Exact dead balls in the next match, −3 fitness","Match",1],
+	"coach":["Talk to the coach","talk","+2 trust","People",1],
+	"friend":["Time with your friend","people","Closer to your friend","People",2],
+	"mentor":["Lesson from your mentor","cap","Closer to your mentor, a little experience","People",2],
+	"kid":["Help your student","cap","Closer to your student","People",2],
+	"family":["Call home","person","Closer to your family","People",2],
+	"night":["A night out","star","Team mates and form up, −9 fitness, and it can be noticed","People",1],
+	"media":["Interviews","news","The media like it","Outside",1],
+	"sponsor":["Appointment of a sponsor","file","Money, −3 fitness","Outside",1],
+	"community":["Visit a school or a clinic","people","Supporters like it","Outside",1],
+	"language":["Language lesson","globe","Twelve lessons, then the team understands you","Future",3],
+	"course":["Coaching course","cap","Sixteen evenings to a licence, from the age of 27","Future",2]}
+# Fitness: a night's sleep and what the club does, then the afternoon.
+const CLUB := {"train":0,"recovery":5,"tactics":1,"final":1,"off":4,"rehab":3,"alone":1,"school":1,"cup":0}
+const OWN := {"free":2,"rest":6,"physio":10,"sponsor":-3,"night":-9,"setpieces":-3,"finishing":-8,"passing":-8,"control":-8,"defending":-8,"pace":-9,"stamina":-9}
+const MATCH := 14	# what 90 minutes cost somebody who plans
+const GROUPS := ["Rest","Work","Match","People","Outside","Future"]
+const LESSONS := 12
+const EVENINGS := 16
+# Plans to start from: 1 to 6 days before the match.
+const PRESETS := [["Fresh legs",["rest","physio","hobby","rest","video","rest"]],["Balanced",["rest","video","physio","*","family","*"]],["Hard work",["rest","*","*","+","physio","+"]],["People first",["rest","family","friend","mentor","community","friend"]],["Match winner",["rest","video","setpieces","physio","*","rest"]]]
+const SPEAKS := {"English":["England","Scotland","Wales","Republic of Ireland","Ireland","Northern Ireland","USA","United States","Canada","Australia","New Zealand","Nigeria","Ghana","Jamaica","Trinidad and Tobago","South Africa","Zambia","Zimbabwe","Kenya","Uganda","Sierra Leone","Liberia","Gambia","Malta","Guyana"],
+	"Spanish":["Spain","Argentina","Mexico","Colombia","Uruguay","Paraguay","Chile","Peru","Ecuador","Venezuela","Bolivia","Costa Rica","Honduras","Panama","Guatemala","El Salvador","Nicaragua","Cuba","Dominican Republic","Equatorial Guinea"],
+	"German":["Germany","Austria","Switzerland","Liechtenstein"],"Italian":["Italy","San Marino"],"French":["France","Belgium","Senegal","Ivory Coast","Côte d'Ivoire","Cameroon","Mali","Guinea","Burkina Faso","Benin","Togo","Gabon","Congo","DR Congo","Haiti","Madagascar","Niger","Chad","Luxembourg","Monaco"],
+	"Portuguese":["Portugal","Brazil","Angola","Mozambique","Cape Verde","Guinea-Bissau"],"Dutch":["Netherlands","Suriname","Belgium","Curaçao"],"Arabic":["Morocco","Algeria","Egypt","Tunisia","Libya","Saudi Arabia","Qatar","United Arab Emirates","Iraq","Jordan","Syria","Lebanon","Oman","Kuwait","Bahrain","Sudan"],
+	"Greek":["Greece","Cyprus"],"Turkish":["Turkey"],"Japanese":["Japan"],"Chinese":["China","China PR"]}
+
+static var words := {}
+
+static func _load() -> void:
+	if words.is_empty(): words = JSON.parse_string(FileAccess.get_file_as_string("res://data/week.json"))
+
+static func active(c) -> bool: return Story.active(c)
+static func _academy(c) -> bool: return preload("res://career/academy.gd").active(c)
+
+# ---- the calendar ----
+
+## Day of the match as a number, as in universe.gd.
+static func _day(c, week: int) -> int: return c.Universe.day(c.league_id,week,c.club_id)
+
+## How many days there are, the day of the match included.
+static func length(c) -> int:
+	if c.week <= 1: return LONG
+	return clampi(_day(c,c.week)-_day(c,c.week-1),3,LONG)
+
+static func date(c, before: int) -> Dictionary:
+	var unix: int = (20454+_day(c,c.week)-before)*86400
+	return Time.get_date_dict_from_unix_time(unix)
+
+static func label(c, before: int) -> String:
+	var d := date(c,before)
+	return "%d %s"%[d.day,["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.month-1]]
+
+static func weekday(c, before: int) -> String: return ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][date(c,before).weekday]
+
+## What the club has planned: kind and words, for a number of days before the match.
+static func club(c, before: int) -> Array:
+	if before == 0: return ["match","Match"]
+	if c.Contract.unattached(c): return ["alone","On your own"]
+	var far := length(c)-before	# days since the last match
+	var cup := cup_night(c)
+	if not cup.is_empty() and before == cup.before: return ["cup",cup.name]
+	if c.squad()[9].has("hurt"): return ["rehab","Rehabilitation"]
+	if _academy(c) and before in [3,5]: return ["school","School, then training"]
+	if before == 1: return ["final","Last session"]
+	if far == 1 and c.week > 1: return ["recovery","Recovery"]
+	if before == 2: return ["tactics","Tactics"]
+	if length(c) >= 6 and before == 4: return ["off","Day off"]
+	return ["train","Team training"]
+
+## Another match in the same week.
+static func cup_night(c) -> Dictionary:
+	if c.Contract.unattached(c) or length(c) < 4: return {}
+	var due := [] if _academy(c) else Tour.due(c)
+	var young: Array = preload("res://career/youth.gd").due(c)
+	if due.is_empty() and young.is_empty(): return {}
+	var f: Dictionary = due[0] if due.size() else young[0]
+	return {"before":3 if length(c) >= 6 else 2,"name":f.key if f.has("key") else "Cup match","against":f.get("opponent","")}
+
+## Afternoons that belong to the player.
+static func slots(c) -> Array:
+	var out := []
+	for before in range(length(c)-1,0,-1): if club(c,before)[0] != "cup": out.append(before)
+	return out
+
+# ---- the plan ----
+
+static func planned(c) -> bool: return c.squad()[9].get("plan") is Array and c.squad()[9].plan.size() == LONG
+
+static func act(c, before: int) -> String:
+	var id: String = c.squad()[9].plan[before] if planned(c) else "free"
+	return id if ACTS.has(id) else "free"
+
+## The part of the game somebody of this position works on.
+static func suits(c, second := false) -> String:
+	var by: Array = {"ST":["finishing","control"],"LW":["control","pace"],"RW":["control","pace"],"AM":["passing","finishing"],"CM":["passing","stamina"],"DM":["defending","passing"],"CB":["defending","pace"],"LB":["defending","stamina"],"RB":["defending","stamina"]}.get(c.squad()[9].position,["passing","control"])
+	return by[int(second)]
+
+static func set_act(c, before: int, id: String, keep := true) -> void:
+	var p: Dictionary = c.squad()[9]
+	if not planned(c):
+		p.plan = []
+		for i in LONG: p.plan.append("free")
+	p.plan[before] = id
+	if keep: c._save()
+
+static func preset(c, index: int) -> void:
+	var list: Array = PRESETS[index][1]
+	for i in 6:
+		var id: String = suits(c) if list[i] == "*" else suits(c,true) if list[i] == "+" else list[i]
+		if why(c,i+1,id) not in ["","full"]: id = "rest"
+		set_act(c,i+1,id,false)
+	c._save()
+
+## Without a plan everything is as if there were no week.
+static func forget(c) -> void:
+	c.squad()[9].erase("plan")
+	c._save()
+
+## The preset that is on, one more for no plan at all, -1 for a plan of your own.
+static func which(c) -> int:
+	if not planned(c): return PRESETS.size()
+	for k in PRESETS.size():
+		var list: Array = PRESETS[k][1]
+		if range(6).all(func(i):
+			var id: String = suits(c) if list[i] == "*" else suits(c,true) if list[i] == "+" else list[i]
+			return act(c,i+1) == id or act(c,i+1) == "rest" and why(c,i+1,id) not in ["","full"]): return k
+	return -1
+
+static func tongue(c) -> String:
+	var land: String = preload("res://career/youth.gd").COUNTRY.get(c.competition_key.get_slice(".",0),"")
+	for name in SPEAKS: if land in SPEAKS[name]: return name if land != "Belgium" else "Dutch"
+	return ""
+
+## Whether the team is hard to understand. English is spoken in many places.
+static func foreign(c) -> bool:
+	var name := tongue(c)
+	if name == "" or c.league_id < 3: return false
+	return c.squad()[9].nation not in SPEAKS[name] and name not in Story.of(c).get("fluent",[])
+
+## Why something cannot be done on a day, or nothing. "full" is only a matter of the week.
+static func why(c, before: int, id: String) -> String:
+	var p: Dictionary = c.squad()[9]
+	var item: Array = ACTS[id]
+	var hurt: bool = p.has("hurt")
+	var free: bool = c.Contract.unattached(c)
+	match id:
+		"friend","mentor","kid": if not Story.of(c).has(id): return "Nobody there"
+		"coach": if free: return "No coach"
+		"coach","night","video","setpieces": if free: return "No club"
+		"sponsor": if c.Life.of(c).deals.is_empty(): return "No sponsor"
+		"language": if not foreign(c): return "Not needed"
+		"course":
+			if p.age < 27: return "From 27"
+			if Story.of(c).get("licence",0) >= EVENINGS: return "Done"
+	if hurt and (item[3] == "Work" or id in ["setpieces","night"]): return "Injured"
+	if item[3] == "Work" and p[id] >= mini(99,p.potential+4): return "At its limit"
+	if before == 1 and (item[3] == "Work" or id in ["night","sponsor"]): return "Day before"
+	if _academy(c) and id in ["night","media","sponsor","video"]: return "Later"
+	var count := 0
+	for other in slots(c): if other != before and act(c,other) == id: count += 1
+	if count >= item[4]: return "full"
+	return ""
+
+## What is on for a day, or a free afternoon when it is not possible this week.
+static func real(c, before: int) -> String:
+	var id := act(c,before)
+	return "free" if why(c,before,id) not in ["","full"] else id
+
+# ---- living it ----
+
+static func state(c) -> Dictionary:
+	var p: Dictionary = c.squad()[9]
+	var stamp := str([c.season,c.week,c.competition_key])
+	if not p.get("week") is Dictionary or p.week.get("stamp","") != stamp: p.week = {"stamp":stamp,"done":{}}
+	return p.week
+
+## Only looks and changes nothing.
+static func diary(c) -> Dictionary:
+	var w = c.squad()[9].get("week")
+	return w.done if w is Dictionary and w.get("stamp","") == str([c.season,c.week,c.competition_key]) else {}
+
+static func lived(c, before: int) -> bool: return diary(c).has(before)
+
+## Days that are still to come, the first one first. A cup night waits for its match.
+static func ahead(c) -> Array:
+	return range(length(c)-1,0,-1).filter(func(b): return not lived(c,b))
+
+static func _pick(rng: RandomNumberGenerator, list: Array) -> String: return list[rng.randi()%list.size()]
+
+static func live(c, before: int) -> Dictionary:
+	_load()
+	var s := state(c)
+	if s.done.has(before): return s.done[before]
+	var p: Dictionary = c.squad()[9]
+	var rng := Tour._dice(c,["day",c.season,c.week,before,p.name])
+	var kind: String = club(c,before)[0]
+	var day := {"kind":kind,"act":real(c,before),"club":"","own":"","by":{}}
+	var by := {}
+	match kind:
+		"train":
+			var mark: float = .5+(c.form-6.5)*.10+(c.fitness-78)*.007+rng.randf_range(-.36,.36)
+			day.mark = "good" if mark > .70 else "bad" if mark < .22 else "ok"
+			day.club = _pick(rng,words.train[day.mark])
+			by = {"good":{"trust":1,"xp":5},"ok":{},"bad":{"trust":-1,"fitness":-1}}[day.mark]
+		"cup": day.club = "A match in the middle of the week."
+	if day.club == "": day.club = _pick(rng,words[kind])
+	by.fitness = int(by.get("fitness",0))+CLUB[kind]
+	_add(day.by,Story.apply(c,by))
+	if kind != "cup": _own(c,p,day,rng)
+	s.done[before] = day
+	return day
+
+static func _add(sum: Dictionary, by: Dictionary) -> void:
+	for key in by: sum[key] = float(sum.get(key,0.0))+float(by[key])
+
+static func _own(c, p: Dictionary, day: Dictionary, rng: RandomNumberGenerator) -> void:
+	var id: String = day.act
+	if id == "free":
+		_add(day.by,Story.apply(c,{"fitness":OWN.free}))
+		return
+	var by := {}
+	var s := Story.of(c)
+	day.own = Story.fill(c,_pick(rng,words.acts[id]))
+	match id:
+		"rest","physio": pass
+		"hobby": by = {"form":.08}
+		"friend": by = {"friend":4,"form":.04}
+		"mentor": by = {"mentor":4,"xp":6}
+		"kid": by = {"kid":5,"mates":.6}
+		"family": by = {"family":4,"form":.04}
+		"coach":
+			by = {"trust":2}
+			p.talk_round = str([c.season,c.week])
+			p.feedback = "You have already talked this week. +2 trust"
+		"media": by = {"press":3,"fans":.8}
+		"community": by = {"fans":2.6,"form":.03}
+		"sponsor": by = {"wages":.35,"press":.8}
+		"night":
+			by = {"mates":3,"friend":3,"form":.12}
+			if rng.randf() < .22:
+				day.own = "It got late, and somebody had a phone."
+				by.merge({"trust":-4,"press":2},true)
+		"video": _ready(c,{"reader":.30,"vision":.20})
+		"setpieces":
+			_ready(c,{"dead":.35})
+		"language":
+			s.lessons = int(s.get("lessons",0))+1 if s.get("tongue","") == tongue(c) else 1
+			s.tongue = tongue(c)
+			if s.lessons >= LESSONS:
+				if not s.has("fluent"): s.fluent = []
+				s.fluent.append(s.tongue)
+				s.lessons = 0
+				by = {"mates":8,"trust":4,"fans":3}
+				day.own = "The coach makes a joke, and you laugh before the others do."
+				c.Pathway.milestone(c,"Speaks %s"%s.tongue)
+				c.Inbox.send(c,"language","You speak %s now"%s.tongue,"No more arrows on napkins. The team, the coach and the supporters notice it.","Story")
+		"course":
+			s.licence = int(s.get("licence",0))+1
+			by = {"xp":4}
+			if s.licence >= EVENINGS:
+				day.own = "A stamp, a handshake, a licence with your name on it."
+				c.Pathway.milestone(c,"Coaching licence")
+				c.Inbox.send(c,"licence","You are a coach, on paper","If you become a manager one day, clubs will take you more seriously and your training will be better.","Story")
+		_:
+			if not p.get("drill") is Dictionary: p.drill = {}
+			p.drill[id] = float(p.drill.get(id,0.0))+STEP
+			by = {"xp":3}
+			if p.drill[id] >= .999:
+				p.drill[id] = 0.0
+				p[id] = maxi(p[id],mini(mini(99,p.potential+4),p[id]+1))
+				day.up = "%s %d"%[id.capitalize(),p[id]]
+			c._improve(.03)
+			# Tired legs break more easily.
+			if c.fitness < 58 and c.Medical.level > 0 and rng.randf() < .07*c.Medical.level:
+				c.Medical._hurt(c,p,rng,c.club_id)
+				day.hurt = p.hurt.name
+				day.own = "One sprint too many. %s, %d round%s."%[p.hurt.name,p.hurt.left,"" if p.hurt.left == 1 else "s"]
+	if OWN.has(id): by.fitness = OWN[id]
+	_add(day.by,Story.apply(c,by))
+
+## Something that helps in the next match only.
+static func _ready(c, perks: Dictionary) -> void:
+	var p: Dictionary = c.squad()[9]
+	var stamp := str([c.season,c.week])
+	if not p.get("boost") is Dictionary or p.boost.get("stamp","") != stamp: p.boost = {"stamp":stamp,"perks":{}}
+	for id in perks: p.boost.perks[id] = float(p.boost.perks.get(id,0.0))+perks[id]
+
+static func boost(c) -> Dictionary:
+	var b = c.squad()[9].get("boost",{})
+	return b.perks if b is Dictionary and b.get("stamp","") == str([c.season,c.week]) else {}
+
+## The rest of the week, or everything up to a cup night. Only for those who plan.
+static func finish(c, cup := false) -> void:
+	if not active(c) or not planned(c) or not preload("res://career/nations.gd").summer(c).is_empty(): return
+	var night: Dictionary = cup_night(c) if cup else {}
+	for before in ahead(c):
+		if cup and before <= night.get("before",0): break
+		live(c,before)
+
+## What a match costs. Whoever has never planned a week is not asked.
+static func tire(c, minutes: int) -> void:
+	if not active(c) or not planned(c): return
+	c.fitness = maxi(45,c.fitness-roundi(MATCH*minutes/90.0))
+	c.squad()[9].fitness = c.fitness
+
+## Fitness on the day of the match, if everything goes as planned.
+static func forecast(c) -> int:
+	var sum: float = c.fitness
+	for b in ahead(c):
+		sum = clampf(sum+CLUB[club(c,b)[0]],45,100)
+		if club(c,b)[0] != "cup": sum = clampf(sum+OWN.get(real(c,b),0),45,100)
+	return roundi(sum)

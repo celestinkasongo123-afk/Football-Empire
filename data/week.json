@@ -1,0 +1,163 @@
+{
+"train": {
+"good": [
+"The coach stops the session to show the others what you have just done.",
+"Four goals in the small-sided game, and nobody wants to be on the other side.",
+"Every pass arrives today. You hear it before you see it.",
+"You win every sprint except the one against the groundsman's dog."
+],
+"ok": [
+"A normal session. Boots clean, shower warm.",
+"Two good runs, one bad pass, nothing to talk about.",
+"The ball does what it should most of the time.",
+"You finish in the middle of the group."
+],
+"bad": [
+"You are a step late all morning, and the coach writes something down.",
+"Three balls over the fence. You fetch them yourself.",
+"The legs are heavy, and everybody can see it.",
+"You lose the ball in the last minute, and your team runs a lap."
+]
+},
+"recovery": [
+"Light jog, long stretch, cold water.",
+"Bikes, music, nobody talks about the match.",
+"The physio finds a knot that you did not know about."
+],
+"tactics": [
+"Forty minutes in front of the screen, then the same on grass.",
+"The coach moves little magnets until everybody nods.",
+"You walk through the corners, slowly, three times."
+],
+"final": [
+"Short and sharp. The bibs are handed out, and you can guess the team.",
+"Ten minutes with the ball, then the bus.",
+"The last corner is played, and the coach claps once. That is enough."
+],
+"off": [
+"The training ground is closed. It is a strange, quiet morning.",
+"No alarm clock."
+],
+"rehab": [
+"Rubber bands, small steps, a clock on the wall.",
+"The physio counts, and you hate every number."
+],
+"alone": [
+"A pitch behind a school, one ball, no goalkeeper.",
+"You run along the river before the town wakes up."
+],
+"school": [
+"Mathematics first, football afterwards.",
+"A test in the morning, a match on the small pitch after it."
+],
+"acts": {
+"finishing": [
+"Eighty shots, and the last twenty are the good ones.",
+"Left foot only, until it stops feeling strange.",
+"You aim for the bottom corner until the net has a dent."
+],
+"passing": [
+"Against the wall, two touches, one touch, no touch too many.",
+"Long balls to a cone that never moves.",
+"An hour of short passes. It is dull, and it works."
+],
+"pace": [
+"Ten times thirty metres, walk back, again.",
+"You run against a clock that does not get tired.",
+"Starts from lying down, from sitting, from behind a chair."
+],
+"control": [
+"You juggle on the way to the car, up the stairs and into the kitchen.",
+"Balls from the machine, at every height.",
+"Slalom around cones, eyes up."
+],
+"defending": [
+"One against one until the other one gives up.",
+"You learn to wait. It is the hardest exercise of all.",
+"Headers, blocks and blue shins."
+],
+"stamina": [
+"The long loop through the forest.",
+"Intervals. You count trees instead of minutes.",
+"The bike in the cellar has seen better days, and so have you."
+],
+"rest": [
+"Feet up. The afternoon passes without you.",
+"A nap that was planned for twenty minutes and lasted two hours.",
+"Tea, sofa, nothing."
+],
+"physio": [
+"Hands that know every muscle by its first name.",
+"It hurts, and then it does not hurt any more.",
+"You fall asleep on the table."
+],
+"video": [
+"The full-back of {next} turns inside every time. You make a note.",
+"You watch the last three matches of {next} at double speed.",
+"{next} leave a gap behind the left. Now you know."
+],
+"setpieces": [
+"Twenty free kicks over a wooden wall.",
+"Corners, one after the other, until the flag falls over.",
+"Penalties, with the kit man as goalkeeper."
+],
+"friend": [
+"You play table football with {friend} and lose the count.",
+"{friend} knows a place where nobody asks for photographs.",
+"A walk, two coffees, no plan."
+],
+"mentor": [
+"{mentor} moves the salt and the pepper to show you a run.",
+"You carry the cones, and {mentor} does the rest.",
+"An old match on an old screen, stopped every ten seconds."
+],
+"kid": [
+"You and {kid} stay out until the lights go off.",
+"{kid} asks better questions than most reporters."
+],
+"family": [
+"You call home, and the call lasts until the battery is empty.",
+"{relative} has cooked for ten. You are two.",
+"You fix a shelf at home. It is almost straight."
+],
+"coach": [
+"Ten minutes in the office. You leave with a clear picture of what is wanted.",
+"The coach listens, draws two arrows and nods.",
+"A short talk, an honest one."
+],
+"media": [
+"Three interviews, the same question in all of them.",
+"A photographer who wants you to laugh, and then does not want you to laugh.",
+"Half an hour on the radio, with a caller from your old school."
+],
+"sponsor": [
+"You hold a product into a camera for two hours.",
+"A factory, a hundred hands to shake, a cap that does not fit.",
+"Lunch with people in suits who know your statistics by heart."
+],
+"community": [
+"You read a story to a school class. They correct you twice.",
+"Soup kitchen, an apron, and nobody cares who you are. It is a good evening.",
+"A visit to a club for the blind. They beat you 4–0."
+],
+"language": [
+"Today: the past tense. You have a lot of past to talk about.",
+"You order lunch without pointing at anything.",
+"The teacher laughs at your accent, kindly."
+],
+"course": [
+"How to plan a week, written on squared paper.",
+"You coach the under-tens for an hour and lose your voice.",
+"A lecture on pressing. You have opinions."
+],
+"night": [
+"You dance badly, and nobody minds.",
+"A long table, a longer evening."
+],
+"hobby": [
+"You sit by a lake and catch nothing.",
+"A cinema in the afternoon, almost empty.",
+"Three hours with a guitar and two chords."
+]
+}
+}

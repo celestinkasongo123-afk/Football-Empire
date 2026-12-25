@@ -84,6 +84,10 @@ func run():
 	seed(11)
 	var lost := 0
 	for n in 48:
+		# Four matches, so that one with a red card does not decide the sample.
+		if n%12==0:
+			g.free()
+			g = fresh()
 		for t in randi_range(200,420):
 			g.controlled = -1
 			g._physics_process(DT)

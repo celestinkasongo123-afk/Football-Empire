@@ -11,6 +11,7 @@ const Office = preload("res://career/office.gd")
 const Scouts = preload("res://career/scouts.gd")
 const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
+const Week = preload("res://career/week.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -406,6 +407,7 @@ func _score(team: int, rival: int, at_home: bool) -> int:
 	return count
 
 func simulate(academy_score:Array=[]) -> void:
+	Week.finish(self)
 	var pair: Array = fixtures()[0]
 	var other: int = opponent_id()
 	var scored := _score(club_id, other, pair[0] == club_id)
@@ -477,6 +479,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 			if step < -2 and Life.active(self) and Life.nature(Life.of(self)) == "calm": step = -2
 			trust = clampi(trust + step, 0, 100)
 			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
+		Week.tire(self,minutes)
 		if not free: fitness = clampi(fitness + 2 + (2 if Life.has(self,"chef") else 0), 45, 100)
 		squad()[9].fitness = fitness
 		goals += personal
@@ -880,6 +883,10 @@ func retire_to_management():
 	var office: Dictionary = Office.of(coach)
 	office.background = 0
 	office.rep = maxf(office.rep,clampf((skill-62)*2.6,8,90))
+	# Evenings in a classroom pay off now.
+	if int(pro.get("story",{}).get("licence",0)) >= Week.EVENINGS:
+		office.licence = true
+		office.rep = minf(100,office.rep+8)
 	coach.transfers.append("S%d R%d    %s retired and took charge of %s"%[season,week,pro.name,club])
 	coach._save()
 	return null if coach.save_error else coach

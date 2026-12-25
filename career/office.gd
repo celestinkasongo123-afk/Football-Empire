@@ -196,7 +196,7 @@ static func dawn(c) -> void:
 
 static func _practice(c, o: Dictionary) -> void:
 	var focus: Array = FOCUS[o.plan.focus]
-	var load: float = LOADS[o.plan.load][1]*(.8+.1*o.staff.get("assistant",{}).get("stars",0))*(1.15 if o.background == 1 else 1.0)
+	var load: float = LOADS[o.plan.load][1]*(.8+.1*o.staff.get("assistant",{}).get("stars",0))*(1.15 if o.background == 1 or o.get("licence",false) else 1.0)
 	var rng := Tour._dice(c,["practice",c.season,c.week])
 	o.better = []
 	for p in c.squad():

@@ -96,5 +96,9 @@ static func learn(c, line: Dictionary) -> void:
 ## For the match engine: every level as a third.
 static func perks(c) -> Dictionary:
 	var out := {}
-	if active(c): for id in of(c): out[id] = of(c)[id]/3.0
+	if not active(c): return out
+	for id in of(c): out[id] = of(c)[id]/3.0
+	# What the week has prepared helps in the next match.
+	var ready: Dictionary = c.Week.boost(c)
+	for id in ready: out[id] = minf(1.25,out.get(id,0.0)+ready[id])
 	return out

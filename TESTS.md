@@ -1,3 +1,18 @@
+# Verification for 0.29.0
+
+Same machine and method as 0.26.0. All 80 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `week`: 34 weeks of a calendar with short weeks and European nights, identical results without a plan, all presets, all 23 activities with their fitness, four sessions for one point, help for one match only, limits of a week, injuries of tired players, language and licence, academy, injured players, free agents, managers, and every button of the page.
+
+In `play_styles` the sample of 48 goalkeeper passes now comes from four matches instead of one. A single match with a red card had failed it once. The rate itself is about two in a hundred.
+
+Checks beyond the suites:
+
+- Two seasons with each preset against none. Hard work brings about nine points more in two attributes and costs goals and two rounds with an injury, the others stay fresh.
+- A robot pressed about 1,200 buttons on the page of the week in 278 rounds of three careers and about 5,900 in four other careers, without errors.
+- Careers from 0.28.0 and 0.20.0 were opened and played on, and one of this version with 0.28.0.
+- The pages were rendered and inspected at 1920 x 1080 in software OpenGL.
+
+Not tested: Windows itself, a physical controller, and how tired legs feel in somebody's hands.
+
 # Verification for 0.28.0
 
 Same machine and method as 0.26.0. All 79 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `story`: levels, points and limits of abilities, their effect on passes, shots, speed and tackles for the player and nobody else, friend, mentor, student and rival with people who leave, all 66 moments with every answer, no quotation marks for real people, scenes of the academy, ambitions, the dream club, value, hall of fame, the last season, the training routine, and every button on every page.

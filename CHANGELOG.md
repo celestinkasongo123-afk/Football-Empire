@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.29.0
+
+The week between matches.
+
+- A week with real dates between two matches, from three to seven days, as the calendar of the league says. The club fills the mornings: recovery, team training, a day off, tactics, the last session, and European nights in the middle of the week. Academy players go to school.
+- Your afternoons belong to you. 23 things to do: extra sessions for six attributes, rest, physio, the opponent on video, free kicks, the coach, friend, mentor, student, family, a night out, interviews, sponsors, a visit to a school, language lessons, a coaching course.
+- Live day by day and read what happened, or go straight to the match. The team sessions go well or badly, depending on form and fitness.
+- Whoever plans has to balance. Matches cost strength, extra work makes better players and tired legs, tired legs are slower from the first minute and break more easily. Rest brings the strength back.
+- What you prepare helps in the next match: you read passes earlier after an evening with the video, and dead balls are more exact after practice.
+- Abroad, twelve lessons are enough to speak the language, and the team notices. Sixteen evenings of a course bring a coaching licence for the time as a manager.
+- Five ready-made weeks, or your own. The plan is kept, so nobody has to do this again and again. Without a plan the club decides, and the career goes on as before.
+- The season calendar is now behind the week, and award nights have their tile next to it.
+
 ## 0.28.0
 
 The story of your player.

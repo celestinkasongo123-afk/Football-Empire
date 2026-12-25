@@ -421,6 +421,8 @@ func start_game(mode,show_intro=false,fixture={}):
 	if mode=="manager" and career.Office.idle(career) or mode=="player" and career.Contract.unattached(career) and fixture.is_empty():
 		hub()
 		return
+	# The days before a match are over when it begins.
+	if mode=="player" and not trial: career.Week.finish(career,not fixture.is_empty() and not fixture.get("academy",false))
 	if mode=="player" and not young and not national and not academy and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
@@ -561,7 +563,11 @@ func start_game(mode,show_intro=false,fixture={}):
 			if (life.fans>=75 or bye) and not away and fixture.get("ground","")=="":
 				var pro = career.squad()[9]
 				game.get_child(0).banner((("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
-	if mode=="player" and not drill: game.perks = career.Skills.perks(career)
+	if mode=="player" and not drill:
+		game.perks = career.Skills.perks(career)
+		# Tired legs are tired from the first minute.
+		game.fresh = clampf(.78+(career.fitness-45)*.0045,.78,1.0)
+		game.energy[game.STAR] = game.fresh
 	if mode=="manager": game.sets.assign(preload("res://career/duties.gd").order(career))
 	walkout.places = []
 	story = matchday.story(self)
@@ -586,6 +592,7 @@ var interview = preload("res://ui/interview.gd").new()
 var life_ui = preload("res://ui/life.gd").new()
 var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
+var week_ui = preload("res://ui/week.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
@@ -716,6 +723,7 @@ func _input(event):
 			"nations": nations_ui.back(self)
 			"summer","awards": hub()
 			"story": story_ui.back(self)
+			"week": week_ui.back(self)
 			"moment": story_ui.later(self)
 			"farewell": title()
 			"office":

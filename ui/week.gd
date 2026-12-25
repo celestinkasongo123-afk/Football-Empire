@@ -1,0 +1,256 @@
+extends RefCounted
+## The page of a week: seven days side by side, what the club wants and what the
+## player does with the afternoons. Days are lived one by one or all at once.
+
+const Style = preload("res://ui/style.gd")
+const Week = preload("res://career/week.gd")
+const Story = preload("res://career/story.gd")
+const Skills = preload("res://career/skills.gd")
+const ICONS := {"train":"cone","recovery":"heart","tactics":"tactics","final":"whistle","off":"clock","rehab":"heart","alone":"ball","school":"file","cup":"trophy","match":"stadium"}
+const NAMES := {"fans":"Supporters","mates":"Team mates","press":"Media","trust":"Manager","friend":"Friend","mentor":"Mentor","kid":"Student","agent":"Agent","family":"Family","form":"Form","fitness":"Fitness","money":"Money","xp":"Experience"}
+const WHITE = Style.WHITE
+const SOFT = Style.SOFT
+const GOLD = Style.GOLD
+static var LIME: Color:
+	get: return Style.LIME
+var day := -1	# chosen day, counted before the match
+var told := -1	# day that has just been lived
+var hint := ""	# activity under the cursor
+var strip: Control
+
+func open(a, keep := false) -> void:
+	var c = a.career
+	if not Week.active(c):
+		a.hub()
+		return
+	var left := Week.ahead(c)
+	if not keep: told = -1
+	var free := Week.slots(c)
+	if day not in free or Week.lived(c,day):
+		day = -1
+		for b in free: if day < 0 and not Week.lived(c,b): day = b
+	a.clear("week")
+	a.header("This week    /    "+("Without a club" if c.Contract.unattached(c) else "%s %s"%["against" if c.fixtures()[0][0] == c.club_id else "away at",a.selection.name_for(c.kit_id(c.opponent_id()))]))
+	_state(a,c)
+	var size := Week.length(c)
+	var wide := (1732.0-10*(size-1))/size
+	for i in size:
+		var before := size-1-i
+		_card(a,c,before,Rect2(94+i*(wide+10),262,wide,330))
+	if told >= 0: _diary(a,c)
+	elif day >= 0: _choices(a,c)
+	else: _ready(a,c)
+	var foot := [a.button("Career hub",930,a.hub,94,250,72),a.button("Season",930,a.academy_ui.calendar.bind(a) if a.Academy.active(c) else a.club_ui.calendar.bind(a),356,220,72)]
+	foot[1].mark = "calendar"
+	if free.size() and not c.Contract.unattached(c):
+		var now := Week.which(c)
+		var step := func(by):
+			var next := posmod(now+by,Week.PRESETS.size()+1) if now >= 0 else 0 if by > 0 else Week.PRESETS.size()
+			if next < Week.PRESETS.size(): Week.preset(c,next)
+			else: Week.forget(c)
+			told = -1
+			open(a)
+			_focus(a,"Plan")
+		var plan = a.button("Plan",930,step.bind(1),588,520,72)
+		plan.nudge = step
+		plan.sideways = true
+		plan.content = func(s,ink,active):
+			Style.text(s,"Every week",Rect2(20,0,130,72),24,ink if active else SOFT)
+			s.stepper(150,500,36,ink if active else LIME,10)
+			Style.text(s,Week.PRESETS[now][0] if now in range(Week.PRESETS.size()) else "Your own" if now < 0 else "The club decides",Rect2(172,0,306,72),30,ink,true,Style.CENTRE)
+		foot.append(plan)
+	if left.size():
+		var one = a.button("Live "+Week.weekday(c,left[0]),930,_live.bind(a),1120,340,72)
+		one.strong = told < 0
+		foot.append(one)
+		foot.append(a.button("On to match day",930,_all.bind(a),1472,354,72))
+		if told >= 0 or day < 0: a.first = one
+	else:
+		var go = a.button("Match day",930,a.hub,1472,354,72)
+		go.strong = true
+		foot.append(go)
+		a.first = go
+	a.chain(foot)
+	if a.first: a.first.grab_focus()
+
+func back(a) -> void: a.hub()
+
+func _focus(a, name: String) -> void:
+	for b in a.canvas.get_children(): if b is Button and not b.is_queued_for_deletion() and b.text == name: b.grab_focus()
+
+func _touch(c) -> void:
+	# From the first look on the club keeps an eye on the week.
+	if not Week.planned(c): Week.set_act(c,1,"free")
+
+func _live(a) -> void:
+	var c = a.career
+	_touch(c)
+	var left := Week.ahead(c)
+	if left.is_empty(): return
+	told = left[0]
+	Week.live(c,told)
+	c._save()
+	open(a,true)
+
+func _all(a) -> void:
+	var c = a.career
+	_touch(c)
+	for b in Week.ahead(c): Week.live(c,b)
+	c._save()
+	told = -1
+	open(a)
+
+## Fitness now and on match day, form, and what is prepared for the match.
+func _state(a, c) -> void:
+	var then := Week.forecast(c)
+	var ready: Dictionary = Week.boost(c)
+	a.paint(94,206,1732,48,func(s):
+		Style.slab(s,Rect2(0,0,1732,46),Color("ffffff12"),Color("ffffff08"),12)
+		Style.text(s,"Fitness",Rect2(20,0,90,46),24,SOFT)
+		Style.text(s,c.fitness,Rect2(106,0,56,46),30,WHITE,true)
+		Style.meter(s,Rect2(168,18,170,11),c.fitness/100.0,Color("49c96d") if c.fitness > 70 else Style.CORAL)
+		Style.text(s,"on match day",Rect2(360,0,130,46),23,SOFT)
+		Style.text(s,then,Rect2(492,0,60,46),30,Color("5ce08a") if then >= 85 else GOLD if then >= 68 else Style.CORAL,true)
+		Style.text(s,"Form",Rect2(590,0,60,46),24,SOFT)
+		Style.text(s,"%.1f"%c.form,Rect2(652,0,60,46),30,Style.score(c.form),true)
+		Style.text(s,"Trust",Rect2(740,0,60,46),24,SOFT)
+		Style.text(s,c.trust,Rect2(804,0,60,46),30,WHITE,true)
+		var words: String = "Ready for the match: "+", ".join(ready.keys().map(func(id): return Skills.LIST[id][0].to_lower())) if ready.size() else "What you prepare helps in the next match only."
+		Style.text(s,words,Rect2(900,0,812,46),24,GOLD if ready.size() else Style.MUTE,false,Style.RIGHT))
+
+func _card(a, c, before: int, area: Rect2) -> void:
+	var plan := Week.club(c,before)
+	var kind: String = plan[0]
+	var lived := before > 0 and Week.lived(c,before)
+	var done: Dictionary = Week.diary(c).get(before,{})
+	var id := Week.real(c,before) if before > 0 else ""
+	var blocked: String = Week.why(c,before,Week.act(c,before)) if before > 0 and Week.planned(c) else ""
+	var today := Week.ahead(c).slice(0,1) == [before]
+	var night: Dictionary = Week.cup_night(c) if kind == "cup" else {}
+	var job := func(s,ink,active):
+		var quiet: Color = ink if active else SOFT
+		var w: float = s.size.x
+		if lived and not active: s.draw_rect(Rect2(0,0,w,s.size.y),Color("00000040"))
+		Style.text(s,Week.weekday(c,before).left(3).to_upper(),Rect2(16,8,90,40),32,ink if active else LIME if today else WHITE,true)
+		Style.text(s,Week.label(c,before),Rect2(w-116,10,100,36),23,quiet,false,Style.RIGHT)
+		s.draw_rect(Rect2(16,52,w-32,1.5),Color(ink,.25))
+		if before == 0:
+			if c.Contract.unattached(c):
+				Style.icon(s,"clock",Vector2(w*.5,140),80,quiet)
+				Style.text(s,"NEXT WEEK",Rect2(10,210,w-20,44),34,ink,true,Style.CENTRE)
+				return
+			a.home.paint_crest(s,c.kit_id(c.opponent_id()),Rect2(w*.5-48,74,96,104))
+			Style.text(s,a.selection.name_for(c.kit_id(c.opponent_id())),Rect2(12,188,w-24,34),25,ink,false,Style.CENTRE)
+			Style.text(s,"MATCH DAY",Rect2(10,226,w-20,44),36,ink if active else GOLD,true,Style.CENTRE)
+			Style.text(s,"At home" if c.fixtures()[0][0] == c.club_id else "Away",Rect2(10,270,w-20,32),23,quiet,false,Style.CENTRE)
+			return
+		Style.icon(s,ICONS[kind],Vector2(38,86),34,ink if active else GOLD if kind == "cup" else quiet)
+		Style.prose(s,plan[1],Rect2(64,62,w-76,60),24 if plan[1].length() < 20 else 21,ink,2)
+		if kind == "cup":
+			Style.prose(s,"Against %s. Play it from the hub."%night.against if night.get("against","") != "" else "Play it from the hub.",Rect2(16,140,w-32,150),23,quiet,5)
+			return
+		if lived:
+			Style.icon(s,{"good":"star","bad":"clock"}.get(done.get("mark",""),"ball"),Vector2(34,150),24,GOLD if done.get("mark","") == "good" else Style.CORAL if done.get("mark","") == "bad" else quiet)
+			Style.text(s,{"good":"Strong session","bad":"Weak session","ok":"Solid session"}.get(done.get("mark",""),"Done"),Rect2(54,132,w-64,36),22,quiet)
+			Style.text(s,Week.ACTS[done.act][0],Rect2(16,196,w-32,38),25,ink)
+			if done.has("up"): Style.text(s,done.up,Rect2(16,232,w-32,34),25,ink if active else LIME,true)
+			Style.check(s,Vector2(w-34,s.size.y-32),true,14)
+			return
+		Style.text(s,"YOUR AFTERNOON",Rect2(16,140,w-32,28),19,quiet)
+		Style.icon(s,Week.ACTS[id][1],Vector2(w*.5,204),56,ink if active else Style.MUTE if id == "free" else LIME)
+		Style.prose(s,Week.ACTS[id][0],Rect2(14,240,w-28,60),25,ink,2)
+		if blocked not in ["","full"]: Style.text(s,"%s: %s"%[Week.ACTS[Week.act(c,before)][0],blocked.to_lower()],Rect2(14,s.size.y-32,w-28,26),17,ink if active else Style.CORAL)
+	if before == 0 or kind == "cup":
+		a.paint(area.position.x,area.position.y,area.size.x,area.size.y,func(s):
+			Style.slab(s,Rect2(Vector2.ZERO,area.size),Color(GOLD,.26),Color(GOLD,.06),18)
+			job.call(s,WHITE,false))
+		return
+	var b = a.row("%s, %s, %s"%[Week.weekday(c,before),plan[1],Week.ACTS[id][0]],area.position.x,area.position.y,area.size.x,area.size.y,func():
+		if lived: told = before
+		else:
+			told = -1
+			day = before
+		open(a,lived)
+		if not lived: _list(a),job)
+	b.chosen = before == (told if told >= 0 else day)
+	b.set_meta("day",before)
+	if before == day and told < 0: a.first = b
+
+## Puts the cursor on what is planned for the chosen day.
+func _list(a) -> void:
+	for b in a.canvas.get_children(): if b is Button and not b.is_queued_for_deletion() and b.has_meta("act") and b.get_meta("act") == Week.act(a.career,day): b.grab_focus()
+
+func _choices(a, c) -> void:
+	hint = Week.act(c,day)
+	a.panel(94,602,1732,316,"%s afternoon"%Week.weekday(c,day),"")
+	strip = a.paint(560,602,1240,56,func(s):
+		var no := Week.why(c,day,hint)
+		Style.text(s,Week.ACTS[hint][2]+("" if no == "" else "   •   already planned %d times"%Week.ACTS[hint][4] if no == "full" else "   •   "+no.to_lower()),Rect2(0,4,1240,48),25,GOLD if no == "" else SOFT,false,Style.RIGHT))
+	for g in Week.GROUPS.size():
+		var x := 108+g*286
+		a.paint(x,656,280,28,func(s): Style.text(s,Week.GROUPS[g].to_upper(),Rect2(6,0,270,28),19,LIME))
+		var ids: Array = Week.ACTS.keys().filter(func(id): return Week.ACTS[id][3] == Week.GROUPS[g])
+		for i in ids.size():
+			var id: String = ids[i]
+			var no := Week.why(c,day,id)
+			var on: bool = Week.act(c,day) == id
+			var b = a.row(Week.ACTS[id][0],x,684+i*38,280,35,func():
+				if no != "":
+					hint = id
+					strip.queue_redraw()
+					return
+				Week.set_act(c,day,id)
+				# On to the next free afternoon.
+				var rest := Week.slots(c).filter(func(b): return b < day and not Week.lived(c,b))
+				if rest.size(): day = rest[0]
+				open(a)
+				if rest.size(): _list(a)
+				else: _focus(a,"On to match day"),func(s,ink,active):
+				var tone: Color = ink if no == "" or active else Style.MUTE
+				Style.icon(s,Week.ACTS[id][1],Vector2(20,17),20,ink if active else GOLD if on else tone)
+				Style.text(s,Week.ACTS[id][0],Rect2(40,0,206,35),21,tone)
+				if on: Style.check(s,Vector2(262,17),true,9))
+			b.chosen = on
+			b.set_meta("act",id)
+			b.focus_entered.connect(func():
+				hint = id
+				strip.queue_redraw())
+
+func _diary(a, c) -> void:
+	var d: Dictionary = Week.diary(c).get(told,{})
+	if d.is_empty(): return
+	a.panel(94,602,1732,316,Week.weekday(c,told),Week.label(c,told))
+	var rows := []
+	for key in NAMES: if absf(float(d.by.get(key,0.0))) > .04: rows.append([NAMES[key],float(d.by[key]),key])
+	a.paint(94,660,1732,254,func(s):
+		for i in 2:
+			var words: String = [d.club,d.own][i]
+			if words == "": continue
+			Style.icon(s,ICONS[d.kind] if i == 0 else Week.ACTS[d.act][1],Vector2(58,42+i*100),44,GOLD if d.get("mark","") == "good" and i == 0 else LIME)
+			Style.prose(s,words,Rect2(108,12+i*100,860,84),29,WHITE,2)
+		if d.has("up"): Style.text(s,d.up+"  +1",Rect2(108,206,600,40),30,LIME,true)
+		for n in mini(8,rows.size()):
+			var x := 1010+(n%2)*354
+			var y := 4+(n/2)*60
+			var up: bool = rows[n][1] > 0
+			Style.slab(s,Rect2(x,y,344,54),Color("ffffff14"),Color("ffffff08"),12)
+			Style.text(s,rows[n][0],Rect2(x+16,y,190,54),24,WHITE)
+			var value: String = Story.money(int(absf(rows[n][1]))) if rows[n][2] == "money" else "%.1f"%absf(rows[n][1]) if absf(rows[n][1]) < 1 or rows[n][2] == "form" else str(roundi(absf(rows[n][1])))
+			Style.text(s,("+" if up else "–")+value,Rect2(x+206,y,122,54),30,Color("5ce08a") if up else Style.CORAL,true,Style.RIGHT))
+
+func _ready(a, c) -> void:
+	a.panel(94,602,1732,316,"The week is over" if Week.ahead(c).is_empty() else "No free afternoons this week")
+	var sum := {}
+	for b in Week.diary(c): Week._add(sum,Week.diary(c)[b].by)
+	var rows := []
+	for key in NAMES: if absf(float(sum.get(key,0.0))) > .04: rows.append([NAMES[key],float(sum[key]),key])
+	a.paint(94,660,1732,254,func(s):
+		if rows.is_empty(): Style.text(s,"Nothing that would be worth a line.",Rect2(28,60,1676,60),32,SOFT,false,Style.CENTRE)
+		for n in mini(12,rows.size()):
+			var x := 24+(n%4)*424
+			var y := 10+(n/4)*78
+			var up: bool = rows[n][1] > 0
+			Style.slab(s,Rect2(x,y,412,68),Color("ffffff14"),Color("ffffff08"),14)
+			Style.text(s,rows[n][0],Rect2(x+20,y,220,68),27,WHITE)
+			var value: String = Story.money(int(absf(rows[n][1]))) if rows[n][2] == "money" else "%.1f"%absf(rows[n][1]) if absf(rows[n][1]) < 1 or rows[n][2] == "form" else str(roundi(absf(rows[n][1])))
+			Style.text(s,("+" if up else "–")+value,Rect2(x+240,y,152,68),36,Color("5ce08a") if up else Style.CORAL,true,Style.RIGHT))

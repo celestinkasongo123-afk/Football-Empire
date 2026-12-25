@@ -326,6 +326,13 @@ func _youth_note(a,c) -> String:
 	if best.is_empty(): return "Clubs and nations"
 	return "%s, %s"%[best.name.replace("European Championship","Euros").replace("Africa Cup of Nations","AFCON").replace("Olympic Football Tournament","Olympics"),"now" if best.week==c.week else "round %d"%best.week]
 
+## Days until the match, or what the plan is.
+func _week_note(c) -> String:
+	var W = c.Week
+	var left = W.ahead(c).size()
+	if not W.planned(c): return "%d free afternoon%s"%[W.slots(c).size(),"" if W.slots(c).size()==1 else "s"]
+	return "Match day" if left==0 else "%d day%s to go, fitness %d"%[left,"" if left==1 else "s",W.forecast(c)]
+
 ## What is new off the pitch.
 func _life_note(c) -> String:
 	var life = c.Life.of(c)
@@ -411,16 +418,15 @@ func dashboard(a,tab="Central"):
 	var cup = cup_action(a,c)
 	var away = c.Medical.absent(c,c.club_id).size()
 	var actions = [
-		["SIMULATE","Skip to the result","forward",a.simulate],["CALENDAR",c.match_date(),"calendar",a.club_ui.calendar.bind(a)],
+		["SIMULATE","Skip to the result","forward",a.simulate],["THIS WEEK",_week_note(c),"calendar",a.week_ui.open.bind(a)] if player else ["CALENDAR",c.match_date(),"calendar",a.club_ui.calendar.bind(a)],
 		["TRANSFERS","%d offers"%c.offers.size() if player and c.offers.size()!=1 else "1 offer" if player else "League business","transfer",a.club_ui.transfers.bind(a)],
 		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics] if not player else ["LIFE",_life_note(c),"heart",a.life_ui.open.bind(a)],
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
 		cup]
 	if not summer.is_empty(): actions[0] = ["SUMMER","Day %d of the tournaments"%summer.day,"forward",a.summer_ui.open.bind(a)]
 	var show: String = a.Prizes.tonight(c)
-	if show!="" and not in_academy: actions[1] = ["AWARD NIGHT",a.Prizes.night(c,c.season-1,show).title,"star",a.gala_ui.open.bind(a,show)]
-	if in_academy: actions[1] = ["FIXTURES","Under 18, round %d"%c.week,"calendar",a.academy_ui.calendar.bind(a)]
-	if player and c.squad()[9].has("uid"): actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]
+	if show!="" and not in_academy: actions[4 if player else 1] = ["AWARD NIGHT",a.Prizes.night(c,c.season-1,show).title,"star",a.gala_ui.open.bind(a,show)]
+	if player and c.squad()[9].has("uid") and show=="": actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]
 	if free: actions = a.contract_ui.actions(a,c)+actions.slice(4)
 	for i in actions.size():
 		var b = tile(a,94+i*291,636,277,150,actions[i][3])
