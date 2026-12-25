@@ -1,4 +1,4 @@
-# Known limitations in 0.23.0
+# Known limitations in 0.23.1
 
 - Youth internationals take place during the season next to club matches, not in the summer break, because a career has no days between seasons.
 - Youth World Cups follow the names U18 and U21 that were asked for. The real tournaments are for U17 and U20.

@@ -711,13 +711,14 @@ func _outcomes(a):
 		reward = "CONTRACT OFFER" if said.passed else "NO OFFER"
 	elif a.cup_fixture.get("trial",false):
 		var report = a.Academy.record(a.career).trials[a.career.season]
+		var signed = a.Academy.stood_out(a.career)
 		facts = [["Passes",report.passes,5],["Stops",report.stops,2],["Goals, assists",report.goals+report.assists,1]]
-		reward = "+%d TRUST"%report.trust+("   +3 MERIT" if report.passed else "")
+		reward = "CONTRACT OFFER" if signed else "+%d TRUST"%report.trust+("   +3 MERIT" if report.passed else "")
 	elif a.cup_fixture.get("academy",false):
 		var line = a.Academy.record(a.career).history[0]
-		facts = [["Merit",line.points,0],["First team offer" if a.Academy.ready(a.career) else "Academy total",a.Academy.record(a.career).merit,12]]
-		reward = "OFFER READY" if a.Academy.ready(a.career) else "+%d MERIT"%line.points
-		facts.pop_front()
+		var file = a.Academy.record(a.career)
+		facts = [["Matches",a.Academy.apps(file),6],["Merit",file.merit,12],["Trust",a.career.trust,45]]
+		reward = "OFFER READY" if a.Academy.ready(a.career) else "%+d TRUST   FORM %.1f"%[line.get("trust",0),a.career.form]
 	elif a.cup_fixture.has("young"):
 		var p = a.career.squad()[9]
 		if a.cup_fixture.has("country"):

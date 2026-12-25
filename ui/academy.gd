@@ -28,7 +28,7 @@ func _open(a,tab,main=false):
 ## Three bars towards a first team contract.
 func _targets(s,a,c,r,area):
 	for i in 3:
-		var t = [["Appearances",r.apps,6],["Merit",r.merit,12],["Manager trust",c.trust,45]][i]
+		var t = [["Matches",Academy.apps(r),6],["Merit",r.merit,12],["Coach's trust",c.trust,45]][i]
 		var w = area.size.x/3.0
 		var x = area.position.x+i*w
 		var done = t[1]>=t[2]
@@ -53,8 +53,9 @@ func show(a,table=false,page=0):
 		Style.text(s,p.name.to_upper(),Rect2(26,602,420,48),44,WHITE,true)
 		Style.text(s,"%s   •   Age %d   •   %d goals   •   %d assists"%[p.position,p.age,r.goals,r.assists],Rect2(27,650,420,30),24,SOFT))
 	a.panel(582,214,1244,262,"First team offer" if ready else "Road to the first team","Season %d   •   Round %d"%[c.season,c.week])
-	var note = "Play, train, win and set up goals to earn merit."
-	if ready: note = "Sign now, or stay and play for the U18 titles."
+	var note = "Still needed: "+Academy.missing(c)+"."
+	if not r.get("trials",{}).has(c.season): note += " Or score or set up a goal in your trial%s."%(", the invitation is here" if Academy.trial_available(c) else "")
+	if ready: note = "Your trial convinced them. Sign now, or stay and play for the U18 titles." if Academy.stood_out(c) else "Sign now, or stay and play for the U18 titles."
 	elif not Academy.available(c): note = "Rest until your fitness is back to 55 and any injury has cleared."
 	a.paint(582,214,1244,262,func(s):
 		_targets(s,a,c,r,Rect2(28,84,1228,70))
@@ -179,7 +180,7 @@ func details(a,table=false,page=0):
 	var boots = r.get("boots",{}).values().filter(func(item):return item.id==10)
 	a.stats(122,290,420,360,[["Appearances",r.apps],["Merit",r.merit],["Goals",r.goals],["Assists",r.assists],["League titles",r.titles.size(),Style.GOLD],["Academy Cups",cups.size(),Style.GOLD]],2)
 	var words = "Golden Boots   %d"%boots.size()
-	var message = "First team offer waiting." if ready else "Recover before the next match." if active and not Academy.available(c) else "Joined the first team: %s"%r.get("debut_offer","at 18") if not active else "Six appearances, 12 merit and 45 trust bring a contract offer."
+	var message = "First team offer waiting." if ready else "Recover before the next match." if active and not Academy.available(c) else "Joined the first team: %s"%r.get("debut_offer","at 18") if not active else "Still needed for an offer: %s."%Academy.missing(c)
 	a.paint(94,660,470,240,func(s):
 		Style.icon(s,"medal",Vector2(56,36),48,Style.GOLD)
 		Style.text(s,words,Rect2(96,10,350,52),28,WHITE)
@@ -335,7 +336,7 @@ func trial(a):
 			Style.slab(s,Rect2(18,y,978,94),Color("ffffff10"),Color("ffffff08"),18)
 			Style.icon(s,["swap","shield","ball"][i],Vector2(74,y+47),50,LIME)
 			Style.text(s,["Complete five passes","Make two tackles or interceptions","Score or set up a goal"][i],Rect2(126,y,840,94),34,WHITE)
-		Style.text(s,"+7 TRUST   •   +3 MERIT   •   A BOOST TO YOUR OVERALL",Rect2(28,480,958,60),38,Style.GOLD,true))
+		Style.text(s,"A GOAL OR AN ASSIST: CONTRACT OFFER AT ONCE   •   +7 TRUST, +3 MERIT",Rect2(28,480,958,60),38,Style.GOLD,true))
 	a.button("Academy",930,show.bind(a),94,330,72)
 
 func review(a):
@@ -363,7 +364,8 @@ func review(a):
 		var x = 94+584*i
 		a.panel(x,592,564,210,["Goals","Assists","Merit"][i])
 		a.home.type(a,[line.goals,line.assists,"+%d"%line.points][i],x+28,648,100,500,LIME,true)
-	var summary = "First team offer waiting" if Academy.ready(c) else "Your first team trial is ready" if Academy.trial_available(c) else "%d merit so far"%r.merit
+	var summary = "First team offer waiting" if Academy.ready(c) else "Your first team trial is ready" if Academy.trial_available(c) else "For an offer: %s"%Academy.missing(c)
+	if line.fit: summary = "Rating %.1f   •   Trust %+d   •   Form %.1f   •   %s"%[line.get("rating",6.5),line.get("trust",0),c.form,summary]
 	if not line.fit: summary = "You missed the match. Recover before the next one."
 	if r.history.size()>1 and r.history[1].get("cup",false) and r.history[1].week==line.week:
 		summary = ("Cup win" if r.history[1].win else "Cup defeat")+" against "+r.history[1].rival+"   •   "+summary

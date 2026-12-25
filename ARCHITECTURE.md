@@ -291,3 +291,8 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `inbox.gd::FIRST_TEAM` lists the links that are not delivered, or shown, while `Academy.active()`. `Youth.letters()` is the academy coach. `Newsroom.ahead` and `_academy` write the academy league, `ui/news.gd::_ranked` keeps the first team off the front page.
 - Fixtures carry `young` with the key of the competition. `main.gd` treats them as academy matches for clubs and as internationals for countries. `arena` names a ground outside the club directory.
 - `talents()` ranks players under 22 of all leagues, `season_over()` gives the prize before everybody gets older.
+
+## 0.23.1 academy progress
+
+- `Academy.impress()` moves form and trust after every match in the shirt of the academy or a youth team, `credit()` is the scale. `apps()` adds youth cup matches (`cup_apps`), `stood_out()` is the shortcut through the trial, `missing()` words what is left. History rows carry `trust` and `rating`.
+- `Academy.catch_up()` runs once when an older career is loaded (`record.fair` is missing). `main.gd::new_offer()` opens the contract once per season (`record.shown`).

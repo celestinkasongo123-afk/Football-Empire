@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.23.1
+
+- Fixed: your form never changed in the academy, whatever you did. It now follows your match ratings in the academy league, the academy cup, the trial, youth cups and youth internationals.
+- Fixed: a hat-trick earned the same trust as one goal. Trust now depends on your rating, the result and hat-tricks, from −1 to +6 for a match.
+- Fixed: asking for more minutes always cost trust in the academy, because it looks at your form.
+- A goal or an assist against the first team in your trial brings the contract offer at once.
+- Youth cup matches count towards the six matches you need.
+- When the offer is ready, the contract is shown right after the match. Later you find it under Academy → Review contract.
+- The academy page, the trial page and the results tell you what is still missing, and what the match did for your trust and form.
+- Careers that are in the academy now receive the form and trust their matches of this season were worth. A goal in this season's trial counts as well.
+
 ## 0.23.0
 
 The academy

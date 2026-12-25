@@ -758,7 +758,17 @@ func leave():
 	game.queue_free()
 	game = null
 	if quick: title()
+	elif new_offer(): academy_ui.contract(self)
 	else: hub()
+
+## The first time a first team contract is ready, it is put on the table.
+func new_offer() -> bool:
+	if career.mode!="player" or not Academy.ready(career): return false
+	var r = Academy.record(career)
+	if r.get("shown",0)==career.season: return false
+	r.shown = career.season
+	career._save()
+	return true
 
 func _penalties():
 	shootout = preload("res://game/shootout.gd").new()

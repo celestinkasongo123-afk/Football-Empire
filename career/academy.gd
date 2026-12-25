@@ -7,13 +7,63 @@ static func active(c):
 static func record(c):
 	var p = c.squad()[9]
 	if not p.has("academy"):
-		p.academy = {"apps":0,"goals":0,"assists":0,"merit":0,"history":[],"titles":[],"tables":{}}
+		p.academy = {"apps":0,"goals":0,"assists":0,"merit":0,"history":[],"titles":[],"tables":{},"fair":true}
 	return p.academy
 
 static func ready(c):
 	if not active(c): return false
 	var r = record(c)
-	return r.apps>=6 and r.merit>=12 and c.trust>=45
+	return stood_out(c) or apps(r)>=NEED.apps and r.merit>=NEED.merit and c.trust>=NEED.trust
+
+const NEED := {"apps":6,"merit":12,"trust":45}
+
+## League, academy cup and youth cup matches all count on the way to a contract.
+static func apps(r) -> int: return r.apps+int(r.get("cup_apps",0))
+
+## A goal or an assist against the first team convinces everybody at once.
+static func stood_out(c) -> bool:
+	var trial = record(c).get("trials",{}).get(c.season,{})
+	return trial.get("passed",false) and trial.get("goals",0)+trial.get("assists",0)>0
+
+## What is still missing for the offer, in words, or "".
+static func missing(c) -> String:
+	if not active(c) or ready(c): return ""
+	var r = record(c)
+	var parts = []
+	for part in [[NEED.apps-apps(r),"match","matches"],[NEED.merit-r.merit,"merit","merit"],[NEED.trust-c.trust,"trust","trust"]]:
+		if part[0]>0: parts.append("%d more %s"%[part[0],part[1] if part[0]==1 else part[2]])
+	return " and ".join(parts) if parts.size()<3 else "%s, %s and %s"%parts
+
+## Trust for one match. A quiet game changes little, a great one a lot.
+static func credit(rating: float, goals: int, win: bool) -> int:
+	return (4 if rating>=9.0 else 3 if rating>=8.0 else 2 if rating>=7.2 else 1 if rating>=6.4 else 0 if rating>=5.6 else -1)+int(win)+int(goals>=3)
+
+## Form and trust after a match in the shirt of the academy or a youth team.
+## `share` is the weight of the match. Returns the change in trust.
+static func impress(c, rating: float, goals: int, win: bool, share := 1.0) -> int:
+	c.form = lerpf(c.form,rating,.3*share)
+	var before: int = c.trust
+	c.trust = clampi(c.trust+roundi(credit(rating,goals,win)*share),0,100)
+	return c.trust-before
+
+static func estimate(goals: int, assists: int, gap: int) -> float:
+	return clampf(6.5+goals*.9+assists*.55+signi(gap)*.25,5.0,10.0)
+
+## Careers from before 0.23.1 never moved their form in the academy and got the
+## same trust for one goal as for three. They receive what this season was worth.
+static func catch_up(c) -> void:
+	if not active(c): return
+	var r = record(c)
+	if r.has("fair"): return
+	r.fair = true
+	var rows = r.history.filter(func(g): return g.season==c.season and g.fit)
+	rows.reverse()
+	var owed = 0
+	for g in rows:
+		var rating = estimate(g.goals,g.assists,g.gf-g.ga)
+		c.form = lerpf(c.form,rating,.3)
+		owed += maxi(0,credit(rating,g.goals,g.get("win",g.gf>g.ga))-mini(2,g.points-1))
+	c.trust = mini(100,c.trust+owed)
 
 static func terms(c,years):
 	var wage = maxi(c.wage,c.Market.salary(c,c.club_id))
@@ -100,7 +150,7 @@ static func resolve_cup(c,score=[],pens=[]):
 			Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,true)
 			var points = reward(c,r,fit,win,goals,assists,false,_rating(score))
 			r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
-				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win})
+				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win,"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0})
 		else:
 			Prospects.record_game(c,r,left,right,gf,ga,[],0,0,false,true)
 	cup.results.append(results)
@@ -117,8 +167,9 @@ static func reward(c,r,fit,win,goals,assists,league,rating=0.0):
 	r.goals+=goals
 	r.assists+=assists
 	r.merit+=points
-	c.trust = mini(100,c.trust+mini(2,points-1))
-	if rating<=0: rating = 6.5+goals*.8+assists*.5
+	if rating<=0: rating = estimate(goals,assists,1 if win else 0)
+	r.last_trust = impress(c,rating,goals,win)
+	r.last_rating = rating
 	c._improve(maxf(.12*points,.05+c.Development.lesson(90,goals,assists,rating)))
 	return points
 
@@ -203,7 +254,7 @@ static func advance(c,score):
 		Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,false)
 		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score))
 		r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
-			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty()})
+			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty(),"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0})
 	if c.week!=c.rounds() or table[c.club_id].played!=c.rounds(): return
 	if not r.has("boots"): r.boots = {}
 	var leaders = Prospects.rankings(c,r)
@@ -232,9 +283,11 @@ static func trial_result(c,stats):
 	var passed = stats.reds==0 and (stats.completed>=5 or stops>=2 or stats.goals+stats.assists>0)
 	var gain = mini(100-c.trust,7 if passed else 1)
 	c.trust+=gain
+	c.form = lerpf(c.form,stats.rating,.3)
 	c.learn(stats)
 	r.trials[c.season] = {"passed":passed,"trust":gain,"passes":stats.completed,"stops":stops,
 		"goals":stats.goals,"assists":stats.assists,"week":c.week,"club":c.club}
+	if stood_out(c): r.trials[c.season].offer = true
 	if passed:
 		r.merit+=3
 		c._improve(.35)

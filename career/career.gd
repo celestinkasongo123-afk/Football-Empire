@@ -717,6 +717,7 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	Universe.preseason(self)
 	save_error = false
 	_check_objective()
+	if mode == "player": preload("res://career/academy.gd").catch_up(self)
 	return true
 
 func _valid_save(data: Dictionary) -> bool:

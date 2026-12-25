@@ -451,7 +451,7 @@ func dashboard(a,tab="Central"):
 			Style.text(s,words,Rect2(108,18,300,28),25,ink if active else LIME)
 			Style.text(s,"%d apps"%r.apps,Rect2(400,18,150,28),25,ink,false,Style.RIGHT)
 			for i in 3:
-				var fact = [["Apps",r.apps,6],["Merit",r.merit,12],["Trust",c.trust,45]][i]
+				var fact = [["Apps",a.Academy.apps(r),6],["Merit",r.merit,12],["Trust",c.trust,45]][i]
 				Style.text(s,"%s  %d/%d"%fact,Rect2(110+i*148,48,138,28),23,ink if active else SOFT)
 				Style.meter(s,Rect2(110+i*148,82,136,14),float(fact[1])/fact[2],NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
 		footer(a,_status(c),c.save_error,TABS)
@@ -564,7 +564,7 @@ func _fixture(s,_ink,active,a,c,decision,youth):
 		Style.text(s,"PLAY FOR YOUR COUNTRY" if called else "PLAY ACADEMY MATCH",Rect2(34,322,440,76),50,ink,true)
 		var r = a.Academy.record(c)
 		Style.text(s,youth.key.to_upper(),Rect2(440,328,270,32),25,ink,false,Style.RIGHT)
-		Style.text(s,"FIRST TEAM OFFER WAITING" if a.Academy.ready(c) else "MERIT %d   •   TRUST %d"%[r.merit,c.trust],Rect2(440,360,270,28),23,ink,false,Style.RIGHT)
+		Style.text(s,"FIRST TEAM OFFER WAITING" if a.Academy.ready(c) else "FORM %.1f   •   TRUST %d"%[c.form,c.trust],Rect2(440,360,270,28),23,ink,false,Style.RIGHT)
 		Style.chevron(s,Vector2(730,356),13,ink,4.5)
 		return
 	var verb = "SIMULATE ROUND" if not decision.minutes else "COME ON AS SUB" if decision.role=="Substitute" else "PLAY MATCH"

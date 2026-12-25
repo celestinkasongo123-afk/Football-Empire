@@ -791,11 +791,15 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 			row[2] += line.assists
 			if row[0] == 1: c.Pathway.milestone(c,"%s U%d   •   First cap"%[me,t.age])
 			elif row[0] in [10,25,50]: c.Pathway.milestone(c,"%s U%d   •   %d caps"%[me,t.age,row[0]])
-			c.trust = mini(100,c.trust+int(line.goals > 0 or row[0] == 1))
+			if Academy.active(c): line.trust = Academy.impress(c,line.rating,line.goals,won,.4)
+			else:
+				c.trust = mini(100,c.trust+int(line.goals > 0 or row[0] == 1))
+				c.form = lerpf(c.form,line.rating,.12)
 		elif Academy.active(c):
 			var r = Academy.record(c)
 			r.merit += int(won)
-			if line.goals > 0 and won: c.trust = mini(100,c.trust+1)
+			r.cup_apps = int(r.get("cup_apps",0))+1
+			line.trust = Academy.impress(c,line.rating,line.goals,won,.5)
 		else:
 			# Somebody from the first team always watches the Under-21s.
 			c.trust = clampi(c.trust+(3 if line.rating >= 8.0 else 2 if line.rating >= 7.2 else 1 if line.rating >= 6.6 else 0 if line.rating >= 5.8 else -1),0,100)
@@ -1051,8 +1055,8 @@ static func letters(c) -> void:
 		if told.has(key): return
 		told[key] = c.week
 		c.Inbox.send(c,"academy "+key,head,body,"Youth")
-	once.call("welcome","Welcome to the academy","Six matches, 12 merit and 45 trust open the door to the first team. Until then you hear from me.")
-	if Academy.trial_available(c): once.call("trial%d"%c.season,"A trial with the first team","You have earned it. The invitation waits on the academy page.")
+	once.call("welcome","Welcome to the academy","Six matches, 12 merit and 45 trust open the door to the first team. So does a goal in your trial.")
+	if Academy.trial_available(c): once.call("trial%d"%c.season,"A trial with the first team","You have earned it. Score or set up a goal against the first team and they will offer you a contract.")
 	if Academy.ready(c): once.call("ready%d"%c.season,"There is a contract on my desk","The club offers you a first team contract. You find it on the academy page. Take your time.")
 	if c.week%6 == 0:
 		var rows: Array = r.history.filter(func(g): return g.season == c.season and g.fit)

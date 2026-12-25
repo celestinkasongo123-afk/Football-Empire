@@ -202,6 +202,7 @@ static func youth_fixture(c,score=[]):
 	if selected:
 		c.Legacy._story(c,"%s represents %s U18 against %s. Final score %d–%d."%[p.name,p.nation,rival,home,away])
 		c.trust = mini(100,c.trust+1+goals+assists)
+		c.form = lerpf(c.form,preload("res://career/academy.gd").estimate(goals,assists,home-away),.15)
 
 static func experience(c):
 	return minf(2,c.squad()[9].get("caps",0)*0.2)+minf(1,c.youth.filter(func(r):return r.status=="Selected").size()*0.25)

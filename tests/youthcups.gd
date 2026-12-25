@@ -169,7 +169,7 @@ func _matches(a):
 	a.result(2,0,1,0)
 	assert(t.lines.size()==lines,"Booked once")
 	a.leave()
-	assert(a.page in ["hub","paper"])
+	assert(a.page in ["hub","paper","academy_sub"])
 	# A final of the academy ends with a trophy.
 	var cup = Youth.edition(c)["Riviera Youth Cup"]
 	var me = Youth.mine(c,cup)

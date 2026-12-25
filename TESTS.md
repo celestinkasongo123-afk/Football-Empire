@@ -1,3 +1,7 @@
+# Verification for 0.23.1
+
+All 70 suites passed headlessly on the final code. New suite `promotion`: a hat-trick against one goal, a poor match, the talk about minutes, youth cups on the way, the offer shown once, a goal in the trial with little trust, a good trial without a goal, and older careers that receive what their matches were worth exactly once. Eight simulated academy players in four positions got their offer after 6 to 7 rounds. Growth over two seasons is unchanged.
+
 # Verification for 0.23.0
 
 Same machine and method as 0.22.0: 4 cores without a graphics card, Mesa software OpenGL, Godot 4.7.2. All 69 suites passed headlessly on the final code with isolated saves and no logged errors.
