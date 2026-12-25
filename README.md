@@ -1,4 +1,4 @@
-# Football Empire 0.23.0
+# Football Empire 0.23.1
 
 [Download for Windows x64](https://github.com/celestinkasongo123-afk/Football-Empire/raw/refs/heads/downloads/FootballEmpire-Windows.zip)
 
