@@ -97,7 +97,7 @@ func _calendar_row(s,a,c,n,area):
 	elif n<c.week:
 		var count = c.CLUBS.size()/2
 		for j in count:
-			var item = c.archive[((c.season-1)*c.rounds()+n-1)*count+j]
+			var item = c.archive[c.archive.size()+(n-c.week)*count+j]
 			if item[2]==pair[0] and item[3]==pair[1]:
 				var own = item[4] if home else item[5]
 				var other = item[5] if home else item[4]
@@ -953,7 +953,9 @@ func inbox(a,page=0):
 			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
-			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
+			# Longer mail takes two lines.
+			if Style.measure(m.body,27)<=1160: Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
+			else: Style.prose(s,Style.brief(m.body),Rect2(138,60,1160,58),23,quiet,2)
 			Style.text(s,m.date,Rect2(1310,18,380,32),24,quiet,false,Style.RIGHT)
 			Style.text(s,"Open "+m.link.to_lower(),Rect2(1310,64,346,40),27,ink if active else LIME,false,Style.RIGHT)
 			Style.chevron(s,Vector2(1680,85),9,ink if active else LIME)

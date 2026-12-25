@@ -1,3 +1,13 @@
+# Verification for 0.24.1
+
+All 73 suites passed headlessly on the final code. New suite `longrun`: fifteen summers in three leagues with squads that stay complete and leagues that keep their level, growth with 0, 1 and 3 goals a match, trimmed scores and cups, cards, tired legs and interviews with the national team, short names, no youth mail for grown-up players, and the way back with the mouse.
+
+Checks beyond the suites:
+
+- A robot pressed about 40,000 buttons in more than thirty careers as player, academy player and manager in 12 leagues. No script errors. It also reported every text that was cut off on screen.
+- Nine careers were simulated for six to ten seasons with checks of squads, attributes, tables, cups and money after each season.
+- 51 complete matches with random input and checks in every frame: ball and players stay where they can be, nothing stands still, scores, scorers and statistics agree.
+
 # Verification for 0.24.0
 
 All 72 suites passed headlessly on the final code. New suites:

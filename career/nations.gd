@@ -197,13 +197,14 @@ static func standing(c) -> Dictionary:
 	for q in rivals: if q.rating > mine: rank += 1
 	return {"kind":kind,"rank":rank,"places":PLACES[kind],"need":int(rivals[-1].rating),"starts":rank <= START[kind],"ahead":rivals[clampi(rank-2,0,rivals.size()-1)].name if rank > 1 else ""}
 
-static func role(c, _t := {}) -> Dictionary:
+static func role(c, t := {}) -> Dictionary:
 	var no := func(why: String) -> Dictionary: return {"in":false,"why":why}
 	var p: Dictionary = c.squad()[9]
 	if c.mode != "player" or Youth.region(p.nation) == "": return no.call("")
 	if preload("res://career/academy.gd").active(c): return no.call("With the youth teams")
 	if p.get("intl_retired",0) > 0: return no.call("Retired from the national team")
 	if c.Medical.injured(p): return no.call("Injured")
+	if t.get("ban",-1) >= 0 and t.ban == t.done: return no.call("Suspended for this match")
 	if c.fitness < 60: return no.call("Not fit enough")
 	var at := standing(c)
 	if at.rank > at.places: return no.call("Not in the 23. The coach wants %d overall in good form"%at.need)
@@ -226,6 +227,11 @@ static func capped(c, t: Dictionary, line: Dictionary) -> void:
 	p.international_goals = int(p.get("international_goals",0))+line.goals
 	p.international_assists = int(p.get("international_assists",0))+line.assists
 	c.form = lerpf(c.form,line.rating,.12)
+	if t.get("summer",false):
+		# Four days are not enough to recover completely.
+		c.fitness = maxi(45,c.fitness-roundi(9.0*clampf(line.get("minutes",90)/90.0,0,1.34)))
+		p.fitness = c.fitness
+	_cards(c,t,line)
 	var x := {"p":p.name,"who":p.id,"c":p.nation,"o":line.opponent,"t":t.name,"u":p.nation,"s":"%d–%d"%[line.gf,line.ga],"n":p.caps}
 	if p.caps == 1:
 		c.Pathway.milestone(c,p.nation+"   •   Senior debut")
@@ -250,6 +256,24 @@ static func capped(c, t: Dictionary, line: Dictionary) -> void:
 		c.Life.shift(c,{"fans":(.6+line.goals*1.2)*stage*(.6 if t.get("friendly",false) else 1.0),"press":(.8+line.goals*1.4)*stage},"%s %d–%d %s"%[p.nation,line.gf,line.ga,line.opponent])
 		var record := record_of(p.nation)
 		if not t.get("friendly",false) or line.goals > 0 or p.caps == 1: preload("res://career/feed.gd").nation(c,c.Life.of(c),line,t.name,record.size() > 0 and before <= record[1] and p.international_goals > record[1])
+
+## A red card or the second yellow of a competition costs the next match.
+static func _cards(c, t: Dictionary, line: Dictionary) -> void:
+	if t.get("friendly",false) or not line.get("played",false): return
+	var red: bool = line.get("red",false)
+	t.booked = 0 if red else int(t.get("booked",0))+int(line.get("yellow",0))
+	if not red and t.booked < 2: return
+	t.booked = 0
+	t.ban = t.done+1
+	if t.ban < Youth.steps(t): c.Inbox.send(c,"nation ban "+t.key,"Suspended","%s. You miss the next match in the %s."%["The red card" if red else "Two yellow cards",t.name],"Nations")
+
+## What reporters need to know after a match for the country.
+static func facts(c, f: Dictionary) -> Dictionary:
+	var t := Youth.find(c,f.young,f.season)
+	if t.is_empty() or t.lines.is_empty(): return {}
+	var l: Dictionary = t.lines[-1]
+	return {"nation":true,"cup":true,"opponent":l.opponent,"gf":l.gf,"ga":l.ga,"goals":l.goals,"assists":l.assists,"minutes":l.get("minutes",90),"rating":l.rating,"red":l.get("red",false),"best":l.get("best",false),"played":true,
+		"over":l.over,"won":l.won,"final":f.final,"won_cup":l.title,"pens":l.has("kicks"),"cup_name":t.name}
 
 ## The record of the country: first in sight, then level, then broken.
 static func _chase(c, p: Dictionary, goals: int, x: Dictionary) -> void:
@@ -317,7 +341,9 @@ static func draw(c) -> void:
 	var all: Dictionary = c.legacy.get_or_add("nations",{})
 	var now := {}
 	var half: Dictionary = all.get(c.season-1,{}).get("World Cup qualifying, South America",{}).duplicate(true)
-	for old in all: for t in all[old].values(): Youth._file(t)
+	for old in all: for t in all[old].values():
+		Youth._file(t)
+		if old < c.season-3: Tour.shrink(t)
 	all[c.season] = now
 	c.legacy.ranking_from = c.legacy.ranking.duplicate()
 	var s: int = c.season
@@ -612,6 +638,11 @@ static func next_day(c) -> void:
 	clock = now.day
 	for t in now.today: Youth._step(c,t,true)
 	clock = 0
+	if c.mode != "player": return
+	# Rest until the next match day, and some holidays before the new season.
+	c.fitness = mini(100,c.fitness+5)
+	if summer(c).is_empty(): c.fitness = maxi(92,c.fitness)
+	c.squad()[9].fitness = c.fitness
 
 static func finish(c) -> void:
 	var guard := 0

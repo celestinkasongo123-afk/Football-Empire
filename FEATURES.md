@@ -1,5 +1,6 @@
-# Football Empire 0.24.0
+# Football Empire 0.24.1
 
+- Leagues that stay strong and young over many seasons: players retire, the bench moves up, newcomers and rare great talents arrive.
 - International football for 123 countries: Nations Leagues, qualifying, friendlies and a world ranking during the season.
 - A playable summer between seasons with World Cup, European Championship, Copa América, Africa Cup of Nations, Asian Cup and Gold Cup.
 - Squads of 23 with call-ups by position, starts and the bench, caps, captaincy, retirement and the real record scorer of each country to chase.

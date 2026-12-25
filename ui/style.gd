@@ -140,6 +140,10 @@ static func text(c: CanvasItem, value, area: Rect2, px: int, tone := WHITE, disp
 	var font: Font = DISPLAY if display else UI
 	var line := str(value)
 	var width := font.get_string_size(line,LEFT,-1,px).x
+	if width*least > area.size.x+1:
+		# Clubs are called by their short name before anything is cut off.
+		line = brief(line)
+		width = font.get_string_size(line,LEFT,-1,px).x
 	if width > area.size.x and width > 0:
 		px = maxi(roundi(px*least),floori(px*area.size.x/width))
 		width = font.get_string_size(line,LEFT,-1,px).x
@@ -153,6 +157,23 @@ static func text(c: CanvasItem, value, area: Rect2, px: int, tone := WHITE, disp
 		x += area.size.x-width
 	c.draw_string(font,Vector2(x,area.position.y+area.size.y*.5+px*.35),line,LEFT,-1,px,tone)
 	return width
+
+## What people call clubs with a long name.
+const BRIEF := {"Manchester United":"Man United","Manchester City":"Man City","Nottingham Forest":"Nott'm Forest","Tottenham Hotspur":"Tottenham","Brighton & Hove Albion":"Brighton","Wolverhampton Wanderers":"Wolves","Preston North End":"Preston","West Bromwich Albion":"West Brom","Charlton Athletic":"Charlton","Queens Park Rangers":"QPR","Sheffield Wednesday":"Sheff Wed","Sheffield United":"Sheff United","Huddersfield Town":"Huddersfield",
+	"Borussia Mönchengladbach":"M'gladbach","Borussia Dortmund":"Dortmund","1. FC Heidenheim 1846":"Heidenheim","Bayer 04 Leverkusen":"Leverkusen","TSG 1899 Hoffenheim":"Hoffenheim","Eintracht Frankfurt":"Frankfurt","Eintracht Braunschweig":"Braunschweig","1. FC Kaiserslautern":"Kaiserslautern","SpVgg Greuther Fürth":"Greuther Fürth",
+	"Rayo Vallecano de Madrid":"Rayo Vallecano","Real Racing Club de Santander":"Racing Santander","RCD Espanyol de Barcelona":"Espanyol","RC Deportivo La Coruña":"La Coruña","Club Atlético de Madrid":"Atlético Madrid","Real Sociedad de Fútbol":"Real Sociedad","Real Betis Balompié":"Real Betis","Olympique de Marseille":"Marseille","Olympique Lyonnais":"Lyon","Racing Club de Lens":"Lens","Argentinos Juniors":"Argentinos","Sarmiento de Junín":"Sarmiento","Belgrano de Córdoba":"Belgrano","RC Strasbourg Alsace":"Strasbourg","Stade Rennais FC 1901":"Rennes","Paris Saint-Germain":"Paris SG",
+	"FC Internazionale Milano":"Inter","US Sassuolo Calcio":"Sassuolo","SC Cambuur-Leeuwarden":"Cambuur","Feyenoord Rotterdam":"Feyenoord","CF Estrela da Amadora":"Estrela Amadora","Sporting Clube de Portugal":"Sporting CP","Sporting Clube de Braga":"Braga","Sport Lisboa e Benfica":"Benfica","Académico de Viseu":"Académico Viseu","SC Corinthians Paulista":"Corinthians","SK Austria Klagenfurt":"Klagenfurt","Kapfenberger SV 1919":"Kapfenberg","Schwarz-Weiß Bregenz":"Bregenz",
+	"Union Saint-Gilloise":"Union SG","İstanbul Başakşehir":"Başakşehir","Independiente Rivadavia":"Ind. Rivadavia","San Martín de San Juan":"San Martín SJ","Instituto de Córdoba":"Instituto","Gimnasia de La Plata":"Gimnasia LP","Operário Ferroviário PR":"Operário","Grêmio Novorizontino SP":"Novorizontino","Independiente Medellín":"Ind. Medellín","Zhejiang Professional":"Zhejiang","Tianjin Jinmen Tiger":"Tianjin","Deportivo Guadalajara":"Guadalajara","Smouha Sporting Club":"Smouha","Ittihad El Iskandary":"Al Ittihad"}
+
+static func brief(line: String) -> String:
+	var loud := line == line.to_upper()
+	for name in BRIEF:
+		var at := line.findn(name)
+		if at >= 0: line = line.left(at)+(BRIEF[name].to_upper() if loud else BRIEF[name])+line.substr(at+name.length())
+	for part in [" FC"," AFC"," CF"," SC"]:
+		for end in [",","."," and",":"," in"," win"," beat"]: line = line.replace(part+end,end)
+		line = line.trim_suffix(part)
+	return line
 
 ## Several lines of body copy. Returns the height used.
 static func prose(c: CanvasItem, value: String, area: Rect2, px: int, tone := SOFT, lines := -1) -> float:
@@ -179,7 +200,7 @@ static func panel(c: CanvasItem, area: Rect2, title := "", note := "", accent :=
 		var y := area.position.y+20
 		tick(c,area.position.x+26,y+4,26,accent,7)
 		var used := text(c,title.to_upper(),Rect2(area.position.x+50,y,area.size.x-80,34),32,WHITE,true)
-		if note != "":
+		if note != "" and area.size.x-96-used > 70:
 			text(c,note,Rect2(area.position.x+70+used,y,area.size.x-96-used,34),24,SOFT,false,RIGHT)
 
 ## Filled chip with slanted ends.

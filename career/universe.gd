@@ -92,7 +92,6 @@ static func snapshot(c):
 	c.seed_state = c.rng.state
 	for field in STATE: state[field] = c.get(field)
 	state.round = c.week-1
-	state.honours = c.legacy.get("honours",[])
 	return state
 
 static func install(c,state):
@@ -125,7 +124,7 @@ static func valid(world,active,seen={}):
 		if not w.week is int or w.week not in range(1,2*groups[i].size()-1): return false
 		if not w.season is int or w.season<1 or not w.seed_state is int or not w.next_id is int: return false
 		if not w.legacy is Dictionary or not preload("res://career/legacy.gd").valid(w.legacy): return false
-		if w.archive.size()!=((w.season-1)*2*(groups[i].size()-1)+w.week-1)*(groups[i].size()/2): return false
+		if not whole(w.archive,w.season,w.week,2*(groups[i].size()-1),groups[i].size()/2): return false
 		for n in w.table.size():
 			var row = w.table[n]
 			if not row is Dictionary or row.get("name")!=groups[i][n]: return false
@@ -165,8 +164,21 @@ static func _advance_until(c,now):
 		install(other,w)
 		while 365*(other.season-1)+day(i,other.week)<=now:
 			other.simulate()
+		_trim(other)
 		c.world[key] = snapshot(other)
 		c.transfers.append_array(other.transfers)
+
+## Leagues abroad keep the scores of this and the last two seasons. Everything
+## would make a career slower and its save bigger every year.
+static func _trim(state):
+	if state.archive.is_empty() or state.archive[0][0]>=state.season-2: return
+	state.archive = state.archive.filter(func(g): return g[0]>=state.season-2)
+
+## Whether a list of scores is complete from its first season on.
+static func whole(archive,season,week,length,games) -> bool:
+	var first = archive[0][0] if archive.size() and archive[0] is Array and archive[0].size()==6 and archive[0][0] is int else season
+	if first<1 or first>season or first>1 and first>maxi(1,season-2): return false
+	return archive.size()==((season-first)*length+week-1)*games
 
 static func fee(p):
 	return maxi(1,p.rating-45)*100000

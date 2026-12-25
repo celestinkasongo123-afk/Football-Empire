@@ -7,6 +7,7 @@ const Press = preload("res://career/press.gd")
 const Life = preload("res://career/life.gd")
 const Box = preload("res://game/commentary.gd")
 const Kits = preload("res://game/kits.gd")
+const Flag = preload("res://ui/flag.gd")
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const REPORTER := "Imogen Hale"
@@ -38,7 +39,8 @@ func _ask(a) -> void:
 func _page(a) -> void:
 	var c = a.career
 	var q: Dictionary = questions[at]
-	var kit: Dictionary = a.club_kit()
+	var land: String = a.cup_fixture.get("country","")
+	var kit: Dictionary = a.Kits.national(land) if land!="" else a.club_kit()
 	var p: Dictionary = c.squad()[9]
 	a.clear("interview")
 	a.paint(0,0,1920,1080,_wall.bind(a,kit))
@@ -160,12 +162,16 @@ func _wall(s, a, kit: Dictionary) -> void:
 	Style.fade(s,Rect2(0,0,1920,1080),Style.blue("0a1c40"),Style.blue("050f26"),true)
 	var id: int = a.career.kit_id(a.career.club_id)
 	var names := [Kits.brand(int(kit.get("sponsor",id))).name,Kits.brand(int(kit.get("sponsor",id))+17).name,Kits.brand(int(kit.get("sponsor",id))+31).name]
+	# After a match for the country the wall shows the flag and the competition.
+	var land: String = a.cup_fixture.get("country","")
+	if land!="": names = [land,str(a.cup_fixture.get("young","")).get_slice(",",0).replace("European Championship","Euro").replace("Africa Cup of Nations","AFCON").replace("International friendlies","Friendly"),land]
 	# Panels of the sponsor wall, a little out of focus.
 	for row in 6:
 		for col in 5:
 			var area := Rect2(-60+col*232+(row%2)*116,20+row*172,220,160)
 			s.draw_rect(area,Color(tone,.12 if (row+col)%2 else .05))
-			if (row+col)%2==0: a.home.paint_crest(s,id,Rect2(area.get_center()-Vector2(44,47),Vector2(88,94)))
+			if (row+col)%2==0 and land!="": Flag.paint(s,Rect2(area.get_center()-Vector2(57,38),Vector2(114,76)),land)
+			elif (row+col)%2==0: a.home.paint_crest(s,id,Rect2(area.get_center()-Vector2(44,47),Vector2(88,94)))
 			else: Style.text(s,names[(row*2+col)%3].to_upper(),area.grow(-14),30,Color(1,1,1,.42),true,Style.CENTRE)
 	Style.fade(s,Rect2(560,0,520,1080),Style.blue("050f2600"),Style.blue("050f26ff"))
 	s.draw_rect(Rect2(1080,0,840,1080),Style.blue("050f26"))
@@ -185,4 +191,4 @@ func _front(s, a, p: Dictionary) -> void:
 		s.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 	Style.fade(s,Rect2(0,900,960,180),Style.blue("050f2600"),Style.blue("050f26f0"),true)
 	Style.text(s,p.name.to_upper(),Rect2(94,60,800,60),54,WHITE,true)
-	Style.text(s,"%s   •   After the match"%a.career.club,Rect2(96,116,700,36),27,SOFT)
+	Style.text(s,"%s   •   After the match"%a.cup_fixture.get("country",a.career.club),Rect2(96,116,700,36),27,SOFT)

@@ -282,7 +282,9 @@ static func draw(c) -> void:
 	var store: Dictionary = c.Legacy.ready(c)
 	if not store.has("salt"): store.salt = hash([c.club,c.season,c.week,c.rng.state])
 	var all: Dictionary = store.get_or_add("youth",{})
-	for year in all: for t in all[year].values(): _file(t)
+	for year in all: for t in all[year].values():
+		_file(t)
+		if year < c.season-3: Tour.shrink(t)
 	var now := {}
 	_draw_clubs(c,now,all.get(c.season-1,{}))
 	_draw_nations(c,now,all.get(c.season-1,{}),all.get(c.season-2,{}))
@@ -796,7 +798,7 @@ static func book(c, f: Dictionary, score: Array, pens: Array, game = null) -> vo
 	var line := {"played":true,"appeared":true,"goals":score[2],"assists":score[3],"rating":6.5}
 	if game:
 		var row: Dictionary = game.stats[9]
-		line.merge({"rating":float(row.rating),"red":row.reds > 0,"best":row.get("motm",false),"minutes":int(row.get("minutes",90))},true)
+		line.merge({"rating":float(row.rating),"red":row.reds > 0,"yellow":int(row.yellows),"best":row.get("motm",false),"minutes":int(row.get("minutes",90))},true)
 	_result(c,t,me,other,score[0],score[1],tie,line)
 	if senior(t): _nations().rate(c,t,tie.a,tie.b,leg,tie)
 	if g is Array:
@@ -847,6 +849,13 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 			c.form = lerpf(c.form,line.rating,.18)
 	_tell(c,t,me,other,scored,conceded,line,over,won,last,tie)
 
+## Whether a youth competition is still the player's business. Who has grown out
+## of it or plays for the first team finds it on the youth pages only.
+static func concerns(c, t: Dictionary) -> bool:
+	if senior(t): return true
+	if c.squad()[9].age > t.age: return false
+	return t.nations or preload("res://career/academy.gd").active(c) or role(c,t)["in"]
+
 static func _tell(c, t: Dictionary, me: String, other: String, scored: int, conceded: int, line: Dictionary, over: bool, won: bool, last: bool, tie: Dictionary) -> void:
 	var News = preload("res://career/newsroom.gd")
 	var here := club(c,me)
@@ -855,13 +864,16 @@ static func _tell(c, t: Dictionary, me: String, other: String, scored: int, conc
 	var link := "Nations" if senior(t) else "Youth"
 	var tale := "nation" if senior(t) else "youth"
 	if t.get("friendly",false) and not (line.appeared and line.goals > 0): return
+	var mine_too: bool = concerns(c,t) or line.appeared
+	if not mine_too and not (last and won): return
 	# At senior level only those who belong to the squad get mail. The rest reads the news.
-	var member: bool = not senior(t) or line.appeared or line.title or line.get("bench",false)
+	var member: bool = not senior(t) and mine_too or line.appeared or line.title or line.get("bench",false)
 	var p: Dictionary = c.squad()[9]
 	var x := {"c":here,"o":there,"t":t.name,"gf":scored,"ga":conceded,"s":"%d–%d"%[scored,conceded],"n":t.age,"u":us,"p":p.name,"who":p.id,"young":not senior(t)}
 	if senior(t):
 		x.erase("young")
 		x.n = p.get("caps",0)
+	if not mine_too: for field in ["p","who"]: x.erase(field)
 	var how := " on penalties" if tie.has("pens") else " after extra time" if tie.get("aet",false) else ""
 	var next := ""
 	if over and won and not last:
@@ -934,7 +946,7 @@ static func _phase_over(c, t: Dictionary) -> void:
 	if c.mode == "player" and me in t.clubs and me != "":
 		var on := me in field
 		var us := team(c,t,me)
-		if me in t.get("path",[]) or role(c,t).why == "Not in the competition": return
+		if me in t.get("path",[]) or role(c,t).why == "Not in the competition" or not concerns(c,t): return
 		preload("res://career/newsroom.gd").file(c,"youth_next" if on else "youth_out","%s %s"%[us,"reach the knockout rounds of the %s."%t.name if on else "are out of the %s after the first phase."%t.name],
 			{"c":club(c,me),"t":t.name,"u":us,"n":t.age,"d":"The knockout rounds begin in round %d."%t.weeks[t.done] if on else "The points were not enough.","young":true})
 		c.Inbox.send(c,"young phase "+t.key,"Through to the knockout rounds" if on else "Out after the first phase","%s: %s"%[t.name,"your next opponent is %s in round %d."%[upcoming_name(c,t),t.weeks[t.done]] if on else "%s did not get far enough this time."%us],"Youth")
@@ -1056,7 +1068,7 @@ static func honours(c, adults = null) -> Array:
 				for line in t.lines:
 					if line.title: out.append({"name":t.name,"kind":"World Cup" if t.key.contains("World Cup") else "nations" if t.nations else "youth","season":season,"club":line.club,"note":"%d–%d against %s%s"%[line.gf,line.ga,line.opponent," on penalties" if line.has("kicks") else ""],"goals":goals})
 				if t.key == "Under-21 League" and t.winner == mine(c,t) and t.lines.filter(func(l): return l.appeared).size() >= 5: out.append({"name":t.name,"kind":"youth","season":season,"club":club(c,t.winner),"note":"%d matches"%t.lines.filter(func(l): return l.appeared).size(),"goals":goals})
-				if t.get("ball",{}).get("id",0) == p_id(c): out.append({"name":"Player of the tournament, "+t.name,"kind":"award","season":season,"club":t.ball.club,"note":"%d goals"%goals,"goals":goals})
+				if t.get("ball",{}).get("id",0) == p_id(c): out.append({"name":"Best player, "+t.name,"kind":"award","season":season,"club":t.ball.club,"note":"%d goals"%goals,"goals":goals})
 				if t.get("boot",false): out.append({"name":"Top scorer, "+t.name,"kind":"boot","season":season,"club":t.lines[-1].club if t.lines.size() else "","note":"%d goals"%goals,"goals":goals})
 			elif not t.nations and t.winner != "" and t.winner == Tour.own(c): out.append({"name":t.name,"kind":"youth","season":season,"club":club(c,t.winner),"note":"U%d"%t.age})
 	for year in c.legacy.get("talents",{}) if not adults else {}:

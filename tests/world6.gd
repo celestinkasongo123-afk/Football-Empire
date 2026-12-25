@@ -48,7 +48,7 @@ func run():
 	for i in 26: c.simulate()
 	assert(c.season==2 and c.week==1 and c.archive.size()==380 and c.resume("manager"))
 	c.simulate()
-	assert(c.world["br.1"].honours.size()>=1)
+	assert(c.world["br.1"].legacy.honours.size()>=1)
 	a.selection.sides = [36,37]
 	a.selection.choose(a,"quick")
 	await capture("selection")

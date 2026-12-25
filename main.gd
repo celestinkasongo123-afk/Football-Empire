@@ -806,8 +806,9 @@ func result(home,away,goals,assists):
 	growth = career.skill-before if game.mode=="player" else 0.0
 	var won = ceremony.earned(self,season)
 	talk = []
-	if game.mode=="player" and career.Life.active(career) and (cup_fixture.is_empty() or cup_fixture.has("tour")):
-		var facts = career.Life.of(career).get("last",{}).duplicate()
+	var abroad = cup_fixture.get("senior",false)	# a match for the country
+	if game.mode=="player" and career.Life.active(career) and (cup_fixture.is_empty() or cup_fixture.has("tour") or abroad):
+		var facts = Nations.facts(career,cup_fixture) if abroad else career.Life.of(career).get("last",{}).duplicate()
 		facts.title = won.get("kind","")=="league"
 		talk = preload("res://career/press.gd").due(career,facts,options.interviews)
 	if won.is_empty() or OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY"): result_screen()

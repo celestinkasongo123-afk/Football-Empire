@@ -137,7 +137,9 @@ static func draw(c) -> void:
 	var cups: Dictionary = store.get_or_add("cups",{})
 	var before: Dictionary = cups.get(c.season-1,{})
 	for year in cups:
-		for t in cups[year].values(): _file(c,t)
+		for t in cups[year].values():
+			_file(c,t)
+			if year < c.season-3: shrink(t)
 	var now := {}
 	var map := places(c)
 	var tables := {}
@@ -768,6 +770,18 @@ static func _file(_c, t: Dictionary) -> void:
 		t.standing = [table(t)] if t.groups.is_empty() else range(t.groups.size()).map(func(g): return table(t,g))
 		t.days = []
 	if t.lines.is_empty() and not PLANS.has(t.key): t.rounds = t.rounds.slice(maxi(0,t.rounds.size()-3))
+
+## Competitions of long ago that the career had no part in keep the final, the
+## winner and the three best scorers.
+static func shrink(t: Dictionary) -> void:
+	if t.has("small") or not t.lines.is_empty() or t.winner == "": return
+	t.small = true
+	t.rounds = t.rounds.slice(-1)
+	t.clubs = []
+	for tie in (t.rounds[0].ties if t.rounds.size() else []): t.clubs.append_array([tie.a,tie.b])
+	t.groups = []
+	t.top = t.get("top",[]).slice(0,3)
+	for field in ["standing","order","qualified","path","safe","finalists"]: t.erase(field)
 
 # ---- news and honours ----
 

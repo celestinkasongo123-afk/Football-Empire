@@ -341,11 +341,15 @@ func train(focus: int = 0) -> void:
 
 func _improve(gain: float) -> void:
 	var cap := 99.0
+	var p := {}
 	if mode == "player":
-		var p: Dictionary = squad()[9]
+		p = squad()[9]
 		cap = maxf(skill, p.potential)
 		gain *= clampf((32.0 - p.age) / 12.0, 0.15, 1.0) * (0.7 + 0.3 * fitness / 100.0) * Development.pace
-	var next := skill + gain * clampf((100 - skill) / 30, 0.15, 1.0)
+		gain *= Development.room(p,season)
+	# The last steps are the hardest.
+	var next := skill + gain * clampf(pow((100 - skill) / 30, 1.6), 0.05, 1.0)
+	if mode == "player": p.grown[1] += maxf(0, minf(cap, next) - skill) / Development.pace * 1.3
 	if mode == "player" and next > cap and squad()[9].age < 31:
 		# Whoever keeps performing at his limit slowly raises it.
 		var pro: Dictionary = squad()[9]
@@ -756,7 +760,7 @@ func _valid_save(data: Dictionary) -> bool:
 		return false
 	if not is_finite(data.skill) or data.skill < 0 or data.skill > 99:
 		return false
-	if data.archive.size() != ((data.season - 1) * length + data.week - 1) * (clubs.size()/2):
+	if not Universe.whole(data.archive,data.season,data.week,length,clubs.size()/2):
 		return false
 	for game in data.archive:
 		if not game is Array or game.size() != 6:

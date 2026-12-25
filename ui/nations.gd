@@ -163,6 +163,7 @@ func _start(c, t: Dictionary) -> String: return "Matches" if t.get("friendly",fa
 func _list_title() -> String: return "Competitions"
 
 func _short(club: String) -> String:
+	club = Style.brief(club)
 	for part in [" FC"," CF","FC ","AFC "," AFC"]: club = club.trim_suffix(part) if part.begins_with(" ") else club.trim_prefix(part)
 	return club
 

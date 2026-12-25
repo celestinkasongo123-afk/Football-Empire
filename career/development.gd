@@ -55,6 +55,13 @@ static func promise(age: int, rating: int) -> int:
 ## How fast the created player grows, set by the options.
 static var pace := 1.3
 
+## Nobody becomes a world star in one season. The first steps of a season count
+## in full, later ones less and less: about nine points for a very good one,
+## twelve for a sensational one.
+static func room(p: Dictionary, season: int) -> float:
+	if not p.has("grown") or p.grown[0] != season: p.grown = [season,0.0]
+	return clampf(1.18-p.grown[1]/11.0,.12,1.0)
+
 ## What one match teaches. Goals and assists count most, a good rating helps
 ## and every goal counts, the third and later ones a little less.
 static func lesson(minutes: int, goals: int, assists: int, rating: float) -> float:
@@ -63,9 +70,28 @@ static func lesson(minutes: int, goals: int, assists: int, rating: float) -> flo
 	var made := .19*minf(assists,2)+.10*clampf(assists-2,0,1)+.05*maxf(0,assists-3)
 	return .07*minutes/90.0+haul+made+.07*maxf(0,rating-6.5)
 
+## A year passes for everybody. Young players grow towards their potential, the
+## others hold their level until about thirty. Nobody plays for ever: from 33 on
+## some stop every summer, goalkeepers two years later. The bench moves up and
+## newcomers arrive, about as good as the club has always been, so that leagues
+## stay as strong and as young as they were.
 static func age_squads(c) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([c.competition_key,c.season,c.club_id,"summer"])
+	# Young players who only stood in for a round go back to the bench first.
+	for roster in c.rosters:
+		for i in 11:
+			if not roster[i].has("cover_slot"): continue
+			var bench: int = roster[i].cover_slot
+			roster[i].erase("cover_slot")
+			preload("res://career/graduates.gd").swap_slots(roster,i,bench)
+	var levels: Array = _levels(c)
 	for team in c.rosters.size():
-		for p in c.rosters[team]:
+		var roster: Array = c.rosters[team]
+		var gone := []
+		# A club that has fallen behind what it usually is works harder on its players.
+		var lag: float = levels[team]-roster.slice(0,11).reduce(func(sum,p): return sum+p.rating,0)/11.0
+		for p in roster:
 			p.age += 1
 			if c.mode == "player" and team == c.club_id and p.number == 10:
 				if p.age > 30:
@@ -75,24 +101,123 @@ static func age_squads(c) -> void:
 					p.pace = maxi(20, p.pace - 2)
 					p.potential = p.rating
 				continue
-			if p.age > 36:
-				var position: String = p.position
-				var number: int = p.number
-				p.clear()
-				p.merge({"position":position, "number":number, "age":18,
-					"name": c.FIRST[c.rng.randi() % c.FIRST.size()] + " " + c.LAST[c.rng.randi() % c.LAST.size()],
-					"rating":c.rng.randi_range(58, 72)})
-				initialize(p, c.next_id, false)
-				preload("res://career/names.gd").settle(p,c.competition_key)
-				c.next_id += 1
+			if dice.randf() < farewell(p): gone.append(p)
 			else:
-				var growth: int = c.rng.randi_range(-1, 2)
-				if p.age <= 23 and p.number <= 11:
-					growth += 1
-				elif p.age > 29:
-					growth -= 2
-					p.pace = maxi(20, p.pace - 1)
-				adjust_rating(p, clampi(p.rating + growth, 44, p.potential))
+				var step := year_of(p,dice)
+				if lag > 0 and p.age <= 29: step += int(dice.randf() < minf(.8,lag*.4))
+				elif lag < -.8: step -= int(dice.randf() < minf(.8,(-lag-.8)*.4))
+				adjust_rating(p, clampi(p.rating+step, 44, limit(p,levels[team])))
+				if p.age > 29: p.pace = maxi(20, p.pace - 1)
+		for p in gone: _follow(c,team,roster.find(p),levels[team],dice)
+		# The user picks the eleven of the club that the user manages.
+		if c.mode == "player" or team != c.club_id or c.background: _promote(c,team)
+
+## Chance to stop after this season, by the age just reached.
+static func farewell(p: Dictionary) -> float:
+	var age: int = p.age-(2 if p.position == "GK" else 0)
+	if age < 34: return .08 if age == 33 else 0.0
+	var chance: float = {34:.2,35:.38,36:.55,37:.72,38:.85}.get(age,1.0)
+	return chance*(.6 if p.rating >= 82 and age < 39 else 1.0)
+
+## Where the way up ends. Not everybody gets everything out of a talent, and
+## invented players without a special gift stay near the level of their club.
+static func limit(p: Dictionary, level: float) -> int:
+	var top: int = p.potential
+	if p.has("uid"): top -= [0,1,2,3,4,5,0][absi(hash(p.id))%7]
+	elif not p.has("gift"): top = mini(top,roundi(level)+9)
+	return maxi(p.rating,maxi(44,top))
+
+## What a year does to a player who is not controlled by the user.
+static func year_of(p: Dictionary, dice: RandomNumberGenerator) -> int:
+	var age: int = p.age-(2 if p.position == "GK" else 0)
+	var talent := int(p.potential-p.rating >= 9 and (p.has("uid") or p.has("gift")))	# great talents need fewer years
+	if age <= 19: return dice.randi_range(1,4)+talent
+	if age <= 22: return dice.randi_range(0,3)+int(p.number <= 11)+talent
+	if age <= 25: return dice.randi_range(0,2)+talent
+	if age <= 29: return int(dice.randf() < .25)-int(dice.randf() < .15)
+	if age <= 31: return -int(dice.randf() < .45)
+	if age <= 33: return -dice.randi_range(0,2)
+	return -dice.randi_range(1,3)
+
+## How good each club usually is: the average of its eleven in the first season,
+## followed slowly, so that clubs can rise and fall over many years.
+static func _levels(c) -> Array:
+	var now: Array = c.rosters.map(func(squad): return squad.slice(0,11).reduce(func(sum,p): return sum+p.rating,0)/11.0)
+	if c.legacy.is_empty(): return now
+	var old: Array = c.legacy.get("levels",[])
+	if old.size() != now.size(): old = now if c.season < 2 else _first(c)
+	c.legacy.levels = range(now.size()).map(func(i): return snappedf(lerpf(old[i],now[i],.05),.01))
+	return c.legacy.levels
+
+## Careers that are older than this rule look up how good their clubs were when
+## the career began, and find back to it over the years.
+static func _first(c) -> Array:
+	var fresh = c.get_script().new()
+	fresh.background = true
+	fresh.begin("manager",c.league_id,0,false)
+	return fresh.rosters.map(func(squad): return squad.slice(0,11).reduce(func(sum,p): return sum+p.rating,0)/11.0)
+
+## Somebody new for a place in the squad. A place in the eleven goes to the bench
+## first, if there is somebody for it.
+static func _follow(c, team: int, slot: int, level: float, dice: RandomNumberGenerator) -> void:
+	var roster: Array = c.rosters[team]
+	var old: Dictionary = roster[slot]
+	var own: bool = not c.background and team == c.club_id
+	if own or old.rating >= 84 and not c.background:
+		c.Legacy.ready(c)
+		c.Legacy._story(c,"%s retires at the age of %d."%[old.name,old.age])
+	if slot < 11 and (c.mode == "player" or not own):
+		var cover: Array = preload("res://career/registrations.gd").COVER.get(old.position,[old.position])
+		var best := -1
+		for i in range(11,roster.size()):
+			var p: Dictionary = roster[i]
+			if p == old or p.position not in cover or (p.position == "GK") != (old.position == "GK"): continue
+			if p.rating >= level-7 and (best < 0 or p.rating > roster[best].rating): best = i
+		if best > 0:
+			_swap(roster,slot,best)
+			slot = best
+	var place := slot+1
+	var position: String = c.ROLES[slot]
+	var p := {}
+	var shirt = old.get("shirt",null)
+	if slot < 11: p = {"age":dice.randi_range(20,25),"rating":clampi(roundi(level+dice.randf_range(-3,3)),46,90)}
+	else: p = {"age":dice.randi_range(18,20),"rating":clampi(roundi(level-dice.randf_range(6,14)),45,80)}
+	p.merge({"position":position,"number":place,"name":"?"})
+	var id: int = c.next_id
+	c.next_id += 1
+	old.clear()
+	old.merge(p)
+	initialize(old,id,false)
+	# Most become as good as the club, some better, a few much better.
+	var hope: float = level+dice.randf_range(-3,8)
+	var gift: bool = dice.randf() < (.11 if level >= 76 else .04 if level >= 72 else .02)
+	if gift: hope = maxf(hope,dice.randf_range(87,95))
+	old.potential = clampi(roundi(maxf(hope,old.rating+1)),old.rating,95)
+	if gift: old.gift = true
+	attributes(old)
+	if shirt != null and slot < 11: old.shirt = shirt
+	preload("res://career/names.gd").settle(old,c.competition_key)
+	if old.name == "?": old.name = c.FIRST[dice.randi()%c.FIRST.size()]+" "+c.LAST[dice.randi()%c.LAST.size()]
+
+## Two players change places. A place decides about number and position.
+static func _swap(roster: Array, a: int, b: int) -> void:
+	var one: Dictionary = roster[a]
+	roster[a] = roster[b]
+	roster[b] = one
+	for i in [a,b]: roster[i].number = i+1
+	var role: String = roster[a].position
+	roster[a].position = roster[b].position
+	roster[b].position = role
+
+## Reserves who have become better than the first choice in their position start.
+static func _promote(c, team: int) -> void:
+	var roster: Array = c.rosters[team]
+	for i in range(11,roster.size()):
+		for slot in 11:
+			if c.mode == "player" and team == c.club_id and slot == 9: continue
+			if roster[slot].position == roster[i].position and roster[i].rating >= roster[slot].rating+2:
+				_swap(roster,slot,i)
+				break
 
 # Choose an outfield job at creation. The saved profile remains at index nine
 # so transfers, shirt changes and legacy saves retain a consistent identity.

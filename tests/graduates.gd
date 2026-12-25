@@ -13,8 +13,8 @@ func run():
 	var protected_ids = []
 	for roster in c.rosters:
 		for p in roster:
-			# Real players keep their place until they retire after 36.
-			if Registry.settled(p) and p.age<=34 and (p.rating>=78 or p.uid.left(1)=="Q"): protected_ids.append(p.id)
+			# Real players keep their place until they retire, from 33 on.
+			if Registry.settled(p) and p.age<=30 and (p.rating>=78 or p.uid.left(1)=="Q"): protected_ids.append(p.id)
 	for i in 6: c.simulate([3,0,2,0])
 	a.Academy.promote(c)
 	assert(not a.Academy.active(c))

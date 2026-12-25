@@ -183,7 +183,7 @@ func _test_history(c) -> void:
 		for roster in c.rosters:
 			assert(roster.size() == 18)
 			for p in roster:
-				assert(p.rating <= p.potential and p.rating <= 99 and p.age <= 36)
+				assert(p.rating <= p.potential and p.rating <= 99 and p.age <= 41)
 	assert(c.next_id > 217 and c.deals.size() > 10 and c.legacy.honours.size() == 10)
 	print("Ten seasons, 1320 matches in %d ms incl. autosaves. Transfers: %d. New players: %d." %
 		[Time.get_ticks_msec() - start, c.deals.size(), c.next_id - 217])

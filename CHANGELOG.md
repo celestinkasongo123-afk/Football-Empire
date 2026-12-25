@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.24.1
+
+Fine tuning and repairs. A robot pressed every button in more than thirty careers, others were played for ten seasons, and 51 complete matches ran with random input.
+
+- Fixed: leagues grew old and weak. After six seasons the Premier League had lost four points on average and three times as many players were over 35. Players now stop between 33 and 41, the bench moves up, newcomers fit their club and great talents appear in every generation. After fifteen years the leagues are as strong as at the start. Leagues of older careers recover over a few seasons.
+- Fixed: long careers became slower and their saves bigger every season. Scores of leagues abroad are kept for three seasons, old cups without you keep the final, the winner and the best scorers.
+- Fixed: mail and front page stories about the U19 cup for players of the first team who are far too old for it.
+- Fixed: pages such as the match report could only be left with the keyboard. "Esc Back" at the bottom of a page and "Esc Pause" in a match can now be clicked.
+- Fixed: the names of some clubs were cut off, on the hub, before kick-off, in kits and squads. Their short names are used instead, such as Racing Santander.
+- Fixed: longer mail was cut off. It now has two lines.
+- Development: the first steps of a season count in full, later ones less. A very good season brings about nine points, a sensational one up to fourteen. The last points on the way to 99 are the hardest. A simulated academy player no longer reaches 99 at the age of 22.
+- National team: a red card or the second yellow costs the next match. Matches in the summer cost fitness, days between them give some of it back, and a holiday before the season does the rest.
+- National team: reporters wait after internationals as well, and you answer in the shirt of your country.
+- Retirements of team mates and great players of your league are in the news.
+- Invented players no longer have a potential far above the level of their club, so national teams such as Egypt stay at their level.
+
 ## 0.24.0
 
 International football.

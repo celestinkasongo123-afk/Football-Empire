@@ -307,3 +307,12 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `ui/nations.gd` extends `ui/youth.gd`. `ui/summer.gd` is the page of the summer and opens once by itself (`legacy.summer_seen`).
 - `career/names.gd` gives invented players of real leagues a passport and a name mixed from real first and family names. Family names the commentators can say are preferred, full names of real players are avoided.
 - `career/cups.gd` keeps the old national tournaments for seasons that have drawn them (`c.cups[season]`).
+
+## 0.24.1 long careers
+
+- `Development.age_squads()` ages a league: `farewell()` is the chance to stop, `year_of()` the change of a year, `limit()` where the way up ends, `_follow()` brings a newcomer and `_promote()` moves better reserves into the eleven. `legacy.levels` remembers how good each club usually is. Squads always have 18 places, and a place decides about number and position.
+- `Development.room()` slows growth within a season. `p.grown` is `[season, points]`.
+- `Universe._trim()` keeps three seasons of scores abroad, `Universe.whole()` checks that a list is complete from its first season. `Tournaments.shrink()` reduces competitions of long ago without the career's club or player.
+- `Youth.concerns()` decides whether mail and news about a youth competition reach the player.
+- `ui/prompts.gd` turns the hint for the way back into a button for the mouse. `Style.brief()` knows short names of clubs and is used by `Style.text()` before anything is cut off.
+- `Nations.facts()` gives `press.gd` what it needs after an international. `t.booked` counts yellow cards, `t.ban` is the step a player misses.

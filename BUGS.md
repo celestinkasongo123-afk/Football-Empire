@@ -1,6 +1,8 @@
-# Known limitations in 0.24.0
+# Known limitations in 0.24.1
 
-- The summer has one match day every four days, and all tournaments run at the same time. Fitness does not drop from one match to the next, and there are no injuries or bans.
+- Careers from season four on cannot be opened with versions before 0.24.1, because old scores abroad are no longer in the save.
+- In a career that has already become old and weak, the leagues need several seasons to find back to their level.
+- The summer has one match day every four days, and all tournaments run at the same time. There are no injuries in matches of national teams. Cards count in matches you play yourself.
 - World Cup qualifying outside South America is one season with groups of four. The real formats are longer. There is no promotion or relegation between the tiers of the Nations Leagues, because the tiers follow the world ranking.
 - African, Asian and North American Nations Leagues are simplified. The Africa Cup of Nations is held in 2027, 2028 and then every four years, as announced. The Asian Cup and the Gold Cup keep their years but are always in summer.
 - The world ranking starts from an order written from general knowledge, not from official points.
@@ -9,7 +11,6 @@
 - Squads use the real players the game knows. Countries with few of them are filled with invented players. Small countries borrow names from a neighbour, Malta from Italy for example.
 - One player can only be called up by the country chosen at the start. There is no change of nationality.
 - Managers can follow national teams but not coach one.
-- Internationals have no interviews after the match.
 - The attendance is the number of supporters drawn in the stands times a factor for the size of the ground.
 - Youth internationals take place during the season next to club matches, not in the summer.
 - Youth World Cups follow the names U18 and U21 that were asked for. The real tournaments are for U17 and U20.
@@ -23,7 +24,7 @@
 - Pictures of the studio are made when a page is opened, so a coloured plate can stand in for a moment.
 - Articles are written from sentences with gaps and come back after a while.
 - Manager Career has the illustrated news and the newspapers, but no social feed.
-- Interviews come after matches you play in the league and club cups, not after simulated, academy or international matches. The answers are read, not spoken.
+- Interviews come after matches you play in the league, in club cups and for the senior national team, not after simulated, academy or youth matches. The answers are read, not spoken.
 - Questions do not name opponents, because they are recorded as whole sentences.
 - The feed is written from sentences with gaps. After several seasons they come back. Real people are written about but never quoted.
 - Team mates have one common opinion of you. There are no single friendships or quarrels.

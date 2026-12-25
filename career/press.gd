@@ -81,12 +81,14 @@ static func occasions(c, f: Dictionary) -> Array:
 	add.call(p.age <= 19 and f.rating >= 7.0,"young")
 	add.call(p.age >= 32,"veteran")
 	out.append("any")
+	# With the national team nobody asks about the club.
+	if f.get("nation",false): out = out.filter(func(name): return name not in ["transfer","contract","captain","former","run","drought","drought_end","debut","top","bottom","return","win","any","big_win","heavy_loss"] and not (f.get("over",false) and name in ["draw","goalless"]))
 	return out
 
 ## Questions after a match, none most of the time. how: 0 as often as written,
 ## 1 big moments only, 2 never.
 static func due(c, f: Dictionary, how := 0) -> Array:
-	if how == 2 or not Life.active(c) or f.is_empty() or not f.get("played",false) or f.minutes <= 0 or c.Contract.unattached(c): return []
+	if how == 2 or not Life.active(c) or f.is_empty() or not f.get("played",false) or f.minutes <= 0 or c.Contract.unattached(c) and not f.get("nation",false): return []
 	_load()
 	var life: Dictionary = Life.of(c)
 	var there := occasions(c,f)
