@@ -194,7 +194,7 @@ func _person(row: Dictionary) -> Dictionary:
 	var c = app.career
 	if row.get("coach",false) or row.get("club_prize",false):
 		if row.id != OWN: return {}
-		return {"id":absi(hash(c.manager_name)),"name":row.name,"number":1,"age":48,"position":"CB","height_cm":182,"weight_kg":82}
+		return {"id":absi(hash(c.manager_name)),"name":row.name,"number":1,"age":48,"position":"CB","height_cm":182,"weight_kg":82,"suit":app.career.Office.suit_of(app.career)}
 	var who: Dictionary = app.Newsroom.person(c,row.id)
 	return who.duplicate(true)
 

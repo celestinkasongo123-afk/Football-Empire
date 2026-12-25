@@ -270,7 +270,8 @@ func confirm(a):
 		if kind=="player":
 			a.profile(true)
 		else:
-			a.hub()
+			a.office_ui.note = "Welcome. Tell them who you are."
+			a.office_ui.open(a,"Jobs")
 
 # Browser state: a league index or -1 for all, and the search text.
 var division := -1

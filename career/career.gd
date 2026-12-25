@@ -7,6 +7,8 @@ const Medical=preload("res://career/medical.gd")
 const Life = preload("res://career/life.gd")
 const Awards = preload("res://career/awards.gd")
 const Prizes = preload("res://career/prizes.gd")
+const Office = preload("res://career/office.gd")
+const Scouts = preload("res://career/scouts.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -482,6 +484,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		Awards.count(self,personal,created,minutes)
 	else:
 		_improve(0.26 if home > away else 0.08)
+		Office.after(self,home,away)
 	_check_objective()
 	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
 	if stats.size()==22: preload("res://career/duties.gd").settle(self,stats)
@@ -505,6 +508,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	preload("res://career/youth.gd").letters(self)
 	preload("res://career/nations.gd").letters(self)
 	Prizes.dawn(self)
+	Office.dawn(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()
@@ -534,16 +538,18 @@ func _record(index: int, scored: int, conceded: int) -> void:
 		row.losses += 1
 
 func _rollover() -> void:
+	Office.season_over(self)
 	Legacy.finish(self)
 	if mode=="player": Pathway.honours(self)
 	var rows := standings()
 	Market.prize_money(self, rows)
 	var rank := rows.find(table[club_id]) + 1
-	if rank == 1:
+	var jobless: bool = Office.idle(self)
+	if rank == 1 and not jobless:
 		titles += 1
 		_improve(2.0)
 	var team: Dictionary = table[club_id]
-	season_log.append({
+	if not jobless: season_log.append({
 		"season":season, "rank":rank, "club":club, "winner":rows[0].name, "pts":team.pts,
 		"goals":season_goals, "assists":season_assists, "target_met":target_met,
 		"skill":skill, "wins":team.wins, "draws":team.draws, "losses":team.losses
@@ -856,6 +862,10 @@ func retire_to_management():
 	coach.skill = coach._strength(coach.club_id)
 	coach.offers.clear()
 	coach.signed = false
+	# A great player is a name from the first day.
+	var office: Dictionary = Office.of(coach)
+	office.background = 0
+	office.rep = maxf(office.rep,clampf((skill-62)*2.6,8,90))
 	coach.transfers.append("S%d R%d    %s retired and took charge of %s"%[season,week,pro.name,club])
 	coach._save()
 	return null if coach.save_error else coach

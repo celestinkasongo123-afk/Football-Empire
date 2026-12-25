@@ -370,8 +370,8 @@ func dashboard(a,tab="Central"):
 	a.first = play
 	play.grab_focus()
 
-	var growth = tile(a,884,214,440,404,a.club_ui.development.bind(a) if player else a.train,-1 if player else 2,.2)
-	growth.accessibility_name = "Development" if player else "Train squad"
+	var growth = tile(a,884,214,440,404,a.club_ui.development.bind(a) if player else a.office_ui.open.bind(a),-1 if player else 2,.2)
+	growth.accessibility_name = "Development" if player else "Manager's office"
 	if player:
 		var pro = c.squad()[9]
 		growth.content = func(s,ink,active):
@@ -393,12 +393,16 @@ func dashboard(a,tab="Central"):
 			Style.text(s,words,Rect2(27,86,340,34),29,LIME,true)
 			Style.chevron(s,Vector2(372,103),9,LIME))
 	else:
-		growth.title = "SQUAD TRAINED" if c.trained else "TRAIN SQUAD"
-		growth.note = "Titles   %d"%c.titles
-		growth.px = 52
+		var office: Dictionary = c.Office.of(c)
+		growth.title = "MANAGER'S OFFICE"
+		growth.note = "A question from the press" if office.has("question") else "%d bid%s for your players"%[office.bids.size(),"" if office.bids.size()==1 else "s"] if office.bids.size() else "Board, training, staff, scouts"
+		growth.px = 44
 		growth.content = func(s,ink,active):
 			Style.text(s,"%.1f"%c.skill,Rect2(34,22,200,78),84,LIME,true)
 			Style.text(s,"SQUAD RATING",Rect2(38,102,200,28),24,SOFT)
+			Style.text(s,"BOARD",Rect2(38,146,120,26),22,SOFT)
+			Style.text(s,c.Office.mood(office.confidence),Rect2(160,146,250,26),23,Style.CORAL if office.confidence<c.Office.WARN else WHITE,false,Style.RIGHT)
+			Style.meter(s,Rect2(38,176,372,14),office.confidence/100.0,Style.CORAL if office.confidence<c.Office.WARN else LIME)
 
 	var league = tile(a,1344,214,482,404,a.academy_ui.show.bind(a,true) if in_academy else a.hub.bind("League"))
 	league.accessibility_name = "Under 18 table" if in_academy else "League table"
@@ -426,19 +430,19 @@ func dashboard(a,tab="Central"):
 		b.px = 34
 
 	var wide = 1142
-	if player:
-		# The agent's inbox shares the row with the news.
+	if c.mode!="":
+		# The inbox shares the row with the news.
 		wide = 700
 		var mail = c.Inbox.unread(c)
 		var box = tile(a,808,804,428,126,a.club_ui.inbox.bind(a))
-		box.accessibility_name = "Agent inbox, %d unread"%mail
+		box.accessibility_name = ("Agent inbox" if player else "Inbox")+", %d unread"%mail
 		box.content = func(s,ink,active):
 			Style.icon(s,"mail",Vector2(58,63),56,ink if active else LIME)
 			if mail>0:
 				s.draw_circle(Vector2(82,40),17,Style.CORAL,true,-1,true)
 				Style.text(s,mail,Rect2(65,23,34,34),24,NAVY,true,Style.CENTRE)
 			var latest_mail = c.Inbox.rows(c)
-			Style.text(s,"ACADEMY INBOX" if in_academy else "AGENT INBOX",Rect2(108,18,290,28),25,ink if active else LIME)
+			Style.text(s,"ACADEMY INBOX" if in_academy else "AGENT INBOX" if player else "INBOX",Rect2(108,18,290,28),25,ink if active else LIME)
 			Style.prose(s,latest_mail[0].title if latest_mail.size() else "No messages yet",Rect2(108,46,300,66),27,ink,2)
 	# The kit room sits between the news and the inbox.
 	wide -= 212

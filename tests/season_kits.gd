@@ -129,7 +129,9 @@ func run():
 			break
 	assert(club>=0)
 	c.begin("manager",3,club-U.offsets[3],false)
-	while c.season==1: c.simulate()
+	while c.season==1:
+		c.Office.of(c).confidence = 80.0	# the board has its own suite
+		c.simulate()
 	a.hub()
 	var offers = K.proposals(club,2,c._strength(c.club_id))
 	assert(a.page=="launch" and offers.size()==3 and offers[0].brand==K.deal(club,1).brand)

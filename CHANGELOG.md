@@ -1,10 +1,29 @@
 # Changelog
 
+## 0.27.0
+
+Manager Career gets an office.
+
+- A board with four aims for every season: a place in the league, cup ties, minutes for young players and money in the bank. It judges every match by who should have won, looks back in the summer, pays more for new players if you did well, and warns you before it acts.
+- The sack. A manager who fails for too long has to go, and can resign as well. Clubs without a manager show whether they would take you, at home and in every other league of the career. Somebody without a job always finds two that say yes, or waits a round.
+- A name in football that grows with results against better teams. Bigger clubs ask for bigger names, and some call by themselves.
+- Staff: assistant, fitness coach, chief scout and head of youth, from one to five stars, with new candidates every half season and wages in every round.
+- Training: seven kinds of weeks, three intensities and extra work for three players. Players grow during the season now, hard weeks bring more injuries.
+- Scouts: choose region, position and age. Reports name players of real squads with a worth and an estimate of what they may become.
+- Negotiations: you name the price and who goes the other way. Clubs refuse, tell you what they want and sleep on it. Players may not want to come.
+- Other clubs call for your players. Put somebody on the transfer list and it rings more often.
+- An academy: three young players finish school every season and wait for a place in the squad.
+- A press room, supporters whose mood decides what a home match brings in, and an inbox for managers.
+- A background as former player, coach or analyst, and a suit of your choice on the touchline and at award nights.
+- Your clubs, matches and titles are remembered. Trophies stay with the manager who won them, not with the club.
+- Prices of players rise steeply with their level, also on the page for forwards abroad. A world star is no longer cheaper than two good players.
+- The rating that training adds to the squad is half forgotten in the summer. Before, a manager became unbeatable in simulated matches after some years.
+
 ## 0.26.0
 
 Real awards, real suits.
 
-- 142 awards with their real names and rules. Each of the 24 real leagues has a list of its own, from the Premier League Golden Boot, Golden Glove and the PFA awards to the Pichichi, the Zamora Trophy for the fewest goals conceded per match, the Torjägerkanone, the Capocannoniere, the Trophées UNFP, the Prix Marc-Vivien Foé, the Willy van der Kuijlen Trophy, the Bola de Prata and the Belgian Golden Shoe.
+- 142 awards. About 110 carry the names and rules of real ones, the others have plain names, where the real ones could not be looked up and in the fictional leagues. Each of the 24 real leagues has a list of its own, from the Premier League Golden Boot, Golden Glove and the PFA awards to the Pichichi, the Zamora Trophy for the fewest goals conceded per match, the Torjägerkanone, the Capocannoniere, the Trophées UNFP, the Prix Marc-Vivien Foé, the Willy van der Kuijlen Trophy, the Bola de Prata and the Belgian Golden Shoe.
 - Beyond the leagues: the Ballon d'Or with the Kopa, Yashin, Gerd Müller and Johan Cruyff trophies, The Best with the Puskás Award and the World 11, UEFA Men's Player of the Year and the awards of the Champions League, the European Golden Shoe, the Golden Boy that can only be won once, the Golden Foot for great careers, and the players of the year of Africa, Asia, South America and North America.
 - Rules count: equal numbers share a prize, some are only for young players, newcomers, players of one country or one continent, and it matters who votes. Players look for something else than journalists.
 - Four evenings instead of one. The league hands out its prizes when the season is over, UEFA early in the new one, the Ballon d'Or in autumn, The Best in winter. Each has a stage of its own. Awards without an evening come with the post.

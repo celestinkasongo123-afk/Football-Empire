@@ -181,7 +181,7 @@ static func whole(archive,season,week,length,games) -> bool:
 	return archive.size()==((season-first)*length+week-1)*games
 
 static func fee(p):
-	return maxi(1,p.rating-45)*100000
+	return preload("res://career/scouts.gd").value(p)
 
 static func sign_player(c,key,n):
 	if c.mode!="manager" or not c.Market.open(c) or not c.world.has(key): return false
@@ -228,6 +228,25 @@ static func assessment(c,key,n):
 	if (w.season-1)*365+day(w.league_id,w.week,n)<(c.season-1)*365+day(c.league_id,c.week,c.club_id)-10: return {"reason":"Calendar gap"}
 	return {"deal":{"wage":wage,"fee":price,"bonus":wage*(6 if free else 4)}}
 
+# What belongs to the career and not to the league it is in.
+const CARRIED = ["cups","salt","album","album_n","youth","talents","nations","ranking","ranking_from","gala","months","strike","tally","nights","crowns","won","told","office"]
+
+static func _carry(c,old):
+	for field in CARRIED:
+		if old.legacy.has(field):
+			c.Legacy.ready(c)[field] = old.legacy[field]
+			old.legacy.erase(field)
+
+## A manager goes to a club in another league.
+static func exchange(c,key,n):
+	var w = c.world[key]
+	var old = snapshot(c)
+	c.world.erase(key)
+	c.world[c.competition_key] = old
+	install(c,w)
+	c.club_id = n
+	_carry(c,old)
+
 static func move(c,key,n):
 	var deal = terms(c,key,n)
 	if deal.is_empty(): return false
@@ -255,10 +274,7 @@ static func move(c,key,n):
 			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}
 		c.legacy.lifetime[pro.id] = old.legacy.lifetime[pro.id].duplicate(true)
 	# Cups belong to the career, not to the league that was left.
-	for field in ["cups","salt","album","album_n","youth","talents","nations","ranking","ranking_from","gala","months","strike","tally","nights","crowns","won","told"]:
-		if old.legacy.has(field):
-			c.Legacy.ready(c)[field] = old.legacy[field]
-			old.legacy.erase(field)
+	_carry(c,old)
 	c.signed = true
 	c.wage = deal.wage
 	c.earnings+=deal.bonus

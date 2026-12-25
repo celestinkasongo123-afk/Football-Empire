@@ -254,11 +254,11 @@ func _contract(a,c,later=false):
 func _business(a,c):
 	a.panel(94,214,640,698,"League business",c.club)
 	a.stats(122,296,590,270,[["Transfer budget",millions(c.budgets[c.club_id])],["Squad rating","%.1f"%c.skill],["Moves this season",c.deals.filter(func(d):return d.season==c.season).size()],["Window","Open" if Market.open(c) else "Closed"]],2)
-	var scout = a.home.tile(a,122,606,584,270,a.global_ui.show_panel.bind(a,1,3))
+	var scout = a.home.tile(a,122,606,584,270,a.office_ui.open.bind(a,"Scouting"))
 	scout.photo = 2
 	scout.anchor = .19
-	scout.title = "SCOUT A\nSTRIKER"
-	scout.note = "Sign forwards from other leagues"
+	scout.title = "YOUR\nSCOUTS"
+	scout.note = "Reports, bids and calls from other clubs"
 	scout.px = 56
 	a.first = scout
 	scout.grab_focus()
@@ -936,13 +936,14 @@ func inbox(a,page=0):
 	var mail = c.Inbox.rows(c)
 	var unread = c.Inbox.unread(c)
 	a.clear("club")
-	a.header(("Academy inbox    /    " if a.Academy.active(c) else "Agent inbox    /    ")+("%d unread"%unread if unread else "All read"))
+	var boss: bool = c.Office.active(c)
+	a.header(("Academy inbox    /    " if a.Academy.active(c) else "Inbox    /    " if boss else "Agent inbox    /    ")+("%d unread"%unread if unread else "All read"))
 	if mail.is_empty():
 		a.panel(94,214,1732,698)
 		a.paint(94,214,1732,698,func(s):
 			Style.icon(s,"mail",Vector2(866,250),140,Color(SOFT,.55))
 			Style.text(s,"NOTHING NEW",Rect2(40,350,1652,60),52,WHITE,true,Style.CENTRE)
-			Style.text(s,"The academy coach writes after your matches." if a.Academy.active(c) else "Selection, contract and loan updates arrive after matches.",Rect2(40,412,1652,40),28,SOFT,false,Style.CENTRE))
+			Style.text(s,"The board, your staff and other clubs write here." if boss else "The academy coach writes after your matches." if a.Academy.active(c) else "Selection, contract and loan updates arrive after matches.",Rect2(40,412,1652,40),28,SOFT,false,Style.CENTRE))
 	for i in mini(5,mail.size()-page*5):
 		var m = mail[page*5+i]
 		var b = a.home.tile(a,94,214+i*140,1732,128,open_mail.bind(a,m))
@@ -950,7 +951,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			# Longer mail takes two lines.
@@ -962,7 +963,7 @@ func inbox(a,page=0):
 		if i==0:
 			a.first = b
 			b.grab_focus()
-	var foot = [a.button("Development",930,development.bind(a),94,330,72)]
+	var foot = [a.button("Manager's office",930,a.office_ui.open.bind(a),94,330,72) if boss else a.button("Development",930,development.bind(a),94,330,72)]
 	if page>0: foot.append(a.button("Newer",930,inbox.bind(a,page-1),442,330,72))
 	if mail.size()>5*(page+1): foot.append(a.button("Older",930,inbox.bind(a,page+1),790,330,72))
 	if unread>0: foot.append(a.button("Mark all read",930,read_all.bind(a,page),1486,340,72))
@@ -978,7 +979,8 @@ func read_all(a,page):
 func open_mail(a,m):
 	m.read = true
 	a.career._save()
-	if m.link=="Offers": transfers(a)
+	if a.career.Office.active(a.career) and m.link in a.office_ui.TABS: a.office_ui.open(a,m.link)
+	elif m.link=="Offers": transfers(a)
 	elif m.link=="Contract": a.contract_ui.talks(a)
 	elif m.link=="Medical": a.medical_ui.open(a)
 	elif m.link=="Cups": a.global_ui.cups(a,a.career.competition_key)

@@ -1,8 +1,11 @@
 extends RefCounted
 
+## Mail lies with whoever the career is about.
+static func _box(c) -> Dictionary: return c.Office.of(c) if c.Office.active(c) else c.squad()[9]
+
 ## Mail of the player. In the academy older letters of the first team are left out.
 static func rows(c):
-	var mail=c.squad()[9].get("mail",[])
+	var mail=_box(c).get("mail",[])
 	if not preload("res://career/academy.gd").active(c): return mail
 	return mail.filter(func(m): return m.link not in FIRST_TEAM)
 
@@ -13,7 +16,7 @@ static func unread(c):
 const FIRST_TEAM := ["Manager","Cups","Contract","Loan report","Life"]
 
 static func send(c,key,title,body,link):
-	var p=c.squad()[9]
+	var p=_box(c)
 	if link in FIRST_TEAM and preload("res://career/academy.gd").active(c):
 		# The medical staff look after everybody.
 		if key!="fit": return

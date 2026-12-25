@@ -1,3 +1,17 @@
+# Verification for 0.27.0
+
+Same machine and method as 0.26.0. All 78 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `office`: aims and judgement of the board, press, training with its limits, injuries, staff and wages, scouts, refused and accepted offers, bids for listed players, the academy, warning, sack, rounds without a club, a new job abroad and in the same league with saves in between, trophies of earlier clubs, invented leagues, careers from before this version, and every button on every page.
+
+Checks beyond the suites:
+
+- About 100 seasons with a manager who only simulates: about one in ten ends with the sack.
+- Four careers with random transfers, staff, jobs and promotions over up to 14 seasons. Every squad kept 18 different players, and every save opened.
+- A robot pressed about 5,000 buttons in four careers without errors, one of them a player who retired and became manager.
+- Careers from 0.26.0 and 0.24.1 were opened and played on, and one of this version with 0.26.0. A round takes as long as before (406 against 393 ms on average in the first season, 479 against 518 in the third).
+- All pages were rendered and inspected at 1920 x 1080 in software OpenGL.
+
+Not tested: Windows itself, a physical controller and the speed on the target computer.
+
 # Verification for 0.26.0
 
 Same machine and method as before: a cloud computer with 4 cores and no graphics card, Mesa software OpenGL, Godot 4.7.2. All 77 suites passed headlessly on the final code with isolated saves and no logged errors. New suites:

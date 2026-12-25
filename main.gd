@@ -358,6 +358,10 @@ func hub(tab="Central"):
 			contract_ui.ended(self)
 			return
 		tab = "Central"
+	# Somebody without a club looks for the next one.
+	if tab in ["Central","Squad"] and career.Office.idle(career):
+		office_ui.open(self,"Jobs")
+		return
 	# An award night waits for nobody, but it is only opened once by itself.
 	var show: String = Prizes.tonight(career)
 	if tab=="Central" and show!="" and Prizes.invited(career,show) and not Academy.active(career) and str(career.legacy.get("gala_seen",""))!="%d %s"%[career.season,show]:
@@ -406,7 +410,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	var young = fixture.has("young")	# youth cups and youth internationals
 	var academy = fixture.get("academy",false) or young and not national
 	var trial = fixture.get("trial",false)
-	if mode=="player" and career.Contract.unattached(career) and fixture.is_empty():
+	if mode=="manager" and career.Office.idle(career) or mode=="player" and career.Contract.unattached(career) and fixture.is_empty():
 		hub()
 		return
 	if mode=="player" and not young and not national and not academy and not career.match_plan().minutes:
@@ -537,7 +541,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.add_child(bosses)
 		var names = [home_name,rival]
 		if mode=="manager": names[0] = career.manager_name if career.manager_name!="" else home_name
-		bosses.setup(game,names)
+		bosses.setup(game,names,preload("res://world/suit.gd").SETS[career.Office.of(career).suit][1].merged({"cut":0}) if mode=="manager" else {})
 	if not drill:
 		var star = mode=="player" and career.Life.active(career) and not national and not academy and not trial
 		game.lead_out(star and career.Life.captain(career))
@@ -569,6 +573,7 @@ var caption
 var walkout = preload("res://ui/walkout.gd").new()
 var interview = preload("res://ui/interview.gd").new()
 var life_ui = preload("res://ui/life.gd").new()
+var office_ui = preload("res://ui/office.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
@@ -698,6 +703,9 @@ func _input(event):
 			"youth": youth_ui.back(self)
 			"nations": nations_ui.back(self)
 			"summer","awards": hub()
+			"office":
+				if career.Office.idle(career): title()
+				else: hub()
 			"gala": gala_ui.finish(self)
 			"academy","club","legacy","formation","tables","global","tactics": hub()
 			"offer": club_ui.transfers(self)

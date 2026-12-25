@@ -337,3 +337,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `tools/athlete/suit.py` tailors the meshes from CC0 garments: the front is smoothed, `table()` marches from the roll line over the jacket, and `cut()` lays flat patterns such as `CUTS` on it.
 - `Style.person()` writes a name with an initial before it is cut off.
 - `world/managers.gd` puts two people on the touchline. They listen to `match.gd::moment` and never touch the match.
+
+## 0.27.0 the manager's office
+
+- `career/office.gd` keeps everything in `legacy.office`, which `Universe._carry()` takes along to another league. `of()` creates it when it is first needed, so older careers get one. `after()` runs with every league match, `cup()` from `Tournaments._result()`, `season_over()` at the start of `_rollover()` while the table still stands, `dawn()` in every new round.
+- `idle()` is a manager between two jobs. `Tournaments.own()` is empty then, the last club goes on as one of many, and `main.gd` opens only the page for jobs. `take()` changes `club_id` or swaps the league with `Universe.exchange()`.
+- `club_in()` tells which club somebody managed when a season ended, for trophies.
+- `_practice()` gives players parts of a point (`p.work`), at most three points a season (`p.worked`) and never more than `potential`. `Medical` asks `risk()`.
+- `career/scouts.gd`: `value()` is the price of a player everywhere, `price()` what a club wants for the whole window, `wish()` why somebody would not come, `_trade()` exchanges two players between any two leagues. `Universe.fee()` uses `value()` too.
+- Mail of a manager lies in the office (`Inbox._box()`).
+- `ui/office.gd` has one page per tab. `_do()` runs an action and returns to the button that was pressed.

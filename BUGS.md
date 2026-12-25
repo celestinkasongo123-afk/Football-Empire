@@ -1,5 +1,13 @@
-# Known limitations in 0.26.0
+# Known limitations in 0.27.0
 
+- Squads always have 18 players, so every transfer is an exchange. The one who leaves must play in the same position.
+- Players have no wages in Manager Career. The budget pays transfers and staff, and home matches bring money in.
+- Managers have no contract with an end. National teams cannot be managed.
+- Reporters ask from a list of eight questions, in writing. They do not know what happened in the last match.
+- Offers are answered at once. Other clubs do not bid against you for the same player.
+- A manager who only simulates loses the job in about one season out of ten.
+- Staff members are invented people. Other clubs have no staff.
+- Trophies from cups won with an earlier club are only shown if that spell began in this version.
 - Award nights cover seasons of the career, so there is none in the first season.
 - Rules of awards are shortened. Voters are a formula with their own preferences. Some leagues in the game have awards with plain names, because their real ones could not be looked up. The UEFA Men's Player of the Year was last given in 2023 and lives on here.
 - Lists of real winners have gaps where no source was found, for example the Bola de Ouro after 2008. Winners of the 2025–26 season are included where a report named them.

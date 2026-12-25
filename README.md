@@ -1,4 +1,4 @@
-# Football Empire 0.26.0
+# Football Empire 0.27.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
@@ -6,7 +6,9 @@
 
 **News and pictures** — Photographers stand at the side of the pitch in every career match. Their pictures lead the news on the career hub, the feed and, after a great night, the front page of tomorrow's newspaper. News → Album keeps the best of them.
 
-**Award nights and suits** — 142 real awards are handed out in a career: prizes of your league such as the Golden Boot, the Pichichi or the Torjägerkanone when a season ends, UEFA's awards early in the next one, the Ballon d'Or in autumn and The Best in winter. If you are on a list the evening opens by itself, and Award night on the career hub takes you there when you are not. Winners walk up from the front row, say a few words and pose at the photo wall. Choose what you wear under Life → Suits. Legacy → Awards has the race, every prize with its nominees and its winners since 1948, and your trophies.
+**Manager's office** — In Manager Career open the large tile on the hub. The board tells you what it wants, and its bar shows how long it will wait. Plan the training, hire staff, send scouts and make offers in rounds 1–3 and 12–14. If the board loses patience, Jobs shows who would take you.
+
+**Award nights and suits** — 142 awards, most of them real, are handed out in a career: prizes of your league such as the Golden Boot, the Pichichi or the Torjägerkanone when a season ends, UEFA's awards early in the next one, the Ballon d'Or in autumn and The Best in winter. If you are on a list the evening opens by itself, and Award night on the career hub takes you there when you are not. Winners walk up from the front row, say a few words and pose at the photo wall. Choose what you wear under Life → Suits. Legacy → Awards has the race, every prize with its nominees and its winners since 1948, and your trophies.
 
 **Life around the pitch** — In Player Career a reporter waits after some of your matches, and how you answer decides what supporters, team mates, the media and your manager think of you. Open Life on the career hub for the feed, your standing, sponsors and the things your money can buy. Settings → Matchday → Interviews keeps only the big moments or switches them off.
 

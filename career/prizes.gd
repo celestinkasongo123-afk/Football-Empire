@@ -189,7 +189,7 @@ static func _benches(state, _season: int) -> Array:
 	return rows
 
 static func _bench(state, club: String, worth: float) -> Dictionary:
-	var ours: bool = state.mode == "manager" and not state.background and club == state.club
+	var ours: bool = state.mode == "manager" and not state.background and club == state.club and not state.Office.idle(state)
 	return {"id":OWN if ours else -1-absi(hash(club))%1000000,"coach":true,"name":(state.manager_name if state.manager_name != "" else "You") if ours else "The manager","club":club,"score":worth,"nation":"","position":"","age":50}
 
 ## Turns figures into rows that can be judged. Called at the end of a season, before

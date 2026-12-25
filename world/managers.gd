@@ -15,7 +15,7 @@ var people := []
 var minds := []	# what each of them is doing
 var beat := 0
 
-func setup(match_node, names: Array) -> void:
+func setup(match_node, names: Array, own := {}) -> void:
 	game = match_node
 	name = "Managers"
 	for side in 2:
@@ -25,7 +25,7 @@ func setup(match_node, names: Array) -> void:
 		var p = Athlete.new()
 		add_child(p)
 		p.at_ease = true
-		p.setup(side,1,-1,-1,-1,{"id":who%900000+3000,"age":rng.randi_range(40,64),"height_cm":rng.randi_range(174,190),"weight_kg":rng.randi_range(74,94),"pace":50,"kit":{"suit":Suit.taste(who%900000,false),"plain":true,"names":false}},false)
+		p.setup(side,1,-1,-1,-1,{"id":who%900000+3000,"age":rng.randi_range(40,64),"height_cm":rng.randi_range(174,190),"weight_kg":rng.randi_range(74,94),"pace":50,"kit":{"suit":Suit.whole(own) if side == 0 and not own.is_empty() else Suit.taste(who%900000,false),"plain":true,"names":false}},false)
 		p.position = PLACE*Vector3(-1 if side == 0 else 1,1,1)
 		p.rotation.y = PI
 		p.last_position = p.position

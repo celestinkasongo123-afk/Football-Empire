@@ -52,7 +52,7 @@ static func country(league: String) -> String:
 static func title(key: String) -> String: return key if PLANS.has(key) else CUPS.get(key,"National Cup")
 
 static func own(c) -> String:
-	return "" if c.Contract.unattached(c) else c.registrations[c.club_id]
+	return "" if c.Contract.unattached(c) or c.Office.idle(c) else c.registrations[c.club_id]
 
 static func mine(c, _t: Dictionary) -> String: return own(c)
 
@@ -674,6 +674,7 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 	c.budgets[c.club_id] = mini(30000000,c.budgets[c.club_id]+cash)
 	if over and last: t.trophy = true	# the ceremony belongs to this club or its rival
 	if line.is_empty():
+		if over: c.Office.cup(c,won,last,t.name)
 		if over: _tell(c,t,other,tie,won,last,{})
 		return
 	var p: Dictionary = c.squad()[9]
@@ -814,10 +815,10 @@ static func honours(c) -> Array:
 						out.append({"name":t.name,"kind":t.key if PLANS.has(t.key) else "cup","season":season,"club":line.club,
 							"note":"%d–%d against %s%s"%[line.gf,line.ga,line.opponent," on penalties" if line.has("kicks") else ""],
 							"goals":t.lines.reduce(func(sum,l): return sum+l.goals,0)})
-			elif t.winner != "" and t.winner == c.registrations[c.club_id]:
+			elif t.winner != "" and t.winner == c.Office.club_in(c,season):
 				var tie: Dictionary = t.rounds.back().ties[0]
 				var mine := 0 if tie.a == t.winner else 1
-				out.append({"name":t.name,"kind":t.key if PLANS.has(t.key) else "cup","season":season,"club":c.club,
+				out.append({"name":t.name,"kind":t.key if PLANS.has(t.key) else "cup","season":season,"club":club(c,t.winner),
 					"note":"%d–%d against %s%s"%[tie.legs[-1][mine],tie.legs[-1][1-mine],club(c,tie.b if mine == 0 else tie.a)," on penalties" if tie.has("pens") else ""]})
 	for year in c.season_log:
 		if year.rank == 1: out.append({"name":"League title","kind":"league","season":year.season,"club":year.club,"note":"%d points, %d wins"%[year.pts,year.wins],"goals":year.get("goals",0)})

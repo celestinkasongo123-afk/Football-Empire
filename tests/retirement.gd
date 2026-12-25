@@ -29,7 +29,10 @@ func run():
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(path+"/appointed.png")
 	assert(m.mode=="manager" and m.slot==1 and m.manager_name=="Jo Test")
-	assert(m.world==c.world and m.archive==c.archive and m.legacy==c.legacy)
+	var book = m.legacy.duplicate()
+	assert(book.office.background==0 and book.office.rep>=8)
+	book.erase("office")
+	assert(m.world==c.world and m.archive==c.archive and book==c.legacy)
 	assert(m.squad()[9].id==c.next_id and m.squad()[9].age==18)
 	m.simulate()
 	assert(m.resume("manager") and m.week==25)
