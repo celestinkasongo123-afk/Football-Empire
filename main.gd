@@ -84,10 +84,12 @@ var youth_ui = preload("res://ui/youth.gd").new()
 const Youth = preload("res://career/youth.gd")
 const Nations = preload("res://career/nations.gd")
 const Awards = preload("res://career/awards.gd")
+const Prizes = preload("res://career/prizes.gd")
 var nations_ui = preload("res://ui/nations.gd").new()
 var summer_ui = preload("res://ui/summer.gd").new()
 var awards_ui = preload("res://ui/awards.gd").new()
 var gala_ui = preload("res://ui/gala.gd").new()
+var tailor_ui = preload("res://ui/tailor.gd").new()
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 ## Palette of the league or tournament on screen. Empty on the shared pages.
 var brand := {}
@@ -356,14 +358,15 @@ func hub(tab="Central"):
 			contract_ui.ended(self)
 			return
 		tab = "Central"
+	# An award night waits for nobody, but it is only opened once by itself.
+	var show: String = Prizes.tonight(career)
+	if tab=="Central" and show!="" and Prizes.invited(career,show) and not Academy.active(career) and str(career.legacy.get("gala_seen",""))!="%d %s"%[career.season,show]:
+		career.legacy.gala_seen = "%d %s"%[career.season,show]
+		gala_ui.open(self,show)
+		return
 	# Before the new kits come the tournaments of the summer.
 	if tab=="Central" and summer_ui.due(career):
 		summer_ui.open(self)
-		return
-	# The night of the year waits for nobody, but it is only opened once by itself.
-	if tab=="Central" and Awards.tonight(career) and Awards.invited(career) and int(career.legacy.get("gala_seen",0))<career.season:
-		career.legacy.gala_seen = career.season
-		gala_ui.open(self)
 		return
 	if tab=="Central" and launch.due(career):
 		launch.open(self)
@@ -528,6 +531,13 @@ func start_game(mode,show_intro=false,fixture={}):
 		var man = preload("res://game/photographer.gd").new()
 		game.add_child(man)
 		man.setup(game)
+	if not drill and not trial and game.get_child(0).quality>0:
+		# Two people in suits in front of the dugouts.
+		var bosses = preload("res://world/managers.gd").new()
+		game.add_child(bosses)
+		var names = [home_name,rival]
+		if mode=="manager": names[0] = career.manager_name if career.manager_name!="" else home_name
+		bosses.setup(game,names)
 	if not drill:
 		var star = mode=="player" and career.Life.active(career) and not national and not academy and not trial
 		game.lead_out(star and career.Life.captain(career))

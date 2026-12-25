@@ -1,3 +1,21 @@
+# Verification for 0.26.0
+
+Same machine and method as before: a cloud computer with 4 cores and no graphics card, Mesa software OpenGL, Godot 4.7.2. All 77 suites passed headlessly on the final code with isolated saves and no logged errors. New suites:
+
+- `prizes`: 142 awards with rule, trophy, texts and real winners in order, the lists of 24 leagues, every rule with players made for it (equal numbers, newcomers, age, nation, continent, once in a career, the share of matches for the Zamora Trophy), a season with all evenings, secrets before the envelopes are open, prizes without an evening, managers, the gala of an older career and a reload.
+- `evenings`: all four evenings step by step in the running game. The finalists sit in the front row, one person goes up, the prize changes hands, speech, photo wall with its picture in the album and in the news, skipping, evenings without the player, and the pages for awards.
+- `suits`: every cut, cloth and neck on tall and small people, colours that are not used where they do not belong, the tailor with keyboard steps, saved suits, invalid saves, and two managers on the touchline who react to the match and stay off the pitch.
+
+Checks beyond the suites:
+
+- A robot pressed about 16,000 buttons in twelve careers as player, academy player and manager in nine leagues, eight of them with a player who is invited to the evenings. It found that the friendlies of a past season could not be opened, a fault since 0.24.0, which is fixed and tested now. The last four careers ran on the final code without errors.
+- Every competition of every season was opened with every view, in 736 combinations each for three careers.
+- Careers saved with 0.25.0 in the weeks before, during and after its gala, with 0.24.1 in Germany and with 0.20.0 were opened and played on. A career of this version was opened with 0.25.0.
+- Three careers of four seasons ran with checks after each season. With the same seed all results are the same as in 0.25.0. The save grows by about 45 KB more per season before compression, a round takes as long as before.
+- Evenings, photo wall, awards pages, cabinet, tailor, news in suits and managers were rendered and inspected in software OpenGL at 1920 x 1080. The two managers cost 0.05 ms of script time per frame here. This says nothing about a GTX 1650.
+
+Not tested: Windows itself, a physical controller, the voices by ear, and the speed on the target computer.
+
 # Verification for 0.25.0
 
 All 74 suites passed headlessly on the final code. New suite `awards`: the value of seasons, months, the race over all leagues, nominations, every step of the gala with the speech, prizes in the cabinet, a skipped gala, managers, the goal of the year with its photograph, records that come close and fall once, and a reload. The gala was rendered and inspected in software OpenGL at 1920 x 1080.

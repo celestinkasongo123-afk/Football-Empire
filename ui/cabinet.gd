@@ -19,15 +19,17 @@ static func collection(c) -> Array:
 	var rows: Array = Tour.honours(c)
 	if c.mode=="player":
 		for year in c.legacy.get("honours",[]):
+			# Seasons since 0.26.0 have the real awards of the league instead.
+			if c.legacy.get("nights",{}).get(year.season,{}).has("league"): continue
 			for i in year.awards.size():
 				if not year.awards[i].is_empty() and year.awards[i][0].id==c.squad()[9].id:
 					rows.append({"name":c.Legacy.PRIZES[i],"kind":PRIZE_KIND[i],"season":year.season,"club":year.awards[i][0].club,"note":"%s"%["%.1f points"%year.awards[i][0].value if i<2 else "%d %s"%[year.awards[i][0].value,["goals","assists","clean sheets"][i-2]]],"personal":true})
 	rows.append_array(preload("res://career/awards.gd").honours(c))
 	for row in rows:
 		var at := out.find_custom(func(item): return item.name==row.name)
-		if at<0: out.append({"name":row.name,"kind":row.kind,"rows":[row]})
+		if at<0: out.append({"name":row.name,"short":row.get("short",row.name),"kind":row.kind,"rows":[row]})
 		else: out[at].rows.append(row)
-	const RANK := ["ball","World Cup","Champions League","league","nations","Copa Libertadores","Europa League","CAF Champions League","AFC Champions League","cup","youth","award","boot","glove"]
+	const RANK := ["ball","orb","figure","amphora","crown","boy","World Cup","Champions League","league","nations","Copa Libertadores","Europa League","CAF Champions League","AFC Champions League","cup","youth","statue","star","young","boot","cannon","loving","silver_ball","striker","glove","maker","africa","tower","foot","goal","plate","shirt","coach","shield","award"]
 	out.sort_custom(func(a,b): return RANK.find(a.kind)<RANK.find(b.kind) if a.kind!=b.kind else a.rows.size()>b.rows.size())
 	return out
 
@@ -57,6 +59,7 @@ func show(a, page := 0) -> void:
 	var stage := Shelf.new()
 	stage.items = shown
 	stage.kits = a.club_kit()
+	stage.digits = str(c.squad()[9].get("shirt",c.squad()[9].get("number",10)))
 	view.add_child(stage)
 	# The story of the trophy somebody points at.
 	var detail = a.paint(1284,272,542,676,func(s):
@@ -90,7 +93,7 @@ func show(a, page := 0) -> void:
 			if active: Style.frame(s,Rect2(3,3,w-6,282),LIME,3,18)
 			elif i==stage.chosen: Style.frame(s,Rect2(3,3,w-6,282),Color(GOLD,.7),2,18)
 			Style.slab(s,Rect2(14,238,w-28,42),Style.blue("0f2f63f2"),Style.blue("07193af2"),0,42*Style.SLANT)
-			Style.text(s,item.name.to_upper(),Rect2(30,238,w-60,42),25,LIME if active else WHITE,true,Style.CENTRE)
+			Style.text(s,item.short.to_upper(),Rect2(30,238,w-60,42),25,LIME if active else WHITE,true,Style.CENTRE)
 			if many>1:
 				Style.slab(s,Rect2(w-78,14,62,42),GOLD,null,0,42*Style.SLANT)
 				Style.text(s,"×%d"%many,Rect2(w-78,14,62,42),30,Style.NAVY,true,Style.CENTRE)
@@ -102,6 +105,7 @@ class Shelf extends Node3D:
 	var items := []
 	var chosen := 0
 	var kits: Dictionary = {}
+	var digits := ""
 	var cups: Array[Node3D] = []
 	var clock := 0.0
 
@@ -136,7 +140,7 @@ class Shelf extends Node3D:
 			glass.position = Vector3(0,_floor(row)-.012,0)
 			add_child(glass)
 		for i in items.size():
-			var cup: Node3D = Trophy.make(items[i].kind,[] if items[i].rows[0].get("personal",false) else [kits.get("shirt",Color.WHITE),kits.get("trim",Color.WHITE)])
+			var cup: Node3D = Trophy.make(items[i].kind,[] if items[i].rows[0].get("personal",false) else [kits.get("shirt",Color.WHITE),kits.get("trim",Color.WHITE)],digits)
 			# Everything has about the same height on the shelf, small prizes a little less.
 			cup.scale = Vector3.ONE*lerpf(1.0,.72/cup.height,.72)
 			cup.position = Vector3((i%4-1.5)*1.13,_floor(i/4),0)

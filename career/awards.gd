@@ -1,9 +1,7 @@
 extends RefCounted
-## Prizes beyond the league: the player of the month, and once a year the great
-## night. After the summer everybody in the world is judged by the last season:
-## the thirty for the Ballon d'Or, goalkeepers, the Golden Shoe, the team of the
-## year and the goal of the year. Real marks of leagues and of the Champions
-## League wait to be broken.
+## What a season is worth, the race for the Ballon d'Or, the player of the month, the
+## most beautiful goal and real marks of leagues and of the Champions League that wait
+## to be broken. The awards themselves are judged and handed over in prizes.gd.
 
 const Tour = preload("res://career/tournaments.gd")
 const Youth = preload("res://career/youth.gd")
@@ -14,7 +12,6 @@ const BALL := "Ballon d'Or"
 const SHOE := {"en.1":2.0,"es.1":2.0,"de.1":2.0,"it.1":2.0,"fr.1":2.0,"nl.1":1.5,"pt.1":1.5,"be.1":1.5,"tr.1":1.5,"at.1":1.5,"gr.1":1.5,"sco.1":1.5}
 ## The eleven of the year: place on the pitch and who can stand there.
 const ELEVEN := [["GK",["GK"]],["RB",["RB"]],["CB",["CB"]],["CB",["CB"]],["LB",["LB"]],["CM",["CM","DM"]],["DM",["DM","CM"]],["AM",["AM","CM"]],["RW",["RW"]],["ST",["ST"]],["LW",["LW"]]]
-const CITIES := ["Paris","London","Milan","Madrid","Lisbon","Zurich","Vienna","Amsterdam"]
 static var marks := {}
 
 # ---- what a season is worth ----
@@ -34,6 +31,8 @@ static func keep(c) -> void:
 	var take := func(list: Array): for row in list: if row not in out: out.append(row)
 	rows.sort_custom(func(a,b): return worth(a,strength) > worth(b,strength))
 	take.call(rows.slice(0,12))
+	take.call(rows.filter(func(r): return r.age <= 21).slice(0,4))
+	take.call(rows.filter(func(r): return r.age >= 30).slice(0,2))
 	for kinds in [["GK"],["RB"],["LB"],["CB"],["CM","DM"],["AM"],["RW"],["LW"],["ST"]]: take.call(rows.filter(func(r): return r.position in kinds).slice(0,3 if "CB" in kinds or "CM" in kinds else 2))
 	var scorers := rows.duplicate()
 	scorers.sort_custom(func(a,b): return a.goals > b.goals)
@@ -131,48 +130,7 @@ static func boots(c, count := 5) -> Array:
 	out.sort_custom(func(a,b): return a.points > b.points if a.points != b.points else a.id < b.id)
 	return out.slice(0,count)
 
-# ---- the night ----
-
-static func nominee_week(c) -> int: return maxi(2,roundi(c.rounds()*.08))
-static func gala_week(c) -> int: return maxi(4,roundi(c.rounds()*.16))
-static func edition(c, season: int) -> Dictionary: return c.legacy.get("gala",{}).get(season,{})
-static func city(season: int) -> String: return CITIES[(season*3+1)%CITIES.size()]
-static func me(c) -> int: return 10 if c.mode == "player" else -1
-
-## Whether the night is today and nobody has opened the envelopes yet.
-static func tonight(c) -> bool:
-	if c.background or c.legacy.is_empty() or c.week != gala_week(c): return false
-	var night := edition(c,c.season-1)
-	return not night.is_empty() and night.open
-
-## Judges a season. The result is fixed from here on, but nobody knows it.
-static func judge(c, season: int) -> Dictionary:
-	var rng := Tour._dice(c,["gala",season])
-	var all := candidates(c,season)
-	if all.size() < 11: return {}
-	for row in all: row.score += rng.randf_range(-2.0,2.0)
-	all.sort_custom(func(a,b): return a.score > b.score)
-	var slim := func(row: Dictionary) -> Dictionary: return {"id":row.id,"name":row.name,"club":row.club,"nation":row.nation,"position":row.position,"goals":row.goals,"assists":row.assists,"clean":row.clean,"apps":row.apps,"rating":row.rating}
-	var list := all.slice(0,30)
-	var total := 0.0
-	for row in list: total += exp((row.score-list[0].score)/17.0)
-	var ball := list.map(func(row): return slim.call(row).merged({"votes":maxi(1,roundi(1980.0*exp((row.score-list[0].score)/17.0)/total))}))
-	var keepers := all.filter(func(r): return r.position == "GK").slice(0,5).map(slim)
-	var boots := all.filter(func(r): return SHOE.has(r.key) and r.goals > 0)
-	boots.sort_custom(func(a,b): return a.goals*SHOE[a.key] > b.goals*SHOE[b.key] if a.goals*SHOE[a.key] != b.goals*SHOE[b.key] else a.score > b.score)
-	var shoe := boots.slice(0,5).map(func(r): return slim.call(r).merged({"points":r.goals*SHOE[r.key]}))
-	var team := []
-	var used := {}
-	for place in ELEVEN:
-		var pick := {}
-		for row in all:
-			if row.position in place[1] and not used.has(row.id):
-				pick = row
-				break
-		if pick.is_empty(): continue
-		used[pick.id] = true
-		team.append(slim.call(pick).merged({"place":place[0]}))
-	return {"season":season,"open":true,"city":city(season),"ball":ball,"keeper":keepers,"shoe":shoe,"team":team,"goal":_goals(c,season,all,rng)}
+# ---- the goal of the year ----
 
 ## Three goals of the year. One of them is the player's best, if it was good enough.
 static func _goals(c, season: int, all: Array, rng: RandomNumberGenerator) -> Array:
@@ -216,100 +174,15 @@ static func advance(c) -> void:
 	if c.background or c.legacy.is_empty(): return
 	_month(c)
 
-## At the start of a round, after the calendar has moved on.
-static func dawn(c) -> void:
-	if c.background or c.legacy.is_empty() or c.season < 2: return
-	var last: int = c.season-1
-	var night := edition(c,last)
-	if night.is_empty() and c.week >= nominee_week(c) and c.week <= gala_week(c) and Nations.summer(c).is_empty():
-		night = judge(c,last)
-		if night.is_empty(): return
-		var all: Dictionary = c.legacy.get_or_add("gala",{})
-		all[last] = night
-		# Older nights keep the podium.
-		for season in all: if season < last: all[season].ball = all[season].ball.slice(0,10)
-		_nominate(c,night)
-	elif not night.is_empty() and night.open and c.week > gala_week(c): close(c,last)
-	if tonight(c) and invited(c): c.Inbox.send(c,"gala tonight","The gala is tonight","The car leaves at six. %s, black suit, and a speech in your pocket, just in case."%night.city,"Awards")
-
-static func invited(c) -> bool:
-	var night := edition(c,c.season-1)
-	if night.is_empty() or c.mode != "player": return false
-	for key in ["ball","keeper","shoe","team","goal"]: if night[key].any(func(row): return row.id == 10): return true
-	return false
-
-static func _nominate(c, night: Dictionary) -> void:
-	var News = preload("res://career/newsroom.gd")
-	var names: Array = night.ball.map(func(row): return row.name)
-	var p: Dictionary = c.squad()[9]
-	var mine: bool = c.mode == "player" and night.ball.any(func(row): return row.id == 10)
-	var show: Array = names.filter(func(n): return n != p.name or not mine).slice(0,8)
-	show.shuffle()
-	var first: Dictionary = night.ball[0]
-	var x := {"t":BALL,"c":first.club,"p":first.name,"who":first.id,"d":"Among the names: %s."%Tour_list(show.slice(0,5)),"n":year(night.season)}
-	if mine:
-		x.merge({"p":p.name,"who":p.id,"c":c.club},true)
-		News.file(c,"gala_named","%s is one of 30 nominees for the %s."%[p.name,BALL],x)
-		c.Inbox.send(c,"gala named","You are nominated for the "+BALL,"30 names in the whole world, and yours is one of them. The gala is in round %d in %s."%[gala_week(c),night.city],"Awards")
-		c.Pathway.milestone(c,"Nominated for the "+BALL)
-	else:
-		News.file(c,"gala_list","The 30 nominees for the %s are known."%BALL,x)
-		if invited(c): c.Inbox.send(c,"gala invited","You are invited to the gala","Your name is on a list for one of the prizes. The night is in round %d in %s."%[gala_week(c),night.city],"Awards")
-
-static func Tour_list(names: Array) -> String: return Youth._list(names)
 static func year(season: int) -> int: return 2026+season
-
-## The envelopes are open: news, mail, and what it means for the career.
-static func close(c, season: int) -> void:
-	var night := edition(c,season)
-	if night.is_empty() or not night.open: return
-	night.open = false
-	var News = preload("res://career/newsroom.gd")
-	var p: Dictionary = c.squad()[9]
-	var first: Dictionary = night.ball[0]
-	var won := prizes(c,season)
-	var x := {"t":"%s %d"%[BALL,year(season)],"p":first.name,"who":first.id,"c":first.club,"o":night.ball[1].name,"n":first.votes,"d":"%d goals and %d assists in %d league matches. Second is %s, third %s."%[first.goals,first.assists,first.apps,night.ball[1].name,night.ball[2].name]}
-	News.file(c,"gala_ball","%s wins the %s."%[first.name,BALL],x)
-	if not c.Life.active(c): return
-	var place: int = night.ball.find_custom(func(row): return row.id == 10)+1
-	if place == 1:
-		c.Pathway.milestone(c,"%s %d"%[BALL,year(season)])
-		c.trust = mini(100,c.trust+8)
-		Life.shift(c,{"fans":9,"mates":3,"press":12},"%s %d"%[BALL,year(season)])
-	elif place > 0:
-		c.Pathway.milestone(c,"%s in the %s"%[Tour._nth(place),BALL])
-		Life.shift(c,{"fans":2,"press":3},"%s in the %s"%[Tour._nth(place),BALL])
-		c.Inbox.send(c,"gala place","%s in the world"%Tour._nth(place).capitalize(),"%d votes. %s won it. There is another list next year."%[night.ball[place-1].votes,first.name],"Awards")
-	for prize in won:
-		if prize[0] == BALL: continue
-		c.Pathway.milestone(c,"%s %d"%[prize[0],year(season)])
-		Life.shift(c,{"fans":2,"press":3},prize[0])
-
-## What the player takes home: [name, kind for the cabinet, note].
-static func prizes(c, season: int) -> Array:
-	var night := edition(c,season)
-	var out := []
-	if night.is_empty() or c.mode != "player": return out
-	if night.ball[0].id == 10: out.append([BALL,"ball","%d votes"%night.ball[0].votes])
-	if night.keeper.size() and night.keeper[0].id == 10: out.append(["Goalkeeper of the Year","glove","%d clean sheets"%night.keeper[0].clean])
-	if night.shoe.size() and night.shoe[0].id == 10: out.append(["Golden Shoe","boot","%d goals"%night.shoe[0].goals])
-	if night.team.any(func(row): return row.id == 10): out.append(["Team of the Year","award","One of eleven"])
-	if night.goal.size() and night.goal[0].id == 10: out.append(["Goal of the Year","award",night.goal[0].what.left(1).to_upper()+night.goal[0].what.substr(1)])
-	return out
 
 ## Prizes for the cabinet, in the shape of Tournaments.honours.
 static func honours(c) -> Array:
 	var out := []
-	if c.mode != "player": return out
-	for season in c.legacy.get("gala",{}):
-		var night: Dictionary = c.legacy.gala[season]
-		if night.open: continue
-		for prize in prizes(c,season):
-			var row = night.ball.filter(func(r): return r.id == 10)
-			out.append({"name":prize[0],"kind":prize[1],"season":season,"club":row[0].club if row.size() else "","note":prize[2],"personal":true})
-	for m in c.legacy.get("months",[]):
-		if m.id == 10: out.append({"name":"Player of the Month","kind":"award","season":m.season,"club":m.club,"note":"%s, %d goals"%[m.month,m.goals],"personal":true})
-	return out
+	if c.mode == "player":
+		for m in c.legacy.get("months",[]):
+			if m.id == 10: out.append({"name":"Player of the Month","kind":"award","season":m.season,"club":m.club,"note":"%s, %d goals"%[m.month,m.goals],"personal":true})
+	return preload("res://career/prizes.gd").honours(c)+out
 
 # ---- the player of the month ----
 
@@ -407,7 +280,7 @@ static func chase(c) -> Array:
 	var cup: Dictionary = marks.cups["Champions League"]
 	out.append({"title":"Goals in the Champions League","holder":cup.goals[0],"mark":int(cup.goals[1]),"own":europe[0],"when":"","field":"ucl"})
 	out.append({"title":"Goals in one Champions League season","holder":cup.season_goals[0],"mark":int(cup.season_goals[1]),"own":europe[1],"when":cup.season_goals[2],"field":"ucl_season"})
-	var balls: int = honours(c).filter(func(h): return h.name == BALL).size()
+	var balls: int = preload("res://career/prizes.gd").count_of(c,"ballon")
 	out.append({"title":"Wins of the "+BALL,"holder":"Lionel Messi","mark":8,"own":balls,"when":"","field":"ball"})
 	return out
 

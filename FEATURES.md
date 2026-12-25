@@ -1,6 +1,8 @@
-# Football Empire 0.25.0
+# Football Empire 0.26.0
 
-- A yearly gala on a 3D stage with the Ballon d'Or, goalkeeper, Golden Shoe, team and goal of the year, a spoken host, dinner jackets and a speech.
+- 142 real awards of 24 leagues, UEFA, FIFA, France Football and four continents with their rules, nominees, 1,211 real past winners and 20 trophies of their own design.
+- Four award nights a year on four 3D stages with a spoken host, finalists in the front row, one winner who walks up, a speech and a photo wall with five poses.
+- Suits as real clothes in four cuts and 16 cloths, a tailor for your own, and two managers in suits who live through every match on the touchline.
 - A live race for the great prizes over all leagues, a player of the month, and real records of 13 leagues and the Champions League to break.
 - Leagues that stay strong and young over many seasons: players retire, the bench moves up, newcomers and rare great talents arrive.
 - International football for 123 countries: Nations Leagues, qualifying, friendlies and a world ranking during the season.

@@ -10,6 +10,7 @@ const WRITERS := ["Imogen Hale","Tobias Renn","Carla Mendes","Owen Pryce","Aiko 
 const SHAPES := [
 	["report","^(?<c>.+?)  (?<gf>\\d+)–(?<ga>\\d+)  (?<o>.+?)     •     (?<p>.+) leads .+ with an? (?<r>[\\d.]+) rating"],
 	["champion","^(?<c>.+) win the league\\. (?<p>.+) takes Player of the Season for (?<o>.+)\\.$"],
+	["champion","^(?<c>.+) win the league\\. (?<p>.+) of (?<o>.+) has the best figures of the season\\.$"],
 	["youth","^(?<c>.+) win the Academy (?<t>Cup|League)!$"],["youth","^(?<p>.+) wins the U18 Golden Boot"],["youth","^(?<p>.+) impressed the first-team staff at (?<c>.+)\\.$"],["youth","^(?<p>.+) joins the first team at (?<c>.+) aged"],
 	["youth","^(?<p>.+) represents (?<c>.+) U18 against"],["youth","sign academy graduate (?<p>.+?)\\."],["youth","^(?<p>.+) completed the .+ programme"],
 	["signing","^(?<p>.+) (?:commits to|returns to) (?<c>.+) until (?<n>\\d+)\\.$"],["freemove","^(?<p>.+) will join (?<c>.+) on a free transfer"],["freemove","^(?<p>.+) leaves (?<o>.+) and joins (?<c>.+) on a free"],
@@ -113,7 +114,7 @@ static func article(c, item: Dictionary) -> Dictionary:
 	for rows in plan.body:
 		var line: String = pick.call(rows)
 		if line != "" and line != out.lead: out.body.append(line)
-	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and not facts.kind.begins_with("nation") and not facts.kind.begins_with("gala") and not facts.kind.begins_with("mark") and facts.kind != "month" and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
+	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and not facts.kind.begins_with("nation") and not facts.kind.begins_with("gala") and not facts.kind.begins_with("mark") and facts.kind not in ["month","prize","honours"] and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
 	out.outlet = preload("res://career/feed.gd").MEDIA[rng.randi()%6]
 	out.writer = "Imogen Hale" if out.outlet == "Touchline Radio" else WRITERS[1+rng.randi()%(WRITERS.size()-1)]
 	return out

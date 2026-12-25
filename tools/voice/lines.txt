@@ -840,17 +840,57 @@
 [gala.list]
 0 Thirty names were on the list. Let's count them down.
 [gala.three]
-0 And then there were three. Would you join me on the stage, please?
-0 Three names are left. Come on up, all of you.
+0 And then there were three. They are sitting right here in the front row.
+0 Three names are left. All three are in the room tonight.
 [gala.envelope]
 0 I've got the envelope here. The winner of the Ballon d'Or.
 0 So, here it is. The Ballon d'Or goes to.
 [gala.winner]
 1 {p}!
 [gala.winner.plain]
-1 And the winner is standing right next to me!
+1 And there is the winner! Come on up!
 [gala.speech]
 0 Congratulations. Would you like to say a few words?
 [gala.close]
 0 Thank you all for coming. Good night.
 0 What a night. Safe home, everybody.
+[gala.come]
+0 Come on up. The stage is yours.
+0 Please, come and join me up here.
+[gala.hand]
+0 Here you are. You've earned it.
+[gala.open.league]
+0 Good evening, and welcome to the awards of the season.
+0 A long season is over. Tonight we say thank you.
+[gala.open.uefa]
+0 Good evening. Tonight is about the best in Europe.
+[gala.open.best]
+0 Good evening. The whole world has voted. Let's see for whom.
+[gala.scorer]
+0 Nobody scored more goals. The top scorer is {p}.
+0 Now the goals. And nobody has scored more than {p}.
+[gala.assists]
+0 Everybody loves a goal. But somebody has to make them. {p}.
+[gala.young]
+0 The best young player. Remember the name. {p}.
+0 And now, the future. The young player of the year is {p}.
+[gala.coach]
+0 They stand on the line and lose their voice every week. The best manager.
+[gala.club]
+0 One club stood above all the others.
+[gala.defender]
+0 Nobody liked to run at this one. The best defender. {p}.
+[gala.midfielder]
+0 The best midfielder. The one who always has time. {p}.
+[gala.forward]
+0 The best forward of the season. {p}.
+[gala.player]
+0 And the next award goes to {p}.
+0 The votes have been counted. It is {p}.
+[gala.players]
+0 This one comes from the players themselves. They chose {p}.
+[gala.envelope.main]
+0 And now the big one. May I have the envelope, please?
+0 Only one award is left. The envelope, please.
+[gala.photo]
+0 And now over there, please. The photographers are waiting.

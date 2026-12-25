@@ -91,7 +91,7 @@ func _country(a, c):
 				if q.me: Style.fade(s,Rect2(x,y,328,35),Color(LIME,.36),Color(LIME,.06))
 				else: s.draw_rect(Rect2(x,y,328,35),Color("ffffff10") if i<Nations.START[kind] else Color("ffffff07"))
 				Style.text(s,q.pos,Rect2(x+8,y,40,35),19,LIME if q.me else Style.MUTE,true)
-				Style.text(s,q.name,Rect2(x+52,y,150 if q.club!="" else 226,35),22,LIME if q.me else WHITE if i<Nations.START[kind] else SOFT)
+				Style.person(s,q.name,Rect2(x+52,y,150 if q.club!="" else 226,35),22,LIME if q.me else WHITE if i<Nations.START[kind] else SOFT)
 				Style.text(s,q.club,Rect2(x+206,y,76,35),16,Style.MUTE)
 				Style.rating(s,Rect2(x+284,y+5,40,25),q.rating,Color.TRANSPARENT,21)
 				if i%2==1 or i==rows.size()-1: y += 38
@@ -158,7 +158,8 @@ func _views(t: Dictionary) -> Array:
 	if t.get("friendly",false): out.erase("Table")
 	return out
 
-func _start(c, t: Dictionary) -> String: return "Matches" if t.get("friendly",false) else super(c,t)
+# Seasons that are over keep their scorers, not their fixtures.
+func _start(c, t: Dictionary) -> String: return "Matches" if t.get("friendly",false) and not t.has("top") else super(c,t)
 
 func _list_title() -> String: return "Competitions"
 

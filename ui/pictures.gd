@@ -63,9 +63,14 @@ static func scene(a, words: String, facts: Dictionary, seed_id: int) -> Dictiona
 	var kit: Dictionary = tones.kit
 	if facts.has("fan"): kit = {"shirt":kit.shirt,"trim":kit.trim,"shorts":Color("22283a"),"socks":Color("22283a"),"pattern":"plain","plain":true}
 	var man := {"who":star,"kit":kit,"pose":poses[0],"yaw":turn,"at":Vector3(0,0,forward),"tones":[tones.one,tones.two]}
+	if facts.get("kind","") in ["gala_ball","prize","honours","gala_named"] or poses[0] == "sign":
+		# Prizes and contracts call for a suit.
+		man.kit = preload("res://world/gala.gd").suit(star)
+		if poses[0] == "sign" and not star.has("suit"): man.kit.suit = preload("res://world/suit.gd").taste(absi(int(star.get("id",0))),false)
+		tones.kit = man.kit
 	if part.size() > 3:
 		if part[3] == "captain": man.captain = true
-		else: man.prize = part[3]
+		else: man.prize = facts.get("k","ball") if part[3] == "prize" or facts.has("k") else part[3]
 	elif facts.get("t","") != "" and poses[0] in ["hoist","hug"]: man.prize = facts.t
 	if poses[0] == "selfie":
 		man.scarf = facts.has("fan")

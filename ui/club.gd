@@ -987,8 +987,11 @@ func open_mail(a,m):
 		else: a.youth_ui.show(a,"Talents" if m.id.contains("talent") else "Overview")
 	elif m.link=="Nations": a.nations_ui.show(a,"Record" if " record" in m.id or " ball" in m.id else "Country")
 	elif m.link=="Awards":
-		if a.Awards.tonight(c_of(a)) and "gala" in m.id: a.gala_ui.open(a)
-		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Gala" if "place" in m.id else "Race")
+		var prize: String = m.id.get_slice("prize ",1).get_slice("\"",0) if "prize " in m.id else ""
+		if a.Prizes.tonight(c_of(a))!="" and "\"gala "+a.Prizes.tonight(c_of(a)) in m.id: a.gala_ui.open(a)
+		elif prize!="" and a.Prizes.own(c_of(a)).any(func(w): return w.id==prize and w.season==c_of(a).season-1 and not w.has("photo")): a.gala_ui.picture(a,prize,c_of(a).season-1)
+		elif prize!="": a.awards_ui.show(a,"Awards",prize)
+		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Evenings" if "place" in m.id else "Race")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)

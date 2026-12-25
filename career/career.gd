@@ -6,6 +6,7 @@ const Contract=preload("res://career/contract.gd")
 const Medical=preload("res://career/medical.gd")
 const Life = preload("res://career/life.gd")
 const Awards = preload("res://career/awards.gd")
+const Prizes = preload("res://career/prizes.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -503,7 +504,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Inbox.update(self)
 	preload("res://career/youth.gd").letters(self)
 	preload("res://career/nations.gd").letters(self)
-	Awards.dawn(self)
+	Prizes.dawn(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()
@@ -728,6 +729,8 @@ func _load_slot(kind: String, suffix: String) -> bool:
 	save_error = false
 	_check_objective()
 	if mode == "player": preload("res://career/academy.gd").catch_up(self)
+	# The gala of 0.25.0 is one of several evenings now.
+	Prizes.adopt(self)
 	return true
 
 func _valid_save(data: Dictionary) -> bool:

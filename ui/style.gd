@@ -158,12 +158,18 @@ static func text(c: CanvasItem, value, area: Rect2, px: int, tone := WHITE, disp
 	c.draw_string(font,Vector2(x,area.position.y+area.size.y*.5+px*.35),line,LEFT,-1,px,tone)
 	return width
 
+## A person in little space keeps the last name: "M. Holmgren Pedersen".
+static func person(c: CanvasItem, name: String, area: Rect2, px: int, tone := WHITE, display := false, align := LEFT) -> float:
+	var font: Font = DISPLAY if display else UI
+	if " " in name and font.get_string_size(name,LEFT,-1,px).x*.79 > area.size.x: name = name[0]+". "+name.substr(name.find(" ")+1)
+	return text(c,name,area,px,tone,display,align)
+
 ## What people call clubs with a long name.
 const BRIEF := {"Manchester United":"Man United","Manchester City":"Man City","Nottingham Forest":"Nott'm Forest","Tottenham Hotspur":"Tottenham","Brighton & Hove Albion":"Brighton","Wolverhampton Wanderers":"Wolves","Preston North End":"Preston","West Bromwich Albion":"West Brom","Charlton Athletic":"Charlton","Queens Park Rangers":"QPR","Sheffield Wednesday":"Sheff Wed","Sheffield United":"Sheff United","Huddersfield Town":"Huddersfield",
 	"Borussia Mönchengladbach":"M'gladbach","Borussia Dortmund":"Dortmund","1. FC Heidenheim 1846":"Heidenheim","Bayer 04 Leverkusen":"Leverkusen","TSG 1899 Hoffenheim":"Hoffenheim","Eintracht Frankfurt":"Frankfurt","Eintracht Braunschweig":"Braunschweig","1. FC Kaiserslautern":"Kaiserslautern","SpVgg Greuther Fürth":"Greuther Fürth",
 	"Rayo Vallecano de Madrid":"Rayo Vallecano","Real Racing Club de Santander":"Racing Santander","RCD Espanyol de Barcelona":"Espanyol","RC Deportivo La Coruña":"La Coruña","Club Atlético de Madrid":"Atlético Madrid","Real Sociedad de Fútbol":"Real Sociedad","Real Betis Balompié":"Real Betis","Olympique de Marseille":"Marseille","Olympique Lyonnais":"Lyon","Racing Club de Lens":"Lens","Argentinos Juniors":"Argentinos","Sarmiento de Junín":"Sarmiento","Belgrano de Córdoba":"Belgrano","RC Strasbourg Alsace":"Strasbourg","Stade Rennais FC 1901":"Rennes","Paris Saint-Germain":"Paris SG",
 	"FC Internazionale Milano":"Inter","US Sassuolo Calcio":"Sassuolo","SC Cambuur-Leeuwarden":"Cambuur","Feyenoord Rotterdam":"Feyenoord","CF Estrela da Amadora":"Estrela Amadora","Sporting Clube de Portugal":"Sporting CP","Sporting Clube de Braga":"Braga","Sport Lisboa e Benfica":"Benfica","Académico de Viseu":"Académico Viseu","SC Corinthians Paulista":"Corinthians","SK Austria Klagenfurt":"Klagenfurt","Kapfenberger SV 1919":"Kapfenberg","Schwarz-Weiß Bregenz":"Bregenz",
-	"Union Saint-Gilloise":"Union SG","İstanbul Başakşehir":"Başakşehir","Independiente Rivadavia":"Ind. Rivadavia","San Martín de San Juan":"San Martín SJ","Instituto de Córdoba":"Instituto","Gimnasia de La Plata":"Gimnasia LP","Operário Ferroviário PR":"Operário","Grêmio Novorizontino SP":"Novorizontino","Independiente Medellín":"Ind. Medellín","Zhejiang Professional":"Zhejiang","Tianjin Jinmen Tiger":"Tianjin","Deportivo Guadalajara":"Guadalajara","Smouha Sporting Club":"Smouha","Ittihad El Iskandary":"Al Ittihad"}
+	"Union Saint-Gilloise":"Union SG","İstanbul Başakşehir":"Başakşehir","Independiente Rivadavia":"Ind. Rivadavia","San Martín de San Juan":"San Martín SJ","Instituto de Córdoba":"Instituto","Gimnasia de La Plata":"Gimnasia LP","Operário Ferroviário PR":"Operário","Grêmio Novorizontino SP":"Novorizontino","Independiente Medellín":"Ind. Medellín","Zhejiang Professional":"Zhejiang","Tianjin Jinmen Tiger":"Tianjin","Deportivo Guadalajara":"Guadalajara","Smouha Sporting Club":"Smouha","Ittihad El Iskandary":"Al Ittihad","SV Werder Bremen":"Werder","Sanfrecce Hiroshima":"Sanfrecce","Bosnia and Herzegovina":"Bosnia"}
 
 static func brief(line: String) -> String:
 	var loud := line == line.to_upper()

@@ -4,7 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Life = preload("res://career/life.gd")
 const Feed = preload("res://career/feed.gd")
-const TABS = ["Feed","Standing","Sponsors","Money"]
+const TABS = ["Feed","Standing","Sponsors","Money","Suits"]
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const GOLD = Style.GOLD
@@ -23,7 +23,7 @@ func open(a, tab := "Feed", page := 0) -> void:
 	depth = []
 	scroll = null
 	a.home.base(a,true)
-	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),250,open.bind(a,t)]),tab.to_upper())
+	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),226,open.bind(a,t)]),tab.to_upper())
 	a.home.footer(a,"",false,a.home.SUBTABS,1022)
 	a.first = strip[TABS.find(tab)]
 	match tab:
@@ -31,6 +31,7 @@ func open(a, tab := "Feed", page := 0) -> void:
 		"Standing": _standing(a,c,life)
 		"Sponsors": _sponsors(a,c,life)
 		"Money": _money(a,c,life)
+		"Suits": a.tailor_ui.paint(a,c)
 	a.button("Career hub",930,a.hub,94,330,72)
 	a.first.grab_focus()
 

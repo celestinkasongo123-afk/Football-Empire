@@ -187,7 +187,7 @@ func _target(a,c,w,key,i,index,tab,n,p,area):
 		a.home.paint_crest(s,crest,Rect2(18,6,40,43))
 		Style.text(s,U.groups[i][n],Rect2(72,0,300,54),27,ink)
 		a.Face.paint(s,Rect2(390,0,54,54),a.faces,p,kit)
-		Style.text(s,p.name,Rect2(456,0,260,54),26,quiet)
+		Style.person(s,p.name,Rect2(456,0,260,54),26,quiet)
 		Style.text(s,"Age %d"%p.age,Rect2(724,0,90,54),24,quiet)
 		Style.text(s,"%d goals"%goals,Rect2(818,0,110,54),24,quiet)
 		Style.rating(s,Rect2(936,9,62,36),p.rating,Color.TRANSPARENT,27)

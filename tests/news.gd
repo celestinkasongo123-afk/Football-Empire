@@ -38,7 +38,7 @@ func _sentences():
 	var c = begin()
 	for row in [["Arsenal FC  3–1  Everton FC     •     Idris Werner leads Arsenal FC with a 8.4 rating.","report_win",{"p":"Idris Werner","o":"Everton FC","s":"3–1"}],
 		["Arsenal FC  0–0  Everton FC     •     Idris Werner leads Arsenal FC with a 6.4 rating.","report_draw",{}],["Arsenal FC  0–2  Everton FC     •     Idris Werner leads Arsenal FC with a 6.0 rating.","report_loss",{}],
-		["Arsenal FC win the league. Idris Werner takes Player of the Season for Arsenal FC.","champion",{"c":"Arsenal FC","p":"Idris Werner"}],["Idris Werner scores 3 against Everton FC for Arsenal FC.","hattrick",{"n":"3","c":"Arsenal FC"}],
+		["Arsenal FC win the league. Idris Werner takes Player of the Season for Arsenal FC.","champion",{"c":"Arsenal FC","p":"Idris Werner"}],["Arsenal FC win the league. Idris Werner of Everton FC has the best figures of the season.","champion",{"c":"Arsenal FC","p":"Idris Werner","o":"Everton FC"}],["Idris Werner scores 3 against Everton FC for Arsenal FC.","hattrick",{"n":"3","c":"Arsenal FC"}],
 		["Idris Werner has scored in 6 straight matches for Arsenal FC.","streak",{"n":"6"}],["Idris Werner reaches 50 league goals against Everton FC.","milestone",{"n":"50"}],["Idris Werner makes a senior league debut against Everton FC.","debut",{}],
 		["Idris Werner scores on the opening day for Arsenal FC against Everton FC.","opener",{}],["Idris Werner makes league appearance number 100 for Arsenal FC.","apps",{"n":"100"}],["Idris Werner commits to Arsenal FC until 2029.","signing",{"n":"2029"}],
 		["Idris Werner leaves Everton FC and joins Arsenal FC on a free transfer.","freemove",{"o":"Everton FC"}],["Idris Werner will join Everton FC on a free transfer in the summer.","freemove",{}],["Everton FC are tracking Idris Werner after 8 academy appearances.","interest",{"c":"Everton FC"}],
@@ -139,7 +139,7 @@ func _spec(spec: Dictionary, why: String):
 	if view=="": assert(ResourceLoader.exists("res://art/photos/%s.webp"%spec.plate),"%s: %s"%[why,spec.plate])
 	else:
 		assert(spec.cast.size()>0,why)
-		for man in spec.cast: assert(man.who.has("id") and man.kit.has("shirt") and man.pose!="",why)
+		for man in spec.cast: assert(man.who.has("id") and (man.kit.has("shirt") or man.kit.has("suit")) and man.pose!="",why)
 	assert(spec.one is Color and spec.two is Color)
 
 func _posts(a):

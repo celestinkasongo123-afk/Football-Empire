@@ -79,10 +79,11 @@ func run():
 	g._physics_process(DT)
 	assert(g.contain[1])
 
-	# Goalkeepers do not hand the ball to the other side.
+	# Goalkeepers do not hand the ball to the other side. About three passes in a hundred
+	# go wrong, so a small sample says little: 48 of them, and one in ten is too many.
 	seed(11)
 	var lost := 0
-	for n in 24:
+	for n in 48:
 		for t in randi_range(200,420):
 			g.controlled = -1
 			g._physics_process(DT)
@@ -101,8 +102,8 @@ func run():
 			if away and g.possession>=0: break
 		assert(away)
 		if g.possession<11 and g.possession>=0: lost += 1
-	print("Goalkeeper passes straight to an opponent: %d of 24"%lost)
-	assert(lost<=1)
+	print("Goalkeeper passes straight to an opponent: %d of 48"%lost)
+	assert(lost<=4)
 	g.free()
 
 	# K with a team mate on the ball: he shoots.

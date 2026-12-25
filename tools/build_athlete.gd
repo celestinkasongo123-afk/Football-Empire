@@ -46,7 +46,8 @@ func pack(key: String, entry: Dictionary) -> void:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=vectors(entry.vertex)
 	arrays[Mesh.ARRAY_NORMAL]=vectors(entry.normal)
-	arrays[Mesh.ARRAY_TANGENT]=floats(entry.tangent)
+	if entry.has("tangent"):
+		arrays[Mesh.ARRAY_TANGENT]=floats(entry.tangent)
 	arrays[Mesh.ARRAY_TEX_UV]=pairs(entry.uv)
 	if entry.has("uv2"):
 		arrays[Mesh.ARRAY_TEX_UV2]=pairs(entry.uv2)

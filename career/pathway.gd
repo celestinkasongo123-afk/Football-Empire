@@ -25,6 +25,8 @@ static func honours(c):
 	if c.legacy.get("honours",[]).is_empty(): return
 	var year=c.legacy.honours.back()
 	if year.champion==c.club: milestone(c,"League champion")
+	# The real awards of the league are remembered when their evening is over.
+	if c.legacy.get("nights",{}).get(year.season,{}).has("league"): return
 	for i in year.awards.size():
 		var podium=year.awards[i]
 		if podium.size() and podium[0].id==c.squad()[9].id: milestone(c,c.Legacy.PRIZES[i])

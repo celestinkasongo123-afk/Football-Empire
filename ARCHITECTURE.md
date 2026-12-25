@@ -319,10 +319,21 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 
 ## 0.25.0 awards
 
-- `career/awards.gd` holds months, race, gala and marks. `Legacy.finish()` calls `keep()`, which stores the best rows of a league in `legacy.best` before the season's figures are cleared. `dawn()` runs at the start of a round: `judge()` fixes the result at `nominee_week()`, `tonight()` is true in `gala_week()`, `close()` opens the envelopes with news, mail and effects. Results live in `legacy.gala[season]`, older ones with ten names.
+- `career/awards.gd` holds months, race, gala and marks. `Legacy.finish()` calls `keep()`, which stores the best rows of a league in `legacy.best` before the season's figures are cleared. In 0.25.0 `dawn()` ran at the start of a round: `judge()` fixes the result at `nominee_week()`, `tonight()` is true in `gala_week()`, `close()` opens the envelopes with news, mail and effects. Results live in `legacy.gala[season]`, older ones with ten names.
 - `worth()` is the value of a season, `_glory()` what cups and national teams add.
 - `match.gd::strikes` collects distance, kind and solo run of the created player's goals. `Awards.goal()` keeps the most beautiful one, `photograph()` its picture.
 - `legacy.tally[league]` counts goals, assists and matches of the player in each league, `data/records.json` holds the marks, `chase()` compares both.
 - `world/gala.gd` builds the hall, `ui/gala.gd` runs the evening as a list of steps in a viewport of its own. The screen on the stage is a second viewport painted by `_screen()`.
-- A kit with `formal` is a dinner jacket (`tailored()` in `kit.gdshader`, `tailor` in `limbs.gdshader`, `Props.bow()`).
 - `Commentary.recite()` speaks a line outside of a match, with a recorded name in it.
+
+## 0.26.0 awards and suits
+
+- `data/awards.json` lists all awards: `where` (league key, `world`, `Europe`, `Champions League`, `nations` or `*` for leagues without a list), `rule`, options such as `age`, `once`, `nation`, `confederation`, `votes`, the `show` that hands it over, the shape of the trophy and real winners in `past`. `tools/import_awards.py` writes it.
+- `career/prizes.gd` judges them. `season_over()` is called from `Legacy.finish()` in every league and stores `legacy.prizes[season]`, for the player's league also the evening `legacy.nights[season].league`. `judge()` runs in round 2 of the next season for everything beyond a league: `legacy.crowns` and the evenings `uefa`, `ballon` and `best`. `dawn()` announces, invites and closes, `close()` opens the envelopes, `announce()` tells of awards without an evening. `legacy.won` is what the player owns. `pick()` holds the rules of all kinds. `adopt()` turns `legacy.gala` of 0.25.0 into the new form.
+- `Legacy._update()` counts `kept` matches and `conceded` goals of goalkeepers.
+- `ui/gala.gd` builds the programme of an evening from its awards. People are `finalists` (front row), `guests`, `winners` (one for each small prize) and `host`. `_walk()` leads from the chair to the stage. `picture()` opens only the photo wall. `world/gala.gd` has four looks, seats, guests in two MultiMeshes and the wall.
+- `Athlete.sit()` and `Poses.prize()` run after `animate()`. `Poses.HOLDS` gives the places of both hands for each way of showing a trophy.
+- `world/suit.gd` knows cuts, cloths and colours, `taste()` gives everybody a suit, `own()` the one from the tailor (`p.suit`). A kit with `suit` makes `Athlete.setup()` leave out the kit mesh and skin the meshes `art/athlete/suit*.res` instead. `world/shaders/suit.gdshader` draws weave, stripes, studs and ties from UV in metres. `limbs.gdshader` only shows the hands.
+- `tools/athlete/suit.py` tailors the meshes from CC0 garments: the front is smoothed, `table()` marches from the roll line over the jacket, and `cut()` lays flat patterns such as `CUTS` on it.
+- `Style.person()` writes a name with an initial before it is cut off.
+- `world/managers.gd` puts two people on the touchline. They listen to `match.gd::moment` and never touch the match.

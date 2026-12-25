@@ -603,9 +603,6 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 	else:
 		material.set_shader_parameter("sponsor",Vector4.ZERO)
 	material.set_shader_parameter("letters",lettering(number,surname))
-	if kit.has("formal"):
-		material.set_shader_parameter("formal",true)
-		material.set_shader_parameter("satin",kit.formal)
 	if kit.get("plain",false):
 		# Everyday clothes for supporters: no crest, maker, sponsor or number.
 		for mark in ["maker","badge","emblem","sponsor","arm_brand"]:

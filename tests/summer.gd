@@ -120,6 +120,12 @@ func run():
 	assert(Nations.edition(c,1).values().all(func(t): return t.winner!=""))
 	assert(c.legacy.news.any(func(item): return item.get("day",0)>0 and item.get("kind","")=="nation_title"))
 	a.nations_ui.show(a,"Record")
+	# Competitions of a season that is over have no fixtures any more, friendlies included.
+	for part in [[a.nations_ui,Nations],[a.youth_ui,preload("res://career/youth.gd")]]:
+		for year in range(1,c.season+1): for key in part[1].edition(c,year):
+			part[0].open(a,"",year,key)
+			for view in ["Table","Matches","Knockout","Scorers"]: part[0].open(a,"",year,key,view)
+			assert(part[0].key==key and part[0].year==year)
 	a.news_ui.open(a,"Country")
 	assert(a.news_ui.stories(a,"Country").size()>=3)
 	a.hub()

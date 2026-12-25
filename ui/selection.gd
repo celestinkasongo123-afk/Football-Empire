@@ -107,7 +107,7 @@ func _key_players(a,id,x,w,count):
 			var y = 62+i*84.0
 			if i%2==0: s.draw_rect(Rect2(14,y,w-28,82),Color("ffffff0c"))
 			a.Face.paint(s,Rect2(20,y,82,82),a.faces,p,kit)
-			Style.text(s,p.name,Rect2(116,y+6,w-226 if not wide else 330,42),30,WHITE)
+			Style.person(s,p.name,Rect2(116,y+6,w-226 if not wide else 330,42),30,WHITE)
 			Style.text(s,"%s   •   Age %d"%[p.position,p.age],Rect2(117,y+44,240,30),23,SOFT)
 			if wide:
 				Flag.paint(s,Rect2(470,y+23,54,36),p.nation)

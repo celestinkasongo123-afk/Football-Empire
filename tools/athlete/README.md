@@ -48,6 +48,7 @@ godot --rendering-driver opengl3 --script tools/bake_crowd.gd
 - `garments.py`: turns draped cloth and body shells into game-ready kit parts.
 - `heads.py`, `proxy.py`, `people.py`: twelve face shapes with blend shapes, eyes, brows, limbs and hair.
 - `skins.py`, `raster.py`: skin, mask and detail textures.
+- `suit.py`: jackets in four cuts, trousers, shirts, ties, waistcoat and shoes. Run `python tools/athlete/suit.py <makehuman data> <system assets> <work>` and then `tools/build_athlete.gd` with the same `<work>`.
 - `export.py`: decimation, fold and cavity bakes, and the binary read by `tools/build_athlete.gd`.
 
 `ink.py` draws the tattoo sheets (job `ink`). `people.py` also builds hair strips (`cards`), locks and braids (`ropes`), the scalp for strands and the slider tables. `heads.py` lists the 25 sliders in `SLIDERS` and the shared proportions in `SETTLE`.

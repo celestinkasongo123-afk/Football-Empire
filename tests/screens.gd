@@ -195,13 +195,15 @@ func run():
 		file.close()
 		app.open_career("player",7))
 	app.career = c
-	if need(["season","records","awards","legacy","rankings","news","archive","world","cups","worldresults","international","clubcups"]):
+	if need(["season","records","awards","awards_race","awards_awards","awards_evenings","awards_months","awards_records","tailor","legacy","rankings","news","archive","world","cups","worldresults","international","clubcups"]):
 		while c.season<3 or c.week<9: c.simulate()
 	await shot("season",app.hub.bind("Season"))
 	await shot("records",app.hub.bind("Records"))
 	await shot("archive",app.archive_screen)
 	for id in ["Legacy","Rankings","Awards","News"]:
 		await shot(id.to_lower(),func(): app.legacy_ui.show_panel(app,id))
+	for id in app.awards_ui.TABS: await shot("awards_"+id.to_lower(),func(): app.awards_ui.show(app,id))
+	await shot("tailor",func(): app.life_ui.open(app,"Suits"))
 	await shot("world",func(): app.global_ui.show_panel(app))
 	await shot("worldresults",func(): app.global_ui.show_panel(app,1,1))
 	await shot("cups",func(): app.global_ui.cups(app,c.competition_key,2))

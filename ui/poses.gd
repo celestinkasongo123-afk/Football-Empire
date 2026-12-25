@@ -116,6 +116,73 @@ static func strike(p, pose: String, scene: Node3D, rng: RandomNumberGenerator, m
 	p._finish(p.gait_speed/8.0)
 	_things(p,pose,scene,rng,more)
 
+## Where the right and the left hand go for each way of showing a trophy, seen from
+## the chest: to the right, up, forward is negative.
+const HOLDS := {
+	"show":[Vector3(.080,.150,-.330),Vector3(-.080,.150,-.330)],
+	"low":[Vector3(.098,-.075,-.285),Vector3(-.098,-.075,-.285)],
+	"lift":[Vector3(.080,.835,-.085),Vector3(-.080,.835,-.085)],
+	"face":[Vector3(.300,.430,-.235),Vector3(.155,.350,-.270)],
+	"point":[Vector3(-.045,.225,-.330),Vector3(-.250,.235,-.260)],
+	"kiss":[Vector3(.165,.385,-.265),Vector3(-.245,-.120,-.080)]}
+
+## Bends an arm so that the palm reaches a point given from the chest.
+static func _reach(p, i: int, to: Vector3) -> void:
+	const UPPER := .2654
+	const LOWER := .3313
+	var side := i*2-1
+	var way: Vector3 = to-p.shoulders[i].position
+	var far := clampf(way.length(),.12,(UPPER+LOWER)*.995)
+	var line := way.normalized()
+	var pole := Vector3(side*.55,-.75,.35)
+	pole = (pole-line*pole.dot(line)).normalized()
+	var along := (UPPER*UPPER+far*far-LOWER*LOWER)/(2.0*far)
+	var out := sqrt(maxf(0.0,UPPER*UPPER-along*along))
+	var elbow := line*along+pole*out
+	var lower := line*far-elbow
+	p._aim(i,Vector3(elbow.x*side,elbow.y,elbow.z),Vector3(lower.x*side,lower.y,lower.z),1.0)
+
+## Holds a trophy. `share` leads from the first way of holding it to the second.
+static func prize(p, cup: Node3D, style := "show", from := "show", share := 1.0) -> void:
+	var k := smoothstep(0.0,1.0,share)
+	var tall: float = cup.height*cup.scale.y
+	# Slim prizes are held closer together, a tall one lower down.
+	var narrow := clampf(1.0-(.42-tall)*.35,.86,1.06)
+	var palms := []
+	for turn in 2:
+		p.follow()
+		palms.clear()
+		for i in 2:
+			var a: Vector3 = HOLDS[from][1-i]
+			var b: Vector3 = HOLDS[style][1-i]
+			var to := a.lerp(b,k)
+			if tall > .56 and style in ["show","low"]: to.y -= .06*k
+			_reach(p,i,Vector3(to.x*narrow,to.y,to.z))
+			palms.append(to)
+	if style == "kiss" or style == "face": p.head.rotation = p.head.rotation.lerp(Vector3(-.10 if style == "kiss" else .02,-.42 if style == "kiss" else -.16,.10),k)
+	elif style == "point": p.head.rotation = p.head.rotation.lerp(Vector3(.0,.10,0),k)
+	p.fist = .42
+	if style == "point": p.fist = lerpf(.42,.62,k)
+	p._finish(0.0)
+	var one := hand(p,1)
+	var two := hand(p,0)
+	var body: Basis = p.global_transform.basis.orthonormalized()
+	var grip: float = cup.grip*cup.scale.y
+	var up := Vector3.UP
+	var at := (one+two)*.5
+	if style == "point": at = at.lerp(two+body*Vector3(0,.0,-.035),k)
+	if style == "face": at = at.lerp((one+two)*.5+body*Vector3(0,.02,-.02),k)
+	if style == "kiss":
+		# The lips meet the top of it.
+		var mouth: Vector3 = p.head.global_transform*Vector3(0,-.030,-.105)
+		up = up.lerp((mouth-one).normalized(),k).normalized()
+		at = at.lerp(one+body*Vector3(-.02,0,-.02),k)
+		grip = lerpf(grip,maxf(.04,tall-(mouth-one).length()+.012),k)
+	var side := body.x
+	var front := side.cross(up).normalized()
+	var turned := Basis(up.cross(front).normalized(),up,front)
+	cup.global_transform = Transform3D(turned.rotated(up,cup.get_meta("spin",0.0)).scaled(cup.scale),at-up*grip)
+
 static func hand(p, i: int) -> Vector3: return p.elbows[i].global_transform*Vector3(0,-.33,-.03)
 
 static func _things(p, pose: String, scene: Node3D, rng: RandomNumberGenerator, more: Dictionary) -> void:

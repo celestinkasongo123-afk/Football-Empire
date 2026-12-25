@@ -84,6 +84,9 @@ static func _update(rows: Dictionary, player: Dictionary, club: String, line: Di
 	row.goals += line.goals
 	row.assists += line.assists
 	row.clean += int(conceded == 0 and line.get("minutes",90)>=60)
+	if player.position == "GK" and line.get("minutes",90) >= 60:
+		row.kept = row.get("kept",0)+1
+		row.conceded = row.get("conceded",0)+conceded
 	row.total_rating += float(line.rating)
 	row.peak = maxi(row.peak,player.rating)
 	row.streak = row.streak + 1 if line.goals else 0
@@ -221,8 +224,10 @@ static func finish(c):
 			store.lifetime[list[0].id].awards += 1
 	store.honours.append(year)
 	var winner = year.awards[0][0]
-	_story(c,"%s win the league. %s takes Player of the Season for %s." % [champion,winner.name,winner.club])
+	# Who gets the awards is a secret until the evening, so the news only speaks of figures.
+	_story(c,"%s win the league. %s of %s has the best figures of the season." % [champion,winner.name,winner.club])
 	preload("res://career/awards.gd").keep(c)
+	preload("res://career/prizes.gd").season_over(c)
 	store.current = {}
 
 static func valid(store: Dictionary) -> bool:

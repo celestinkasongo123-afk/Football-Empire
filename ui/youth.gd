@@ -327,7 +327,7 @@ func _talents(a, c, page: int):
 		for i in mini(4,years.size()):
 			var r = past[years[i]][0]
 			Style.text(s,"%d–%02d"%[2025+years[i],(2026+years[i])%100],Rect2(26,y+34+i*34,100,32),22,Style.MUTE)
-			Style.text(s,r.name,Rect2(130,y+34+i*34,230,32),23,WHITE)
+			Style.person(s,r.name,Rect2(130,y+34+i*34,230,32),23,WHITE)
 			Style.text(s,r.club,Rect2(364,y+34+i*34,160,32),20,SOFT,false,Style.RIGHT))
 	a.follow_faces(card)
 	a.panel(652,214,1174,698,"The ranking","Overall, promise and this season")
@@ -347,7 +347,7 @@ func _talents(a, c, page: int):
 			Style.text(s,r.place,Rect2(18,y,62,56),32,ink if own else SOFT,true,Style.CENTRE)
 			var who = a.Newsroom.person(c,r.id)
 			if not who.is_empty(): a.Face.paint(s,Rect2(86,y+1,54,54),a.faces,who,kit_of.call(r))
-			Style.text(s,r.name,Rect2(152,y,270,56),26,ink)
+			Style.person(s,r.name,Rect2(152,y,270,56),26,ink)
 			var id: int = a.Newsroom.locate(c,r.club)
 			if id>=0: a.home.paint_crest(s,id,Rect2(430,y+9,37,39))
 			Style.text(s,r.club,Rect2(478,y,176,56),22,SOFT)

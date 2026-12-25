@@ -172,7 +172,7 @@ func _wall(s, a, kit: Dictionary) -> void:
 			s.draw_rect(area,Color(tone,.12 if (row+col)%2 else .05))
 			if (row+col)%2==0 and land!="": Flag.paint(s,Rect2(area.get_center()-Vector2(57,38),Vector2(114,76)),land)
 			elif (row+col)%2==0: a.home.paint_crest(s,id,Rect2(area.get_center()-Vector2(44,47),Vector2(88,94)))
-			else: Style.text(s,names[(row*2+col)%3].to_upper(),area.grow(-14),30,Color(1,1,1,.42),true,Style.CENTRE)
+			else: Style.text(s,names[(row*2+col)%3].to_upper(),area.grow(-14),30,Color(1,1,1,.42),true,Style.CENTRE,.5)
 	Style.fade(s,Rect2(560,0,520,1080),Style.blue("050f2600"),Style.blue("050f26ff"))
 	s.draw_rect(Rect2(1080,0,840,1080),Style.blue("050f26"))
 	Style.fade(s,Rect2(0,0,1080,260),Style.blue("050f26a0"),Style.blue("050f2600"),true)

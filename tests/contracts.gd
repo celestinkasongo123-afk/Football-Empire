@@ -94,6 +94,7 @@ func run():
 	var left = c.club_id
 	assert(c.match_plan().minutes==0 and c.match_plan().status=="Free agent")
 	c.legacy.summer_seen = 99	# the summer has its own suite
+	c.legacy.gala_seen = "%d league"%c.season	# and so have the award nights
 	a.hub()
 	assert(a.page=="offer" and pro.unsigned.seen)
 	a.hub("Squad")

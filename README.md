@@ -1,10 +1,12 @@
-# Football Empire 0.25.0
+# Football Empire 0.26.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
 **Youth football** — Start in the academy at 16 or 17 and play the UEFA Youth League, the youth cup of your country and the tournaments of the U18 and U21 national teams, up to the World Cups. Open Youth cups on the career hub. Until you are promoted you only hear from the academy. The first team offers a contract after six matches with 12 merit and 45 trust, or at once if you score or set up a goal in your trial.
 
 **News and pictures** — Photographers stand at the side of the pitch in every career match. Their pictures lead the news on the career hub, the feed and, after a great night, the front page of tomorrow's newspaper. News → Album keeps the best of them.
+
+**Award nights and suits** — 142 real awards are handed out in a career: prizes of your league such as the Golden Boot, the Pichichi or the Torjägerkanone when a season ends, UEFA's awards early in the next one, the Ballon d'Or in autumn and The Best in winter. If you are on a list the evening opens by itself, and Award night on the career hub takes you there when you are not. Winners walk up from the front row, say a few words and pose at the photo wall. Choose what you wear under Life → Suits. Legacy → Awards has the race, every prize with its nominees and its winners since 1948, and your trophies.
 
 **Life around the pitch** — In Player Career a reporter waits after some of your matches, and how you answer decides what supporters, team mates, the media and your manager think of you. Open Life on the career hub for the feed, your standing, sponsors and the things your money can buy. Settings → Matchday → Interviews keeps only the big moments or switches them off.
 

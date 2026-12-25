@@ -6,7 +6,7 @@ const Style = preload("res://ui/style.gd")
 var Cabinet = preload("res://ui/cabinet.gd").new()
 const Backdrop = preload("res://ui/portrait_backdrop.gd")
 const Preview = preload("res://ui/player_preview.gd")
-const TABS = ["Legacy","Trophies","Rankings","Awards","World","News"]
+const TABS = ["Legacy","Trophies","Rankings","Awards","News"]
 const GOLD = Style.GOLD
 static var LIME: Color:
 	get: return Style.LIME
@@ -58,8 +58,8 @@ static func person(app,id):
 	return null
 
 func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current:=false):
-	if tab=="World":
-		app.awards_ui.show(app)
+	if tab=="Awards":
+		app.awards_ui.show(app,"Awards")
 		return
 	if tab=="News":
 		app.news_ui.open(app)
@@ -71,7 +71,7 @@ func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current
 	var strip = []
 	for i in TABS.size():
 		var b = app.home.tile(app,94+222*i,204,228,52,show_panel.bind(app,TABS[i]))
-		b.caption = ["CAREER","TROPHIES","RANKINGS","AWARDS","WORLD AWARDS","NEWS"][i]
+		b.caption = ["CAREER","TROPHIES","RANKINGS","AWARDS","NEWS"][i]
 		b.tab = true
 		b.current = tab==TABS[i]
 		b.accessibility_name = TABS[i]
@@ -92,7 +92,6 @@ func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current
 		"Legacy": _dashboard(app,store)
 		"Trophies": Cabinet.show(app,page)
 		"Rankings": _ranking(app,store,page,group,metric,current)
-		"Awards": _awards(app,store,page,metric)
 
 func _dashboard(app,store):
 	var c = app.career
@@ -121,8 +120,10 @@ func _dashboard(app,store):
 			Style.slab(s,Rect2(456,30,142,96),Style.HOT,Style.WARM,0,96*Style.SLANT)
 			Style.text(s,"#%d"%(at+1),Rect2(456,28,142,70),58,Style.NAVY,true,Style.CENTRE)
 			Style.text(s,"ALL TIME",Rect2(452,94,130,26),20,Style.NAVY,false,Style.CENTRE))
+		# Everything that carries the player's own name, as in the cabinet.
+		var prizes = Cabinet.collection(c).reduce(func(sum,item): return sum+(item.rows.size() if item.rows[0].get("personal",false) else 0),0) if player else row.awards
 		app.stats(554,456,582,470,[["Appearances",row.apps],["Average rating","%.2f"%(row.total_rating/row.apps),Style.score(row.total_rating/row.apps)],
-			["Goals",row.goals],["Assists",row.assists],["Clean sheets",row.clean],["Best scoring run",row.longest],["League titles",row.titles,GOLD],["Awards",row.awards,GOLD]],2)
+			["Goals",row.goals],["Assists",row.assists],["Clean sheets",row.clean],["Best scoring run",row.longest],["League titles",row.titles,GOLD],["Awards",prizes,GOLD]],2)
 	app.panel(1172,272,654,676,"League records","Best single season")
 	app.paint(1172,330,654,610,func(s):
 		for i in 3:
@@ -165,68 +166,3 @@ func _ranking(app,store,page,group,metric,current):
 	app.table(112,354,1696,[{"title":"#","w":76,"align":1,"display":true,"tone":SOFT},{"kind":"crest","w":64},{"title":"PLAYER","w":390},{"title":"LAST CLUB","w":300,"tone":SOFT},{"title":"ROLE","w":90,"align":1},
 		{"title":"APPS","w":100,"align":1},{"title":"GOALS","w":110,"align":1},{"title":"ASSISTS","w":120,"align":1},{"title":"CLEAN","w":110,"align":1},{"title":"RATING","w":150,"align":1,"kind":"score"},{"title":"IMPACT","w":186,"align":1,"display":true}],lines,60,marks)
 
-func _awards(app,store,page,category):
-	if store.honours.is_empty():
-		app.panel(94,272,1732,676)
-		app.paint(94,272,1732,676,func(s):
-			trophy(s,Vector2(866,250),1.25)
-			Style.text(s,"AWARDS NIGHT IS STILL TO COME",Rect2(60,430,1612,70),58,WHITE,true,Style.CENTRE)
-			Style.text(s,"Winners and shortlists appear once the season ends.",Rect2(60,500,1612,44),30,SOFT,false,Style.CENTRE))
-		return
-	var year = store.honours[-1-page]
-	var crest = badge(app,year.champion)
-	# Champions on the left, the five prizes beside them, the shortlist last.
-	app.panel(94,272,470,676)
-	app.paint(94,272,470,676,func(s):
-		Style.fade(s,Rect2(2,2,466,250),Color("c8922a00"),Color("c8922a50"),true)
-		Style.fade(s,Rect2(2,252,466,400),Color("c8922a50"),Color("c8922a00"),true)
-		Style.text(s,"%d–%02d"%[2025+year.season,(2026+year.season)%100],Rect2(20,24,430,60),56,GOLD,true,Style.CENTRE)
-		trophy(s,Vector2(235,250),1.25)
-		Style.text(s,"CHAMPIONS",Rect2(20,420,430,34),29,GOLD,false,Style.CENTRE)
-		if crest!=null: app.home.paint_crest(s,crest,Rect2(187,466,96,103))
-		Style.text(s,year.champion.to_upper(),Rect2(20,584,430,58),48,WHITE,true,Style.CENTRE))
-	for i in Legacy.PRIZES.size():
-		var list = year.awards[i]
-		var winner = list[0] if not list.is_empty() else {}
-		var b = app.row(Legacy.PRIZES[i],580,272+i*118,560,106,show_panel.bind(app,"Awards",page,0,i),func(s,ink,active):
-			Style.icon(s,PRIZE_ICONS[i],Vector2(58,53),54,ink if active else GOLD)
-			Style.text(s,Legacy.PRIZES[i],Rect2(108,12,430,32),25,ink if active else SOFT)
-			Style.text(s,winner.name.to_upper() if winner else "NO WINNER",Rect2(108,42,340,50),40,ink,true)
-			if winner:
-				var mark = badge(app,winner.club)
-				if mark!=null: app.home.paint_crest(s,mark,Rect2(476,24,56,60)))
-		b.chosen = i==category
-	var list = year.awards[category]
-	app.panel(1156,272,670,676,Legacy.PRIZES[category],"Under 22 only" if category==1 else "")
-	if list.is_empty():
-		app.home.type(app,"No qualifying players this season.",1190,540,30,600,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
-	var card = app.paint(1156,332,670,610,func(s):
-		for i in list.size():
-			var p = list[i]
-			var y = 4+i*200
-			var tone = GOLD if i==0 else WHITE
-			Style.slab(s,Rect2(20,y,630,186),Color("c8922a4a") if i==0 else Color("ffffff12"),Color("c8922a14") if i==0 else Color("ffffff06"),24)
-			var who = person(app,p.id)
-			var mark = badge(app,p.club)
-			if who and mark!=null:
-				var kit = app.Kits.pair(mark,mark+1)[0]
-				app.Face.paint(s,Rect2(76,y+18,168,168),app.faces,who,kit)
-			elif mark!=null: app.home.paint_crest(s,mark,Rect2(104,y+36,108,116))
-			Style.text(s,i+1,Rect2(30,y+14,50,60),52,tone,true,Style.CENTRE)
-			Style.text(s,p.name.to_upper(),Rect2(262,y+22,368,48),40,tone,true)
-			Style.text(s,"%s   •   %s"%[p.club,p.position],Rect2(263,y+70,368,34),25,SOFT)
-			var value = "%.1f"%p.value if category<2 else str(p.value)
-			Style.text(s,value,Rect2(262,y+106,150,62),56,LIME,true)
-			Style.text(s,PRIZE_UNITS[category],Rect2(274+Style.measure(value,56,true),y+122,170,40),25,SOFT)
-			Style.rating(s,Rect2(548,y+122,76,40),"%.1f"%p.rating,Style.score(p.rating),30))
-	app.follow_faces(card)
-	if page+1<store.honours.size():
-		app.button("Earlier season",874,show_panel.bind(app,"Awards",page+1,0,category),580,272,74)
-	if page>0:
-		app.button("Later season",874,show_panel.bind(app,"Awards",page-1,0,category),868,272,74)
-
-## Icon that suits a headline.
-static func topic(line: String) -> String:
-	for pair in [["win the league","trophy"],["wins the","trophy"],["lifts the","trophy"],["called up","globe"],["represents","globe"],["scores","ball"],["scored in","ball"],["reaches","star"],["appearance number","star"],["leads","whistle"]]:
-		if pair[0] in line: return pair[1]
-	return "news"

@@ -17,6 +17,8 @@ class Proxy:
                 self.scales["xyz".index(part[0][0])] = (int(part[1]), int(part[2]), float(part[3]))
             elif part[0] == "verts":
                 reading = True
+            elif part[0] == "delete_verts":
+                reading = False
             elif reading:
                 # Settings may be interleaved with the vertex table.
                 if not part[0].isdigit():

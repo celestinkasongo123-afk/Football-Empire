@@ -1,9 +1,15 @@
-# Known limitations in 0.25.0
+# Known limitations in 0.26.0
 
-- The gala covers seasons of the career. There is none in the first season, and real winners of the past are not listed.
+- Award nights cover seasons of the career, so there is none in the first season.
+- Rules of awards are shortened. Voters are a formula with their own preferences. Some leagues in the game have awards with plain names, because their real ones could not be looked up. The UEFA Men's Player of the Year was last given in 2023 and lives on here.
+- Lists of real winners have gaps where no source was found, for example the Bola de Ouro after 2008. Winners of the 2025–26 season are included where a report named them.
+- The game does not know the names of real managers. They are called the manager of their club, except you.
+- Goals and assists of players far away come from simulated matches.
 - The worth of a season is a formula of this game. Real votes follow opinions.
 - The host says names that have been recorded for the commentary. Others are only shown.
-- Everybody wears a dinner jacket made from the shape of the kit. Trousers end at the knee when seen from close by, so the camera stays above.
+- Suits have one basic size that follows height and weight. The cloth is bent with the body and does not swing. In some poses, such as arms high in the air, the shoulders of the jacket stretch.
+- The managers on the touchline are not in training, in trials and with the lowest detail of the stadium. They cannot be seen in replays from the other side.
+- The tailor is part of Life and opens with the first team, not in the academy.
 - Goals of the Year by other players are described, not shown.
 - Records are as of 25 December 2026. The best season of a scorer is only known to the game for England, Spain, Italy and the Champions League. What other players do in a career does not move a real record.
 - Figures for records start with the season log in careers from before this version. Matches in other leagues before that are only counted as far as the log knows them.

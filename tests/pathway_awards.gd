@@ -12,7 +12,11 @@ func _initialize():
 	assert(c.resume("player"))
 	var p=c.squad()[9]
 	var log=str(p.journal)
-	assert("Top Scorer" in log and "League champion" in log and "50 league goals" in log)
+	assert("League champion" in log and "50 league goals" in log)
+	# The prize for the goals is handed over at the awards night, not before.
+	assert("Golden Boot" not in log and c.Prizes.tonight(c)=="league")
+	c.advance(1,0,1,0)
+	assert("Golden Boot 2027" in str(c.squad()[9].journal) and "Top Scorer" not in str(c.squad()[9].journal))
 	assert(c.Pathway.reputation(c)==100)
 	print("Rejected counter, top scorer, champion, 50 goals and reputation cap passed")
 	quit()

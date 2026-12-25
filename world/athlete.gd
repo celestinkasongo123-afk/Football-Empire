@@ -7,6 +7,7 @@ extends Node3D
 const Look := preload("res://world/athlete_look.gd")
 const Kits := preload("res://game/kits.gd")
 const Motion := preload("res://world/motion.gd")
+const Suit := preload("res://world/suit.gd")
 const HIP := .978
 const THIGH := .4406
 const SHIN := .4685
@@ -71,6 +72,8 @@ var striking := false
 
 # Portrait mode uses the full-resolution head and a blink track.
 var cinematic := false
+# Stands like somebody who watches, not like somebody who is about to run.
+var at_ease := false
 var face: MeshInstance3D
 var beard: MeshInstance3D
 var outfit: MeshInstance3D
@@ -261,7 +264,12 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	if profile.has("boot_tone"):
 		fabric.set_shader_parameter("boot",Color(Look.BOOT_COLOURS[int(profile.boot_tone)%16]))
 		fabric.set_shader_parameter("boot_accent",Color(Look.BOOT_COLOURS[int(profile.get("boot_accent",1))%16]))
-	outfit = _dress("Kit",Look.mesh("kit"),fabric)
+	if strip.has("suit"):
+		var wool := Suit.material(strip.suit,look)
+		for key in Suit.parts(strip.suit):
+			var part := _dress(key.capitalize().replace(" ",""),Look.mesh(key),wool)
+			if key == "suit": outfit = part
+	else: outfit = _dress("Kit",Look.mesh("kit"),fabric)
 	var shine := .26 if cinematic else .55
 	face = _dress("Face",Look.sculpt("face" if cinematic else "head",look.face,profile.get("pulls",[])),Look.head_material(look,feature,shine))
 	beard = null
@@ -270,16 +278,10 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		beard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# From the stands the painted shadow is enough.
 		if not cinematic: beard.visibility_range_end = 26.0
-	if strip.has("formal"):
-		accessory = 3	# long sleeves
-		fabric.set_shader_parameter("boot",Color("0c0c0e"))
-		fabric.set_shader_parameter("boot_accent",Color("0c0c0e"))
 	var sleeve: Color = strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim)
-	if strip.has("formal"): sleeve = sleeve.darkened(.34)	# as dark as the cloth of the jacket
 	var limbs := Look.limb_material(look,accessory,sleeve,shine)
-	limbs.set_shader_parameter("tailor",strip.has("formal"))
-	if strip.has("formal"): limbs.set_shader_parameter("sleeve_edge",.185)
-	if profile.get("spectator",false) or strip.has("formal"):
+	limbs.set_shader_parameter("hands_only",strip.has("suit"))
+	if profile.get("spectator",false):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
 	_dress("Limbs",Look.mesh("limbs"),limbs)
@@ -312,18 +314,19 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		# Longer hair is worn under the band, not through it.
 		if style.has("mesh") or style.has("extra"): elastic.scale = Vector3(1.09,1,1.10)
 		head.add_child(elastic)
-	if not keeper and kit_neck() == 2:
+	if strip.has("suit"):
+		if Suit.whole(strip.suit).neck == 0:
+			var bow := preload("res://world/props.gd").bow(Suit.colours(strip.suit).tie)
+			bow.position = Vector3(0,.4560,-.1080)
+			torso.add_child(bow)
+	elif not keeper and kit_neck() == 2:
 		var fold := MeshInstance3D.new()
 		fold.name = "Polo"
 		fold.mesh = Look.mesh("polo")
-		fold.material_override = Look.collar_material(strip.collar,strip.accent if strip.accent != strip.collar else strip.shirt,1+posmod(int(strip.club),3) if not strip.has("formal") else 0)
+		fold.material_override = Look.collar_material(strip.collar,strip.accent if strip.accent != strip.collar else strip.shirt,1+posmod(int(strip.club),3))
 		fold.position = THROAT+SKULL
 		if not cinematic: fold.visibility_range_end = 30.0
 		torso.add_child(fold)
-		if strip.has("formal"):
-			var bow := preload("res://world/props.gd").bow(strip.formal)
-			bow.position = fold.position+Vector3(0,-.126,-.068)
-			torso.add_child(bow)
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)
@@ -341,7 +344,7 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	# National shirts wear the flag, clubs their own badge when there is one.
 	out.mark = Kits.flag(kit.country) if kit.has("country") else Kits.crest(int(kit.get("badge_id",-1)))
 	out.socks = kit.get("socks",out.shirt)
-	if kit.get("formal",false): out.formal = kit.get("satin",Color("0b0c10"))
+	if kit.has("suit"): out.suit = kit.suit
 	out.maker_rect = Kits.makers()[posmod(int(kit.get("maker",out.club)),6)].rect
 	var backer: Dictionary = Kits.brand(int(kit.get("sponsor",out.club)))
 	out.sponsor_rect = backer.rect
@@ -532,7 +535,7 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 	# Jockeying keeps the solved steps. Some players mix a little of them in.
 	forward_weight = move_toward(forward_weight,1-guard_weight,delta*5)
 	var natural := smoothstep(0,1,forward_weight)*(1-steps*stride)
-	if cinematic: natural *= stride
+	if cinematic or at_ease: natural *= stride
 	var gait: Array = Motion.gaits(gait_speed/body.scale.y) if natural > .002 else []
 	# The angle between facing and moving picks sidesteps and backward steps.
 	var off := absf(atan2(direction.x,-direction.y))/(PI*.25)
@@ -940,6 +943,27 @@ func _kneel(t: float) -> void:
 		_toward(shoulders[i],Vector3(.35+.25*smoothstep(.2,.5,t),0,side*(1.45+.75*smoothstep(.15,.45,t)+.05*sin(t*26))),w)
 		_toward(elbows[i],Vector3(.30,0,0),w)
 	fist = lerpf(fist,.95,w)
+
+## On a chair. `up` leads from sitting (0) to standing (1), `clap` moves the hands.
+## Call it after animate().
+func sit(up := 0.0, clap := 0.0) -> void:
+	var w := 1.0-smoothstep(0.0,1.0,up)
+	var bend := sin(clampf(up,0,1)*PI)
+	pelvis.position = pelvis.position.lerp(Vector3(0,.515,0),w)
+	pelvis.rotation = pelvis.rotation.lerp(Vector3(.10,0,0),w)
+	torso.rotation = torso.rotation.lerp(Vector3(-.06,0,0),w)-Vector3(.62*bend,0,0)
+	head.rotation = head.rotation.lerp(Vector3(.02+.10*sin(breath_clock*.23+phase),.16*sin(breath_clock*.17+phase*2.0),0),w*.8)
+	for i in 2:
+		var side := i*2-1
+		_toward(thighs[i],Vector3(1.45,side*-.10,side*.10),w)
+		_toward(knees[i],Vector3(-1.40,0,0),w)
+		_toward(feet[i],Vector3(-.12,side*-.12,0),w)
+		_aim(i,Vector3(.085,-.245,-.085),Vector3(-.075,-.105,-.285),w)
+		if clap > 0.0:
+			var beat := .060*absf(sin(breath_clock*4.2+phase))
+			_aim(i,Vector3(.075,-.205,-.155),Vector3(-.150+beat,.075,-.200),clap)
+	fist = lerpf(fist,.12,maxf(w,clap))
+	_finish(0.0)
 
 func _finish(run: float) -> void:
 	follow()

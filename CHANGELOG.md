@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.26.0
+
+Real awards, real suits.
+
+- 142 awards with their real names and rules. Each of the 24 real leagues has a list of its own, from the Premier League Golden Boot, Golden Glove and the PFA awards to the Pichichi, the Zamora Trophy for the fewest goals conceded per match, the Torjägerkanone, the Capocannoniere, the Trophées UNFP, the Prix Marc-Vivien Foé, the Willy van der Kuijlen Trophy, the Bola de Prata and the Belgian Golden Shoe.
+- Beyond the leagues: the Ballon d'Or with the Kopa, Yashin, Gerd Müller and Johan Cruyff trophies, The Best with the Puskás Award and the World 11, UEFA Men's Player of the Year and the awards of the Champions League, the European Golden Shoe, the Golden Boy that can only be won once, the Golden Foot for great careers, and the players of the year of Africa, Asia, South America and North America.
+- Rules count: equal numbers share a prize, some are only for young players, newcomers, players of one country or one continent, and it matters who votes. Players look for something else than journalists.
+- Four evenings instead of one. The league hands out its prizes when the season is over, UEFA early in the new one, the Ballon d'Or in autumn, The Best in winter. Each has a stage of its own. Awards without an evening come with the post.
+- Fixed: three players stood on the stage when one of them received the trophy. Now the last three sit in the front row. When the envelope is open the winner stands up, walks to the stage alone and takes the trophy from the host, while everybody else applauds from their seats.
+- A photo wall. Whoever has won holds the trophy, points at it, holds it next to the face, kisses or lifts it, and decides when the picture is taken. It goes to the album and to the story in the news.
+- 20 new trophies, each with a design of its own, from a glass shirt with your number to a silver figure and a small cannon.
+- A page for all awards, with the trophy in 3D, the rule, the nominees of last season and a roll of honour. 1,211 real winners since 1948 stand in front of those of your career.
+- Real suits. Jacket, trousers, shirt, tie and shoes are made of cloth of their own instead of being painted on a kit: notch, peak and shawl lapels, double-breasted jackets, satin, velvet, pinstripes and checks, bow tie, tie, open collar, T-shirt or waistcoat.
+- A tailor under Life, Suits. Put your own suit together from eleven choices or take one of ten outfits from the rail. You wear it at award nights, on the photo wall and in the news.
+- Managers on the touchline. Two people in suits stand in front of the dugouts, fold their arms, walk up and down, shout, cheer and hold their heads.
+- Guests in evening dress fill the halls. Nominees sit in the first rows.
+- Managers can win awards as well, such as Manager of the Season, and are invited when they do.
+- The news of the last round no longer gives away who gets the awards.
+- Fixed: the friendlies of a season that is over could not be opened on the country pages.
+- Names of players in narrow columns keep the last name instead of being cut off.
+
 ## 0.25.0
 
 Awards, a gala and real records.

@@ -7,7 +7,9 @@ const Flag = preload("res://ui/flag.gd")
 const History = preload("res://ui/legacy.gd")
 const Awards = preload("res://career/awards.gd")
 const Gala = preload("res://ui/gala.gd")
-const TABS = ["Race","Gala","Months","Records"]
+const Prizes = preload("res://career/prizes.gd")
+const TABS = ["Race","Awards","Evenings","Months","Records"]
+const ICON := {"boot":"target","glove":"shield","coach":"tactics","young":"star","star":"star","ball":"ball","silver_ball":"ball","boy":"star","orb":"globe","goal":"camera","striker":"target","shirt":"shirt","crown":"medal","figure":"person","africa":"globe","tower":"globe","foot":"person","cannon":"target","maker":"swap","plate":"people","shield":"stadium","statue":"news","amphora":"people"}
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const GOLD = Style.GOLD
@@ -16,29 +18,41 @@ static var LIME: Color:
 var app
 var standing := []	# the race, worked out once for each round
 var stamp := []
+var group := 0	# list of awards on the page
+var chosen := 0
+var past := 0	# page of the roll of honour
+var evening := 0
+var evening_of := -1
+var second := false	# the eleven instead of the votes
 
-func show(a, tab := "Race", season := 0) -> void:
+func show(a, tab := "Race", want = null) -> void:
 	app = a
 	var c = a.career
 	a.clear("awards")
 	a.home.base(a,true)
 	a.home.footer(a,"",false,a.home.SUBTABS,1022)
-	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),230,show.bind(a,t)]),tab.to_upper())
+	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),222,show.bind(a,t)]),tab.to_upper())
 	a.first = strip[TABS.find(tab)]
 	a.first.grab_focus()
 	match tab:
 		"Race": _race(a,c)
-		"Gala": _gala(a,c,season)
+		"Awards": _catalogue(a,c,want)
+		"Evenings": _evenings(a,c,want)
 		"Months": _months(a,c)
 		"Records": _records(a,c)
 	a.button("Career hub",930,a.hub,94,330,72)
-	if Awards.tonight(c) and c.mode=="player":
-		var go = a.button("The gala is tonight",930,a.gala_ui.open.bind(a),1306,520,72)
+	var tonight := Prizes.tonight(c)
+	if tonight!="" and tab=="Race":
+		var go = a.button("Tonight: "+Prizes.night(c,c.season-1,tonight).title,930,a.gala_ui.open.bind(a,tonight),1306,520,72)
 		go.strong = true
 		a.first = go
 		go.grab_focus()
 
 func _face(s, row: Dictionary, area: Rect2) -> void:
+	if row.get("coach",false) or row.get("club_prize",false):
+		var at: int = app.Newsroom.locate(app.career,row.club)
+		if at>=0: app.home.paint_crest(s,at,Rect2(area.position+area.size*.14,area.size*.72))
+		return
 	var who: Dictionary = app.Newsroom.person(app.career,row.id)
 	if not who.is_empty(): app.Face.paint(s,area,app.faces,who,app.news_ui.Pictures.colours(app,row.club).kit)
 
@@ -66,7 +80,7 @@ func _race(a, c):
 			elif n%2==0: s.draw_rect(Rect2(14,y,1102,58),Color("ffffff0b"))
 			Style.text(s,i+1,Rect2(18,y,66,58),36,LIME if own else GOLD if i<3 else SOFT,true,Style.CENTRE)
 			_face(s,r,Rect2(92,y+1,56,56))
-			Style.text(s,r.name,Rect2(162,y+3,300,32),27,LIME if own else WHITE)
+			Style.person(s,r.name,Rect2(162,y+3,300,32),27,LIME if own else WHITE)
 			Style.text(s,r.club,Rect2(162,y+32,300,22),18,SOFT)
 			Flag.paint(s,Rect2(476,y+17,36,24),r.nation)
 			Style.text(s,r.position,Rect2(524,y,56,58),23,SOFT,false,Style.CENTRE)
@@ -87,12 +101,12 @@ func _race(a, c):
 			if own: Style.fade(s,Rect2(12,y,560,50),Color(LIME,.34),Color(LIME,.05))
 			elif i%2==0: s.draw_rect(Rect2(12,y,560,50),Color("ffffff0b"))
 			Style.text(s,i+1,Rect2(16,y,50,50),29,SOFT,true,Style.CENTRE)
-			Style.text(s,r.name,Rect2(76,y+2,300,28),24,LIME if own else WHITE)
+			Style.person(s,r.name,Rect2(76,y+2,300,28),24,LIME if own else WHITE)
 			Style.text(s,r.club,Rect2(76,y+27,300,20),16,SOFT)
 			Style.text(s,"%d goals"%r.goals,Rect2(370,y,100,50),22,SOFT,false,Style.RIGHT)
 			Style.text(s,str(snappedf(r.points,.5)).trim_suffix(".0"),Rect2(478,y,80,50),30,GOLD,true,Style.RIGHT))
 	a.panel(1242,568,584,344,"The way to the ball")
-	var night = Awards.gala_week(c)
+	var night = Prizes.week_of(c,"ballon")
 	a.paint(1242,626,584,286,func(s):
 		var place = "%s of the world"%a.home.ordinal(mine+1).to_lower().capitalize() if mine>=0 else "Not among the first 60"
 		if c.mode=="player":
@@ -101,70 +115,251 @@ func _race(a, c):
 			Style.text(s,"The first 30 are nominated" if mine<0 or mine>=30 else "Good enough for a nomination",Rect2(208,58,350,32),23,SOFT)
 		Style.prose(s,"Goals, assists and ratings count, more in strong leagues. Titles, the Champions League and tournaments of the summer decide close races. The night for this season is in round %d of the next."%night,Rect2(28,116,528,160),24,SOFT,6))
 
-# ---- the nights so far ----
+# ---- every award there is ----
 
-func _gala(a, c, season: int):
-	var all: Dictionary = c.legacy.get("gala",{})
-	var years = all.keys().filter(func(s): return not all[s].open)
-	years.sort()
-	if years.is_empty():
+## The lists to choose from: [title, awards].
+func _groups(c) -> Array:
+	var out := [[a_title(c,c.competition_key),Prizes.of_league(c.competition_key)]]
+	out.append(["The world",Prizes.beyond().filter(func(x): return x["where"]=="world")])
+	out.append(["Europe",Prizes.beyond().filter(func(x): return x["where"] in ["Europe","Champions League"])])
+	out.append(["Continents",Prizes.beyond().filter(func(x): return x["where"]=="nations")])
+	for key in c.Universe.ids:
+		if key!=c.competition_key and Prizes.of_league(key)[0]["where"]==key: out.append([a_title(c,key),Prizes.of_league(key)])
+	return out
+
+func a_title(c, key: String) -> String: return app.global_ui.short_title(c.Universe.ids.find(key))
+
+func _catalogue(a, c, want):
+	var groups := _groups(c)
+	if want is String and want!="":
+		# Opened for one award, for instance from the mail.
+		for g in groups.size():
+			var at: int = groups[g][1].find_custom(func(x): return x.id==want)
+			if at>=0:
+				group = g
+				chosen = at
+				past = 0
+				break
+	group = clampi(group,0,groups.size()-1)
+	var list: Array = groups[group][1]
+	chosen = clampi(chosen,0,list.size()-1)
+	var from: int = chosen/8*8
+	a.panel(94,214,700,698,groups[group][0],("Page %d of %d   •   "%[from/8+1,ceili(list.size()/8.0)] if list.size()>8 else "")+"%d award%s"%[list.size(),"" if list.size()==1 else "s"],GOLD)
+	var first = null
+	for i in range(from,mini(from+8,list.size())):
+		var item: Dictionary = list[i]
+		var roll := Prizes.roll(c,item.id)
+		var b = a.row(item.name,108,276+(i-from)*78,672,74,_choose.bind(a,i),func(s,ink,active):
+			var mine: bool = Prizes.count_of(c,item.id)>0 and c.mode=="player"
+			Style.icon(s,ICON.get(item.trophy,"trophy"),Vector2(44,37),38,ink if active else LIME if mine else GOLD)
+			Style.text(s,item.name,Rect2(84,6,570,34),26,ink)
+			Style.text(s,(roll[0][0]+"   •   "+roll[0][1] if roll.size() else item.by),Rect2(84,38,570,28),20,Color(ink,.75) if active else SOFT))
+		b.chosen = i==chosen
+		b.nudge = func(by): _turn(a,by)
+		if i==chosen: first = b
+	if first!=null:
+		a.first = first
+		first.grab_focus()
+	var item: Dictionary = list[chosen]
+	_detail(a,c,item)
+	var pick = a.button("List    /    %s"%groups[group][0],930,func(): _turn(a,1),442,520,72)
+	pick.nudge = func(by): _turn(a,by)
+	if list.size()>8: a.button("More awards",930,_choose.bind(a,(from+8) if from+8<list.size() else 0),980,310,72)
+
+func _turn(a, by: int) -> void:
+	group = posmod(group+by,_groups(a.career).size())
+	chosen = 0
+	past = 0
+	show(a,"Awards")
+
+func _choose(a, i: int) -> void:
+	chosen = i
+	past = 0
+	show(a,"Awards")
+
+func _detail(a, c, item: Dictionary) -> void:
+	a.panel(812,214,1014,698,item.name,"by "+item.by)
+	var room := SubViewportContainer.new()
+	room.stretch = true
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.put(room,824,276,350,410)
+	var view := SubViewport.new()
+	view.own_world_3d = true
+	view.transparent_bg = true
+	view.msaa_3d = Viewport.MSAA_4X
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	room.add_child(view)
+	var stand := Stand.new()
+	stand.kind = item.trophy
+	view.add_child(stand)
+	var roll := Prizes.roll(c,item.id)
+	var last: int = c.season-1
+	var rows: Array = Prizes.rows(c,item.id,last) if last>0 and not Prizes.hidden(c,item.id,last) else []
+	var own := Prizes.count_of(c,item.id) if c.mode=="player" else 0
+	var card = a.paint(812,272,1014,636,func(s):
+		Style.prose(s,item.text,Rect2(28,424,330,150),22,SOFT,6)
+		Style.text(s,_when(c,item),Rect2(28,584,340,30),20,GOLD)
+		if own: Style.chip(s,Rect2(28,12,178,34),"YOURS   ×%d"%own,LIME,Style.NAVY,22,true)
+		# The nominees of last season.
+		Style.text(s,"LAST SEASON" if rows.size() else "THE NEXT ONE IS STILL OPEN" if roll.size() and not roll[0][3] else "NOT DECIDED YET",Rect2(384,8,600,34),27,GOLD,true)
+		if item.rule=="eleven" and rows.size():
+			Gala.paint_team(s,Rect2(384,48,606,570),rows,11,_face)
+			return
+		var many := mini(3,rows.size())
+		for i in many:
+			var r: Dictionary = rows[i]
+			var x := 384+i*206
+			var won: bool = r.get("won",false)
+			Style.slab(s,Rect2(x,48,196,236),Color(GOLD,.34) if won else Color("ffffff12"),Color(GOLD,.06) if won else Color("ffffff06"),16)
+			if won: Style.frame(s,Rect2(x,48,196,236),GOLD,2,16)
+			_face(s,r,Rect2(x+34,56,128,128))
+			Style.text(s,(r.name if not r.get("coach",false) or r.id==10 else Style.brief(r.club)).to_upper(),Rect2(x+8,186,180,36),27,LIME if r.id==10 and c.mode=="player" else WHITE,true,Style.CENTRE)
+			Style.text(s,"The manager" if r.get("coach",false) else "" if r.get("club_prize",false) else r.club,Rect2(x+8,220,180,24),17,SOFT,false,Style.CENTRE)
+			Style.text(s,"%d%% of the votes"%r.votes if r.has("votes") and item.id!="ballon" else "%d votes"%r.votes if r.has("votes") else Prizes.figures(item.id,r) if item.rule in Prizes.COUNTED else "",Rect2(x+6,246,184,28),17,GOLD if won else SOFT,false,Style.CENTRE)
+		var top := 312 if many else 52
+		var lines := 7 if many else 12
+		Style.text(s,"ROLL OF HONOUR",Rect2(384,top,400,34),27,GOLD,true)
+		if roll.is_empty(): Style.text(s,"The first winner will stand here.",Rect2(384,top+44,600,36),24,SOFT)
+		for i in range(past*lines,mini((past+1)*lines,roll.size())):
+			var r: Array = roll[i]
+			var y := top+40+(i-past*lines)*39
+			if r[4]: Style.fade(s,Rect2(376,y,622,37),Color(LIME,.34),Color(LIME,.04))
+			elif i%2==0: s.draw_rect(Rect2(376,y,622,37),Color("ffffff0a"))
+			Style.text(s,r[0],Rect2(386,y,96,37),22,GOLD if r[3] else SOFT)
+			Style.person(s,r[1],Rect2(490,y,290,37),25,LIME if r[4] else WHITE if r[3] else Color(WHITE,.80))
+			Style.text(s,r[2],Rect2(780,y,208,37),19,SOFT,false,Style.RIGHT))
+	a.follow_faces(card)
+	var lines := 7 if rows.size() else 12
+	if item.rule!="eleven" and roll.size()>lines:
+		var b = a.button("Earlier winners    /    %d – %d"%[past*lines+1,mini((past+1)*lines,roll.size())],930,func():
+			past = (past+1)%ceili(roll.size()/float(lines))
+			show(a,"Awards"),1306,520,72)
+		b.nudge = func(by):
+			past = posmod(past+by,ceili(roll.size()/float(lines)))
+			show(a,"Awards")
+
+## When an award is handed over.
+func _when(c, item: Dictionary) -> String:
+	if item.has("show"):
+		if item.show=="league": return "At the end of the season"
+		return "%s, round %d"%[Prizes.SHOWS[item.show].name,Prizes.week_of(c,item.show)]
+	if Prizes.NEWS_AT.has(item.id): return "Announced around round %d"%maxi(2,roundi(c.rounds()*Prizes.NEWS_AT[item.id]))
+	return "Announced after the season"
+
+## A trophy that turns slowly in the light.
+class Stand extends Node3D:
+	var kind := "cup"
+	var cup: Node3D
+	func _ready() -> void:
+		var world := WorldEnvironment.new()
+		var env := Environment.new()
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0,0,0,0)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("8fa9d8")
+		env.ambient_light_energy = .5
+		world.environment = env
+		add_child(world)
+		var lamp := DirectionalLight3D.new()
+		lamp.rotation_degrees = Vector3(-48,-28,0)
+		lamp.light_energy = 1.1
+		add_child(lamp)
+		cup = preload("res://world/trophy.gd").make(kind)
+		cup.scale = Vector3.ONE*(.62/maxf(cup.height,.30))
+		cup.rotation.y = .35
+		add_child(cup)
+		var lens := Camera3D.new()
+		lens.fov = 21
+		lens.position = Vector3(0,.52,2.25)
+		add_child(lens)
+		lens.look_at(Vector3(0,.31,0))
+	func _process(dt: float) -> void: cup.rotation.y += dt*.7
+
+# ---- the evenings so far ----
+
+func _evenings(a, c, want):
+	var all := []
+	for season in c.legacy.get("nights",{}):
+		for name in ["league","uefa","ballon","best"]:
+			if c.legacy.nights[season].has(name) and not c.legacy.nights[season][name].open: all.append([season,name])
+	all.sort_custom(func(x,y): return x[0]>y[0] if x[0]!=y[0] else ["league","uefa","ballon","best"].find(x[1])>["league","uefa","ballon","best"].find(y[1]))
+	if all.is_empty():
 		a.panel(94,214,1732,698)
 		a.paint(94,214,1732,698,func(s):
 			History.trophy(s,Vector2(866,230),1.2)
-			Style.text(s,"THE FIRST GALA IS STILL TO COME",Rect2(60,400,1612,70),58,WHITE,true,Style.CENTRE)
-			var when = "Round %d of this season"%Awards.gala_week(c) if c.season>1 and c.week<=Awards.gala_week(c) else "Round %d of the next season"%Awards.gala_week(c)
-			Style.text(s,when+". Everybody in the world is judged by the season before.",Rect2(60,474,1612,44),30,SOFT,false,Style.CENTRE))
+			Style.text(s,"THE FIRST AWARD NIGHT IS STILL TO COME",Rect2(60,400,1612,70),58,WHITE,true,Style.CENTRE)
+			Style.text(s,"The league hands out its prizes at the end of the season. UEFA, the Ballon d'Or and The Best follow in the next one.",Rect2(60,474,1612,44),28,SOFT,false,Style.CENTRE))
 		return
-	if season not in years: season = years.back()
-	var night: Dictionary = all[season]
-	a.panel(94,214,650,698,"%s %d"%[Awards.BALL,Awards.year(season)],night.city,GOLD)
-	var ball: Array = night.ball
-	var place = ball.find_custom(func(r): return r.id==10) if c.mode=="player" else -1
-	var shown = range(mini(9,ball.size()))
-	if place>=9: shown[8] = place
-	var list = a.paint(94,272,650,636,func(s):
-		for n in shown.size():
-			var i: int = shown[n]
-			var r: Dictionary = ball[i]
-			var tall = 118 if i==0 else 61
-			var y = 4 if n==0 else 130+(n-1)*63
-			var own = i==place
-			Style.slab(s,Rect2(14,y,622,tall-3),Color(GOLD,.30) if i==0 else Color(LIME,.24) if own else Color("ffffff10"),Color(GOLD,.05) if i==0 else Color("ffffff06"),14)
-			Style.text(s,i+1,Rect2(18,y,64 if i else 90,tall-3),34 if i else 76,GOLD if i<3 else SOFT,true,Style.CENTRE)
-			var e = tall-9
-			_face(s,r,Rect2(86 if i else 112,y+3,e,e))
-			var x = 160 if i else 238
-			Style.text(s,r.name.to_upper() if i==0 else r.name,Rect2(x,y+(16 if i==0 else 3),310 if i==0 else 330,46 if i==0 else 32),42 if i==0 else 26,LIME if own else WHITE,i==0)
-			Style.text(s,"%s   •   %s"%[r.club,Gala.figures(r)],Rect2(x,y+(62 if i==0 else 33),340,24),20 if i==0 else 17,SOFT)
-			Style.text(s,r.votes,Rect2(500,y,124,tall-3),44 if i==0 else 27,GOLD if i==0 else SOFT,true,Style.RIGHT))
-	a.follow_faces(list)
-	a.panel(762,214,606,698,"Team of the year")
-	var pitch = a.paint(762,272,606,632,func(s): Gala.paint_team(s,Rect2(16,4,574,616),night.team,11,_face))
-	a.follow_faces(pitch)
-	a.panel(1386,214,440,698,"Prizes")
-	var prizes = [["GOALKEEPER OF THE YEAR",night.keeper],["GOLDEN SHOE",night.shoe],["GOAL OF THE YEAR",night.goal],["WORLD TALENT",_talent(c,season)]]
-	var side = a.paint(1386,272,440,636,func(s):
-		for i in 4:
-			var rows: Array = prizes[i][1]
-			var y = 4+i*156
-			Style.slab(s,Rect2(14,y,412,148),Color("ffffff12"),Color("ffffff06"),16)
-			Style.text(s,prizes[i][0],Rect2(156,y+10,262,26),20,GOLD,true)
-			if rows.is_empty():
-				Style.text(s,"–",Rect2(156,y+50,250,40),30,SOFT)
-				continue
-			var r: Dictionary = rows[0]
-			_face(s,r,Rect2(22,y+8,124,132))
-			Style.text(s,r.name.to_upper(),Rect2(156,y+36,262,42),34,LIME if r.id==10 and c.mode=="player" else WHITE,true)
-			Style.text(s,r.club,Rect2(157,y+76,262,24),19,SOFT)
-			var words: String = "%d clean sheets"%r.clean if i==0 else "%d goals"%r.goals if i==1 else r.what if i==2 else "Best player under 22"
-			Style.prose(s,words.left(1).to_upper()+words.substr(1),Rect2(157,y+100,262,44),18,WHITE,2))
-	a.follow_faces(side)
-	if years.size()>1:
-		var at = years.find(season)
-		var pick = a.button("Year    /    %d"%Awards.year(season),930,show.bind(a,"Gala",years[(at+1)%years.size()]),442,420,72)
-		pick.nudge = func(by): show(a,"Gala",years[clampi(at+by,0,years.size()-1)])
+	if want is int:
+		var at := all.find_custom(func(x): return x[0]==want)
+		if at>=0 and want!=evening_of: evening = at
+		evening_of = want
+	evening = clampi(evening,0,all.size()-1)
+	var season: int = all[evening][0]
+	var name: String = all[evening][1]
+	var night := Prizes.night(c,season,name)
+	var acts := Prizes.open_rows(c,season,name).filter(func(act): return act[1].size()>0)
+	if acts.is_empty(): return
+	acts.reverse()
+	a.panel(94,214,860,698,"%s %d"%[night.title,Prizes.year(season)],night.city,GOLD)
+	for i in mini(9,acts.size()):
+		var item := Prizes.info(acts[i][0])
+		var first := Prizes.winners(acts[i][1])
+		if first.is_empty(): continue
+		var great := i==0
+		var row: Dictionary = first[0]
+		for r in first: if r.id==10 and c.mode=="player": row = r
+		var team: bool = item.rule=="eleven"
+		var line = a.row(item.name,108,276+(0 if great else 40+i*66),832,102 if great else 62,func(): show(a,"Awards",acts[i][0]),func(s,ink,active):
+			var tall := 102 if great else 62
+			if not team: _face(s,row,Rect2(14,4,tall-8,tall-8))
+			else: Style.icon(s,"people",Vector2(44,31),36,ink if active else GOLD)
+			var x := 130 if great else 88
+			var name_: String = "Eleven players" if team else Prizes.label(row)+(" and %d more"%(first.size()-1) if first.size()>1 else "")
+			if team and first.any(func(r): return r.id==10) and c.mode=="player": name_ = "You and ten more"
+			Style.text(s,item.name,Rect2(x,12 if great else 3,480,30),24 if great else 19,ink if active else GOLD)
+			Style.text(s,name_.to_upper() if great else name_,Rect2(x,42 if great else 26,470,50 if great else 32),44 if great else 25,ink if active else LIME if row.id==10 and c.mode=="player" and not team else WHITE,great)
+			if not team: Style.text(s,row.club if not row.get("coach",false) and not row.get("club_prize",false) else "",Rect2(560,0,256,tall),20,Color(ink,.8) if active else SOFT,false,Style.RIGHT))
+		a.follow_faces(line)
+	# The votes of the great prize, or the eleven.
+	var eleven := acts.filter(func(act): return Prizes.info(act[0]).rule=="eleven")
+	if eleven.size() and (second or acts[0][1].size()<4):
+		a.panel(972,214,854,698,Prizes.info(eleven[0][0]).name)
+		var pitch = a.paint(972,272,854,632,func(s): Gala.paint_team(s,Rect2(16,4,822,616),eleven[0][1],11,_face))
+		a.follow_faces(pitch)
+	else:
+		var ball: Array = acts[0][1]
+		var place = ball.find_custom(func(r): return r.id==10) if c.mode=="player" else -1
+		var shown = range(mini(9,ball.size()))
+		if place>=9: shown[8] = place
+		a.panel(972,214,854,698,Prizes.info(acts[0][0]).name,"The votes")
+		var list = a.paint(972,272,854,636,func(s):
+			for n in shown.size():
+				var i: int = shown[n]
+				var r: Dictionary = ball[i]
+				var tall = 118 if i==0 else 61
+				var y = 4 if n==0 else 130+(n-1)*63
+				var own = i==place
+				Style.slab(s,Rect2(14,y,826,tall-3),Color(GOLD,.30) if i==0 else Color(LIME,.24) if own else Color("ffffff10"),Color(GOLD,.05) if i==0 else Color("ffffff06"),14)
+				Style.text(s,i+1,Rect2(18,y,64 if i else 90,tall-3),34 if i else 76,GOLD if i<3 else SOFT,true,Style.CENTRE)
+				var e = tall-9
+				_face(s,r,Rect2(86 if i else 112,y+3,e,e))
+				var x = 160 if i else 238
+				Style.text(s,r.name.to_upper() if i==0 else r.name,Rect2(x,y+(16 if i==0 else 3),440,46 if i==0 else 32),42 if i==0 else 26,LIME if own else WHITE,i==0)
+				Style.text(s,"%s   •   %s"%[r.club,Prizes.figures(acts[0][0],r)],Rect2(x,y+(62 if i==0 else 33),500,24),20 if i==0 else 17,SOFT)
+				if r.has("votes"): Style.text(s,r.votes if acts[0][0]=="ballon" else "%d%%"%r.votes,Rect2(700,y,126,tall-3),44 if i==0 else 27,GOLD if i==0 else SOFT,true,Style.RIGHT))
+		a.follow_faces(list)
+	if all.size()>1:
+		var pick = a.button("Evening    /    %s %d"%[night.title,Prizes.year(season)],930,func(): _step(a,1),442,700,72)
+		pick.nudge = func(by): _step(a,by)
+	if eleven.size() and acts[0][1].size()>=4:
+		a.button("Show the votes" if second else "Show the eleven",930,func():
+			second = not second
+			show(a,"Evenings"),1160,320,72)
 
-func _talent(c, season: int) -> Array: return c.legacy.get("talents",{}).get(season,[]).slice(0,1)
+func _step(a, by: int) -> void:
+	evening = maxi(0,evening+by)
+	show(a,"Evenings")
 
 # ---- months ----
 
