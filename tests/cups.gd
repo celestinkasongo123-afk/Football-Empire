@@ -12,6 +12,7 @@ func run():
 	a.selection.choose(a,"quick")
 	await capture("badges")
 	c.begin("manager",12,u.lists[12].find("be.rsc-anderlecht"))
+	c.cups[c.season] = {}	# a season with the tournaments of versions before 0.24.0
 	for i in 22:
 		c.simulate()
 		if i in [7,13,21]:
@@ -23,6 +24,7 @@ func run():
 		a.global_ui.cups(a,"be.1",1,key)
 		await capture(key.to_snake_case())
 	while c.season==1: c.simulate()
+	c.cups[c.season] = {}	# a season with the tournaments of versions before 0.24.0
 	for i in 6: c.simulate()
 	assert(c.season==2 and c.resume("manager"))
 	var qualifiers = c.cups[2]["World Cup"].teams.map(func(t): return t[0])

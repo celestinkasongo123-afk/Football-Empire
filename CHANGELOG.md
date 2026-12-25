@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.24.0
+
+International football.
+
+- Your country has a season of its own. Nations Leagues in Europe, Africa, Asia and North America, home and away qualifying for the World Cup, the European Championship and the Africa Cup of Nations, South American qualifying in one table over two seasons, and friendlies. All 123 countries take part.
+- A summer between two seasons. World Cup 2030 with 48 teams, European Championship 2028 with 24, Copa América, Africa Cup of Nations, Asian Cup and Gold Cup, match day by match day. Play your own matches, simulate a day or skip the rest. The new season waits until you are ready.
+- Call-ups. The coach takes 23 players: three goalkeepers, eight defenders, seven midfielders, five forwards. Your overall and form are compared with those who play in your part of the pitch. Three forwards start, two sit on the bench and come on for the last half an hour.
+- First call and first cap, 10, 25, 50 and more caps, the armband of your country, an international career you can end yourself.
+- The record scorer of every country is known, from Cristiano Ronaldo with 146 goals to Harry Kane with 93. The national team page counts how many you still need. Coming close and breaking it is news.
+- A world ranking of 123 countries that moves with every senior international.
+- New pages under National team: any country with its squad and matches, all competitions with groups, bracket and scorers, the ranking, and your record with honours.
+- Player and young player of the tournament, best scorer, trophies for the cabinet and the trophy lift after a final.
+- A Country section in the news, newspapers after great nights, supporters and media in the feed, and marks for national team matches in the calendar.
+- Hosts are known up to 2034 and qualify without playing for it, in Europe two of them at most.
+- Invented players in real leagues now have a nationality that fits the league and a name that fits the nationality. That goes for reserves, whole squads in Egypt, Morocco or Algeria, academies, free agents and everybody who comes after the real players retire. New careers have it from the start, older ones for new players.
+- The attendance shown before a match now fits the size of the ground.
+- A career that has already drawn the old tournaments of its season finishes them. The new calendar starts with the next season. Before round 5 it starts at once.
+
 ## 0.23.1
 
 - Fixed: your form never changed in the academy, whatever you did. It now follows your match ratings in the academy league, the academy cup, the trial, youth cups and youth internationals.

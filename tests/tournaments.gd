@@ -132,6 +132,8 @@ func _old_saves():
 	var c = begin("be.1","be.rsc-anderlecht")
 	for i in 5: c.simulate()
 	c.legacy.erase("cups")
+	c.legacy.erase("nations")
+	c.cups[1] = {}
 	c.cups[1]["be.1"] = {"teams":[[c.club,75.0],["B",70.0],["C",70.0],["D",70.0],["E",70.0],["F",70.0],["G",70.0],["H",70.0]],"games":[]}
 	assert(Tour.waiting(c))
 	while c.season==1: c.simulate()

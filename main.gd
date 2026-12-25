@@ -14,7 +14,7 @@ const PAPER = Color("f7fbff")
 const DIM = Color("b4caee")
 const PANEL = Color("0f2b58")
 # Pages that belong to a loaded career and carry its club plate.
-const CAREER_PAGES = ["youth","news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
+const CAREER_PAGES = ["youth","nations","summer","news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -82,6 +82,9 @@ const ChallengeUI = preload("res://ui/challenge.gd")
 var academy_ui = preload("res://ui/academy.gd").new()
 var youth_ui = preload("res://ui/youth.gd").new()
 const Youth = preload("res://career/youth.gd")
+const Nations = preload("res://career/nations.gd")
+var nations_ui = preload("res://ui/nations.gd").new()
+var summer_ui = preload("res://ui/summer.gd").new()
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 ## Palette of the league or tournament on screen. Empty on the shared pages.
 var brand := {}
@@ -350,6 +353,10 @@ func hub(tab="Central"):
 			contract_ui.ended(self)
 			return
 		tab = "Central"
+	# Before the new kits come the tournaments of the summer.
+	if tab=="Central" and summer_ui.due(career):
+		summer_ui.open(self)
+		return
 	if tab=="Central" and launch.due(career):
 		launch.open(self)
 		return
@@ -362,6 +369,10 @@ func confirm_reset():
 	selection.choose(self,career.mode)
 
 func simulate():
+	# The new season waits until the summer is over.
+	if not Nations.summer(career).is_empty() and summer_ui.wanted(career):
+		summer_ui.open(self)
+		return
 	var youth = Academy.active(career)
 	career.simulate()
 	if youth: academy_ui.review(self)
@@ -469,7 +480,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	if fixture.get("arena","")!="":
 		var arena = preload("res://world/grounds.gd").profile("",fixture.arena)
 		arena.name = fixture.arena
-		if national: arena.style = 4 if "World Cup" in fixture.key or "Olympic" in fixture.key else 2
+		if national: arena.style = 4 if "World Cup" in fixture.key or "Olympic" in fixture.key or fixture.get("summer",false) else 2
 		game.set_meta("ground_profile",arena)
 		game.set_meta("home_colour",game.kits[1 if away else 0].shirt)
 	game.knockout = fixture.decider if young else fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false) and fixture.get("decider",true)
@@ -494,6 +505,9 @@ func start_game(mode,show_intro=false,fixture={}):
 		interval_seen = true
 		for line in game.stats: line.minutes = 30
 		game.say("Trial   •   5 passes, 2 stops or a goal contribution",4.0)
+	if fixture.get("senior",false) and fixture.minutes<90:
+		var team = Nations.eleven(career,fixture.country)
+		career.Selection.enter(career,game,{"role":"Substitute","minutes":fixture.minutes},team[9],Nations.quality(career,fixture.country)-Nations.quality(career,fixture.opponent))
 	if mode=="player" and not national and not academy:
 		career.Selection.enter(career,game,career.match_plan())
 		if fixture.is_empty(): game.sets.assign(preload("res://career/duties.gd").order(career),career.squad()[9].id)
@@ -663,6 +677,8 @@ func _input(event):
 				else: selection.choose(self,selection.kind)
 			"academy_sub": academy_ui.show(self)
 			"youth": youth_ui.back(self)
+			"nations": nations_ui.back(self)
+			"summer": hub()
 			"academy","club","legacy","formation","tables","global","tactics": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
@@ -753,11 +769,13 @@ var talk = []	# questions that wait after this match
 
 func leave():
 	talk = []
+	var summer = cup_fixture.get("summer",false)
 	cup_fixture = {}
 	var quick = game.mode=="quick"
 	game.queue_free()
 	game = null
 	if quick: title()
+	elif summer: summer_ui.open(self)
 	elif new_offer(): academy_ui.contract(self)
 	else: hub()
 

@@ -104,7 +104,7 @@ func _start(c, t: Dictionary) -> String:
 
 func _list(a, c, national: bool):
 	a.panel(94,214,420,734,"Competitions")
-	var flip = a.button("National teams" if not national else "Clubs",272,open.bind(a,league,year,"World Cup" if not national else Tour.country(league)),108,392,54)
+	var flip = a.button("National teams" if not national else "Clubs",272,a.nations_ui.show.bind(a,"Competitions") if not national and not c.cups.get(year,{}).has("World Cup") else open.bind(a,league,year,"World Cup" if not national else Tour.country(league)),108,392,54)
 	flip.mark = "globe" if not national else "trophy"
 	var items = Cups.NATIONAL.keys() if national else (Tour.PLANS.keys() if Tour.real(c) else [])+[Tour.country(league)]
 	var me = Tour.own(c)

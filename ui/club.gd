@@ -39,6 +39,10 @@ func calendar(a):
 	for t in a.cups_ui.Tour.edition(c).values():
 		if a.cups_ui.Tour.alive(t,a.cups_ui.Tour.own(c)): cup_weeks.append_array(a.cups_ui.Tour.weeks(c,t).slice(t.done))
 		for line in t.lines: cup_weeks.append(line.week)
+	# Rounds with a match of the own country.
+	breaks = []
+	if c.mode=="player" and not a.Academy.active(c) and not a.Nations.edition(c).is_empty():
+		breaks = a.Nations.matches(c,c.squad()[9].nation).map(func(g): return g.week)
 	for half in 2:
 		var x = 94+half*874
 		a.panel(x,214,858,700)
@@ -57,9 +61,13 @@ func calendar(a):
 		Style.icon(s,"trophy",Vector2(x+18,36),32,Style.GOLD)
 		Style.text(s,"Cup round",Rect2(x+44,0,150,72),25,SOFT)
 		Style.icon(s,"transfer",Vector2(x+216,36),32,LIME)
-		Style.text(s,"Transfer window",Rect2(x+244,0,220,72),25,SOFT))
+		Style.text(s,"Transfer window",Rect2(x+244,0,220,72),25,SOFT)
+		if breaks.size():
+			Style.icon(s,"globe",Vector2(x+468,36),30,Color("8fd0ff"))
+			Style.text(s,"National team",Rect2(x+496,0,220,72),25,SOFT))
 
 var cup_weeks := []
+var breaks := []
 
 func _calendar_row(s,a,c,n,area):
 	var pair = c.fixtures(n)[0]
@@ -79,9 +87,10 @@ func _calendar_row(s,a,c,n,area):
 	Style.text(s,c.match_date(n).left(-5),Rect2(64,y,104,h),px,quiet)
 	Style.text(s,"H" if home else "A",Rect2(168,y,40,h),px,quiet,false,Style.CENTRE)
 	a.home.paint_crest(s,a.home.index_of(a,rival),Rect2(218,y+2,h,h-4))
-	Style.text(s,c.CLUBS[rival],Rect2(230+h,y,356,h),px+1,ink)
+	Style.text(s,c.CLUBS[rival],Rect2(230+h,y,318 if breaks.size() else 356,h),px+1,ink)
 	var mark = 620
 	if n in cup_weeks: Style.icon(s,"trophy",Vector2(mark,y+h*.5),h*.62,Style.NAVY if next else Style.GOLD)
+	if n in breaks: Style.icon(s,"globe",Vector2(mark-36,y+h*.5),h*.58,Style.NAVY if next else Color("8fd0ff"))
 	if n<=3 or n in [12,13,14]: Style.icon(s,"transfer",Vector2(mark+36,y+h*.5),h*.62,Style.NAVY if next else Color(LIME,.75))
 	if next:
 		Style.text(s,"NEXT",Rect2(690,y,126,h),px+4,ink,true,Style.RIGHT)
@@ -876,15 +885,18 @@ func _country(a,c,p):
 		Style.text(s,p.nation.to_upper(),Rect2(26,632,380,50),44,WHITE,true))
 	var youth = c.youth.filter(func(r):return r.status=="Selected").size()
 	a.panel(542,214,1284,300,"International career","Senior" if p.age>=18 else "Under 18")
-	a.stats(570,286,1230,200,[["Senior caps",p.get("caps",0)],["Senior goals",p.get("international_goals",0)],["U18 matches",youth],["Selection bonus","+%.1f"%Cups.experience(c),Style.GOLD]],4)
-	a.panel(542,532,1284,232,"Getting picked")
+	a.stats(570,286,1230,200,[["Senior caps",p.get("caps",0)],["Senior goals",p.get("international_goals",0)],["U18 matches",youth],["World ranking",a.Nations.place(c,p.nation) if a.Youth.region(p.nation)!="" else "–",Style.GOLD]],4)
+	var Nations = a.Nations
+	var place = Nations.standing(c)
+	var team = {"GK":"goalkeepers","DEF":"defenders","MID":"midfielders","FWD":"forwards"}[place.kind]
+	a.panel(542,532,1284,232,"Getting picked","The best 23 of the country")
 	a.paint(542,592,1284,170,func(s):
 		for i in 3:
-			var ok = [p.age>=18,c.fitness>=60,c.skill+2*(c.form-6.5)+Cups.experience(c)>=69][i]
+			var ok = [not a.Academy.active(c),c.fitness>=60,place.rank<=place.places][i]
 			Style.check(s,Vector2(48,22+i*50),ok)
-			Style.text(s,["Aged 18 or over for the senior team","Fitness of 60 or more","Overall and form good enough for the squad"][i],Rect2(86,i*50,800,44),28,WHITE if ok else SOFT)
-			Style.text(s,["Age %d"%p.age,"Fitness %d"%c.fitness,"%.1f overall, %.1f form"%[c.skill,c.form]][i],Rect2(880,i*50,376,44),27,SOFT,false,Style.RIGHT))
-	a.button("Senior record",782,a.global_ui.international.bind(a,c.competition_key),542,633,130).mark = "globe"
+			Style.text(s,["Out of the academy","Fitness of 60 or more","One of the best %d %s of %s"%[place.places,team,p.nation]][i],Rect2(86,i*50,800,44),28,WHITE if ok else SOFT)
+			Style.text(s,["Age %d"%p.age,"Fitness %d"%c.fitness,"%s, needs about %d"%[a.home.ordinal(place.rank).to_lower(),place.need]][i],Rect2(880,i*50,376,44),27,SOFT,false,Style.RIGHT))
+	a.button("National team",782,a.nations_ui.show.bind(a),542,633,130).mark = "globe"
 	a.button("Under 18 record",782,a.global_ui.international.bind(a,c.competition_key,0,true),1193,633,130).mark = "star"
 
 func _milestones(a,c,p,page):
@@ -938,7 +950,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			Style.text(s,m.body,Rect2(138,66,1160,40),27,quiet)
@@ -969,6 +981,7 @@ func open_mail(a,m):
 	elif m.link=="Youth":
 		if m.id.contains("academy "): a.academy_ui.show(a)
 		else: a.youth_ui.show(a,"Talents" if m.id.contains("talent") else "Overview")
+	elif m.link=="Nations": a.nations_ui.show(a,"Record" if " record" in m.id or " ball" in m.id else "Country")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)

@@ -1,6 +1,17 @@
-# Known limitations in 0.23.1
+# Known limitations in 0.24.0
 
-- Youth internationals take place during the season next to club matches, not in the summer break, because a career has no days between seasons.
+- The summer has one match day every four days, and all tournaments run at the same time. Fitness does not drop from one match to the next, and there are no injuries or bans.
+- World Cup qualifying outside South America is one season with groups of four. The real formats are longer. There is no promotion or relegation between the tiers of the Nations Leagues, because the tiers follow the world ranking.
+- African, Asian and North American Nations Leagues are simplified. The Africa Cup of Nations is held in 2027, 2028 and then every four years, as announced. The Asian Cup and the Gold Cup keep their years but are always in summer.
+- The world ranking starts from an order written from general knowledge, not from official points.
+- Hosts are real for the World Cups of 2030 and 2034, the European Championships of 2028 and 2032, the Africa Cup of Nations and Asian Cup of 2027 and the Gold Cup. Later ones are drawn.
+- Record scorers are as of 25 December 2026. Goals that real players score in a career do not move the record.
+- Squads use the real players the game knows. Countries with few of them are filled with invented players. Small countries borrow names from a neighbour, Malta from Italy for example.
+- One player can only be called up by the country chosen at the start. There is no change of nationality.
+- Managers can follow national teams but not coach one.
+- Internationals have no interviews after the match.
+- The attendance is the number of supporters drawn in the stands times a factor for the size of the ground.
+- Youth internationals take place during the season next to club matches, not in the summer.
 - Youth World Cups follow the names U18 and U21 that were asked for. The real tournaments are for U17 and U20.
 - Four competitions are invented: the CAF and AFC Youth Champions League, the Riviera Youth Cup and the U21 Finalissima. The Under-21 League has one match against each club, every second round.
 - Youth teams abroad are invented, apart from young players the game knows. Their names are mixed from the names of real players of the country.
@@ -105,10 +116,10 @@
 
 - Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
-- National XIs fill missing positions with procedural players. Kits use original national colours. Selection is a simplified senior starter decision. No international bench. Youth internationals are friendlies only, with generated replacements for missing positions.
+- Kits of national teams use original designs in the national colours.
 - The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
 
-- Tournaments of national teams have eight teams every year. World Cup fields use previous continental champions plus preset entrants. National ratings use 72 for missing players. No official qualification rules for them. Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
+- Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
 
 - No native Windows, physical controller, listening or target-hardware benchmark was performed for this release. The unsigned x64 ZIP was checked using Linux Godot. Cloud software OpenGL lacks VSync. A previous Mobile trial fell back to OpenGL without VK_KHR_surface. Forward+ remains unverified.
 - Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Passes assume the receiver continues their current run. Changing direction after release can leave the ball behind. Pass targets are capped at 64 m. Automatic runner selection can differ from your intended target.

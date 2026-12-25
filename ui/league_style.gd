@@ -49,6 +49,9 @@ const CUPS = {
 	"U18 World Cup":"2a1236 5b2470 ffd96b ff5fa2 2","U21 World Cup":"0f1d44 1f3f8a ffd96b 3fc9ff 2","U18 European Championship":"0a1f4f 123f9a b6ff8a ff5a5a 1","U21 European Championship":"08243f 0c5688 9ff3ff ffb03a 1",
 	"U18 Copa América":"10264a 1f4a86 ffef8a 38c8ff 3","U21 Copa América":"132045 27408f a8f0ff ff4a5f 3","U18 Africa Cup of Nations":"0a2a18 0f6338 ffd94a ff5a3a 0","U21 Africa Cup of Nations":"2a1a08 6e4410 ffe27a 2fc46a 0",
 	"U18 Gold Cup":"1c1a2e 453e63 ffe58a ff9a3a 3","U21 Gold Cup":"221a10 5c4520 ffe58a 58b6ff 3","U18 Asian Cup":"2b1530 653072 ffd2f0 5ad0ff 1","U21 Asian Cup":"10243c 1f5478 bff5ff ff7a5a 1",
+	"UEFA Nations League":"10163a 28408c 9fe3ff ff4f8b 2","African Nations League":"12301a 1f6a37 ffd447 ff6b3a 0","AFC Nations League":"2a1230 6a2a62 ffd0ea 57d2ff 1","CONCACAF Nations League":"101f33 23507a ffcf5a 4fd6a0 3",
+	"World Cup qualifying, Europe":"1c1030 432a6b ffdb89 6fb4ff 1","World Cup qualifying, South America":"1c1a12 4c3f1e ffdb89 4fc3ff 3","World Cup qualifying, Africa":"1a1a0e 47401a ffdb89 47c46b 0","World Cup qualifying, Asia":"260f1c 5d2743 ffdb89 ff7a6a 1","World Cup qualifying, North America":"12182c 2f3a63 ffdb89 ff8f4a 3",
+	"European Championship qualifying":"0a1a48 103a86 acffda ff7a78 1","Africa Cup of Nations qualifying":"082016 0a4a37 ffce51 f0683a 0","International friendlies":"14202e 2c4560 d7f0ff 8bd17c 0",
 	"Olympic Football Tournament":"0b1f3f 154a8f ffffff ffc23a 2","Toulon Tournament":"0d1c45 1d3f96 ff8a8a ffffff 1","U21 Finalissima":"1a0f2c 47246e ffe9a8 b48aff 2"
 }
 

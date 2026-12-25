@@ -63,6 +63,7 @@ func _strip(a,index,open):
 	var tabs = _tabs(i,i==a.career.league_id)
 	for j in tabs.size(): items.append([tabs[j].to_upper(),210,show_panel.bind(a,index,j)])
 	items.append(["CUPS",170,cups.bind(a,keys[index])])
+	items.append(["NATIONS",200,a.nations_ui.show.bind(a)])
 	items.append(["YOUTH",180,a.youth_ui.show.bind(a)])
 	items.append(["PLAYER ARCHIVE",290,archive.bind(a)])
 	var strip = a.home.nav(a,items,open)
@@ -393,7 +394,7 @@ func international(a,league,page=0,youth=false):
 		lines.append(["S%d   R%02d"%[row.season,row.week],row.competition.replace("    ","  "),row.opponent,row.opponent,["Champions" if row.title else "Played" if row.get("played",false) else row.status,GOLD if row.title else LIME if picked else SOFT],row.goals if picked else "–",row.assists if picked else "–"])
 	if not lines.is_empty():
 		a.table(550,432,1258,[{"title":"ROUND","w":140,"tone":SOFT},{"title":"COMPETITION","w":380},{"kind":"flag","w":72},{"title":"OPPONENT","w":266},{"title":"STATUS","w":200,"fixed":true},{"title":"GOALS","w":100,"align":1},{"title":"ASSISTS","w":100,"align":1}],lines,62)
-	a.button("Cups",930,cups.bind(a,league),94,300,72)
+	a.button("National team",930,a.nations_ui.show.bind(a),94,300,72)
 	a.button("Senior record" if youth else "Under-18 record",930,international.bind(a,league,0,not youth),412,380,72)
 	if page>0: a.button("Newer",930,international.bind(a,league,page-1,youth),1190,310,72)
 	if rows.size()>(page+1)*7: a.button("Older",930,international.bind(a,league,page+1,youth),1516,310,72)

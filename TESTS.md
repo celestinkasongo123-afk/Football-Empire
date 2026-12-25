@@ -1,3 +1,12 @@
+# Verification for 0.24.0
+
+All 72 suites passed headlessly on the final code. New suites:
+
+- `nations`: nine years of the calendar for 123 countries. Nobody plays twice on a day, groups meet home and away, qualified teams and hosts are at the finals, no opponents from the same group in the first knockout round, points of the ranking change hands. Squads of 23 for every country, call-ups, first cap, captain, record, retirement, academy players, managers and older careers.
+- `summer`: the page, an own match, the bench, penalties in a final, the trophy, the cabinet and the way into the new season.
+
+The older suites for tournaments of eight teams still run, because careers finish seasons that had drawn them. Complete matches for the country were played to the last whistle from the start, from the bench and with extra time and penalties. Saves from 0.20 and 0.23 were opened with this version and one of this version with 0.23. An academy career saved in round 10 with 0.23 finished its season the old way and had qualifying and a summer in the next one. A round of the career took 335 ms on average against 324 ms in 0.23 on the test machine, a cloud computer with 4 cores.
+
 # Verification for 0.23.1
 
 All 70 suites passed headlessly on the final code. New suite `promotion`: a hat-trick against one goal, a poor match, the talk about minutes, youth cups on the way, the offer shown once, a goal in the trial with little trust, a good trial without a goal, and older careers that receive what their matches were worth exactly once. Eight simulated academy players in four positions got their offer after 6 to 7 rounds. Growth over two seasons is unchanged.

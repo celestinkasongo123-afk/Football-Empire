@@ -296,3 +296,14 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 
 - `Academy.impress()` moves form and trust after every match in the shirt of the academy or a youth team, `credit()` is the scale. `apps()` adds youth cup matches (`cup_apps`), `stood_out()` is the shortcut through the trial, `missing()` words what is left. History rows carry `trust` and `rating`.
 - `Academy.catch_up()` runs once when an older career is loaded (`record.fair` is missing). `main.gd::new_offer()` opens the contract once per season (`record.shown`).
+
+## 0.24.0 national teams
+
+- `career/nations.gd` draws and judges senior competitions. They are dictionaries of the same shape as those of `career/youth.gd` with `senior: true` and live in `legacy.nations[season][key]`, so older versions of the game ignore them. The engine in `youth.gd` (`_step`, `_play`, `book`, `fixture`) runs both and asks `nations.gd` for squads, roles, qualification, brackets and prizes.
+- `t.weeks` counts on after the last round of the season: `length + n` is day n of the summer. `Nations.summer(c)` is the open summer, found in week 1 of the next season before its draw. `next_day()` plays a day, `finish()` runs when the first round is simulated without waiting. `Nations.clock` marks news and mail of a summer day.
+- `ranking` in `legacy` holds the points by country. `rate()` moves them after every match.
+- `squad()` picks 23 by kind from all players of the career, from known players abroad (`registrations.nation`) and from invented ones. Results are cached with the week in `Youth.memo`.
+- `role()` returns `in`, `why` and `minutes`. With 30 minutes `Selection.enter()` starts the match in minute 60 with the starter's statistics kept in `replaced`.
+- `ui/nations.gd` extends `ui/youth.gd`. `ui/summer.gd` is the page of the summer and opens once by itself (`legacy.summer_seen`).
+- `career/names.gd` gives invented players of real leagues a passport and a name mixed from real first and family names. Family names the commentators can say are preferred, full names of real players are avoided.
+- `career/cups.gd` keeps the old national tournaments for seasons that have drawn them (`c.cups[season]`).

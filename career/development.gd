@@ -83,6 +83,7 @@ static func age_squads(c) -> void:
 					"name": c.FIRST[c.rng.randi() % c.FIRST.size()] + " " + c.LAST[c.rng.randi() % c.LAST.size()],
 					"rating":c.rng.randi_range(58, 72)})
 				initialize(p, c.next_id, false)
+				preload("res://career/names.gd").settle(p,c.competition_key)
 				c.next_id += 1
 			else:
 				var growth: int = c.rng.randi_range(-1, 2)

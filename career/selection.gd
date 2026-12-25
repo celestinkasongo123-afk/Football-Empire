@@ -101,11 +101,12 @@ static func plan(c) -> Dictionary:
 
 # Seed the match before the user enters. Only the original XI can contribute
 # to this period. Store the outgoing player's own record beside the entrant.
-static func enter(c, game, decision: Dictionary) -> void:
+static func enter(c, game, decision: Dictionary, starter := {}, gap = null) -> void:
 	if decision.role != "Substitute" or decision.minutes <= 0:
 		return
 	var elapsed: int = 90 - decision.minutes
-	var starter: Dictionary = c.squad()[decision.reserve]
+	# National teams say who made way and how much better one side is.
+	if starter.is_empty(): starter = c.squad()[decision.reserve]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = c.season*100000 + c.week*100 + c.club_id
 	var incoming: Dictionary = game.stats[9].duplicate()
@@ -118,7 +119,7 @@ static func enter(c, game, decision: Dictionary) -> void:
 		game.time_on_ball[i/11] += line.possession
 		if i != 9:
 			game.energy[i] = maxf(0.45,game.energy[i] - elapsed*0.003)
-	var edge: float = (c._strength(c.club_id) - c._strength(c.opponent_id()) + (starter.rating - c.skill)/11.0)*0.003
+	var edge: float = (c._strength(c.club_id) - c._strength(c.opponent_id()) + (starter.rating - c.skill)/11.0 if gap == null else gap)*0.003
 	for minute in range(1,elapsed+1):
 		if rng.randf() > 0.16:
 			continue
@@ -155,7 +156,7 @@ static func enter(c, game, decision: Dictionary) -> void:
 	game.stats[9].profile = starter.duplicate()
 	incoming.replaced = game.stats[9]
 	incoming.reserve = 9
-	incoming.outgoing = decision.reserve
+	incoming.outgoing = decision.get("reserve",9)
 	incoming.minutes = decision.minutes
 	game.stats[9] = incoming
 	game.record_event("substitution",9)

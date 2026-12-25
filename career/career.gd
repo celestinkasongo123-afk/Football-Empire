@@ -494,6 +494,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Contract.update(self)
 	Inbox.update(self)
 	preload("res://career/youth.gd").letters(self)
+	preload("res://career/nations.gd").letters(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()

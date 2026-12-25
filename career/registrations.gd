@@ -151,6 +151,9 @@ static func _become(p,card):
 	grade(p,card)
 
 static func apply(c):
+	# Everybody else gets a passport and a name that go with the league.
+	for n in c.rosters.size():
+		for p in c.rosters[n]: if c.mode!="player" or p.id!=10: preload("res://career/names.gd").settle(p,c.competition_key)
 	for n in c.rosters.size():
 		var own = c.mode=="player" and n==c.club_id
 		var real = plan(c.registrations[n],own)

@@ -276,6 +276,8 @@ const SUBTABS = [["A","Select"],["LB+RB","Switch tab"],["B","Back"]]
 
 ## Match the hub offers next: a youth call-up, then the academy, then the club.
 func next_match(a,c) -> Dictionary:
+	var summer = a.Nations.today(c)
+	if not summer.is_empty(): return summer
 	var youth = Cups.youth_call(c)
 	if not youth.is_empty(): return youth
 	# Youth cups and tournaments come before the league match of the round.
@@ -294,10 +296,16 @@ func cup_action(a,c):
 	for key in [c.competition_key,"Champions League"]:
 		if not Cups.fixture(c,key).is_empty():
 			return ["PLAY CUP MATCH","Knockout tie","trophy",a.global_ui.cups.bind(a,c.competition_key,c.season,key)]
+	if a.summer_ui.wanted(c) and not a.Nations.summer(c).is_empty(): return ["NATIONAL TEAM",c.squad()[9].nation,"globe",a.nations_ui.show.bind(a)]
 	if c.mode=="player":
 		for key in Cups.NATIONAL:
 			if not Cups.fixture(c,key).is_empty():
 				return ["INTERNATIONAL","National team","globe",a.global_ui.cups.bind(a,c.competition_key,c.season,key)]
+	# The country, when its next match is close and the player is called up.
+	if c.mode=="player" and a.Nations.role(c)["in"]:
+		for t in a.Nations.edition(c).values():
+			var up = a.Youth.upcoming(c,t)
+			if not up.is_empty() and up.week-c.week in [0,1]: return ["NATIONAL TEAM","%s, %s"%[up.other if up.other!="" else up.stage,"now" if up.week==c.week else "next round"],"globe",a.nations_ui.show.bind(a)]
 	# Otherwise the next cup match of the club.
 	var best = {}
 	for t in Tour.edition(c).values():
@@ -348,7 +356,13 @@ func dashboard(a,tab="Central"):
 	play.anchor = .62
 	play.accessibility_name = "Next match, "+youth.get("country",c.club)+" against "+youth.get("opponent",c.opponent())
 	play.content = _fixture.bind(a,c,decision,youth)
-	if free:
+	var summer = a.Nations.summer(c) if a.summer_ui.wanted(c) else {}
+	if not summer.is_empty() and youth.is_empty():
+		play.pressed.disconnect(a.start_game.bind(c.mode,true,youth))
+		play.pressed.connect(a.summer_ui.open.bind(a))
+		play.accessibility_name = "The summer, day %d"%summer.day
+		play.content = _summer.bind(a,c,summer)
+	elif free and not youth.get("senior",false):
 		play.pressed.disconnect(a.start_game.bind(c.mode,true,youth))
 		play.pressed.connect(a.club_ui.transfers.bind(a) if c.offers.size() else a.simulate)
 		play.accessibility_name = "Without a club, %d offers"%c.offers.size()
@@ -398,6 +412,7 @@ func dashboard(a,tab="Central"):
 		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics] if not player else ["LIFE",_life_note(c),"heart",a.life_ui.open.bind(a)],
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
 		cup]
+	if not summer.is_empty(): actions[0] = ["SUMMER","Day %d of the tournaments"%summer.day,"forward",a.summer_ui.open.bind(a)]
 	if in_academy: actions[1] = ["FIXTURES","Under 18, round %d"%c.week,"calendar",a.academy_ui.calendar.bind(a)]
 	if player and c.squad()[9].has("uid"): actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]
 	if free: actions = a.contract_ui.actions(a,c)+actions.slice(4)
@@ -493,6 +508,7 @@ func _cup_night(s,active,a,c,decision,f):
 	var glow: Color = look.get("accent",LIME)
 	Style.fade(s,Rect2(0,0,770,300),Color(look.get("base",Color("04102a")),.86),Color(look.get("panel",Color("04102a")),.55),true)
 	Style.text(s,f.key.to_upper(),Rect2(34,18,440,40),36,glow,true)
+	var minutes = f.get("minutes",90)
 	var where = "" if f.has("country") else "NEUTRAL GROUND" if f.final else "AWAY" if f.away else "HOME"
 	var leg = ["","   •   FIRST LEG","   •   SECOND LEG"][f.leg]
 	Style.text(s,f.stage.to_upper()+leg+("   •   "+where if where!="" else ""),Rect2(330,22,406,34),25,WHITE,false,Style.RIGHT)
@@ -510,6 +526,8 @@ func _cup_night(s,active,a,c,decision,f):
 	if f.leg==2:
 		var sum = [f.carry[1],f.carry[0]] if f.away else f.carry
 		Style.text(s,"%d – %d from the first leg"%sum,Rect2(185,266,400,28),25,SOFT,false,Style.CENTRE)
+	elif f.get("summer",false): Style.text(s,"%s   •   %s"%[f.arena,"You start" if minutes==90 else "You come on for the last %d minutes"%minutes],Rect2(135,266,500,28),23,SOFT,false,Style.CENTRE)
+	elif minutes<90: Style.text(s,"You come on for the last %d minutes"%minutes,Rect2(185,266,400,28),23,SOFT,false,Style.CENTRE)
 	else: Style.text(s,("The academy match of round %d follows" if a.Academy.active(c) else "The league match of round %d follows")%c.week,Rect2(185,266,400,28),23,SOFT,false,Style.CENTRE)
 	var bar = Rect2(0,316,770,88)
 	var ink = NAVY
@@ -517,6 +535,26 @@ func _cup_night(s,active,a,c,decision,f):
 	else: ink = Style.action(s,bar,40)
 	Style.text(s,"PLAY THE FINAL" if f.final and f.has("young") else "PLAY FOR %s"%f.country.to_upper() if f.has("country") else "PLAY YOUTH MATCH" if f.has("young") else "COME ON AS SUB" if decision.role=="Substitute" else "PLAY CUP FINAL" if f.final else "PLAY CUP MATCH",Rect2(34,322,430,76),54,ink,true)
 	Style.icon(s,"trophy",Vector2(664,360),52,ink)
+	Style.chevron(s,Vector2(730,356),13,ink,4.5)
+
+## The large tile while national teams play their tournaments.
+func _summer(s,_ink,active,a,c,now):
+	Style.fade(s,Rect2(0,0,770,300),Style.blue("04102ac8"),Style.blue("04102a60"),true)
+	Style.text(s,"THE SUMMER OF %d"%a.Nations.year(now.season),Rect2(34,20,440,46),42,LIME,true)
+	Style.text(s,"DAY %d"%now.day,Rect2(480,26,256,34),28,WHITE,true,Style.RIGHT)
+	for i in mini(4,now.open.size()):
+		var t = now.open[i]
+		var tone = Color(a.LeagueStyle.CUPS.get(t.key,"0 0 ffd35c 0 0").split(" ")[2])
+		Style.slab(s,Rect2(28,78+i*54,714,48),Color(tone,.24),Color(tone,.05),12)
+		Style.icon(s,"trophy",Vector2(60,102+i*54),30,tone)
+		Style.text(s,t.name,Rect2(92,78+i*54,380,48),28,WHITE)
+		Style.text(s,a.Youth.stage(t,t.done),Rect2(470,78+i*54,256,48),23,SOFT,false,Style.RIGHT)
+	var bar = Rect2(0,316,770,88)
+	var ink = NAVY
+	if active: Style.slab(s,bar,Style.HOT,Style.WARM,40)
+	else: ink = Style.action(s,bar,40)
+	Style.text(s,"FOLLOW THE TOURNAMENTS",Rect2(34,322,560,76),54,ink,true)
+	Style.icon(s,"globe",Vector2(664,360),52,ink)
 	Style.chevron(s,Vector2(730,356),13,ink,4.5)
 
 func _fixture(s,_ink,active,a,c,decision,youth):

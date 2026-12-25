@@ -18,6 +18,7 @@ func run():
 			shirts.append(kit.shirt)
 	c.begin("player",12,c.Universe.lists[12].find("be.rsc-anderlecht"))
 	c.set_origin(2,"Right","DR Congo","ST")
+	c.cups[c.season] = {}	# a season with the tournaments of versions before 0.24.0
 	c.customize("Junior",1,1,1,1)
 	for i in 5: c.simulate()
 	var club = c.squad().duplicate(true)

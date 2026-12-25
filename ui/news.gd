@@ -7,7 +7,7 @@ const Pictures = preload("res://ui/pictures.gd")
 const Newsroom = preload("res://career/newsroom.gd")
 const Album = preload("res://career/album.gd")
 const Feed = preload("res://career/feed.gd")
-const TABS = ["Top stories","Club","Youth","League","World","Album"]
+const TABS = ["Top stories","Club","Country","Youth","League","World","Album"]
 const LEAGUE = ["result","boot","table","run","crisis","kid","transfer","preview","ground","interest"]
 const WORLD = ["world_goals","world_champion","world_mark","world_run","europe","called"]
 const PER_PAGE = 8
@@ -30,6 +30,8 @@ func stories(a, tab: String) -> Array:
 		var kind: String = Newsroom.read(c,item).kind
 		if tab == "Youth": return is_young(kind)
 		if is_young(kind): return tab == "World" and kind in ["youth_world","talent"]
+		if tab == "Country": return kind.begins_with("nation") or kind == "called"
+		if kind.begins_with("nation"): return tab == "World" and kind == "nation_world"
 		return tab == "League" and kind in LEAGUE or tab == "World" and kind in WORLD or tab == "Club" and kind not in LEAGUE and kind not in WORLD)
 
 static func is_young(kind: String) -> bool: return kind.begins_with("youth") or kind == "talent"
@@ -49,7 +51,7 @@ func _ranked(c, rows: Array) -> Array:
 		var fresh: int = item.season*100+item.week
 		var value := fresh*100
 		if now-fresh <= 1: value = now*100
-		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38}.get(kind,20)
+		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"nation_title":70,"nation_record":62,"nation_ball":61,"nation_debut":56,"nation_captain":50,"nation_farewell":50,"nation_caps":44,"nation_call":47,"nation_chase":42,"nation_next":43,"nation_out":43,"nation_match":39,"nation_world":37,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38}.get(kind,20)
 		if item.has("photo"): value += 8
 		return value
 	var order := {}
@@ -64,7 +66,7 @@ func open(a, tab := "Top stories", page := 0) -> void:
 	lead = null
 	from = [tab,page]
 	a.home.base(a,true)
-	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),280 if t == TABS[0] else 210,open.bind(a,t)]),tab.to_upper())
+	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),270 if t == TABS[0] else 200,open.bind(a,t)]),tab.to_upper())
 	a.home.footer(a,"",false,a.home.SUBTABS,1022)
 	a.first = strip[TABS.find(tab)]
 	if tab == "Album":
@@ -95,7 +97,7 @@ func card(a, item: Dictionary, area: Rect2, shape: String, go: Callable):
 	var c = a.career
 	var art := Newsroom.article(c,item)
 	var spec: Dictionary = Pictures.of(a,item)[0]
-	var when := "Round %d"%item.week if item.season == c.season else "Season %d"%item.season
+	var when := "Summer %d"%(2025+item.season) if item.get("day",0) > 0 else "Round %d"%item.week if item.season == c.season else "Season %d"%item.season
 	var b = a.button(art.title,area.position.y,go,area.position.x,area.size.x,area.size.y)
 	b.bare = true
 	b.accessibility_name = art.title
@@ -164,7 +166,7 @@ func read(a, rows: Array, index: int, shown := 0) -> void:
 		a.desk.developed.connect(b.queue_redraw.unbind(1))
 	_reaction(a,c,item,art,0,94,832 if views.size() > 1 else 726)
 	_reaction(a,c,item,art,1,628,832 if views.size() > 1 else 726)
-	var when := "Round %d, %d–%02d"%[item.week,2025+item.season,(2026+item.season)%100]
+	var when := "Round %d, %d–%02d"%[item.week,2025+item.season,(2026+item.season)%100] if item.get("day",0) == 0 else preload("res://career/nations.gd").date(item.season-1,item.day)
 	a.paint(1190,130,636,782,func(s):
 		_kicker(s,art.kicker,Vector2(0,0),24)
 		var y := 48.0+Style.banner(s,art.title,Rect2(0,48,636,236),64,WHITE,4)+14

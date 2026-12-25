@@ -1,5 +1,8 @@
-# Football Empire 0.23.1
+# Football Empire 0.24.0
 
+- International football for 123 countries: Nations Leagues, qualifying, friendlies and a world ranking during the season.
+- A playable summer between seasons with World Cup, European Championship, Copa América, Africa Cup of Nations, Asian Cup and Gold Cup.
+- Squads of 23 with call-ups by position, starts and the bench, caps, captaincy, retirement and the real record scorer of each country to chase.
 - Eight youth competitions for clubs from the national youth cup to the UEFA Youth League, and an Under-21 League between academy and first team.
 - Fifteen tournaments of U18, U21 and U23 national teams with groups, play-offs, qualification, call-ups, youth caps and prizes for 123 countries.
 - An academy that is a world of its own: mail, hub, fixtures and news without the first team.

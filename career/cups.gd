@@ -48,8 +48,12 @@ static func advance(c):
 	Tournaments.advance(c)
 	if c.mode=="player" and c.week in [3,9,15]: youth_fixture(c)
 	preload("res://career/youth.gd").advance(c)
-	if c.week<5: return
-	if not c.cups.has(c.season): c.cups[c.season] = draw(c)
+	# Tournaments of national teams are in nations.gd since 0.24.0. Seasons that had
+	# drawn them before finish the old ones.
+	if not c.cups.has(c.season): return
+	if c.cups[c.season].is_empty():
+		if c.week<5: return
+		c.cups[c.season] = draw(c)
 	for key in c.cups[c.season]:
 		var cup = c.cups[c.season][key]
 		var offset = 2 if key=="World Cup" else 0
@@ -142,6 +146,7 @@ static func record(c):
 	for year in c.cups:
 		for key in NATIONAL:
 			rows.append_array(c.cups[year].get(key,{}).get("internationals",[]))
+	rows.append_array(preload("res://career/nations.gd").rows(c))
 	rows.sort_custom(func(a,b):return a.season>b.season if a.season!=b.season else a.week>b.week)
 	return rows
 

@@ -20,6 +20,7 @@ static func intake(c):
 		var p={"name":c.FIRST[rng.randi()%c.FIRST.size()]+" "+c.LAST[rng.randi()%c.LAST.size()],
 			"position":c.ROLES[i],"number":i+1,"age":rng.randi_range(20,31),"rating":rng.randi_range(65,78)}
 		c.Development.initialize(p,c.next_id,false)
+		preload("res://career/names.gd").settle(p,c.competition_key)
 		c.next_id+=1
 		release(c,p,-1)
 

@@ -176,7 +176,7 @@ func story(a) -> Dictionary:
 		var gap = c._strength(c.club_id)-c._strength(c.opponent_id())
 		if absf(gap)>=6.5: out.outsider = 0 if gap<0 else 1
 	elif round_label(a)=="FINAL": out.stakes = "final"
-	elif a.cup_fixture.has("country") and not a.cup_fixture.has("young"): out.stakes = "international"
+	elif a.cup_fixture.has("country") and (not a.cup_fixture.has("young") or a.cup_fixture.get("senior",false)): out.stakes = "international"
 	elif a.cup_fixture.get("stage","").begins_with("Matchday") or a.cup_fixture.get("stage","").begins_with("Group"): out.stakes = "group"
 	elif not a.cup_fixture.get("academy",false): out.stakes = "knockout"
 	if a.cup_fixture.has("tour"):
@@ -228,7 +228,9 @@ func preview(a):
 	_frame(a)
 	var stadium = g.get_child(0)
 	var evening = stadium.WEATHER[a.options.weather]
-	var crowd = stadium.attendance
+	# The stands show one supporter for several seats of a real ground.
+	var ground = g.get_meta("ground_profile",{})
+	var crowd = roundi(stadium.attendance*{3:1.6,4:5.4,7:.1}.get(int(ground.get("style",1)),2.7))
 	var place = stadium.venue_name
 	a.paint(0,0,1920,1080,func(s):
 		Style.fade(s,Rect2(0,0,1920,250),Color(Style.blue("030c22d8"),.97),Style.blue("030c2200"),true)
@@ -721,7 +723,10 @@ func _outcomes(a):
 		reward = "OFFER READY" if a.Academy.ready(a.career) else "%+d TRUST   FORM %.1f"%[line.get("trust",0),a.career.form]
 	elif a.cup_fixture.has("young"):
 		var p = a.career.squad()[9]
-		if a.cup_fixture.has("country"):
+		if a.cup_fixture.get("senior",false):
+			var mark = a.Nations.record_of(p.nation)
+			facts = [["Caps",p.get("caps",0),0],["Goals",p.get("international_goals",0),mark[1] if mark.size() else 0]]
+		elif a.cup_fixture.has("country"):
 			var caps = p.get("youth_caps",{}).get(a.cup_fixture.age,[0,0,0])
 			facts = [["U%d caps"%a.cup_fixture.age,caps[0],0],["U%d goals"%a.cup_fixture.age,caps[1],0]]
 		else:

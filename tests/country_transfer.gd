@@ -7,6 +7,7 @@ func _initialize():
 	var i = U.ids.find("es.1")
 	c.begin("player",i,U.lists[i].find("es.real-madrid-cf"),false)
 	assert(preload("res://career/registrations.gd").take_over(c,8))
+	c.cups[c.season] = {}	# a season with the tournaments of versions before 0.24.0
 	c.simulate()
 	var moved = false
 	for key in ["de.1","it.1","fr.1","en.1"]:

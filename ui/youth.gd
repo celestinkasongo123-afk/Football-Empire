@@ -10,6 +10,9 @@ var nations := false
 func _init() -> void:
 	Tour = Youth
 
+## The name of the page for the way back. ui/nations.gd has another.
+var room := "youth"
+
 func _strip(a, tab: String) -> void:
 	var strip = a.home.nav(a,PAGES.map(func(p): return [p.to_upper(),220,show.bind(a,p)]),tab.to_upper())
 	a.first = strip[PAGES.find(tab)]
@@ -125,7 +128,7 @@ func open(a, place: String, season := 0, what := "", tab := "", day := -1):
 	league = place
 	year = c.season if season==0 else season
 	if what!="": nations = Youth.NATIONS.has(what)
-	var now: Dictionary = Youth.edition(c,year)
+	var now: Dictionary = _edition(c,year)
 	var items = _items(now)
 	if what=="" or not now.has(what):
 		what = items[0] if items.size() else ""
@@ -139,18 +142,18 @@ func open(a, place: String, season := 0, what := "", tab := "", day := -1):
 	step = day
 	var views = _views(t)
 	if view not in views: view = _start(c,t) if not t.is_empty() else ""
-	a.clear("youth")
+	a.clear(room)
 	if key in a.LeagueStyle.CUPS: a.wear(a.LeagueStyle.tournament(key).merged({"title":t.get("name",key).to_upper()},true))
 	a.home.base(a,true)
 	a.home.footer(a,"",false,a.home.SUBTABS,1022)
 	_strip(a,"Nations" if nations else "Clubs")
 	_list(a,c,nations)
-	a.panel(532,214,1294,734,t.get("name","Youth competitions"),"",GOLD)
-	var side = "%d–%02d%s"%[2025+year,(2026+year)%100,"   •   "+t.host if t.get("host","")!="" else "" if t.is_empty() else "   •   U%d"%t.age]
+	a.panel(532,214,1294,734,t.get("name","Competitions"),"",GOLD)
+	var side = "%d–%02d%s"%[2025+year,(2026+year)%100,"   •   "+t.get("place",t.host) if t.get("host","")!="" else "" if t.is_empty() or Youth.senior(t) else "   •   U%d"%t.age]
 	var from = 604+Style.measure(t.get("name","").to_upper(),32,true)
 	a.home.type(a,side,from,228,22,maxf(60,1146-from),SOFT)
 	if t.is_empty():
-		_empty(a,"The draws take place after round 1.")
+		_empty(a,_waiting(c))
 		return
 	for i in views.size():
 		var b = a.home.tile(a,1158+i*166,221,162,44,open.bind(a,league,year,key,views[i])) if views.size()==4 else a.home.tile(a,1324+i*166,221,162,44,open.bind(a,league,year,key,views[i]))
@@ -163,20 +166,24 @@ func open(a, place: String, season := 0, what := "", tab := "", day := -1):
 	match view:
 		"Table":
 			if not t.groups.is_empty(): _groups(a,c,t)
-			elif t.pre>0: _empty(a,"The groups are drawn after the play-offs in round %d."%t.weeks[0])
+			elif t.pre>0: _empty(a,"The groups are drawn after the play-offs%s."%(" in round %d"%t.weeks[0] if not Youth.senior(t) else ""))
 			else: _table(a,c,t)
 		"Matches": _matches(a,c,t)
 		"Knockout": a.paint(532,272,1294,676,_ladder.bind(c,t))
 		"Scorers": _scorers(a,c,t)
-	if year==c.season:
-		var f = Youth.fixture(c,key)
+	if year>=c.season-1:
+		var f = Youth.fixture(c,key,year)
 		if not f.is_empty(): _play(a,c,f)
+
+func _edition(c, season: int) -> Dictionary: return Youth.edition(c,season)
+
+func _waiting(_c) -> String: return "The draws take place after round 1."
 
 func _items(now: Dictionary) -> Array:
 	var order: Array = (Youth.NATIONS if nations else Youth.CLUBS).keys()
 	return order.filter(func(id): return now.has(id))
 
-func _name(what: String) -> String: return Youth.edition(app.career,year).get(what,{}).get("name",what)
+func _name(what: String) -> String: return _edition(app.career,year).get(what,{}).get("name",what)
 
 func _views(t: Dictionary) -> Array:
 	if t.is_empty(): return []
@@ -192,20 +199,22 @@ func _start(c, t: Dictionary) -> String:
 	if t.rounds.is_empty(): return "Matches" if t.pre>0 and t.done<t.pre else "Table"
 	return "Knockout" if t.rounds.back().ties.size()<=8 else "Matches"
 
+func _list_title() -> String: return "Nations" if nations else "Clubs"
+
 func _list(a, c, _national: bool):
-	a.panel(94,214,420,734,"Nations" if nations else "Clubs","%d"%_items(Youth.edition(c,year)).size())
-	var items = _items(Youth.edition(c,year))
+	var items = _items(_edition(c,year))
+	a.panel(94,214,420,734,_list_title(),"%d"%items.size())
 	var h = minf(56,530.0/maxf(1,items.size()))
 	for i in items.size():
 		var id = items[i]
-		var t: Dictionary = Youth.edition(c,year)[id]
+		var t: Dictionary = _edition(c,year)[id]
 		var me = Youth.mine(c,t)
 		var inside = me!="" and me in t.clubs
 		var tone = Color(a.LeagueStyle.CUPS.get(id,"0 0 ffd35c 0 0").split(" ")[2])
 		var b = a.row(t.name,108,274+i*(h+4),392,h,open.bind(a,league,year,id),func(s,ink,active):
 			Style.icon(s,"globe" if nations else "trophy",Vector2(34,h*.5),27,ink if active else tone)
 			Style.text(s,t.name,Rect2(62,0,286,h),24,ink)
-			if t.winner!="": _badge(s,c,t.winner,Rect2(350,h*.5-15,32,30))
+			if t.winner!="" and t.winner!="–": _badge(s,c,t.winner,Rect2(350,h*.5-15,32,30))
 			elif inside:
 				var on = Youth.alive(t,me)
 				s.draw_circle(Vector2(366,h*.5),8,(Style.NAVY if active else LIME) if on else Color(ink,.35),true,-1,true))
@@ -249,7 +258,7 @@ func _groups(a, c, t: Dictionary):
 			var rows = Youth.table(t,g)
 			var h = minf(56,(tall-54)/rows.size())
 			var small = across==4
-			Style.text(s,"GROUP "+"ABCDEFGH"[g],Rect2(x+6,y,200,36),30,GOLD,true)
+			Style.text(s,_group_name(t,g),Rect2(x+6,y,200,36),30,GOLD,true)
 			for item in ([["P",196],["GD",226],["PTS",262]] if small else [["P",356],["GD",430],["PTS",520]]): Style.text(s,item[0],Rect2(x+item[1],y+8,40 if small else 70,28),17 if small else 21,Style.MUTE,false,Style.CENTRE)
 			for i in rows.size():
 				var r = rows[i]
@@ -258,12 +267,16 @@ func _groups(a, c, t: Dictionary):
 				var w = wide-22
 				if mine: Style.fade(s,Rect2(x,top,w,h-3),Color(LIME,.34),Color(LIME,.05))
 				elif i%2==0: s.draw_rect(Rect2(x,top,w,h-3),Color("ffffff0b"))
-				s.draw_rect(Rect2(x,top,5,h-3),LIME if i<2 else Color(Style.MUTE,.5))
+				s.draw_rect(Rect2(x,top,5,h-3),_tone(t,g,i,r.club))
 				_badge(s,c,r.club,Rect2(x+10,top+4,40 if small else 46,h-10))
 				Style.text(s,Youth.club(c,r.club),Rect2(x+(54 if small else 68),top,146 if small else 284,h-3),22 if small else 27,LIME if mine else WHITE)
 				for item in ([[r.played,196],["%+d"%r.gd if r.gd else "0",226]] if small else [[r.played,356],["%+d"%r.gd if r.gd else "0",430]]): Style.text(s,item[0],Rect2(x+item[1],top,40 if small else 70,h-3),20 if small else 26,SOFT,false,Style.CENTRE)
 				Style.text(s,r.pts,Rect2(x+(262 if small else 520),top,40 if small else 70,h-3),28 if small else 36,LIME if mine else WHITE,true,Style.CENTRE)
-		Style.text(s,"The first two of each group reach the knockout rounds.",Rect2(28,634,900,34),23,SOFT))
+		Style.text(s,_legend(t),Rect2(28,634,1230,34),23,SOFT))
+
+func _group_name(_t: Dictionary, g: int) -> String: return "GROUP "+"ABCDEFGHIJKL"[g]
+func _tone(_t: Dictionary, _g: int, i: int, _club: String) -> Color: return LIME if i<2 else Color(Style.MUTE,.5)
+func _legend(_t: Dictionary) -> String: return "The first two of each group reach the knockout rounds."
 
 func _scorers(a, c, t: Dictionary):
 	var rows = Youth.scorers(t,10)
@@ -352,13 +365,18 @@ func _talents(a, c, page: int):
 
 func _record(a, c, page: int):
 	var rows: Array = Youth.record(c).filter(func(l): return l.appeared) if c.mode=="player" else []
-	var won: Array = Youth.honours(c)
-	a.panel(94,214,540,698,"Youth honours","%d"%won.size(),GOLD)
-	a.paint(94,274,540,634,func(s):
+	_honours(a,c,Youth.honours(c,false),"Youth honours","Youth trophies and top scorer prizes will stand here and in your cabinet.",274)
+	_lines(a,c,rows,page,"Youth matches","Your first youth cup or international match will be listed here.")
+
+## Trophies and prizes on the left of a record page, from `top` downwards.
+func _honours(a, _c, won: Array, title: String, words: String, top: int):
+	a.panel(94,top-60,540,972-top,title,"%d"%won.size(),GOLD)
+	var room = (908-top)/68
+	a.paint(94,top,540,908-top,func(s):
 		if won.is_empty():
-			History.trophy(s,Vector2(270,190),1.05)
-			Style.prose(s,"Youth trophies and top scorer prizes will stand here and in your cabinet.",Rect2(60,390,420,110),26,SOFT,3)
-		for i in mini(9,won.size()):
+			History.trophy(s,Vector2(270,190 if room>6 else 120),1.05 if room>6 else .7)
+			Style.prose(s,words,Rect2(60,390 if room>6 else 250,420,110),26,SOFT,3)
+		for i in mini(room,won.size()):
 			var h = won[i]
 			var y = 4+i*68
 			Style.slab(s,Rect2(16,y,508,62),Color(GOLD,.16),Color(GOLD,.03),14)
@@ -366,18 +384,21 @@ func _record(a, c, page: int):
 			Style.text(s,h.name,Rect2(84,y+4,340,32),24,WHITE)
 			Style.text(s,"%s   •   %s"%[h.club,h.note],Rect2(84,y+33,340,24),18,SOFT)
 			Style.text(s,"%d–%02d"%[2025+h.season,(2026+h.season)%100],Rect2(420,y,92,62),22,SOFT,false,Style.RIGHT))
-	a.panel(652,214,1174,698,"Youth matches","%d matches, %d goals, %d assists"%[rows.size(),rows.reduce(func(sum,l): return sum+l.goals,0),rows.reduce(func(sum,l): return sum+l.assists,0)])
+
+## The matches of the player for a youth team or the country.
+func _lines(a, c, rows: Array, page: int, title: String, words: String):
+	a.panel(652,214,1174,698,title,"%d matches, %d goals, %d assists"%[rows.size(),rows.reduce(func(sum,l): return sum+l.goals,0),rows.reduce(func(sum,l): return sum+l.assists,0)])
 	var shown = rows.slice(page*10,(page+1)*10)
 	a.paint(652,272,1174,636,func(s):
-		if shown.is_empty(): Style.text(s,"Your first youth cup or international match will be listed here.",Rect2(40,260,1094,40),28,SOFT,false,Style.CENTRE)
+		if shown.is_empty(): Style.text(s,words,Rect2(40,260,1094,40),28,SOFT,false,Style.CENTRE)
 		for item in ([["ROUND",22],["COMPETITION",130],["OPPONENT",560],["SCORE",880],["G",976],["A",1026],["RATING",1070]] if shown.size() else []): Style.text(s,item[0],Rect2(item[1],2,200,28),19,Style.MUTE)
 		for i in shown.size():
 			var l = shown[i]
 			var y = 32+i*59
 			if i%2==0: s.draw_rect(Rect2(16,y,1142,56),Color("ffffff0b"))
-			Style.text(s,"S%d R%02d"%[l.season,l.week],Rect2(24,y,100,56),21,SOFT)
+			Style.text(s,_when(l),Rect2(24,y,100,56),21,SOFT)
 			Style.text(s,l.competition,Rect2(130,y+4,410,30),24,GOLD if l.title else WHITE)
-			Style.text(s,"%s   •   %s U%d"%[l.stage,l.club,l.age],Rect2(130,y+31,410,22),17,SOFT)
+			Style.text(s,l.stage if l.get("senior",false) else "%s   •   %s U%d"%[l.stage,l.club,l.age],Rect2(130,y+31,410,22),17,SOFT)
 			var id = l.opponent if l.nations else (c.Universe.keys[a.Newsroom.locate(c,l.opponent)] if a.Newsroom.locate(c,l.opponent)>=0 else "")
 			if id!="": _badge(s,c,id,Rect2(552,y+8,46,40))
 			Style.text(s,l.opponent,Rect2(610,y,220,56),23,WHITE)
@@ -388,3 +409,6 @@ func _record(a, c, page: int):
 			Style.rating(s,Rect2(1074,y+10,70,36),"%.1f"%l.rating,Style.score(l.rating),26))
 	if page>0: a.button("Newer",930,show.bind(a,"Record",page-1),1158,326,72)
 	if (page+1)*10<rows.size(): a.button("Older",930,show.bind(a,"Record",page+1),1500,326,72)
+
+## Round of a line, or the summer it was played in.
+func _when(l: Dictionary) -> String: return "S%d R%02d"%[l.season,l.week] if not l.get("summer",false) else "June %d"%(2026+l.season)

@@ -23,6 +23,7 @@ static func cohort(c,r):
 				"position":c.ROLES[i],"number":i+1,"rating":rng.randi_range(52,65)+quality,
 				"age":rng.randi_range(16,17) if old.is_empty() else 16}
 			c.Development.initialize(p,50000000+c.season*20000+c.kit_id(club)*20+i,false)
+			preload("res://career/names.gd").settle(p,c.competition_key)
 			if not old.is_empty() and old[club][i].age==16:
 				p = old[club][i]
 				p.age = 17

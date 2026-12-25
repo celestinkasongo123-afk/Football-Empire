@@ -102,6 +102,7 @@ func run():
 	assert(a.page=="hub" and K.season==1)
 	while c.season==1: c.simulate()
 	assert(c.legacy.news.any(func(row): return "unveil their new kits" in row.text))
+	c.legacy.summer_seen = c.season	# the summer has its own suite
 	a.hub()
 	assert(a.page=="launch" and K.season==2 and a.first.has_focus() and a.launch.models.size()==3)
 	await capture("launch")

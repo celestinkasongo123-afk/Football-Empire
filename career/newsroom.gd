@@ -45,6 +45,8 @@ static func _dice(item: Dictionary, extra := 0) -> RandomNumberGenerator:
 static func file(c, kind: String, text: String, x := {}, more := {}) -> Dictionary:
 	var news: Array = c.Legacy.ready(c).news
 	var item := {"season":c.season,"week":mini(c.week,c.rounds()),"text":text}
+	var day: int = preload("res://career/nations.gd").clock
+	if day > 0: item.day = day	# the summer between two seasons
 	if kind != "": item.kind = kind
 	if not x.is_empty(): item.x = x
 	item.merge(more)
@@ -111,7 +113,7 @@ static func article(c, item: Dictionary) -> Dictionary:
 	for rows in plan.body:
 		var line: String = pick.call(rows)
 		if line != "" and line != out.lead: out.body.append(line)
-	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
+	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and not facts.kind.begins_with("nation") and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
 	out.outlet = preload("res://career/feed.gd").MEDIA[rng.randi()%6]
 	out.writer = "Imogen Hale" if out.outlet == "Touchline Radio" else WRITERS[1+rng.randi()%(WRITERS.size()-1)]
 	return out
@@ -123,15 +125,19 @@ static func big(c, season: int, week: int) -> Dictionary:
 	var most := 0
 	for item in c.legacy.get("news",[]):
 		if item.season < season or item.season == season and item.week < week: break
-		if item.season != season or item.week != week or item.get("kind","") not in ["","derby_win","youth_title"]: continue
+		if item.season != season or item.week != week or item.get("kind","") not in ["","derby_win","youth_title","nation_title","nation_out","nation_next","nation_debut","nation_record","nation_ball"] or item.get("read",false): continue
 		var facts := read(c,item)
 		var ours: bool = facts.c == c.club and (c.mode == "manager" or facts.get("p",c.squad()[9].name) == c.squad()[9].name)
-		var worth: int = {"champion":100 if facts.c == c.club else 0,"cupwin":96,"cuplost":60,"youth_title":84,"hattrick":80 if ours else 0,"derby_win":56,"derby_goal":64,"debut":50 if ours else 0,"milestone":48 if ours else 0,"opener":44}.get(facts.kind,0)
+		# Stories of the country count when the player was there.
+		var ours_too := func(x: Dictionary) -> bool: return x.get("p","") == c.squad()[9].name
+		if facts.kind in ["nation_out","nation_title"] and not c.legacy.get("nations",{}).values().any(func(year): return year.values().any(func(t): return t.name == facts.get("t","") and t.lines.any(func(l): return l.appeared))): continue
+		var worth: int = {"champion":100 if facts.c == c.club else 0,"cupwin":96,"cuplost":60,"youth_title":84,"hattrick":80 if ours else 0,"nation_title":98,"nation_record":95,"nation_ball":88,"nation_debut":70 if ours_too.call(facts) else 0,"nation_out":54,"nation_next":0,"derby_win":56,"derby_goal":64,"debut":50 if ours else 0,"milestone":48 if ours else 0,"opener":44}.get(facts.kind,0)
 		if facts.kind == "streak" and ours and int(facts.n) >= 6: worth = 46
 		if facts.kind == "report_win" and int(facts.gf)-int(facts.ga) >= 5: worth = 40
 		if worth > most:
 			most = worth
 			best = item
+	if not best.is_empty() and best.get("day",0) > 0: best.read = true	# all days of a summer have the same round
 	return best
 
 static func shouted(item: Dictionary, facts: Dictionary) -> String:
@@ -188,7 +194,7 @@ static func illustrate(c, rows: Array, season: int, week: int) -> void:
 			continue
 		if item.has("photo"): continue
 		var facts := read(c,item)
-		var want: Array = {"hattrick":["joy","strike"],"opener":["joy","strike"],"milestone":["joy","strike"],"streak":["joy","strike"],"debut":["portrait","strike"],"derby_goal":["joy","strike"],"derby_win":["joy"],"cupnext":["joy"],"youth_title":["trophy","joy"],"youth_next":["joy","strike"],"youth_match":["joy","strike"],"youth_out":["sorrow","strike"],
+		var want: Array = {"hattrick":["joy","strike"],"opener":["joy","strike"],"milestone":["joy","strike"],"streak":["joy","strike"],"debut":["portrait","strike"],"derby_goal":["joy","strike"],"derby_win":["joy"],"cupnext":["joy"],"nation_title":["trophy","joy"],"nation_ball":["joy","portrait"],"nation_record":["joy","strike"],"nation_debut":["portrait","strike","joy"],"nation_next":["joy","strike"],"nation_match":["joy","strike"],"nation_out":["sorrow","strike"],"youth_title":["trophy","joy"],"youth_next":["joy","strike"],"youth_match":["joy","strike"],"youth_out":["sorrow","strike"],
 			"cupwin":["trophy"],"champion":["trophy"],"banned":["card"]}.get(facts.kind,[])
 		if facts.kind.begins_with("report"):
 			report = item
@@ -217,7 +223,7 @@ static func illustrate(c, rows: Array, season: int, week: int) -> void:
 static func crown(c, row: Dictionary, season: int, week: int) -> void:
 	for item in c.legacy.get("news",[]):
 		if item.season < season: break
-		if item.season == season and item.week == week and read(c,item).kind in ["cupwin","champion","youth_title"]:
+		if item.season == season and item.week == week and read(c,item).kind in ["cupwin","champion","youth_title","nation_title"]:
 			item.photo = row.file
 			return
 
@@ -463,4 +469,5 @@ static func squad_of(c, club: String) -> Array:
 	for key in c.world:
 		var n: int = c.Universe.groups[c.world[key].league_id].find(club)
 		if n >= 0: return c.world[key].rosters[n]
-	return []
+	var Youth = preload("res://career/youth.gd")
+	return Youth.side(c,{"nations":true,"age":99,"senior":true},club,false) if Youth.region(club) != "" else []

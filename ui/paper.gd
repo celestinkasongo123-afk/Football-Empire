@@ -73,7 +73,7 @@ func _front(s, a, c, item: Dictionary, art: Dictionary, outlet: String, shout: S
 	else:
 		Style.text(s,outlet.to_upper(),Rect2(30,26,840,96),84,hot,true,Style.CENTRE)
 		s.draw_rect(Rect2(28,122,844,4),hot)
-	Style.text(s,"%s"%c.match_date(clampi(item.week,1,c.rounds())),Rect2(32,136,300,26),20,GREY)
+	Style.text(s,"%s"%(c.match_date(clampi(item.week,1,c.rounds())) if item.get("day",0) == 0 else preload("res://career/nations.gd").date(item.season-1,item.day)),Rect2(32,136,300,26),20,GREY)
 	Style.text(s,"SPORT",Rect2(300,136,300,26),20,GREY,false,Style.CENTRE)
 	Style.text(s,"No. %d"%(4000+item.season*365+item.week*7),Rect2(568,136,300,26),20,GREY,false,Style.RIGHT)
 	s.draw_rect(Rect2(28,166,844,2),INK)

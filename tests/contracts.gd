@@ -93,6 +93,7 @@ func run():
 	pro = c.squad()[9]
 	var left = c.club_id
 	assert(c.match_plan().minutes==0 and c.match_plan().status=="Free agent")
+	c.legacy.summer_seen = 99	# the summer has its own suite
 	a.hub()
 	assert(a.page=="offer" and pro.unsigned.seen)
 	a.hub("Squad")

@@ -243,7 +243,7 @@ static func move(c,key,n):
 			c.legacy = {"lifetime":{}, "current":{}, "honours":[], "news":[], "records":{}, "start":c.season, "round":c.week}
 		c.legacy.lifetime[pro.id] = old.legacy.lifetime[pro.id].duplicate(true)
 	# Cups belong to the career, not to the league that was left.
-	for field in ["cups","salt","album","album_n","youth","talents"]:
+	for field in ["cups","salt","album","album_n","youth","talents","nations","ranking","ranking_from"]:
 		if old.legacy.has(field):
 			c.Legacy.ready(c)[field] = old.legacy[field]
 			old.legacy.erase(field)

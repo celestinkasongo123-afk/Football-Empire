@@ -19,10 +19,11 @@ static func send(c,key,title,body,link):
 		if key!="fit": return
 		link="Medical"
 	if not p.has("mail"): p.mail=[]
-	var id=str([c.season,c.week,c.competition_key,c.club_id,key])
+	var summer=preload("res://career/nations.gd").clock
+	var id=str([c.season,c.week,c.competition_key,c.club_id,key]+([summer] if summer>0 else []))
 	for m in p.mail:
 		if m.id==id: return
-	p.mail.push_front({"id":id,"date":"S%02d  R%02d"%[c.season,mini(c.week,c.rounds())],"title":title,"body":body,"link":link,"read":false})
+	p.mail.push_front({"id":id,"date":"S%02d  R%02d"%[c.season,mini(c.week,c.rounds())] if summer==0 else "Summer %d"%(2025+c.season),"title":title,"body":body,"link":link,"read":false})
 	if p.mail.size()>40: p.mail.pop_back()
 
 static func update(c):

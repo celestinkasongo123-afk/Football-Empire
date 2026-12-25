@@ -32,6 +32,7 @@ func run():
 	var c = a.career
 	c.begin("player",12,c.Universe.lists[12].find("be.rsc-anderlecht"))
 	c.set_origin(2,"Right","DR Congo","ST")
+	c.cups[c.season] = {}	# a season with the tournaments of versions before 0.24.0
 	for i in 5: c.simulate()
 	var key = "Africa Cup of Nations"
 	a.start_game("player",false,preload("res://career/cups.gd").fixture(c,key))

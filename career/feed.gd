@@ -17,6 +17,8 @@ const PICS := {
 	"rival.lost":["","fans_worry"],"rival.won":[""],
 	"press.goal":["match","stat"],"press.hattrick":["match"],"press.quiet":["* half stare","* half low"],"press.none":["ground"],"press.form":["stat"],"press.dry":["* half relief"],"press.table":["table"],"press.rumour":["train full dribble","* half stare"],
 	"press.trophy":["night half hug"],"press.captain":["tunnel half mean captain"],"press.score":["score2"],"press.europe":["fans_flags"],
+	"fan.nat.goal":["match","fans_flags","match"],"fan.nat.win":["fans_joy","fans_flags","fans_scarves","fans_smoke"],"fan.nat.loss":["fans_sad","","fans_worry"],"fan.nat.draw":["","fans_worry"],"fan.nat.on":["fans_joy","fans_flags","fans_smoke"],"fan.nat.out":["fans_sad","wet"],"fan.nat.title":["fans_smoke","fans_flags","fans_joy"],"fan.nat.debut":["match","fans_flags"],
+	"press.nat":["score"],"press.nat.goal":["match","score"],"press.nat.debut":["match"],"press.nat.title":["night half hoist"],"press.nat.record":["match"],
 	"club.win":["score"],"club.loss":["score"],"club.draw":["score"],"club.star":["star"],"club.trophy":["night half hoist"],"club.derby":["score"],"club.next":["next"],"club.train":["train full run+","train full dribble"],"club.shirt":["dressing"]
 }
 
@@ -57,6 +59,20 @@ const POSTS := {
 	"press.dry":["{k} matches without a goal for {P}. Patience, say the coaches.","What is missing from {P}'s game? Our analysis, tonight."],
 	"press.table":["{x} lead the way after {w} rounds. {c} are {n}.","The table after {w} rounds: {x} on top, {c} {n}."],
 	"press.rumour":["Clubs are asking about {P}. {c} are not answering the phone.","The window is open, and {P} is on more than one list."],
+	# the national team, {c} is the country here
+	"fan.nat.goal":["{p} scores for {c} and my whole street heard me.","A whole country has one favourite player tonight. {p}!","{p} in the shirt of {c}. Goosebumps, every time.","For ninety minutes nobody cares which club {p} plays for."],
+	"fan.nat.win":["{c}! {s}! I'm hoarse and I'm happy.","{s} against {o}. The flag stays on the balcony.","Everybody at work will be tired and smiling tomorrow. {c}!","My grandmother knows the offside rule now. That's what {c} does to people."],
+	"fan.nat.loss":["{s}. The whole country went quiet.","I'm not angry with {c}. I'm just going to sit here for a while.","{o} were better. There, I said it."],
+	"fan.nat.draw":["{s} against {o}. My nerves aren't made for this.","A draw. We take it, we move on. {c}!"],
+	"fan.nat.on":["WE'RE STILL IN THE {T}! I love everybody!","{c} are through. Cancel all my appointments.","Next round! I'm painting the car."],
+	"fan.nat.out":["Out of the {t}. I had believed this time. I always believe.","Heads up, {c}. You made us dream for a while.","Taking the flag down. Slowly."],
+	"fan.nat.title":["CHAMPIONS! {c}! I'm hugging a policeman!","I can tell my children where I was when {c} won the {t}.","{t} WINNERS. Us. Really us."],
+	"fan.nat.debut":["First cap for {p}. Remember this day.","{p} sang the anthem louder than anybody. I like that."],
+	"press.nat":["{t}: {c} {s} {o}.","{c} finish {s} against {o} in the {t}."],
+	"press.nat.goal":["{P} scores for {c}. {s} against {o} in the {t}.","{c} can rely on {P}: {s} against {o}. That makes {G} international goals."],
+	"press.nat.debut":["{P} makes a debut for {c} in the {t}. {s} against {o}."],
+	"press.nat.title":["{c} are champions. {P} lifts the trophy of the {t}."],
+	"press.nat.record":["History: {P} is the record scorer of {c} with {G} goals."],
 	"press.trophy":["{c} win the {t}. {P} has another medal for the drawer.","The {t} goes to {c}. A deserved one."],
 	"press.captain":["{P} leads {c} out as captain these days, and it shows."],
 	"press.score":["Result of the round: {x} {s2} {y}.","Nobody saw that coming: {x} {s2} {y}.","{x} {s2} {y}. We had to read it twice."],
@@ -194,13 +210,26 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 		if pair.size() and rng.randf() < .55: _say(c,life,"club.next",words.merged({"h":c.CLUBS[pair[0]],"v":c.CLUBS[pair[1]],"w":c.week+1},true),rng,.35)
 		elif rng.randf() < .5: _say(c,life,["club.train","club.shirt"][rng.randi()%2],words,rng,.3)
 
+## After a match for the country. `line` is the one that is kept in the record.
+static func nation(c, life: Dictionary, line: Dictionary, name: String, record: bool) -> void:
+	var p: Dictionary = c.squad()[9]
+	var rng := _dice(c,["nation",line.opponent,line.week])
+	var words := {"p":surname(p.name),"P":p.name,"S":surname(p.name).to_upper(),"c":p.nation,"nation":p.nation,"o":line.opponent,"s":"%d–%d"%[line.gf,line.ga],"g":line.goals,"a":line.assists,"r":"%.1f"%line.rating,"t":name,"T":name.to_upper(),"G":p.get("international_goals",0),"A":p.get("international_assists",0),"k":0}
+	var gap: int = line.gf-line.ga
+	var over: bool = line.get("over",false)
+	_say(c,life,"fan.nat.title" if line.get("title",false) else ("fan.nat.on" if line.won else "fan.nat.out") if over else "fan.nat.win" if gap > 0 else "fan.nat.draw" if gap == 0 else "fan.nat.loss",words,rng,.9 if over else .5)
+	if line.goals > 0: _say(c,life,"fan.nat.goal",words,rng,.7)
+	_say(c,life,"press.nat.title" if line.get("title",false) else "press.nat.debut" if p.caps == 1 else "press.nat.goal" if line.goals > 0 else "press.nat",words,rng,.5)
+	if p.caps == 1: _say(c,life,"fan.nat.debut",words,rng,.6)
+	if record: _say(c,life,"press.nat.record",words,rng,1.0)
+
 ## The picture of a post as a small dictionary, or {}.
 static func _pic(c, kind: String, words: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
 	var rows: Array = PICS.get(kind,[""])
 	var what: String = rows[rng.randi()%rows.size()]
 	match what:
 		"": return {}
-		"score": return {"k":"score","c":c.club,"o":words.o,"s":words.s,"t":words.t}
+		"score": return {"k":"score","c":words.get("nation",c.club),"o":words.o,"s":words.s,"t":words.t}
 		"score2": return {"k":"score","c":words.x,"o":words.y,"s":words.s2,"t":""}
 		"star": return {"k":"star","r":words.r,"g":words.g,"a":words.a}
 		"stat": return {"k":"stat","g":words.G,"a":words.A,"r":words.r,"n":words.k}
@@ -211,8 +240,8 @@ static func _pic(c, kind: String, words: Dictionary, rng: RandomNumberGenerator)
 			var list := []
 			for i in top.size(): if i < 4 or i == me and me >= 4 or i == 4 and me < 4: list.append([i+1,top[i].name,top[i].pts])
 			return {"k":"table","rows":list.slice(0,5)}
-		"match": return {"k":"match","s":"* half fists" if words.g > 0 else "* full run"}
-	return {"k":"scene","s":what}
+		"match": return {"k":"match","s":"* half fists" if words.g > 0 else "* full run"}.merged({"c":words.nation} if words.has("nation") else {})
+	return {"k":"scene","s":what,"c":words.nation} if words.has("nation") else {"k":"scene","s":what}
 
 ## Photographs of the match that was just played go to the posts that wait for one.
 static func illustrate(c, rows: Array, season: int, week: int) -> void:

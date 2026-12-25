@@ -10,6 +10,7 @@ func run():
 	c.Medical.level = 0.0 # Injuries have their own suite. This one needs him fit in round 6.
 	c.begin("player",12,c.Universe.lists[12].find("be.rsc-anderlecht"))
 	c.set_origin(2,"Right","DR Congo","ST")
+	c.cups[c.season] = {}	# a season with the tournaments of versions before 0.24.0
 	for i in 20: c.simulate()
 	assert(c.resume("player"))
 	var rows = Cup.record(c)
@@ -32,6 +33,7 @@ func run():
 		root.get_texture().get_image().save_png(path+"/international.png")
 	c.begin("player",0,0,false)
 	c.set_origin(0,"Right","DR Congo")
+	c.cups[c.season] = {}
 	for i in 6: c.simulate()
 	assert(Cup.record(c)[0].status=="Youth prospect")
 	for i in 9: c.simulate()
