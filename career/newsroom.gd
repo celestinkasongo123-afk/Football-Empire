@@ -113,7 +113,7 @@ static func article(c, item: Dictionary) -> Dictionary:
 	for rows in plan.body:
 		var line: String = pick.call(rows)
 		if line != "" and line != out.lead: out.body.append(line)
-	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and not facts.kind.begins_with("nation") and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
+	if out.lead != item.text and "•" not in item.text and not facts.kind.begins_with("youth") and not facts.kind.begins_with("nation") and not facts.kind.begins_with("gala") and not facts.kind.begins_with("mark") and facts.kind != "month" and facts.kind not in ["talent","report_win","report_draw","report_loss","result","table","boot","run","crisis","kid","preview","ground","fans","other"] and not facts.kind.begins_with("world") and item.text != facts.d: out.body.append(item.text)
 	out.outlet = preload("res://career/feed.gd").MEDIA[rng.randi()%6]
 	out.writer = "Imogen Hale" if out.outlet == "Touchline Radio" else WRITERS[1+rng.randi()%(WRITERS.size()-1)]
 	return out

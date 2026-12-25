@@ -413,6 +413,7 @@ func dashboard(a,tab="Central"):
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
 		cup]
 	if not summer.is_empty(): actions[0] = ["SUMMER","Day %d of the tournaments"%summer.day,"forward",a.summer_ui.open.bind(a)]
+	if player and a.Awards.tonight(c) and not in_academy: actions[1] = ["THE GALA","Tonight in %s"%a.Awards.edition(c,c.season-1).city,"star",a.gala_ui.open.bind(a)]
 	if in_academy: actions[1] = ["FIXTURES","Under 18, round %d"%c.week,"calendar",a.academy_ui.calendar.bind(a)]
 	if player and c.squad()[9].has("uid"): actions[4] = ["PLAYER FILE","Record and history","file",a.selection.biography.bind(a)]
 	if free: actions = a.contract_ui.actions(a,c)+actions.slice(4)

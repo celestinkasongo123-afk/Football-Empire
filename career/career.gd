@@ -5,6 +5,7 @@ const Pathway=preload("res://career/pathway.gd")
 const Contract=preload("res://career/contract.gd")
 const Medical=preload("res://career/medical.gd")
 const Life = preload("res://career/life.gd")
+const Awards = preload("res://career/awards.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -401,9 +402,10 @@ func simulate(academy_score:Array=[]) -> void:
 	var created := 0
 	if mode == "player":
 		# Playmakers create more goals, finishers score more, sprinters split the two.
-		var involvement := skill * clampf((trust + 150) / 205.0, 0.75, 1.18) / 175.0
+		var involvement := skill * clampf((trust + 150) / 205.0, 0.75, 1.18) / 200.0
 		involvement *= Development.goal_share(squad()[9].position)*match_plan().minutes/90.0
-		var scoring_share: float = [0.35, 0.65, 0.50][squad()[9].style]
+		# Strikers finish, midfielders set up, and a style of play moves it a little.
+		var scoring_share: float = {"ST":.68,"LW":.56,"RW":.56,"AM":.46}.get(squad()[9].position,.42) + [-.14,.12,0.0][squad()[9].style]
 		for i in scored:
 			var roll := rng.randf()
 			if roll < scoring_share * involvement:
@@ -476,6 +478,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
 		_improve((Development.lesson(minutes,personal,created,performance) + bonus) * (1.08 if Life.has(self,"coach") else 1.0))
+		Awards.count(self,personal,created,minutes)
 	else:
 		_improve(0.26 if home > away else 0.08)
 	_check_objective()
@@ -486,6 +489,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
 	preload("res://career/newsroom.gd").round_over(self)
+	Awards.advance(self)
 	if mode=="player" and week<rounds() and squad()[9].get("loan",{}).get("end",-1)==week:
 		Pathway.recall(self)
 	week += 1
@@ -499,6 +503,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Inbox.update(self)
 	preload("res://career/youth.gd").letters(self)
 	preload("res://career/nations.gd").letters(self)
+	Awards.dawn(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()

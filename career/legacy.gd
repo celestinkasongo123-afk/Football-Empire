@@ -222,6 +222,7 @@ static func finish(c):
 	store.honours.append(year)
 	var winner = year.awards[0][0]
 	_story(c,"%s win the league. %s takes Player of the Season for %s." % [champion,winner.name,winner.club])
+	preload("res://career/awards.gd").keep(c)
 	store.current = {}
 
 static func valid(store: Dictionary) -> bool:

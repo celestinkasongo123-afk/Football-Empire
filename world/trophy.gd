@@ -33,6 +33,7 @@ func build() -> void:
 		"nations": _urn()
 		"league": _crown_cup()
 		"award": _award()
+		"ball": _ball()
 		"boot": _boot()
 		"glove": _glove()
 		_: _loving_cup()
@@ -359,6 +360,51 @@ func _loving_cup() -> void:
 	_ribbons(Vector3(.205,.38,0),.28)
 
 ## Prizes for one player: a star on a slim column.
+## The great prize: a golden football of panels, held by five leaves on a
+## faceted rock. An original design.
+func _ball() -> void:
+	height = .36
+	grip = .10
+	var gold := _metal(Color("f4b93a"),.13)
+	var deep := _metal(Color("b97c1e"),.34)
+	# Rock in three broken rings.
+	var rock := lathe([Vector2(0,0),Vector2(.098,0),Vector2(.104,.012),Vector2(.092,.036),Vector2(.076,.052),Vector2(.054,.066),Vector2(.050,.094),Vector2(.030,.108),Vector2(0,.108)],9,true)
+	_add(rock,_metal(Color("c98f2c"),.42))
+	for k in 5:
+		var turn := Basis(Vector3.UP,k*TAU/5+.3)
+		var leaf := []
+		for i in 6:
+			var t := i/5.0
+			leaf.append(turn*Vector3(.026+.060*sin(t*PI*.62),.098+.092*t,0))
+		_add(tube(leaf,.0085,8,4,.2),gold)
+	var middle := Vector3(0,.232,0)
+	var ball := SphereMesh.new()
+	ball.radius = .092
+	ball.height = .184
+	ball.radial_segments = 48
+	ball.rings = 24
+	_add(ball,gold,Transform3D(Basis(),middle))
+	# Twelve pentagons and the seams that run between them.
+	var phi := (1.0+sqrt(5.0))*.5
+	var tops := []
+	for a in [-1.0,1.0]:
+		for b in [-phi,phi]:
+			tops.append_array([Vector3(0,a,b).normalized(),Vector3(a,b,0).normalized(),Vector3(b,0,a).normalized()])
+	for top: Vector3 in tops:
+		var side := top.cross(Vector3.UP if absf(top.y) < .9 else Vector3.RIGHT).normalized()
+		var patch := CylinderMesh.new()
+		patch.top_radius = .0285
+		patch.bottom_radius = .0300
+		patch.height = .006
+		patch.radial_segments = 5
+		patch.rings = 0
+		_add(patch,deep,Transform3D(Basis(side,top,side.cross(top)),middle+top*.0895))
+		for other: Vector3 in tops:
+			if top.dot(other) < .4 or top.dot(other) > .99 or str(top) > str(other): continue
+			var seam := []
+			for i in 7: seam.append(middle+top.slerp(other,lerpf(.27,.73,i/6.0))*.0925)
+			_add(tube(seam,.0016,6,2,0.0),deep)
+
 func _award() -> void:
 	height = .42
 	grip = .18

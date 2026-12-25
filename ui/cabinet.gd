@@ -22,11 +22,12 @@ static func collection(c) -> Array:
 			for i in year.awards.size():
 				if not year.awards[i].is_empty() and year.awards[i][0].id==c.squad()[9].id:
 					rows.append({"name":c.Legacy.PRIZES[i],"kind":PRIZE_KIND[i],"season":year.season,"club":year.awards[i][0].club,"note":"%s"%["%.1f points"%year.awards[i][0].value if i<2 else "%d %s"%[year.awards[i][0].value,["goals","assists","clean sheets"][i-2]]],"personal":true})
+	rows.append_array(preload("res://career/awards.gd").honours(c))
 	for row in rows:
 		var at := out.find_custom(func(item): return item.name==row.name)
 		if at<0: out.append({"name":row.name,"kind":row.kind,"rows":[row]})
 		else: out[at].rows.append(row)
-	const RANK := ["World Cup","Champions League","league","nations","Copa Libertadores","Europa League","CAF Champions League","AFC Champions League","cup","youth","award","boot","glove"]
+	const RANK := ["ball","World Cup","Champions League","league","nations","Copa Libertadores","Europa League","CAF Champions League","AFC Champions League","cup","youth","award","boot","glove"]
 	out.sort_custom(func(a,b): return RANK.find(a.kind)<RANK.find(b.kind) if a.kind!=b.kind else a.rows.size()>b.rows.size())
 	return out
 

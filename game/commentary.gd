@@ -142,6 +142,41 @@ static func ask(host: Node, words: String) -> float:
 		return at[2]*.001
 	return 0.0
 
+## A line outside of a match, with a name in it if there is one. Returns how long
+## it takes, or 0 when the name has never been recorded.
+static func recite(host: Node, event: String, who := "") -> float:
+	_load()
+	var word := key(who)
+	var fit := []
+	for row in index.get("lines",{}).get(event,[]):
+		var clips := []
+		for part in row.parts:
+			if not part is String: clips.append(part)
+			elif part == "p!" and index.loud.has(word): clips.append(index.loud[word])
+			elif part in ["p","p!"] and index.names.has(word): clips.append(index.names[word])
+			else:
+				clips.clear()
+				break
+		if not clips.is_empty(): fit.append(clips)
+	if fit.is_empty(): return 0.0
+	var clips: Array = fit[randi()%fit.size()]
+	var at := 0.0
+	var quiet := Sound.silent()
+	if not quiet: Sound.buses()
+	for clip in clips:
+		if not quiet:
+			var player := AudioStreamPlayer.new()
+			player.name = "Reporter"
+			player.bus = &"Voice"
+			player.stream = _group(clip[0])
+			host.add_child(player)
+			var from: float = clip[1]*.001
+			var long: float = clip[2]*.001
+			host.get_tree().create_timer(at).timeout.connect(func(): if is_instance_valid(player): player.play(from))
+			host.get_tree().create_timer(at+long+.03).timeout.connect(func(): if is_instance_valid(player): player.queue_free())
+		at += clip[2]*.001+.10
+	return at
+
 static func hush(host: Node) -> void:
 	for node in host.get_children():
 		if node is AudioStreamPlayer and str(node.name).begins_with("Reporter"): node.queue_free()

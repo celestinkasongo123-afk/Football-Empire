@@ -140,7 +140,7 @@ static func text(c: CanvasItem, value, area: Rect2, px: int, tone := WHITE, disp
 	var font: Font = DISPLAY if display else UI
 	var line := str(value)
 	var width := font.get_string_size(line,LEFT,-1,px).x
-	if width*least > area.size.x+1:
+	if width*(least+.05) > area.size.x:
 		# Clubs are called by their short name before anything is cut off.
 		line = brief(line)
 		width = font.get_string_size(line,LEFT,-1,px).x

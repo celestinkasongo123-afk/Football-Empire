@@ -1,5 +1,7 @@
-# Football Empire 0.24.1
+# Football Empire 0.25.0
 
+- A yearly gala on a 3D stage with the Ballon d'Or, goalkeeper, Golden Shoe, team and goal of the year, a spoken host, dinner jackets and a speech.
+- A live race for the great prizes over all leagues, a player of the month, and real records of 13 leagues and the Champions League to break.
 - Leagues that stay strong and young over many seasons: players retire, the bench moves up, newcomers and rare great talents arrive.
 - International football for 123 countries: Nations Leagues, qualifying, friendlies and a world ranking during the season.
 - A playable summer between seasons with World Cup, European Championship, Copa América, Africa Cup of Nations, Asian Cup and Gold Cup.

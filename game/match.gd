@@ -39,6 +39,7 @@ var shot_kind := ""
 var shot_from := 0.0	# metres to goal when the last shot was struck
 var carried_from := Vector3.ZERO	# where the carrier got the ball
 var solo := 0.0
+var strikes := []	# goals of the created player: distance, kind and the run before
 var parried := 99.0	# seconds since the last save
 var beyond := -1.0	# seconds a narrow miss keeps flying before the goal kick
 var missed := false
@@ -2036,6 +2037,7 @@ func boundary():
 					shots[last_touch/11] += 1
 				stats[last_touch].on_target += 1
 				stats[last_touch].goals += 1
+				if last_touch == STAR and mode == "player" and shot_age >= 0 and last_shot == STAR: strikes.append({"range":shot_from,"kind":shot_kind,"solo":solo,"minute":minute})
 				if shot_age >= 0 and last_shot == last_touch:
 					if shot_kind == "penalty": stats[last_touch].pen_goals += 1
 					elif shot_kind == "free kick": stats[last_touch].free_goals += 1

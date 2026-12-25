@@ -61,6 +61,9 @@ uniform vec4 badge;
 uniform vec4 emblem;
 uniform vec4 maker;
 uniform vec2 sponsor_size = vec2(.25, .05);
+// A dinner jacket with shirt and bow tie, for the gala.
+uniform bool formal = false;
+uniform vec3 satin : source_color = vec3(.03);
 uniform float flutter = 0.;
 uniform float dirt = 0.;
 varying vec3 bare;
@@ -71,6 +74,47 @@ varying float cavity;
 
 float inside(float d) {
 	return clamp(.5 - d / max(fwidth(d), 1e-5), 0., 1.);
+}
+
+vec4 tailored(vec2 p, vec3 cloth_tone) {
+	// Colour of the front of a dinner jacket, and how much it shines.
+	float side = abs(p.x);
+	float rise = p.y - 1.105;
+	float open = clamp(rise * .37, 0., .098);
+	float over = step(0., rise);
+	float broad = .050 * smoothstep(0., .13, rise) + .018 * smoothstep(.17, .245, rise);
+	broad = p.y > 1.354 ? .034 : broad;
+	float lapel = inside(side - open - broad) * over;
+	float linen = inside(side - open) * over;
+	float line = .0011;
+	vec3 colour = mix(cloth_tone, satin, lapel);
+	float shine = mix(.18, .55, lapel);
+	// Outline of the lapels, the notch and the edge where the jacket closes.
+	float seams = inside(abs(side - open - broad) - line) * over;
+	seams = max(seams, inside(abs(p.y - 1.354) - .0018) * inside(side - open - .075) * over);
+	float closing = p.x - .008 - (1.105 - p.y) * .05;
+	seams = max(seams, inside(abs(closing) - line) * (1. - over));
+	seams = max(seams, inside(abs(p.y - .992) - .0022) * inside(abs(side - .118) - .040));
+	seams = max(seams, inside(abs(p.y - 1.262 - (p.x - .100) * .16) - .0016) * inside(abs(p.x - .104) - .026));
+	colour = mix(colour, cloth_tone * .30, seams * .9);
+	// White shirt with pleats and studs.
+	float pleat = fract(side * 74.);
+	vec3 white = vec3(.90, .91, .94) * (1. - .16 * smoothstep(.72, 1., pleat) * step(.016, side));
+	white *= 1. - .30 * inside(abs(side - .015) - .0008);
+	float stud = length(vec2(p.x, mod(p.y - 1.155, .058) - .029));
+	white = mix(white, vec3(.05), inside(stud - .0042) * step(p.y, 1.375));
+	white *= 1. - .35 * smoothstep(.012, 0., open - side);
+	colour = mix(colour, white, linen);
+	shine = mix(shine, .22, linen);
+	// Handkerchief.
+	float fold_line = p.y - 1.266 - (p.x - .100) * .16;
+	float square = inside(max(abs(p.x - .104) - .023, abs(fold_line - .009) - .009 + abs(fract((p.x - .081) * 43.) - .5) * .010));
+	colour = mix(colour, vec3(.90, .91, .94), square * step(0., p.x));
+	// One button.
+	float knob = length(vec2(p.x - .006, p.y - 1.092));
+	colour = mix(colour, satin * 1.6, inside(knob - .0085));
+	colour = mix(colour, cloth_tone * .3, inside(abs(knob - .0085) - .0010));
+	return vec4(colour, shine);
 }
 
 float strip(float x, float centre, float half_width) {
@@ -524,6 +568,29 @@ void fragment() {
 		depth = 0.;
 		fine = .3;
 		rough = .7;
+	}
+
+	if (formal) {
+		vec3 trousers = shorts;
+		ink_cover = 0.;
+		if (part == 0) {
+			// The lower half of the short sleeve gives way to the one of the jacket.
+			if (!body_panel && p.y > .50) discard;
+			colour = body_panel ? shirt * (1. - .5 * strip(seam, 0., .0012)) : arms;
+			shine = .18;
+			if (front) {
+				vec4 dress = tailored(p, shirt);
+				colour = dress.rgb;
+				shine = dress.a;
+			}
+			fine = .30;
+			rough = .86;
+		} else if (part == 1 || part == 3 || part == 4) {
+			colour = trousers;
+			fine = .30;
+			rough = .86;
+			shine = .16;
+		} else if (part == 2) colour = vec3(.90, .91, .94);
 	}
 
 	vec4 small = texture(cloth, weave_uv);

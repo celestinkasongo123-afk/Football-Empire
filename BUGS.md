@@ -1,5 +1,12 @@
-# Known limitations in 0.24.1
+# Known limitations in 0.25.0
 
+- The gala covers seasons of the career. There is none in the first season, and real winners of the past are not listed.
+- The worth of a season is a formula of this game. Real votes follow opinions.
+- The host says names that have been recorded for the commentary. Others are only shown.
+- Everybody wears a dinner jacket made from the shape of the kit. Trousers end at the knee when seen from close by, so the camera stays above.
+- Goals of the Year by other players are described, not shown.
+- Records are as of 25 December 2026. The best season of a scorer is only known to the game for England, Spain, Italy and the Champions League. What other players do in a career does not move a real record.
+- Figures for records start with the season log in careers from before this version. Matches in other leagues before that are only counted as far as the log knows them.
 - Careers from season four on cannot be opened with versions before 0.24.1, because old scores abroad are no longer in the save.
 - In a career that has already become old and weak, the leagues need several seasons to find back to their level.
 - The summer has one match day every four days, and all tournaments run at the same time. There are no injuries in matches of national teams. Cards count in matches you play yourself.
@@ -131,4 +138,3 @@
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.
-- Personal awards are presented on the awards page, without a ceremony.

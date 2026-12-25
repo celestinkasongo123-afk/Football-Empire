@@ -316,3 +316,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `Youth.concerns()` decides whether mail and news about a youth competition reach the player.
 - `ui/prompts.gd` turns the hint for the way back into a button for the mouse. `Style.brief()` knows short names of clubs and is used by `Style.text()` before anything is cut off.
 - `Nations.facts()` gives `press.gd` what it needs after an international. `t.booked` counts yellow cards, `t.ban` is the step a player misses.
+
+## 0.25.0 awards
+
+- `career/awards.gd` holds months, race, gala and marks. `Legacy.finish()` calls `keep()`, which stores the best rows of a league in `legacy.best` before the season's figures are cleared. `dawn()` runs at the start of a round: `judge()` fixes the result at `nominee_week()`, `tonight()` is true in `gala_week()`, `close()` opens the envelopes with news, mail and effects. Results live in `legacy.gala[season]`, older ones with ten names.
+- `worth()` is the value of a season, `_glory()` what cups and national teams add.
+- `match.gd::strikes` collects distance, kind and solo run of the created player's goals. `Awards.goal()` keeps the most beautiful one, `photograph()` its picture.
+- `legacy.tally[league]` counts goals, assists and matches of the player in each league, `data/records.json` holds the marks, `chase()` compares both.
+- `world/gala.gd` builds the hall, `ui/gala.gd` runs the evening as a list of steps in a viewport of its own. The screen on the stage is a second viewport painted by `_screen()`.
+- A kit with `formal` is a dinner jacket (`tailored()` in `kit.gdshader`, `tailor` in `limbs.gdshader`, `Props.bow()`).
+- `Commentary.recite()` speaks a line outside of a match, with a recorded name in it.

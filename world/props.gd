@@ -23,6 +23,45 @@ static func plain(tint: Color, rough := .6, glow := 0.0) -> StandardMaterial3D:
 		m.emission_energy_multiplier = glow
 	return m
 
+## A bow tie: two folded wings and a knot.
+static func bow(tint: Color) -> Node3D:
+	var node := Node3D.new()
+	var satin := plain(tint.lightened(.02),.42)
+	satin.metallic_specular = .7
+	satin.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(0)
+	for side in [-1.0,1.0]:
+		# Rings from the knot outwards: half height and depth. The cloth bulges.
+		var rings := []
+		for i in 7:
+			var t := i/6.0
+			rings.append([side*(.006+.046*t),lerpf(.0085,.0235,pow(t,.8)),.005+.0065*sin(t*PI*.85),-.004*t])
+		for i in 6:
+			for k in 12:
+				var at := func(r: Array, n: int) -> Vector3:
+					var a := n*TAU/12
+					return Vector3(r[0],sin(a)*r[1],r[3]*-1.0+cos(a)*r[2])
+				var quad := [at.call(rings[i],k),at.call(rings[i+1],k),at.call(rings[i+1],k+1),at.call(rings[i],k+1)]
+				for n in [0,1,2,0,2,3]: tool.add_vertex(quad[n])
+	tool.index()
+	tool.generate_normals()
+	var wings := MeshInstance3D.new()
+	wings.mesh = tool.commit()
+	wings.material_override = satin
+	node.add_child(wings)
+	var knot := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = .0105
+	ball.height = .026
+	knot.mesh = ball
+	knot.scale = Vector3(1,1,.82)
+	knot.position = Vector3(0,0,-.003)
+	knot.material_override = satin
+	node.add_child(knot)
+	return node
+
 static func box(size: Vector3, tint: Color, rough := .6, glow := 0.0) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	var mesh := BoxMesh.new()

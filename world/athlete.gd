@@ -270,8 +270,16 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		beard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		# From the stands the painted shadow is enough.
 		if not cinematic: beard.visibility_range_end = 26.0
-	var limbs := Look.limb_material(look,accessory,strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim),shine)
-	if profile.get("spectator",false):
+	if strip.has("formal"):
+		accessory = 3	# long sleeves
+		fabric.set_shader_parameter("boot",Color("0c0c0e"))
+		fabric.set_shader_parameter("boot_accent",Color("0c0c0e"))
+	var sleeve: Color = strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim)
+	if strip.has("formal"): sleeve = sleeve.darkened(.34)	# as dark as the cloth of the jacket
+	var limbs := Look.limb_material(look,accessory,sleeve,shine)
+	limbs.set_shader_parameter("tailor",strip.has("formal"))
+	if strip.has("formal"): limbs.set_shader_parameter("sleeve_edge",.185)
+	if profile.get("spectator",false) or strip.has("formal"):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
 	_dress("Limbs",Look.mesh("limbs"),limbs)
@@ -308,10 +316,14 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		var fold := MeshInstance3D.new()
 		fold.name = "Polo"
 		fold.mesh = Look.mesh("polo")
-		fold.material_override = Look.collar_material(strip.collar,strip.accent if strip.accent != strip.collar else strip.shirt,1+posmod(int(strip.club),3))
+		fold.material_override = Look.collar_material(strip.collar,strip.accent if strip.accent != strip.collar else strip.shirt,1+posmod(int(strip.club),3) if not strip.has("formal") else 0)
 		fold.position = THROAT+SKULL
 		if not cinematic: fold.visibility_range_end = 30.0
 		torso.add_child(fold)
+		if strip.has("formal"):
+			var bow := preload("res://world/props.gd").bow(strip.formal)
+			bow.position = fold.position+Vector3(0,-.126,-.068)
+			torso.add_child(bow)
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)
@@ -329,6 +341,7 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	# National shirts wear the flag, clubs their own badge when there is one.
 	out.mark = Kits.flag(kit.country) if kit.has("country") else Kits.crest(int(kit.get("badge_id",-1)))
 	out.socks = kit.get("socks",out.shirt)
+	if kit.get("formal",false): out.formal = kit.get("satin",Color("0b0c10"))
 	out.maker_rect = Kits.makers()[posmod(int(kit.get("maker",out.club)),6)].rect
 	var backer: Dictionary = Kits.brand(int(kit.get("sponsor",out.club)))
 	out.sponsor_rect = backer.rect

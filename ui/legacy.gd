@@ -6,7 +6,7 @@ const Style = preload("res://ui/style.gd")
 var Cabinet = preload("res://ui/cabinet.gd").new()
 const Backdrop = preload("res://ui/portrait_backdrop.gd")
 const Preview = preload("res://ui/player_preview.gd")
-const TABS = ["Legacy","Trophies","Rankings","Awards","News"]
+const TABS = ["Legacy","Trophies","Rankings","Awards","World","News"]
 const GOLD = Style.GOLD
 static var LIME: Color:
 	get: return Style.LIME
@@ -58,6 +58,9 @@ static func person(app,id):
 	return null
 
 func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current:=false):
+	if tab=="World":
+		app.awards_ui.show(app)
+		return
 	if tab=="News":
 		app.news_ui.open(app)
 		return
@@ -68,7 +71,7 @@ func show_panel(app, tab: String="Legacy", page:=0, group:=0, metric:=0, current
 	var strip = []
 	for i in TABS.size():
 		var b = app.home.tile(app,94+222*i,204,228,52,show_panel.bind(app,TABS[i]))
-		b.caption = ["CAREER","TROPHIES","RANKINGS","AWARDS","NEWS"][i]
+		b.caption = ["CAREER","TROPHIES","RANKINGS","AWARDS","WORLD AWARDS","NEWS"][i]
 		b.tab = true
 		b.current = tab==TABS[i]
 		b.accessibility_name = TABS[i]

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.25.0
+
+Awards, a gala and real records.
+
+- The Ballon d'Or. Every season is judged after the summer: goals, assists and ratings, the strength of the league, titles, the Champions League and tournaments of national teams. 30 names from all leagues are announced early in the new season, and the winner a few rounds later.
+- The night itself on a stage: a hall with guests, a screen, a host who reads out the winners by name, a countdown from 30, three finalists in dinner jackets, the envelope, a golden ball and paper from the roof. If you win you say a few words, and supporters, team mates and media hear them. Every step can be skipped, and so can the whole evening.
+- Goalkeeper of the Year, the Golden Shoe with goals weighed by league, the Team of the Year, and the Goal of the Year. Your most beautiful goal of the season can be nominated with its photograph.
+- A live race for the Ballon d'Or and the Golden Shoe during the season.
+- Player of the month in your league, with runners-up, news and a trophy.
+- Real records to chase: most goals, assists and matches in 13 leagues, the best season of a scorer where it is documented, and the marks of the Champions League. Coming close and breaking one is news.
+- Everything you win stands in the cabinet. The golden ball has a design of its own.
+- New pages under Legacy, World awards.
+- In simulated matches strikers finish more and set up less, and one player is no longer part of nearly every goal of the team.
+
 ## 0.24.1
 
 Fine tuning and repairs. A robot pressed buttons in about thirty careers, eleven others were simulated for six to ten seasons, and 51 complete matches ran with random input.

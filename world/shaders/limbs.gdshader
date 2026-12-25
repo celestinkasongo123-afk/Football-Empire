@@ -13,6 +13,8 @@ uniform int cover = 0;
 // Supporters wear long trousers.
 uniform bool trousers = false;
 uniform float sleeve_edge = .300;
+// Jacket sleeves and suit trousers stand off a little and end in a white cuff.
+uniform bool tailor = false;
 uniform sampler2D ink : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 ink_arms = vec2(0.);	// left and right
 uniform vec3 trouser_color : source_color = vec3(.02);
@@ -25,7 +27,9 @@ void vertex() {
 		VERTEX += NORMAL * lift;
 		// The arm is a little slimmer inside the sleeve, so it never breaks through.
 		VERTEX -= NORMAL * .0085 * smoothstep(sleeve_edge + .014, sleeve_edge - .012, state.g);
-	}
+		// Wide enough at the top to fill the short sleeve it grows out of.
+		if (tailor) VERTEX += NORMAL * mix(.030, .0085, smoothstep(sleeve_edge, .62, state.g)) * smoothstep(sleeve_edge - .06, sleeve_edge - .01, state.g) * smoothstep(.815, .800, state.g);
+	} else if (tailor) VERTEX += NORMAL * mix(.014, .034, smoothstep(.46, .70, VERTEX.y));
 }
 
 void fragment() {
@@ -42,7 +46,7 @@ void fragment() {
 	} else if (fabric) {
 		vec4 weave = texture(cloth, UV * vec2(9., 9.));
 		NORMAL = bent(NORMAL, TANGENT, BINORMAL, (weave.rg * 2. - 1.) * .35);
-		ALBEDO = wrap_color * mix(.86, 1.06, weave.b) * shade;
+		ALBEDO = (tailor && state.g > .800 ? vec3(.80, .81, .84) : wrap_color) * mix(.86, 1.06, weave.b) * shade;
 		ROUGHNESS = .8;
 		SPECULAR = .25;
 		oil = .15;

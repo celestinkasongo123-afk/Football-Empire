@@ -8,8 +8,8 @@ const Newsroom = preload("res://career/newsroom.gd")
 const Album = preload("res://career/album.gd")
 const Feed = preload("res://career/feed.gd")
 const TABS = ["Top stories","Club","Country","Youth","League","World","Album"]
-const LEAGUE = ["result","boot","table","run","crisis","kid","transfer","preview","ground","interest"]
-const WORLD = ["world_goals","world_champion","world_mark","world_run","europe","called"]
+const LEAGUE = ["month","result","boot","table","run","crisis","kid","transfer","preview","ground","interest"]
+const WORLD = ["gala_ball","gala_list","world_goals","world_champion","world_mark","world_run","europe","called"]
 const PER_PAGE = 8
 const Academy = preload("res://career/academy.gd")
 const WHITE = Style.WHITE
@@ -51,7 +51,7 @@ func _ranked(c, rows: Array) -> Array:
 		var fresh: int = item.season*100+item.week
 		var value := fresh*100
 		if now-fresh <= 1: value = now*100
-		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"nation_title":70,"nation_record":62,"nation_ball":61,"nation_debut":56,"nation_captain":50,"nation_farewell":50,"nation_caps":44,"nation_call":47,"nation_chase":42,"nation_next":43,"nation_out":43,"nation_match":39,"nation_world":37,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38}.get(kind,20)
+		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"gala_ball":57,"gala_named":55,"gala_list":36,"month":38,"mark_broken":66,"mark_close":43,"nation_title":70,"nation_record":62,"nation_ball":61,"nation_debut":56,"nation_captain":50,"nation_farewell":50,"nation_caps":44,"nation_call":47,"nation_chase":42,"nation_next":43,"nation_out":43,"nation_match":39,"nation_world":37,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38}.get(kind,20)
 		if item.has("photo"): value += 8
 		return value
 	var order := {}

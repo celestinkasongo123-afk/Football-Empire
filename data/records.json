@@ -1,0 +1,16 @@
+{"note":"Real records of leagues and the Champions League, men. Facts from the English Wikipedia pages of each competition, CC BY-SA 4.0. Only marks that were found there are listed.","as_of":"2026-12-25",
+"leagues":{
+"en.1":{"goals":["Alan Shearer",260],"season_goals":["Erling Haaland",36,"2022–23"],"assists":["Ryan Giggs",162],"season_assists":["Bruno Fernandes",21,"2025–26"],"apps":["James Milner",658]},
+"es.1":{"goals":["Lionel Messi",474],"season_goals":["Lionel Messi",50,"2011–12"],"apps":["Andoni Zubizarreta and Joaquín",622]},
+"de.1":{"goals":["Gerd Müller",365],"apps":["Charly Körbel",602]},
+"it.1":{"goals":["Silvio Piola",274],"season_goals":["Gonzalo Higuaín and Ciro Immobile",36,"2015–16 and 2019–20"],"apps":["Gianluigi Buffon",657]},
+"fr.1":{"goals":["Delio Onnis",299],"apps":["Mickaël Landreau",618]},
+"nl.1":{"goals":["Willy van der Kuijlen",311],"apps":["Pim Doesburg",687]},
+"pt.1":{"goals":["Fernando Peyroteo",332],"apps":["Manuel Fernandes",486]},
+"be.1":{"goals":["Albert De Cleyn",377],"apps":["Raymond Mommens",614]},
+"tr.1":{"goals":["Hakan Şükür",249],"apps":["Umut Bulut",515]},
+"at.1":{"goals":["Hans Krankl",270],"apps":["Heribert Weber",581]},
+"gr.1":{"goals":["Thomas Mavros",260],"apps":["Mimis Domazos",535]},
+"br.1":{"goals":["Roberto Dinamite",190],"apps":["Fábio",780]},
+"jp.1":{"goals":["Yoshito Ōkubo",191],"apps":["Yasuhito Endō",672]}},
+"cups":{"Champions League":{"goals":["Cristiano Ronaldo",140],"season_goals":["Cristiano Ronaldo",17,"2013–14"]}}}

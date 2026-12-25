@@ -1,3 +1,7 @@
+# Verification for 0.25.0
+
+All 74 suites passed headlessly on the final code. New suite `awards`: the value of seasons, months, the race over all leagues, nominations, every step of the gala with the speech, prizes in the cabinet, a skipped gala, managers, the goal of the year with its photograph, records that come close and fall once, and a reload. The gala was rendered and inspected in software OpenGL at 1920 x 1080.
+
 # Verification for 0.24.1
 
 All 73 suites passed headlessly on the final code. New suite `longrun`: fifteen summers in three leagues with squads that stay complete and leagues that keep their level, growth with 0, 1 and 3 goals a match, trimmed scores and cups, cards, tired legs and interviews with the national team, short names, no youth mail for grown-up players, and the way back with the mouse.

@@ -950,7 +950,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			# Longer mail takes two lines.
@@ -968,6 +968,8 @@ func inbox(a,page=0):
 	if unread>0: foot.append(a.button("Mark all read",930,read_all.bind(a,page),1486,340,72))
 	a.chain(foot)
 
+func c_of(a): return a.career
+
 func read_all(a,page):
 	for m in a.career.Inbox.rows(a.career): m.read = true
 	a.career._save()
@@ -984,6 +986,9 @@ func open_mail(a,m):
 		if m.id.contains("academy "): a.academy_ui.show(a)
 		else: a.youth_ui.show(a,"Talents" if m.id.contains("talent") else "Overview")
 	elif m.link=="Nations": a.nations_ui.show(a,"Record" if " record" in m.id or " ball" in m.id else "Country")
+	elif m.link=="Awards":
+		if a.Awards.tonight(c_of(a)) and "gala" in m.id: a.gala_ui.open(a)
+		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Gala" if "place" in m.id else "Race")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)

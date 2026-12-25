@@ -14,7 +14,7 @@ const PAPER = Color("f7fbff")
 const DIM = Color("b4caee")
 const PANEL = Color("0f2b58")
 # Pages that belong to a loaded career and carry its club plate.
-const CAREER_PAGES = ["youth","nations","summer","news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
+const CAREER_PAGES = ["youth","nations","summer","awards","news","article","life","academy","academy_sub","hub","tables","club","legacy","formation","global","offer","lineup","archive","tactics"]
 const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
@@ -83,8 +83,11 @@ var academy_ui = preload("res://ui/academy.gd").new()
 var youth_ui = preload("res://ui/youth.gd").new()
 const Youth = preload("res://career/youth.gd")
 const Nations = preload("res://career/nations.gd")
+const Awards = preload("res://career/awards.gd")
 var nations_ui = preload("res://ui/nations.gd").new()
 var summer_ui = preload("res://ui/summer.gd").new()
+var awards_ui = preload("res://ui/awards.gd").new()
+var gala_ui = preload("res://ui/gala.gd").new()
 var wardrobe = preload("res://ui/wardrobe.gd").new()
 ## Palette of the league or tournament on screen. Empty on the shared pages.
 var brand := {}
@@ -357,6 +360,11 @@ func hub(tab="Central"):
 	if tab=="Central" and summer_ui.due(career):
 		summer_ui.open(self)
 		return
+	# The night of the year waits for nobody, but it is only opened once by itself.
+	if tab=="Central" and Awards.tonight(career) and Awards.invited(career) and int(career.legacy.get("gala_seen",0))<career.season:
+		career.legacy.gala_seen = career.season
+		gala_ui.open(self)
+		return
 	if tab=="Central" and launch.due(career):
 		launch.open(self)
 		return
@@ -605,6 +613,7 @@ func _process(delta):
 		ceremony.tick(self,delta)
 		return
 	if page=="interview": interview.tick(self,delta)
+	if page=="gala": gala_ui.tick(self,delta)
 	if page=="paper": paper.tick(self,delta)
 	if page in ["article","photo"]: news_ui.tick(self,delta)
 	if page=="life": life_ui.tick(self,delta)
@@ -678,7 +687,8 @@ func _input(event):
 			"academy_sub": academy_ui.show(self)
 			"youth": youth_ui.back(self)
 			"nations": nations_ui.back(self)
-			"summer": hub()
+			"summer","awards": hub()
+			"gala": gala_ui.finish(self)
 			"academy","club","legacy","formation","tables","global","tactics": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()
@@ -802,6 +812,7 @@ func result(home,away,goals,assists):
 	var season = career.season
 	match_round = [career.season,career.week]
 	if not _settle(home,away,goals,assists): return
+	if game.mode=="player" and not drill: Awards.goal(career,game.strikes,rival,season)
 	_print_pictures()
 	growth = career.skill-before if game.mode=="player" else 0.0
 	var won = ceremony.earned(self,season)
@@ -830,6 +841,7 @@ func _print_pictures():
 	for i in rows.size(): desk.keep("file:"+Album.path(career,rows[i].file),shots[i].image.duplicate())
 	Newsroom.illustrate(career,rows,match_round[0],match_round[1])
 	preload("res://career/feed.gd").illustrate(career,rows,match_round[0],match_round[1])
+	Awards.photograph(career,rows,match_round[0])
 	if rows.size(): career._save()
 
 ## The lift itself, taken after everything else had been handed in.
