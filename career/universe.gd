@@ -217,7 +217,7 @@ static func assessment(c,key,n):
 	if n not in range(w.rosters.size()): return {"reason":"Unavailable"}
 	if p.age<18: return {"reason":"Eligible at 18"}
 	var rival = w.rosters[n][9]
-	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-4: return {"reason":"Rating / form"}
+	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-(7 if c.Story.dream(c)==lists[w.league_id][n] else 4): return {"reason":"Rating / form"}
 	var base = maxi(1000,roundi(c.skill*c.skill*(1+c.form/10)))
 	# The selling club values the remaining contract independently of the buyer.
 	var price = 0 if free else base*100*c.years

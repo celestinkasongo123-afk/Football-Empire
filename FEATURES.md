@@ -1,5 +1,6 @@
-# Football Empire 0.27.0
+# Football Empire 0.28.0
 
+- A story for every player: 15 abilities that change how you play, a friend, a mentor and a rival, 66 moments with decisions, ambitions, a dream club, a market value with its curve, a hall of fame since 1948 and a farewell season.
 - An office for managers: a board with aims, the sack and new jobs in every league, staff, training plans, scouts, price negotiations, bids for your players, an academy and a press room.
 - 142 awards, most of them real, of 24 leagues, UEFA, FIFA, France Football and four continents with their rules, nominees, 1,211 real past winners and 20 trophies of their own design.
 - Four award nights a year on four 3D stages with a spoken host, finalists in the front row, one winner who walks up, a speech and a photo wall with five poses.

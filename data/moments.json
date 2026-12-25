@@ -1,0 +1,1959 @@
+{
+"note": "Moments of Player Career. Written for this game. `when` lists the signs from career/story.gd that must be true, ! means not. People named by {friend}, {mentor}, {kid}, {rival} and {reserve} can be real players: they never speak in quotation marks and never do anything bad. {agent} and {family} are invented.",
+"moments": [
+{
+"id": "cards",
+"when": "senior friend",
+"title": "A long bus ride",
+"text": "Four hours on the motorway. {friend} shuffles a pack of cards and looks at you. You had wanted to sleep.",
+"scene": "* half smile",
+"options": [
+{
+"say": "Play until the bus stops",
+"out": "You lose every round and laugh more than in the whole month before.",
+"by": {
+"friend": 9,
+"mates": 2,
+"fitness": -3
+}
+},
+{
+"say": "Put on the headphones",
+"out": "You wake up when the ground is already in sight. Fresh legs, quiet row.",
+"by": {
+"fitness": 5,
+"friend": -3
+}
+}
+]
+},
+{
+"id": "extra",
+"when": "senior friend",
+"title": "After training",
+"text": "Everybody walks to the showers. {friend} stays on the pitch with a bag of balls and waves you over.",
+"scene": "train full strike",
+"options": [
+{
+"say": "Stay for thirty shots",
+"out": "The last one goes in off the bar. Neither of you says a word about the ones before.",
+"by": {
+"xp": 25,
+"friend": 6,
+"fitness": -5
+}
+},
+{
+"say": "Go in, it is enough for today",
+"out": "The physio nods. {friend} hits the bar alone.",
+"by": {
+"fitness": 4,
+"friend": -3
+}
+}
+]
+},
+{
+"id": "quarrel",
+"when": "senior slump",
+"title": "A loud minute",
+"text": "Small-sided game, a late tackle, two people chest to chest. You are one of them. Everybody has stopped.",
+"scene": "* half argue",
+"options": [
+{
+"say": "Offer your hand",
+"out": "It takes three seconds that feel like thirty. Then the game goes on.",
+"by": {
+"mates": 4,
+"trust": 2
+}
+},
+{
+"say": "Say what you think",
+"out": "It gets louder before it gets quiet. Some liked it, some did not.",
+"by": {
+"mates": -4,
+"form": 0.2,
+"xp": 10
+}
+},
+{
+"say": "Walk away",
+"out": "You run two laps alone. The coach watches the whole time.",
+"by": {
+"mates": -1,
+"trust": -1,
+"form": 0.1
+}
+}
+]
+},
+{
+"id": "birthday",
+"when": "senior friend",
+"title": "A birthday",
+"text": "It is the birthday of {friend}. The table is booked for tonight, and you play in two days.",
+"scene": "dressing half smile",
+"options": [
+{
+"say": "Go, and leave at ten",
+"out": "Cake, one photograph, home in time.",
+"by": {
+"friend": 8,
+"mates": 2
+}
+},
+{
+"say": "Go, and stay",
+"out": "It gets late. The songs were good.",
+"by": {
+"friend": 12,
+"mates": 4,
+"fitness": -9
+},
+"odds": 0.6,
+"bad": "It gets late, and a photograph of the evening is online before you are at home.",
+"worse": {
+"friend": 10,
+"press": 3,
+"trust": -5,
+"fitness": -9
+}
+},
+{
+"say": "Send a present",
+"out": "A pair of boots with a date sewn in. It is noticed.",
+"by": {
+"friend": 4,
+"money": -900
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "bench_friend",
+"when": "bench",
+"title": "Your place",
+"text": "{reserve} is on the team sheet again, and you are not. The sheet hangs next to the door, and everybody has seen that you have seen it.",
+"scene": "tunnel half stare",
+"options": [
+{
+"say": "Wish good luck",
+"out": "A short nod in return. You sit down and watch every step.",
+"by": {
+"mates": 4,
+"trust": 2
+}
+},
+{
+"say": "Work harder than ever",
+"out": "Ninety minutes in the gym while the others rest.",
+"by": {
+"xp": 30,
+"fitness": -7,
+"trust": 2
+}
+},
+{
+"say": "Knock on the coach's door",
+"out": "You get five minutes and an honest answer: more runs without the ball.",
+"by": {
+"trust": 3,
+"xp": 10
+},
+"odds": 0.55,
+"bad": "You get one minute. The next time you should bring better arguments.",
+"worse": {
+"trust": -4
+}
+}
+]
+},
+{
+"id": "new_group",
+"when": "new senior",
+"title": "New faces",
+"text": "First weeks at {club}. In the canteen there are two free chairs: one at the loud table, one next to the oldest player of the squad.",
+"scene": "dressing half fold",
+"options": [
+{
+"say": "The loud table",
+"out": "By dessert you have a nickname. You will never find out who started it.",
+"by": {
+"mates": 6
+}
+},
+{
+"say": "Next to the oldest player",
+"out": "You eat slowly and learn who opens which door in this club.",
+"by": {
+"mates": 3,
+"trust": 2,
+"xp": 12
+}
+}
+]
+},
+{
+"id": "song",
+"when": "new senior",
+"title": "The new one has to sing",
+"text": "It is a tradition. A chair, a spoon as a microphone, thirty people who want to see you suffer.",
+"scene": "dressing half smile",
+"options": [
+{
+"say": "Sing with everything you have",
+"out": "Not one note is right, and they stand on the tables.",
+"by": {
+"mates": 7,
+"fans": 1
+}
+},
+{
+"say": "A quiet song from home",
+"out": "It gets silent. Then somebody starts to clap.",
+"by": {
+"mates": 5,
+"family": 3
+}
+},
+{
+"say": "Refuse",
+"out": "They let you go. The chair stays empty for a while.",
+"by": {
+"mates": -5
+}
+}
+]
+},
+{
+"id": "language",
+"when": "abroad senior",
+"title": "Words you do not know",
+"text": "The coach explains something at the board, and you understand every third word. {friend} draws arrows on a napkin for you afterwards.",
+"scene": "office half stare",
+"options": [
+{
+"say": "Take lessons, twice a week",
+"out": "After a month you make your first joke. Two people laugh.",
+"by": {
+"mates": 5,
+"trust": 3,
+"fans": 2,
+"money": -2500
+}
+},
+{
+"say": "Football has its own language",
+"out": "It works on the pitch. At dinner you smile a lot.",
+"by": {
+"form": 0.1,
+"mates": -2
+}
+}
+]
+},
+{
+"id": "homesick",
+"when": "abroad",
+"title": "Sunday evening",
+"text": "It rains on a town whose streets you still do not know. {family} calls, and in the background you hear the kitchen from home.",
+"scene": "rain half low",
+"options": [
+{
+"say": "Talk for two hours",
+"out": "You hear who has married and which dog is ill. You sleep well.",
+"by": {
+"family": 8,
+"form": 0.15
+}
+},
+{
+"say": "Fly home on the free day",
+"out": "Eight hours of travel for one evening at the old table. Worth it.",
+"by": {
+"family": 14,
+"fitness": -8,
+"money": -1800,
+"form": 0.25
+}
+},
+{
+"say": "Say that everything is fine",
+"out": "It is a short call. Your {her} knows you too well to ask.",
+"by": {
+"family": -4
+}
+}
+]
+},
+{
+"id": "captain_talk",
+"when": "captain",
+"title": "The armband",
+"text": "Three defeats would be easier to explain than one bad mood. After training somebody has to say something, and they are all looking at you.",
+"scene": "dressing half point",
+"options": [
+{
+"say": "Speak about tomorrow, not yesterday",
+"out": "Four sentences. Nobody looks at the floor any more.",
+"by": {
+"mates": 6,
+"trust": 3
+}
+},
+{
+"say": "Name what went wrong",
+"out": "It is uncomfortable, and it is right.",
+"by": {
+"trust": 4,
+"mates": 1
+},
+"odds": 0.6,
+"bad": "It is uncomfortable. Two of them do not talk to you on the way home.",
+"worse": {
+"mates": -5,
+"trust": 1
+}
+},
+{
+"say": "Order pizza for everybody",
+"out": "The dietician pretends not to see it.",
+"by": {
+"mates": 8,
+"fitness": -2,
+"money": -600
+}
+}
+]
+},
+{
+"id": "penalty_who",
+"when": "senior missed",
+"title": "From eleven metres",
+"text": "You have missed one. The next penalty will come, and the coach asks who takes it.",
+"scene": "spot",
+"options": [
+{
+"say": "Me",
+"out": "You stay behind and take fifty. Forty-six go in.",
+"by": {
+"xp": 22,
+"trust": 2,
+"form": 0.1
+}
+},
+{
+"say": "Somebody else, for now",
+"out": "A clear answer. Nobody holds it against you.",
+"by": {
+"mates": 3,
+"form": 0.15
+}
+}
+]
+},
+{
+"id": "card_sorry",
+"when": "red",
+"title": "An early shower",
+"text": "The door of the dressing room closes behind you while the crowd is still shouting. Ten others have to finish the work.",
+"scene": "tunnel half low",
+"options": [
+{
+"say": "Wait and apologise to everybody",
+"out": "One after the other. It takes long, and it helps.",
+"by": {
+"mates": 6,
+"trust": 3
+}
+},
+{
+"say": "Post a few words to the supporters",
+"out": "Thousands read it. Some are kind.",
+"by": {
+"fans": 4,
+"press": 1
+}
+},
+{
+"say": "Go home",
+"out": "The evening is long.",
+"by": {
+"mates": -3,
+"form": -0.1
+}
+}
+]
+},
+{
+"id": "mentor1",
+"when": "mentor senior",
+"title": "Old school",
+"text": "{mentor} has seen you look at the ground before every pass, and stays on the pitch with you and two cones.",
+"scene": "train half fists",
+"options": [
+{
+"say": "Listen and repeat",
+"out": "Look first, then the ball. After an hour your head comes up by itself.",
+"by": {
+"mentor": 9,
+"xp": 30,
+"fitness": -3
+}
+},
+{
+"say": "You have your own style",
+"out": "A shrug, two cones under the arm. The offer may come again.",
+"by": {
+"mentor": -6
+}
+}
+]
+},
+{
+"id": "mentor2",
+"when": "mentor slump",
+"title": "A walk around the pitch",
+"text": "It has not been your month. {mentor} waits at the corner flag after training and walks a lap with you without a hurry.",
+"scene": "train half smile",
+"options": [
+{
+"say": "Talk about what is wrong",
+"out": "It is less than you had thought, once it is said out loud.",
+"by": {
+"mentor": 8,
+"form": 0.35
+}
+},
+{
+"say": "Talk about something else",
+"out": "Fishing, mostly. You feel lighter afterwards and could not say why.",
+"by": {
+"mentor": 5,
+"form": 0.2
+}
+}
+]
+},
+{
+"id": "mentor3",
+"when": "close_mentor",
+"title": "The box",
+"text": "In your locker lies a small box. Inside is the captain's armband that {mentor} wore on a great night, years ago.",
+"scene": "dressing half fold",
+"options": [
+{
+"say": "Wear it under your sleeve",
+"out": "Nobody sees it. You know that it is there.",
+"by": {
+"mentor": 10,
+"form": 0.3,
+"mates": 2
+}
+},
+{
+"say": "Frame it at home",
+"out": "It hangs where you see it every morning.",
+"by": {
+"mentor": 7,
+"family": 3
+}
+}
+],
+"weight": 2
+},
+{
+"id": "kid1",
+"when": "kid",
+"title": "A question after training",
+"text": "{kid} has been standing next to your car for a while, with boots in the hand and no idea how to begin.",
+"scene": "train half thumb",
+"options": [
+{
+"say": "Half an hour, right now",
+"out": "You show the trick with the shoulder. Tomorrow it will look like an old habit.",
+"by": {
+"kid": 12,
+"mates": 3,
+"xp": 10,
+"fitness": -2
+}
+},
+{
+"say": "Tomorrow",
+"out": "You keep your word, but the first courage has gone.",
+"by": {
+"kid": 3
+}
+},
+{
+"say": "Everybody has to learn it alone",
+"out": "That is how you learned it. It was not the best part.",
+"by": {
+"kid": -7
+}
+}
+]
+},
+{
+"id": "kid2",
+"when": "kid close_kid",
+"title": "First goal",
+"text": "{kid} has scored for the first time, and the ball in the plastic bag goes to you, not to the cabinet.",
+"scene": "* half ball",
+"options": [
+{
+"say": "Give it back, signed by the team",
+"out": "You collect eighteen names in ten minutes.",
+"by": {
+"kid": 8,
+"mates": 4
+}
+},
+{
+"say": "Keep it",
+"out": "Some presents you do not give back.",
+"by": {
+"kid": 6,
+"form": 0.2
+}
+}
+],
+"weight": 2
+},
+{
+"id": "drought",
+"when": "drought",
+"title": "Four matches",
+"text": "No goal in four matches. The posts have become thicker, the goalkeepers longer, and the night has too many hours.",
+"scene": "rain half low",
+"options": [
+{
+"say": "Shoot until it is dark",
+"out": "Two hundred shots. You stop counting the good ones, which is a good sign.",
+"by": {
+"xp": 28,
+"fitness": -8,
+"form": 0.15
+}
+},
+{
+"say": "Do something else",
+"out": "You paint a wall in the flat. It is crooked and it is yours.",
+"by": {
+"form": 0.35
+}
+},
+{
+"say": "Watch old goals",
+"out": "The body remembers more than the head.",
+"by": {
+"form": 0.2,
+"xp": 10
+}
+}
+],
+"weight": 2
+},
+{
+"id": "hattrick_ball",
+"when": "hattrick",
+"title": "The match ball",
+"text": "Three goals, and the ball belongs to you. A boy in the first row holds up a sign that asks for it.",
+"scene": "night half ball",
+"options": [
+{
+"say": "Give it to the boy",
+"out": "The picture is in every newspaper. The ball is under a pillow.",
+"by": {
+"fans": 8,
+"press": 4
+}
+},
+{
+"say": "Take it home",
+"out": "It gets a place in the hall next to the keys. {family} dusts it.",
+"by": {
+"family": 5,
+"form": 0.2
+}
+},
+{
+"say": "Let everybody sign it",
+"out": "It takes an hour until the last one has found the pen.",
+"by": {
+"mates": 6
+}
+}
+],
+"weight": 2
+},
+{
+"id": "flying",
+"when": "form",
+"title": "Everything works",
+"text": "The ball obeys. People who never called before are calling. The coach asks whether you need a day off.",
+"scene": "* half fists",
+"options": [
+{
+"say": "No, please not now",
+"out": "You play as if somebody had oiled the grass.",
+"by": {
+"form": 0.25,
+"fitness": -6,
+"trust": 2
+}
+},
+{
+"say": "Yes, one day",
+"out": "A day without a ball, and the hunger comes back by the evening.",
+"by": {
+"fitness": 12
+}
+}
+]
+},
+{
+"id": "bad_marks",
+"when": "bad",
+"title": "The worst mark",
+"text": "Eleven faces in the newspaper, eleven numbers underneath, and yours is the lowest of the whole weekend.",
+"scene": "tunnel half low",
+"options": [
+{
+"say": "Hang it in your locker",
+"out": "It hangs there until you have earned another one.",
+"by": {
+"form": 0.25,
+"xp": 10
+}
+},
+{
+"say": "Read no newspapers for a month",
+"out": "The mornings are quiet. The coffee tastes better.",
+"by": {
+"press": -3,
+"form": 0.2
+}
+},
+{
+"say": "Call the reporter",
+"out": "It is a good talk about football in the end.",
+"by": {
+"press": 5
+},
+"odds": 0.6,
+"bad": "It is not a good talk. It becomes the next article.",
+"worse": {
+"press": -5,
+"form": -0.1
+}
+}
+]
+},
+{
+"id": "video",
+"when": "bad senior",
+"title": "The dark room",
+"text": "The analyst has cut twenty scenes. In all of them you stand in the wrong place, and there is only one chair.",
+"scene": "office half stare",
+"options": [
+{
+"say": "Watch all of it, twice",
+"out": "By the second time you see it before it happens.",
+"by": {
+"xp": 32,
+"trust": 2
+}
+},
+{
+"say": "Ask for the good scenes too",
+"out": "There are eleven. You had forgotten nine.",
+"by": {
+"form": 0.25,
+"xp": 10
+}
+}
+]
+},
+{
+"id": "heavy_defeat",
+"when": "heavy",
+"title": "The day after",
+"text": "The city is quiet when you buy bread. The baker puts the change on the counter and says nothing at all.",
+"scene": "fans_sad",
+"options": [
+{
+"say": "Say that you are sorry",
+"out": "The baker nods. There is a second roll in the bag.",
+"by": {
+"fans": 4
+}
+},
+{
+"say": "Train on the free day",
+"out": "Six others have had the same idea.",
+"by": {
+"mates": 4,
+"trust": 3,
+"fitness": -5
+}
+}
+]
+},
+{
+"id": "title_nerves",
+"when": "title",
+"title": "Close to it",
+"text": "Nobody says the word. The coach talks of the next match, the kit man whistles, and in the city they have started to paint things.",
+"scene": "fans_flags",
+"options": [
+{
+"say": "Forbid yourself to look at the table",
+"out": "It works until Tuesday.",
+"by": {
+"form": 0.15,
+"trust": 1
+}
+},
+{
+"say": "Say it aloud: we want the title",
+"out": "The room is silent, then somebody bangs on the lockers.",
+"by": {
+"mates": 5,
+"fans": 4
+},
+"odds": 0.65,
+"bad": "The sentence travels faster than you. Now everybody expects it.",
+"worse": {
+"press": 3,
+"trust": -3
+}
+}
+]
+},
+{
+"id": "sinking",
+"when": "sinking",
+"title": "At the bottom",
+"text": "The table hangs upside down in the canteen. Somebody meant it as a joke.",
+"scene": "dressing half low",
+"options": [
+{
+"say": "Turn it round",
+"out": "And you write the points that are missing next to it, in large figures.",
+"by": {
+"mates": 4,
+"trust": 4
+}
+},
+{
+"say": "Leave it",
+"out": "For a second everybody laughs. That is something as well.",
+"by": {
+"mates": 3,
+"form": 0.1
+}
+}
+]
+},
+{
+"id": "family_visit",
+"when": "any",
+"title": "Visitors",
+"text": "{family} stands at the door with a bag that smells of home and stays until Sunday. You have two sessions and a sponsor.",
+"scene": "tunnel half smile",
+"options": [
+{
+"say": "Move the sponsor",
+"out": "You show the training ground, the kitchen and the view from the roof.",
+"by": {
+"family": 10,
+"press": -1
+}
+},
+{
+"say": "Take the family along",
+"out": "{relative} asks the sponsor better questions than the journalists do.",
+"by": {
+"family": 7,
+"press": 2
+}
+},
+{
+"say": "Hand over the key",
+"out": "The fridge is full when you come home. You are tired, both of you.",
+"by": {
+"family": -3,
+"fitness": 3
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "house_parents",
+"when": "rich",
+"title": "A letter",
+"text": "You have more money on your account than your whole street back home. {family} would never ask for anything.",
+"scene": "office half fold",
+"options": [
+{
+"say": "Pay off the house of your parents",
+"out": "The bank has never seen anybody cry at the counter for that reason.",
+"by": {
+"family": 18,
+"wages": -10
+}
+},
+{
+"say": "New kitchen, new roof",
+"out": "The neighbours come to look at the roof.",
+"by": {
+"family": 9,
+"wages": -4
+}
+},
+{
+"say": "Talk about it at the next visit",
+"out": "It is a topic nobody brings up again.",
+"by": {
+"family": -3
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "schoolfriend",
+"when": "rich senior",
+"title": "Somebody from school",
+"text": "An old friend has an idea: a café with a ball in the window. It needs a partner, and the partner is you.",
+"scene": "office half stare",
+"options": [
+{
+"say": "Put money in",
+"out": "A year later there is a queue on Saturdays, and a coffee with your name.",
+"by": {
+"wages": 3,
+"press": 2
+},
+"odds": 0.45,
+"bad": "The café closes before the first winter. You both learn something, and yours was the more expensive lesson.",
+"worse": {
+"wages": -5
+}
+},
+{
+"say": "Help with a visit, not with money",
+"out": "The opening day is full. The rest is not your business.",
+"by": {
+"fans": 2,
+"press": 2
+}
+},
+{
+"say": "Say no",
+"out": "It is a friendly no. It still costs a friendly face.",
+"by": {
+"form": -0.05
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "lesson",
+"when": "young",
+"title": "Homework",
+"text": "There is one last exam between you and a certificate. It takes place on the morning after an away match.",
+"scene": "office half fold",
+"options": [
+{
+"say": "Learn on the bus",
+"out": "Passed, by a hair. The certificate hangs in the hall at home.",
+"by": {
+"family": 10,
+"fitness": -3
+}
+},
+{
+"say": "Leave it",
+"out": "Football takes all the time there is. {family} says nothing, twice.",
+"by": {
+"family": -7,
+"xp": 15
+}
+}
+]
+},
+{
+"id": "cook",
+"when": "young senior",
+"title": "A pan and an egg",
+"text": "For the first time you live alone. The dietician has sent a list, and the pizza place has sent a card.",
+"scene": "dressing half smile",
+"options": [
+{
+"say": "Learn to cook",
+"out": "The first week is black, the second is brown, the third is good.",
+"by": {
+"fitness": 8,
+"xp": 8
+}
+},
+{
+"say": "Eat at the club",
+"out": "The cook starts to know what you like.",
+"by": {
+"mates": 3,
+"fitness": 3
+}
+},
+{
+"say": "The card",
+"out": "The delivery man asks for a shirt.",
+"by": {
+"fans": 1,
+"fitness": -6
+}
+}
+]
+},
+{
+"id": "sleep",
+"when": "tired",
+"title": "Heavy legs",
+"text": "You climb the stairs with one hand on the rail. The next match is in a few days, and the physio looks at a number and then at you.",
+"scene": "medical half low",
+"options": [
+{
+"say": "Do as the physio says",
+"out": "Ice, sleep, no stairs.",
+"by": {
+"fitness": 14
+}
+},
+{
+"say": "Say that you feel great",
+"out": "The physio writes something down.",
+"by": {
+"trust": 2,
+"fitness": -3
+}
+}
+]
+},
+{
+"id": "hurt1",
+"when": "hurt",
+"title": "The long corridor",
+"text": "The others train outside. You hear the ball through the window of the medical room.",
+"scene": "medical half hip",
+"options": [
+{
+"say": "Sit with the team at lunch anyway",
+"out": "They tell you everything twice, so that you miss nothing.",
+"by": {
+"mates": 6
+}
+},
+{
+"say": "Learn from the stand",
+"out": "From up there you see spaces that you never saw on the grass.",
+"by": {
+"xp": 35
+}
+},
+{
+"say": "Go home for a week",
+"out": "{relative} has been waiting for this week for years.",
+"by": {
+"family": 12,
+"mates": -1
+}
+}
+],
+"weight": 2
+},
+{
+"id": "hurt2",
+"when": "hurt",
+"title": "Too much time",
+"text": "You have watched every series there is. The phone suggests a trip to the mountains with old friends.",
+"scene": "medical half low",
+"options": [
+{
+"say": "Stay with the exercises",
+"out": "Boring, and right.",
+"by": {
+"fitness": 6,
+"trust": 2
+}
+},
+{
+"say": "Read a book",
+"out": "It is about a chess player. You underline half of it.",
+"by": {
+"xp": 20
+}
+},
+{
+"say": "Two days in the mountains",
+"out": "Fresh air does no harm if you stay on the chairs.",
+"by": {
+"form": 0.3
+},
+"odds": 0.7,
+"bad": "You did not stay on the chairs. The doctor sighs.",
+"worse": {
+"fitness": -10,
+"trust": -4
+}
+}
+]
+},
+{
+"id": "dog",
+"when": "any",
+"title": "Two ears",
+"text": "In front of the training ground sits a dog without a collar. It has decided that you are the one.",
+"scene": "train half smile",
+"options": [
+{
+"say": "Take it home",
+"out": "It sleeps on your boots. You name it after a goalkeeper.",
+"by": {
+"form": 0.3,
+"fans": 3
+}
+},
+{
+"say": "Find a good home for it",
+"out": "A supporter takes it. You get a photograph every month.",
+"by": {
+"fans": 4
+}
+}
+],
+"weight": 0.6
+},
+{
+"id": "boy_letter",
+"when": "any",
+"title": "A letter with a drawing",
+"text": "A child from the hospital has drawn you with three legs, because you are so fast. There is a telephone number on the back.",
+"scene": "fans_scarves",
+"options": [
+{
+"say": "Visit, without cameras",
+"out": "You stay for an hour. You are beaten at table football.",
+"by": {
+"fans": 3,
+"form": 0.25,
+"family": 2
+}
+},
+{
+"say": "Send a shirt",
+"out": "The nurse sends back a picture with a very large shirt and a very small child.",
+"by": {
+"fans": 4
+}
+},
+{
+"say": "Visit, and tell the press",
+"out": "The pictures are nice. The boy looks at the cameras more than at you.",
+"by": {
+"fans": 3,
+"press": 5
+}
+}
+]
+},
+{
+"id": "unloved",
+"when": "unloved senior",
+"title": "Whistles",
+"text": "Your name is read out, and part of the stand whistles. You stand on the halfway line and count to ten.",
+"scene": "fans_worry",
+"options": [
+{
+"say": "Applaud them anyway",
+"out": "It gets a little quieter. Not much, but a little.",
+"by": {
+"fans": 6
+}
+},
+{
+"say": "Answer on the pitch",
+"out": "You run as if every step were an answer.",
+"by": {
+"form": 0.3,
+"fitness": -4
+}
+},
+{
+"say": "Turn your back",
+"out": "They have seen it.",
+"by": {
+"fans": -6,
+"press": 3
+}
+}
+]
+},
+{
+"id": "mural",
+"when": "loved",
+"title": "A wall in the city",
+"text": "Somebody has painted you on the side of a house, four floors high. The nose is not quite right.",
+"scene": "fans_flags",
+"options": [
+{
+"say": "Go there and sign it",
+"out": "There are two hundred people within ten minutes.",
+"by": {
+"fans": 7,
+"press": 3
+}
+},
+{
+"say": "Look at it from the car",
+"out": "You drive past it three times.",
+"by": {
+"form": 0.25
+}
+}
+],
+"weight": 1.5
+},
+{
+"id": "podcast",
+"when": "senior",
+"title": "Two microphones",
+"text": "Two supporters run a show in a cellar and ask you to come. The club would prefer the big television studio.",
+"scene": "office half smile",
+"options": [
+{
+"say": "The cellar",
+"out": "Two hours, one lamp, and the best talk of the year.",
+"by": {
+"fans": 7,
+"trust": -1
+}
+},
+{
+"say": "The studio",
+"out": "Make-up, bright light, four minutes.",
+"by": {
+"press": 6
+}
+},
+{
+"say": "Neither",
+"out": "An evening on the sofa.",
+"by": {
+"fitness": 4
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "headline",
+"when": "scored",
+"title": "A headline",
+"text": "Your goal is on page one, but the headline speaks only of you and of nobody else in the team.",
+"scene": "* half stare",
+"options": [
+{
+"say": "Post a picture of the whole team",
+"out": "The cook is on it as well.",
+"by": {
+"mates": 6,
+"press": -1
+}
+},
+{
+"say": "Buy ten copies",
+"out": "One for {family}, nine for later.",
+"by": {
+"family": 4,
+"press": 2,
+"mates": -1
+}
+}
+]
+},
+{
+"id": "charity",
+"when": "senior",
+"title": "The town where it began",
+"text": "Your first club plays on gravel. The president, who is also the groundsman, has written to you.",
+"scene": "ground",
+"options": [
+{
+"say": "Pay for new goals and nets",
+"out": "The old ones were older than you.",
+"by": {
+"fans": 4,
+"wages": -1.5,
+"family": 4
+}
+},
+{
+"say": "Give a training session",
+"out": "Sixty children, one whistle, no voice the next day.",
+"by": {
+"fans": 5,
+"press": 2,
+"fitness": -3,
+"xp": 8
+}
+},
+{
+"say": "Send good wishes",
+"out": "They hang on the wall of the clubhouse.",
+"by": {
+"fans": -1
+}
+}
+]
+},
+{
+"id": "agent1",
+"when": "window senior",
+"title": "A dinner in a quiet corner",
+"text": "{agent} has chosen the table at the back and turns the phone face down. “People are asking. How loud should I be?”",
+"scene": "office half fold",
+"options": [
+{
+"say": "As loud as possible",
+"out": "The telephone does not stop for a week.",
+"by": {
+"agent": 6,
+"press": 5,
+"trust": -4
+}
+},
+{
+"say": "Listen, but promise nothing",
+"out": "A nod, a note, dessert.",
+"by": {
+"agent": 4
+}
+},
+{
+"say": "I want to stay",
+"out": "“Then I will tell them so.” The bill comes early.",
+"by": {
+"trust": 4,
+"fans": 3,
+"agent": -2
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "agent2",
+"when": "last senior",
+"title": "The last year",
+"text": "{agent} pushes two sheets across the table. “One is safe, the other one is brave. I would not sleep well with either.”",
+"scene": "office half sign",
+"options": [
+{
+"say": "Talk to the club first",
+"out": "The door of the sports director is open.",
+"by": {
+"trust": 3,
+"agent": 2
+}
+},
+{
+"say": "Let the others come",
+"out": "“I hoped you would say that.”",
+"by": {
+"agent": 6,
+"press": 3,
+"trust": -2
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "agent3",
+"when": "senior rich",
+"title": "A watch, a car, a perfume",
+"text": "“They all want your face,” says {agent}. “You have one afternoon and three photographers.”",
+"scene": "half_wall",
+"options": [
+{
+"say": "Do all three",
+"out": "You smell of perfume for a week.",
+"by": {
+"wages": 3,
+"fitness": -6,
+"press": 3
+}
+},
+{
+"say": "Only the one you like",
+"out": "It is the car. You are allowed to drive it round the block.",
+"by": {
+"wages": 1.5,
+"press": 1
+}
+},
+{
+"say": "Train",
+"out": "“Fine. I will tell them you are shy.”",
+"by": {
+"trust": 3,
+"agent": -3,
+"xp": 12
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "agent4",
+"when": "poor senior",
+"title": "Bills",
+"text": "The deposit for the flat, the insurance, the car that makes a noise. {agent} offers to help until the next bonus.",
+"scene": "office half stare",
+"options": [
+{
+"say": "Accept",
+"out": "“You will pay it back in goals.”",
+"by": {
+"money": 15000,
+"agent": 5
+}
+},
+{
+"say": "Sell the car",
+"out": "You come by bike. The coach likes it.",
+"by": {
+"money": 6000,
+"fitness": 4,
+"trust": 1
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "rival1",
+"when": "behind",
+"title": "The other one",
+"text": "{rival} has scored again. The table of the two of you is printed in every newspaper, and this week you are on the right.",
+"scene": "* half stare",
+"options": [
+{
+"say": "Cut it out and pin it up",
+"out": "You read it before every session.",
+"by": {
+"xp": 22,
+"form": 0.1
+}
+},
+{
+"say": "Send congratulations",
+"out": "It is noticed, also at {theirs}.",
+"by": {
+"press": 4,
+"fans": 1
+}
+},
+{
+"say": "Laugh about it",
+"out": "It is only a newspaper.",
+"by": {
+"form": 0.2
+}
+}
+],
+"weight": 1.5
+},
+{
+"id": "rival2",
+"when": "ahead",
+"title": "In front",
+"text": "For the moment you are ahead of {rival}. A television station would like to make a film about the two of you.",
+"scene": "night half fists",
+"options": [
+{
+"say": "Take part",
+"out": "Six cameras, one question asked in nine ways.",
+"by": {
+"press": 8,
+"fitness": -3
+}
+},
+{
+"say": "Let the football speak",
+"out": "They make the film anyway.",
+"by": {
+"form": 0.2,
+"trust": 2
+}
+}
+],
+"weight": 1.3
+},
+{
+"id": "rival_shirt",
+"when": "rival middle",
+"title": "After the whistle",
+"text": "{rival} stands at the tunnel with a shirt over the arm.",
+"scene": "* half hug",
+"options": [
+{
+"say": "Swap shirts",
+"out": "You fold it and put it into the bag, next to your own boots.",
+"by": {
+"press": 3,
+"form": 0.1
+}
+},
+{
+"say": "Give it to a child in the stand",
+"out": "Two shirts, two children, a lot of noise.",
+"by": {
+"fans": 5
+}
+}
+],
+"weight": 0.8
+},
+{
+"id": "derby1",
+"when": "derby",
+"title": "The week of the derby",
+"text": "The postman asks about it. The dentist asks about it. On {next} depends whether the baker will be friendly until spring.",
+"scene": "fans_smoke",
+"options": [
+{
+"say": "Go to the open training",
+"out": "Four thousand people sing at eleven in the morning.",
+"by": {
+"fans": 6,
+"form": 0.1
+}
+},
+{
+"say": "Turn off the phone until Saturday",
+"out": "It is a very long Friday.",
+"by": {
+"form": 0.25,
+"press": -1
+}
+}
+],
+"weight": 2
+},
+{
+"id": "derby2",
+"when": "derby friend",
+"title": "The night before",
+"text": "You cannot sleep. The light under the door of {friend} is on as well.",
+"scene": "tunnel half fold",
+"options": [
+{
+"say": "Knock",
+"out": "You talk about everything except {next}. Then you both sleep.",
+"by": {
+"friend": 8,
+"form": 0.2
+}
+},
+{
+"say": "Count ceiling tiles",
+"out": "There are ninety-six.",
+"by": {
+"fitness": -3,
+"form": 0.05
+}
+}
+]
+},
+{
+"id": "rain",
+"when": "any",
+"title": "Rain from all sides",
+"text": "The pitch is a lake. The session is cancelled, and the groundsman goes home.",
+"scene": "wet",
+"options": [
+{
+"say": "Train anyway",
+"out": "You slide more than you run. It is the best session of the month.",
+"by": {
+"xp": 24,
+"form": 0.1,
+"fitness": -5
+},
+"odds": 0.8,
+"bad": "You slide more than you run, and once you slide badly.",
+"worse": {
+"xp": 12,
+"fitness": -12
+}
+},
+{
+"say": "Table tennis",
+"out": "The final lasts until the cleaners switch off the light.",
+"by": {
+"mates": 5
+}
+}
+]
+},
+{
+"id": "doubted",
+"when": "doubted senior",
+"title": "A short talk",
+"text": "The coach has two minutes between two doors. “I need to know whether I can count on you.”",
+"scene": "tunnel half stare",
+"options": [
+{
+"say": "Yes. Watch me",
+"out": "The coach will.",
+"by": {
+"trust": 5,
+"form": 0.1
+}
+},
+{
+"say": "Then let me play",
+"out": "A long look.",
+"by": {
+"trust": 4
+},
+"odds": 0.45,
+"bad": "A long look. “That was not my question.”",
+"worse": {
+"trust": -4
+}
+},
+{
+"say": "Ask what is missing",
+"out": "You get a list. It is shorter than you had feared.",
+"by": {
+"trust": 3,
+"xp": 18
+}
+}
+]
+},
+{
+"id": "trusted",
+"when": "trusted",
+"title": "The board on the wall",
+"text": "The coach gives you the pen. “Where would you like to have the ball?”",
+"scene": "office half point",
+"options": [
+{
+"say": "Draw it",
+"out": "On Saturday they play it exactly like that, once. It works.",
+"by": {
+"trust": 3,
+"xp": 20,
+"mates": 2
+}
+},
+{
+"say": "Where the team needs me",
+"out": "The coach keeps the pen, and smiles.",
+"by": {
+"trust": 5
+}
+}
+]
+},
+{
+"id": "aca1",
+"when": "academy",
+"title": "The other pitch",
+"text": "Behind the hedge the first team trains. If you stand on the wall you can see half of it.",
+"scene": "train",
+"options": [
+{
+"say": "Stand on the wall every day",
+"out": "After two weeks the kit man brings you a crate, so that you can see all of it.",
+"by": {
+"xp": 26
+}
+},
+{
+"say": "Practise what you have seen",
+"out": "It looks different when you do it. Then a little less different.",
+"by": {
+"xp": 20,
+"form": 0.15
+}
+}
+]
+},
+{
+"id": "aca2",
+"when": "academy",
+"title": "The last bus",
+"text": "It leaves at ten past eight. The floodlights stay on until nine.",
+"scene": "train full dribble",
+"options": [
+{
+"say": "Miss it",
+"out": "You walk home, seven kilometres, with the ball.",
+"by": {
+"xp": 32,
+"fitness": -7,
+"family": -3
+}
+},
+{
+"say": "Catch it",
+"out": "Dinner is still warm.",
+"by": {
+"family": 6,
+"fitness": 4
+}
+}
+]
+},
+{
+"id": "aca3",
+"when": "academy",
+"title": "Somebody has to leave",
+"text": "At the end of the week a bed in the boarding house is empty. It could have been yours.",
+"scene": "dressing half low",
+"options": [
+{
+"say": "Write to the one who left",
+"out": "The answer comes after a month, and it is a long one.",
+"by": {
+"mates": 5,
+"form": 0.1
+}
+},
+{
+"say": "Work twice as hard",
+"out": "Fear is a strange coach, but it gets up early.",
+"by": {
+"xp": 26,
+"form": -0.05
+}
+}
+]
+},
+{
+"id": "aca4",
+"when": "academy",
+"title": "Boots",
+"text": "Yours have a hole. {family} has saved, and the box on the table is wrapped in newspaper.",
+"scene": "boots",
+"options": [
+{
+"say": "Wear them on the same day",
+"out": "You run as if they had been made for you.",
+"by": {
+"family": 9,
+"form": 0.25
+}
+},
+{
+"say": "Keep them for the big match",
+"out": "You sleep next to the box.",
+"by": {
+"family": 7,
+"xp": 10
+}
+}
+]
+},
+{
+"id": "aca5",
+"when": "academy",
+"title": "Carrying water",
+"text": "The first team is a man short in training and somebody needs to carry the bottles. The youth coach looks round.",
+"scene": "train half thumb",
+"options": [
+{
+"say": "Volunteer",
+"out": "For ten minutes you are allowed to play along. You touch the ball five times.",
+"by": {
+"xp": 28,
+"trust": 4
+}
+},
+{
+"say": "Look at your shoes",
+"out": "Somebody else goes.",
+"by": {
+"trust": -2
+}
+}
+]
+},
+{
+"id": "old1",
+"when": "old",
+"title": "A step slower",
+"text": "In the sprint test you are ninth. It used to be second, then fifth.",
+"scene": "train half low",
+"options": [
+{
+"say": "Change your game",
+"out": "Fewer runs, better ones.",
+"by": {
+"xp": 35,
+"form": 0.1
+}
+},
+{
+"say": "Fight it",
+"out": "The fitness coach opens the hall for you at six.",
+"by": {
+"fitness": 10,
+"xp": 10
+}
+},
+{
+"say": "Laugh, and ask for a chair",
+"out": "The young ones carry one onto the pitch.",
+"by": {
+"mates": 7
+}
+}
+]
+},
+{
+"id": "old2",
+"when": "old",
+"title": "What comes afterwards",
+"text": "The federation offers a course for coaches, two evenings a week. {relative} thinks that you would be good at it.",
+"scene": "office half fold",
+"options": [
+{
+"say": "Sign up",
+"out": "You see your own coach with different eyes.",
+"by": {
+"trust": 3,
+"xp": 18,
+"family": 3
+}
+},
+{
+"say": "Not yet",
+"out": "There is still a ball, and there are still boots.",
+"by": {
+"form": 0.2
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "bye1",
+"when": "goodbye",
+"title": "The last away trip here",
+"text": "The supporters of the other club stand up when you walk past. You had never expected that.",
+"scene": "fans_back",
+"options": [
+{
+"say": "Stop and applaud",
+"out": "It lasts a full minute.",
+"by": {
+"fans": 4,
+"press": 5,
+"form": 0.2
+}
+},
+{
+"say": "Give away the shirt",
+"out": "It is caught by somebody who has whistled at you for ten years.",
+"by": {
+"press": 6
+}
+}
+],
+"weight": 2
+},
+{
+"id": "bye2",
+"when": "goodbye",
+"title": "One more photograph",
+"text": "The kit man, the cook, the woman from the ticket office and the doctor would all like a picture. The bus is waiting.",
+"scene": "dressing half selfie",
+"options": [
+{
+"say": "Let the bus wait",
+"out": "The driver is on the picture as well.",
+"by": {
+"mates": 8,
+"fans": 2
+}
+},
+{
+"say": "One picture with everybody",
+"out": "It hangs in the canteen the next day.",
+"by": {
+"mates": 5
+}
+}
+],
+"weight": 2
+},
+{
+"id": "free1",
+"when": "free",
+"title": "The phone",
+"text": "No club, no dressing room, a pitch behind a school. {agent} calls every evening, and every evening it is a maybe.",
+"scene": "train full run",
+"options": [
+{
+"say": "Train as if it were Saturday",
+"out": "Two schoolboys start to join in. They pass better than you had thought.",
+"by": {
+"fitness": 10,
+"xp": 22
+}
+},
+{
+"say": "Go home for a while",
+"out": "{relative} has put your old bed back into the room.",
+"by": {
+"family": 12,
+"form": 0.2
+}
+},
+{
+"say": "Ask old team mates for help",
+"out": "Three of them write to their coaches.",
+"by": {
+"agent": 3,
+"form": 0.1
+}
+}
+]
+},
+{
+"id": "friend_close",
+"when": "close_friend senior",
+"title": "Two tickets",
+"text": "{friend} has two tickets for a concert on your only free evening. You had planned to sleep for twelve hours.",
+"scene": "* half smile",
+"options": [
+{
+"say": "Go",
+"out": "You shout yourself hoarse and forget football for three hours.",
+"by": {
+"friend": 8,
+"form": 0.3,
+"fitness": -4
+}
+},
+{
+"say": "Sleep",
+"out": "Twelve hours and ten minutes.",
+"by": {
+"fitness": 12,
+"friend": -2
+}
+}
+],
+"wear": "suit"
+},
+{
+"id": "friend_advice",
+"when": "friend slump",
+"title": "Two chairs on a balcony",
+"text": "{friend} has cooked too much, on purpose. It is one of those evenings on which nobody wants to talk about football first.",
+"scene": "tunnel half smile",
+"options": [
+{
+"say": "Talk about it",
+"out": "It sounds smaller out here.",
+"by": {
+"friend": 9,
+"form": 0.3
+}
+},
+{
+"say": "Eat and stay silent",
+"out": "That helps too.",
+"by": {
+"friend": 6,
+"form": 0.2,
+"fitness": 2
+}
+}
+]
+},
+{
+"id": "ref",
+"when": "senior bad",
+"title": "A whistle",
+"text": "In your spare time you referee a match of eight-year-olds. Both teams think that you are blind.",
+"scene": "fans_seat",
+"options": [
+{
+"say": "Finish it",
+"out": "You will never complain about a referee again. At least until Saturday.",
+"by": {
+"fans": 3,
+"form": 0.2
+}
+},
+{
+"say": "Let the parents decide",
+"out": "A mistake that you make once.",
+"by": {
+"form": 0.1
+}
+}
+],
+"weight": 0.6
+},
+{
+"id": "tattoo",
+"when": "senior prime",
+"title": "Ink",
+"text": "The appointment is made. The only question is what it will say.",
+"scene": "dressing half fold",
+"options": [
+{
+"say": "The date of your debut",
+"out": "It hurts more than the debut.",
+"by": {
+"form": 0.2,
+"money": -700
+}
+},
+{
+"say": "The name of your first club",
+"out": "The president with the gravel pitch calls and cannot speak.",
+"by": {
+"fans": 4,
+"family": 2,
+"money": -700
+}
+},
+{
+"say": "Cancel it",
+"out": "{family} is relieved and does not hide it.",
+"by": {
+"family": 4
+}
+}
+],
+"weight": 0.7,
+"wear": "suit"
+}
+]
+}

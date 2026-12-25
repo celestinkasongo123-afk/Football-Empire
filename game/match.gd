@@ -114,6 +114,8 @@ var delay := 0.0
 var notice := 0.0
 var restart := -1
 var knockout := false
+var perks := {}	# abilities of the created player, each 0 to 1
+var friend := -1	# slot of the closest team mate
 var bond := 0.0	# how much team mates look for the created player, -1 to 1
 var carry := [0,0]	# goals of the first leg, own side first
 var extra_period := 0
@@ -1083,7 +1085,7 @@ func receiver(i: int, lead := false) -> int:
 		score += energy[j] * 1.5
 		if j == STAR and mode == "player" and i != controlled:
 			# Team mates look for the player when they are free.
-			score += clampf(spot(nearest(1-team,spot(j))).distance_to(spot(j))-2.0,0,4)*(1.6+bond*.9)+bond*2.4
+			score += clampf(spot(nearest(1-team,spot(j))).distance_to(spot(j))-2.0,0,4)*(1.6+bond*.9)+bond*2.4+(2.2 if i == friend else 0.0)
 		if i == controlled and aim.length() > 0.2:
 			score += 40 * offset.normalized().dot(aim.normalized())
 		for k in range((1-team)*11, (1-team)*11+11):
@@ -1098,6 +1100,9 @@ func receiver(i: int, lead := false) -> int:
 			selected = j
 	return selected if selected>=0 else nearest(team,ground(),i)
 
+func perk(i: int, id: String) -> float:
+	return perks.get(id,0.0) if i == STAR else 0.0
+
 # Aim dispersion increases with physical pressure, body angle, weaker foot and fatigue.
 func dispersion(i: int, direction: Vector3, attribute: String) -> float:
 	var stress := 0.0
@@ -1107,7 +1112,12 @@ func dispersion(i: int, direction: Vector3, attribute: String) -> float:
 	var turn := 1.0 - direction.dot(facing[i])
 	var side := direction.cross(facing[i]).y
 	var weak := side * (-1 if attributes[i].left else 1) > 0.25
-	var difficulty := 1.0 + stress + turn*0.38 + (1-energy[i])*0.48 + (0.25 if weak else 0.0)
+	var difficulty := 1.0 + stress + turn*0.38 + (1-energy[i])*0.48 + (0.25*(1-.8*perk(i,"cool")) if weak else 0.0)
+	if i == STAR and not perks.is_empty():
+		if attribute == "passing":
+			difficulty *= 1.0-.25*perk(i,"vision")
+			if absf(spot(i).z) > 16 and spot(i).dot(forward(i)) > 20: difficulty *= 1.0-.30*perk(i,"cross")
+		if minute >= 75 and home <= away: difficulty *= 1.0-.20*perk(i,"clutch")
 	return difficulty * clampf(1.0 - (attributes[i][attribute]-70) * 0.017, 0.5, 1.8)
 
 func try_cross(i: int) -> bool:
@@ -1281,6 +1291,9 @@ func shoot(i: int, kind := "standard"):
 	var look := forward(i)*52.5 - ground()
 	var range_m := maxf(0.1,look.length())
 	var difficulty := dispersion(i,look.normalized(),"finishing")*crowded
+	if range_m < 16.5 and not header: difficulty *= 1.0-.25*perk(i,"finisher")
+	elif range_m > 20: difficulty *= 1.0-.20*perk(i,"long")
+	if header: difficulty *= 1.0-.30*perk(i,"header")
 	# Transparent chance estimate based on shot distance, opening angle and pressure.
 	var chance := clampf(0.96*exp(-range_m/11.5)*maxf(0.1,look.normalized().dot(forward(i)))/difficulty,0.008,0.92)
 	gamble = 0
@@ -1310,6 +1323,7 @@ func shoot(i: int, kind := "standard"):
 	if i == STAR and style == 1:
 		speed += 2.8
 	speed += (attributes[i].finishing - 70)*0.065
+	if range_m > 20: speed += 1.2*perk(i,"long")
 	if kind == "power":
 		speed += 6.0
 	elif kind == "chip":
@@ -1523,8 +1537,9 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 		speed += (rating - 60) * 0.029
 	if i == STAR and style == 2 and sprint:
 		speed += 1.05
+	if sprint: speed += .45*perk(i,"rocket")
 	if i == possession:
-		speed *= 0.94
+		speed *= 0.94+.035*perk(i,"glue")
 	if limping.has(i):
 		speed *= 0.82
 	return speed
@@ -1563,7 +1578,8 @@ func move_player(i: int, dt: float):
 	var sprint: bool = Input.is_action_pressed("sprint") if i == controlled else i == chase[i/11] and not contain[i/11] or i == target or sets.hurry(i) or i == swarm[i/11] or i == pressure[i/11] and since_loss[i/11] < plans[i/11].counter + 1.0
 	var cautious := i == controlled and Input.is_action_pressed("shield")
 	sprint = sprint and not cautious and energy[i] > 0.08 and drive.length_squared() > 0.1
-	energy[i] = clampf(energy[i] + dt * (-0.078 + 0.0006*(attributes[i].stamina-70) if sprint else 0.037), 0, 1)
+	var cost := 1.0-.25*perk(i,"engine")-(.09*perk(STAR,"leader") if i < 11 else 0.0)
+	energy[i] = clampf(energy[i] + dt * ((-0.078 + 0.0006*(attributes[i].stamina-70))*cost if sprint else 0.037), 0, 1)
 	var haste := urgency(i)
 	var speed := running_speed(i,sprint,cautious)*haste
 	var accel := acceleration(i)*lerpf(.42,1.0,smoothstep(.5,1.0,haste))
@@ -1693,6 +1709,7 @@ func mistimed(i: int, trailing: bool) -> bool:
 	if spot(possession).dot(forward(possession)) > 36 and absf(spot(possession).z) < 20.16: risk_taken *= 1.7
 	# Nobody wants to be the last man who fouls, or to be booked twice.
 	if last_man(i): risk_taken *= .3
+	risk_taken *= 1.0-.4*perk(i,"thief")
 	if stats[i].yellows: risk_taken *= .5
 	return flair.randf() < risk_taken
 
@@ -1704,8 +1721,9 @@ func wins_ball(i: int, manual: bool, sliding_now: bool, trailing: bool) -> bool:
 	var carrier := possession
 	var chance: float = 0.44+(attributes[i].defending-attributes[carrier].control)*0.011
 	if manual: chance += 0.20
+	chance += .13*perk(i,"thief")-.12*perk(carrier,"glue")
 	if sliding_now: chance += 0.24
-	if skill_time > 0 and skill_by == possession: chance -= 0.26+maxf(0,attributes[possession].control-60)*0.007
+	if skill_time > 0 and skill_by == possession: chance -= .16*perk(possession,"trick")+0.26+maxf(0,attributes[possession].control-60)*0.007
 	if trailing: chance -= 0.16
 	if carrier == controlled and Input.is_action_pressed("shield"): chance -= 0.24
 	var ahead := ground().distance_to(spot(carrier))
@@ -1930,6 +1948,7 @@ func move_ball(dt: float):
 			var shot := shot_age >= 0 and last_touch / 11 != i / 11
 			var reach := 1.15 if keeper else (0.59 if flight.length() > 24 else 0.96)
 			reach += ((attributes[i].defending if keeper else attributes[i].control) - 70) * 0.004
+			reach += .20*perk(i,"reader")*float(target >= 0 and i/11 != target/11)+.22*perk(i,"header")*float(lofted)
 			if keeper and shot: reach = save_reach(i,maxf(0,shot_age-veil))
 			if i == target and lofted and flight.y < 0:
 				reach += 0.35

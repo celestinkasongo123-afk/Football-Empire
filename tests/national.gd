@@ -80,7 +80,7 @@ func run():
 		var after = c.squad()[i].duplicate(true)
 		var before = club[i].duplicate(true)
 		if i==9:
-			for field in ["caps","international_goals","journal","grown"]:
+			for field in ["caps","international_goals","journal","grown","skills","xp","story","mail"]:
 				after.erase(field)
 				before.erase(field)
 		assert(after==before)

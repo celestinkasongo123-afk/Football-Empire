@@ -49,7 +49,7 @@ func _mail():
 	assert(Inbox.rows(c).is_empty() and Inbox.unread(c)==0,"Old letters of the first team are left out")
 	for i in 30:
 		c.simulate()
-		for m in c.squad()[9].mail: assert(m.link in ["Youth","Medical","Offers","Cups"] and (m.link!="Cups" or m.id=="x"),m.title)
+		for m in c.squad()[9].mail: assert(m.link in ["Youth","Medical","Offers","Cups","Story"] and (m.link!="Cups" or m.id=="x"),m.title)
 	var titles = Inbox.rows(c).map(func(m): return m.title)
 	for word in ["Welcome to the academy","Academy report","Riviera Youth Cup"]: assert(titles.any(func(t): return word in t),word)
 	assert(not titles.any(func(t): return "Selection" in t or "Champions League" in t))

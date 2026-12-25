@@ -386,7 +386,7 @@ func dashboard(a,tab="Central"):
 			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),40)
 			Style.text(s,pro.name.to_upper(),Rect2(26,8,390,46),42,WHITE,true)
 			var own = a.Academy.record(c) if in_academy else {"goals":c.season_goals,"assists":c.season_assists}
-			Style.text(s,("U18   •   " if in_academy else "")+"%d goals   •   %d assists   •   form %.1f"%[own.goals,own.assists,c.form],Rect2(27,52,390,30),24,SOFT)
+			Style.text(s,("U18   •   " if in_academy else "")+"%d goal%s   •   %d assist%s   •   form %.1f"%[own.goals,"" if own.goals==1 else "s",own.assists,"" if own.assists==1 else "s",c.form],Rect2(27,52,390,30),24,SOFT)
 			var words = "DEVELOPMENT" if not c.trained else "SESSION COMPLETE"
 			var review = Coach.report(c)
 			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
@@ -475,6 +475,23 @@ func dashboard(a,tab="Central"):
 				var fact = [["Apps",a.Academy.apps(r),6],["Merit",r.merit,12],["Trust",c.trust,45]][i]
 				Style.text(s,"%s  %d/%d"%fact,Rect2(110+i*148,48,138,28),23,ink if active else SOFT)
 				Style.meter(s,Rect2(110+i*148,82,136,14),float(fact[1])/fact[2],NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
+		footer(a,_status(c),c.save_error,TABS)
+		return
+	if player:
+		var S = c.Story
+		var points: int = c.Skills.points(c)
+		var wait: Dictionary = S.waiting(c)
+		var worth: String = S.money(S.value(c))
+		var rank: String = S.title(c)
+		var part: float = c.squad()[9].xp.have/c.Skills.need(c.squad()[9].xp.earned)
+		var book = tile(a,1250,804,576,126,a.story_ui.moment.bind(a) if not wait.is_empty() else a.story_ui.open.bind(a))
+		book.accessibility_name = "Your story"
+		book.content = func(s,ink,active):
+			Style.icon(s,"talk" if not wait.is_empty() else "star",Vector2(56,63),58,ink if active else LIME)
+			Style.text(s,"A MOMENT FOR YOU" if not wait.is_empty() else "YOUR STORY",Rect2(108,16,280,28),25,ink if active else LIME)
+			Style.text(s,worth,Rect2(400,14,152,32),30,ink,true,Style.RIGHT)
+			Style.text(s,wait.title if not wait.is_empty() else "%d ability point%s to spend"%[points,"" if points==1 else "s"] if points>0 else rank,Rect2(108,44,440,38),29,ink)
+			Style.meter(s,Rect2(110,94,436,12),part,NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
 		footer(a,_status(c),c.save_error,TABS)
 		return
 	var target = tile(a,1250,804,576,126,a.hub.bind("Season"))

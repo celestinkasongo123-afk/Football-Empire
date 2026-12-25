@@ -1,5 +1,12 @@
-# Known limitations in 0.27.0
+# Known limitations in 0.28.0
 
+- Abilities belong to the created or chosen player only. Other players have attributes, no abilities.
+- Moments are texts with a picture. Scenes with 34 others in between can come back. Real team mates act in them but never speak in quotation marks.
+- Family and agent are invented, also for real players.
+- The market value is a formula. Clubs still offer fees from the older rules for contracts.
+- The hall of fame counts individual awards only. Lists of real winners have gaps, awards of some continents begin late, and players from times or places without awards, such as Pelé, are missing or too low.
+- Rumours do not always lead to an offer.
+- After a farewell the career can go on as manager or as player. There is no farewell match of its own.
 - Squads always have 18 players, so every transfer is an exchange. The one who leaves must play in the same position.
 - Players have no wages in Manager Career. The budget pays transfers and staff, and home matches bring money in.
 - Managers have no contract with an end. National teams cannot be managed.

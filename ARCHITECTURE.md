@@ -347,3 +347,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `career/scouts.gd`: `value()` is the price of a player everywhere, `price()` what a club wants for the whole window, `wish()` why somebody would not come, `_trade()` exchanges two players between any two leagues. `Universe.fee()` uses `value()` too.
 - Mail of a manager lies in the office (`Inbox._box()`).
 - `ui/office.gd` has one page per tab. `_do()` runs an action and returns to the button that was pressed.
+
+## 0.28.0 the story of a player
+
+- `career/skills.gd`: `skills` and `xp` on the player. `learn()` is called with every match line (`career.gd::learn()`, `advance()`, `academy.gd::reward()`), `perks()` gives the match engine each level as a third. `match.gd::perk(i,id)` is 0 for everybody except slot 9 with `perks` set. `set_pieces.gd` asks it too.
+- `career/story.gd` keeps `story` on the player, so it goes with every transfer. `dawn()` runs each round: people (`gather()`), bonds, value every fourth round, ambitions, rumours and a scene (`_due()`). `signs()` lists what is true at the moment, and scenes in `data/moments.json` name the signs they need. `waiting()` fills in names, `decide()` applies the result. Luck is drawn from the career's dice, so a reload does not change it.
+- `game.friend` is the slot of the friend, if the bond is 70 or more.
+- `season_over()` books the duel and sets `goodbye` after an announced last season. `main.gd::hub()` then opens the farewell.
+- `career/hall.gd` adds up awards with `points()`. The real part is counted once, the ranking once per round.
+- `p.routine` is the training that `career.gd::_routine()` does at the start of a round.
+- With `FE_TEST` moments do not open by themselves unless `FE_MOMENTS` is set.

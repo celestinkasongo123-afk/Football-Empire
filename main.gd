@@ -368,6 +368,10 @@ func hub(tab="Central"):
 		career.legacy.gala_seen = "%d %s"%[career.season,show]
 		gala_ui.open(self,show)
 		return
+	# After the last season of a player comes the farewell.
+	if tab=="Central" and career.Story.active(career) and career.Story.of(career).has("goodbye"):
+		story_ui.farewell(self)
+		return
 	# Before the new kits come the tournaments of the summer.
 	if tab=="Central" and summer_ui.due(career):
 		summer_ui.open(self)
@@ -377,6 +381,10 @@ func hub(tab="Central"):
 		return
 	if tab=="Squad":
 		formation.show_panel(self)
+		return
+	# Somebody or something asks for a decision. It opens once and can wait.
+	if tab=="Central" and options.interviews<2 and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_MOMENTS")) and story_ui.due(self):
+		story_ui.moment(self)
 		return
 	home.dashboard(self,tab)
 
@@ -548,9 +556,12 @@ func start_game(mode,show_intro=false,fixture={}):
 		if star:
 			var life = career.Life.of(career)
 			game.bond = career.Life.bond(career)
-			if life.fans>=75 and not away and fixture.get("ground","")=="":
+			if career.Story.close(career,"friend"): game.friend = game.lineup.slice(0,11).find_custom(func(q): return q.id==career.Story.of(career).friend)
+			var bye = career.Story.leaving(career)
+			if (life.fans>=75 or bye) and not away and fixture.get("ground","")=="":
 				var pro = career.squad()[9]
-				game.get_child(0).banner(("%d  %s"%[pro.get("shirt",pro.number),preload("res://career/feed.gd").surname(pro.name)]).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
+				game.get_child(0).banner((("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
+	if mode=="player" and not drill: game.perks = career.Skills.perks(career)
 	if mode=="manager": game.sets.assign(preload("res://career/duties.gd").order(career))
 	walkout.places = []
 	story = matchday.story(self)
@@ -574,6 +585,7 @@ var walkout = preload("res://ui/walkout.gd").new()
 var interview = preload("res://ui/interview.gd").new()
 var life_ui = preload("res://ui/life.gd").new()
 var office_ui = preload("res://ui/office.gd").new()
+var story_ui = preload("res://ui/story.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
@@ -703,6 +715,9 @@ func _input(event):
 			"youth": youth_ui.back(self)
 			"nations": nations_ui.back(self)
 			"summer","awards": hub()
+			"story": story_ui.back(self)
+			"moment": story_ui.later(self)
+			"farewell": title()
 			"office":
 				if career.Office.idle(career): title()
 				else: hub()

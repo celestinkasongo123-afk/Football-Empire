@@ -160,20 +160,38 @@ func development(a):
 			Style.text(s,"The next one opens after your match.",Rect2(20,352,576,40),28,SOFT,false,Style.CENTRE))
 	else:
 		for i in DRILLS.size():
-			var row = a.home.tile(a,1228,282+i*125,580,112,drill.bind(a,i))
+			var row = a.home.tile(a,1228,282+i*110,580,102,drill.bind(a,i))
 			row.title = DRILLS[i].to_upper()
 			row.note = DRILL_NOTES[i][1]
 			row.mark = DRILL_NOTES[i][0]
-			row.px = 40
+			row.px = 38
 			if i==0:
 				a.first = row
 				row.grab_focus()
-	a.button("Back",930,a.hub,94,330,72)
+	if not c.Medical.injured(p): _routine(a,c,p)
+	a.button("Back",930,a.hub,94,270,72)
 	var mail = c.Inbox.unread(c)
-	a.button("Inbox"+("    /    %d new"%mail if mail else ""),930,inbox.bind(a),442,330,72).mark = "mail"
-	a.button("My career",930,pathway.bind(a),790,330,72).mark = "person"
-	if not a.Academy.active(c): a.button("Coach review",930,coach_review.bind(a),1138,330,72).mark = "whistle"
-	a.button("Medical room",930,a.medical_ui.open.bind(a,development.bind(a)),1486,340,72).mark = "heart"
+	a.button("Inbox"+("    /    %d new"%mail if mail else ""),930,inbox.bind(a),380,270,72).mark = "mail"
+	a.button("My story",930,a.story_ui.open.bind(a),666,270,72).mark = "star"
+	a.button("My career",930,pathway.bind(a),952,270,72).mark = "person"
+	if not a.Academy.active(c): a.button("Coach review",930,coach_review.bind(a),1238,280,72).mark = "whistle"
+	a.button("Medical room",930,a.medical_ui.open.bind(a,development.bind(a)),1534,292,72).mark = "heart"
+
+## The same session every round without a click.
+func _routine(a,c,p):
+	var step = func(by):
+		p.routine = posmod(int(p.get("routine",-1))+1+by,DRILLS.size()+1)-1
+		c._save()
+		development(a)
+		for b in a.canvas.get_children(): if b is Button and not b.is_queued_for_deletion() and b.text=="Every round": b.grab_focus()
+	var b = a.button("Every round",838,step.bind(1),1228,580,64)
+	b.nudge = step
+	b.sideways = true
+	b.content = func(s,ink,active):
+		var now = int(p.get("routine",-1))
+		Style.text(s,"Every round",Rect2(20,0,170,64),25,ink if active else SOFT)
+		s.stepper(190,560,32,ink if active else LIME,9)
+		Style.text(s,DRILLS[now] if now>=0 else "I decide",Rect2(212,0,326,64),29,ink,true,Style.CENTRE)
 
 func drill(a,index):
 	a.career.train(index)
@@ -951,7 +969,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			# Longer mail takes two lines.
@@ -994,6 +1012,7 @@ func open_mail(a,m):
 		elif prize!="" and a.Prizes.own(c_of(a)).any(func(w): return w.id==prize and w.season==c_of(a).season-1 and not w.has("photo")): a.gala_ui.picture(a,prize,c_of(a).season-1)
 		elif prize!="": a.awards_ui.show(a,"Awards",prize)
 		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Evenings" if "place" in m.id else "Race")
+	elif m.link=="Story": a.story_ui.open(a,"Abilities" if m.id.contains("ability") else "Ambitions" if m.id.contains("ambition") else "People")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)

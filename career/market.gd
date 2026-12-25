@@ -33,7 +33,7 @@ static func windows(c) -> void:
 static func salary(c, team: int) -> int:
 	var ability := pow(maxf(1, c.skill - 45), 2)
 	var reputation := clampf((c._strength(team) - 40) / 30.0, 0.6, 1.5)
-	return 50 * roundi(ability * reputation * (0.21 + c.form * 0.015) * c.Life.market(c))
+	return 50 * roundi(ability * reputation * (0.21 + c.form * 0.015) * c.Life.market(c) * (1.04 if c.Story.close(c,"agent") else 1.0))
 
 static func recruit(c) -> void:
 	c.offers = []
@@ -55,6 +55,8 @@ static func recruit(c) -> void:
 		if tracked:
 			fit+=minf(14,reports*.28)
 		if prospect.get("listed",false): fit+=8
+		# A club notices when somebody has dreamed of it since childhood.
+		if c.Story.dream(c)==c.registrations[team]: fit+=5
 		if fit < -8:
 			continue
 		var wage := salary(c, team)

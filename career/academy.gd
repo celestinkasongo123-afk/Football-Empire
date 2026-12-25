@@ -170,6 +170,7 @@ static func reward(c,r,fit,win,goals,assists,league,rating=0.0):
 	if rating<=0: rating = estimate(goals,assists,1 if win else 0)
 	r.last_trust = impress(c,rating,goals,win)
 	r.last_rating = rating
+	c.Skills.learn(c,{"goals":goals,"assists":assists,"rating":rating})
 	c._improve(maxf(.12*points,.05+c.Development.lesson(90,goals,assists,rating)))
 	return points
 

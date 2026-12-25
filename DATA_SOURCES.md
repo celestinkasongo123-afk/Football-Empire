@@ -19,6 +19,10 @@ Newer awards and the last seasons stand in `LATER` in the importer. They were wr
 
 All trophies in the game are original designs. They do not copy the real ones. No logos of awards or organisers are included. Six photographs of award ceremonies supplied by the project owner guided poses, cuts of suits and the photo wall.
 
+## Moments and hall of fame
+
+`data/moments.json` was written for this game. The hall of fame is computed from `data/awards.json` with weights of this game and contains no other source.
+
 ## Suits
 
 `art/athlete/suit*.res` are made by `tools/athlete/suit.py`. Jacket body, sleeves, trousers, cuffs and buttons start from `male_elegantsuit01`, the shoes from `shoes04`, both from the MakeHuman system assets named below, released as CC0 1.0 in September 2020 as stated in their headers. Lapels, collars, shirts, ties, handkerchief, waistcoat and the double-breasted front are original. Recoloured versions by other authors in the same folders were not used.

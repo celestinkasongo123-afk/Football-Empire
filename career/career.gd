@@ -9,6 +9,8 @@ const Awards = preload("res://career/awards.gd")
 const Prizes = preload("res://career/prizes.gd")
 const Office = preload("res://career/office.gd")
 const Scouts = preload("res://career/scouts.gd")
+const Story = preload("res://career/story.gd")
+const Skills = preload("res://career/skills.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -321,7 +323,7 @@ func _check_objective() -> void:
 			squad()[9].potential = maxi(squad()[9].potential, ceili(skill))
 			Development.adjust_rating(squad()[9], roundi(skill))
 
-func train(focus: int = 0) -> void:
+func train(focus: int = 0, keep := true) -> void:
 	if trained or focus not in range(8):
 		return
 	# Injured players only recover.
@@ -341,7 +343,13 @@ func train(focus: int = 0) -> void:
 		p.fitness = fitness
 	else:
 		_improve(0.22)
-	_save()
+	if keep: _save()
+
+## Somebody with a routine trains the same thing every round, and rests when tired.
+func _routine() -> void:
+	if mode != "player" or background: return
+	var focus: int = squad()[9].get("routine",-1)
+	if focus >= 0: train(focus if fitness >= 66 else 4,false)
 
 func _improve(gain: float) -> void:
 	var cap := 99.0
@@ -368,6 +376,7 @@ func _improve(gain: float) -> void:
 ## Growth from a played cup, international or trial match.
 func learn(line: Dictionary) -> void:
 	if mode != "player": return
+	Skills.learn(self,line)
 	_improve(Development.lesson(line.get("minutes",90),line.goals,line.assists,line.get("rating",6.5)))
 
 func _strength(team: int) -> float:
@@ -406,6 +415,7 @@ func simulate(academy_score:Array=[]) -> void:
 	if mode == "player":
 		# Playmakers create more goals, finishers score more, sprinters split the two.
 		var involvement := skill * clampf((trust + 150) / 205.0, 0.75, 1.18) / 200.0
+		involvement *= 1.0+Skills.total(self)*.004
 		involvement *= Development.goal_share(squad()[9].position)*match_plan().minutes/90.0
 		# Strikers finish, midfielders set up, and a style of play moves it a little.
 		var scoring_share: float = {"ST":.68,"LW":.56,"RW":.56,"AM":.46}.get(squad()[9].position,.42) + [-.14,.12,0.0][squad()[9].style]
@@ -459,8 +469,9 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if not free: Inbox.advance(self,minutes)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
+			Skills.learn(self,{"minutes":minutes,"goals":personal,"assists":created,"rating":performance})
 			# Quiet at home, and people who say what they think, get over a bad day sooner.
-			var soft: float = (.5 if Life.has(self,"house") and performance < form else 1.0) * (.75 if performance < form and Life.active(self) and Life.nature(Life.of(self)) == "sharp" else 1.0)
+			var soft: float = (.8 if performance < form and Story.close(self,"family") else 1.0) * (.5 if Life.has(self,"house") and performance < form else 1.0) * (.75 if performance < form and Life.active(self) and Life.nature(Life.of(self)) == "sharp" else 1.0)
 			form = lerpf(form, performance, 0.3 * soft)
 			var step := roundi((performance - 6.5) * 2)
 			if step < -2 and Life.active(self) and Life.nature(Life.of(self)) == "calm": step = -2
@@ -480,7 +491,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 				bonus = 0.06 * personal
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
-		_improve((Development.lesson(minutes,personal,created,performance) + bonus) * (1.08 if Life.has(self,"coach") else 1.0))
+		_improve((Development.lesson(minutes,personal,created,performance) + bonus) * (1.08 if Life.has(self,"coach") else 1.0) * (1.06 if Story.close(self,"mentor") else 1.0))
 		Awards.count(self,personal,created,minutes)
 	else:
 		_improve(0.26 if home > away else 0.08)
@@ -509,6 +520,8 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	preload("res://career/nations.gd").letters(self)
 	Prizes.dawn(self)
 	Office.dawn(self)
+	Story.dawn(self)
+	_routine()
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()
@@ -539,6 +552,7 @@ func _record(index: int, scored: int, conceded: int) -> void:
 
 func _rollover() -> void:
 	Office.season_over(self)
+	Story.season_over(self)
 	Legacy.finish(self)
 	if mode=="player": Pathway.honours(self)
 	var rows := standings()

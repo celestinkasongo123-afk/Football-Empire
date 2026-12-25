@@ -1,3 +1,18 @@
+# Verification for 0.28.0
+
+Same machine and method as 0.26.0. All 79 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `story`: levels, points and limits of abilities, their effect on passes, shots, speed and tackles for the player and nobody else, friend, mentor, student and rival with people who leave, all 66 moments with every answer, no quotation marks for real people, scenes of the academy, ambitions, the dream club, value, hall of fame, the last season, the training routine, and every button on every page.
+
+Checks beyond the suites:
+
+- Goals per hundred shots from 8, 14, 18, 24 and 28 metres: 78, 59, 50, 22 and 11 without abilities, 81, 68, 50, 31 and 17 with the ones for shooting in gold.
+- Four careers in England, Spain, the Netherlands and Brazil over two to three seasons: about twelve moments a season, none of them twice, eight to ten ability points in the first year.
+- A robot pressed about 6,400 buttons in four careers, one of them in the academy, without errors.
+- Careers from 0.27.0, 0.24.1 and 0.20.0 were opened and played on, and one of this version with 0.27.0.
+- The story takes 0.3 ms a round, the hall of fame 20 ms when it is opened.
+- All pages were rendered and inspected at 1920 x 1080 in software OpenGL.
+
+Not tested: Windows itself, a physical controller, and how the abilities feel in somebody's hands.
+
 # Verification for 0.27.0
 
 Same machine and method as 0.26.0. All 78 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `office`: aims and judgement of the board, press, training with its limits, injuries, staff and wages, scouts, refused and accepted offers, bids for listed players, the academy, warning, sack, rounds without a club, a new job abroad and in the same league with saves in between, trophies of earlier clubs, invented leagues, careers from before this version, and every button on every page.

@@ -116,7 +116,7 @@ func ability(i: int, job: String) -> float:
 		"header":
 			var tall := float(g.lineup[i].get("height_cm",182)) if i < g.lineup.size() else 182.0
 			var trade: float = maxf(a.finishing,a.defending)
-			return trade*.55+45.0*.45+(tall-182.0)*.9
+			return trade*.55+45.0*.45+(tall-182.0)*.9+9.0*g.perk(i,"header")
 	return 70.0
 
 ## Ids of the takers of team 0, by job. Empty when ability decides.
@@ -600,6 +600,7 @@ func _shoot(i: int, from: Vector3) -> void:
 	var spread := lerpf(1.15,.34,clampf((skill-52)/42.0,0,1))*(.8 if struck == "penalty" else far/24.0)*(1+over)*(1.25 if dipping else 1.0)*(1+.25*absf(bend))
 	spread *= 1.0+.22*g.rigor()-.22
 	spread *= .76 if i == g.controlled else 1.4
+	spread *= 1.0-.30*g.perk(i,"dead")
 	var target := reticle+Vector3(0,rng.randfn(0,spread*.62)+over*.7,rng.randfn(0,spread))
 	target.y = maxf(.12,target.y)
 	var chance := .76 if struck == "penalty" else clampf(.115-(far-18)*.006,.02,.13)
@@ -622,7 +623,7 @@ func _deliver(i: int, from: Vector3) -> void:
 	var goal := reticle
 	goal.y = 0
 	var far := from.distance_to(goal)
-	var spread := lerpf(1.9,.55,clampf((skill-52)/42.0,0,1))*(far/32.0)*(.8 if i == g.controlled else 1.0)
+	var spread: float = lerpf(1.9,.55,clampf((skill-52)/42.0,0,1))*(far/32.0)*(.8 if i == g.controlled else 1.0)*(1.0-.30*g.perk(i,"dead"))
 	goal += Vector3(rng.randfn(0,spread),0,rng.randfn(0,spread))
 	var time := _airtime(far)
 	var curl := bend*CURL*.8

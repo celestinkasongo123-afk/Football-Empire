@@ -8,7 +8,7 @@ const Newsroom = preload("res://career/newsroom.gd")
 const Album = preload("res://career/album.gd")
 const Feed = preload("res://career/feed.gd")
 const TABS = ["Top stories","Club","Country","Youth","League","World","Album"]
-const LEAGUE = ["honours","month","result","boot","table","run","crisis","kid","transfer","preview","ground","interest"]
+const LEAGUE = ["honours","month","result","boot","table","run","crisis","kid","transfer","preview","ground","interest","rumour"]
 const WORLD = ["gala_ball","prize","gala_list","world_goals","world_champion","world_mark","world_run","europe","called"]
 const PER_PAGE = 8
 const Academy = preload("res://career/academy.gd")
@@ -43,7 +43,7 @@ func _ranked(c, rows: Array) -> Array:
 		# The first team has its own section. Here the academy comes first.
 		out = rows.filter(func(item):
 			var facts := Newsroom.read(c,item)
-			return is_young(facts.kind) or facts.kind in ["youth","called","interest"] or facts.get("p","") == c.squad()[9].name and facts.kind not in ["preview","ground"] or facts.c != c.club and facts.get("o","") != c.club and facts.kind in LEAGUE+WORLD)
+			return is_young(facts.kind) or facts.kind in ["youth","called","interest","rumour"] or facts.get("p","") == c.squad()[9].name and facts.kind not in ["preview","ground"] or facts.c != c.club and facts.get("o","") != c.club and facts.kind in LEAGUE+WORLD)
 	if out.is_empty(): return out
 	var now: int = out[0].season*100+out[0].week
 	var worth := func(item) -> int:
@@ -51,7 +51,7 @@ func _ranked(c, rows: Array) -> Array:
 		var fresh: int = item.season*100+item.week
 		var value := fresh*100
 		if now-fresh <= 1: value = now*100
-		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"gala_ball":57,"prize":46,"honours":40,"gala_named":55,"gala_list":36,"month":38,"mark_broken":66,"mark_close":43,"nation_title":70,"nation_record":62,"nation_ball":61,"nation_debut":56,"nation_captain":50,"nation_farewell":50,"nation_caps":44,"nation_call":47,"nation_chase":42,"nation_next":43,"nation_out":43,"nation_match":39,"nation_world":37,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38}.get(kind,20)
+		value += {"champion":60,"cupwin":60,"hattrick":50,"derby_win":46,"derby_goal":48,"captain":45,"cupnext":42,"cuplost":42,"cupout":38,"report_win":36,"report_loss":36,"report_draw":36,"signing":40,"freemove":36,"debut":40,"milestone":38,"streak":37,"called":35,"injured":34,"gala_ball":57,"prize":46,"honours":40,"gala_named":55,"gala_list":36,"month":38,"mark_broken":66,"mark_close":43,"nation_title":70,"nation_record":62,"nation_ball":61,"nation_debut":56,"nation_captain":50,"nation_farewell":50,"nation_caps":44,"nation_call":47,"nation_chase":42,"nation_next":43,"nation_out":43,"nation_match":39,"nation_world":37,"youth_title":58,"youth_call":46,"youth_next":40,"youth_out":39,"youth_match":37,"youth_report":36 if Academy.active(c) else 12,"youth_preview":26,"youth_world":28,"talent":41,"youth":38,"rumour":40,"farewell":68}.get(kind,20)
 		if item.has("photo"): value += 8
 		return value
 	var order := {}

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.28.0
+
+The story of your player.
+
+- Abilities. Every match brings experience, experience brings points, and points buy one of 15 abilities in bronze, silver or gold: exact shots from the box, long range, headers, dead balls, vision, crosses, a ball that sticks to the foot, skill moves, speed, stamina, tackles, interceptions, the weaker foot, late goals and leadership. You feel each of them on the pitch. Real players bring some along.
+- People. A friend and a mentor in the team, later a student of your own, an agent and somebody from your family. Decisions and matches together change how close you are, and closeness helps: a friend looks for you first, a mentor makes you learn faster.
+- Moments. 66 scenes with 160 decisions, from a long bus ride to a letter from a hospital. They fit what has just happened: a hat-trick, a drought, an injury, a derby, a new country, the last year of a contract. Some answers are a risk. A moment can wait, and Settings, Interviews turns them off together with the reporters.
+- The duel. A rival of your kind at another club of the league, compared all season long, with a result at the end.
+- Ambitions. Choose three of 25 goals for your career. Each one brings two ability points.
+- A dream club that listens to you more easily.
+- What you are worth, with a curve over the years and ten steps from unknown to legend. In the transfer windows there are rumours.
+- A hall of fame with 800 players since 1948, from real awards and those of your career, and your place in it.
+- A farewell. From the age of 28 you can announce a last season. Banners thank you, and after the last match a page shows your whole career. Then you become a manager, or play one more year after all.
+- A routine for training: the same session every round without a click, and a rest when you are tired.
+
 ## 0.27.0
 
 Manager Career gets an office.
