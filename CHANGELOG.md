@@ -2,7 +2,7 @@
 
 ## 0.24.1
 
-Fine tuning and repairs. A robot pressed every button in more than thirty careers, others were played for ten seasons, and 51 complete matches ran with random input.
+Fine tuning and repairs. A robot pressed buttons in about thirty careers, eleven others were simulated for six to ten seasons, and 51 complete matches ran with random input.
 
 - Fixed: leagues grew old and weak. After six seasons the Premier League had lost four points on average and three times as many players were over 35. Players now stop between 33 and 41, the bench moves up, newcomers fit their club and great talents appear in every generation. After fifteen years the leagues are as strong as at the start. Leagues of older careers recover over a few seasons.
 - Fixed: long careers became slower and their saves bigger every season. Scores of leagues abroad are kept for three seasons, old cups without you keep the final, the winner and the best scorers.

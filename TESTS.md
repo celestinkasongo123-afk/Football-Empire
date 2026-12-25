@@ -4,8 +4,8 @@ All 73 suites passed headlessly on the final code. New suite `longrun`: fifteen 
 
 Checks beyond the suites:
 
-- A robot pressed about 40,000 buttons in more than thirty careers as player, academy player and manager in 12 leagues. No script errors. It also reported every text that was cut off on screen.
-- Nine careers were simulated for six to ten seasons with checks of squads, attributes, tables, cups and money after each season.
+- A robot pressed about 40,000 buttons in about thirty careers as player, academy player and manager in 12 leagues, the last nine close to the final code. No script errors. It also reported every text that was cut off on screen.
+- Eleven careers were simulated for six to ten seasons, two of them on the final code, with checks of squads, attributes, tables, cups and money after each season.
 - 51 complete matches with random input and checks in every frame: ball and players stay where they can be, nothing stands still, scores, scorers and statistics agree.
 
 # Verification for 0.24.0
