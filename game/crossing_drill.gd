@@ -12,6 +12,7 @@ var delivered := false
 var crosser := 8
 var initial_completed := 0
 var sent := false
+var lone := false	# the same player crosses from both sides
 
 func _ready():
 	sets.enabled = false
@@ -36,7 +37,8 @@ func next_ball():
 		rig = preload("res://game/cameras.gd").new()
 		rig.zoom = zoom
 	var side = -1 if attempt%2==0 else 1
-	crosser = 8 if side<0 else 10
+	crosser = 8 if side<0 or lone else 10
+	if lone and side>0: players[10].position = Vector3(-3,0,-22)
 	players[crosser].position = Vector3(31,0,WIDTHS[attempt/2]*side)
 	players[9].position = Vector3(39,0,0)
 	players[13].position = Vector3(46,0,-10*side)

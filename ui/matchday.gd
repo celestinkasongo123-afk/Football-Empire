@@ -52,7 +52,7 @@ class Caption extends Control:
 # ---- shared pieces ----
 
 func competition(a) -> String:
-	if a.drill: return DRILLS[a.drill_kind][0]
+	if a.drill: return a.drills_ui.Drills.LIST[a.drill_kind][0]
 	if not a.cup_fixture.is_empty():
 		return "NATIONAL CUP" if a.cup_fixture.key==a.career.competition_key else a.cup_fixture.key.to_upper()
 	if a.game.mode=="quick": return "EXHIBITION"
@@ -344,7 +344,7 @@ func _frame(a):
 # ---- during the match ----
 
 func hud(a):
-	if a.page=="preview": a.begin_play()
+	if a.page in ["preview","drill"]: a.begin_play()
 	a.clear("match")
 	var g = a.game
 	g.process_mode = Node.PROCESS_MODE_INHERIT
@@ -353,8 +353,7 @@ func hud(a):
 	a.shown_camera = g.camera_name
 	a.hint_time = 7.0
 	a.toast_time = 0.0
-	if a.drill: _drill_bug(a)
-	else: _score_bug(a)
+	if not a.drill: _score_bug(a)
 	a.notice = Toast.new()
 	a.put(a.notice,510,164 if a.brand.get("layout",0)==2 else 140,900,58)
 	a.goal_card = a.paint(460,760,1000,230,_goal.bind(a))
@@ -369,7 +368,7 @@ func hud(a):
 	a.dead_ball = DeadBall.new()
 	a.dead_ball.app = a
 	a.put(a.dead_ball,0,0,1920,1080)
-	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() else null
+	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() and not a.drill else null
 	a.radar = preload("res://ui/radar.gd").new()
 	a.radar.game = g
 	a.radar.modulate.a = .92
@@ -377,23 +376,9 @@ func hud(a):
 	a.radar.visible = not a.drill
 	a.direction = a.home.Prompts.new()
 	a.direction.items = [["START","Pause"],["VIEW","Camera"]]
-	if a.drill and a.drill_kind=="crossing": a.direction.items.push_front(["X","Cross"])
 	a.direction.plate = true
-	a.put(a.direction,1370 if a.drill else 1520,48,520 if a.drill else 370,52)
-
-## Title, count on the pitch, count afterwards, and what is sharp and solid.
-const DRILLS = {"crossing":["CROSSING PRACTICE","Crosses","CROSSES COMPLETED",[7,5]],"free":["FREE KICKS","On target","ON TARGET",[3,1]],
-	"penalty":["PENALTIES","On target","ON TARGET",[7,5]],"corner":["CORNERS","Chances","CHANCES MADE",[3,1]]}
-
-func _met(a) -> int: return a.game.deliveries if a.drill_kind=="crossing" else a.game.first
-
-func _drill_bug(a):
-	a.paint(60,46,620,64,func(s):
-		var lean = 64*Style.SLANT
-		Style.slab(s,Rect2(0,0,620,64),Style.blue("0f2f63f0"),Style.blue("07193af4"),0,lean)
-		Style.slab(s,Rect2(0,0,138,64),Style.HOT,Style.WARM,0,lean))
-	a.clock_label = a.home.type(a,"",62,49,40,130,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
-	a.score = a.home.type(a,"",206,54,31,450,WHITE,false,HORIZONTAL_ALIGNMENT_CENTER)
+	a.put(a.direction,1520,48,370,52)
+	if a.drill: a.drills_ui.bug(a)
 
 ## League broadcasts arrange the same parts four ways: clock first, title above,
 ## centred, and clock last.
@@ -484,15 +469,13 @@ func _goal(s,a):
 ## Called every frame while the match is on screen.
 func tick(a,delta):
 	var g = a.game
-	if a.drill:
-		a.clock_label.text = "%d / 8"%g.attempt
-		a.score.text = "%s   %d          Goals   %d"%[DRILLS[a.drill_kind][1],_met(a),g.home]
+	if a.drill: a.drills_ui.tick(a)
 	else:
 		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
 		if is_instance_valid(a.tally): a.tally.text = "AGG  %d – %d"%[g.home+g.carry[0],g.away+g.carry[1]]
 	if a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[9])
-	a.hint_time = maxf(0,a.hint_time-delta)
+	if not a.drill: a.hint_time = maxf(0,a.hint_time-delta)
 	a.direction.modulate.a = clampf(a.hint_time,0,1)
 	a.rival_time -= delta
 	if a.rival_time<=0:
@@ -519,7 +502,9 @@ func tick(a,delta):
 	elif scored and Engine.get_process_frames()%6==0:
 		a.goal_card.queue_redraw()
 	var words = "" if scored else g.message
-	if a.drill and a.drill_kind=="crossing" and g.waiting: words = "Pick your moment and cross into the box"
+	if a.drill:
+		if "phase" in g: words = ""
+		elif a.drill_kind=="crossing" and g.waiting: words = "Pick your moment and cross into the box"
 	if words=="" and a.toast_time>0: words = "Camera   •   "+a.shown_camera
 	a.notice.text = words
 	var busy = a.dead_ball.busy()
@@ -544,10 +529,13 @@ func pause(a):
 		Style.text(s,competition(a)+("   •   "+round_label(a) if round_label(a)!="" else ""),Rect2(186,48,800,42),28,SOFT,true)
 		Style.tick(s,94,122,62,LIME,14)
 		Style.text(s,"HALF TIME" if half else "PAUSED",Rect2(146,106,700,92),88,WHITE,true))
-	var items = [["Resume",a.hud,"forward"],["Controls",a.guide.bind(a.pause),"pad"],["Tactics    /    "+a.TACTICS[g.strategy+1],a.change_plan,"tactics"]]
+	var items = [["Resume",a.hud,"forward"],["Controls",a.guide.bind(a.pause),"pad"]]
+	if a.drill: items.append(["Start again",a.retry_drill,"swap"])
+	else: items.append(["Tactics    /    "+a.TACTICS[g.strategy+1],a.change_plan,"tactics"])
 	if not a.drill and g.mode!="player": items.append(["Style    /    "+a.Styles.title(g.plan_keys[0]),a.change_style,"tactics"])
 	if g.mode=="manager": items.append(["Substitutions    /    %d of 5"%g.used_reserves.size(),a.club_ui.bench.bind(a),"swap"])
-	items.append_array([["Match report",a.show_stats,"chart"],["Instant replay",a.start_replay,"clock"],["Settings",a.options.panel.bind(a),"gear"],["Leave match",a.leave,"exit"]])
+	if not a.drill: items.append(["Match report",a.show_stats,"chart"])
+	items.append_array([["Instant replay",a.start_replay,"clock"],["Settings",a.options.panel.bind(a),"gear"],["Leave training" if a.drill else "Leave match",a.leave,"exit"]])
 	for i in items.size():
 		var b = a.button(items[i][0],226+i*84,items[i][1],94,600,74)
 		b.mark = items[i][2]
@@ -555,12 +543,7 @@ func pause(a):
 	a.panel(1130,214,696,762,"","")
 	a.paint(1130,214,696,762,func(s):
 		if a.drill:
-			Style.text(s,DRILLS[a.drill_kind][0],Rect2(28,26,640,54),44,WHITE,true,Style.CENTRE)
-			Style.text(s,"Attempt %d of 8"%g.attempt,Rect2(28,84,640,40),28,SOFT,false,Style.CENTRE)
-			Style.text(s,"%d"%_met(a),Rect2(28,220,320,150),140,LIME,true,Style.CENTRE)
-			Style.text(s,"%d"%g.home,Rect2(348,220,320,150),140,LIME,true,Style.CENTRE)
-			Style.text(s,DRILLS[a.drill_kind][2].capitalize(),Rect2(28,372,320,40),27,SOFT,false,Style.CENTRE)
-			Style.text(s,"Goals",Rect2(348,372,320,40),27,SOFT,false,Style.CENTRE)
+			a.drills_ui.paused(s,a)
 			return
 		score_plate(a,s,Rect2(0,16,696,176),86)
 		Style.chip(s,Rect2(284,150,128,34),"%d′"%int(g.minute),LIME,NAVY,25)
@@ -751,30 +734,3 @@ func _outcomes(a):
 			Style.text(s,"%d / %d"%[fact[1],fact[2]] if fact[2]>0 else str(fact[1]),Rect2(x+cell-96,8,76,34),28,LIME if done else WHITE,true,Style.RIGHT)
 			Style.meter(s,Rect2(x,48,cell-20,9),float(fact[1])/maxf(1,fact[2]),LIME if done else Style.GOLD))
 
-func practice(a,completed,scored):
-	a.clear("practice_results")
-	a.home.base(a)
-	a.home.heading(a,"","")
-	a.paint(94,120,1732,72,func(s):
-		Style.tick(s,0,6,60,LIME,13)
-		Style.text(s,DRILLS[a.drill_kind][0],Rect2(46,0,1200,72),76,WHITE,true))
-	var marks = DRILLS[a.drill_kind][3]
-	var reached = completed if a.drill_kind=="crossing" else scored
-	var grade = "SHARP" if reached>=marks[0] else "SOLID" if reached>=marks[1] else "KEEP GOING"
-	for i in 2:
-		var x = 94+i*874
-		a.panel(x,214,858,560)
-		a.paint(x,214,858,560,func(s):
-			var value = [completed,scored][i]
-			Style.icon(s,["target","ball"][i],Vector2(429,82),84,LIME)
-			var used = Style.measure(value,250,true)
-			Style.text(s,value,Rect2(429-used*.5-54,130,used+20,250),250,WHITE,true)
-			Style.text(s,"/ 8",Rect2(429+used*.5-22,250,140,110),84,SOFT,true)
-			Style.text(s,[DRILLS[a.drill_kind][2],"GOALS"][i],Rect2(40,396,778,56),46,LIME,true,Style.CENTRE)
-			for k in 8:
-				Style.slab(s,Rect2(129+k*76,480,70,16),LIME if k<value else Color("ffffff22"),null,0,16*Style.SLANT))
-	a.paint(94,790,1732,64,func(s): Style.text(s,grade,Rect2(0,0,1732,64),58,WHITE,true,Style.CENTRE))
-	var again = a.button("Try again",880,a.retry_drill,94,858,86)
-	again.strong = true
-	a.button("Main menu",880,a.leave,968,858,86)
-	a.home.footer(a,"",false,[["A","Select"],["B","Main menu"]],1006)

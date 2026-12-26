@@ -1,5 +1,9 @@
-# Known limitations in 0.29.0
+# Known limitations in 0.30.0
 
+- The marks of team mates in the list of a drill are calculated from their attributes. They do not really play the drills.
+- The limits for medals were set with two robots, a practised and a casual one, not with people. Lights, slalom and the beep may be too easy or too hard for some.
+- There is no drill for goalkeepers.
+- Marks from the main menu are kept in the settings file, apart from those of careers.
 - The week belongs to the league calendar. In leagues of the game's own world a round is two weeks long, but only the last seven days are shown.
 - Cup matches and matches for the country take place on one day in the middle of the week, whatever their real date is. Two of them in one round share that day.
 - A week can be lived, but there are no scenes in 3D for the activities.

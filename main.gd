@@ -252,7 +252,7 @@ func follow_faces(node):
 	faces.ready_for.connect(node.queue_redraw.unbind(1))
 
 # Pages during which the commentators keep talking.
-const MATCH_PAGES = ["match","replay","preview","walkout","ceremony","lineups","wardrobe","kick","shootout","result","report"]
+const MATCH_PAGES = ["match","replay","preview","drill","walkout","ceremony","lineups","wardrobe","kick","shootout","result","report"]
 const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
 
 ## Recolours the interface for a league, a tournament or, when empty, the house.
@@ -442,16 +442,18 @@ func start_game(mode,show_intro=false,fixture={}):
 		home_name = fixture.country
 		rival = fixture.opponent
 	if drill:
-		game = preload("res://game/crossing_drill.gd").new() if drill_kind=="crossing" else preload("res://game/set_piece_drill.gd").new()
-		if drill_kind!="crossing": game.job = drill_kind
+		var played = preload("res://career/drills.gd").GAMES
+		game = played[drill_kind].new() if played.has(drill_kind) else preload("res://game/crossing_drill.gd").new() if drill_kind=="crossing" else preload("res://game/set_piece_drill.gd").new()
+		if drill_kind in ["free","penalty","corner"]: game.job = drill_kind
 		game.session_complete.connect(drill_results)
 	else:
 		game = preload("res://game/match.gd").new()
 	if not drill: game.duration_seconds = options.LENGTHS[options.length]*60.0
-	game.configure(mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
+	game.configure("player" if drill and "phase" in game else mode,70 if mode=="quick" else career.skill,0 if mode=="quick" else career.tactic)
 	if mode!="quick":
 		if fixture.is_empty(): game.lineup = career.match_squads().duplicate(true)
-	elif not drill or drill_kind!="crossing":
+	elif drill: drills_ui.cast(self,game,drill_kind)
+	else:
 		# Exhibitions field each club's opening eleven, so names, faces and
 		# abilities match the squad shown on the selection page.
 		for id in match_ids: game.lineup.append_array(selection.opening(id).players.slice(0,11).duplicate(true))
@@ -482,7 +484,8 @@ func start_game(mode,show_intro=false,fixture={}):
 		else:
 			game.lineup = (career.Medical.arranged(career,career.club_id).slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
 	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
-	if away:
+	if drill: pass	# the bibs are on
+	elif away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
 		game.kits.reverse()
 	else:
@@ -575,11 +578,12 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.audio.host = game.get_meta("host_side",0)
 	game.audio.derby = story.get("heat",0)>=2 or story.get("stakes","") in ["final","title"]
 	game.audio.size = clampf(game.get_child(0).attendance/14000.0,.12,1.0)
-	if show_intro: matchday.arrive(self)
+	if show_intro and drill: drills_ui.intro(self)
+	elif show_intro: matchday.arrive(self)
 	else: hud()
 
-func drill_results(completed,scored):
-	matchday.practice(self,completed,scored)
+func drill_results(_completed,_scored):
+	drills_ui.finish(self)
 
 func retry_drill():
 	game.queue_free()
@@ -593,6 +597,7 @@ var life_ui = preload("res://ui/life.gd").new()
 var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
 var week_ui = preload("res://ui/week.gd").new()
+var drills_ui = preload("res://ui/drills.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
@@ -708,7 +713,7 @@ func _input(event):
 			"article","photo": news_ui.back(self)
 			"news": hub()
 			"life": life_ui.back(self)
-			"preview","practice_results": leave()
+			"preview","drill","practice_results": leave()
 			"lineups","wardrobe": preview_match()
 			"guide":
 				if game: pause()
@@ -735,7 +740,7 @@ func _input(event):
 			"report": return_from_stats()
 			"bench": pause()
 			"duties": duties_ui.way_back.call()
-			"training": title()
+			"training","drills": drills_ui.back(self)
 			"replay": stop_replay()
 			"settings":
 				if game: pause()
@@ -825,6 +830,10 @@ func leave():
 	var quick = game.mode=="quick"
 	game.queue_free()
 	game = null
+	if drill:
+		drill = false
+		drills_ui.leave(self)
+		return
 	if quick: title()
 	elif summer: summer_ui.open(self)
 	elif new_offer(): academy_ui.contract(self)

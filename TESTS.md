@@ -1,3 +1,16 @@
+# Verification for 0.30.0
+
+Same machine and method as 0.26.0. All 81 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `drills`: medals and records, the list of the squad, people and bibs in three leagues without anybody twice on the pitch, eight new drills played from the countdown to the end, what single events are worth, sessions of a week with three tries and their effect, saving, and the way through all pages with and without a career.
+
+Checks beyond the suites:
+
+- Two robots with real input played the new drills three or four times each. With attributes of 75 the practised one reached 66 to 123 points in finishing, 77 to 87 in the lit man, 16 lamps, 22 runs in the beep and 48 to 80 against attackers. The casual one, slower to react and always sprinting, reached 36 to 60 in the lit man and 12 runs. In the slalom sprinting knocked over cones and was slower than a steady run. Attributes matter: the practised robot averaged 68 points in finishing with 60 and 116 with 90.
+- A robot pressed about 10,225 buttons in five careers and from the main menu, the last 5,125 of them on the final code, and went in and out of drills all the time, without errors.
+- Careers from 0.29.0, 0.28.0 and 0.20.0 were opened and played on, and careers of this version with 0.29.0 and 0.28.0.
+- Overview, introductions, all displays, results and the week were rendered and inspected at 1920 x 1080 in software OpenGL.
+
+Not tested: Windows itself, a physical controller, and whether the limits for medals suit people.
+
 # Verification for 0.29.0
 
 Same machine and method as 0.26.0. All 80 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `week`: 34 weeks of a calendar with short weeks and European nights, identical results without a plan, all presets, all 23 activities with their fitness, four sessions for one point, help for one match only, limits of a week, injuries of tired players, language and licence, academy, injured players, free agents, managers, and every button of the page.

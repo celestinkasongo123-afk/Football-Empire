@@ -49,5 +49,5 @@ func run():
 	app.pause()
 	app.hud()
 	app.leave()
-	assert(app.page=="title")
+	assert(app.page=="training" and not app.drill)
 	quit()

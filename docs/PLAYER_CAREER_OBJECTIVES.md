@@ -23,6 +23,10 @@ Covered by tests/inbox.gd and tests/navigation.gd.
 - [x] Choose guaranteed money or a six-round target. In terms.gd check that the club reserves funds, that an earned bonus pays once after reload and that missed targets refund the club.
 - [x] Try a six-round domestic loan. Test automatic return and an extension for reaching 180 league minutes in terms.gd. Preserve season-long loans in pathway.gd.
 
+## Delivered in 0.30.0
+
+- [x] Playable drills for dribbling, passing, first touch, heading and more, with medals and an effect on the career. Covered by tests/drills.gd.
+
 ## Delivered in 0.29.0
 
 - [x] A week between matches with a calendar of sessions, meetings and free days, and automation for all of it. Covered by tests/week.gd.
@@ -33,7 +37,6 @@ Covered by tests/inbox.gd and tests/navigation.gd.
 
 ## Open objectives
 
-- [ ] Playable drills for dribbling, passing, first touch and heading.
 - [ ] Learning a second position, and a playable career as goalkeeper.
 - [ ] A farewell match with a ceremony on the pitch.
 

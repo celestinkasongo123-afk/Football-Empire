@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.30.0
+
+Training you play yourself.
+
+- Eight new drills on the training ground. Finishing: eight balls and one lit corner. The lit man: a rondo in which you have to find the team mate in the light. Slalom: twelve gates and an empty goal against the clock. Lights: six lamps, forty seconds. One against one: six attacks on your goal, two against two at the end. The beep: run between two lines with less time every run, next to four team mates. Four against three: six attacks with your team. Headers: eight crosses, with somebody who jumps along.
+- Free kicks, penalties, corners and crossing are now part of the same training ground. You take them yourself, with your own team mates and others of the squad in bibs.
+- Bronze, silver and gold for every drill, a personal best, and a list of the squad for the season with everybody's marks.
+- Sessions of the week can be played: the morning with the team, for which the coach chooses the drill, and an afternoon of extra work. Up to three tries, the best one counts.
+- A good session pays more than one that is only planned: up to half a point of an attribute instead of a quarter, trust of the coach, more exact dead balls in the next match. A bad one costs trust.
+- New medals bring experience once each. Gold in all twelve drills is a milestone.
+- Drills take place in daylight, sometimes in rain or with a low sun.
+- The training ground can be reached from the main menu, from the week and from the training page of a career.
+- After a drill you return to the training ground instead of the main menu.
+
 ## 0.29.0
 
 The week between matches.

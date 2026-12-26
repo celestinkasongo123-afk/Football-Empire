@@ -11,6 +11,7 @@ static var CYCLES = {
 	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"interviews":3,"captions":2,"banter":3
 }
 const LENGTHS = [3,6,9,12]
+var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
 	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","interviews","captions","stands","voice","banter"]
@@ -54,6 +55,8 @@ func restore(a):
 		for key in CYCLES:
 			if get(key)<0 or get(key)>=CYCLES[key]:
 				set(key,0)
+		var kept = config.get_value("training","marks",{})
+		if kept is Dictionary: marks = kept
 		zoom = clampf(zoom,0.75,1.30) if is_finite(zoom) else 1.0
 		for key in VOLUMES: set(key,clampi(get(key),0,100))
 		if limit not in [30,60,120,0]:
@@ -102,9 +105,16 @@ func apply(a):
 		a.game.rig.zoom = zoom
 		for part in a.game.get_children():
 			if part.has_method("apply_visuals"):
-				part.apply_visuals(quality,level(shadows),level(crowd),level(grass),level(detail),weather)
+				part.apply_visuals(quality,level(shadows),level(crowd),level(grass),level(detail),a.drills_ui.sky(a) if a.drill else weather)
 			elif part.has_method("apply_quality"):
 				part.apply_quality(quality)
+
+func keep():
+	var config = ConfigFile.new()
+	for k in KEYS:
+		config.set_value("game",k,get(k))
+	config.set_value("training","marks",marks)
+	warning = "Settings could not be saved." if config.save(PATH)!=OK else ""
 
 const VOLUMES = ["volume","stands","voice"]
 const LIMITS = [30,60,120,0]
@@ -119,10 +129,7 @@ func change(a,key,show=true,by=1):
 		"borderless": borderless = not borderless
 		"vsync": vsync = not vsync
 	apply(a)
-	var config = ConfigFile.new()
-	for k in KEYS:
-		config.set_value("game",k,get(k))
-	warning = "Settings could not be saved." if config.save(PATH)!=OK else ""
+	keep()
 	if show:
 		panel(a,key)
 

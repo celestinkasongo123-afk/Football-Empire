@@ -182,21 +182,8 @@ func latest(a):
 	recent = best
 	return best
 
-## Eight balls each of whatever you want to work on.
-func training(a):
-	a.clear("training")
-	a.header("Training ground")
-	var rows = [["FREE\nKICKS","Bend it over the wall","practice free"],["PENALTIES","You against the goalkeeper","practice penalty"],
-		["CORNERS","Find a head in the box","practice corner"],["CROSSING","Eight deliveries from the wing","practice"]]
-	for i in 4:
-		var t = tile(a,94+(i%2)*876,214+(i/2)*358,856,338,a.start_game.bind(rows[i][2]),0 if i==1 else 1,[.5,.12,.3,.7][i])
-		if i==3: t.picture = PRACTICE
-		t.title = rows[i][0]
-		t.note = rows[i][1]
-		t.px = 84
-		if i==0: a.first = t
-	a.button("Back",940,a.title,94,330,72)
-	a.first.grab_focus()
+## Everything that can be practised, with medals.
+func training(a): a.drills_ui.open(a,"title")
 
 func title(a):
 	a.clear("title")
@@ -210,7 +197,7 @@ func title(a):
 	var resume = not a.career.slots("player").is_empty()
 	for part in [[hero,"PLAYER\nCAREER","Take control of your pro" if resume else "Create your pro and earn your place",128,"CAREERS" if resume else "NEW CAREER"],
 		[quick,"KICK OFF","Exhibition match  •  11 v 11",92,"11 V 11"],
-		[manager,"MANAGER\nCAREER","Lead the club",62,""],[practice,"TRAINING\nGROUND","Set pieces and crossing",62,""]]:
+		[manager,"MANAGER\nCAREER","Lead the club",62,""],[practice,"TRAINING\nGROUND","Twelve drills, three medals",62,""]]:
 		part[0].title = part[1]
 		part[0].note = part[2]
 		part[0].px = part[3]

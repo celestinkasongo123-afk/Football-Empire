@@ -169,13 +169,13 @@ func development(a):
 				a.first = row
 				row.grab_focus()
 	if not c.Medical.injured(p): _routine(a,c,p)
-	a.button("Back",930,a.hub,94,270,72)
 	var mail = c.Inbox.unread(c)
-	a.button("Inbox"+("    /    %d new"%mail if mail else ""),930,inbox.bind(a),380,270,72).mark = "mail"
-	a.button("My story",930,a.story_ui.open.bind(a),666,270,72).mark = "star"
-	a.button("My career",930,pathway.bind(a),952,270,72).mark = "person"
-	if not a.Academy.active(c): a.button("Coach review",930,coach_review.bind(a),1238,280,72).mark = "whistle"
-	a.button("Medical room",930,a.medical_ui.open.bind(a,development.bind(a)),1534,292,72).mark = "heart"
+	# Seven ways on, as wide as their words.
+	var x = 94
+	for item in [["Back",a.hub,150,""],["Inbox"+("    /    %d"%mail if mail else ""),inbox.bind(a),236,"mail"],["My story",a.story_ui.open.bind(a),232,"star"],["My career",pathway.bind(a),240,"person"],["Coach review",coach_review.bind(a),272,"whistle"],["Medical room",a.medical_ui.open.bind(a,development.bind(a)),276,"heart"],["Training ground",a.drills_ui.open.bind(a,"career"),0,"cone"]]:
+		if item[0]=="Coach review" and a.Academy.active(c): continue
+		a.button(item[0],930,item[1],x,item[2] if item[2] else 1826-x,72).mark = item[3]
+		x += item[2]+10
 
 ## The same session every round without a click.
 func _routine(a,c,p):

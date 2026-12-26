@@ -366,3 +366,11 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::fresh` limits the energy of the created player for the whole match.
 - `story.fluent` and `story.licence` are kept for good. `retire_to_management()` hands the licence to the office.
 - `data/week.json` has the sentences, `ui/week.gd` the page.
+
+## 0.30.0 drills
+
+- `game/drills/session.gd` extends the match. It marks everybody who is not in `crew` as sent off, so nothing in the match asks for them, and adds a countdown, tries, a mark, a clock and the end. Running, passing, shooting, tackling and the ball are those of a match. A drill overrides `_build`, `_turn`, `_step`, `_act` (what team mates do with the ball), `_station` (where they stand), `_taken` and `_gone`.
+- `world/drill_kit.gd` builds cones, lamps, tape, plastic defenders and the lit part of the goal from simple shapes.
+- `career/drills.gd` has names, marks for medals, `record()`, the list of the squad, `coach()` and the people on the pitch. Marks are in `marks` on the player.
+- `ui/drills.gd` draws overview, introduction, display and result. `session` says which session of the week is being played. Outside a career marks are in `options.marks`.
+- `week.gd::sessions()` lists what can be played on the next day, `note()` keeps the best of three tries in `week.played`, and `live()` reads it. Days that are not played are lived as in 0.29.0.

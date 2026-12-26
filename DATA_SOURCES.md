@@ -21,7 +21,7 @@ All trophies in the game are original designs. They do not copy the real ones. N
 
 ## Moments and hall of fame
 
-`data/moments.json` and `data/week.json` were written for this game. The hall of fame is computed from `data/awards.json` with weights of this game and contains no other source.
+`data/moments.json` and `data/week.json` were written for this game. Marks of team mates in drills are simulated from their attributes and are not facts about real players. The hall of fame is computed from `data/awards.json` with weights of this game and contains no other source.
 
 ## Suits
 

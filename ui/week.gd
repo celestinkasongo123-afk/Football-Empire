@@ -42,7 +42,14 @@ func open(a, keep := false) -> void:
 	else: _ready(a,c)
 	var foot := [a.button("Career hub",930,a.hub,94,250,72),a.button("Season",930,a.academy_ui.calendar.bind(a) if a.Academy.active(c) else a.club_ui.calendar.bind(a),356,220,72)]
 	foot[1].mark = "calendar"
-	if free.size() and not c.Contract.unattached(c):
+	var plays := Week.sessions(c).filter(func(p): return p.goes == 0)
+	if told >= 0 and plays.size():
+		# The next day can be played right from the diary.
+		var plan: Dictionary = plays[0]
+		var b = a.button("Play %s: %s"%[Week.weekday(c,plan.before),a.drills_ui.Drills.LIST[plan.kind][0].capitalize()],930,_play.bind(a,plan),588,520,72)
+		b.mark = "ball"
+		foot.append(b)
+	elif free.size() and not c.Contract.unattached(c):
 		var now := Week.which(c)
 		var step := func(by):
 			var next := posmod(now+by,Week.PRESETS.size()+1) if now >= 0 else 0 if by > 0 else Week.PRESETS.size()
@@ -81,6 +88,11 @@ func _focus(a, name: String) -> void:
 func _touch(c) -> void:
 	# From the first look on the club keeps an eye on the week.
 	if not Week.planned(c): Week.set_act(c,1,"free")
+
+## On to the training ground. A look at the drill counts as interest in the week.
+func _play(a, plan: Dictionary) -> void:
+	_touch(a.career)
+	a.drills_ui.play(a,plan)
 
 func _live(a) -> void:
 	var c = a.career
@@ -150,6 +162,8 @@ func _card(a, c, before: int, area: Rect2) -> void:
 			Style.prose(s,"Against %s. Play it from the hub."%night.against if night.get("against","") != "" else "Play it from the hub.",Rect2(16,140,w-32,150),23,quiet,5)
 			return
 		if lived:
+			if done.has("morning"): preload("res://ui/drills.gd").medal(s,Vector2(w-30,148),11,done.morning[1])
+			if done.has("afternoon"): preload("res://ui/drills.gd").medal(s,Vector2(28,s.size.y-38),11,done.afternoon[1])
 			Style.icon(s,{"good":"star","bad":"clock"}.get(done.get("mark",""),"ball"),Vector2(34,150),24,GOLD if done.get("mark","") == "good" else Style.CORAL if done.get("mark","") == "bad" else quiet)
 			Style.text(s,{"good":"Strong session","bad":"Weak session","ok":"Solid session"}.get(done.get("mark",""),"Done"),Rect2(54,132,w-64,36),22,quiet)
 			Style.text(s,Week.ACTS[done.act][0],Rect2(16,196,w-32,38),25,ink)
@@ -157,6 +171,9 @@ func _card(a, c, before: int, area: Rect2) -> void:
 			Style.check(s,Vector2(w-34,s.size.y-32),true,14)
 			return
 		Style.text(s,"YOUR AFTERNOON",Rect2(16,140,w-32,28),19,quiet)
+		for i in 2:
+			var seen := Week.played(c,before,["morning","afternoon"][i])
+			if not seen.is_empty(): preload("res://ui/drills.gd").medal(s,Vector2(w-26,[92,176][i]),11,seen.medal)
 		Style.icon(s,Week.ACTS[id][1],Vector2(w*.5,204),56,ink if active else Style.MUTE if id == "free" else LIME)
 		Style.prose(s,Week.ACTS[id][0],Rect2(14,240,w-28,60),25,ink,2)
 		if blocked not in ["","full"]: Style.text(s,"%s: %s"%[Week.ACTS[Week.act(c,before)][0],blocked.to_lower()],Rect2(14,s.size.y-32,w-28,26),17,ink if active else Style.CORAL)
@@ -215,6 +232,25 @@ func _choices(a, c) -> void:
 			b.focus_entered.connect(func():
 				hint = id
 				strip.queue_redraw())
+	_ground(a,c)
+
+## The sessions of the next day that can be played, and the way to the training ground.
+func _ground(a, c) -> void:
+	var list := Week.sessions(c)
+	for i in list.size():
+		var plan: Dictionary = list[i]
+		var name: String = a.drills_ui.Drills.LIST[plan.kind][0]
+		var done := Week.played(c,plan.before,plan.when)
+		var b = a.row("Play %s %s, %s"%[Week.weekday(c,plan.before),plan.when,name.capitalize()],1254,806+i*52-(0 if list.size() > 1 else -26),558,48,func(): if plan.goes < a.drills_ui.Drills.GOES: _play(a,plan),func(s,ink,active):
+			Style.icon(s,"ball" if done.is_empty() else "clock",Vector2(26,24),26,ink if active else LIME)
+			Style.text(s,("Play " if done.is_empty() else "Again " if plan.goes < 3 else "")+"%s %s"%[Week.weekday(c,plan.before),plan.when],Rect2(50,0,260,48),24,ink)
+			Style.text(s,name,Rect2(300,0,212,48),25,ink if active else LIME,true,Style.RIGHT)
+			if not done.is_empty(): preload("res://ui/drills.gd").medal(s,Vector2(536,20),10,done.medal))
+		b.strong = false
+	var ground = a.row("Training ground",680,806,280,48,func(): a.drills_ui.open(a,"week"),func(s,ink,active):
+		Style.icon(s,"cone",Vector2(26,24),26,ink if active else LIME)
+		Style.text(s,"Training ground",Rect2(50,0,220,48),24,ink))
+	ground.set_meta("ground",true)
 
 func _diary(a, c) -> void:
 	var d: Dictionary = Week.diary(c).get(told,{})
@@ -228,6 +264,10 @@ func _diary(a, c) -> void:
 			if words == "": continue
 			Style.icon(s,ICONS[d.kind] if i == 0 else Week.ACTS[d.act][1],Vector2(58,42+i*100),44,GOLD if d.get("mark","") == "good" and i == 0 else LIME)
 			Style.prose(s,words,Rect2(108,12+i*100,860,84),29,WHITE,2)
+			var seen: Array = d.get(["morning","afternoon"][i],[])
+			if seen.size():
+				preload("res://ui/drills.gd").medal(s,Vector2(122,72+i*100),10,seen[1])
+				Style.text(s,seen[0],Rect2(146,56+i*100,800,34),24,GOLD)
 		if d.has("up"): Style.text(s,d.up+"  +1",Rect2(108,206,600,40),30,LIME,true)
 		for n in mini(8,rows.size()):
 			var x := 1010+(n%2)*354
