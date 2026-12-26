@@ -316,6 +316,9 @@ func _swept(i: int, carrier: int) -> void:
 ## The ball is knocked away, if possible to somebody in the same shirt and not in front of
 ## the own goal.
 func _send(i: int, way: Vector3) -> void:
+	# It leaves from the foot, not from under the body.
+	var ahead_of: float = (g.ground()-g.spot(i)).dot(way)
+	if ahead_of < .85: g.ball.position += way*minf(.85-ahead_of,.45)
 	var goes: Vector3 = way.rotated(Vector3.UP,g.flair.randf_range(-.5,.5))
 	var best := .95
 	for j in range(i/11*11+1,i/11*11+11):
@@ -329,6 +332,8 @@ func _send(i: int, way: Vector3) -> void:
 	if best < .95: goes = goes.slerp(way,.65)
 	var ahead: Vector3 = g.forward(i)
 	if g.ground().dot(ahead) < -26 and goes.dot(ahead) < .1: goes = (goes+ahead*1.1).normalized()
+	# And never back through whoever lies there.
+	if goes.dot(slide.get("way",goes)) < .35: goes = goes.slerp(slide.way,.6) if goes.angle_to(slide.way) < 3.0 else slide.way
 	g.possession = -1
 	g.target = -1
 	g.lofted = false
