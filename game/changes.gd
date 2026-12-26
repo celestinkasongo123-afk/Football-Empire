@@ -180,6 +180,11 @@ func _set_up(s: float) -> void:
 	var fourth = g.officials.people[scene.fourth]
 	fourth.position = Vector3(.45,0,s*35.3)
 	fourth.rotation.y = atan2(0,s)
+	fourth.last_position = fourth.position
+	fourth.event = ""
+	fourth.gaze = Vector3.INF
+	g.officials.pace[scene.fourth] = Vector3.ZERO
+	for n in 40: fourth.animate(0.0,1.0/60,false)	# out of the run they were in
 	fourth.reset_physics_interpolation()
 	if g.officials.flags.size() >= scene.fourth: g.officials.flags[scene.fourth-1].visible = false
 	var first: Dictionary = scene.list[0]
