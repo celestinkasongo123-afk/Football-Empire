@@ -326,7 +326,7 @@ def grow(head, st, rng):
     high = np.clip(layer / max(1e-5, (st.layer(pos) if callable(st.layer) else np.full(m, st.layer)).max()), 0, 1)
     tone = .5 + (rng.random(m) - .5) * (.35 + .65 * smooth(.006, .030, length))
     ok = tidy(path) if st.open_face > 0 else np.ones(m, bool)
-    ok &= (beside < .5) | (length > .0070)	# what is shorter around the ear is painted
+    ok &= (beside < .5) | (length > .0070) & (edge > .0060)	# what is shorter around the ear is painted
     return dict(path=path[ok], width=width[ok], column=column[ok], tone=tone[ok], high=high[ok], order=rng.permutation(int(ok.sum())), edge=edge[ok])
 
 
@@ -711,6 +711,8 @@ def ropes(head, spots, length, thick, rng, steps=9, stiff=.55, hang=.6, rise=.6,
     size = np.array([length(p) for p in pos]) * rng.uniform(.88, 1.12, m)
     # Away from the crown, and from the front to the sides and back.
     flow = unit((pos - np.array([0, .150, .030])) * [1.3, .15, 1] + rng.normal(0, .010, (m, 3)))
+    # On top they choose a side and not the forehead.
+    if open_face > 0: flow = unit(flow + np.stack([np.sign(pos[:, 0]) * .9, np.zeros(m), np.ones(m) * .7], -1) * smooth(.060, .030, np.hypot(pos[:, 0], pos[:, 2] - .030))[:, None])
     # At the front they go back over the head, further out more and more to the side.
     if open_face > 0: flow = unit(flow + np.stack([np.sign(pos[:, 0]) * (.22 + .75 * smooth(.018, .052, np.abs(pos[:, 0]))), np.ones(m) * .25, np.ones(m) * 1.5], -1) * smooth(-.01, -.06, pos[:, 2])[:, None])
     twist = rng.normal(0, bend, (m, 3))
@@ -748,6 +750,9 @@ def ropes(head, spots, length, thick, rng, steps=9, stiff=.55, hang=.6, rise=.6,
         _, r, skin = head.reach(path.reshape(-1, 3))
         away = np.where(path[..., 1].reshape(-1) > -.045, r - skin, 0).reshape(m, -1).max(1)
         ok = (away < .036) & (tidy(path) if open_face > 0 else True)
+        # None lies across the forehead.
+        brow = (path[:, 3:, 2] < -.062) & (np.abs(path[:, 3:, 0]) < .060) & (path[:, 3:, 1] < .128)
+        if open_face > 0: ok &= ~brow.any(1)
         path, layer = path[ok], layer[ok]
         m = len(path)
     return dict(path=path, width=np.full(m, thick * 2) * rng.uniform(.88, 1.12, m), column=np.full(m, column), tone=rng.random(m), high=layer, order=np.arange(m), kind=3)
