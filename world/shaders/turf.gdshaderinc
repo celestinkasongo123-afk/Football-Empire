@@ -63,7 +63,8 @@ vec3 turf_colour(vec2 m, vec2 view, float soft) {
 	float spots = textureLod(turf,m.yx*.083+.37,0.).b;
 	tone *= .80+.26*patches+.16*spots;
 	tone = mix(tone,tone*vec3(1.22,1.02,.80),smoothstep(.50,.78,spots)*.55);
-	tone = mix(tone,vec3(.128,.114,.056),worn(m)*.9);
+	// Tired grass is yellow before it is gone.
+	tone = mix(tone,vec3(.142,.146,.040),worn(m)*.85);
 	// Rain darkens and deepens the colour.
 	return tone*mix(vec3(1.),vec3(.70,.84,.62),wetness);
 }

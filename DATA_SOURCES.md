@@ -260,6 +260,10 @@ Voices of 0.17.0, replaced in 0.18.0:
 - Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
 - Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.
 
+## 0.35.0 control and rhythm
+
+- No new pictures, sounds or recordings. The wipe is drawn in code with the crests that were there already.
+
 ## 0.34.0 commentary
 
 - 130 new lines written for this game and spoken by the two synthetic voices of 0.18.0, with the same models and checks (`tools/voice`). Rupert and Cormac are invented. No line is taken from a broadcast or another game.

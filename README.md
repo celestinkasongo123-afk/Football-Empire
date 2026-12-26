@@ -1,4 +1,4 @@
-# Football Empire 0.34.0
+# Football Empire 0.35.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
@@ -108,9 +108,13 @@ Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in
 |---|---|---|
 | Move and aim | WASD or arrows | Left stick / D-pad |
 | Sprint | Shift | RB |
-| Pass or call. Hold for somebody further away | J | A |
+| Pass or call. Hold for somebody further away, a ring shows who | J | A |
+| One-two: pass and run, and get it back | Q + J | LB + A |
 | Shoot, longer for more power, or tell the teammate on the ball to shoot (Player Career) | K | B |
-| Cross from wide attacking positions or lofted pass | L | X |
+| Cross from wide attacking positions or lofted pass. Hold for the far post or a longer ball | L | X |
+| Low cross | Shift + L | RB + X |
+| Send a team mate forward while you have the ball, with a direction for a certain one | Tap Q | Tap LB |
+| A second team mate goes for the ball as well (team modes, without the ball) | Hold E | Hold RT |
 | Through ball or standing tackle | Space | Y |
 | Lofted through ball | Q + L | LB + X |
 | Driven pass | Shift + J | RB + A |

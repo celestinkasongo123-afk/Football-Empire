@@ -96,30 +96,66 @@ func charge(i: int, dt: float) -> bool:
 	shot(i,_kind(),push,hurry)
 	return true
 
-# ---- the pass button ----
-# A tap finds somebody near. Held, it looks for somebody further away and is hit harder.
-# High balls leave at once, their length follows from where the team mate is.
+# ---- the pass buttons ----
+# A tap finds somebody near. Held, it looks for somebody further away, and a cross goes to
+# the far post. With the switch button held a pass is the first half of a one-two.
 const REACH := .46
-var weighing := {}	# {age} while it is held
+var weighing := {}	# {key, age, lead, low} while it is held
+
+func begin_pass(key: String) -> void:
+	weighing = {"key":key,"age":0.0,"lead":Input.is_action_pressed("switch"),"low":Input.is_action_pressed("sprint")}
+	beckon = -1.0
+
+func reach() -> float: return clampf((weighing.age-.14)/(REACH-.14),0,1) if not weighing.is_empty() else 0.0
+
+## Who would get the ball if the button were let go now.
+func finds(i: int) -> int:
+	if weighing.is_empty(): return -1
+	var high: bool = weighing.key == "lob"
+	if high and not weighing.lead:
+		var runner: int = g.cross_target(i,reach())
+		if runner >= 0: return runner
+	return g.receiver(i,high and weighing.lead,reach() if not (high and weighing.lead) else -1.0,high)
+
+func weigh(i: int, dt: float) -> bool:
+	if weighing.is_empty(): return false
+	weighing.age += dt
+	if Input.is_action_pressed(weighing.key) and weighing.age < REACH: return true
+	var it := weighing
+	var far := reach()
+	var to := finds(i)
+	var hurry := minf(.09,it.age)
+	weighing = {}
+	if it.key == "pass_ball":
+		pass_on(i,to,false,false,Input.is_action_pressed("sprint") or far > .6,false,hurry)
+		if it.lead: g.craft.goes(i)
+	elif it.lead: pass_on(i,to,true,true,false,false,hurry)
+	elif g.cross_target(i,far) >= 0:
+		# Low and hard along the ground, or in the air.
+		if it.low: pass_on(i,to,false,false,true,false,hurry)
+		else: pass_on(i,to,true,false,false,true,hurry)
+	else: pass_on(i,to,true,false,false,false,hurry)
+	return true
+
+# ---- sending somebody ----
+# A tap on the switch button with the ball at your feet and nothing else pressed.
+var beckon := -1.0
+
+func beckons(i: int, dt: float) -> void:
+	if Input.is_action_just_pressed("switch"): beckon = 0.0
+	if beckon < 0: return
+	beckon += dt
+	for key in ["pass_ball","lob","shoot","tackle"]: if Input.is_action_pressed(key): beckon = -1.0
+	if beckon > .32: beckon = -1.0
+	if beckon >= 0 and not Input.is_action_pressed("switch"):
+		beckon = -1.0
+		g.craft.send(i)
 
 ## No longer on the ball: whatever was being held is forgotten.
 func let_go() -> void:
 	charging = -1.0
 	weighing = {}
-
-func begin_pass() -> void: weighing = {"age":0.0}
-
-func reach() -> float: return clampf((weighing.age-.14)/(REACH-.14),0,1) if not weighing.is_empty() else 0.0
-
-func weigh(i: int, dt: float) -> bool:
-	if weighing.is_empty(): return false
-	weighing.age += dt
-	if Input.is_action_pressed("pass_ball") and weighing.age < REACH: return true
-	var far := reach()
-	var hurry := minf(.09,weighing.age)
-	weighing = {}
-	pass_on(i,g.receiver(i,false,far),false,false,Input.is_action_pressed("sprint") or far > .6,false,hurry)
-	return true
+	beckon = -1.0
 
 # ---- first time ----
 # A button pressed while the pass is still rolling is played as soon as it arrives.

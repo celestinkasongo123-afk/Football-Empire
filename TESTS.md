@@ -1,3 +1,22 @@
+# Verification for 0.35.0
+
+Same machine and method as 0.26.0. All 90 suites passed headlessly with isolated saves and no logged errors. After that run the place a player is heading for was stored for a step in place of being worked out twice, and the 20 suites that play matches or drills were repeated. New suites: `ricochet` with blocked and deflected shots, charged down crosses, balls by the line, loose balls, the calm build-up, dribblers and support for the one on the ball, and `calls` with high balls and crosses by length, low crosses, one-twos, runs on request, the second presser and the ring.
+
+Changed tests: a high ball leaves when the button is let go, and computer teams play fewer one-twos.
+
+Checks beyond the suites, always three-minute matches:
+
+- Between two teams of the computer, 14 matches, in brackets 0.34.0 with 12: tackles 4.6 (0.6), fouls 0.9 (0.1), throw-ins 1.1 (0.1), corners 1.4 (0.7), crosses 3.1 (2.7), one-twos 2.6 (10.3), goals 1.7 (1.9). On average 4.6 team mates of the one on the ball run forward (5.6).
+- With a robot at the buttons 3.1 goals in 14 matches, in 0.34.0 2.5 in 16. The samples are small and goals differ a lot from match to match.
+- Shots with nobody near go in as often as before: 56, 36 and 21 of 100 from 8, 14 and 24 metres for the player.
+- A robot pressed random buttons through about 1,200 minutes of matches in all three modes and looked for impossible places, speeds and poses and for play that stands still. None were found.
+- A match was played from the walk-out to the result with replays and wipes, without errors.
+- A career from 0.34.0 was opened and played on, and one of this version with 0.34.0.
+- One step of a match takes 2.5 to 2.8 ms on this machine, the same as 0.34.0 measured alongside.
+- The wipe, the ring, a deflected shot, the goalmouth and the page Controls were rendered and inspected.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer.
+
 # Verification for 0.34.0
 
 Same machine and method as 0.26.0. All 88 suites pass headlessly with isolated saves and no logged errors. The full run found one fault, a goal in a match without names in the line-up. After it was fixed, `match_test`, `commentary` and the other suites that play whole matches were repeated. The suite `commentary` is largely new: who may stop whom, that a sentence ends at a recorded pause, that a conversation waits for an attack to be over, that remarks are dropped when they are no longer true, replays, the score at half-time, and a whole match in which at most seven lines in a hundred are stopped, only by a chance, and none of Cormac's remarks begins during an attack.

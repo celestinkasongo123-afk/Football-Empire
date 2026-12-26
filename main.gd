@@ -21,18 +21,20 @@ const GUIDE = [
 	["Sprint","Shift","RB"],
 	["Pass, held for far / request","J","A"],
 	["Driven pass","Shift + J","RB + A"],
+	["One-two","Q + J","LB + A"],
 	["Through ball / tackle","Space","Y"],
-	["Cross or loft / slide tackle","L","X"],
+	["High ball or cross, held for far","L","X"],
+	["Low cross","Shift + L","RB + X"],
 	["Lofted through ball","Q + L","LB + X"],
 	["Shoot / tell a teammate to shoot","K","B"],
 	["Power shot","Shift + K","RB + B"],
 	["Finesse shot","Ctrl + K","LT + B"],
 	["Chip","Q + K","LB + B"],
+	["Slide tackle","L","X"],
 	["Shield or jockey","Ctrl","LT"],
-	["Spin past a defender / bend a set piece","E","RT"],
-	["Switch player","Q","LB"],
-	["Change camera","C","View"],
-	["Pause","Esc","Start"]
+	["Trick / second man on the ball","E","RT"],
+	["Send a teammate / switch player","Q","LB"],
+	["Change camera / Pause","C   /   Esc","View   /   Start"]
 ]
 var club_ui = preload("res://ui/club.gd").new()
 var cups_ui = preload("res://ui/cups.gd").new()
@@ -307,7 +309,7 @@ func guide(back):
 	header("Controls    /    Keyboard and controller")
 	for half in 2:
 		var x = 94+half*874
-		var rows = GUIDE.slice(half*8,half*8+8)
+		var rows = GUIDE.slice(half*9,half*9+9)
 		panel(x,214,858,698)
 		paint(x,214,858,698,func(s):
 			Style.text(s,"ACTION",Rect2(30,16,300,34),22,Style.MUTE)
@@ -315,11 +317,11 @@ func guide(back):
 			Style.text(s,"CONTROLLER",Rect2(640,16,190,34),22,Style.MUTE)
 			s.draw_rect(Rect2(24,54,810,2),Color(Style.LINE,.35))
 			for i in rows.size():
-				var y = 62+i*78
-				if i%2==0: s.draw_rect(Rect2(18,y,822,74),Color("ffffff0c"))
-				Style.text(s,rows[i][0],Rect2(30,y,292,74),28,PAPER)
-				_combo(s,rows[i][1],Vector2(330,y+19),true)
-				_combo(s,rows[i][2],Vector2(640,y+19)))
+				var y = 60+i*70
+				if i%2==0: s.draw_rect(Rect2(18,y,822,67),Color("ffffff0c"))
+				Style.text(s,rows[i][0],Rect2(30,y,292,67),28,PAPER)
+				_combo(s,rows[i][1],Vector2(330,y+15),true)
+				_combo(s,rows[i][2],Vector2(640,y+15)))
 	button("Back",930,back,94,330,72)
 
 ## Draws a key combination such as "Shift + J" or "LB + X".
@@ -530,6 +532,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.knockout = fixture.decider if young else fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false) and fixture.get("decider",true)
 	game.carry = fixture.get("carry",[0,0]).duplicate()
 	game.finished.connect(result)
+	game.cutting.connect(func(seconds,side): matchday.sweep(self,seconds,side))
 	if mode!="quick" and fixture.is_empty(): game.risk = career.Medical.level
 	if not drill:
 		game.scene_ready.connect(keep_chance)
@@ -1113,6 +1116,7 @@ func stop_replay():
 	automatic = false
 	since_replay = 0.0
 	game.box.replay_over()
+	matchday.sweep(self,0.0)
 	hud()
 	hint_time = 0.0
 	# A moment to find your player again before the ball is live.
@@ -1136,9 +1140,17 @@ func show_chance(delta) -> bool:
 	if reel.kind!="goal" and not (game.idle() or game.keeper_holds()):
 		if reel_age>12: reel = {}
 		return false
+	if game.over or not game.rig.playable(reel):
+		reel = {}
+		return false
+	# The wipe first, the picture changes behind it.
+	if not reel.has("wipe"):
+		reel.wipe = 0.0 if OS.has_environment("FE_TEST") else .19
+		if reel.wipe > 0: matchday.sweep(self,.18,reel.shooter/11 if reel.kind=="goal" else -1)
+	reel.wipe -= delta
+	if reel.wipe > 0: return false
 	var shown = reel
 	reel = {}
-	if game.over or not game.rig.playable(shown): return false
 	var last = shown.frames.size()-1
 	var tail = maxi(0,last-62)
 	# Goals get a second look from behind the net in slow motion.

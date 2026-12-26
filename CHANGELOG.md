@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.35.0
+
+More to decide, more that happens, and a better rhythm.
+
+Your controls
+
+- High balls have a length. Tap Lofted pass for somebody near, hold it for somebody far away. A cross goes to the near post with a tap and to the far post when held. With Sprint it goes low and hard along the ground.
+- While you hold a pass a ring lies under the player who will get it, and moves on as the power grows.
+- One-two: hold Switch and pass. The one who passed runs on. In Player Career that is you, and the team mate plays it back when there is a way.
+- Tap Switch with the ball at your feet to send a team mate behind the defence. The direction of the stick picks who.
+- Without the ball hold Trick, and a second team mate goes for it as well. In Player Career that is still Switch.
+- The page Controls shows all of it.
+
+What happens on the pitch
+
+- Shots hit people. Defenders near the ball stick a leg out, block it, or only brush it, and then it goes somewhere else and the goalkeeper has to think again. Until now a defender could stop a hard shot dead.
+- Crosses can be charged down, for a corner, a throw-in or a loose ball in the box.
+- Passes that are only just reached run on as loose balls. A tackle beside the line often ends behind it, and a defender in trouble by the own corner kicks it into the stands. Matches have throw-ins now.
+- Good dribblers take their opponent on in place of passing the moment somebody comes near. There are more duels, and more fouls and tackles with them.
+
+Team mates and opponents
+
+- Building up in their own half they jog and look for the free man. After winning the ball and near goal they go. Before, half a team sprinted all the time and the ball was passed on after little more than a second.
+- Whoever has the ball gets help: somebody comes short into a gap, and now and then somebody runs behind the defence.
+- The winger on the side of the ball stays wide, and is looked for when there is room.
+- Fewer one-twos by the computer. In 0.33.0 there were ten in three minutes.
+
+The picture
+
+- Corners, free kicks near goal, penalties, replays and the kick-off after a goal begin with a wipe in the colours and with the crest of the club, in place of a hard cut.
+- The worn grass in front of the goals was purple in the evening. It is yellow and brown now.
+
 ## 0.34.0
 
 New rules for the commentators.

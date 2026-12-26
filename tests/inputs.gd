@@ -29,13 +29,16 @@ func run():
 	Input.flush_buffered_events()
 	await physics_frame
 	await physics_frame
-	assert(g.passes[0]==0 and g.footwork.busy(g.controlled),"The swing before the kick")
-	for tick in 20: await physics_frame
-	assert(g.passes[0]==1 and g.flight.y>0 and g.lofted)
+	assert(g.passes[0]==0 and g.footwork.weighing.key=="lob","Held it goes further")
 	press = press.duplicate()
 	press.pressed = false
 	Input.parse_input_event(press)
 	Input.flush_buffered_events()
+	await physics_frame
+	await physics_frame
+	assert(g.passes[0]==0 and g.footwork.busy(g.controlled),"The swing before the kick")
+	for tick in 20: await physics_frame
+	assert(g.passes[0]==1 and g.flight.y>0 and g.lofted)
 	g.kickoff(0)
 	await physics_frame
 	key = InputEventKey.new()

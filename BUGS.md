@@ -1,5 +1,9 @@
-# Known limitations in 0.34.0
+# Known limitations in 0.35.0
 
+- A shot is blocked by a circle around a player of half a metre, a little more with a leg out. The exact shape of the body does not count.
+- A deflected shot that still goes on target counts for the striker, otherwise the last touch is the defender's.
+- Only one player of each side can be sent forward at a time.
+- The second presser does not know how tired they are. Holding the button for long costs energy.
 - Names, clubs and numbers are recorded one by one, so the melody of a line with a name in it is not that of a sentence spoken in one go.
 - Only about one line in a hundred has to be faded out, but it still happens when no pause is near and a goal falls.
 - The commentators know the two teams, the table situation and this match. They do not know earlier matches of the season or careers of other players.
@@ -8,8 +12,6 @@
 - Advantage is judged once, by who is nearest to the ball. The three seconds are the same for every foul.
 - Corners, penalties and free kicks near a goal still cut to their own camera.
 - A header is decided by height, ability, place and time as numbers. The heads of both players are not checked against the ball.
-- The give and go is for players of the computer. In Player Career a team mate plays it back when you call.
-- Holding Pass does not change high balls. They leave at once and are as long as the way to the team mate.
 - The switch button cannot be used in Player Career, where you stay one player.
 - Recorded steps are 30 pictures a second from three people. Very sharp changes of direction and steps backwards at speed are blends of what there is.
 - Bodies keep apart as circles. In a tackle arms and legs of two players can pass through each other, and somebody who falls over a sliding player can lie across them for a moment.

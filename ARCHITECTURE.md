@@ -384,6 +384,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
 - `registrations.gd::shirts()` takes numbers that nobody may wear.
 
+## 0.35.0 control and rhythm
+
+- `game/ricochet.gd` (`match.ricochet`) has every ball that hits somebody: `shot()` lets defenders near stretch a leg, `meets()` runs in `move_ball()` after each step of a shot, `cross()` right after a cross leaves, `toe()` before a pass is intercepted, `by_the_line()` turns the way of a tackle, `to_touch()` is a clearance. `loose()` makes it nobody's ball. A shot faster than 12 m/s is no longer received by outfield players.
+- `game/craft.gd` got the rhythm: `calm()` is true for a side with the ball in its own half and nothing pressing, and `match.urgency()` lets it jog. `dares()` decides once per opponent whether a dribbler ignores the pressure. `_offer()` sends one player short (`offers`) and sometimes one behind (`runs`). `goes()` marks the next pass as the first half of a one-two, `send()` picks a runner for the user. A run with `off` is not answered on its own, one with `sure` always is.
+- `footwork.weighing` holds `key`, `age`, `lead` and `low` of a pass button. `finds()` says who would get the ball now, `show_target()` puts the ring there. `match.cross_target()` was split from `try_cross()`.
+- `match.cutting` is emitted 0.2 seconds before the picture jumps. `ui/wipe.gd` is a layer above all pages, `matchday.sweep()` starts it. It does nothing in drills and with FE_TEST.
+
 ## 0.34.0 commentary
 
 - `game/desk.gd` decides what is said and when, `game/commentary.gd` owns the voices. The desk listens to `match.moment` and is called every frame. `heat` runs from 0 (play is stopped) to 3 (danger). `_name()` calls players on the ball, `_carrying()` says what can be seen about them, `_lull()` fills quiet spells with a fact, a view or a story.

@@ -29,9 +29,11 @@ func run():
 		Input.action_press("lob")
 		await physics_frame
 		g._physics_process(1.0/60)
-		assert(not g.waiting and g.footwork.busy(g.crosser))
+		assert(not g.waiting)
 		Input.action_release("lob")
 		await physics_frame
+		g._physics_process(1.0/60)
+		assert(g.footwork.busy(g.crosser))
 		for tick in 15: g._physics_process(1.0/60)
 		assert(g.target==9 and g.lofted)
 		for frame in 450:

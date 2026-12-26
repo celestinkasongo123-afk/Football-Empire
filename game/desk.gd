@@ -390,6 +390,7 @@ func moment(kind: String, i: int) -> void:
 			box.flush(4)
 			saving = who
 		"block": box.speak("block",who,4,.03,.6)
+		"deflect": if heat == 3 and box.seldom("loose",12.0) and _chance(.5): box.speak("loose",{},2,.12,.4)
 		"gather": if _chance(.7): box.speak("save.easy",who,2,.25,1.0,"away")
 		"miss": _missed(who)
 		"post":

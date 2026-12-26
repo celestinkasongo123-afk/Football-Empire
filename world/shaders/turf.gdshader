@@ -43,7 +43,7 @@ void fragment() {
 			vec3 soil = textureGrad(earth,m*.55,dx*.55,dy*.55).rgb;
 			soil *= soil*4.;
 			float shows = smoothstep(.35,.85,bare+(.5-leaf)*.5);
-			tone = mix(tone,vec3(.105,.082,.052)*mix(vec3(1.),soil,.62),shows*.8);
+			tone = mix(tone,vec3(.138,.112,.040)*mix(vec3(1.),soil,.62),shows*.62);
 		}
 		white *= smoothstep(.10,.34,leaf+.06);
 		// Light catches single blades close by and evens out further away.

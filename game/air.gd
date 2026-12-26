@@ -356,7 +356,7 @@ func _away(i: int, aimed: bool) -> void:
 	_show(i,"header")
 	var ahead: Vector3 = g.forward(i)
 	var side := signf(g.ball.position.z) if absf(g.ball.position.z) > 2 else (1.0 if rng.randf() < .5 else -1.0)
-	var way: Vector3 = (ahead+Vector3(0,0,side*rng.randf_range(.05,.75))).normalized()
+	var way: Vector3 = (ahead+Vector3(0,0,side*rng.randf_range(.05,.75 if absf(g.ball.position.z) < 14 else 1.7))).normalized()
 	if i == g.controlled and aimed and g.aim.length() > .3: way = g.aim.normalized()
 	var push := way*rng.randf_range(9.5,14.0)+Vector3.UP*rng.randf_range(4.2,6.6)
 	g.release(i,push)

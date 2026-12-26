@@ -168,11 +168,11 @@ func _won(i: int, carrier: int, kind: String) -> void:
 	var away: Vector3 = (g.ground()-g.spot(carrier)).normalized()
 	g.give(i,g.ground())
 	g.cooldown[carrier] = .38
-	if randf() < (.52 if kind == "reach" else .30):
+	if randf() < (.52 if kind == "reach" else .30)+(.25 if absf(g.ground().z) > 27 else 0.0):
 		# Poked away rather than won cleanly: anyone's ball.
 		g.possession = -1
 		g.rolling_pass = true
-		g.flight = away.rotated(Vector3.UP,randf_range(-.9,.9))*randf_range(3.5,6.0)
+		g.flight = g.ricochet.by_the_line(away.rotated(Vector3.UP,randf_range(-.9,.9))*randf_range(3.5,6.0))
 		g.cooldown[i] = .12
 	if i == g.controlled or carrier == g.controlled: g.footwork.feel(.35,.55,.16)
 	_shaken(carrier,rush,.55 if kind in ["hook","reach"] else .25)
@@ -341,7 +341,7 @@ func _send(i: int, way: Vector3) -> void:
 	g.lofted = false
 	g.rolling_pass = true
 	g.spin = 0.0
-	g.flight = goes*g.flair.randf_range(5.5,8.5)
+	g.flight = g.ricochet.by_the_line(goes*g.flair.randf_range(5.5,8.5))
 	g.audio.cue("kick",-7.0)
 
 # The computer slides when somebody is about to get away, rarely with a card on its back
@@ -426,6 +426,12 @@ func aftermath(dt: float) -> bool:
 	g.show_ball(dt)
 	g.update_camera(dt)
 	g.cursor.visible = g.officials.view.is_empty()
+	if scene.left <= .2 and not scene.has("cut") and not g.officials.showing():
+		scene.cut = true
+		# A set piece near the goal is seen from another place.
+		if g.breaks.on and (scene.what.penalty or g.sets.fits(scene.victim/11,scene.at,false,false) != ""):
+			scene.left = .2
+			g.cutting.emit(.2,scene.victim/11)
 	if scene.left <= 0 and not g.officials.showing():
 		var it := scene
 		clear()

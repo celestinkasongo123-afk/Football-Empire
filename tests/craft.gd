@@ -49,7 +49,7 @@ func run():
 func one_two():
 	var ran := 0
 	var back := 0
-	for n in 40:
+	for n in 60:
 		fresh("ai")
 		g.controlled = -1
 		g.players[18].position = Vector3(4,0,0)
@@ -61,13 +61,14 @@ func one_two():
 		g.attributes[20].control = 95.0
 		g.give(18,Vector3(4,0,0))
 		g.flair.seed = n
+		if n > 40: g.craft.goes(18)
 		g.pass_to(18,20,false)
 		if not g.craft.dashes(18): continue
 		ran += 1
 		assert(g.craft.dash(18).x < 4,"On towards the goal")
 		play(200,func(): return g.possession == 18 or g.target == 18)
 		if g.possession == 18 or g.target == 18: back += 1
-	assert(ran > 6 and back > 1,"%d ran on, %d got it back"%[ran,back])
+	assert(ran > 18 and back > 3,"%d ran on, %d got it back"%[ran,back])
 
 func craft():
 	# Good feet try something, clumsy ones do not.

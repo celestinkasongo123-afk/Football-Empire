@@ -580,6 +580,21 @@ func pause(a):
 
 const SCENES = {"goal":"GOAL","save":"BIG SAVE","miss":"SO CLOSE","post":"OFF THE WOODWORK"}
 
+var wiper: CanvasLayer
+
+## The picture is about to jump. `side` picks the crest, -1 the colours of the league.
+func sweep(a, seconds: float, side := -1) -> void:
+	if a.drill or OS.has_environment("FE_TEST"): return
+	if wiper == null or not is_instance_valid(wiper):
+		wiper = preload("res://ui/wipe.gd").new()
+		a.add_child(wiper)
+	var two := [Style.HOT,Style.WARM]
+	if side >= 0:
+		var kit: Dictionary = a.game.kits[side]
+		two = [Color(kit.shirt).lerp(Color("0a1430"),.12),Color(kit.trim)]
+		if two[0].get_luminance() > .55: two[0] = two[0].darkened(.45)
+	wiper.sweep(seconds,two,(func(s,area): emblem(a,s,side,area)) if side >= 0 else Callable())
+
 func replay(a,scene={}):
 	a.clear("replay")
 	if not scene.is_empty(): _scene_card(a,scene)
@@ -600,7 +615,7 @@ func replay(a,scene={}):
 		a.caption.box = a.game.box
 		a.put(a.caption,360,770,1200,50)
 	a.home.footer(a,"",false,[["VIEW","Camera angle"],["B","Close"]] if scene.is_empty() else [["A","Skip"],["VIEW","Camera angle"]],994)
-	if scene.is_empty() or OS.has_environment("FE_TEST"): return
+	if scene.is_empty() or OS.has_environment("FE_TEST") or wiper != null and wiper.running(): return
 	# A league-coloured wipe covers the cut from live play.
 	var wipe = a.paint(-1500,0,2600,1080,func(s):
 		Style.slab(s,Rect2(0,0,2300,1080),Style.HOT,Style.WARM,0,1080*Style.SLANT)

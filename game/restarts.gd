@@ -72,7 +72,9 @@ func tick(dt: float) -> bool:
 	gap.y = 0
 	var there := gap.length() < .75
 	match kind:
-		"Corner": if age > .95: _go_on()
+		"Corner":
+			if age > .75 and age-dt <= .75: g.cutting.emit(.2,team)
+			if age > .95: _go_on()
 		"Goal kick": if age > .55 and there or age > LONG: _go_on()
 		"Throw in": if age > .35 and there and g.ground().distance_to(_place()) < .9 or age > LONG: _go_on()
 		_: if age > .5 and there and (age > 2.4 or _room() or _asked()) or age > LONG: _go_on()

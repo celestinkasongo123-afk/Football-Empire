@@ -5,6 +5,8 @@ extends RefCounted
 
 var g	# the match
 var runs := [{},{}]	# who keeps running after a pass, of each side: {by, left}
+var wish := -1	# who wants the ball back from the pass that is about to be played
+var brave := {}	# who has decided to take on an opponent: {by, at, until}
 var asked := -1	# who has already thought about playing this ball first time
 var sweeping := false
 
@@ -12,9 +14,42 @@ func _init(game) -> void: g = game
 
 func clear() -> void:
 	runs = [{},{}]
+	offers = [{},{}]
 	asked = -1
+	wish = -1
+	brave = {}
+
+## Whether a side has the ball in its own half with nothing pressing.
+func calm(t: int) -> bool:
+	var i: int = g.possession if g.possession >= 0 else g.target if g.target >= 0 else -1
+	if i < 0 or i/11 != t or g.turnover > 0 or g.lofted: return false
+	if g.minute > 80 and [g.home,g.away][t] < [g.home,g.away][1-t]: return false
+	return g.ground().dot(g.forward(i)) < 4.0
+
+## With an opponent in front not everybody looks for the pass. Good dribblers go for it,
+## mostly on the wing and near the goal.
+func dares(i: int) -> bool:
+	if brave.get("by",-1) != i or g.hold < brave.at:
+		var a: Dictionary = g.attributes[i]
+		var depth: float = g.spot(i).dot(g.forward(i))
+		var nerve: float = clampf((a.control-64)*.018+(a.pace-70)*.006,0,.55)
+		if g.slot_for(i) in [8,10] or absf(g.spot(i).z) > 18: nerve = nerve*1.35+.06
+		if depth > 14: nerve += .08
+		if depth < -4: nerve *= .30
+		if depth < -22: nerve = 0.0
+		brave = {"by":i,"at":g.hold,"until":g.hold+g.flair.randf_range(.8,1.9) if g.flair.randf() < nerve else 0.0}
+	return g.hold < brave.until
+
+## How much a player out on the wing with room around them is worth looking for.
+func outside(j: int) -> float:
+	var at: Vector3 = g.spot(j)
+	if absf(at.z) < 17 or at.dot(g.forward(j)) < -12: return 0.0
+	var rival: int = g.nearest(1-j/11,at)
+	return 1.0+clampf(g.spot(rival).distance_to(at)-3.0 if rival >= 0 else 5.0,0,5)*.9
 
 func tick(dt: float) -> void:
+	if g.possession != brave.get("by",-1): brave = {}
+	_offer(dt)
 	for t in 2:
 		if runs[t].is_empty(): continue
 		runs[t].left -= dt
@@ -31,10 +66,116 @@ func dash(i: int) -> Vector3:
 
 ## The computer has passed. Midfielders and forwards do not stand and watch.
 func passed(i: int, j: int) -> void:
+	if wish == i:
+		wish = -1
+		runs[i/11] = {"by":i,"left":3.4,"sure":true}
+		return
 	if i == g.controlled or i%11 == 0 or g.throw_in or g.slot_for(i) < 5 or g.energy[i] < .35: return
 	if g.spot(i).distance_to(g.spot(j)) > 22: return
-	var keen: float = .34+(.22 if g.plans[i/11].recycle else 0.0)+g.plans[i/11].runs*.02
+	var keen: float = .15+(.10 if g.plans[i/11].recycle else 0.0)+g.plans[i/11].runs*.012+(.10 if g.spot(i).dot(g.forward(i)) > 8 else 0.0)
 	if g.flair.randf() < keen: runs[i/11] = {"by":i,"left":2.3}
+
+# ---- without the ball ----
+
+var offers := [{},{}]	# who comes short for the one on the ball, of each side: {by, at, left}
+var ideas := [0.0,0.0]	# seconds until somebody has the next idea
+
+func offers_to(i: int) -> bool: return offers[i/11].get("by",-1) == i
+
+func offer_at(i: int) -> Vector3: return offers[i/11].at
+
+## Somebody comes towards the ball into a gap, and now and then somebody goes behind the
+## defence. Without that the one on the ball has nobody to play with.
+func _offer(dt: float) -> void:
+	var i: int = g.possession
+	for t in 2:
+		if i < 0 or i/11 != t or i%11 == 0 or g.throw_in or g.keeper_holds() or g.sets.live > 0:
+			offers[t] = {}
+			ideas[t] = minf(ideas[t],.5)
+			continue
+		ideas[t] -= dt
+		var now: Dictionary = offers[t]
+		if not now.is_empty():
+			now.left -= dt
+			if now.left <= 0 or now.by == i or g.tackles.down(now.by) or g.stats[now.by].reds: offers[t] = {}
+		if ideas[t] > 0: continue
+		ideas[t] = g.flair.randf_range(1.3,2.3)
+		var short := _short(i)
+		if not short.is_empty(): offers[t] = short
+		# More runs where they hurt, and for teams that like them.
+		var depth: float = g.spot(i).dot(g.forward(i))
+		if runs[t].is_empty() and g.flair.randf() < clampf(.24+depth*.012+g.plans[t].runs*.02,.06,.62): _behind(i)
+
+func _short(i: int) -> Dictionary:
+	var at: Vector3 = g.spot(i)
+	var ahead: Vector3 = g.forward(i)
+	var pick := -1
+	var best := 26.0
+	for j in range(i/11*11+1,i/11*11+11):
+		if j == i or j == g.controlled or g.slot_for(j) in [2,3] or g.stats[j].reds or g.tackles.down(j) or dashes(j): continue
+		var far: float = absf(g.spot(j).distance_to(at)-15.0)+(3.0 if g.slot_for(j) == 9 else 0.0)
+		if far < best:
+			best = far
+			pick = j
+	if pick < 0: return {}
+	# The most open place around the ball that is on the way.
+	var place := Vector3.INF
+	var most := -INF
+	for n in 10:
+		var way := ahead.rotated(Vector3.UP,(n-4.5)*.42)
+		var to: Vector3 = at+way*g.flair.randf_range(8.5,13.0)
+		if absf(to.x) > 49 or absf(to.z) > 31.5: continue
+		var rival: int = g.nearest(1-i/11,to)
+		var room: float = g.spot(rival).distance_to(to) if rival >= 0 else 9.0
+		var value: float = minf(room,7.0)+way.dot(ahead)*1.4-g.spot(pick).distance_to(to)*.22+(1.5 if g.lane_open(i,to) else -2.5)
+		if value > most:
+			most = value
+			place = to
+	if place == Vector3.INF: return {}
+	return {"by":pick,"at":place,"left":g.flair.randf_range(1.5,2.4)}
+
+func _behind(i: int) -> void:
+	var ahead: Vector3 = g.forward(i)
+	var line: float = g.offside_line(i)
+	var pick := -1
+	var best := 0.0
+	for j in range(i/11*11+5,i/11*11+11):
+		if j == i or j == g.controlled or g.stats[j].reds or g.tackles.down(j) or offers_to(j) or g.energy[j] < .34: continue
+		var depth: float = g.spot(j).dot(ahead)
+		if depth > line+.3 or line-depth > 21 or g.spot(j).distance_to(g.spot(i)) > 36: continue
+		var value: float = g.flair.randf()*3.0+g.energy[j]*2.0+(1.5 if g.slot_for(j) >= 8 else 0.0)
+		if value > best:
+			best = value
+			pick = j
+	if pick >= 0: runs[i/11] = {"by":pick,"left":2.1,"off":true}
+
+## You have asked for a one-two: the one who passes keeps going, and gets it back if there
+## is a way.
+func goes(i: int) -> void: wish = i
+
+## You send somebody: the best one for a run in the direction of the stick.
+func send(i: int) -> bool:
+	var ahead: Vector3 = g.forward(i)
+	var line: float = g.offside_line(i)
+	var best := -INF
+	var pick := -1
+	for j in range(i/11*11+1,i/11*11+11):
+		if j == i or g.stats[j].reds or g.tackles.down(j) or g.slot_for(j) < 5 and g.slot_for(j) not in [1,4]: continue
+		var gap: Vector3 = g.spot(j)-g.spot(i)
+		var depth: float = g.spot(j).dot(ahead)
+		if gap.length() > 34 or gap.dot(ahead) < -9 or depth > line+.5: continue
+		var value: float = g.energy[j]*4.0-gap.length()*.16+(4.0 if g.slot_for(j) >= 8 else 0.0)-absf(line-depth)*.08
+		if g.aim.length() > .3: value += 9.0*gap.normalized().dot(g.aim.normalized())
+		if value > best:
+			best = value
+			pick = j
+	if pick < 0: return false
+	runs[i/11] = {"by":pick,"left":3.2,"off":true}
+	g.gesture(i,"call")
+	g.moment.emit("sent",pick)
+	var called: String = g.lineup[pick].get("name","") if g.lineup.size() == 22 else ""
+	g.say(called+" makes the run" if called != "" else "Off they go",.9)
+	return true
 
 # ---- with the ball ----
 
@@ -63,7 +204,8 @@ func _first_time(i: int) -> bool:
 	if depth < -22: return false
 	var rival: int = g.nearest(1-i/11,g.spot(i))
 	var close: bool = rival >= 0 and g.spot(rival).distance_to(g.spot(i)) < 4.0
-	var keen: float = .06+(a.passing+a.control-140)*.006+(.16 if g.plans[i/11].recycle else 0.0)+(.14 if close else 0.0)
+	var keen: float = .02+(a.passing+a.control-140)*.003+(.10 if g.plans[i/11].recycle else 0.0)+(.12 if close else 0.0)
+	if runs[i/11].has("sure") and dashes(g.previous): keen += .45
 	if g.flair.randf() > keen: return false
 	# Back to the one who is already running, or on to the next.
 	var j: int = g.previous if dashes(g.previous) and _onside(i,g.previous) else g.receiver(i)
@@ -79,11 +221,15 @@ func _onside(i: int, j: int) -> bool: return g.spot(j).dot(g.forward(i)) <= g.of
 
 func _return(i: int) -> bool:
 	var it: Dictionary = runs[i/11]
-	if it.is_empty() or it.by == i or it.left > 1.9 or not _onside(i,it.by): return false
+	if it.is_empty() or it.by == i or it.left > (2.9 if it.has("sure") else 1.9) or it.get("off",false) or not _onside(i,it.by): return false
 	var gap: Vector3 = g.spot(it.by)-g.spot(i)
-	if gap.length() < 5 or gap.length() > 24 or gap.dot(g.forward(i)) < -2 or g.velocity[it.by].dot(g.forward(i)) < 3.5: return false
+	if gap.length() < 5 or gap.length() > 24 or gap.dot(g.forward(i)) < -2 or g.velocity[it.by].dot(g.forward(i)) < (3.5 if not it.has("sure") else 2.0): return false
 	var to: Vector3 = g.spot(it.by)+g.velocity[it.by]*.8
-	if g.flair.randf() > .10 or not g.lane_open(i,to): return false
+	# Thought about once for every run.
+	if not it.has("seen"):
+		it.seen = true
+		it.off = g.flair.randf() > .45 and not it.has("sure")
+	if it.off or not g.lane_open(i,to): return false
 	runs[i/11] = {}
 	g.moment.emit("onetwo",it.by)
 	g.footwork.pass_on(i,it.by,false,true)
