@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.1
+
+- Teams that sit off, such as those that play on the counter or park the bus, lose patience after some seconds and come for the ball. Until now you could stand in your own half with it for as long as you liked.
+- Somebody who stands still with the ball loses it more often and is fouled less. Shield it with Ctrl or LT.
+- Your goalkeeper plays the ball after eight seconds in the hands.
+
 ## 0.35.0
 
 More to decide, more that happens, and a better rhythm.

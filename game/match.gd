@@ -843,6 +843,13 @@ func _physics_process(dt: float):
 			var many: int = 3 if hunting else plan.press + maxi(0,mentality(team))
 			# Teams that sit off wait goal-side until the ball comes near enough.
 			contain[team] = not hunting and depth > plan.zone and mentality(team) <= 0
+			# But not for ever. When nothing comes, two of them go and fetch it.
+			sat[team] = sat[team]+dt if contain[team] and not keeper_holds() else maxf(0.0,sat[team]-dt*.2)
+			if sat[team] > WAITS and not keeper_holds():
+				contain[team] = false
+				many = maxi(many,2)
+				if sat[team] > WAITS+6.0: sat[team] = 0.0
+				else: sat[team] += dt
 			if keeper_holds():
 				contain[team] = true
 				many = 1
@@ -903,6 +910,10 @@ func decide():
 		pass_to(i,receiver(i),false)
 		return
 	if i == controlled:
+		if i%11 == 0 and hold > 8.0 and keeper_holds() and footwork.weighing.is_empty() and footwork.charging < 0:
+			# Eight seconds in the hands are enough, the goalkeeper gets rid of it.
+			keeper_play(i)
+			return
 		footwork.beckons(i,tick)
 		if footwork.charge(i,tick) or footwork.weigh(i,tick): return
 		if footwork.first_time("shoot"): footwork.shot(i,footwork._kind(),0.0,.14)
@@ -1423,6 +1434,9 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 # The Goals setting shifts it: below zero for more goals, above for fewer.
 static var strictness := 0.0
 var gamble := 0
+const WAITS := 7.0	# seconds a team sits off before it loses patience
+var sat := [0.0,0.0]
+
 func rigor() -> float:
 	return clampf(sqrt(duration_seconds/180.0),0.8,2.0)+strictness-(.35 if friendly else 0.0)
 
@@ -1887,8 +1901,12 @@ func mistimed(i: int, trailing: bool) -> bool:
 	# Nobody wants to be the last man who fouls, or to be booked twice.
 	if last_man(i): risk_taken *= .3
 	risk_taken *= 1.0-.4*perk(i,"thief")
+	if standing(possession): risk_taken *= .4
 	if stats[i].yellows: risk_taken *= .5
 	return flair.randf() < risk_taken
+
+func standing(i: int) -> bool:
+	return hold > .8 and velocity[i].length() < 1.2 and skill_time <= 0 and not (i == controlled and Input.is_action_pressed("shield"))
 
 # A challenge is a contest between defending and control. Shielding, a tackle
 # from behind and close control protect the ball. A long touch exposes it.
@@ -1898,6 +1916,8 @@ func wins_ball(i: int, manual: bool, sliding_now: bool, trailing: bool) -> bool:
 	var carrier := possession
 	var chance: float = 0.44+(attributes[i].defending-attributes[carrier].control)*0.011
 	if manual: chance += 0.20
+	# Somebody who stands still with the ball in front of them is easy, unless they shield it.
+	if standing(carrier): chance += 0.24
 	chance += .13*perk(i,"thief")-.12*perk(carrier,"glue")
 	if sliding_now: chance += 0.24
 	if skill_time > 0 and skill_by == possession: chance -= .16*perk(possession,"trick")+0.26+maxf(0,attributes[possession].control-60)*0.007

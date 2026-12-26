@@ -1,3 +1,11 @@
+# Verification for 0.35.1
+
+The changes to waiting teams, standing players and the goalkeeper's eight seconds are covered by new checks in `ricochet`.
+
+- All 90 suites were run headlessly with isolated saves on the final game code. 89 passed and `craft` failed. Its check for a switch of play tried 400 times for something that happens in about one of 120 tries. Measured with 300 repeats, it missed by chance 8 times with this version and 9 times with 0.34.0, whose code for it is the same. The check now tries 3,000 times, and the suite passed after that.
+- A match in which nobody touches the buttons goes on now. Before, it stood still for up to a minute.
+- Goals with a robot at the buttons, three-minute matches: 3.2 in 32 matches, 2.6 in 21 with 0.34.0. The margins are 0.3 and 0.35, so the difference is not certain, but it may well be a little higher.
+
 # Verification for 0.35.0
 
 Same machine and method as 0.26.0. All 90 suites passed headlessly with isolated saves and no logged errors. After that run the place a player is heading for was stored for a step in place of being worked out twice, and the 20 suites that play matches or drills were repeated. New suites: `ricochet` with blocked and deflected shots, charged down crosses, balls by the line, loose balls, the calm build-up, dribblers and support for the one on the ball, and `calls` with high balls and crosses by length, low crosses, one-twos, runs on request, the second presser and the ring.

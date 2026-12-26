@@ -103,7 +103,8 @@ func craft():
 	assert(g.target == 9)
 	# All of them here, one alone over there.
 	var over := false
-	for n in 400:
+	# About one try in 120 does it, so 400 tries failed by chance in 3 of 100 runs.
+	for n in 3000:
 		if n%100 == 0:
 			fresh("ai")
 			g.controlled = -1

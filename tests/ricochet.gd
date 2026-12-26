@@ -47,6 +47,7 @@ func run():
 	rhythm()
 	daring()
 	support()
+	patience()
 	print("Blocked and deflected shots, charged down crosses, throw-ins from tackles, loose balls, a calm build-up and dribblers who dare passed")
 	quit()
 
@@ -202,3 +203,57 @@ func support():
 			if not g.craft.runs[0].is_empty(): ran += 1
 		came += int(near)
 	assert(came > 4 and ran > 60,"%d came, %d steps of a run"%[came,ran])
+
+func patience():
+	# A team that sits off waits for a while, and then comes for the ball.
+	fresh()
+	g.plans[1] = g.Styles.ALL.counter
+	g.players[2].position = Vector3(-40,0,-20)
+	g.give(2,Vector3(-39.6,0,-20))
+	var waited := 0.0
+	var came := false
+	for t in 60*22:
+		g.controlled = 2
+		if g.possession == 2: g.hold = 1.0
+		g._physics_process(DT)
+		if g.possession != 2:
+			came = true
+			break
+		waited += DT
+	assert(came and waited > 4.0 and waited < 18.0,"%s after %.1f s"%[came,waited])
+	g.plans[1] = g.Styles.ALL.balanced
+	# Your own goalkeeper has eight seconds.
+	fresh()
+	g.players[0].position = Vector3(-47,0,0)
+	g.players[1].position = Vector3(-34,0,-20)
+	g.players[4].position = Vector3(-34,0,20)
+	g.give(0,Vector3(-46.7,0,0))
+	g.cradled = 0
+	waited = 0.0
+	for t in 60*20:
+		if g.possession != 0: break
+		g.controlled = 0
+		g._physics_process(DT)
+		waited += DT
+	assert(waited > 7.5 and waited < 14.0,"%.1f"%waited)
+	# Standing still is no way to keep it, and rarely a foul.
+	var lost := 0
+	var fouled := 0
+	for n in 40:
+		fresh()
+		g.flair.seed = n*17
+		seed(n*31)
+		g.players[ME].position = Vector3(5,0,0)
+		g.give(ME,Vector3(5.4,0,0))
+		g.players[HIM].position = Vector3(8,0,0)
+		for t in 300:
+			g.controlled = ME
+			g._physics_process(DT)
+			if g.tackles.stopped() or not g.tackles.pending.is_empty():
+				fouled += 1
+				break
+			if g.possession != ME:
+				lost += 1
+				break
+	print("Standing still: lost %d, fouled %d of 40"%[lost,fouled])
+	assert(lost > 24 and fouled < 12)

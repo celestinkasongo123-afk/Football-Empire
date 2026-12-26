@@ -1,4 +1,4 @@
-# Known limitations in 0.35.0
+# Known limitations in 0.35.1
 
 - A shot is blocked by a circle around a player of half a metre, a little more with a leg out. The exact shape of the body does not count.
 - A deflected shot that still goes on target counts for the striker, otherwise the last touch is the defender's.
