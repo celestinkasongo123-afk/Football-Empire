@@ -261,7 +261,7 @@ func quiet():
 	g.rig.update(g,1.0)
 	g.rig.update(g,DT)
 	assert(g.view.position.x < g.spot(0).x and g.view.global_basis.z.x < -.5)
-	assert(g.get_child(0).nets[-1].get_shader_parameter("fade") < .5)
+	assert(g.get_child(0).nets[-1].get_shader_parameter("fade") < .5 and g.get_child(0).bars[-1].albedo_color.a < .5)
 	var seen := []
 	for n in 7:
 		seen.append(g.camera_name)

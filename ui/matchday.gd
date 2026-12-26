@@ -549,6 +549,10 @@ func tick(a,delta):
 		# Behind the goal the goalkeeper stands where the radar usually is.
 		var from_behind = g.camera_name=="Keeper" and not g.gloves.skipping
 		a.radar.position = Vector2(1608,800) if from_behind else Vector2(834,868)
+		# Nothing may cover the ring while a shot comes in.
+		var danger = from_behind and not g.gloves.shot.is_empty()
+		a.radar.modulate.a = move_toward(a.radar.modulate.a,.10 if danger else .92,delta*7)
+		if is_instance_valid(a.lesson): a.lesson.self_modulate.a = move_toward(a.lesson.self_modulate.a,.12 if danger else 1.0,delta*7)
 	if is_instance_valid(a.lesson):
 		a.lesson_time -= delta
 		a.lesson.modulate.a = clampf(a.lesson_time,0,1)

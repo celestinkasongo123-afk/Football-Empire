@@ -392,6 +392,7 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `game/gloves.gd` (`match.gloves`) is the user's goalkeeper. `tick()` runs in every step, also during a penalty. `_watch()` follows the path of a shot into `shot` (`at`, `eta`, `goal`, and the `guess` that the ring shows). `_throw()` puts a dive into `ready` until the arms would meet the ball, `_launch()` starts it and never flies further than the arms need. `gap()` measures the way of the ball against body and arms, `first()` is asked by `move_ball()` before anybody else, `challenge()` by the dribble. `stretch()` gives the length of a step (slow motion, skipping) and `steps()` how many of them make a picture.
 - Buttons are read once per picture, but skipping runs three steps in it. Anything that switches a state with a button has to survive the second step, see `quiet` in `_keys()`.
 - `p.keeping` counts matches, saves, clean sheets, goals conceded and saved penalties for the season, the league and the whole career. `Keeper.guess()` makes the figures of a simulated match from the result.
+- The own crossbar is a mesh of its own (`stadium.bars`), so that `cameras._thin()` can fade it with the net.
 - Drills: `game/drills/between.gd` is the common part, `Drills.HANDS` the five kinds. A child has to call `super()` in `_init()`.
 - Interviews and moments have an optional `for`: `gk` or `field`.
 

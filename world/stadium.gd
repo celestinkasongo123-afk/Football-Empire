@@ -205,10 +205,19 @@ func _corner_flags() -> void:
 			_box(corner+Vector3(s*.23,1.40,0),Vector3(.46,.32,.02),colours[0])
 
 var nets := {}	# the cloth of each goal by its side, -1 or 1
+var bars := {}	# and the paint of its crossbar, which a camera behind the goal looks through
 
 func _goal(side: int) -> void:
 	var x := 52.5*side
-	_box(Vector3(x,2.5,0),Vector3(.12,.12,7.56),WHITE)
+	var bar := MeshInstance3D.new()
+	bar.name = "Crossbar"
+	bar.mesh = BoxMesh.new()
+	bar.mesh.size = Vector3(.12,.12,7.56)
+	bar.position = Vector3(x,2.5,0)
+	bars[side] = steel.duplicate()
+	bars[side].albedo_color = WHITE
+	bar.material_override = bars[side]
+	add_child(bar)
 	for s: int in [-1,1]:
 		_box(Vector3(x,1.25,s*3.72),Vector3(.12,2.5,.12),WHITE)
 		_beam(Vector3(x+side*2.1,.04,s*3.72),Vector3(x+side*.9,2.44,s*3.72),.05,STEEL.lightened(.3))

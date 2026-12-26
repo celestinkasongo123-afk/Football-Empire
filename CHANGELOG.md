@@ -6,7 +6,7 @@ Goalkeeper career. Choose GK as your position and play the whole Player Career b
 
 On the pitch
 
-- You see the match from behind your goal. The net fades so that nothing hides the ball.
+- You see the match from behind your goal. The net and the crossbar fade, and the radar steps back when a shot comes, so that nothing hides the ball.
 - Hold a direction and press Shoot to dive. You are in the air when the ball is there, not too early. Time slows down a little when a shot comes, and a ring shows roughly where it goes. The better your reflexes, the sooner it settles.
 - Hard shots are pushed away. The stick decides to which side, and good hands send them wide of the goal.
 - Hold Tackle to run out and press it again to catch a cross. Lofted pass is the fist, for a crowd in front of you. Shoot goes down at the feet of somebody who comes alone.

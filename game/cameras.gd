@@ -187,12 +187,16 @@ func _frame(game, dt: float) -> void:
 
 var _cloth := 1.0
 
-## The net between this camera and the pitch is hardly there.
+## The net and the crossbar between this camera and the pitch are hardly there.
 func _thin(game, much: float) -> void:
 	if is_equal_approx(_cloth,much): return
 	_cloth = much
 	var ground: Node = game.get_child(0)
 	if "nets" in ground and ground.nets.has(-1): ground.nets[-1].set_shader_parameter("fade",much)
+	if "bars" in ground and ground.bars.has(-1):
+		var paint: StandardMaterial3D = ground.bars[-1]
+		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if much < 1 else BaseMaterial3D.TRANSPARENCY_DISABLED
+		paint.albedo_color.a = .26 if much < 1 else 1.0
 
 func _pivots(node: Node3D) -> void:
 	_parts.append(node)

@@ -6,7 +6,7 @@ Same machine and method as 0.26.0. All 93 suites were run headlessly with isolat
 - `drills` expected every drill in one list. Goalkeepers have a list of their own now.
 - `ricochet` waited for an opponent who took 18.3 seconds, with 18 allowed. The same scene played 24 times gives the same waiting times in 0.35.1 and in this version, and one of them is 20 seconds. The test uses six fixed scenes now.
 
-After the full run a goalkeeper who is second choice was given more matches. `keeper_career` and `keeper_drills` were repeated after that.
+After the full run a goalkeeper who is second choice was given more matches. `keeper_career` and `keeper_drills` were repeated after that. The pictures from the finished package showed that the crossbar and the radar could hide the ball, so both fade now, and the 21 suites that use the goal, the camera or the match display were repeated.
 
 New suites: `keeper` with saves without and with a dive, a dive to the wrong side, reach by skill, crosses caught and punched, a striker who comes alone, passes out of the hands, skipping ahead, the camera and penalties. `keeper_drills` with the five drills and all texts. `keeper_career` with squads in every league, two seasons, moves, loans, the academy, a taken over real goalkeeper and the figures. `farewell_match` got the evening of a goalkeeper, `prospects` stayed as it was and the academy programmes for goalkeepers are in `keeper_career`. `tests/run.sh` had missed nine suites since 0.32.0, they were run by hand. It has all of them now.
 
