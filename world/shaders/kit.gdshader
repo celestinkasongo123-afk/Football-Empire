@@ -309,6 +309,22 @@ float sublimation(vec2 p) {
 void vertex() {
 	state = COLOR.rgb;
 	cavity = COLOR.a;
+	int part_of = int(round(COLOR.r * 50.)) / 5;
+	int panel_of = int(round(COLOR.r * 50.)) - part_of * 5;
+	if (part_of == 0 && panel_of > 2) {
+		// A shirt hangs from the chest and the shoulder blades, it does not cling to the
+		// waist. Soft folds run down from there and gather above the hem.
+		vec3 aside = normalize(vec3(VERTEX.x, 0., VERTEX.z + .0001));
+		float hang = smoothstep(1.26, 1.09, UV2.y) * smoothstep(.86, .93, UV2.y);
+		float turn = atan(VERTEX.x, VERTEX.z);
+		float drape = sin(turn * 7. + UV2.y * 9.) * .6 + sin(turn * 13. - UV2.y * 5. + 1.7) * .4;
+		VERTEX += aside * hang * (.0175 + .0050 * drape * smoothstep(1.24, .96, UV2.y));
+	} else if (part_of == 1) {
+		// Shorts end wide around the thigh.
+		float middle = sign(VERTEX.x) * .10;
+		vec3 aside = normalize(vec3(VERTEX.x - middle, 0., VERTEX.z + .0001));
+		VERTEX += aside * smoothstep(.90, .72, UV2.y) * .0070;
+	}
 	float loose = COLOR.g * flutter;
 	if (loose > .001) {
 		float wave = sin(VERTEX.y * 23. + VERTEX.x * 9. - TIME * 17.) + .6 * sin(VERTEX.x * 31. + VERTEX.z * 14. + TIME * 23.);

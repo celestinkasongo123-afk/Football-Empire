@@ -6,7 +6,7 @@ render_mode cull_back;
 // scalp so short cuts keep a natural hairline from any distance.
 uniform sampler2D skin_map : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D blend_map : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D masks : filter_linear_mipmap_anisotropic;
+uniform sampler2D masks : filter_linear_mipmap_anisotropic, repeat_disable;	// the back of the head is at the edge
 uniform sampler2D detail : filter_linear_mipmap_anisotropic;
 uniform vec3 tint = vec3(1.);
 uniform float blend = 0.;
@@ -27,7 +27,6 @@ uniform float eye_row = 0.;
 uniform sampler2D ink : filter_linear_mipmap_anisotropic;
 uniform vec4 ink_pick = vec4(0.);	// which neck design shows
 varying float cavity;
-varying float crown;
 
 // Soft oval spot around a point of the face, in metres.
 float dab(vec2 p, vec2 at, vec2 size) {
@@ -57,7 +56,6 @@ float speckle(vec2 p) {
 
 void vertex() {
 	cavity = COLOR.r;
-	crown = COLOR.g;
 	if (UV.x > .715 && UV.y < .56) {
 		UV.y += eye_row * 284. / 1536.;
 	}
@@ -72,7 +70,7 @@ void fragment() {
 		bool eye = UV.y < .75;
 		bool tooth = UV.y > .906;
 		// The back of the mouth falls into shadow, teeth stay bright in front.
-		ALBEDO = base * (eye ? mix(.42, .88, cavity) : tooth ? 1. : mix(.10, .55, cavity));
+		ALBEDO = base * (eye ? mix(.60, .96, cavity) : tooth ? 1. : mix(.10, .55, cavity));
 		ROUGHNESS = eye ? .30 : .45;
 		SPECULAR = .3;
 		oil = eye ? 3. : 1.;
@@ -103,9 +101,14 @@ void fragment() {
 		if (dot(ink_pick, vec4(1.)) > 0.) flesh = mix(flesh, flesh * vec3(.17, .20, .23) + vec3(.004, .006, .008), .84 * dot(texture(ink, UV), ink_pick));
 		float mottle = clamp(.5 + (texture(detail, UV * vec2(1.7, 1.9) + .37).b - .5) * 1.1, 0., 1.);
 		flesh = complexion(flesh, spot, mottle) * mix(1., .94 + .12 * pores.b, .8);
-		float top = mix(mask.r, smoothstep(.08, .42, mask.r) * .96, dense) * scalp;
+		float roots = .74 + .2 * fine.b;
+		float top = mix(roots, smoothstep(.08, .42, roots) * .96, dense) * scalp;
+		// A hairline as people have it: round at the temples and soft over some millimetres.
+		float forehead = smoothstep(-.045, -.080, spot.z);
+		float inside = (mask.g - .5) * .0255 - forehead * .0050 * dab(vec2(spot.x, spot.y), vec2(.049, .104), vec2(.015, .020)) + .0016 * (fine.b - .5) + .0010 * sin(spot.x * 900.) * forehead;
+		top *= mix(smoothstep(-.0020, .0080, inside), smoothstep(-.0008, .0075, inside), dense);
 		float line = spot.y + .30 * max(0., spot.z - .01);
-		top *= mix(.10, 1., smoothstep(skin_fade.x, skin_fade.y, line));
+		top *= mix(.10, 1., smoothstep(skin_fade.x, min(skin_fade.y, .073), line));
 		if (ridge > 0.) top *= mix(.25, 1., smoothstep(.040, .018, spot.x));
 		float temple = smoothstep(.018, .050, spot.x) * smoothstep(-.030, -.075, spot.z) + .45 * smoothstep(-.055, -.085, spot.z);
 		top *= 1. - smoothstep(.25, .75, recede * temple) * .96;
@@ -116,7 +119,7 @@ void fragment() {
 		float shadow = under * burn(UV) * smoothstep(-.0010, mix(.0150, .0035, smoothstep(.52, .80, under)), d) * clamp(mix(stubs, 1., under * under), 0., 1.);
 		float brow_cover = pow(mask.a, exp2(-1.5 * brows - .55)) * mix(.80, 1., clamp(brows + 1., 0., 1.));
 		float cover = clamp(max(top, brow_cover * .92), 0., .97);
-		vec3 cloth_tone = mix(hair, brow_tone, step(top, brow_cover)) * mix(.70, 1.15, mask.r) * mix(1., .55, dense * step(mask.a, .2));
+		vec3 cloth_tone = mix(hair, brow_tone, step(top, brow_cover)) * mix(.80, 1.12, fine.b) * mix(1., .55, dense * step(mask.a, .2));
 		ALBEDO = mix(mix(flesh, whisker_tone * .9, shadow * (1. - cover)), cloth_tone, cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
 		cover = max(cover, shadow);
 		// Whiskers and stubble scatter the floodlights.

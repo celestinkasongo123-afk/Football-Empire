@@ -204,6 +204,8 @@ func give(i: int, point: Vector3):
 	super(i,point)
 	if phase == "live": _taken(i,from,passed)
 
+func foul(offender: int) -> void: award_foul(offender)
+
 func award_foul(offender: int):
 	if phase != "live": return
 	gesture(possession,"fall")

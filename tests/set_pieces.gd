@@ -165,7 +165,7 @@ func _corner():
 	assert(g.passes[0] == passes+1 and g.lofted and s.live > 0)
 	assert(g.flagged.is_empty(),"No offside from a corner")
 	# The runners attack the ball.
-	steps(.7)
+	steps(1.0)
 	var closest := INF
 	for i in s.zones: closest = minf(closest,g.spot(i).distance_to(g.landing))
 	assert(closest < 4.5)
@@ -174,7 +174,10 @@ func _corner():
 	# Many corners: some are headed at goal, few go in, and everybody has a part.
 	var seen := {}
 	for n in 30:
+		# The same dice every time: goalkeepers get to about one corner in ten.
+		seed(1000+n)
 		s = fresh()
+		g.flair.seed = 1000+n
 		g.moment.connect(func(kind,_i): seen[kind] = seen.get(kind,0)+1)
 		s.begin("corner",n%2,Vector3(52.1 if n%2 == 0 else -52.1,0,33.6))
 		steps(1.0)

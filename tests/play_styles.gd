@@ -123,6 +123,7 @@ func run():
 	g.listen(DT)
 	assert(g.call_kind=="shoot")
 	Input.action_release("shoot")
+	await physics_frame
 	for t in 40:
 		if g.shots[0]: break
 		g._physics_process(DT)

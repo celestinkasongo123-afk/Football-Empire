@@ -27,7 +27,7 @@ func run():
 	game.touch_timer = 0
 	game.move_ball(DT)
 	game.aim = Vector3.LEFT
-	for tick in 60:
+	for tick in 85:
 		game.move_player(9,DT)
 		game.move_ball(DT)
 	assert(game.possession == 9 and game.velocity[9].x < -4 and game.stats[9].losses == 0)
@@ -76,6 +76,7 @@ func run():
 		await physics_frame
 		game.listen(DT)
 		game.decide()
+		game.footwork.swung(1.0)
 		Input.action_release(action)
 		assert(game.controlled == 9 and game.possession == -1)
 		match action:

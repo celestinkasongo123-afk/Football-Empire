@@ -73,7 +73,10 @@ func tick(app,dt):
 	var run = minf(1,time/CONTACT)
 	striker.position = Vector3(38.0+3.05*run,0,-1.0+1.0*run)
 	striker.animate(3.2 if run<1.0 else 0.0,dt,false)
-	if previous<CONTACT and time>=CONTACT: g.gesture(taker(),"instep")
+	if previous<CONTACT-.24 and time>=CONTACT-.24:
+		# The leg swings so that it meets the ball in time.
+		if striker.has_method("prepare"): striker.prepare("instep",CONTACT-time,(1-aim)*.26)
+		else: g.gesture(taker(),"instep")
 	if previous<CONTACT and time>=CONTACT: g.audio.cue("kick")
 	if previous<1.10 and time>=1.10: g.gesture(keeper,"catch" if dive==1 else "dive",1-dive)
 	goalie.position.z = (dive-1)*1.78*smoothstep(1.1,1.54,time)

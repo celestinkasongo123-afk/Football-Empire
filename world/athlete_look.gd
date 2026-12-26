@@ -37,51 +37,51 @@ const EYE_NAMES := ["Dark brown","Blue grey","Green grey","Hazel"]
 # Iris rows in the head atlas: dark brown, blue-grey, green-grey, hazel.
 const EYES := [[1,3,0,1,2,3],[0,3,0,0,2,3],[0,0,0,3,0],[0]]
 const HAIR_POOL := [[1,2,2,3,4,1,2,3,0,1,4,2,5,3],[0,1,1,2],[0,0,1,0],[0,0,0,1]]
-# Order matters: careers store these numbers. "fur" grows strands from the scalp
-# with the settings of fur.gdshader, "mesh" uses strand cards, "extra" adds locks,
-# tails or a knot. scalp is how dark the skin under the hair is painted.
+# Order matters: careers store these numbers. "groom" names the strands in groom.bin,
+# "trim" shortens them, "scalp" is how dark the skin under the hair is painted, and
+# "skin_fade" gives the heights between bare and covered sides. Loose hair swings.
 const STYLES := [
-	{"name":"Cropped","scalp":.92,"fur":{"length_top":.0095,"length_side":.0050,"length_back":.0050,"edge":.0035,"cell":.0010,"comb":Vector3(0,-.1,-.7)}},
-	{"name":"Quiff","mesh":"swept","scalp":.88},
-	{"name":"Curls","scalp":1.0,"fur":{"length_top":.024,"length_side":.010,"length_back":.013,"fade":Vector2(.045,.110),"clump":6.0,"curl":1.0,"cell":.0012,"ragged":.25,"core":.18,"edge":.006}},
+	{"name":"Cropped","groom":"cropped","scalp":.90},
+	{"name":"Quiff","groom":"swept","scalp":.94},
+	{"name":"Curls","groom":"curls","scalp":1.0},
 	{"name":"Shaved","scalp":.62},
-	{"name":"Textured","mesh":"textured","scalp":.90},
-	{"name":"Fringe","mesh":"fringe","scalp":.90,"brow":.052},
-	{"name":"Long","mesh":"long","scalp":.92,"brow":.060},
-	{"name":"Afro","scalp":1.0,"fur":{"length_top":.064,"length_side":.026,"globe":.140,"core":.66,"clump":5.0,"curl":1.4,"cell":.0016,"ragged":.55,"edge":.012}},
-	{"name":"Ponytail","mesh":"ponytail","scalp":.94},
-	{"name":"Buzz cut","scalp":.78,"fur":{"length_top":.0035,"length_side":.0025,"length_back":.0025,"edge":.002,"cell":.0009,"ragged":.2}},
-	{"name":"Skin fade","scalp":.80,"skin_fade":Vector2(.040,.112),"fur":{"length_top":.0130,"length_side":.0004,"length_back":.0004,"fade":Vector2(.070,.122),"fringe":.003,"edge":.0025,"cell":.0010,"comb":Vector3(0,-.1,-.9)}},
-	{"name":"Curly fade","scalp":.88,"skin_fade":Vector2(.050,.106),"fur":{"length_top":.027,"length_side":.0004,"length_back":.0004,"fade":Vector2(.082,.122),"fringe":.006,"clump":6.0,"curl":1.0,"cell":.0012,"ragged":.25,"core":.15,"edge":.004}},
-	{"name":"Waves","scalp":.90,"skin_fade":Vector2(.015,.072),"fur":{"length_top":.0042,"length_side":.0012,"length_back":.0012,"fade":Vector2(.048,.095),"edge":.0012,"cell":.0009,"waves":1.0}},
-	{"name":"Cornrows","scalp":.55,"fur":{"length_top":.0085,"length_side":.0070,"length_back":.0070,"rows":3.4,"cell":.0009,"edge":.002,"ragged":.1,"core":.12}},
-	{"name":"Short twists","scalp":.95,"skin_fade":Vector2(.055,.108),"extra":"hair_twists","fur":{"length_top":.012,"length_side":.0006,"length_back":.0006,"fade":Vector2(.084,.120),"clump":7.0,"curl":.6,"cell":.0012,"core":.3}},
-	{"name":"Dreadlocks","scalp":1.0,"extra":"hair_locs","fur":{"length_top":.010,"length_side":.008,"length_back":.008,"clump":8.0,"cell":.0012,"core":.4}},
-	{"name":"Mohawk","scalp":.82,"skin_fade":Vector2(.030,.130),"ridge":true,"fur":{"length_top":.034,"length_side":.002,"length_back":.018,"fade":Vector2(.010,.090),"ridge":.93,"core":.12,"cell":.0011,"clump":4.0,"ragged":.3,"comb":Vector3(0,.2,.25)}},
-	{"name":"Man bun","scalp":1.0,"extra":"hair_bun","fur":{"length_top":.0070,"length_side":.0050,"length_back":.0050,"cell":.0010,"ragged":.12,"core":.35,"edge":.003,"comb":Vector3(0,.5,1.4)}},
-	{"name":"Receding","scalp":.72,"recede":1.0,"fur":{"length_top":.0060,"length_side":.0040,"length_back":.0040,"recede":1.0,"thin":.18,"cell":.0010,"edge":.006}},
+	{"name":"Textured","groom":"textured","scalp":.94},
+	{"name":"Fringe","groom":"fringe","scalp":.96},
+	{"name":"Long","loose":1.0,"groom":"long","scalp":1.0},
+	{"name":"Afro","groom":"afro","scalp":1.0},
+	{"name":"Ponytail","loose":1.6,"groom":"ponytail","knot":Vector3(0,.097,.104),"scalp":1.0},
+	{"name":"Buzz cut","groom":"cropped","trim":.42,"scalp":.84},
+	{"name":"Skin fade","groom":"fade","scalp":.94,"skin_fade":Vector2(.040,.094)},
+	{"name":"Curly fade","groom":"curlyfade","scalp":.94,"skin_fade":Vector2(.050,.106)},
+	{"name":"Waves","groom":"cropped","trim":.34,"waves":1.0,"scalp":.92,"skin_fade":Vector2(.015,.072)},
+	{"name":"Cornrows","groom":"cornrows","scalp":.62},
+	{"name":"Short twists","groom":"twists","scalp":.97,"skin_fade":Vector2(.055,.100)},
+	{"name":"Dreadlocks","loose":1.0,"groom":"locs","scalp":1.0},
+	{"name":"Mohawk","groom":"mohawk","scalp":.86,"skin_fade":Vector2(.030,.130),"ridge":true},
+	{"name":"Man bun","groom":"bun","knot":Vector3(0,.160,.086),"scalp":1.0},
+	{"name":"Receding","groom":"cropped","trim":.70,"scalp":.78,"recede":1.0},
 	{"name":"Bald","scalp":0.0},
-	{"name":"Slick back","scalp":1.0,"fur":{"length_top":.0140,"length_side":.0060,"length_back":.0090,"fade":Vector2(.050,.110),"core":.3,"cell":.0010,"ragged":.10,"clump":3.5,"edge":.004,"comb":Vector3(0,.35,1.9)}},
-	{"name":"Side part","scalp":.94,"skin_fade":Vector2(.010,.060),"fur":{"length_top":.0170,"length_side":.0040,"length_back":.0040,"fade":Vector2(.060,.112),"core":.2,"cell":.0010,"ragged":.15,"clump":3.0,"comb":Vector3(1.7,.1,-.3)}},
-	{"name":"Flat top","scalp":.95,"skin_fade":Vector2(.045,.104),"fur":{"plane":.176,"length_top":.036,"length_side":.0010,"length_back":.0010,"fade":Vector2(.080,.118),"core":.4,"cell":.0012,"clump":3.5,"curl":.5,"ragged":.08}},
-	{"name":"Braided tail","scalp":.55,"extra":"hair_tails","fur":{"length_top":.0085,"length_side":.0070,"length_back":.0070,"rows":3.4,"cell":.0009,"edge":.002,"ragged":.1,"core":.12}},
-	{"name":"Short afro","scalp":1.0,"fur":{"length_top":.020,"length_side":.014,"length_back":.014,"clump":4.0,"curl":1.3,"cell":.0012,"ragged":.35,"core":.35,"edge":.005}},
-	{"name":"Tied locks","scalp":1.0,"extra":"hair_topknot","fur":{"length_top":.011,"length_side":.008,"length_back":.008,"clump":8.0,"cell":.0012,"core":.4,"comb":Vector3(0,1.0,.2)}},
-	{"name":"Wavy","mesh":"wavy","sheet":"cards","scalp":1.0},
-	{"name":"Swept quiff","mesh":"quiff","sheet":"cards","scalp":1.0,"skin_fade":Vector2(.028,.104)},
-	{"name":"Long waves","mesh":"flowing","sheet":"cards","scalp":1.0},
-	{"name":"Curtains","mesh":"curtains","sheet":"cards","scalp":1.0},
-	{"name":"Ringlets","mesh":"ringlets","sheet":"cards","scalp":1.0,"skin_fade":Vector2(-.010,.050)}]
+	{"name":"Slick back","groom":"slick","scalp":1.0},
+	{"name":"Side part","groom":"sidepart","scalp":.96},
+	{"name":"Flat top","groom":"flattop","scalp":.97,"skin_fade":Vector2(.045,.100)},
+	{"name":"Braided tail","loose":1.4,"groom":"braids","scalp":.62},
+	{"name":"Short afro","groom":"shortafro","scalp":1.0},
+	{"name":"Tied locks","loose":0.5,"groom":"tiedlocs","scalp":1.0},
+	{"name":"Wavy","loose":0.3,"groom":"wavy","scalp":1.0},
+	{"name":"Swept quiff","groom":"quiff","scalp":.98,"skin_fade":Vector2(.028,.104)},
+	{"name":"Long waves","loose":0.9,"groom":"flowing","scalp":1.0},
+	{"name":"Curtains","loose":0.4,"groom":"curtains","scalp":1.0},
+	{"name":"Ringlets","loose":0.35,"groom":"ringlets","scalp":1.0}]
 # Facial hair. grown switches regions on: full, moustache, chin, ring, then jawline,
 # sideburns, soul patch. Numbers are edge shifts in metres and -1 is off. 0 to 5
 # are what older careers store.
 const WHISKERS := [
 	{"name":"Clean"},
 	{"name":"Freckles","freckles":true},
-	{"name":"Moustache","grown":[-1,0,-1,-1],"length":.0045,"under":.55},
+	{"name":"Moustache","grown":[-1,.0004,-1,-1],"length":.0072,"tache":.002,"under":.80,"edge":.0012},
 	{"name":"Beard","grown":[0,0,0,0],"more":[-1,0,-1],"length":.0075,"chin":.0045,"under":.80},
 	{"name":"Stubble","grown":[.001,.001,0,0],"more":[-1,0,-1],"under":.50},
-	{"name":"Goatee","grown":[-1,0,0,0],"length":.0060,"chin":.0040,"under":.75},
+	{"name":"Goatee","grown":[-1,0,0,0],"length":.0068,"chin":.0040,"under":.80,"edge":.0025},
 	{"name":"Heavy stubble","grown":[.002,.001,.001,.001],"more":[-1,0,-1],"length":.0024,"under":.70,"thin":.04,"edge":.008},
 	{"name":"Short boxed","grown":[-.004,0,0,0],"more":[-1,0,-1],"cheek":-.006,"neck":-.006,"length":.0048,"chin":.0014,"under":.85,"edge":.0014,"burn":.45},
 	{"name":"Full beard","grown":[.002,.001,.002,0],"more":[-1,0,-1],"cheek":.004,"length":.0120,"chin":.0140,"tache":.002,"under":.85},
@@ -90,8 +90,8 @@ const WHISKERS := [
 	{"name":"Strap and moustache","grown":[-1,0,-.004,-1],"more":[0,0,-1],"length":.0036,"under":.80,"edge":.0014},
 	{"name":"Van Dyke","grown":[-1,0,-.003,-1],"more":[-1,-1,.001],"length":.0065,"chin":.0080,"under":.75},
 	{"name":"Chin beard","grown":[-1,-1,.001,-1],"length":.0065,"chin":.0050,"under":.75},
-	{"name":"Soul patch","grown":[-1,-1,-1,-1],"more":[-1,-1,.001],"length":.0040,"under":.70},
-	{"name":"Pencil moustache","grown":[-1,-.0042,-1,-1],"length":.0024,"under":.70,"edge":.001},
+	{"name":"Soul patch","grown":[-1,-1,-1,-1],"more":[-1,-1,.002],"length":.0070,"under":.78,"edge":.0012},
+	{"name":"Pencil moustache","grown":[-1,-.0030,-1,-1],"length":.0042,"under":.80,"edge":.0005},
 	{"name":"Mutton chops","grown":[-.001,0,-1,-1],"more":[-1,.004,-1],"cheek":.006,"length":.0100,"under":.80,"bare_chin":true},
 	{"name":"Faded beard","grown":[-.002,0,0,0],"more":[-1,-1,-1],"length":.0062,"chin":.0030,"under":.85,"edge":.003,"burn":.0},
 	{"name":"Trimmed goatee","grown":[-1,.0004,-.0040,-.0010],"length":.0016,"under":.74,"thin":.05,"edge":.004}]
@@ -261,7 +261,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	material.set_shader_parameter("brows",look.brows)
 	var natural: Color = look.get("beard_colour",look.colour) if look.age < .5 else look.colour
 	material.set_shader_parameter("brow_tone",natural.lerp(Color("171110"),lerpf(.36,.10,minf(1,natural.get_luminance()*1.5))))
-	material.set_shader_parameter("dense",1.0 if style.has("sheet") else 0.0)
+	material.set_shader_parameter("dense",1.0 if style.has("groom") and style.scalp > .7 else 0.0)
 	material.set_shader_parameter("wrinkles",maxf(0,look.age))
 	material.set_shader_parameter("burn_fade",_burns(style,kind))
 	material.set_shader_parameter("crown_spot",style.get("crown_spot",0.0))
@@ -306,19 +306,11 @@ static func _whisker_tone(look: Dictionary) -> Color:
 static func _burns(style: Dictionary, kind: Dictionary) -> float:
 	return 0.0 if style.has("skin_fade") or style.scalp < .3 else kind.get("burn",.62)
 
-## Copies needed so that no gap shows between them.
-static func beard_layers(feature: int, fine: bool) -> int:
+static func beard_look(material: ShaderMaterial, look: Dictionary, feature: int) -> void:
 	var kind: Dictionary = WHISKERS[feature]
-	var longest: float = kind.get("length",0.0)+kind.get("chin",0.0)
-	return clampi(ceili(longest/.0011),7,26) if fine else clampi(ceili(longest/.0040),3,6)
-
-static func beard_material(look: Dictionary, feature: int) -> ShaderMaterial:
-	var kind: Dictionary = WHISKERS[feature]
-	var material := shader("fur")
 	_whisker_values(material,kind)
 	var tone := _whisker_tone(look)
-	material.set_shader_parameter("facial",true)
-	material.set_shader_parameter("grain",image("strands.png"))
+	material.set_shader_parameter("strands",image("groom.png"))
 	material.set_shader_parameter("color",tone)
 	material.set_shader_parameter("tips",_sheen(tone))
 	material.set_shader_parameter("length_all",kind.get("length",.006))
@@ -327,119 +319,22 @@ static func beard_material(look: Dictionary, feature: int) -> ShaderMaterial:
 	material.set_shader_parameter("edge",kind.get("edge",.005))
 	material.set_shader_parameter("burn_fade",_burns(STYLES[look.hair],kind))
 	material.set_shader_parameter("thin",kind.get("thin",.05))
-	material.set_shader_parameter("cell",.0010)
-	material.set_shader_parameter("curl",.55 if look.tone >= 2 else .22)
-	material.set_shader_parameter("ragged",.42)
-	return material
 
 # Black hair stays black at the tips. Fair hair catches more light.
 static func _sheen(tone: Color) -> Color:
 	return tone.lightened(clampf(tone.get_luminance()*.7,.012,.12))
 
-static func hair_material(look: Dictionary) -> ShaderMaterial:
+## Settings of world/groom.gd for one player.
+static func groom_look(material: ShaderMaterial, look: Dictionary) -> void:
 	var style: Dictionary = STYLES[look.hair]
-	if style.has("fur"):
-		var fur := shader("fur")
-		fur.set_shader_parameter("grain",image("strands.png"))
-		fur.set_shader_parameter("color",look.colour)
-		fur.set_shader_parameter("tips",look.get("tips",_sheen(look.colour)))
-		for key: String in style.fur: fur.set_shader_parameter(key,style.fur[key])
-		if look.recede > 0: fur.set_shader_parameter("recede",maxf(style.fur.get("recede",0.0),look.recede))
-		return fur
-	var material := shader("hair")
-	material.set_shader_parameter("strands",image("hair_%s.webp"%style.get("sheet",style.mesh)))
-	if style.has("sheet"):
-		material.set_shader_parameter("layered",true)
-		material.set_shader_parameter("round_off",.60)
-		material.set_shader_parameter("dyed",look.has("tips"))
-	material.set_shader_parameter("brow",style.get("brow",-1.0))
+	material.set_shader_parameter("strands",image("groom.png"))
 	material.set_shader_parameter("color",look.colour)
-	material.set_shader_parameter("band",look.get("tips",_sheen(look.colour)))
-	return material
+	material.set_shader_parameter("tips",look.get("tips",_sheen(look.colour)))
+	if look.has("tips"): material.set_shader_parameter("dye",Vector2(.30,.62))
+	for key: String in ["trim","waves","knot","skin_fade"]: if style.has(key) and not (key == "skin_fade" and style.has("ridge")): material.set_shader_parameter(key,style[key])
+	material.set_shader_parameter("recede",maxf(style.get("recede",0.0),look.recede))
+	material.set_shader_parameter("crown_spot",look.get("crown",0.0))
 
-## Locks, tails and knots are solid shapes with a strand texture.
-static func lock_material(look: Dictionary) -> ShaderMaterial:
-	var material := shader("hair")
-	material.set_shader_parameter("strands",image("strands.png"))
-	material.set_shader_parameter("cap",true)
-	material.set_shader_parameter("curl",.0 if look.tone < 2 else .7)
-	material.set_shader_parameter("shine",.25)
-	# Solid shapes lack the light that gathers between strands, so they start warmer.
-	var tone: Color = look.colour.lerp(Color("4a382c"),.26)
-	material.set_shader_parameter("color",tone)
-	material.set_shader_parameter("band",look.get("tips",_sheen(tone)))
-	return material
-
-## Stacks copies of a skin mesh for fur.gdshader. `facial` keeps only the part of a
-## head where whiskers can grow, with its bones and expressions.
-static func shells(source: Mesh, layers: int, facial: bool) -> ArrayMesh:
-	var from: Array = source.surface_get_arrays(0)
-	var index: PackedInt32Array = from[Mesh.ARRAY_INDEX]
-	var uv: PackedVector2Array = from[Mesh.ARRAY_TEX_UV]
-	var keep := PackedByteArray()
-	keep.resize(uv.size())
-	keep.fill(1)
-	if facial:
-		if chart == null:
-			chart = image("head_fields.png").get_image()
-			if chart.is_compressed(): chart.decompress()
-		var size := Vector2(chart.get_width()/3.0,chart.get_height())
-		for i in uv.size():
-			keep[i] = 0
-			if uv[i].x > .715 or uv[i].y > .9: continue
-			var at := Vector2i(uv[i]*size)
-			var a := chart.get_pixelv(at)
-			var b := chart.get_pixel(at.x+int(size.x),at.y)
-			if (a.r > .30 and a.g > .30 and a.b > .30) or a.a > .34 or b.a > .34 or b.b > .34: keep[i] = 1
-	var used := PackedInt32Array()
-	var place := PackedInt32Array()
-	place.resize(uv.size())
-	place.fill(-1)
-	var faces := PackedInt32Array()
-	for t in range(0,index.size(),3):
-		if keep[index[t]]+keep[index[t+1]]+keep[index[t+2]] == 0: continue
-		for k in 3:
-			var v := index[t+k]
-			if place[v] < 0:
-				place[v] = used.size()
-				used.append(v)
-			faces.append(place[v])
-	var out: Array = _stacked(from,used,layers)
-	var count := used.size()
-	var heights := PackedVector2Array()
-	heights.resize(count*layers)
-	var every := PackedInt32Array()
-	every.resize(faces.size()*layers)
-	for layer in layers:
-		var high := (layer+1.0)/layers if layers > 1 else .6
-		# The lowest copy is marked, so thick hair can close it completely.
-		for i in count: heights[layer*count+i] = Vector2(high,1.0 if layer == 0 else 0.0)
-		for i in faces.size(): every[layer*faces.size()+i] = faces[i]+layer*count
-	out[Mesh.ARRAY_TEX_UV2] = heights
-	out[Mesh.ARRAY_INDEX] = every
-	var result := ArrayMesh.new()
-	var moves: Array[Array] = []
-	if facial:
-		result.blend_shape_mode = (source as ArrayMesh).blend_shape_mode
-		for name in source.get_blend_shape_count(): result.add_blend_shape((source as ArrayMesh).get_blend_shape_name(name))
-		for move: Array in source.surface_get_blend_shape_arrays(0): moves.append(_stacked(move,used,layers))
-	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,out,moves)
-	return result
-
-static func _stacked(from: Array, used: PackedInt32Array, layers: int) -> Array:
-	var out: Array = []
-	out.resize(Mesh.ARRAY_MAX)
-	for slot in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_TANGENT,Mesh.ARRAY_COLOR,Mesh.ARRAY_TEX_UV,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS]:
-		if slot >= from.size() or from[slot] == null: continue
-		var wide := 4 if slot in [Mesh.ARRAY_TANGENT,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS] else 1
-		var part = from[slot].slice(0,0)
-		for v in used: part.append_array(from[slot].slice(v*wide,v*wide+wide))
-		var whole = part.duplicate()
-		for layer in layers-1: whole.append_array(part)
-		out[slot] = whole
-	return out
-
-static var chart: Image
 static var tables := {}
 static var sculptures := {}
 
@@ -503,17 +398,6 @@ static func sculpt(prefix: String, index: int, pulls: Array) -> Mesh:
 	if sculptures.size() > 60: sculptures.erase(sculptures.keys()[0])
 	sculptures[key] = result
 	return result
-
-## Whisker layers for a face, kept with the face they belong to.
-static func beard_mesh(face_mesh: Mesh, layers: int) -> Mesh:
-	var key := "shells%d"%layers
-	if not face_mesh.has_meta(key): face_mesh.set_meta(key,shells(face_mesh,layers,true))
-	return face_mesh.get_meta(key)
-
-static func scalp_mesh(fine: bool, layers: int) -> Mesh:
-	var key := "scalp%s%d"%[fine,layers]
-	if not cache.has(key): cache[key] = shells(mesh("scalp" if fine else "scalp_low"),layers,false)
-	return cache[key]
 
 static func contrast(a: Color, b: Color) -> float:
 	var x: float = a.srgb_to_linear().get_luminance()+.05

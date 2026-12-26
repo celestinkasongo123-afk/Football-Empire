@@ -376,6 +376,8 @@ func hud(a):
 		a.caption.box = g.box
 		a.put(a.caption,360,806,1200,50)
 	a.bar = a.rect(150,1036,300,9,LIME)
+	a.force = a.paint(110,936,380,40,_force.bind(a))
+	a.force.visible = false
 	a.dead_ball = DeadBall.new()
 	a.dead_ball.app = a
 	a.put(a.dead_ball,0,0,1920,1080)
@@ -477,6 +479,18 @@ func _goal(s,a):
 	Style.text(s,item.get("name","No. %d"%(item.player%11+1)).to_upper(),Rect2(left,64,440,60),52,WHITE,true)
 	Style.text(s,("Own goal   •   " if item.kind=="own_goal" else "")+"%d′   •   %s %d – %d %s"%[item.minute,a.home_name,g.home,g.away,a.rival],Rect2(left,128,430,36),26,SOFT)
 
+## How much power is in the shot while the button is held.
+static func _force(s: Control, a) -> void:
+	var g = a.game
+	if not is_instance_valid(g): return
+	var share: float = g.footwork.power()
+	var slant := func(x: float, w: float, y: float, h: float) -> PackedVector2Array: return PackedVector2Array([Vector2(x+h*.35,y),Vector2(x+w+h*.35,y),Vector2(x+w,y+h),Vector2(x,y+h)])
+	s.draw_colored_polygon(slant.call(0,340,8,24),Color(Style.NAVY,.82))
+	for k in 17:
+		var on := share*17.0 > k
+		var tone: Color = LIME.lerp(Style.GOLD,smoothstep(3.0,10.0,k)).lerp(Style.CORAL,smoothstep(11.0,15.0,k))
+		s.draw_colored_polygon(slant.call(8+k*19.2,15,12,16),tone if on else Color(1,1,1,.10))
+
 ## Called every frame while the match is on screen.
 func tick(a,delta):
 	var g = a.game
@@ -499,6 +513,9 @@ func tick(a,delta):
 	if a.last_controlled!=g.controlled:
 		a.last_controlled = g.controlled
 		a.plates.queue_redraw()
+	var pushing: float = g.footwork.charging if g.footwork.charging > .10 else -1.0
+	if a.force.visible != (pushing >= 0): a.force.visible = pushing >= 0
+	if pushing >= 0: a.force.queue_redraw()
 	a.bar.size.x = 300*g.stamina
 	a.bar.color = LIME if g.stamina>.45 else Style.GOLD if g.stamina>.22 else Style.CORAL
 	if a.shown_camera!=g.camera_name:

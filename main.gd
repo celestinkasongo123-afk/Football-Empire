@@ -105,6 +105,7 @@ var drill := false
 # On-pitch display. ui/matchday.gd fills these in and keeps them up to date.
 var notice: Control
 var bar: ColorRect
+var force: Control	# power of a shot
 var radar
 var dead_ball
 var tally
@@ -123,6 +124,8 @@ var rival = ""
 
 func _ready():
 	preload("res://game/controls.gd").install()
+	# Only a match glides between its steps. Menus move with the picture anyway.
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	RenderingServer.set_default_clear_color(Color("050f24"))
 	var layer = CanvasLayer.new()
 	add_child(layer)

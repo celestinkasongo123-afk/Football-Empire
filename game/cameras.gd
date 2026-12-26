@@ -15,6 +15,18 @@ var anchor := Vector3.ZERO
 var hold := 0.0
 var _last := ""
 var _target := Vector3.ZERO
+# An operator starts and stops a pan gently. These are the speeds of the camera itself,
+# of the point it looks at, and how far it looks ahead of play.
+var _drift := Vector3.ZERO
+var _sweep := Vector3.ZERO
+var _lead := Vector3.ZERO
+
+## Follows a goal like a weight on a soft spring: [new value, new speed].
+static func glide(now: Vector3, goal: Vector3, speed: Vector3, rate: float, dt: float) -> Array[Vector3]:
+	var gap := now-goal
+	var pull := (speed+gap*rate)*dt
+	var fade := exp(-rate*dt)
+	return [goal+(gap+pull)*fade,(speed-pull*rate)*fade]
 
 # Live play only records the animated transforms. AI, clock, scores, input,
 # animation timers and RNG stay untouched while the caller pauses the match.
@@ -70,6 +82,8 @@ func _frame(game, dt: float) -> void:
 		_target = shot.look if fresh else _target.lerp(shot.look,1.0-exp(-5.0*dt))
 		view.look_at(_target)
 		view.fov = shot.fov/sqrt(zoom)
+		_drift = Vector3.ZERO
+		_sweep = Vector3.ZERO
 		_last = "set piece"
 		return
 	var player: Vector3 = game.spot(game.controlled)
@@ -81,6 +95,10 @@ func _frame(game, dt: float) -> void:
 	var fov := 48.0
 	var response := 6.5
 	var spread := maxf(0, gap.length() - 22)
+	# Attacks need room in front of the ball. Close to a goal the picture gets tighter.
+	var rush: Vector3 = (game.velocity[game.possession]*.55 if game.possession >= 0 else game.flight*.16) if "possession" in game and game.velocity.size() else Vector3.ZERO
+	_lead = _lead.lerp(rush.slide(Vector3.UP).limit_length(4.2),1.0-exp(-2.2*dt))
+	var near_goal := smoothstep(30.0,44.0,absf(ball.x))*smoothstep(26.0,12.0,absf(ball.z))
 	match game.camera_name:
 		"Chase", "Pro":
 			var pro: bool = game.camera_name == "Pro"
@@ -93,10 +111,12 @@ func _frame(game, dt: float) -> void:
 			response = 10
 		"Tele":
 			# Long lens from the main stand. Compensate for the near touchline.
+			focus += _lead
 			location = Vector3(focus.x * 0.79, 14.5 + spread * 0.55, 42)
 			fov = clampf(34.0 - focus.z * 0.38 + spread * 0.4, 25, 60)
 			if focus.z > 0:
 				fov += focus.z * 0.85
+			fov -= near_goal*3.0
 		"Dynamic":
 			# Track possession closely, pulling wider on a quick break.
 			var pace: float = minf(1, game.flight.length() / 25)
@@ -110,8 +130,9 @@ func _frame(game, dt: float) -> void:
 			fov = 54
 			response = 3.5
 		_:
+			focus += _lead
 			location = Vector3(focus.x * 0.88, 12.4 + spread * 0.6, minf(42, focus.z + 25.5))
-			fov = 38 + minf(20, spread * 0.65)
+			fov = 38 + minf(20, spread * 0.65)-near_goal*3.5
 	if game.camera_name not in ["Chase", "Pro"]:
 		if hold > 0:
 			var shift := (anchor - focus) * hold
@@ -130,11 +151,22 @@ func _frame(game, dt: float) -> void:
 			pull = maxf(pull, maxf(vertical, horizontal) / slope + offset.z)
 		location -= direction * pull
 	var cut: bool = _last != game.camera_name or dt > 0.25 or view.position.distance_to(location) > 17
-	var ease := 1.0 if cut else 1.0 - exp(-response * dt)
-	view.position = view.position.lerp(location, ease)
-	_target = _target.lerp(focus, ease)
+	if cut:
+		view.position = location
+		_target = focus
+		_drift = Vector3.ZERO
+		_sweep = Vector3.ZERO
+		view.fov = fov/zoom
+	else:
+		var place := glide(view.position,location,_drift,response*1.9,dt)
+		view.position = place[0]
+		_drift = place[1]
+		var look := glide(_target,focus,_sweep,response*1.9,dt)
+		_target = look[0]
+		_sweep = look[1]
+		view.fov = lerpf(view.fov, fov / zoom, 1.0-exp(-response*.6*dt))
 	view.look_at(_target)
-	view.fov = lerpf(view.fov, fov / zoom, ease)
+	if cut and view.is_inside_tree(): view.reset_physics_interpolation()
 	_last = game.camera_name
 
 func _pivots(node: Node3D) -> void:

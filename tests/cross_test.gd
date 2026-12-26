@@ -54,6 +54,10 @@ func run():
 		g.give(19,g.spot(19))
 		g.hold = 0.7
 		g.decide()
+		# The leg swings first, the ball leaves a moment later.
+		assert(g.possession == 19 and g.footwork.busy(19) and g.footwork.swing.motion == "cross")
+		assert(not g.footwork.swing.is_empty() and g.footwork.swung(0.05) and g.possession == 19)
+		g.footwork.swung(1.0)
 		assert(g.target == 20 and g.lofted and g.flight.z*flank<0)
 	# A long switch must not bypass the speed bound, even with maximum lead.
 	g.kickoff(0)

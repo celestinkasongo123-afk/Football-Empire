@@ -1,0 +1,12 @@
+Movement data in art/athlete/stride.bin and some movements in art/athlete/motion.res
+are made from motion capture recordings of
+
+  Advanced Computing Center for the Arts and Design (ACCAD), The Ohio State University
+  https://accad.osu.edu/research/motion-lab/mocap-system-and-data
+  Open Motion Project, sets Female1, Male1 and Male2
+
+licensed under the Creative Commons Attribution 3.0 Unported License
+https://creativecommons.org/licenses/by/3.0/
+
+Changes: the recordings were cut, turned onto the skeleton of this game, mirrored, played
+at other speeds and reduced to joint tables. ACCAD does not endorse this game.

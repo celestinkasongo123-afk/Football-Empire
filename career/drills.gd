@@ -11,17 +11,17 @@ const GAMES := {"finishing":preload("res://game/drills/finishing.gd"),"passing":
 # Title, icon, what it is about, the attribute behind it, marks for bronze, silver and
 # gold, unit, and what to do in three lines. A lower mark is better when it is a time.
 const LIST := {
-	"finishing":["FINISHING","target","Eight balls, one lit corner","finishing",[45,75,105],"points",
+	"finishing":["FINISHING","target","Eight balls, one lit corner","finishing",[50,80,110],"points",
 		["A goal is 10 points, a shot on target 3.","Hit the lit side of the goal for 5 more.","Shoot with the first touch for another 5."]],
-	"passing":["THE LIT MAN","ball","Find him before they find you","passing",[30,50,70],"points",
+	"passing":["THE LIT MAN","ball","Find him before they find you","passing",[28,46,64],"points",
 		["Pass to the team mate in the light: 5 points.","Play it on within a second: 2 more.","Every fifth in a row brings 5 extra. A lost ball costs 3."]],
-	"control":["SLALOM","forward","Through the gates, then into the goal","control",[28.0,23.0,19.5],"seconds",
+	"control":["SLALOM","forward","Through the gates, then into the goal","control",[28.0,23.0,20.0],"seconds",
 		["Take the ball through every gate, the lit one is next.","A cone that falls costs a second.","The clock stops when the ball is in the net."]],
-	"pace":["LIGHTS","speed","Forty seconds, six lamps","pace",[11,14,16],"lights",
+	"pace":["LIGHTS","speed","Forty seconds, six lamps","pace",[9,12,14],"lights",
 		["Run to the lamp that is lit.","As soon as you touch it, another one lights up.","Sprint, but keep something for the end."]],
 	"defending":["ONE AGAINST ONE","shield","Six attacks on your goal","defending",[30,50,70],"points",
 		["Win the ball: 10 points, 5 more outside the box.","A shot that is not a goal still brings 3.","A foul costs 5. Two against two at the end."]],
-	"stamina":["THE BEEP","chart","How long can you keep up?","stamina",[9,13,18],"runs",
+	"stamina":["THE BEEP","chart","How long can you keep up?","stamina",[7,10,14],"runs",
 		["Reach the lit line before the whistle.","There is less time with every run.","Twice too late and it is over. Save your sprints."]],
 	"attack":["FOUR AGAINST THREE","people","Six attacks with your team mates","passing",[20,38,55],"points",
 		["A goal is 10 points, whoever scores it.","Your own goal or assist brings 5 more.","Fifteen seconds for every attack."]],

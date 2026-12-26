@@ -6,8 +6,8 @@ import re
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 BADGES = ["*.svg", "flags/*.png"]
-DATA = ["sponsors_*", "backdrop_soft", "menu_*", "turf", "leaves", "cloth", "prints", "crowd", "boards", "athlete/kit", "athlete/head_masks", "athlete/head_detail", "athlete/head_fields", "athlete/head_ink", "athlete/arm_ink", "athlete/strands"]
-COLOUR = ["athlete/head_light", "athlete/head_mature", "athlete/head_olive", "athlete/head_dark", "athlete/head_deep", "athlete/hair_*", "athlete/limbs_*", "ground/turf_photo", "ground/earth", "ground/building"]
+DATA = ["sponsors_*", "backdrop_soft", "menu_*", "turf", "leaves", "cloth", "prints", "crowd", "boards", "athlete/kit", "athlete/head_masks", "athlete/head_detail", "athlete/head_fields", "athlete/head_ink", "athlete/arm_ink", "athlete/groom"]
+COLOUR = ["athlete/head_light", "athlete/head_mature", "athlete/head_olive", "athlete/head_dark", "athlete/head_deep", "athlete/limbs_*", "ground/turf_photo", "ground/earth", "ground/building"]
 # Small lettering inside the badges and smooth skies need the better of the two block formats.
 SHARP = ["club_marks"]
 # Large pictures of which only one is in memory at a time. Small on disk, full quality there.

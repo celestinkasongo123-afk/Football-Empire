@@ -53,7 +53,8 @@ func run():
 			else: Input.action_release("sprint")
 			widest = maxf(widest,carry(randi_range(12,45)))
 		Input.action_release("sprint")
-		assert(widest < 2.7 and g.stats[9].losses == 0)
+		# Nobody calls back a long touch at full sprint, but it never gets away for good.
+		assert(widest < 3.0 and g.stats[9].losses == 0)
 		print("Control %d: 40 turns, ball at most %.2f m away"%[skill,widest])
 
 	# Ordinary passes are killed almost every time, hard ones under pressure less.
@@ -104,6 +105,7 @@ func run():
 		if g.possession == 8: break
 	assert(g.possession == 8)
 	g.decide()
+	g.footwork.swung(1.0)
 	assert(g.target == 9 and g.possession == -1 and g.call_kind == "")
 
 	# The pass meets a runner who keeps going, and one who lets go of the stick.
@@ -120,6 +122,7 @@ func run():
 			for tick in 30: g.move_player(9,DT)
 			g.call_kind = "feet"
 			g.decide()
+			g.footwork.swung(1.0)
 			assert(g.target == 9)
 			if released: g.aim = Vector3.ZERO
 			for tick in 200:
@@ -141,6 +144,7 @@ func run():
 	g.call_kind = "feet"
 	assert(not g.lane_open(8,g.spot(9)))
 	g.decide()
+	g.footwork.swung(1.0)
 	assert(g.target == 9 and g.lofted)
 	g.kickoff(0)
 	g.players[9].position = Vector3(44,0,0)
@@ -150,9 +154,11 @@ func run():
 	g.call_kind = "feet"
 	g.call_age = 0.0
 	g.decide()
+	g.footwork.swung(1.0)
 	assert(g.possession == 8 and g.call_kind == "feet")
 	g.players[9].position = Vector3(26,0,3)
 	g.decide()
+	g.footwork.swung(1.0)
 	assert(g.target == 9 and g.flagged.is_empty())
 
 	# Challenges are contests, and control and shielding win some of them.

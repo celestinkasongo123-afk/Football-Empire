@@ -38,7 +38,18 @@ godot --rendering-driver opengl3 --script tools/bake_crowd.gd
 
 ## Movement
 
-`tools/bake_motion.py` puts Mixamo and Quaternius clips on this skeleton and `tools/build_motion.gd` packs them into `art/athlete/motion.res`.
+`tools/bake_motion.py` puts Mixamo, Quaternius and ACCAD clips on this skeleton and `tools/build_motion.gd` packs them into `art/athlete/motion.res`. `tools/bake_matching.py` builds the library for running, `art/athlete/stride.bin`, from the gaits in the same table and the ACCAD recordings. The notes at the top of both scripts say what they expect.
+
+## Hair
+
+```bash
+godot --headless --path . --script tools/dump_head.gd -- <work>
+python tools/athlete/seams.py
+python tools/athlete/hairline.py <work>
+python tools/athlete/groom.py <work>
+```
+
+`dump_head.gd` writes the skull and the face with its expressions as text, `seams.py` carries the head pictures over the edges of their islands, `hairline.py` measures the distance to the line where hair begins for every pixel of the head, `groom.py` grows every hairstyle and beard as strands, draws `groom.png` and packs `groom.bin`.
 
 ## What each file does
 
@@ -46,9 +57,10 @@ godot --rendering-driver opengl3 --script tools/bake_crowd.gd
 - `body.py`: the athletic body, its 27-bone rig and skin weights, in game space (metres, facing -Z).
 - `cloth.py`, `drape.py`: shirt and shorts patterns and the cloth simulation.
 - `garments.py`: turns draped cloth and body shells into game-ready kit parts.
-- `heads.py`, `proxy.py`, `people.py`: twelve face shapes with blend shapes, eyes, brows, limbs and hair.
+- `heads.py`, `proxy.py`, `people.py`: twelve face shapes with blend shapes, eyes, brows and limbs.
+- `groom.py`, `hairline.py`, `seams.py`: hair, beards, the hairline and the seams of the head pictures, see above.
 - `skins.py`, `raster.py`: skin, mask and detail textures.
 - `suit.py`: jackets in four cuts, trousers, shirts, ties, waistcoat and shoes. Run `python tools/athlete/suit.py <makehuman data> <system assets> <work>` and then `tools/build_athlete.gd` with the same `<work>`.
 - `export.py`: decimation, fold and cavity bakes, and the binary read by `tools/build_athlete.gd`.
 
-`ink.py` draws the tattoo sheets (job `ink`). `people.py` also builds hair strips (`cards`), locks and braids (`ropes`), the scalp for strands and the slider tables. `heads.py` lists the 25 sliders in `SLIDERS` and the shared proportions in `SETTLE`.
+`ink.py` draws the tattoo sheets (job `ink`). `people.py` also builds the slider tables. Its hair strips, locks and scalps were used until 0.31.0. `heads.py` lists the 25 sliders in `SLIDERS` and the shared proportions in `SETTLE`.

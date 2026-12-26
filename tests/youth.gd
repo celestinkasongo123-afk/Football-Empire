@@ -44,6 +44,7 @@ func run():
 	g.assists=1
 	g.second_half=true
 	g.delay=0
+	g.tackles.clear()
 	g.minute=90
 	# A stoppage in the first minutes brings added time.
 	for i in 900:

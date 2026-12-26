@@ -101,7 +101,7 @@ func run():
 	c.trust = 95
 	a.start_game("player",false)
 	var pro = a.game.players[9]
-	assert(pro.number_text=="58" and pro.look.shade==7 and pro.beard!=null and pro.head.has_node("Headband") and pro.head.has_node("Locks"))
+	assert(pro.number_text=="58" and pro.look.shade==7 and pro.beard!=null and pro.head.has_node("Headband") and pro.strands.size()>0 and pro.head.has_node("Hair"))
 	assert(pro.face.mesh!=Look.mesh("head9"))
 	a.leave()
 	# Editing later keeps what was chosen and locks the career facts.

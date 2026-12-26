@@ -5,7 +5,7 @@ extends Node
 
 const RATE := 22050
 const DIR := "res://art/sound/"
-const SYNTH := {"post":.68, "save":.21, "step":.13, "menu":.12}
+const SYNTH := {"post":.68, "save":.21, "step":.13, "menu":.12, "slide":.62, "thud":.24}
 const BEDS := ["hum","sing","chant","roar"]
 const REACTIONS := ["goal","swell","ooh1","ooh2","clap"]
 const BUSES := ["Crowd","Pitch","Voice"]
@@ -111,6 +111,11 @@ static func _sample(id: String) -> AudioStream:
 				v = (.5*low+.36*sin(TAU*91*t))*exp(-26*t)
 			"step":
 				v = (.3*low+.2*sin(TAU*82*t))*exp(-40*t)
+			"slide":
+				# Studs and cloth through wet grass.
+				v = ((v-low)*.07+low*.85)*(.75+.25*sin(TAU*31*t))*minf(1,t*22)*exp(-3.6*t)
+			"thud":
+				v = (.62*sin(TAU*(74-90*t)*t)+.35*low)*exp(-19*t)
 		data.encode_s16(i*2,roundi(clampf(v*envelope,-1.,1.)*31000))
 	sample.data = data
 	samples[id] = sample
@@ -131,18 +136,19 @@ static func _play(host_node: Node, id: String, pitch := 1., volume := 0., bus :=
 static func menu(host_node: Node) -> void:
 	_play(host_node,"menu",1.,0.,&"Master")
 
-func cue(id: String) -> void:
+func cue(id: String, volume := 0.0) -> void:
 	match id:
 		"kick":
 			var game = get_parent()
 			var force := 14.0
 			if "flight" in game: force = game.flight.length() if game.flight.length() > 1 else 20.0
-			_play(self,"kick%d"%noise.randi_range(1,4),noise.randf_range(.93,1.07)*lerpf(1.08,.92,clampf(force/32,0,1)),lerpf(-15,-1,clampf((force-6)/24,0,1)))
+			_play(self,"kick%d"%noise.randi_range(1,4),noise.randf_range(.93,1.07)*lerpf(1.08,.92,clampf(force/32,0,1)),lerpf(-15,-1,clampf((force-6)/24,0,1))+volume)
 		"crowd": cheer(true)
 		"post","save":
 			response = maxf(response,.84)
 			_play(self,id,noise.randf_range(.93,1.07),1. if id=="post" else -3.)
 		"step": _play(self,id,noise.randf_range(.9,1.1),-9.)
+		"slide","thud": _play(self,id,noise.randf_range(.92,1.08),-5.0+volume)
 		"whistle","whistle2","whistle3": _play(self,id,noise.randf_range(.98,1.02),-7.)
 		_:
 			if FileAccess.file_exists(DIR+id+".ogg.import"): _play(self,id)

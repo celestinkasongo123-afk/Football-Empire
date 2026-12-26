@@ -1,5 +1,9 @@
-# Football Empire 0.31.0
+# Football Empire 0.32.0
 
+- Movement with weight: momentum, braking and bends for every player, steps from 26,000 moments of recorded people, feet that stay where they stand, and pictures between two steps of the match for fast screens.
+- Kicks with a backswing in eight kinds, shots with power, first-time passes and shots, five tricks, first touches with foot, thigh and chest, and shoulder charges.
+- Tackles in four kinds on two legs and slides along the grass, won only when the foot gets there, with jumps, stumbles and falls of the other one, and a living pitch after a foul.
+- Hair and beards made of strands for every style, long hair that swings, and looser kits.
 - A farewell match after the last season, with chosen opponents and guests, a guard of honour, a speech, a flight into the air, a lap and lights that go out, and a number or a stand that stays with your name.
 - A training ground with twelve drills to play, eight of them new, with medals, personal bests, a season list of the squad, and results that count in the week of a Player Career.
 - A week between matches with real dates, a club programme and 23 ways to spend the afternoons, with fatigue that is felt on the pitch, preparation for the next opponent, language lessons, a coaching licence and plans that run by themselves.
@@ -32,7 +36,7 @@
 - 111 derbies with card mosaics, louder stands, head to head records, manager messages, trust, news and milestones.
 - Walk-out from the tunnel with a line-up of both teams, and a player of the match in every game.
 
-- Skinned footballers with 12 face shapes, nine haircuts, eight hair colours, six facial hair options, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
+- Skinned footballers with 12 face shapes, haircuts, beards and hair colours in many kinds, draped kits, detailed boots and hands. The creator, portraits, line-ups and matches all use the same model.
 - Kits in six patterns with sponsor, crest, name, number, sleeve patch, side panels and sock trim. National shirts carry a chest number.
 - Two-tier stadium bowls with floodlit roof edges, LED ribbons, flags and an animated crowd in club colours. Sunny, Overcast, Rain, Evening and Night conditions. A separate training ground hosts the drills.
 - One interface style across every screen, with keyboard or controller hints that follow the last device used, tab switching on Q and E or the bumpers, rendered portraits, a goal card, match timeline and cup brackets.
@@ -136,9 +140,9 @@
 
 ## Movement and grounds (0.15.0)
 
-- 39 recorded clips for gaits in every direction, kicks, volleys, headers, tackles, trips, saves, catches, throws, dances and a spin move. Jockeying keeps solved steps.
+- 58 recorded clips for kicks, volleys, headers, tackles, slides, trips, hurdles, stumbles, saves, catches, throws, dances and a spin move, next to the library for running.
 - Goalkeepers start their dive before the ball arrives, hold caught balls in their hands and place the ball for goal kicks. Scorers run to the corner.
-- Spin move on E or RT.
+- Tricks on E or RT with a direction (0.32.0).
 - Photographed grass, earth, concrete, roof sheets and five skies.
 
 ## Match presentation and play
@@ -165,7 +169,7 @@
 - Single-player exhibition, Player Career and Manager Career use 11v11 play on a 105 × 68 metre pitch. The game includes matchday presentation, starting lineups, two compressed halves, added time, halftime stats, score, radar, stamina and a full-time report.
 - Movement includes acceleration, fatigue, sprint, shielding, jockeying, first-touch reception and attribute-based speed. On the ball use directional, driven, lofted and through passes, normal, power, chip and finesse shots, headers and volleys. Call for a pass when a teammate has possession.
 - Flight integrates gravity, drag, lateral spin, bounce, ground resistance and post or bar rebounds. Passing and shooting error consider marking pressure, facing, fatigue, attributes and foot preference.
-- AI uses team shape, pressure, runs into space, overlapping fullbacks, turnover response, lane coverage and late score adjustments. Keepers track shots, close space, catch and parry. Defenders tackle standing or sliding.
+- AI uses team shape, pressure, runs into space, overlapping fullbacks, turnover response, lane coverage and late score adjustments. Keepers track shots, close space, catch, parry and dive at the feet of a striker. Defenders wait for their moment and tackle standing or sliding.
 - Rules include goals, own goals, throw-ins, goal kicks, corners, offside on reception, fouls, free kicks, penalty placement, cautions, second yellows and straight reds for the last man. See BUGS.md for simplifications.
 - Live reports include individual ratings, goals, assists, shots, shots on target, pass accuracy, tackles, interceptions, expected goals and assists and metres covered. The timeline records goals, cards and substitutions.
 - Six adjustable live cameras and a six-second slow-motion replay buffer with three replay angles. Replays restore the field, score and camera without replaying simulation events.

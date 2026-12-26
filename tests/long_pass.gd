@@ -27,9 +27,11 @@ func run():
 			await physics_frame
 			g.listen(DT)
 			g.decide()
+			g.footwork.swung(1.0)
 			Input.action_release("pass_ball")
 			assert(g.target == 9 and g.lofted == (distance > 24))
-			assert(g.lead_target.x > (15 if g.lofted else 8))
+			# Somebody who starts from standing gets this far while the ball travels.
+			assert(g.lead_target.x > (9.5 if g.lofted else 4.0) and g.lead_target.x < 20)
 			g.cooldown.fill(10.0)
 			g.cooldown[9] = 0.0
 			for tick in 220:

@@ -9,7 +9,8 @@ uniform float bare_chin = 0.;
 uniform float burn_fade = 1.;	// growth left where the beard meets the sideburns
 
 vec4 field(vec2 uv, float tile) {
-	return textureLod(fields, vec2((uv.x + tile) / 3., uv.y), 0.);
+	// Three pictures side by side. None may bleed into the next.
+	return textureLod(fields, vec2((clamp(uv.x, .0012, .9988) + tile) / 3., uv.y), 0.);
 }
 
 // Growth from full at the jaw to burn_fade beside the ear.

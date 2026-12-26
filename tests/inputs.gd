@@ -29,7 +29,9 @@ func run():
 	Input.flush_buffered_events()
 	await physics_frame
 	await physics_frame
-	assert(g.passes[0]==1 and g.flight.y>2)
+	assert(g.passes[0]==0 and g.footwork.busy(g.controlled),"The swing before the kick")
+	for tick in 20: await physics_frame
+	assert(g.passes[0]==1 and g.flight.y>0 and g.lofted)
 	press = press.duplicate()
 	press.pressed = false
 	Input.parse_input_event(press)
@@ -41,8 +43,14 @@ func run():
 	key.pressed = true
 	Input.parse_input_event(key)
 	Input.flush_buffered_events()
-	await physics_frame
-	await physics_frame
+	# Held, the button fills the power bar. Let go, the shot follows within a third of a second.
+	for tick in 20: await physics_frame
+	assert(g.shots[0]==0 and g.footwork.power()>.2 and g.footwork.power()<.6)
+	key = key.duplicate()
+	key.pressed = false
+	Input.parse_input_event(key)
+	Input.flush_buffered_events()
+	for tick in 20: await physics_frame
 	assert(g.shots[0]==1 and g.flight.x>10)
 	print("Keyboard and synthetic gamepad checks passed")
 	quit()

@@ -5,7 +5,7 @@ extends RefCounted
 const Props = preload("res://world/props.gd")
 # speed, action, share of the action at which the shutter opens, seconds of running before
 const MOVES := {"run":[7.6,"",0.0,.62],"strike":[5.0,"instep",.40,.3],"finesse":[4.0,"finesse",.42,.3],"cross":[5.0,"cross",.40,.3],"volley":[2.0,"volley",.34,.2],"scissor":[0.0,"scissor",.36,.1],
-	"slide":[5.0,"slide",.40,.2],"tackle":[4.0,"tackle",.45,.2],"header":[2.0,"header",.52,.2],"dive":[0.0,"dive",.30,.1],"stretch":[0.0,"stretch",.30,.1],"catch":[0.0,"claim",.40,.1],
+	"slide":[5.0,"slide",.40,.2],"tackle":[4.0,"lunge",.44,.2],"header":[2.0,"header",.52,.2],"dive":[0.0,"dive",.30,.1],"stretch":[0.0,"stretch",.30,.1],"catch":[0.0,"claim",.40,.1],
 	"wide":[0.0,"celebrate",.42,.1],"salute":[0.0,"celebrate",.42,.1],"wave":[0.0,"celebrate",.45,.1],"knees":[0.0,"celebrate",.45,.1],"dribble":[5.2,"",0.0,.55],
 	"down":[0.0,"disappointed",.45,.1],"relief":[0.0,"relief",.45,.1],"argue":[0.0,"argue",.40,.1],"hurt":[0.0,"fall",.62,.1]}
 const CHEERS := {"salute":0,"wide":1,"wave":2,"knees":3}
@@ -22,6 +22,7 @@ static func strike(p, pose: String, scene: Node3D, rng: RandomNumberGenerator, m
 		for i in warm: p.animate(move[0],.02,false)
 		if move[1] != "":
 			p.action(move[1],-1.0 if rng.randf() < .5 else 1.0)
+			if p.HITS.has(move[1]): p.elapsed = 0.0	# with the swing before it
 			var span: float = p.length(move[1])*move[2]
 			for i in 24: p.animate(move[0],span/24.0,false)
 	else:
@@ -112,7 +113,7 @@ static func strike(p, pose: String, scene: Node3D, rng: RandomNumberGenerator, m
 		p.face.set_blend_shape_value(3,open)
 		# Lids that are not wide open look at somebody.
 		p.face.set_blend_shape_value(0,.10 if grin > .5 else .20)
-		if p.beard: for shape in 3: p.beard.set_blend_shape_value(shape+1,p.face.get_blend_shape_value(shape+1))
+		if p.beard: p.beard.material_override.set_shader_parameter("mood",Vector3(maxf(0,grin),maxf(0,-grin),open))
 	p._finish(p.gait_speed/8.0)
 	_things(p,pose,scene,rng,more)
 

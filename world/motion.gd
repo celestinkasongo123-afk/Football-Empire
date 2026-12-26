@@ -22,7 +22,7 @@ static func clip(key: String) -> Dictionary:
 			for i in turns.size():
 				var v: Vector4 = source.turns[i]
 				turns[i] = Quaternion(v.x,v.y,v.z,v.w)
-			clips[name] = {"count":source.count,"hips":source.hips,"turns":turns,"leg":source.leg,"span":source.span,"mean":_mean(turns)}
+			clips[name] = {"count":source.count,"hips":source.hips,"turns":turns,"leg":source.leg,"span":source.span,"stands":source.get("stands",PackedByteArray()),"mean":_mean(turns)}
 	return clips[key]
 
 # The middle of a movement, joint by joint. Personal styles swing around it.

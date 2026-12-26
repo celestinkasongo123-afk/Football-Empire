@@ -4,7 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail"]],
-	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","interviews","venue","weather","zoom"]],
+	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","interviews","venue","weather","zoom","rumble"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
@@ -27,6 +27,7 @@ const HELP = {
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],
 	"weather":["Conditions","Time of day and weather for the next match."],
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],
+	"rumble":["Vibration","A controller shakes with tackles, fouls and shots."],
 	"interviews":["Interviews","A reporter waits after some of your matches in Player Career. Big moments leaves only debuts, hat-tricks, derbies, finals and the like. Off also keeps the newspapers of the next morning away."],
 	"walkout":["Walk-out","Both teams come out of the tunnel before the match. Press Pass to skip it."],
 	"volume":["Master volume","Everything you hear."],

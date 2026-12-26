@@ -1,3 +1,23 @@
+# Verification for 0.32.0
+
+Same machine and method as 0.26.0: a cloud machine with four cores and software OpenGL. All 85 suites passed headlessly on the final code with isolated saves and no logged errors. After that run only the strands of hair at the temples changed, and the four suites that load them were repeated. New suites: `footwork` with momentum, bends and braking, the library of steps, feet that stay where they stand, the swing of every kick, power, first-time play, tricks and shoulders, and `tackles` with every way of going in, slides that win the ball or miss it, loose balls, jumps, stumbles and falls that end on two feet, fouls with the moment afterwards, red cards, goalkeepers at the feet of a striker, the marks in the grass and vibration.
+
+Changed tests: medals and drills with the new limits, 30 corners with fixed dice, the end of a match without a foul being sorted out at that moment, and standing players who shift their weight.
+
+Checks beyond the suites:
+
+- The same players and scenes measured in 0.31.0 and in this version: a foot on the ground slides 0.02 m/s instead of 1.05 (median), jerky moments fell from about 970 to 510 for a team and minute.
+- Goals in three-minute matches: 1.9 between two teams of the computer and 2.6 with a robot at the buttons, 32 matches each. In 0.31.0 it was 3.7 and 3.6 in 16 matches each. In a match with the robot 2.8 fouls, 5.8 balls won in tackles and 3.8 slides, of which 1.7 win the ball, 1.0 are jumped over and 0.5 are fouls.
+- A robot pressed random buttons through about 600 minutes of matches in all three modes and looked for impossible places, speeds and poses and for play that stands still. None were found.
+- A robot pressed about 3,900 buttons in two careers without errors.
+- Two robots, practised and casual, played the drills. One against one brings 45 to 85 points as in 0.31.0.
+- Careers from 0.31.0 were opened and played on, and one of this version with 0.31.0.
+- One step of a match takes 2.2 to 2.5 ms on this machine instead of 1.8.
+- Tackles, falls, saves, tricks, the walk-out, the trophy, the farewell, the shoot-out, all 31 hairstyles and the beards were rendered and inspected, close and as in a match.
+- The new sounds were checked by their numbers.
+
+Not tested: Windows itself, a physical controller and its vibration, sound by ear, and the speed on the target computer.
+
 # Verification for 0.31.0
 
 Same machine and method as 0.26.0. All 83 suites passed headlessly on the final code with isolated saves and no logged errors. New suites: `farewell` with opponents, guests and both elevens in three worlds without anybody twice, the three gifts, comeback, saving, resting numbers, the manager afterwards and all speeches, and `farewell_match` with the page, a match against every opponent, cards, the board in minute 85, the result, the newspaper and every scene from start to end.

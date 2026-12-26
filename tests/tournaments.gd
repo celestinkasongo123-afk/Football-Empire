@@ -180,6 +180,7 @@ func _match():
 	a.game.home = 1
 	a.game.away = 0
 	a.game.second_half = true
+	a.game.tackles.clear()
 	a.game.minute = 90
 	a.game.delay = 0
 	a.game.lost_seconds = 0

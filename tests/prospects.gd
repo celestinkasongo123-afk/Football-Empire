@@ -48,6 +48,7 @@ func run():
 	for i in 150: a.game._physics_process(1./60)
 	await capture("practice_match")
 	a.game.stats[9].completed = 5
+	a.game.tackles.clear()	# no foul is being sorted out right now
 	a.game.minute = 90
 	a.game.delay = 0
 	a.game.lost_seconds = 0

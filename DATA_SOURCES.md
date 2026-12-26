@@ -157,7 +157,7 @@ Forty national flags rasterized from [flag-icons 7.3.2](https://github.com/lipis
 
 | Files | Source | Licence |
 |---|---|---|
-| `art/athlete/*.res`, body, face, hair, brow and eye shapes | [MakeHuman base mesh, morph targets and rig weights](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) and the [MakeHuman system assets](https://github.com/makehumancommunity/mh2_asset_repository_cco/tree/333eea9e8244482ff22b4b0a8944696a4a12be4e), reshaped, re-rigged and reduced by `tools/athlete/` | CC0 1.0 |
+| `art/athlete/*.res`, body, face, brow and eye shapes, hair until 0.31.0 | [MakeHuman base mesh, morph targets and rig weights](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) and the [MakeHuman system assets](https://github.com/makehumancommunity/mh2_asset_repository_cco/tree/333eea9e8244482ff22b4b0a8944696a4a12be4e), reshaped, re-rigged and reduced by `tools/athlete/` | CC0 1.0 |
 | `art/athlete/*` skin and hair textures | The same system assets, regraded and repainted by `tools/athlete/skins.py` | CC0 1.0 |
 | Kits, boots, gloves, numerals, sponsors, patterns, crests | Original, produced by `tools/athlete/`, `tools/bake_letters.py` and `tools/bake_textures.py` | Project |
 | Crowd atlas, `art/backdrop*.webp`, `art/menu_practice.webp` | Rendered from this game by `tools/bake_crowd.gd` and `tools/bake_menu.gd`, graded by `tools/grade_menu.py` | Project |
@@ -259,3 +259,11 @@ Voices of 0.17.0, replaced in 0.18.0:
 
 - Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
 - Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.
+
+## 0.32.0 movement and hair
+
+- Running, starting, stopping, turning, side steps, jumps, stumbles, two of the standing tackles and the relaxed way of standing come from motion capture of the Advanced Computing Center for the Arts and Design (ACCAD), The Ohio State University, Open Motion Project, sets Female1, Male1 and Male2, https://accad.osu.edu/research/motion-lab/mocap-system-and-data, licence Creative Commons Attribution 3.0 Unported. The recordings were cut, turned onto the skeleton of this game, mirrored, played at other speeds and reduced to joint tables by `tools/bake_matching.py` and `tools/bake_motion.py`. The notice is in `licenses/ACCAD-MOTION.txt` and in every download.
+- More clips of the Mixamo packs named under 0.15.0 and 0.16.0 are in use: another slide tackle and trip, a poke with the foot, ball control with foot, thigh and heel, a strike on the run, two saves, two ways of blocking and a jump for a high ball. Joint tables only, as before.
+- Hair, beards and their shine are original, grown and drawn by `tools/athlete/groom.py`. The hairstyles from MakeHuman and the strips of 0.10.0 are no longer part of the game.
+- The marks in the grass, the sounds of a slide and of a fall are made in code.
+- EA Sports FC is the reference for how play should feel, as the project owner asked. This rests on general knowledge of how such games behave. No asset, animation or design was taken from it.

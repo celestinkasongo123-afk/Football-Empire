@@ -14,7 +14,7 @@ const LENGTHS = [3,6,9,12]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","interviews","captions","stands","voice","banter"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","interviews","captions","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -39,6 +39,7 @@ var walkout = 0
 var interviews = 0
 var captions = 1	# 0 shows them
 var banter = 0
+var rumble = true	# controllers shake with tackles and shots
 var stands = 80	# volume of the crowd and of the commentary
 var voice = 100
 var warning = ""
@@ -90,6 +91,8 @@ func apply(a):
 	preload("res://game/commentary.gd").chattiness = [1.0,.4,0.0][banter]
 	preload("res://game/match.gd").strictness = [0.0,-.55,.55][scoring]
 	preload("res://career/medical.gd").level = [1.0,.4,0.0][injuries]
+	preload("res://world/groom.gd").quality = level(detail)
+	preload("res://game/footwork.gd").shake = rumble
 	Engine.max_fps = limit
 	a.get_viewport().msaa_3d = [Viewport.MSAA_DISABLED,Viewport.MSAA_2X,Viewport.MSAA_4X][level(aa)]
 	a.get_viewport().scaling_3d_scale = SCALES[render_scale]/100.0
@@ -128,6 +131,7 @@ func change(a,key,show=true,by=1):
 		"fullscreen": fullscreen = not fullscreen
 		"borderless": borderless = not borderless
 		"vsync": vsync = not vsync
+		"rumble": rumble = not rumble
 	apply(a)
 	keep()
 	if show:
@@ -139,7 +143,7 @@ func values() -> Dictionary:
 	var levels = ["Preset"] + LEVELS
 	return {"fullscreen":"On" if fullscreen else "Off","resolution":"Default" if !resolution else "%d × %d"%[size.x,size.y],
 		"borderless":"On" if borderless else "Off","render_scale":"%d%%"%SCALES[render_scale],
-		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off",
+		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off","rumble":"On" if rumble else "Off",
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
 		"walkout":["On","Off"][walkout],"interviews":["Normal","Big moments","Off"][interviews],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],

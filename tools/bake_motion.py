@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Turns motion clips into joint tables for world/athlete.gd.
 
-    python tools/bake_motion.py MIXAMO_DIR[,MIXAMO_DIR...] UAL_GLTF OUT_JSON
+    python tools/bake_motion.py MIXAMO_DIR[,MIXAMO_DIR...] UAL_GLTF OUT_JSON ACCAD_DIR
 
 Each MIXAMO_DIR holds FBX files "With Skin", UAL_GLTF is the glTF of Quaternius'
-Universal Animation Library (CC0). Needs bpy 5. tools/build_motion.gd then writes
-art/athlete/motion.res.
+Universal Animation Library (CC0), ACCAD_DIR the BVH packs of tools/bake_matching.py
+(CC BY 3.0) for tackles, stumbles and jumps. Needs bpy 5. tools/build_motion.gd then
+writes art/athlete/motion.res.
 
 Every frame is the hip offset (3 numbers) and thirteen quaternions (x, y, z, w) in
 the order the joints are made in athlete.gd, each relative to its parent joint, for
@@ -84,20 +85,26 @@ def bake(rig, names, start, end, rate, rest=None):
     return rows
 
 
-# Name in the game: source clip, first and last frame. Kicks, throws and saves start
-# a frame before the ball is met, because the match releases it at that moment.
-ACTIONS = {"instep": ("Soccer Penalty Kick", 23, 45), "approach": ("Soccer Penalty Kick", 0, 23), "cross": ("Soccer Pass", 13, 38), "finesse": ("Soccer Pass", 13, 34), "inside": ("Kick Soccerball", 4, 17),
-    "receive": ("Receive Soccerball", 25, 47), "control": ("Kneeing Soccerball", 10, 26), "header": ("Header", 13, 36), "slide": ("Soccer Tackle", 18, 82),
-    "dive": ("Goalkeeper Diving Save", 20, 102), "stretch": ("goalkeeper diving save", 17, 92), "block": ("goalkeeper body block (3)", 9, 98),
-    "catch": ("Goalkeeper Catch", 6, 36), "claim": ("Goalkeeper Catch (1)", 17, 50), "scoop": ("goalkeeper scoop", 13, 58),
+# Name in the game: source clip, first and last frame. Kicks begin with the swing of the
+# leg; HITS in world/athlete.gd says when they meet the ball. Throws and saves start a
+# frame before that, because the match lets go of the ball at once.
+ACTIONS = {"instep": ("Soccer Penalty Kick", 15, 45), "approach": ("Soccer Penalty Kick", 0, 23), "strike": ("strike foward jog", 2, 36), "cross": ("Soccer Pass", 7, 38), "finesse": ("Soccer Pass", 7, 34), "inside": ("Kick Soccerball", 0, 17),
+    "receive": ("Receive Soccerball", 25, 47), "control": ("Kneeing Soccerball", 10, 26), "cushion": ("stall soccerball (2)", 3, 15), "flick": ("kick up soccerball", 13, 33), "header": ("Header", 13, 36), "slide": ("soccer tackle (2)", 1, 53),
+    "lunge": ("Male2_C20_RunToPickupBox", 24, 52), "reach": ("Male1_C21_RunToPickupBox", 8, 40), "poke": ("stall soccerball (2)", 2, 14),
+    "hurdle": ("Male2_C19_RunToJumpToWalk", 10, 42), "hop": ("Female1_C19_RunToHopToWalk", 30, 51), "stumble": ("Male1_C21_RunToPickupBox", 13, 47), "stumble2": ("Male2_C20_RunToPickupBox", 26, 55), "hurt": ("fallen idle", 0, 39),
+    "dive": ("Goalkeeper Diving Save", 20, 102), "stretch": ("goalkeeper diving save", 17, 92), "fly": ("goalkeeper diving save (2)", 15, 92), "block": ("goalkeeper body block (3)", 9, 98), "smother": ("goalkeeper body block (2)", 8, 70),
+    "catch": ("Goalkeeper Catch", 6, 36), "claim": ("Goalkeeper Catch (1)", 17, 50), "leap": ("goalkeeper catch (3)", 36, 66), "scoop": ("goalkeeper scoop", 13, 58),
     "hurl": ("Goalkeeper Overhand Throw", 43, 80), "bowl": ("goalkeeper pass", 30, 74), "punt": ("goalkeeper drop kick", 65, 100),
     "direct": ("Goalkeeper Directing", 0, 230), "place": ("Goalkeeper Placing Ball", 0, 62), "beaten": ("goalkeeper miss", 38, 84), "spin": ("Soccer Spin", 0, 38),
-    "throw": ("throw in", 41, 72), "volley": ("strike foward jog", 13, 37), "scissor": ("scissor kick", 18, 82),
+    "throw": ("throw in", 41, 72), "volley": ("strike foward jog", 8, 37), "scissor": ("scissor kick", 18, 82), "tumble": ("soccer tackle (3)", 5, 69),
     "dance": ("Dancing", 0, 242), "hiphop": ("Hip_Hop_Dancing", 0, 412)}
-KICKS = ("instep", "approach", "cross", "finesse", "inside", "receive", "control", "volley", "scissor", "punt")
+# The foot that plays the ball: 0 left, 1 right.
+LEGS = {"lunge": 0, "reach": 1, "poke": 1, "slide": 1, "instep": 1, "approach": 1, "strike": 1, "cross": 1, "finesse": 1, "inside": 0, "receive": 0, "control": 0, "cushion": 1, "flick": 0, "volley": 1, "scissor": 1, "punt": 1}
 # Two clips played after each other, the second one turned to fit the first.
 JOINED = {"fall": (("soccer trip", 3, 44), ("standing up", 3, 50), 7)}
 STILL = {"idle": "ual Idle_Loop", "guard": "Goalkeeper Idle", "restless": "offensive idle"}
+# Standing about while nothing happens: recordings of ACCAD, closed to a loop.
+RELAXED = {"sway": ("Male1_A2_Sway", 0, 281), "lean": ("Female1_A02_Sway", 60, 330), "wait": ("Female1_D2_Wait", 1000, 1156)}
 # Gaits are cut so that every one starts with the left foot on the ground right
 # below the hips. Those that go sideways go to the right.
 GAITS = {"walk": "ual Walk_Loop", "jog": "Jog Forward", "run": "ual Jog_Fwd_Loop", "sprint": "ual Sprint_Loop", "slant": "jog forward diagonal",
@@ -185,6 +192,47 @@ def join(first, second, over):
     return out + [list(r) for r in second[over:]]
 
 
+def closed(rows, over=24):
+    """A loop. The end fades into the beginning, and the hips sway over feet that stay."""
+    out = [list(r) for r in rows]
+    for r in out:
+        a, b = ankles(r)
+        r[0], r[2] = -(a.x + b.x) / 2, -(a.z + b.z) / 2
+    middle = [np.mean([r[k] for r in out]) for k in (0, 2)]
+    for r in out: r[0], r[2] = r[0] - middle[0], r[2] - middle[1]
+    end = [between([out[len(out) - over + k], out[k]], (k + 1) / (over + 1)) for k in range(over)]
+    return out[over:-over] + end
+
+
+def standing(rows):
+    """Which foot carries weight in each frame: 1 left, 2 right."""
+    balls = []
+    for r in rows:
+        q = [Quaternion((r[6 + i * 4], r[3 + i * 4], r[4 + i * 4], r[5 + i * 4])) for i in range(13)]
+        for i, at in enumerate(ankles(r)):
+            k = 3 + i * 5
+            balls.append(Vector(r[:3]) + at + (q[0] @ q[k] @ q[k + 1] @ q[k + 2]) @ Vector((0, -.052, -.128)))
+    out = []
+    for n in range(len(rows)):
+        bits = 0
+        for i in range(2):
+            a, b = balls[2 * max(0, n - 1) + i], balls[2 * min(len(rows) - 1, n + 1) + i]
+            if balls[2 * n + i].y < .062 and abs(b.y - a.y) < .035: bits |= 1 << i
+        out.append(bits)
+    return out
+
+
+def recorded(folder, name):
+    """A recording of ACCAD in the format of the others."""
+    import bake_matching as other
+    from scipy.spatial.transform import Rotation
+    who = name.split("_")[0]
+    pack = Path(folder) / (who + "_bvh")
+    c = other.clip(other.Actor(pack / ("%s_%s.bvh" % (who, other.STAND[who]))), pack / (name + ".bvh"))
+    turns = [Rotation.from_matrix(c["local"][:, k]).as_quat() for k in range(13)]
+    return [[float(x) for x in c["hips"][n]] + [float(x) for t in turns for x in t[n]] for n in range(len(c["hips"]))]
+
+
 def smooth(rows):
     """Neighbouring quaternions share a sign, so blending never goes the long way."""
     for a, b in zip(rows, rows[1:]):
@@ -194,7 +242,7 @@ def smooth(rows):
     return rows
 
 
-def main(folders, library, target):
+def main(folders, library, target, accad):
     raw = {}
     for path in sorted(p for folder in folders.split(",") for p in Path(folder).glob("*.fbx")):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -217,28 +265,28 @@ def main(folders, library, target):
     for name in ["Idle_Loop", "Walk_Loop", "Jog_Fwd_Loop", "Sprint_Loop"]:
         a, b = play(name)
         raw["ual " + name] = bake(rig, UAL, a, b, bpy.context.scene.render.fps, rest)
+    for source, _, _ in ACTIONS.values():
+        if source not in raw: raw[source] = recorded(accad, source)
     out = {}
     for name, (source, a, b) in ACTIONS.items():
         rows = [list(r) for r in raw[source][a:b + 1]]
         x, z = rows[0][0], rows[0][2]
         for r in rows: r[0], r[2] = r[0] - x, r[2] - z
-        out[name] = {"rows": smooth(rows), "leg": 0}
-        if name in KICKS:
-            near = ankles(rows[min(3, len(rows) - 1)])
-            out[name]["leg"] = int(near[1].z < near[0].z)
-    out["approach"]["leg"] = out["instep"]["leg"]   # the same kick, up to the moment the ball is met
+        out[name] = {"rows": smooth(rows), "leg": LEGS.get(name, 0)}
     for name, (one, two, over) in JOINED.items():
         rows = join(*[[list(r) for r in raw[k][a:b + 1]] for k, a, b in (one, two)], over)
         for r in rows: r[0] = r[2] = 0.0
         out[name] = {"rows": smooth(rows), "leg": 0}
     for name, source in STILL.items(): out[name] = {"rows": smooth([list(r) for r in raw[source][:-1]]), "leg": 0}
+    for name, (source, a, b) in RELAXED.items(): out[name] = {"rows": smooth(closed(recorded(accad, source)[a:b + 1])), "leg": 0}
     for name, source in GAITS.items():
         rows, span, seconds = gait(raw[source])
         out[name] = {"rows": smooth(rows), "leg": 0, "span": span}
         print("GAIT %s %.2f m a cycle, %.1f m/s" % (name, span, span / seconds))
+    for v in out.values(): v["stands"] = standing(v["rows"])
     Path(target).write_text(json.dumps({k: dict(v, rows=[[round(x, 4) for x in r] for r in v["rows"]]) for k, v in out.items()}))
     print("BAKED", {k: (len(v["rows"]), v["leg"]) for k, v in out.items()})
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

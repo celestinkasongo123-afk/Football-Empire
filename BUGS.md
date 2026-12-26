@@ -1,5 +1,13 @@
-# Known limitations in 0.31.0
+# Known limitations in 0.32.0
 
+- Recorded steps are 30 pictures a second from three people. Very sharp changes of direction and steps backwards at speed are blends of what there is.
+- Bodies keep apart as circles. In a tackle arms and legs of two players can pass through each other, and somebody who falls over a sliding player can lie across them for a moment.
+- A slide is judged along one line in front of the hips, not by the exact shape of the leg.
+- A player who is sent off leaves the pitch when the free kick is set up. They do not walk to the tunnel.
+- There is no advantage rule. Every foul stops play.
+- Power, first-time play and tricks belong to the player you control. Players of the computer use only the spin.
+- The long hair of the close-up model is cut to the same shape as in the match, so single strands can show at the neck.
+- Vibration has not been tried on a real controller.
 - A farewell needs an announced last season. Careers that go straight into management have none.
 - Guests are people of today: friend, mentor, student, rival and one player of each old club. The game does not remember former team mates who have left.
 - The speech is text. There is no voice for it.
@@ -18,7 +26,6 @@
 - The market value is a formula. Clubs still offer fees from the older rules for contracts.
 - The hall of fame counts individual awards only. Lists of real winners have gaps, awards of some continents begin late, and players from times or places without awards, such as Pelé, are missing or too low.
 - Rumours do not always lead to an offer.
-- After a farewell the career can go on as manager or as player. There is no farewell match of its own.
 - Squads always have 18 players, so every transfer is an exchange. The one who leaves must play in the same position.
 - Players have no wages in Manager Career. The budget pays transfers and staff, and home matches bring money in.
 - Managers have no contract with an end. National teams cannot be managed.

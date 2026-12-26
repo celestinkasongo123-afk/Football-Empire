@@ -383,3 +383,14 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `stadium.gd`: `name_stand()` puts letters on the roof of the far stand, `dim()` turns the lamps down. Settings bring everything back.
 - `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
 - `registrations.gd::shirts()` takes numbers that nobody may wear.
+
+## 0.32.0 movement, tackles and hair
+
+- `game/pace.gd` is the momentum of a player: `step()` changes a velocity for one step (starting, braking, turning, bends), `distance()` says how far somebody gets in a time. `match.gd` moves everybody with it and uses it to meet the ball. `steer_to()` in the match leads a runner to a moving goal.
+- `world/stride.gd` searches `art/athlete/stride.bin` (motion matching). A row is a moment of a recording, mirrored or not, at one of four speeds, with twelve numbers for the way in the next 0.6 seconds and for legs and hips. `athlete.gd::_matched` looks about seven times a second for the row that fits `wish` (where the match wants the player to go) and otherwise plays on. A wish counts for one call of `animate()`, so scenes around a match do not have to clear anything. `tools/bake_matching.py` writes the file.
+- `_settle()` takes over the pose and speed of all joints when the movement changes and lets the difference fade like a damped spring. `jolt` asks for it. `_ground()` leans the body, holds feet that carry weight in place (`planted`, `pins`, a small step after standing for a moment) and leads a foot to the ball (`touch_at`).
+- `HITS` holds the second at which a recorded kick meets the ball. `prepare()` starts it so that this happens in time. `game/footwork.gd` keeps the swing: a decision to pass or shoot is stored as a function and called when the foot is there. It also has power, first-time play, tricks, shoulders and vibration.
+- `game/tackles.gd` has everything about challenges. `going` are feet on their way to the ball, decided in `_meets()` when they arrive, `slide` is the one on the grass, `floored` everybody who cannot play right now, `scene` the moment after a foul. `match.gd::foul()` is a foul in play with that scene, `award_foul()` books and places at once. Drills judge a foul on their own.
+- `world/turf.gd` lets grass fly and draws the marks of slides.
+- Physics interpolation is on for ball, players, camera and cursor of a match only. After placing somebody call `reset_physics_interpolation()`.
+- `world/groom.gd` builds the strips of hair for a head from `art/athlete/groom.bin`, how many depends on the detail setting. `tools/athlete/groom.py` grows the strands on the skull, `tools/athlete/seams.py` closes the seams of the head pictures. `tools/athlete/hairline.py` stores the distance to the hairline in the green channel of `head_masks.png`, for the painted scalp and for the strands. Match models use `groom.gdshader`, close-ups `groom_close.gdshader`, beards the two beard shaders.

@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.32.0
+
+A new feel on the pitch, new tackles and new hair.
+
+Movement
+
+- Players have weight. They need a moment to reach full speed, brake before they turn round, lean into bends and into the wind-up, and quick players are quicker in all of this. The way they run now comes from recordings of real people: sixty times a second the game looks through 26,000 moments of them for the one that fits where somebody is going and how their legs stand. Starts, stops, turns, cuts and side steps are therefore real steps, and a foot on the ground stays where it stands.
+- Changes from one movement to the next keep the momentum of the body, so nothing jerks or snaps any more. Motion between two steps of the match is drawn as well: on a screen with more than 60 pictures a second everything is smoother.
+- The leg swings before the ball leaves the foot. Passes come off the inside or the outside, short ones backwards off the heel, crosses, driven balls and shots with their own movement and with the foot that suits.
+- Hold Shoot for a harder shot. A bar shows how much. A tap is a well placed shot as before.
+- First time: press Pass, Through ball, Lofted pass or Shoot while the ball is still on its way to you, and it is played at once.
+- Tricks with Skill and a direction: a step-over or a spin in front of a defender, a roll to the side, a drag back, and a long touch past everybody at full speed. Defenders can fall for them.
+- The ball is played with touches that fit the stride. High balls are taken with the chest, the thigh or the foot.
+- Shoulders meet. Two runners side by side lean into each other, arms out, and a hard bump costs a step.
+- Goalkeepers have more ways of saving: they fly, block with the whole body, smother, jump for crosses.
+- The camera glides with play, looks ahead of it, and comes closer near a goal.
+
+Tackles
+
+- Standing tackles are new. The defender goes in with a lunge, a poke, a long leg or a hook from the side, whichever fits, and the ball is won only when the foot gets there. Whoever sees it coming can still move it away.
+- Slides are new. A run, the leg out, along the grass, and up again. The ball is knocked away, if possible towards a team mate, and nobody plays on lying down. A slide can also cut out a pass or a loose ball. It leaves a mark in the grass, and blades fly.
+- The other one reacts. They jump over the leg, hop, stumble with their arms out, get pushed by the shoulder, or fall and roll, depending on speed, side and strength.
+- Defenders of the computer wait for a long touch before they go in, and sometimes slide when somebody is about to get away. Almost never from behind and rarely in their own area.
+- After a foul the pitch stays alive for a moment. The one who was hit rolls over or holds the leg, the other one shows clean hands or says sorry, team mates come running after a bad one, and only then the free kick is set up. A button cuts it short, and the time is added on.
+- Goalkeepers throw themselves on the ball at a striker's feet.
+- Controllers shake with tackles, fouls and shots. Settings, Matchday, Vibration switches it off.
+
+Players
+
+- Hair is new for all 31 styles: strands that lie on the head, with their own shine, in place of layers and strips. Long hair, ponytails, buns and dreadlocks swing. Beards are made of short hairs that follow the mouth.
+- The hairline is round and soft, with a clean curve around the ears, and fades run out smoothly. Until now it followed the corners of the head model.
+- Skin without seams at neck, ears and the back of the head, and clearer eyes. Shirts hang loosely and fold, shorts are wider.
+- People stand relaxed when the ball is far away or play has stopped, and put their feet right with a small step.
+
+Other changes
+
+- Teams of the computer decide more quickly, shoot from a little further out and defend better. Matches have fewer goals: 2.6 on average with a robot at the buttons instead of 3.6. Settings, Matchday, Goals brings more.
+- The medals for finishing, the lit man, the slalom, the lights and the beep have new limits that fit the new movement. Your best marks stay.
+- Fixed: a player who had just lost the ball moved as if kicking it.
+- The files for hair are smaller than before.
+
 ## 0.31.0
 
 The farewell match.

@@ -7,6 +7,7 @@ extends Node3D
 const Look := preload("res://world/athlete_look.gd")
 const Kits := preload("res://game/kits.gd")
 const Motion := preload("res://world/motion.gd")
+const Stride := preload("res://world/stride.gd")
 const Suit := preload("res://world/suit.gd")
 const HIP := .978
 const THIGH := .4406
@@ -19,31 +20,39 @@ const THROAT := Vector3(0,.4955,-.0194)
 const SKULL := Vector3(0,.1017,-.0362)
 
 const DURATIONS := {
-	"tackle": 0.46, "slide": 1.32, "dive": 1.95, "catch": 0.95,
-	"celebrate": 1.85, "header": 0.72, "volley": 0.66, "throw": 0.85, "scissor": 1.80,
-	"instep": .70, "finesse": .66, "inside": .42, "outside": .42, "cross": .74,
-	"receive": .56, "control": .54, "fall": 2.45, "argue": 1.45,
+	"lunge": .93, "reach": 1.07, "poke": .56, "hook": .56, "slide": 1.70, "hurdle": 1.0, "hop": .70, "dive": 1.95, "catch": 0.95,
+	"celebrate": 1.85, "header": 0.72, "volley": .97, "throw": 0.85, "scissor": 1.80,
+	"instep": 1.0, "strike": 1.10, "finesse": .90, "inside": .52, "outside": .52, "cross": 1.0, "heel": .52,
+	"receive": .56, "control": .54, "cushion": .46, "chest": .66, "flick": .62, "fall": 2.45, "tumble": 2.10, "stumble": 1.10, "stumble2": .97, "hurt": 1.5, "innocent": 1.55, "sorry": 1.4, "argue": 1.45,
 	"disappointed": 1.64, "relief": 1.55, "jump": .62, "call": .95,
-	"claim": 1.10, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
-	"approach": .7667, "stretch": 1.95, "block": 2.10, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
+	"stepover": .56, "feint": .44, "drag": .60, "roll": .44,
+	"claim": 1.10, "leap": 1.05, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
+	"approach": .7667, "stretch": 1.95, "fly": 2.45, "block": 2.10, "smother": 2.0, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
 }
+# Seconds from the start of a kick, with its backswing, to the moment the ball is met.
+const HITS := {"instep":.300,"strike":.325,"cross":.226,"finesse":.233,"inside":.153,"outside":.153,"volley":.133,"heel":.20,"lunge":.367,"reach":.267,"poke":.20,"hook":.20}
 # Actions played from a recording: clip, end of the blend in and start of the
 # blend out as shares of the action, sideways travel that is kept.
 const TAKES := {
-	"instep":["instep",.09,.46,0.0], "approach":["approach",.16,.999,0.0], "cross":["cross",.09,.46,0.0], "finesse":["finesse",.10,.46,0.0],
-	"inside":["inside",.14,.50,0.0], "outside":["inside",.14,.50,0.0],
-	"receive":["receive",.20,.55,0.0], "control":["control",.18,.60,0.0],
-	"volley":["volley",.10,.52,0.0], "scissor":["scissor",.05,.88,0.0], "throw":["throw",.06,.60,0.0],
-	"slide":["slide",.08,.80,0.0], "fall":["fall",.05,.90,0.0], "dive":["dive",.05,.86,.34],
-	"stretch":["stretch",.05,.86,.34], "block":["block",.06,.88,.42], "scoop":["scoop",.10,.76,0.0],
+	"instep":["instep",.09,.62,0.0], "strike":["strike",.08,.64,0.0], "approach":["approach",.16,.999,0.0], "cross":["cross",.09,.58,0.0], "finesse":["finesse",.10,.60,0.0],
+	"inside":["inside",.14,.62,0.0], "outside":["inside",.14,.62,0.0],
+	"receive":["receive",.20,.55,0.0], "control":["control",.18,.60,0.0], "cushion":["cushion",.22,.60,0.0], "flick":["flick",.14,.60,0.0],
+	"volley":["volley",.10,.60,0.0], "scissor":["scissor",.05,.88,0.0], "throw":["throw",.06,.60,0.0],
+	"lunge":["lunge",.12,.54,0.0], "reach":["reach",.10,.42,0.0], "poke":["poke",.20,.58,0.0], "hook":["poke",.20,.58,0.0],
+	"hurdle":["hurdle",.12,.84,0.0], "hop":["hop",.16,.76,0.0], "stumble":["stumble",.12,.84,0.0], "stumble2":["stumble2",.12,.84,0.0], "hurt":["hurt",.12,.90,0.0],
+	"slide":["slide",.05,.90,0.0], "fall":["fall",.05,.90,0.0], "tumble":["tumble",.05,.88,0.0], "dive":["dive",.05,.86,.34],
+	"stretch":["stretch",.05,.86,.34], "fly":["fly",.05,.88,.36], "block":["block",.06,.88,.42], "smother":["smother",.06,.86,.42], "scoop":["scoop",.10,.76,0.0],
 	"bowl":["bowl",.06,.66,0.0], "punt":["punt",.08,.55,0.0], "beaten":["beaten",.12,.86,0.0],
-	"catch":["catch",.12,.70,0.0], "claim":["claim",.10,.74,0.0], "hurl":["hurl",.08,.62,0.0],
+	"catch":["catch",.12,.70,0.0], "claim":["claim",.10,.74,0.0], "leap":["leap",.08,.76,0.0], "hurl":["hurl",.08,.62,0.0],
 	"direct":["direct",.06,.93,0.0], "place":["place",.04,.88,0.0], "spin":["spin",.10,.86,0.0]
 }
-const KICKS := ["instep","finesse","inside","outside","cross","volley","punt"]
+const KICKS := ["instep","strike","finesse","inside","outside","cross","volley","punt","heel"]
+const TOUCHES := ["receive","control","cushion","flick"]
+# Going for somebody else's ball. The foot is led to it like in a kick.
+const CHALLENGES := ["lunge","reach","poke","hook"]
 # Saves that end on the ground, and everything else that does.
-const DIVES := ["dive","stretch","block"]
-const LYING := ["slide","fall","dive","stretch","block","scissor"]
+const DIVES := ["dive","stretch","fly","block","smother"]
+const LYING := ["slide","fall","tumble","hurt","dive","stretch","fly","block","smother","scissor"]
 # Celebrations from a recording: clip and seconds.
 const DANCES := {4:["dance",8.07],5:["hiphop",13.7]}
 const KNEES := 3
@@ -76,8 +85,16 @@ var cinematic := false
 var at_ease := false
 var face: MeshInstance3D
 var beard: MeshInstance3D
+var whiskers := Vector3.ZERO	# the expression the beard follows
 var outfit: MeshInstance3D
 var hair: MeshInstance3D
+const Groom = preload("res://world/groom.gd")
+var strands := []	# strips of hair, see groom.gd
+var mane := 0.0	# how much of the hair swings
+var trail := Vector3.ZERO	# where its ends are, away from rest, in the world
+var trail_speed := Vector3.ZERO
+var crown_at := Vector3.INF	# where the head was, and how fast it moved
+var crown_speed := Vector3.ZERO
 var look := {}
 var strip := {}
 var number_text := ""
@@ -124,26 +141,26 @@ func _blink_clip() -> void:
 
 func _expression(delta: float, run: float) -> void:
 	# x: pleasure, y: effort, plus how far the mouth opens.
-	var target := Vector2(.36 if cinematic else .10,.34*run+.31*guard_weight)
+	var target := Vector2(.36 if cinematic else .26*(1-run),.30*run+.24*guard_weight)
 	var open := .07*run
 	match event:
 		"celebrate":
 			# A grin that shows the upper teeth. Wider looks like a mask.
 			target = Vector2(.92,-.4)
 			open = .20
-		"relief","catch","claim","scoop":
+		"relief","catch","claim","leap","scoop":
 			target = Vector2(.6,-.3)
 			open = .06
 		"argue":
 			target = Vector2(-.3,1)
 			open = .24
-		"fall","slide":
+		"fall","tumble","slide","hurt":
 			target = Vector2(-.3,1)
 			open = .14
 		"disappointed","beaten":
 			target = Vector2(-.6,-.5)
 			open = .04
-		"instep","finesse","volley","scissor","header","dive","stretch","block","cross","punt","throw":
+		"instep","strike","finesse","volley","scissor","header","dive","stretch","fly","block","smother","cross","punt","throw","stumble","stumble2","lunge","reach","poke","hook","hurdle":
 			target = Vector2(-.1,1)
 			open = .10
 	if mirth > 0:
@@ -158,7 +175,10 @@ func _expression(delta: float, run: float) -> void:
 	face.set_blend_shape_value(2,maxf(0,mood.y))
 	face.set_blend_shape_value(3,shout)
 	if beard:
-		for shape in 3: beard.set_blend_shape_value(shape+1,face.get_blend_shape_value(shape+1))
+		var now := Vector3(maxf(0,mood.x),maxf(0,mood.y),shout)
+		if not now.is_equal_approx(whiskers):
+			whiskers = now
+			(beard.material_override as ShaderMaterial).set_shader_parameter("mood",now)
 	if not cinematic:
 		var blink := maxf(0,1-absf(fposmod(breath_clock,13.2)-6.6)/.24)
 		face.set_blend_shape_value(0,blink)
@@ -206,6 +226,26 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	direction = Vector2.UP
 	locomotion(false,false)
 	gait_speed = 0.0
+	wish = Vector3.INF
+	wish_yaw = INF
+	row = -1
+	moving = false
+	jolt = false
+	shown = []
+	ease_time = 9.0
+	pinned = [false,false]
+	slip = [Vector3.ZERO,Vector3.ZERO]
+	sway_lean = Vector2.ZERO
+	last_pace = Vector2.ZERO
+	knock = Vector2.ZERO
+	knock_speed = Vector2.ZERO
+	touch_at = Vector3.INF
+	touch_foot = -1
+	leg_used = kicking_leg
+	tempo = 1.0
+	stay_down = false
+	duel = 0.0
+	duel_weight = 0.0
 
 	var height := clampf(float(profile.get("height_cm",182)),145,220)
 	var weight := clampf(float(profile.get("weight_kg",76)),40,140)
@@ -215,6 +255,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	body.name = "Body"
 	# The scanned build is slightly heavier than the 76 kg reference.
 	body.scale = Vector3(width*.955,height/182.0,width*.955)
+	# Between two steps of the match only the whole figure glides on. Joints and hair keep
+	# the same moment as the skin.
+	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(body)
 	if rests.is_empty():
 		for index in Look.BONES.size():
@@ -276,9 +319,11 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	var shine := .26 if cinematic else .55
 	face = _dress("Face",Look.sculpt("face" if cinematic else "head",look.face,profile.get("pulls",[])),Look.head_material(look,feature,shine))
 	beard = null
+	whiskers = Vector3.ZERO
 	if Look.WHISKERS[feature].has("length"):
-		beard = _dress("Beard",Look.beard_mesh(face.mesh,Look.beard_layers(feature,cinematic)),Look.beard_material(look,feature))
-		beard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var kind: Dictionary = Look.WHISKERS[feature]
+		beard = Groom.beard(face.mesh,cinematic,kind.length+kind.get("chin",0.0),func(material): Look.beard_look(material,look,feature))
+		head.add_child(beard)
 		# From the stands the painted shadow is enough.
 		if not cinematic: beard.visibility_range_end = 26.0
 	var sleeve: Color = strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim)
@@ -293,21 +338,13 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	var style: Dictionary = Look.STYLES[look.hair]
 	hair = MeshInstance3D.new()
 	hair.name = "Hair"
-	if style.has("mesh"):
-		hair.mesh = Look.mesh("hair_"+style.mesh)
-		hair.material_override = Look.hair_material(look)
-	elif style.has("fur"):
-		var long: bool = style.fur.length_top > .02
-		hair.mesh = Look.scalp_mesh(cinematic,(20 if long else 12) if cinematic else (6 if long else 4))
-		hair.material_override = Look.hair_material(look)
-		hair.extra_cull_margin = .1
+	strands = []
+	mane = style.get("loose",0.0)
+	trail = Vector3.ZERO
+	trail_speed = Vector3.ZERO
+	crown_at = Vector3.INF
+	if style.has("groom"): strands = Groom.dress(hair,style.groom,cinematic,func(material,_kind): Look.groom_look(material,look))
 	head.add_child(hair)
-	if style.has("extra"):
-		var extra := MeshInstance3D.new()
-		extra.name = "Locks"
-		extra.mesh = Look.mesh(style.extra)
-		extra.material_override = Look.lock_material(look)
-		head.add_child(extra)
 	var band := int(profile.get("headband",0))
 	if band > 0:
 		var elastic := MeshInstance3D.new()
@@ -315,7 +352,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		elastic.mesh = Look.mesh("headband")
 		elastic.material_override = Look.headband_material([Color.WHITE,Color.WHITE,Color("16181f"),strip.shirt,Color("d2202f")][clampi(band,0,4)])
 		# Longer hair is worn under the band, not through it.
-		if style.has("mesh") or style.has("extra"): elastic.scale = Vector3(1.09,1,1.10)
+		if style.has("groom") and style.get("trim",1.0) > .9: elastic.scale = Vector3(1.09,1,1.10)
 		head.add_child(elastic)
 	if strip.has("suit"):
 		if Suit.whole(strip.suit).neck == 0:
@@ -437,6 +474,10 @@ var splay := 0.0	# feet turned out
 var inward := 0.0	# arms crossing in front of the chest, or swinging wide
 var drive_up := 0.0	# knees carried high or low
 var calm := "idle"	# how they stand and wait
+var rest_clip := "sway"	# and how they stand when nothing happens
+var stance := ""	# which of the two it is right now
+var at_rest := false
+var loose := false	# play has stopped
 var own_clock := 0.0
 # Set by the match: what they look at, and how tired they are.
 var gaze := Vector3.INF
@@ -467,14 +508,38 @@ func _character(who: int, height: float, weight: float, pace: float) -> void:
 	drive_up = clampf(.03*quick+g.call(.075),-.14,.16)
 	calm = "restless" if dice.randf() < .45 else "idle"
 	own_clock = dice.randf()*100
+	taste = Vector4(g.call(.012),g.call(.012),g.call(.012),g.call(.012))
+	rest_clip = ["sway","lean","wait"][dice.randi()%3]
 
 func action(kind: String, side := 1.0) -> void:
 	if not DURATIONS.has(kind):
 		return
+	if event != "":
+		jolt = not shown.is_empty()
 	event = kind
-	elapsed = 0.0
+	# Without notice a kick starts where the ball is met. prepare() gives it a backswing.
+	elapsed = HITS.get(kind,0.0) if kind != "punt" else 0.0
+	if elapsed > 0: jolt = not shown.is_empty()
 	aim_yaw = 0.0
 	lateral = -1.0 if side < 0.0 else 1.0
+	leg_used = kicking_leg
+	tempo = 1.0
+
+## A kick that meets the ball in `lead` seconds. `angle` is the way it goes, seen from
+## where the player faces, `leg` 0 for the left and 1 for the right foot.
+func prepare(kind: String, lead: float, angle: float, leg := -1) -> void:
+	action(kind)
+	elapsed = maxf(0.0,HITS.get(kind,0.0)-lead)
+	jolt = not shown.is_empty()
+	aim_yaw = angle
+	if leg >= 0: leg_used = leg
+	touch_at = Vector3.INF
+	touch_foot = -1
+
+## A push from somebody: `way` in the space of the pitch, in metres per second.
+func shove(way: Vector3) -> void:
+	var local := basis.inverse()*way
+	knock_speed += Vector2(local.x,local.z).limit_length(4)*1.1
 
 var carrying := false
 var guarding := false
@@ -522,16 +587,77 @@ var forward_weight := 1.0
 var blend_a: Array[Quaternion] = []
 var blend_b: Array[Quaternion] = []
 
+# ---- running after real movement ----
+# Set by the match: the speed somebody is heading for and the way they turn to, both in
+# the space of the pitch. Without them the present movement simply goes on.
+var wish := Vector3.INF
+var wish_yaw := INF
+var row := -1	# moment of the library that plays, see stride.gd
+var beat := 0.0	# way to the next one
+var pace_match := 1.0
+var think := 0.0	# seconds until the next look at the library
+var asked := Vector2.ZERO	# what the last look was for
+var asked_yaw := 0.0
+var moving := false
+var ahead_path := PackedVector4Array([Vector4.ZERO,Vector4.ZERO,Vector4.ZERO])
+var taste := Vector4.ZERO	# everybody likes other steps
+var yaw_speed := 0.0
+# Every sudden change of the pose is spread over a moment.
+var jolt := false
+var ease_time := 9.0
+var ease_turns: Array[Quaternion] = []	# how far the last pose was from the new one, and how fast it moved
+var ease_rates: Array[Quaternion] = []
+var ease_hips := Vector3.ZERO
+var ease_hips_rate := Vector3.ZERO
+var shown: Array[Quaternion] = []	# the pose of the last picture
+var shown_hips := Vector3.ZERO
+var older: Array[Quaternion] = []	# and of the one before
+var older_hips := Vector3.ZERO
+var fresh: Array[Quaternion] = []	# the first picture of a new movement
+var fresh_hips := Vector3.ZERO
+# Feet stay where they were put down.
+var pinned: Array[bool] = [false,false]
+var pins: Array[Vector3] = [Vector3.ZERO,Vector3.ZERO]
+var slip: Array[Vector3] = [Vector3.ZERO,Vector3.ZERO]
+var planted := 0	# 1 left, 2 right: feet that carry weight
+const STEP := .26	# seconds of a small step while standing
+var shuffle: Array[float] = [-1.0,-1.0]	# what is left of one
+var still := 0.0	# seconds without going anywhere
+# The body leans against its own acceleration and gives way when it is hit.
+var sway_lean := Vector2.ZERO
+var last_pace := Vector2.ZERO
+var knock := Vector2.ZERO
+var knock_speed := Vector2.ZERO
+# The ball at the feet: where it will be touched and in how many seconds.
+var touch_at := Vector3.INF
+var touch_in := -1.0
+var touch_foot := -1
+var touch_way := Vector3.ZERO	# where the ball goes from there
+var leg_used := 1
+var flipped := false	# the recording plays as in a mirror
+var tempo := 1.0	# plays a movement faster or slower
+var stay_down := false	# hurt: does not get up again for now
+# Shoulder to shoulder with somebody: on the left below zero, on the right above.
+var duel := 0.0
+var duel_weight := 0.0
+
 func animate(speed: float, delta: float, kicking: bool) -> void:
 	var local := basis.inverse()*(position-last_position)
+	if local.length_squared() > 2.0:
+		# Put somewhere else, not walked there.
+		pinned = [false,false]
+		slip = [Vector3.ZERO,Vector3.ZERO]
+		local = Vector3.ZERO
 	if local.length_squared() > .000001 and speed > .1:
 		direction = direction.lerp(Vector2(local.x,local.z).normalized(),1-exp(-18*delta))
 	var yaw_rate := angle_difference(last_yaw,rotation.y)/maxf(.001,delta)
+	if absf(yaw_rate) > 24: yaw_rate = 0.0	# put down facing another way, not turned
 	turn = move_toward(turn,clampf(yaw_rate/6,-1,1),delta*6)
+	yaw_speed = lerpf(yaw_speed,yaw_rate,1-exp(-14*delta))
 	last_position = position
 	last_yaw = rotation.y
 	lean = lerpf(lean,clampf((speed-gait_speed)/1.5,-1,1),1-exp(-8*delta))
-	gait_speed = move_toward(gait_speed,speed,25*delta)
+	gait_speed = move_toward(gait_speed,speed,40*delta)
 	guard_weight = move_toward(guard_weight,1.0 if guarding else 0.0,delta*6)
 	dribble = move_toward(dribble,1.0 if carrying else 0.0,delta*6)
 	var run := clampf(gait_speed/8,0,1)
@@ -542,6 +668,14 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 	forward_weight = move_toward(forward_weight,1-guard_weight,delta*5)
 	var natural := smoothstep(0,1,forward_weight)*(1-steps*stride)
 	if cinematic or at_ease: natural *= stride
+	# Portraits and people who only stand around keep their own poses.
+	var free := gait_speed > .1 or moving or not cinematic and not at_ease
+	if free:
+		if row < 0: Stride.load_library()
+		natural = 0.0
+	elif row >= 0:
+		row = -1
+		jolt = not shown.is_empty()
 	var gait: Array = Motion.gaits(gait_speed/body.scale.y) if natural > .002 else []
 	# The angle between facing and moving picks sidesteps and backward steps.
 	var off := absf(atan2(direction.x,-direction.y))/(PI*.25)
@@ -560,14 +694,21 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 	if kicking and not striking and event == "":
 		action("instep")
 	striking = kicking
-	if natural < .998: _solved(run,stride,cadence)
-	if natural > .002: _recorded(natural,stride,run,gait,off,delta)
+	if free: _matched(run,delta)
+	else:
+		planted = 0
+		if natural < .998: _solved(run,stride,cadence)
+		if natural > .002: _recorded(natural,stride,run,gait,off,delta)
 	_carry(delta)
-	fist = lerpf(fist,.05 if keeper else grip*(.75+.5*run),1-exp(-6*delta))
+	fist = lerpf(fist,.16 if keeper else clampf(.34+.42*grip+.22*run,0,.92),1-exp(-6*delta))
 	if event != "":
 		# Someone who has to run again gets up faster.
-		var hurry := smoothstep(1.2,3.5,gait_speed) if (event in LYING or event in ["claim","catch","scoop"]) and elapsed > .45 else 0.0
-		elapsed += delta*(1+1.5*hurry)
+		var hurry := smoothstep(1.2,3.5,gait_speed) if (event in LYING and event != "slide" or event in ["claim","catch","scoop"]) and elapsed > .45 and tempo == 1.0 and not stay_down else 0.0
+		elapsed += delta*(1+1.5*hurry)*tempo
+		if stay_down and (event == "fall" and elapsed > 1.22 or event == "tumble" and elapsed > .95 or event == "hurt" and elapsed > 1.2):
+			# Still on the ground, holding on to where it hurts.
+			if event != "hurt": action("hurt")
+			else: elapsed = .25
 		var t: float = elapsed/length(event)
 		if t >= 1.0:
 			event = ""
@@ -575,13 +716,353 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 			_overlay(t)
 	# Interpolating joint angles during the return from a kick can extend
 	# a leg below the grass. Resolve the shortfall before skinning.
-	if event not in LYING and not (event == "celebrate" and celebration == KNEES):
+	if event in KICKS or event in TOUCHES:
+		# The standing foot carries everything around the moment of contact.
+		var since: float = elapsed-HITS.get(event,length(event)*.35)
+		planted = 1 << (1-leg_used) if since > -.12 and (since < .16 or gait_speed < 1.4) else 0
+	elif event in CHALLENGES or event in ["stumble","stumble2","hurdle","hop"]:
+		planted = _stands(Motion.clip(TAKES[event][0]))
+		if event in CHALLENGES and elapsed < HITS[event]+.05: planted &= ~(1 << leg_used)
+	elif event in ["claim","leap","throw","hurl","bowl","spin","header","jump"]: planted = 0
+	elif not moving and (TAKES.has(event) or event == "celebrate" and DANCES.has(celebration)):
+		planted = _stands(Motion.clip(TAKES[event][0] if event != "celebrate" else DANCES[celebration][0]))
+	_settle(delta)
+	var upright := event not in LYING and not (event == "celebrate" and celebration == KNEES)
+	if free: _ground(delta,upright)
+	if upright:
 		var lowest := INF
 		for i in 2:
 			lowest = minf(lowest,(pelvis.transform*thighs[i].transform*knees[i].transform*feet[i].position).y)
 		pelvis.position.y += maxf(0,ANKLE-lowest)
 	_expression(delta,run)
 	_finish(run)
+	if mane > 0: _trail_hair(delta)
+
+# The feet that carry weight in the recording that plays right now.
+func _stands(clip: Dictionary) -> int:
+	var at: int = clampi(int(elapsed/length(event)*(clip.count-1)),0,clip.count-1)
+	var both: int = clip.stands[at] if clip.stands.size() > at else 0
+	return (both >> 1)|((both & 1) << 1) if flipped else both
+
+## The moment of a recording that suits where this player is going.
+func _matched(run: float, delta: float) -> void:
+	var size := body.scale.y
+	var pace := Vector2(direction.x,direction.y)*(gait_speed/size)
+	var goal := pace
+	if wish.is_finite():
+		var there := basis.inverse()*wish
+		goal = Vector2(there.x,there.z)/size
+	var turning := angle_difference(rotation.y,wish_yaw) if is_finite(wish_yaw) else yaw_speed*.20
+	# A wish counts for one step. In scenes around the match nobody has one.
+	wish = Vector3.INF
+	wish_yaw = INF
+	var busy := maxf(maxf(pace.length(),goal.length()),absf(turning)*.55 if absf(turning) > .5 else 0.0)
+	if moving != (busy > (.14 if moving else .34)):
+		moving = not moving
+		think = 0.0
+		row = -1
+		jolt = not shown.is_empty()
+	if blend_a.is_empty():
+		blend_a.resize(Motion.JOINTS)
+		blend_b.resize(Motion.JOINTS)
+	if not moving:
+		# A goalkeeper drops into the set position when play comes near.
+		planted = 3
+		# Nobody stays ready to run while the ball is far away or play has stopped.
+		if not TAKES.has(event) and event != "celebrate": at_rest = loose or still > .7 and not carrying and not guarding and (not gaze.is_finite() or gaze.distance_to(position) > (16.0 if at_rest else 20.0))
+		var way: String = "guard" if keeper and watch > .5 else rest_clip if at_rest else calm
+		if way != stance:
+			stance = way
+			jolt = not shown.is_empty()
+		var rest := Motion.sample(Motion.clip(way),(breath_clock+own_clock)*15,true,kicking_leg == 0,blend_a)
+		pelvis.position = rest if way == rest_clip else Vector3(0,rest.y,0)
+		for i in Motion.JOINTS: pivots[i].quaternion = blend_a[i]
+		if way == rest_clip:
+			# The weight shifts, but the eyes stay level.
+			var crown := pelvis.basis*torso.basis*head.basis*Vector3.UP
+			head.basis = Basis(Vector3.BACK,asin(clampf(crown.x,-1,1))*.85)*head.basis
+	else:
+		think -= delta
+		var news := (goal-asked).length()+absf(turning-asked_yaw)*.8
+		if row < 0 or think <= 0 or Stride.follow[row] < 0 or news > 1.6 and think < .10:
+			think = .13+.03*sin(own_clock*9.0)
+			asked = goal
+			asked_yaw = turning
+			for k in 3:
+				var t := .2*(k+1)
+				var late := exp(-t/.24)
+				var at := goal*t+(pace-goal)*.24*(1-late)
+				var way := turning*(1-exp(-t/.13))
+				ahead_path[k] = Vector4(at.x,at.y,-sin(way),-cos(way))
+			var next := Stride.find(ahead_path,row if row >= 0 else Stride.standing,taste,.62)
+			if next != row:
+				# Its neighbours are the same movement a moment earlier or later.
+				var near := row >= 0 and Stride.flags[next] == Stride.flags[row] and absi(Stride.frames[next]-Stride.frames[row]) < 4 and Stride.ends[Stride.frames[next]] == Stride.ends[Stride.frames[row]]
+				if not near:
+					row = next
+					beat = 0.0
+					if not shown.is_empty():
+						jolt = true
+		var kind := Stride.flags[row]
+		var fast := (kind >> 3)*.2
+		var there_pace := Stride.hips[Stride.frames[row]].w*fast
+		var fit := clampf(pace.length()/there_pace,.80,1.16) if there_pace > .7 else 1.0
+		pace_match = lerpf(pace_match,fit,1-exp(-9*delta))
+		beat += delta*Stride.FPS*fast*pace_match
+		while beat >= 1.0:
+			beat -= 1.0
+			var next := Stride.follow[row]
+			if next < 0:
+				think = 0.0
+				beat = .99
+				break
+			row = next
+		_play(kind & 1 == 1)
+		_own_style(run)
+	_look_around(delta)
+	head.basis = Basis.from_euler(Vector3(-.16*dribble*run-posture*.35*run+chin-.10*tired*run,.22*turn*(1-absf(head_turn))+head_turn*.78,0))*head.basis
+	torso.basis = torso.basis*Basis(Vector3.UP,head_turn*.22)
+
+func _play(mirrored: bool) -> void:
+	# Four pictures make a curve, so that nothing jerks thirty times a second.
+	var first: int = Stride.frames[row]
+	var end: int = Stride.ends[first]
+	var again: bool = Stride.wraps[first] != end
+	var second: int = first+1 if first < end else Stride.wraps[first]
+	var third: int = second+1 if second < end else Stride.wraps[second]
+	var before: int = first
+	if first > 0 and Stride.ends[first-1] == end: before = first-1
+	elif again: before = end
+	var place := Stride.hips[first].cubic_interpolate(Stride.hips[second],Stride.hips[before],Stride.hips[third],beat)
+	pelvis.position = Vector3(-place.x if mirrored else place.x,place.y,place.z)
+	first *= Stride.JOINTS
+	second *= Stride.JOINTS
+	third *= Stride.JOINTS
+	before *= Stride.JOINTS
+	for i in Stride.JOINTS:
+		var from: int = Stride.SWAP[i] if mirrored else i
+		var x := Stride.turns[first+from]
+		var y := Stride.turns[second+from]
+		var w := Stride.turns[before+from]
+		var z := Stride.turns[third+from]
+		if again:
+			# Over the seam of a loop the signs may differ.
+			if x.dot(y) < 0:
+				y = -y
+			if x.dot(w) < 0: w = -w
+			if y.dot(z) < 0: z = -z
+		var q := x.cubic_interpolate(y,w,z,beat)
+		pivots[i].quaternion = (Quaternion(q.x,-q.y,-q.z,q.w) if mirrored else Quaternion(q.x,q.y,q.z,q.w)).normalized()
+	planted = Stride.stands[Stride.frames[row]]
+	if mirrored: planted = (planted >> 1)|((planted & 1) << 1)
+
+# Arms and shoulders belong to the person, whoever made the recording.
+func _own_style(run: float) -> void:
+	var share := smoothstep(.15,.75,run)
+	var slow: Array[Quaternion] = Motion.clip("jog").mean
+	var fast: Array[Quaternion] = Motion.clip("sprint").mean
+	var worn := tired*run
+	pivots[1].quaternion = slow[1].slerp(fast[1],share).slerp(pivots[1].quaternion,lerpf(1.0,twist,.55*run+.2))
+	for i in 2:
+		var side := i*2-1
+		var n := 3+i*5
+		var arm := lerpf(1.0,swing*(1+uneven*side)*(1-.25*worn),.7)
+		shoulders[i].quaternion = slow[n+3].slerp(fast[n+3],share).slerp(shoulders[i].quaternion,arm)
+		elbows[i].quaternion = slow[n+4].slerp(fast[n+4],share).slerp(elbows[i].quaternion,lerpf(1.0,arm,.6))
+		shoulders[i].basis = Basis.from_euler(Vector3(0,side*inward*run,side*flare*(.35+.65*run)))*shoulders[i].basis
+		# The faster somebody runs, the more their arms are bent.
+		var bent := elbows[i].quaternion.normalized()
+		var flex := 2*atan2(bent.x,bent.w)
+		var least := lerpf(.28,1.42,smoothstep(.30,.85,run))+elbow*(.25+.5*run)
+		elbows[i].quaternion = bent*Quaternion(Vector3.RIGHT,maxf(0,least-flex)*.78)
+		feet[i].basis = feet[i].basis*Basis(Vector3.UP,-side*splay)
+	torso.basis = torso.basis*Basis.from_euler(Vector3(posture*.55*run-.10*worn-.04*dribble*run,.10*turn,0))
+
+# A new movement takes over the pose and the momentum of the old one, and both fade out
+# like a weight on a spring.
+const EASE := 13.0
+var ease := EASE
+func _settle(delta: float) -> void:
+	if delta <= 0: return
+	if shown.is_empty():
+		for list: Array[Quaternion] in [shown,older,ease_turns,ease_rates,fresh]: list.resize(Motion.JOINTS)
+		for i in Motion.JOINTS:
+			shown[i] = pivots[i].quaternion.normalized()
+			older[i] = shown[i]
+		shown_hips = pelvis.position
+		older_hips = shown_hips
+		jolt = false
+	if jolt:
+		# One picture goes on as before. How fast the new movement is shows in the next one.
+		jolt = false
+		ease_time = -1.0
+		ease = 21.0 if event in KICKS or event in CHALLENGES or event in ["slide","hurdle"] else EASE
+		for i in Motion.JOINTS:
+			fresh[i] = pivots[i].quaternion.normalized()
+			var next := (shown[i]*older[i].inverse()*shown[i]).normalized()
+			older[i] = shown[i]
+			shown[i] = next
+			pivots[i].quaternion = next
+		fresh_hips = pelvis.position
+		var hips_next := shown_hips*2-older_hips
+		older_hips = shown_hips
+		shown_hips = hips_next
+		pelvis.position = hips_next
+		return
+	if ease_time < 0:
+		for i in Motion.JOINTS:
+			ease_turns[i] = _spin_of(shown[i]*fresh[i].inverse())
+			var old := _spin_of(shown[i]*older[i].inverse())
+			var new := _spin_of(pivots[i].quaternion*fresh[i].inverse())
+			ease_rates[i] = (old-new)/delta
+		ease_hips = shown_hips-fresh_hips
+		ease_hips_rate = ((shown_hips-older_hips)-(pelvis.position-fresh_hips))/delta
+		ease_time = 0.0
+	ease_time += delta
+	if ease_time < .5:
+		var fade := exp(-ease*ease_time)
+		var a := (1+ease*ease_time)*fade
+		var b := ease_time*fade
+		pelvis.position += ease_hips*a+ease_hips_rate*b
+		for i in Motion.JOINTS: pivots[i].quaternion = ((ease_turns[i]*a+ease_rates[i]*b).exp()*pivots[i].quaternion).normalized()
+	for i in Motion.JOINTS:
+		older[i] = shown[i]
+		shown[i] = pivots[i].quaternion.normalized()
+	older_hips = shown_hips
+	shown_hips = pelvis.position
+
+func _spin_of(q: Quaternion) -> Quaternion: return (q if q.w >= 0 else -q).log()
+
+const BALL_OF_FOOT := Vector3(0,-.052,-.128)
+
+# Weight and contact with the ground. The pose says where the feet belong. The body then
+# leans, and the legs reach for the places where the feet really are.
+func _ground(delta: float, upright: bool) -> void:
+	var size := body.scale
+	var pace := Vector2(direction.x,direction.y)*gait_speed
+	var change := (pace-last_pace)/maxf(delta,.001) if delta > 0 else Vector2.ZERO
+	last_pace = pace
+	# Turning is acceleration to the side.
+	change.x += -yaw_speed*pace.y*-1.0
+	var target := (change/9.81).limit_length(1.3)*.17
+	sway_lean = sway_lean.lerp(target,1-exp(-9*delta))
+	knock_speed += (-knock*150-knock_speed*15)*delta
+	knock += knock_speed*delta
+	if not upright:
+		pinned = [false,false]
+		slip = [Vector3.ZERO,Vector3.ZERO]
+		return
+	var hips := pelvis.quaternion
+	var soles: Array[Quaternion] = []
+	var ankles: Array[Vector3] = []
+	for i in 2:
+		var thigh := hips*thighs[i].quaternion
+		var shin := thigh*knees[i].quaternion
+		ankles.append(pelvis.position+hips*thighs[i].position+thigh*Vector3(0,-THIGH,0)+shin*Vector3(0,-SHIN,0))
+		soles.append(shin*feet[i].quaternion)
+	# Shoulder to shoulder: weight against the other one, and an arm to keep them off.
+	duel_weight = move_toward(duel_weight,absf(duel),delta*5)
+	if duel_weight > .01:
+		var arm := 1 if duel > 0 else 0
+		_aim(arm,Vector3(.235,-.13,.075),Vector3(.10,-.10,-.215),duel_weight*.85)
+		torso.rotation.z += -signf(duel)*.07*duel_weight
+	# Lean from the ground up, and sink a little while guarding or shielding.
+	var lean_x := sway_lean.x+knock.x+signf(duel)*.10*duel_weight
+	var lean_z := sway_lean.y+knock.y
+	var tilt := Quaternion.from_euler(Vector3(lean_z,0,-lean_x))
+	pelvis.position = tilt*pelvis.position+Vector3(0,-.055*guard_weight-.10*(absf(lean_x)+absf(lean_z)),0)
+	pelvis.quaternion = tilt*hips
+	hips = pelvis.quaternion
+	torso.basis = torso.basis*Basis.from_euler(Vector3(-.10*guard_weight,0,0))
+	var play := -1
+	var share := 0.0
+	var play_at := Vector3.ZERO
+	if touch_at.is_finite():
+		touch_in -= delta
+		if touch_in < -.11: touch_at = Vector3.INF
+		else:
+			# The nearer foot goes to the ball, and leaves it again.
+			var there := basis.inverse()*(touch_at-position)/size
+			var way := (basis.inverse()*touch_way).normalized()
+			if touch_foot < 0:
+				touch_foot = leg_used if event in KICKS or event in CHALLENGES else 0 if planted == 2 else 1 if planted == 1 else int(there.x > (ankles[0].x+ankles[1].x)*.5)
+			play = touch_foot
+			# A kick keeps its backswing and only finds the ball at the end.
+			share = smoothstep(.055 if event in KICKS else .10 if event in CHALLENGES else .13,.0,touch_in) if touch_in > 0 else smoothstep(.09,0,-touch_in)
+			play_at = there-way*(.165 if event != "heel" else -.15)+Vector3(0,.015,0)
+			play_at.y = maxf(play_at.y,.085)
+	var circle := _feint_foot()
+	still = still+delta if not moving and not TAKES.has(event) and event != "celebrate" else 0.0
+	for i in 2:
+		var ball := ankles[i]+soles[i]*BALL_OF_FOOT
+		var here := transform*(ball*size)
+		var down := planted & (1 << i) != 0 and ankles[i].y < .24
+		shuffle[i] -= delta
+		if shuffle[i] > 0: down = false
+		if pinned[i]:
+			var gap := pins[i]-here
+			gap.y = 0
+			# Nobody goes on standing with their legs apart: a small step puts it right.
+			if still > .16 and shuffle[1-i] < 0 and gap.length() > .11:
+				shuffle[i] = STEP
+				down = false
+			if not down or gap.length() > .34:
+				pinned[i] = false
+				slip[i] = gap.limit_length(.34)
+		elif down:
+			pinned[i] = true
+			pins[i] = here+slip[i]
+		var shift := Vector3.ZERO
+		if pinned[i]:
+			shift = pins[i]-here
+			shift.y = 0
+		else:
+			slip[i] *= exp(-(13.0 if shuffle[i] <= 0 else 9.0)*delta)
+			shift = slip[i]
+		var to := ankles[i]+(basis.inverse()*shift)/size
+		if shuffle[i] > 0: to.y += .055*sin(PI*clampf(shuffle[i]/STEP,0,1))
+		if i == play and share > .01:
+			var gap := (play_at-to).limit_length(.52)
+			to += gap*share*(.92 if event in KICKS or event in CHALLENGES else .80)
+		if circle.w > 0 and i == leg_used: to = to.lerp(Vector3(circle.x,circle.y,circle.z),circle.w)
+		_reach(i,to,soles[i],hips)
+
+# The way of the foot in a trick, around, over or on the ball, and how much it counts.
+func _feint_foot() -> Vector4:
+	if event not in ["stepover","roll","drag"]: return Vector4.ZERO
+	var t: float = elapsed/DURATIONS[event]
+	var w := smoothstep(0,.16,t)*(1-smoothstep(.74,1,t))
+	var side := leg_used*2-1
+	match event:
+		"stepover":
+			# From the inside over the front of the ball to the outside.
+			var a := lerpf(-.4,PI*.95,smoothstep(.08,.72,t))
+			return Vector4(side*(.10-.20*cos(a)),.13+.13*sin(clampf(a,0,PI)),-.50-.20*sin(clampf(a,0,PI)),w)
+		"roll":
+			var x := lerpf(-.16,.26,smoothstep(.15,.70,t))*lateral
+			return Vector4(x,.27,-.46,w)
+	# Sole on the ball, and back it comes.
+	return Vector4(side*.09,.275,lerpf(-.56,-.05,smoothstep(.18,.72,t)),w)
+
+# Bends hip and knee so that the ankle gets there, with the sole as it was.
+func _reach(i: int, to: Vector3, sole: Quaternion, hips: Quaternion) -> void:
+	var root := pelvis.position+hips*thighs[i].position
+	var way := to-root
+	var length := clampf(way.length(),.25,REACH)
+	var knee := knees[i].quaternion
+	var bent := 2*atan2(knee.x,knee.w)
+	if bent > PI: bent -= TAU
+	var bend := acos(clampf((THIGH*THIGH+SHIN*SHIN-length*length)/(2*THIGH*SHIN),-1,1))-PI
+	knee = knee*Quaternion(Vector3.RIGHT,bend-bent)
+	var thigh := hips*thighs[i].quaternion
+	var now := thigh*(Vector3(0,-THIGH,0)+knee*Vector3(0,-SHIN,0))
+	thigh = Quaternion(now.normalized(),way.normalized())*thigh
+	thighs[i].quaternion = (hips.inverse()*thigh).normalized()
+	knees[i].quaternion = knee.normalized()
+	feet[i].quaternion = ((thigh*knee).inverse()*sole).normalized()
+	# Toes bend while the heel rolls off.
+	var lifted := maxf(0,asin(clampf((sole*Vector3.BACK).y,-1,1)))
+	roll[i] = clampf(lifted*1.2,0,1)*(1-smoothstep(.17,.32,to.y))
 
 # Joint angles worked out from speed and phase alone.
 func _solved(run: float, stride: float, cadence: float) -> void:
@@ -846,11 +1327,15 @@ func _perform(t: float) -> void:
 	var kick := event in KICKS
 	var run := clampf(gait_speed/8,0,1)
 	# A running player's legs fall back into the stride sooner.
-	var out: float = take[2]-.16*run if kick or event in ["receive","control"] else take[2]
+	var out: float = take[2]-.14*run if kick or event in TOUCHES else take[2]
 	var w := smoothstep(0,take[1],t)*(1-smoothstep(out,1,t))
 	var flip := lateral > 0 if event in DIVES or event == "spin" else kicking_leg == 0
+	if event in ["fly","smother"]: flip = lateral < 0	# recorded to the other side
 	if event == "celebrate": flip = false
-	if kick or event in ["receive","control","scissor","approach"]: flip = clip.leg != kicking_leg
+	var challenge := event in CHALLENGES
+	if kick or challenge or event in TOUCHES or event in ["scissor","approach","slide"]: flip = clip.leg != leg_used
+	elif event in ["hurdle","hop","stumble","stumble2","fall","tumble","hurt"]: flip = lateral < 0
+	flipped = flip
 	if blend_b.is_empty(): blend_b.resize(Motion.JOINTS)
 	var hips := Motion.sample(clip,t*(clip.count-1),false,flip,blend_b)
 	hips = Vector3(hips.x*take[3]*(1-smoothstep(.62,1,t)),hips.y,0)
@@ -861,9 +1346,9 @@ func _perform(t: float) -> void:
 		pelvis.basis = Basis(Vector3.UP,clampf(aim_yaw,-1.1,1.1)*w)*pelvis.basis
 		# Turn the striking leg out for the inside of the foot, in for the outside.
 		var open := .62 if event == "inside" else .42 if event == "finesse" else -.45 if event == "outside" else 0.0
-		var side := kicking_leg*2-1
-		thighs[kicking_leg].basis = thighs[kicking_leg].basis*Basis(Vector3.UP,-side*open*.55*w)
-		feet[kicking_leg].basis = Basis(Vector3.UP,-side*open*.6*w)*feet[kicking_leg].basis
+		var side := leg_used*2-1
+		thighs[leg_used].basis = thighs[leg_used].basis*Basis(Vector3.UP,-side*open*.55*w)
+		feet[leg_used].basis = Basis(Vector3.UP,-side*open*.6*w)*feet[leg_used].basis
 	if grab_weight > 0 and (event in DIVES or event in ["catch","claim","scoop"]):
 		# Both hands go to the ball itself.
 		var reach := torso.global_transform.affine_inverse()*grab
@@ -874,7 +1359,30 @@ func _perform(t: float) -> void:
 			var line := Quaternion(Vector3.DOWN,arm.normalized())*Quaternion(Vector3.RIGHT,-.06-.55*far)
 			shoulders[i].quaternion = shoulders[i].quaternion.slerp(line,w*grab_weight)
 			elbows[i].quaternion = elbows[i].quaternion.slerp(bend,w*grab_weight)
+	if challenge:
+		if event == "hook":
+			# Across the runner's path, shoulder against shoulder.
+			pelvis.position.y -= .07*w
+			torso.basis = Basis.from_euler(Vector3(-.10,.26*lateral,-.08*lateral)*w)*torso.basis
+		# Low, but with the chest up and the arms out: nobody bows to the ball.
+		_straighten(.36 if event in ["lunge","reach"] else .24,w)
+		for i in 2:
+			var near := i == leg_used
+			_aim(i,Vector3(.235,-.10,.10) if near else Vector3(.21,-.14,-.12),Vector3(.13,-.07,.04) if near else Vector3(.08,-.03,-.22),w*.88)
+	elif event in ["stumble","stumble2"]:
+		# Arms out for balance on the way down, not in the grass.
+		_straighten(.62,w)
+		var reel := sin(own_clock*9.0)*.05
+		for i in 2: _aim(i,Vector3(.235,-.12+reel*(i*2-1),-.03),Vector3(.11,-.08,-.19),w*.62)
 	fist = lerpf(fist,-.05 if keeper else .22,w)
+
+# Nobody bends further forward than this many radians.
+func _straighten(most: float, w: float) -> void:
+	var spine := pelvis.basis*torso.basis*Vector3.UP
+	var bow := atan2(-spine.z,spine.y)-most
+	if bow <= 0: return
+	torso.basis = torso.basis*Basis(Vector3.RIGHT,bow*w)
+	head.basis = head.basis*Basis(Vector3.RIGHT,-bow*.45*w)
 
 func _overlay(t: float) -> void:
 	if TAKES.has(event) or event == "celebrate" and DANCES.has(celebration):
@@ -883,6 +1391,44 @@ func _overlay(t: float) -> void:
 	var w := smoothstep(0,.22,t)*(1.0-smoothstep(.64,1,t))
 	var lift := sin(PI*t)
 	match event:
+		"heel":
+			# The leg swings back behind the standing foot. The ball is met half way.
+			var back := smoothstep(.05,.38,t)*(1-smoothstep(.50,.95,t))
+			var wind := smoothstep(0,.20,t)*(1-smoothstep(.20,.36,t))
+			_toward(thighs[leg_used],Vector3(-.42*back+.42*wind,0,0),maxf(back,wind))
+			_toward(knees[leg_used],Vector3(-1.05*back-.25*wind,0,0),maxf(back,wind))
+			torso.rotation.x += .10*back
+			head.rotation.y += -.5*signf(aim_yaw)*back
+		"chest":
+			# Chest out and arms wide, then the ball drops to the feet.
+			torso.rotation.x += .42*w
+			pelvis.position.y -= .05*w
+			pelvis.position.z += -.05*w
+			head.rotation.x += -.30*w
+			for i in 2: _aim(i,Vector3(.24,-.12,.05),Vector3(.13,.02,-.20),w)
+			fist = lerpf(fist,.1,w)
+		"innocent":
+			# Shoulders up, palms out, a shake of the head: "Me?"
+			for i in 2: _aim(i,Vector3(.085,-.255,-.075-.02*sin(t*14.0)),Vector3(.165,.045+.03*sin(t*14.0),-.175),w)
+			torso.rotation.x += .06*w
+			head.rotation.y += .26*sin(t*TAU*2.2)*w
+			head.rotation.x += .06*w
+			fist = lerpf(fist,-.05,w)
+		"sorry":
+			_aim(1,Vector3(.115,-.02,-.23),Vector3(.03,.25,-.06),w)
+			head.rotation.x += -.16*w
+			torso.rotation.x += -.10*w
+			fist = lerpf(fist,-.05,w)
+		"feint","stepover","roll","drag":
+			# Shoulders sell one side, the feet go to the other. See also _ground().
+			var sell := sin(PI*minf(1,t*1.5))
+			var way := lateral if event != "drag" else 0.0
+			torso.rotation.z += -.24*sell*way
+			torso.rotation.y += -.30*sell*way
+			torso.rotation.x += -.16*lift
+			pelvis.position.y -= .075*lift
+			pelvis.position.x += .045*sell*way
+			for i in 2: _aim(i,Vector3(.21,-.17,.02+.05*(i*2-1)*way*sell),Vector3(.10,-.10,-.20),w*.75)
 		"call":
 			# One arm up to ask for the pass. The legs keep running.
 			_toward(shoulders[1],Vector3(2.55+.20*sin(TAU*t*3),0,.22),w)
@@ -905,19 +1451,6 @@ func _overlay(t: float) -> void:
 					_toward(shoulders[i],Vector3(.52+.12*sin(TAU*t*3),0,side*.84),w)
 					_toward(elbows[i],Vector3(1.05+.28*sin(TAU*t*3),0,0),w)
 			fist = lerpf(fist,.05,w)
-		"tackle":
-			# Standing challenge: a lunge onto the lead leg.
-			pelvis.position.y = lerpf(pelvis.position.y,.655,w)
-			pelvis.rotation.z = -.10*w*(kicking_leg*2-1)
-			torso.rotation.x = lerpf(torso.rotation.x,-.34,w)
-			for i in 2:
-				var lead := i == kicking_leg
-				var side := i*2-1
-				_toward(thighs[i],Vector3(1.10 if lead else -.12,0,side*(.06 if lead else .16)),w)
-				_toward(knees[i],Vector3(-.22 if lead else -1.30,0,0),w)
-				feet[i].rotation.x = lerpf(feet[i].rotation.x,-.62 if lead else -.55,w)
-				_toward(shoulders[i],Vector3(-.35 if lead else .55,0,side*1.02),w)
-				_toward(elbows[i],Vector3(.62,0,0),w)
 		"header", "jump":
 			pelvis.position.y += lift*(.39 if event == "header" else .18)
 			torso.rotation.x = lerpf(torso.rotation.x,.28-.73*smoothstep(.28,.59,t),w)
@@ -989,6 +1522,25 @@ func sit(up := 0.0, clap := 0.0) -> void:
 			_aim(i,Vector3(.075,-.205,-.155),Vector3(-.150+beat,.075,-.200),clap)
 	fist = lerpf(fist,.12,maxf(w,clap))
 	_finish(0.0)
+
+## Long hair lags behind the head and swings back, like a weight on a spring.
+func _trail_hair(delta: float) -> void:
+	if delta <= 0 or strands.is_empty() or not is_inside_tree(): return
+	var at := head.global_position
+	if not crown_at.is_finite() or at.distance_squared_to(crown_at) > 1.0:
+		crown_at = at
+		crown_speed = Vector3.ZERO
+		return
+	var speed := (at-crown_at)/delta
+	var push := ((speed-crown_speed)/delta).limit_length(60)
+	crown_at = at
+	crown_speed = crown_speed.lerp(speed,1-exp(-20*delta))
+	trail_speed += (-push*.55-speed*1.1-trail*170.0-trail_speed*13.0)*delta
+	trail = (trail+trail_speed*delta).limit_length(.085)
+	var here := head.global_basis.inverse()*trail*mane
+	# Not into the neck.
+	if here.z < 0: here.z *= .35
+	for node: MeshInstance3D in strands: (node.material_override as ShaderMaterial).set_shader_parameter("sway",here)
 
 func _finish(run: float) -> void:
 	follow()

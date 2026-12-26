@@ -10,7 +10,7 @@ func _initialize():
 		for row in rows:
 			hips.append(Vector3(row[0],row[1],row[2]))
 			for i in 13: turns.append(Vector4(row[3+i*4],row[4+i*4],row[5+i*4],row[6+i*4]).normalized())
-		clips[name] = {"count":rows.size(),"hips":hips,"turns":turns,"leg":int(data[name].leg),"span":float(data[name].get("span",0))}
+		clips[name] = {"count":rows.size(),"hips":hips,"turns":turns,"leg":int(data[name].leg),"span":float(data[name].get("span",0)),"stands":PackedByteArray(data[name].get("stands",[]))}
 	var store := Resource.new()
 	store.set_meta("clips",clips)
 	assert(ResourceSaver.save(store,"res://art/athlete/motion.res",ResourceSaver.FLAG_COMPRESS)==OK)

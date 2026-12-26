@@ -41,10 +41,10 @@ func _rules():
 	c.Skills.of(c)
 	c.squad()[9].xp.have = 0.0
 	assert(Drills.best(c,"pace").is_empty() and Drills.place(c,"pace")==0 and not c.squad()[9].has("marks"),"Looking changes nothing")
-	var a = Drills.record(c,"pace",14)
+	var a = Drills.record(c,"pace",13)
 	assert(a.best and a.medal==2 and a.xp==12 and c.squad()[9].xp.have>0)
 	var b = Drills.record(c,"pace",12)
-	assert(not b.best and b.xp==0 and Drills.best(c,"pace").best==14 and Drills.best(c,"pace").visits==2 and Drills.best(c,"pace").medal==2)
+	assert(not b.best and b.xp==0 and Drills.best(c,"pace").best==13 and Drills.best(c,"pace").visits==2 and Drills.best(c,"pace").medal==2)
 	assert(Drills.record(c,"control",19.0).medal==3 and not Drills.record(c,"control",25.0).best and Drills.best(c,"control").best==19.0)
 	for kind in Drills.ORDER:
 		var rows = Drills.table(c,kind)
