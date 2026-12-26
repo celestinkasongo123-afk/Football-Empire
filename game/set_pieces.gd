@@ -911,7 +911,8 @@ func _camera() -> void:
 		return
 	if watching:
 		# From the side, the way the match is shown, with the whole box in it.
-		view = {"at":Vector3(side_x()*39.5,14.5,31),"look":Vector3(side_x()*44.5,.8,-1.0),"fov":40.0}
+		var stand := -1.0 if g.turned else 1.0
+		view = {"at":Vector3(side_x()*39.5,14.5,31*stand),"look":Vector3(side_x()*44.5,.8,-1.0*stand),"fov":40.0}
 		return
 	var way := _direction() if kind in ["free","penalty"] else (place(45.5,0)-at).normalized()
 	var aside := Vector3(-way.z,0,way.x)

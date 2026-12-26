@@ -167,6 +167,7 @@ static func enter(c, game, decision: Dictionary, starter := {}, gap = null) -> v
 	game.stats[9] = incoming
 	game.record_event("substitution",9)
 	game.incidents.back().name = starter.name+" → "+game.lineup[9].name
+	game.turn_ends(game.second_half)
 	game.kickoff(rng.randi_range(0,1))
 	var objective := "Complete a pass" if decision.minutes <= 15 else "Complete three passes"
 	if game.home < game.away and (game.role_slot >= 8 or game.role_slot == 6):

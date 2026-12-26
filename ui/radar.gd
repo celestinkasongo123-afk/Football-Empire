@@ -20,9 +20,10 @@ func _draw():
 	draw_arc(FIELD.get_center(),22,0,TAU,40,ink,1.6,true)
 	for x in [0,212]:
 		draw_rect(Rect2(x,33,40,97),ink,false,1.6)
-	# Our team always attacks to the right of the map.
+	# The way our team attacks. After half-time the map turns with the picture.
+	var way = -1 if game.turned and not game.upfield() else 1
 	for i in 3:
-		Style.chevron(self,Vector2(112+i*14,178),5,Color(Style.LIME,.45+.27*i),2.6)
+		Style.chevron(self,Vector2(126+(i*14-14)*way,178),5*way,Color(Style.LIME,.45+.27*i),2.6)
 	for i in game.players.size():
 		if not game.players[i].visible: continue
 		var loc = point(game.players[i])
@@ -35,4 +36,4 @@ func _draw():
 	draw_circle(point(game.ball),3.4,Color.WHITE,true,-1,true)
 
 func point(body):
-	return Vector2(126,81.5)+Vector2(body.position.x,body.position.z)*2.4
+	return Vector2(126,81.5)+Vector2(body.position.x,body.position.z)*2.4*(-1 if game.turned and not game.upfield() else 1)

@@ -1,5 +1,8 @@
-# Football Empire 0.36.0
+# Football Empire 0.37.0
 
+- Teams that defend as a block with one back line, attackers who run into the gaps behind it, crosses with somebody at each post, and offside that matters.
+- Fake shots, clean contact, low hard shots and a first touch that goes where you point.
+- A change of ends at half-time, substitutions with a board and both players at the line, heavy legs at the end, and goal nets that move.
 - A complete career as goalkeeper: a camera behind the goal, dives, crosses, duels, penalties, throws and kicks, a voice for the defence and a way to skip the quiet minutes, with abilities, drills, targets, records, news and commentary of its own.
 - Movement with weight: momentum, braking and bends for every player, steps from 26,000 moments of recorded people, feet that stay where they stand, and pictures between two steps of the match for fast screens.
 - Kicks with a backswing in eight kinds, shots with power, first-time passes and shots, five tricks, first touches with foot, thigh and chest, and shoulder charges.

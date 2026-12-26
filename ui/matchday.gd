@@ -384,6 +384,9 @@ func hud(a):
 	a.dead_ball = DeadBall.new()
 	a.dead_ball.app = a
 	a.put(a.dead_ball,0,0,1920,1080)
+	var strap = preload("res://ui/change_strap.gd").new()
+	strap.app = a
+	a.put(strap,0,0,1920,1080)
 	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() and not a.drill else null
 	a.lesson = null
 	if g.STAR==0 and g.mode=="player" and not a.drill and a.career.Keeper.book(a.career).all.apps<3 and not a.told_hands:

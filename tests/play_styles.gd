@@ -23,6 +23,7 @@ func back_line(key) -> float:
 	g.give(9,Vector3(0,0,0))
 	g.turnover = 0.0
 	g._physics_process(DT)
+	for t in 300: g.block.tick(DT)	# the line needs a moment to get there
 	var total := 0.0
 	for i in range(12,16): total += g.destination(i).dot(g.forward(i))
 	g.free()

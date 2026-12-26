@@ -28,7 +28,7 @@ func _play(i: int, motion: String, way: Vector3, hurry: float, what: Callable) -
 		what.call()
 		return
 	var lead := maxf(.06,BACKSWING[motion]-hurry)
-	swing = {"by":i,"left":lead,"what":what,"motion":motion,"way":way.normalized(),"shot":motion in ["strike","finesse"]}
+	swing = {"by":i,"left":lead,"lead":lead,"what":what,"motion":motion,"way":way.normalized(),"shot":motion in ["strike","finesse"]}
 	var p = g.players[i]
 	if not p.has_method("prepare"): return
 	var angle: float = g.facing[i].signed_angle_to(way,Vector3.UP)
@@ -55,6 +55,9 @@ func shot(i: int, kind: String, push := 0.0, hurry := 0.0) -> void:
 	var motion := "finesse" if kind == "finesse" else "strike" if kind != "chip" and g.velocity[i].length() > 2.6 else "instep"
 	var game = g
 	_play(i,motion,g.forward(i)*52.5-g.ground(),hurry,func(): game.shoot(i,kind,push))
+	if swing.is_empty(): return
+	swing.shot = true
+	if i != g.controlled and _tempted(i): swing.off = maxf(0.0,swing.left-.13)
 
 ## Counts down to the kick. True while somebody is in the middle of one.
 func swung(dt: float) -> bool:
@@ -63,15 +66,84 @@ func swung(dt: float) -> bool:
 		swing = {}
 		return false
 	swing.left -= dt
+	if swing.by == g.controlled: _second_thoughts()
+	if swing.has("off") and swing.left <= swing.off:
+		_fake(swing.by)
+		return true
 	if swing.left > 0: return true
 	var now := swing
 	swing = {}
 	released = now.by
+	timed = now.get("timed","")
 	now.what.call()
+	timed = ""
 	released = -1
 	if g.grass != null and (now.shot or now.motion == "instep"): g.grass.spray(g.ground(),now.way,.35 if now.shot else .2)
 	if now.by == g.controlled and now.shot: feel(.25,.45,.10)
 	return true
+
+# ---- second thoughts ----
+## How well the shot was timed: a second press of the button as the foot meets the ball.
+var timed := ""
+var faked := 99.0	# seconds since the last one
+
+func _second_thoughts() -> void:
+	if swing.has("off"): return
+	# The leg is up, and Pass calls it off. For crosses and long balls as well.
+	if (swing.shot or swing.motion in ["cross","instep"]) and Input.is_action_just_pressed("pass_ball"):
+		swing.off = maxf(0.0,swing.left-.05)
+	elif swing.shot and not swing.has("timed") and swing.left < swing.lead-.03 and Input.is_action_just_pressed("shoot"):
+		swing.timed = "perfect" if swing.left <= .045 else "good" if swing.left <= .085 else "early"
+
+## The computer fakes a shot when somebody stands right in the way, and not every time.
+func _tempted(i: int) -> bool:
+	if faked < 7.0 or g.attributes[i].control < 74 or g.throw_in or g.sets.kind != "": return false
+	var way: Vector3 = g.forward(i)*52.5-g.spot(i)
+	var k: int = g.nearest(1-i/11,g.spot(i)+way.normalized()*1.4)
+	if k < 0 or k%11 == 0: return false
+	var gap: Vector3 = g.spot(k)-g.spot(i)
+	return gap.length() < 2.9 and gap.length() > .9 and gap.angle_to(way) < .8 and g.flair.randf() < .16+(g.attributes[i].control-74)*.012
+
+func _fake(i: int) -> void:
+	swing = {}
+	charging = -1.0
+	eager = {}
+	var goal: Vector3 = g.forward(i)*52.5-g.spot(i)
+	var rival: int = g.nearest(1-i/11,g.spot(i))
+	var way: Vector3 = g.aim if i == g.controlled and g.aim.length() > .3 else Vector3.ZERO
+	if way == Vector3.ZERO:
+		# Past the side where nobody stands.
+		way = goal.normalized().rotated(Vector3.UP,PI*.42)
+		if rival >= 0 and way.dot(g.spot(rival)-g.spot(i)) > 0: way = goal.normalized().rotated(Vector3.UP,-PI*.42)
+	way = way.slide(Vector3.UP).normalized()
+	var angle: float = g.facing[i].signed_angle_to(way,Vector3.UP)
+	var side := -1.0 if angle > 0 else 1.0
+	_begin(i,"drag" if absf(angle) > 2.1 else "roll",side,.56,.8)
+	g.velocity[i] = (g.velocity[i]*.30+way*2.6).limit_length(5.0)
+	g.touch_velocity = way*4.3
+	g.touch_timer = .30
+	g.touch_span = .30
+	g.hold = maxf(.09,minf(g.hold,.12))
+	g.moment.emit("fake",i)
+	_fall_for_it(i,goal)
+	faked = 0.0
+
+## Whoever wanted to block it has a leg in the air now, and needs a moment.
+func _fall_for_it(i: int, goal: Vector3) -> void:
+	var stale := .5 if faked < 4.0 else 1.0
+	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
+		if g.stats[k].reds or g.tackles.down(k) or g.cooldown[k] > .2 or k == g.controlled: continue
+		var gap: Vector3 = g.spot(k)-g.spot(i)
+		if gap.length() > 4.8 or gap.length() > 1.6 and gap.angle_to(goal) > 1.15: continue
+		if g.flair.randf() > (.50+(g.attributes[i].control-g.attributes[k].defending)*.012+.15*g.perk(i,"trick"))*stale: continue
+		g.cooldown[k] = g.flair.randf_range(.50,.78)
+		g.velocity[k] *= .30
+		g.gesture(k,"reach" if gap.length() < 2.6 else "lunge")
+	var keeper: int = (1-i/11)*11
+	if goal.length() < 18.0 and not g.gloves.mine(keeper) and g.cooldown[keeper] <= 0 and g.flair.randf() < (.26+(g.attributes[i].finishing-g.attributes[keeper].defending)*.010)*stale:
+		# Down too early.
+		g.cooldown[keeper] = .55
+		g.gesture(keeper,"block",1.0 if g.flair.randf() < .5 else -1.0)
 
 # ---- the shot button ----
 # A tap shoots with a well judged pace. Holding it puts more and more power in.
@@ -82,6 +154,7 @@ func power() -> float: return clampf((charging-.14)/(FULL-.20),0,1) if charging 
 
 func _kind() -> String:
 	if Input.is_action_pressed("switch"): return "chip"
+	if Input.is_action_pressed("shield") and Input.is_action_pressed("sprint"): return "low"
 	if Input.is_action_pressed("shield"): return "finesse"
 	if Input.is_action_pressed("sprint"): return "power"
 	return "standard"
@@ -89,6 +162,12 @@ func _kind() -> String:
 func charge(i: int, dt: float) -> bool:
 	if charging < 0: return false
 	charging += dt
+	if Input.is_action_just_pressed("pass_ball"):
+		# Only the backswing, then the ball goes somewhere else.
+		charging = -1.0
+		shot(i,"standard")
+		if not swing.is_empty(): swing.off = maxf(0.0,swing.left-.12)
+		return true
 	if Input.is_action_pressed("shoot") and charging < FULL: return true
 	var push := power()
 	var hurry := minf(.08,charging)
@@ -163,6 +242,7 @@ const PATIENCE := 1.0
 var eager := {}
 
 func look_ahead(dt: float) -> void:
+	faked += dt
 	if not eager.is_empty():
 		eager.age += dt
 		if eager.age > PATIENCE or g.possession >= 0 and g.possession != g.controlled: eager = {}
@@ -245,6 +325,42 @@ static var shake := true
 func feel(light: float, heavy: float, seconds: float) -> void:
 	if not shake: return
 	for pad in Input.get_connected_joypads(): Input.start_joy_vibration(pad,light,heavy,seconds)
+
+# ---- the first touch ----
+
+## Takes a ball that comes in along with them: where the stick points, a long one with Sprint.
+## The computer takes it away from whoever is close. False when it is simply stopped.
+func takes_along(i: int, incoming: Vector3) -> bool:
+	if i%11 == 0 or g.throw_in or g.ball.position.y > 1.3: return false
+	var mine: bool = i == g.controlled
+	var rival: int = g.nearest(1-i/11,g.spot(i))
+	var gap: Vector3 = g.spot(rival)-g.spot(i) if rival >= 0 else Vector3(99,0,0)
+	var way := Vector3.ZERO
+	var far := false
+	if mine:
+		if g.aim.length() < .35: return false
+		way = g.aim.normalized()
+		far = Input.is_action_pressed("sprint") and not Input.is_action_pressed("shield")
+	else:
+		if gap.length() > 3.2: return false
+		way = (-gap.normalized()*.9+g.forward(i)*(.55 if g.spot(i).dot(g.forward(i)) < 40 else .1)).normalized()
+		var to: Vector3 = g.spot(i)+way*4.0
+		if absf(to.z) > 32.5 or absf(to.x) > 50.5: return false
+	var sloppy: float = maxf(0.0,96.0-g.attributes[i].control)*.0055*(1.0+incoming.length()*.012)
+	way = way.rotated(Vector3.UP,g.flair.randf_range(-sloppy,sloppy))
+	var along: float = maxf(0.0,g.velocity[i].dot(way))
+	var pace := clampf(along+3.4,5.4,9.6) if far else clampf(along*.85+1.9,2.6,6.0)
+	g.touch_timer = .46 if far else .24
+	g.touch_span = g.touch_timer
+	g.touch_velocity = way*pace
+	g.velocity[i] = g.velocity[i].lerp(way*maxf(along,2.4),.38)
+	if far: knocked = .40
+	# On the wrong foot: the marker thought it would go the other way.
+	if gap.length() < 2.5 and way.dot(gap.normalized()) < .25 and incoming.normalized().angle_to(way) > .8:
+		if g.cooldown[rival] <= 0 and rival%11 and g.flair.randf() < .26+(g.attributes[i].control-g.attributes[rival].defending)*.012:
+			g.cooldown[rival] = g.flair.randf_range(.24,.42)
+			g.velocity[rival] *= .55
+	return true
 
 # ---- touches and shoulders ----
 

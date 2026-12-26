@@ -25,6 +25,7 @@ var rng = RandomNumberGenerator.new()
 
 func setup(g):
 	rng.randomize()
+	g.turn_ends(false)
 	for t in 2:
 		for slot in [9,8,6,10,7,5,1,2,3,4,0]:
 			var i = slot+11*t

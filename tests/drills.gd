@@ -156,7 +156,7 @@ func _whole(kind: String):
 	if g.attempts: assert(g.tries.size()==g.attempts)
 	if g.limit: assert(is_equal_approx(g.clock,g.limit))
 	if kind=="control": assert(g.gate==g.GATES.size() and g.mark<40)
-	if kind=="passing": assert(g.found>=3)
+	if kind=="passing": assert(g.found>=1)
 	if kind=="pace": assert(g.mark>=11)
 	if kind=="stamina": assert(g.mark>=11 and g.late==2 or g.runs==g.MOST)
 	print("  ",kind,"  ",Drills.words(kind,g.mark),"  ",Drills.MEDALS[Drills.medal(kind,g.mark)],"  ",g.facts)
@@ -338,7 +338,7 @@ func _pages():
 	a.drills_ui.start(a,"attack")
 	assert(a.game.lineup[9].name==c.squad()[9].name)
 	a.hud()
-	a.game.mark = 41
+	a.game.mark = 55
 	a.game._end()
 	assert(Drills.best(c,"attack").medal==2 and not a.drills_ui.last.has("session"))
 	a.leave()

@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.37.0
+
+Teams that defend together, runs behind them, and more to do with the ball.
+
+Your controls
+
+- Fake shot: start a shot or a cross and press Pass. The leg goes back, and the ball rolls to where you point. Defenders who wanted to block it are left standing, and now and then the goalkeeper goes down too early.
+- Hit it clean: press Shoot again just as the foot meets the ball. Good timing makes the shot more exact, too early makes it a little worse. You never have to.
+- Low hard shot: Sprint, Shield and Shoot together. Along the ground and quick, but legs can be in the way.
+- First touch: hold a direction as the ball comes, and you take it along that way. With Sprint it goes far into the space. A marker who expected something else is on the wrong foot.
+- The page Controls shows all of it.
+
+Without the ball
+
+- The back four moves as one line. It steps up when nobody can play a pass, and drops when somebody has time to look up.
+- Midfielders run back between the ball and their goal, wingers help on their side, and in the box every attacker has somebody close. One stays up front for the counter-attack.
+- Goalkeepers reckon with opponents who move quickly, and roll the ball less often past somebody who stands right in front of them.
+
+With the ball
+
+- Strikers wait on the shoulder of the last man, and somebody runs into the gap between two defenders when the one on the ball has time. There are about three times as many through balls, along the ground or over the top. The assistants have more to do, because some go too early.
+- When the ball is out wide, one attacks the near post, one the far post and one the penalty spot. A crosser waits a moment for them.
+- Computer players take their first touch away from an opponent, and the skilful ones fake shots.
+
+The match around it
+
+- The teams change ends at half-time and in extra time. The camera, the dugouts and the crowd stay on their side. Right on the stick is still right on the picture, and the little map turns with it. Settings, Matchday, Change ends switches it off.
+- Substitutions: from about the hour both sides bring on fresh players when the ball is dead. The board goes up, one comes off and the other runs on. Any button skips it. In Kick Off both sides do it, in Player Career your manager and theirs. In Manager Career the other side does it, yours is still up to you.
+- Legs get heavy after an hour, more for players with little stamina. Those who come on are fresh.
+- Goal nets move: the ball pushes the cloth out, it swings back and a wave runs through it, in replays as well. Shots into the side netting or on the roof of the goal no longer fly through.
+- Four drills have new limits for their medals, because attackers and defenders play differently now. Medals you have won stay.
+- The match report lists both players of a change with their own figures, and a career counts their minutes, goals and cards.
+
 ## 0.36.0
 
 Goalkeeper career. Choose GK as your position and play the whole Player Career between the posts, from the academy to the farewell match.

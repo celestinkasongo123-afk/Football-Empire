@@ -32,14 +32,17 @@ func press(key: String):
 	Input.action_release(key)
 	await physics_frame
 
-# Nobody covers more ground in one step than legs allow.
+# Nobody covers more ground in one step than legs allow. Only a set piece near a goal cuts to
+# a camera of its own, with everybody in place.
 func smooth(ticks: int, until: Callable) -> bool:
 	var before := []
 	for i in 22: before.append(g.spot(i))
 	for t in ticks:
+		var set_piece: String = g.sets.kind
 		g._physics_process(DT)
+		var cut: bool = g.sets.kind != "" or set_piece != ""
 		for i in 22:
-			assert(g.spot(i).distance_to(before[i]) < .75,"Player %d jumped %.2f m, %s"%[i,g.spot(i).distance_to(before[i]),g.breaks.kind])
+			assert(cut or g.spot(i).distance_to(before[i]) < .75,"Player %d jumped %.2f m, %s"%[i,g.spot(i).distance_to(before[i]),g.breaks.kind])
 			before[i] = g.spot(i)
 		if until.call(): return true
 	return false

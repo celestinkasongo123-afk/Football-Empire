@@ -1,3 +1,29 @@
+# Verification for 0.37.0
+
+Same machine and method as 0.26.0. All 96 suites were run headlessly with isolated saves on the finished rules. 95 passed, `changes` had a line in the wrong order and passes since. After that shots under pressure, goalkeepers and the matches of a goalkeeper were tuned once more, and the 27 suites that play matches or drills were repeated. `drills` then showed that four drills had become easier or harder. Their medals were adjusted, and it passes.
+
+New suites: `block` with the back line, players between ball and goal, marking in the box, runs into the box and into gaps, and offside. `strikes` with fake shots, clean contact, low shots, first touches and nets. `changes` with the change of ends (stick, cameras, map, old replays, a goal in the second half), the choice of players, the scene, both sets of figures and what a career makes of them.
+
+Changed expectations: `play_styles` gives the back line time to get into place. `restarts` allows players to be put in place for a corner, which has a camera of its own. `keeper` also looks from behind the goal after half-time.
+
+Measured before and after, matches of three minutes between two computer teams, in brackets 0.36.0:
+
+- With the ball in front of the goal 5.2 to 6.2 of the ten defenders are behind it (4.7). The back four is 2 to 3 metres out of line (6 to 7.5). Of the attackers in the box 30 to 37 of 100 have nobody within 3.5 metres (50).
+- Through balls 6.9 to 7.4 per match (2.0), goals 1.7 (1.4), shots 7.4 (8.9), crosses 3.1 (3.8), corners 0.5 (1.1). 24 matches, 12 of 0.36.0.
+- With a robot at the buttons 2.8 goals per match in 24 matches (2.8 in 12). It has the ball for 37 seconds (38), shoots 3.5 times (5.0) and scores 1.0 goals (1.9). It only runs and shoots and uses none of the new moves.
+- For a user in goal 3.8 shots per match come in (4.5), in 11 matches.
+- Unhindered shots of a player of 75, goals of 100 from 10, 16 and 23 metres, measured before the last tuning: standard 90, 46 and 15, with perfect contact 99, 55 and 28, low 83, 55 and 23, curled 93, 50 and 9.
+- Goalkeepers of the computer lost 3 of 151 passes to an opponent. Before their estimate was corrected it had been 11 of 155, and 4 of 168 in 0.36.0.
+
+Checks beyond the suites:
+
+- A robot pressed random buttons for about 650 minutes of matches in Player Career, as goalkeeper, in Kick Off and in Manager Career. No impossible places, speeds or poses and no play that stands still.
+- Careers from 0.36.0 were opened and played on, and one of this version with 0.36.0.
+- One step of a match takes 3.3 to 3.7 ms in this version and 3.6 to 3.7 in 0.36.0, measured one after the other.
+- Nets at a goal, a low shot and the side netting, a fake, a first touch, all cameras and replays after half-time, corners, free kicks and the goalkeeper's view after half-time, both kinds of substitution scenes, the panel, the report, the controls and the settings were rendered and inspected.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer.
+
 # Verification for 0.36.0
 
 Same machine and method as 0.26.0. All 93 suites were run headlessly with isolated saves. 90 passed. The other three failed on their own expectations and pass after these changes:

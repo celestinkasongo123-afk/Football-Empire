@@ -45,6 +45,7 @@ var dark := 0
 func play(a, which: String, done: Callable) -> void:
 	var g = a.game
 	STAR = g.STAR
+	g.turn_ends(false)
 	scene = which
 	after = done
 	list = SCENES[which].duplicate()

@@ -262,6 +262,14 @@ func quiet():
 	g.rig.update(g,DT)
 	assert(g.view.position.x < g.spot(0).x and g.view.global_basis.z.x < -.5)
 	assert(g.get_child(0).nets[-1].get_shader_parameter("fade") < .5 and g.get_child(0).bars[-1].albedo_color.a < .5)
+	# After half-time it is the other goal of the ground that is in the way.
+	g.turn_ends(true)
+	g.rig.update(g,DT)
+	assert(g.get_child(0).nets[1].get_shader_parameter("fade") < .5 and g.get_child(0).nets[-1].get_shader_parameter("fade") == 1.0 and g.get_child(0).bars[1].albedo_color.a < .5)
+	assert(g.view.position.x < g.spot(0).x)
+	g.turn_ends(false)
+	g.rig.update(g,DT)
+	assert(g.get_child(0).nets[-1].get_shader_parameter("fade") < .5 and g.get_child(0).nets[1].get_shader_parameter("fade") == 1.0)
 	var seen := []
 	for n in 7:
 		seen.append(g.camera_name)

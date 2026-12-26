@@ -122,7 +122,7 @@ static func _team(c, team: int, live: Array, minutes: int, rng: RandomNumberGene
 		var line: Dictionary = live[i] if live.size()==11 else {}
 		if _pro(c,team,i) and minutes<=0: continue
 		lines.append([p,line,i])
-		if line.has("replaced") and c.mode=="manager":
+		if line.has("replaced") and line.get("reserve",9)!=9 and (c.mode=="manager" or not _pro(c,team,i)):
 			# After a change both men have a line. The first one started.
 			lines[-1][1] = line.replaced
 			lines.append([arranged(c,team)[line.reserve],line,i])

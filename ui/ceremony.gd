@@ -46,6 +46,7 @@ func earned(a, season: int) -> Dictionary:
 func open(a, won: Dictionary) -> void:
 	var g = a.game
 	prize = won
+	g.turn_ends(false)
 	a.clear("ceremony")
 	g.process_mode = Node.PROCESS_MODE_DISABLED
 	g.sets.clear()

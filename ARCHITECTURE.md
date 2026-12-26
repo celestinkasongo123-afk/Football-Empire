@@ -384,6 +384,15 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
 - `registrations.gd::shirts()` takes numbers that nobody may wear.
 
+## 0.37.0 the block, the line and changes
+
+- `game/block.gd` (`match.block`) is asked by `match.destination()`. `place()` answers for the side without the ball: `lines[team]` is the common height of the back four, moved by `_line()`, midfielders stay between it and the ball, wingers come back, marked men are followed the closer they are to the goal. Depths are metres in the direction a side attacks. `soon()` is where the ball will be in a moment. `fill()` gives places in the box when the ball is out wide. `hurries()` names those who run at a pace between a jog and a sprint, at less than half the cost of a sprint.
+- `game/craft.gd`: `_channel()` starts a run into a gap of the last line (`runs[team]` with `z`), `_through()` plays it. `run.eager` is how far somebody goes beyond the line, `match.ahead_of_line()` how much of that a passer notices.
+- `game/footwork.gd`: `swing.off` calls a kick off (`_fake()`), `swing.timed` is the second press, `takes_along()` the directed first touch, asked by `match.receive()`.
+- `game/netting.gd` (`match.netting`) holds the push of the cloth and what the ball does at it, inside (`caught()`) and from outside (`outside()`). The stadium has three nodes, `strings`, with the place, the push and the seconds since then. They are recorded by the camera rig like bones, so replays move the net. The bending is done in `world/shaders/net.gdshader`, vertex colour red says how loose the cloth is.
+- `match.turned` is the second half. Nothing in the simulation knows about it. `turn_ends()` calls `turn()` on every child that has it (stadium, managers), `from_stick()` turns the stick, `cameras.gd` works out the television cameras and replays in a turned copy (`half`), `radar.gd` turns the map. Clips remember how they were recorded. Scenes with fixed places (farewell, trophy, shoot-out) call `turn_ends(false)` first. Use `from_stick()` for new input and `half` for a new television camera.
+- `game/changes.gd` (`match.changes`) decides on substitutions, waits for a dead ball (`restarts.gd` calls `start()` and `play()`) and shows them. `main._benches()` hands over the players. `match.come_on()` is shared with `replace()` of Manager Career: `stats[slot].replaced` keeps the figures and the `profile` of the one who left, `on` the minute, `reserve` the place in the squad. `legs()` is the tiredness of a long match.
+
 ## 0.36.0 the goalkeeper
 
 - The created player always stands at `squad()[9]`. Everything in the career relies on it, so a goalkeeper stays there too and trades places: `squad()[0]` holds the number ten of the club, `squad()[11]` its former number one, who is the rival. `career/keeper.gd` (`career.Keeper`) does this. `flip()` puts a squad into the normal order around transfers, `arrive()` and `depart()` move the player between clubs, `seat()` repairs a side, `role(c, slot)` tells which position a place stands for.

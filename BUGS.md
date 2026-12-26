@@ -1,5 +1,13 @@
-# Known limitations in 0.36.0
+# Known limitations in 0.37.0
 
+- On paper everybody attacks in the same direction all match. After half-time the ground, the cameras, the stick and the map are turned, which looks the same. Dead balls and close cameras need no turning.
+- The computer changes players in Kick Off, in league and cup matches of clubs. Youth, academy and national team matches are played by eleven. You are never taken off.
+- Two or three can come on at once, the board shows the first two numbers only. The dugouts are empty.
+- A manager's own changes from the pause menu happen at once and without a scene.
+- A replay cannot show a moment from before a substitution.
+- The net is one cloth. The ball does not get caught in it, and players do not touch it.
+- A fake is decided by control against defending and chance. How the defender stands does not count.
+- The window for clean contact is about three pictures long, the same for everybody.
 - The figures of real goalkeepers for diving, handling, reflexes and positioning are an estimate around their overall. The lists they come from were made for outfield players.
 - Whether a dive reaches the ball is worked out with the body and the arms as two straight lines. The hands of the picture can be a little beside the ball.
 - The ring and the slow motion are a help and not a promise. The ring moves until about a quarter of a second before the ball arrives.
@@ -192,7 +200,7 @@
 - Crossing practice starts with a deliberately open central runner. Practice conversion is high and is not representative of competitive play. In matches a cross can still be intercepted, cleared or miss the target. Passes assume the receiver continues their current run. Changing direction after release can leave the ball behind. Pass targets are capped at 64 m. Automatic runner selection can differ from your intended target.
 - Expressions are simple: blinking, effort and a smile. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
-- Teams keep their ends. Restart placement, offside, foul and card rules are simplified. Straight reds are only given for bringing down the last man outside the area. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
+- Restart placement, offside, foul and card rules are simplified. Straight reds are only given for bringing down the last man outside the area. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
 - Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. 
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.

@@ -57,6 +57,11 @@ func _moment(kind: String, i: int) -> void:
 		"kickoff","half","full":
 			for side in 2: if minds[side].left < 1.0: _do(side,"clap",2.0,.2)
 
+## They stay in front of their dugouts when the teams change ends.
+func turn(on: bool) -> void:
+	rotation.y = PI if on else 0.0
+	reset_physics_interpolation()
+
 func _process(dt: float) -> void:
 	beat += 1
 	for side in 2:
@@ -64,7 +69,7 @@ func _process(dt: float) -> void:
 		# Nobody looks at them all the time, so they move at half the rate, one after
 		# the other, and not at all outside of the picture.
 		if beat%2 != side: continue
-		_live(side,minf(dt*2.0,.1),game.view.is_position_in_frustum(p.position+Vector3.UP))
+		_live(side,minf(dt*2.0,.1),game.view.is_position_in_frustum(p.global_position+Vector3.UP))
 
 func _live(side: int, dt: float, seen: bool) -> void:
 	var p = people[side]
@@ -82,6 +87,7 @@ func _live(side: int, dt: float, seen: bool) -> void:
 		mind.weight = move_toward(mind.weight,0.0,dt*3.4)
 		if mind.weight <= 0.0: mind.pose = mind.next
 	else: mind.weight = move_toward(mind.weight,1.0,dt*3.0)
+	var play: Vector3 = p.get_parent().global_transform.affine_inverse()*game.ball.position	# seen from this ground
 	var way: float = mind.to-p.position.x
 	var speed := 0.0
 	var yaw := PI
@@ -91,13 +97,13 @@ func _live(side: int, dt: float, seen: bool) -> void:
 		yaw = -signf(way)*PI*.5
 	else:
 		# Turned a little towards the ball.
-		var ball: Vector3 = game.ball.position-p.position
+		var ball: Vector3 = play-p.position
 		yaw = PI+clampf(atan2(ball.x,ball.z),-.75,.75)
 	p.rotation.y = lerp_angle(p.rotation.y,yaw,1.0-exp(-5.0*dt))
 	if not seen:
 		p.last_position = p.position
 		return
-	p.gaze = game.ball.position
+	p.gaze = play
 	p.mirth = maxf(0.0,mind.mood)*mind.weight
 	p.animate(speed,dt,false)
 	var arms: Array = ARMS[mind.pose]

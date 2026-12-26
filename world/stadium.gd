@@ -111,6 +111,12 @@ func _ready() -> void:
 	add_child(pitch)
 	_corner_flags()
 	_flush("Field")
+	for n in 3:
+		strings.append(Node3D.new())
+		add_child(strings[n])
+		strings[n].top_level = true
+	strings[0].position.y = -9.0
+	strings[2].position.x = 99.0
 	for side: int in [-1,1]:
 		_goal(side)
 	_flush("Goal")
@@ -204,6 +210,10 @@ func _corner_flags() -> void:
 			_box(corner+Vector3.UP*.78,Vector3(.04,1.56,.04),WHITE)
 			_box(corner+Vector3(s*.23,1.40,0),Vector3(.46,.32,.02),colours[0])
 
+const Netting = preload("res://game/netting.gd")
+## Where the ball has met a net, the push, and the seconds since then (as x). See netting.gd.
+var strings: Array[Node3D] = []
+var swinging := false
 var nets := {}	# the cloth of each goal by its side, -1 or 1
 var bars := {}	# and the paint of its crossbar, which a camera behind the goal looks through
 
@@ -226,28 +236,42 @@ func _goal(side: int) -> void:
 	# One transparent cloth per goal. Its mesh lines are drawn analytically.
 	var net := SurfaceTool.new()
 	net.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var profile := [Vector2(.02,2.44),Vector2(.9,2.38),Vector2(1.28,1.55),Vector2(1.66,.8),Vector2(2.08,.02)]
+	var profile: Array = Netting.PROFILE
 	var run := [0.,.88,1.79,2.63,3.52]
-	for i in 4:
-		for j in 12:
-			var z0 := -3.7+7.4*j/12.
-			var z1 := -3.7+7.4*(j+1)/12.
+	# Fine enough to bend: along the profile, across the goal, and how loose each point is.
+	var fine := func(u: float) -> Array:
+		var n := clampi(int(u),0,3)
+		return [profile[n].lerp(profile[n+1],u-n),lerpf(run[n],run[n+1],u-n)]
+	var rows := 14
+	var columns := 30
+	for i in rows:
+		for j in columns:
 			var corners := []
-			for item in [[i,z0],[i+1,z0],[i+1,z1],[i,z1]]:
-				var p: Vector2 = profile[item[0]]
+			for item in [[i,j],[i+1,j],[i+1,j+1],[i,j+1]]:
+				var u: float = 4.0*item[0]/rows
+				var z: float = -3.7+7.4*item[1]/columns
+				var at: Array = fine.call(u)
 				# The cord sags between its fixings.
-				var slack: float = .10*sin(PI*item[0]/4.)*sin(PI*(item[1]+3.7)/7.4)
-				corners.append([Vector3(x+side*(p.x+slack),p.y-slack*.5,item[1]),Vector2(item[1],run[item[0]])])
+				var slack: float = .10*sin(PI*u/4.)*sin(PI*(z+3.7)/7.4)
+				# Pegged down behind, but not tightly.
+				var loose: float = maxf(pow(sin(PI*clampf(u/4.,0,1)),.55),smoothstep(3.0,4.0,u)*.55)*lerpf(.25,1.0,smoothstep(0.0,.9,3.7-absf(z)))
+				corners.append([Vector3(x+side*(at[0].x+slack),at[0].y-slack*.5,z),Vector2(z,at[1]),loose])
 			for n in [0,1,2,0,2,3]:
+				net.set_color(Color(corners[n][2],0,0))
 				net.set_uv(corners[n][1])
 				net.add_vertex(corners[n][0])
 	for s: int in [-1,1]:
-		for i in 4:
-			var a: Vector2 = profile[i]
-			var b: Vector2 = profile[i+1]
-			for p: Vector2 in [Vector2(a.x,0),a,b,Vector2(a.x,0),b,Vector2(b.x,0)]:
-				net.set_uv(p)
-				net.add_vertex(Vector3(x+side*p.x,p.y,s*3.71))
+		for i in 10:
+			for k in 6:
+				var corners := []
+				for item in [[i,k],[i+1,k],[i+1,k+1],[i,k+1]]:
+					var edge: Vector2 = fine.call(4.0*item[0]/10.0)[0]
+					var p := Vector2(edge.x,edge.y*item[1]/6.0)
+					corners.append([p,sin(PI*item[1]/6.0)*smoothstep(0.0,.5,edge.x)])
+				for n in [0,1,2,0,2,3]:
+					net.set_color(Color(corners[n][1],0,0))
+					net.set_uv(corners[n][0])
+					net.add_vertex(Vector3(x+side*corners[n][0].x,corners[n][0].y,s*3.71))
 	var node := MeshInstance3D.new()
 	node.name = "Net"
 	node.mesh = net.commit()
@@ -561,17 +585,23 @@ func _contacts() -> void:
 	contact_node.custom_aabb = AABB(Vector3(-70,-1,-50),Vector3(140,3,100))
 	add_child(contact_node)
 
+## The teams have changed ends: the whole ground turns round, with its lights.
+func turn(on: bool) -> void:
+	rotation.y = PI if on else 0.0
+	reset_physics_interpolation()
+
 func _ground_contacts() -> void:
 	if contacts == null or match_node.players.size() < 22 or match_node.ball == null: return
 	var night := .30 if weather >= 3 else .0
+	var here := transform.affine_inverse()
 	for i in 23:
 		var body: Node3D = match_node.players[i] if i<22 else match_node.ball
-		var p := body.position
+		var p: Vector3 = here*body.position
 		var size := .92 if i<22 else .34
 		var lift := maxf(0.,p.y-(0. if i<22 else .11))
 		var strength := (.62 if i<22 else .7)*clampf(1.-lift*.8,0.,1.) if body.visible else 0.
 		if i<22 and body.pelvis:
-			var hip: Vector3 = body.basis*body.pelvis.position
+			var hip: Vector3 = here.basis*(body.basis*body.pelvis.position)
 			p += Vector3(hip.x,0,hip.z)*.7
 			if body.pelvis.position.y<.6: size = 1.5
 		contacts.set_instance_transform(i*4,Transform3D(Basis.from_scale(Vector3(size,1,size)),Vector3(p.x,.008,p.z)))
@@ -747,6 +777,13 @@ func _process(dt: float) -> void:
 	var lens := get_viewport().get_camera_3d()
 	if lens: pitch.follow(lens.global_position,dt)
 	_ground_contacts()
+	var since := strings[2].position.x
+	if since < 6.0 or swinging:
+		swinging = since < 6.0
+		for side in nets:
+			nets[side].set_shader_parameter("hit",strings[0].position)
+			nets[side].set_shader_parameter("pull",strings[1].position)
+			nets[side].set_shader_parameter("age",since)
 
 func _technical_area() -> void:
 	# The player tunnel runs beneath the first five rows of the far stand.

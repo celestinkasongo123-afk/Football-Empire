@@ -28,24 +28,33 @@ func panel(a,side=0):
 	var rows = []
 	var marks = {}
 	var cards = {}
+	var list = []	# places, and before each one who had it earlier
 	for n in 11:
-		var i = side*11+n
-		var row = g.stats[i]
-		g.performance(i)
+		g.performance(side*11+n)
+		if g.stats[side*11+n].has("replaced") and g.stats[side*11+n].replaced.has("profile"): list.append([side*11+n,true])
+		list.append([side*11+n,false])
+	for n in list.size():
+		var i = list[n][0]
+		var off = list[n][1]
+		var row = g.stats[i].replaced if off else g.stats[i]
 		var accuracy = "%d%%"%roundi(100.0*row.completed/row.passes) if row.passes else "–"
-		var face = g.lineup[i] if full else null
-		rows.append([a.matchday.shirt_number(g,i),face,player(a,i),g.lineup[i].position if full else "",row.goals,row.assists,row.saves if n==0 else "",row.shots,row.on_target,accuracy,row.tackles,row.interceptions,"%.2f"%row.xg,"%.2f"%row.xa,"%.1f"%(row.distance/1000.0),row.rating])
-		if g.controlled==i: marks[n] = LIME
+		var face = row.profile if off else g.lineup[i] if full else null
+		var name = face.name if off else player(a,i)
+		if off: name += "   off %d′"%g.stats[i].get("on",row.minutes)
+		elif g.stats[i].has("on"): name += "   on %d′"%g.stats[i].on
+		rows.append([int(face.get("shirt",face.number)) if off else a.matchday.shirt_number(g,i),face,name,face.position if full else "",row.goals,row.assists,row.saves if i%11==0 else "",row.shots,row.on_target,accuracy,row.tackles,row.interceptions,"%.2f"%row.xg,"%.2f"%row.xa,"%.1f"%(row.distance/1000.0),row.rating])
+		if g.controlled==i and not off: marks[n] = LIME
 		if row.yellows or row.reds: cards[n] = Color("ff4c40") if row.reds else Color("ffd21f")
 	var columns = [{"title":"#","w":58,"align":1,"tone":SOFT},{"kind":"face","w":70},{"title":"PLAYER","w":376},{"title":"ROLE","w":84,"align":1,"tone":LIME}]
 	for item in [["GOALS",92],["ASSISTS",98],["SAVES",76],["SHOTS",92],["ON",74],["PASS",96],["TACKLES",104],["INT",76],["xG",92],["xA",92],["KM",84]]:
 		columns.append({"title":item[0],"w":item[1],"align":1})
 	columns.append({"title":"RATING","w":134,"align":1,"kind":"score"})
 	a.panel(94,214,1732,734,a.home_name+"  %d – %d  "%[g.home,g.away]+a.rival,a.matchday.competition(a).capitalize())
-	var grid = a.table(110,266,1698,columns,rows,57,marks)
+	var high = mini(57,640/rows.size())	# more rows when there were changes
+	var grid = a.table(110,266,1698,columns,rows,high,marks)
 	grid.kit = kit
 	a.paint(110,304,640,640,func(s):
-		for n in cards: s.draw_rect(Rect2(588,n*57+14,17,25),cards[n]))
+		for n in cards: s.draw_rect(Rect2(588,n*high+high*.25,17,mini(25,high-20)),cards[n]))
 	a.home.footer(a,"",false,[["A","Select"],["LB+RB","Switch tab"],["B","Back"]])
 
 const EVENTS = {"goal":["Goal","ball"],"own_goal":["Own goal","ball"],"yellow":["Yellow card",""],"red":["Red card",""],"injury":["Injury","heart"],"substitution":["Substitution","swap"]}

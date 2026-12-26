@@ -20,6 +20,7 @@ var flags: Array[Node3D] = []
 var beat := 0
 var walkers := {}	# sent off, on the way to the tunnel -> speed
 var view := {}	# camera for the moment of a card
+var lent := -1	# the assistant who holds the board at a substitution
 var rng := RandomNumberGenerator.new()
 
 func _init(game) -> void:
@@ -200,8 +201,8 @@ func tick(dt: float) -> void:
 	if not people[0].visible: return
 	if showing(): _card(dt)
 	_referee(dt)
-	for k in [1,2]: _assistant(k,dt)
-	for k in 3: _arms(k,dt)
+	for k in [1,2]: if k != lent: _assistant(k,dt)
+	for k in 3: if k != lent: _arms(k,dt)
 
 func _referee(dt: float) -> void:
 	var here: Vector3 = people[0].position
@@ -395,11 +396,12 @@ func _leave(dt: float) -> void:
 		if not is_instance_valid(p) or not p.visible:
 			walkers.erase(i)
 			continue
-		var goal := Vector3(0,0,-38.0)
+		var s := -1.0 if g.turned else 1.0	# the tunnel has turned round as well
+		var goal := Vector3(0,0,-38.0*s)
 		var gap: Vector3 = goal-p.position
 		gap.y = 0
 		walkers[i] = move_toward(walkers[i],1.9,dt*1.6)
-		if gap.length() < .8 or p.position.z < -36.6:
+		if gap.length() < .8 or p.position.z*s < -36.6:
 			p.visible = false
 			walkers.erase(i)
 			continue

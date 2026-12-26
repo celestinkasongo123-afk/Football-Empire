@@ -26,13 +26,17 @@ const GUIDE = [
 	["High ball or cross, held for far","L","X"],
 	["Low cross","Shift + L","RB + X"],
 	["Lofted through ball","Q + L","LB + X"],
-	["Shoot / tell a teammate to shoot","K","B"],
-	["Power shot","Shift + K","RB + B"],
-	["Finesse shot","Ctrl + K","LT + B"],
-	["Chip","Q + K","LB + B"],
-	["Slide tackle","L","X"],
 	["Shield or jockey","Ctrl","LT"],
 	["Trick / second man on the ball","E","RT"],
+	["Shoot / tell a teammate to shoot","K","B"],
+	["Hit it clean: again on contact","K + K","B + B"],
+	["Fake shot: call it off","K + J","B + A"],
+	["Power shot","Shift + K","RB + B"],
+	["Finesse shot","Ctrl + K","LT + B"],
+	["Low hard shot","Shift + Ctrl + K","RB + LT + B"],
+	["Chip","Q + K","LB + B"],
+	["First touch into space","Shift + W A S D","RB + Left stick"],
+	["Slide tackle","L","X"],
 	["Send a teammate / switch player","Q","LB"],
 	["Change camera / Pause","C   /   Esc","View   /   Start"]
 ]
@@ -336,7 +340,10 @@ func guide(back,hands=null):
 	header("Controls    /    "+("Goalkeeper" if hands else "Keyboard and controller"))
 	for half in 2:
 		var x = 94+half*874
-		var rows = (GUIDE_HANDS if hands else GUIDE).slice(half*9,half*9+9)
+		var all = GUIDE_HANDS if hands else GUIDE
+		var many = ceili(all.size()/2.0)
+		var rows = all.slice(half*many,half*many+many)
+		var high = 630.0/many
 		panel(x,214,858,698)
 		paint(x,214,858,698,func(s):
 			Style.text(s,["WITHOUT THE BALL","WITH THE BALL AND MORE"][half] if hands else "ACTION",Rect2(30,16,300,34),22,Style.MUTE)
@@ -344,11 +351,11 @@ func guide(back,hands=null):
 			Style.text(s,"CONTROLLER",Rect2(640,16,190,34),22,Style.MUTE)
 			s.draw_rect(Rect2(24,54,810,2),Color(Style.LINE,.35))
 			for i in rows.size():
-				var y = 60+i*70
-				if i%2==0: s.draw_rect(Rect2(18,y,822,67),Color("ffffff0c"))
-				Style.text(s,rows[i][0],Rect2(30,y,292,67),28,PAPER)
-				_combo(s,rows[i][1],Vector2(330,y+15),true)
-				_combo(s,rows[i][2],Vector2(640,y+15)))
+				var y = 60+i*high
+				if i%2==0: s.draw_rect(Rect2(18,y,822,high-3),Color("ffffff0c"))
+				Style.text(s,rows[i][0],Rect2(30,y,292,high-3),28 if many<10 else 25,PAPER)
+				_combo(s,rows[i][1],Vector2(330,y+(high-40)*.5),true)
+				_combo(s,rows[i][2],Vector2(640,y+(high-40)*.5)))
 	button("Back",930,back,94,330,72)
 	button("Outfield players" if hands else "Goalkeeper",930,guide.bind(back,not hands),1406,420,72)
 
@@ -576,6 +583,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		else:
 			# Youth sides copy the first team.
 			for side in 2: game.set_style(side,style_of(match_ids[side]))
+	_benches(mode,fixture,trial or national or academy or young or goodbye or drill)
 	add_child(game)
 	options.apply(self)
 	if trial:
@@ -638,6 +646,15 @@ func start_game(mode,show_intro=false,fixture={}):
 	if show_intro and drill: drills_ui.intro(self)
 	elif show_intro: matchday.arrive(self)
 	else: hud()
+
+## Who sits on the benches. Matches of youth and national teams are played by eleven.
+func _benches(mode,fixture,none):
+	if none or fixture.has("free") or game.lineup.size()!=22: return
+	if mode=="quick":
+		for side in 2: game.changes.bench(side,selection.opening(match_ids[side]).players,true)
+		return
+	game.changes.bench(0,career.Medical.arranged(career,career.club_id),mode=="player")
+	game.changes.bench(1,career.Medical.arranged(career,career.opponent_id()) if fixture.is_empty() else fixture.get("roster",[]),true)
 
 func drill_results(_completed,_scored):
 	drills_ui.finish(self)

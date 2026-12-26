@@ -51,6 +51,8 @@ var _reel_mask := PackedInt32Array()
 var _passes: Array = []
 var _pass := 0
 var _goal := 1.0
+var _turned := false	# whether the ends had been changed when this was recorded
+var _live_turned := false
 
 func cycle(game) -> void:
 	if not _live.is_empty():
@@ -106,6 +108,13 @@ func _frame(game, dt: float) -> void:
 	_lead = _lead.lerp(rush.slide(Vector3.UP).limit_length(4.2),1.0-exp(-2.2*dt))
 	var near_goal := smoothstep(30.0,44.0,absf(ball.x))*smoothstep(26.0,12.0,absf(ball.z))
 	var name: String = game.gloves.picture(game.camera_name) if "gloves" in game else game.camera_name
+	# In the second half the television stays where it was while the pitch turns round.
+	var half := Vector3(-1,1,-1) if "turned" in game and game.turned and name not in ["Chase","Pro",KEEPER] else Vector3.ONE
+	player *= half
+	ball *= half
+	gap *= half
+	focus *= half
+	var lead := _lead*half
 	match name:
 		KEEPER:
 			# Over the bar and past the goalkeeper up the pitch. The lens gets longer when the
@@ -127,7 +136,7 @@ func _frame(game, dt: float) -> void:
 			response = 10
 		"Tele":
 			# Long lens from the main stand. Compensate for the near touchline.
-			focus += _lead
+			focus += lead
 			location = Vector3(focus.x * 0.79, 14.5 + spread * 0.55, 42)
 			fov = clampf(34.0 - focus.z * 0.38 + spread * 0.4, 25, 60)
 			if focus.z > 0:
@@ -136,7 +145,7 @@ func _frame(game, dt: float) -> void:
 		"Dynamic":
 			# Track possession closely, pulling wider on a quick break.
 			var pace: float = minf(1, game.flight.length() / 25)
-			focus += game.flight.slide(Vector3.UP).limit_length(22) * 0.09
+			focus += game.flight.slide(Vector3.UP).limit_length(22) * 0.09 * half
 			location = Vector3(focus.x * 0.88, 7.4 + pace * 3.2 + spread * 0.6, minf(41, focus.z + 17))
 			fov = 45 + pace * 5 + minf(17, spread)
 			response = 8.5
@@ -146,12 +155,12 @@ func _frame(game, dt: float) -> void:
 			fov = 54
 			response = 3.5
 		_:
-			focus += _lead
+			focus += lead
 			location = Vector3(focus.x * 0.88, 12.4 + spread * 0.6, minf(42, focus.z + 25.5))
 			fov = 38 + minf(20, spread * 0.65)-near_goal*3.5
 	if name not in ["Chase", "Pro", KEEPER]:
 		if hold > 0:
-			var shift := (anchor - focus) * hold
+			var shift := (anchor*half - focus) * hold
 			focus += shift
 			location += shift * Vector3(.8, 0, .55)
 		# Back the virtual operator away as needed so a long pass doesn't
@@ -160,12 +169,14 @@ func _frame(game, dt: float) -> void:
 		var basis := Basis.looking_at(direction)
 		var slope := tan(deg_to_rad(fov / zoom) * 0.5)
 		var pull := 0.0
-		for point: Vector3 in [player, game.cursor.position, ball]:
+		for point: Vector3 in [player, game.cursor.position*half, ball]:
 			var offset := (point - location) * basis
 			var vertical := absf(offset.y) / 0.81
 			var horizontal := absf(offset.x) * (9.0 / 16) / 0.88
 			pull = maxf(pull, maxf(vertical, horizontal) / slope + offset.z)
 		location -= direction * pull
+		location *= half
+		focus *= half
 	var cut: bool = _last != name or dt > 0.25 or view.position.distance_to(location) > 17
 	if cut:
 		view.position = location
@@ -186,15 +197,22 @@ func _frame(game, dt: float) -> void:
 	_last = name
 
 var _cloth := 1.0
+var _cloth_side := -1
 
 ## The net and the crossbar between this camera and the pitch are hardly there.
 func _thin(game, much: float) -> void:
-	if is_equal_approx(_cloth,much): return
-	_cloth = much
+	var own := 1 if "turned" in game and game.turned else -1	# which goal of the ground it is
+	if is_equal_approx(_cloth,much) and own == _cloth_side: return
 	var ground: Node = game.get_child(0)
-	if "nets" in ground and ground.nets.has(-1): ground.nets[-1].set_shader_parameter("fade",much)
-	if "bars" in ground and ground.bars.has(-1):
-		var paint: StandardMaterial3D = ground.bars[-1]
+	if own != _cloth_side: _fade(ground,_cloth_side,1.0)
+	_cloth = much
+	_cloth_side = own
+	_fade(ground,own,much)
+
+func _fade(ground: Node, side: int, much: float) -> void:
+	if "nets" in ground and ground.nets.has(side): ground.nets[side].set_shader_parameter("fade",much)
+	if "bars" in ground and ground.bars.has(side):
+		var paint: StandardMaterial3D = ground.bars[side]
 		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if much < 1 else BaseMaterial3D.TRANSPARENCY_DISABLED
 		paint.albedo_color.a = .26 if much < 1 else 1.0
 
@@ -230,13 +248,22 @@ func _valid() -> bool:
 			return false
 	return not _parts.is_empty()
 
+## Somebody else stands in a place now, so what was recorded is of no use any more.
+func forget() -> void: _parts = []
+
 func _record(game) -> void:
+	if "turned" in game and game.turned != _turned:
+		_turned = game.turned
+		_frames.clear()
+		_visibility.clear()
+		_head = 0
 	# Rebuilding a shirt/rig for a substitution invalidates prior joint IDs.
 	if not _valid():
 		_parts = [game.ball]
 		if game.ball.get_child_count(): _parts.append(game.ball.get_child(0))
 		for player in game.players+game.officials.people:
 			_pivots(player)
+		if "strings" in game.get_child(0): _parts.append_array(game.get_child(0).strings)
 		_frames.clear()
 		_visibility.clear()
 		_head = 0
@@ -253,7 +280,7 @@ func _record(game) -> void:
 func clip(seconds: float) -> Dictionary:
 	if not _valid() or _frames.size() < 2: return {}
 	var count := mini(_frames.size(), roundi(seconds * SAMPLE_RATE) + 1)
-	var out := {"frames": [], "mask": PackedInt32Array(), "parts": _parts}
+	var out := {"frames": [], "mask": PackedInt32Array(), "parts": _parts, "turned": _turned}
 	for i in count:
 		var at := (_head + _frames.size() - count + i) % _frames.size()
 		out.frames.append(_frames[at])
@@ -275,6 +302,10 @@ func start_replay(game, reel := {}, passes := []) -> bool:
 	_passes = passes.duplicate() if passes.size() else [[0, 0, _reel.size() - 1, 0.0]]
 	_pass = 0
 	_goal = signf(_reel.back()[0].origin.x)
+	if "turned" in game:
+		# Scenes from before half-time are shown the way they were.
+		_live_turned = game.turned
+		_turn(game,reel.get("turned",game.turned))
 	_live = _pose()
 	_live_mask = _visible_mask(game)
 	_live_view = game.view.transform
@@ -332,19 +363,27 @@ func playback(game, delta: float) -> bool:
 	_replay_view(game)
 	return _elapsed < last or _pass < _passes.size() - 1
 
+func _turn(game, on: bool) -> void:
+	if game.turned == on: return
+	game.turned = on
+	for node in game.get_children(): if node.has_method("turn"): node.turn(on)
+
 func _replay_view(game) -> void:
 	var view: Camera3D = game.view
 	_apply_mask(game, _reel_mask[floori(_elapsed)])
 	# Frame the duel rather than the bare ball: everyone near it pulls the
 	# focus, weighted by distance so the picture never jumps between players.
-	var ball: Vector3 = game.ball.position
+	var half := Vector3(-1,1,-1) if "turned" in game and game.turned else Vector3.ONE
+	var goal_side := _goal*half.x
+	var ball: Vector3 = game.ball.position*half
 	var focus := Vector3(ball.x, maxf(ball.y, .85), ball.z)
 	var total := 1.0
 	for player: Node3D in game.players:
 		if player.visible:
-			var gap: float = Vector2(player.position.x - ball.x, player.position.z - ball.z).length()
+			var there: Vector3 = player.position*half
+			var gap: float = Vector2(there.x - ball.x, there.z - ball.z).length()
 			var weight := exp(-gap * gap / 14.0) * 1.4
-			focus += (player.position + Vector3.UP * 1.02) * weight
+			focus += (there + Vector3.UP * 1.02) * weight
 			total += weight
 	focus /= total
 	var company := minf(1, (total - 1) / 1.4)
@@ -360,17 +399,17 @@ func _replay_view(game) -> void:
 		3:
 			# Behind the goal, low and to one side: the shot comes at the lens.
 			var side := -1.0 if ball.z > 0.4 else 1.0
-			focus = Vector3(lerpf(ball.x, _goal*46.0, .35), maxf(.9, ball.y*.6+.5), ball.z*.8)
-			offset = Vector3(_goal*58.6, 2.5, side*4.6) - focus
+			focus = Vector3(lerpf(ball.x, goal_side*46.0, .35), maxf(.9, ball.y*.6+.5), ball.z*.8)
+			offset = Vector3(goal_side*58.6, 2.5, side*4.6) - focus
 		4:
 			# Level with the edge of the area, from the main stand.
-			focus = Vector3(lerpf(ball.x, _goal*47.0, .45), maxf(1.0, ball.y*.7), ball.z*.75)
-			offset = Vector3(_goal*37.0, 5.2, 33.0) - focus
+			focus = Vector3(lerpf(ball.x, goal_side*47.0, .45), maxf(1.0, ball.y*.7), ball.z*.75)
+			offset = Vector3(goal_side*37.0, 5.2, 33.0) - focus
 		_:
 			offset = Vector3(-5, 19, 24)
-	view.position = (focus + offset).clamp(Vector3(-59, 0, -39), Vector3(59, 50, 39))
+	view.position = (focus + offset).clamp(Vector3(-59, 0, -39), Vector3(59, 50, 39))*half
 	view.fov = [36, 38, 42, 42, 23][_angle] / zoom
-	view.look_at(focus)
+	view.look_at(focus*half)
 	# Nobody walks through the lens.
 	for player: Node3D in game.players+game.officials.people:
 		if player.visible and view.position.distance_to(player.position + Vector3.UP) < 3.4:
@@ -384,6 +423,7 @@ func stop_replay(game) -> void:
 	for player in game.players+game.officials.people:
 		player.follow()
 	_apply_mask(game, _live_mask)
+	if "turned" in game: _turn(game,_live_turned)
 	game.view.transform = _live_view
 	game.view.fov = _live_fov
 	game.cursor.visible = _live_cursor

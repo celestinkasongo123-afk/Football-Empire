@@ -55,15 +55,18 @@ func begin(what: String, side: int, place: Vector3, who := -1) -> void:
 func tick(dt: float) -> bool:
 	if kind == "": return false
 	age += dt
-	if age < 1.0 or g.officials.showing(): g.lost_seconds += dt
+	if age < 1.0 or g.officials.showing() or g.changes.showing(): g.lost_seconds += dt
+	if not g.changes.showing() and age > .35: g.changes.start()
 	_roll(dt)
 	for i in 22:
-		if g.stats[i].reds: continue
+		if g.stats[i].reds or g.changes.takes(i): continue
 		if i == taker: _fetch(dt)
 		else: g.move_player(i,dt)
 	g.part_bodies()
 	g.show_ball(dt)
 	g.update_camera(dt)
+	if g.changes.play(dt): return true
+	if kind == "": return true
 	g.cursor.visible = g.officials.view.is_empty()
 	if g.officials.showing():
 		if age > .7: for key in ["pass_ball","shoot","lob","tackle"]: if Input.is_action_just_pressed(key): g.officials.hurry()

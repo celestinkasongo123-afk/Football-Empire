@@ -262,6 +262,11 @@ Voices of 0.17.0, replaced in 0.18.0:
 - Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
 - Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.
 
+## 0.37.0 defending, changes and nets
+
+- No new pictures, sounds or recordings. The net, the board and the panel are drawn in code. The lines that announce a substitution had been recorded before.
+- How a defence stands (one back line, seven to nine players between ball and goal, about 35 metres from the last defender to the first striker) was set from general knowledge of football and compared with measurements in the game.
+
 ## 0.36.0 goalkeeper career
 
 - Five drills, nine interview questions, ten moments, training diaries, feed posts and news lines were written for this game. No real person is quoted.

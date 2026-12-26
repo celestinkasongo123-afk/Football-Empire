@@ -1,10 +1,12 @@
-# Football Empire 0.36.0
+# Football Empire 0.37.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
-**On the pitch** — Players have weight now, and their steps come from recordings of real people. Tackle when the opponent touches the ball a little too far (Space or Y), slide to stop somebody who is getting away (L or X), and jump up again. Hold Shoot for more power. Press Pass or Shoot before the ball reaches you to play it first time. Skill with a direction is a trick: ahead a step-over or a spin, sideways a roll, back a drag, and at full speed a long touch into the space.
+**On the pitch** — Players have weight now, and their steps come from recordings of real people. Tackle when the opponent touches the ball a little too far (Space or Y), slide to stop somebody who is getting away (L or X), and jump up again. Hold Shoot for more power, press it again as the foot meets the ball to hit it clean, or press Pass to call the shot off and leave a defender behind. Point somewhere as a pass arrives and your first touch goes there, far into the space with Sprint. Press Pass or Shoot before the ball reaches you to play it first time. Skill with a direction is a trick: ahead a step-over or a spin, sideways a roll, back a drag, and at full speed a long touch into the space.
 
 **In goal** — Choose GK as position and the career is yours between the posts. Hold a direction and press K or B to dive, Space or Y to run out and to catch a cross, L or X to punch it. J or A rolls the ball out, L kicks it. Ctrl or LT keeps you on the right line, Q or LB moves your defence. Press Space or Y while the ball is far away to skip ahead. Settings → Matchday → Goalkeeper help makes it easier or harder. Practise on the Training ground, which has five drills for goalkeepers.
+
+**Half-time and changes** — The teams change ends after the break, so your team attacks to the left on the screen. Settings → Matchday → Change ends switches it off. From about the hour tired players come off and fresh ones run on. Any button skips the scene.
 
 **Referee and high balls** — A referee and two assistants are on the pitch. They show cards, let play go on when it helps the fouled side, and raise the flag. High balls are won in the air: press Shoot, Pass or Lofted pass just as the ball comes down to head it at goal, to a team mate or on for a runner. Hold Pass to find somebody further away. The pale arrow shows who you get with the switch button.
 

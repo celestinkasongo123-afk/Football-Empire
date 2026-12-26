@@ -160,6 +160,7 @@ func _settle(dt: float) -> void:
 		if players[i].has_method("locomotion"): players[i].locomotion(false,false)
 		players[i].animate(velocity[i].length(),dt,false)
 		senses(i)
+	netting.tick(dt)
 	if netted: into_net(dt)
 	elif possession < 0:
 		flight.y -= 9.81*dt
