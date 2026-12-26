@@ -275,6 +275,8 @@
 0 {p}. Back to face the old club. That's always awkward.
 [star.captain]
 0 {p}. Leading them out.
+0 {p}. Wearing the armband these days.
+0 And leading them out is {p}.
 [star.milestone]
 0 {p}. One goal away from a big number.
 [star.co]
@@ -476,6 +478,8 @@
 2 Shot!
 2 Here it comes!
 2 {p!}
+2 Shoots!
+2 Hits it!
 [shot.long]
 2 From distance!
 1 Oh, he's going for it.
@@ -486,11 +490,10 @@
 2 {p!} He's in!
 [save]
 1 Saved.
-1 Down he goes, and he's got it.
 1 Good save.
 1 Kept out!
-1 Oh, well held.
 1 And the keeper's there.
+1 Good stop.
 [save.big]
 2 Oh, unbelievable save!
 2 He's got a hand to it! How?
@@ -504,7 +507,8 @@
 0 Straight at him.
 0 Easy enough.
 0 The keeper won't mind those.
-0 That's a back pass, really.
+0 Keeper has it.
+0 Takes the sting out of it.
 [save.co]
 0 He's made himself massive there.
 0 Lovely hands. I'd let him hold the baby.
@@ -523,6 +527,8 @@
 0 Nowhere near.
 0 No. Not today.
 1 Oh, so close!
+0 Off target.
+1 Not far away!
 [miss.over]
 1 Over the top!
 0 Got underneath it.
@@ -576,7 +582,6 @@
 1 {p}. Oh, that is beautiful.
 [run]
 0 {p}. Still going.
-0 {p}. Nobody's come to him.
 1 Go on, then. Keep going!
 [box]
 1 Into the box...
@@ -587,6 +592,8 @@
 0 Won it back.
 0 {p}. Strong.
 0 {p}. Read it all the way.
+0 Well won.
+0 Takes it off him.
 [tackle.slide]
 1 Oh, what a tackle!
 1 Slides in... and he's got it all!
@@ -595,23 +602,15 @@
 0 Ah, that's loose.
 0 Given away.
 0 No, no. Straight to him.
+0 Cut out.
+0 Picked off.
 [tackle.co]
 0 Perfect. Absolutely perfect. I need a minute.
 0 They'll cheer that as loud as a goal in here. And they should.
 [touch]
 0 {p}.
-0 {p}.
-0 {p}.
-0 {p}.
-0 {p}.
-0 {p}. Nice touch.
-0 {p}. Has a look.
-0 {p}. Takes his time.
-0 {p}. Turns.
-0 {p}. Plenty of room.
 [pass2]
 0 {p}. {q}.
-0 {p}. And {q}.
 [spell]
 0 They're just keeping it. No rush at all.
 0 {c}. All of the ball at the moment.
@@ -632,6 +631,9 @@
 0 And the referee's seen it.
 0 No complaints, I don't think.
 0 {p}. Bit late.
+0 Free kick.
+0 That's a foul.
+0 Brought down.
 [foul.co]
 0 That's not nasty. It's just slow. I know slow.
 0 He's gone right through him.
@@ -691,6 +693,8 @@
 [clear]
 0 Headed clear.
 1 Away! Get it away!
+0 Cleared.
+0 Up and away.
 [corner]
 0 Corner.
 0 It's behind. Corner.
@@ -813,9 +817,6 @@
 [replay.goal]
 0 Let's enjoy that one more time.
 0 Oh, go on. One more look.
-[star.captain]
-0 {p}. Wearing the armband these days.
-0 And leading them out is {p}.
 [star.loved]
 0 {p}. There's a banner with that name on it in here.
 0 {p}. They were singing that name before the warm-up was over.
@@ -894,3 +895,193 @@
 0 Only one award is left. The envelope, please.
 [gala.photo]
 0 And now over there, please. The photographers are waiting.
+[tail.touch]
+0 Nice touch.
+0 Lovely control.
+0 Kills it dead.
+[tail.look]
+0 Has a look.
+0 Takes his time.
+0 Looking for options.
+0 Head up.
+[tail.turn]
+0 Turns.
+0 Turns well.
+0 Spins away.
+[tail.room]
+0 Plenty of room.
+0 Nobody's come to him.
+0 All the time in the world.
+0 They've stood off him.
+[tail.pressed]
+0 Under pressure.
+0 Not much room there.
+0 Closed down quickly.
+[edge]
+1 On the edge of the box.
+1 Room for a shot here!
+1 Can he get it away?
+[alone]
+2 He's through!
+2 He's in behind!
+2 One on one!
+2 Only the keeper to beat!
+[onetwo]
+1 One-two!
+1 Gets it back!
+1 Lovely give and go.
+[cutback]
+1 Cuts it back!
+1 Pulls it back...
+[switch]
+0 Switches it.
+0 Out to the other side.
+0 Nice switch of play.
+[long]
+0 Goes long.
+0 Long ball forward.
+0 Up and over.
+[header.won]
+0 Wins the header.
+0 Good in the air.
+0 Gets up well.
+[flick]
+0 Flicked on.
+1 Lovely little flick.
+[header.dive]
+2 A diving header!
+[high]
+1 They've won it high up!
+1 Oh, he's given it away!
+[counter]
+1 Here's the counter!
+1 They've got room to run into!
+1 This is quick!
+[loose]
+1 It's loose!
+1 Can they clear it?
+1 Still not clear!
+[back]
+0 Back to the keeper.
+0 They start again.
+0 Back they go.
+[advantage]
+0 Advantage played.
+0 Play on, says the referee.
+0 The referee lets it go.
+[advantage.back]
+0 And now he brings it back.
+0 No advantage. It's a free kick.
+[taker]
+0 {p}. To take it.
+0 {p}. Over the ball.
+[corner.again]
+0 Another corner.
+0 And another one.
+[goalkick]
+0 Goal kick.
+[foul.booked.co]
+0 He's already on a yellow. He has to be careful now.
+0 One more of those and he's having an early shower.
+[yellow.second]
+2 That's a second yellow! He's off!
+[save.held]
+1 Down he goes, and he's got it.
+1 Oh, well held.
+0 Good hands.
+[save.away]
+1 Pushed away!
+1 Beaten away!
+1 Kept out!
+[save.behind]
+1 Turned behind!
+1 Round the post!
+[save.low.co]
+0 Strong hand. Down low, that's the hardest one to get to.
+0 He got down so quickly there.
+[save.high.co]
+0 Full stretch. You can't ask for more than that.
+0 That was going in. All day long.
+[save.close.co]
+0 He made himself big, and that's what won it.
+0 Off his line early. That's the difference.
+[miss.over.co]
+0 He's got right under it. You have to get over the ball.
+0 Leaning back, and that only ever goes one way.
+[miss.wide.co]
+0 He's opened his body up too much there.
+0 Good idea, that. The finish let him down.
+[miss.long.co]
+0 Too far out for me. There was a pass on.
+0 I don't mind that. If you don't shoot, you don't score.
+[miss.header.co]
+0 Did well to get up there. Just couldn't keep it down.
+0 You want to head that down. Always down.
+[goal.who]
+1 {p}. With the goal.
+1 And it's {p}.
+[goal.second.co]
+0 Two for him today. And he wants the third. You can see it.
+[goal.tap.co]
+0 Right place, right time. You can't coach that.
+0 Nobody's picked him up. You can't leave a man alone in there.
+[goal.solo.co]
+0 Nobody got near him. Somebody has to put a foot in.
+0 He just kept going, and nobody wanted to commit.
+[goal.counter.co]
+0 Win it, two passes, and they're gone. That's how you counter.
+[goal.cross.co]
+0 What a delivery, though. You just have to be there.
+[goal.volley.co]
+1 The technique on that! You try hitting one of those!
+[better]
+0 {c}. By far the better side at the moment.
+0 {c}. Having the best of this.
+[even]
+0 Not much between them so far.
+0 It's been a cagey start.
+[open]
+1 It's end to end, this.
+1 This is some game of football.
+[pressure]
+1 They're camped in there now.
+1 They just can't get out.
+1 Wave after wave, this.
+[hold]
+0 {c}. Still in front.
+0 As it stands, that one goal is the difference.
+[chasing]
+1 {c}. Running out of time.
+1 {c}. They need something, and they need it soon.
+[time.half]
+0 Half an hour played.
+0 Thirty minutes gone.
+[time.hour]
+0 An hour gone.
+0 We've played an hour.
+[late.lead.co]
+0 Keep the ball. Take it for a walk to the corner flag.
+0 Now it's all about game management.
+[late.behind.co]
+0 They need bodies forward now. Nothing to lose.
+0 Get it in the box. Just get it in there.
+[tactic.wide.co]
+0 They're getting so much joy out wide.
+[tactic.long.co]
+0 They're going long a lot. It isn't pretty, but it keeps you honest.
+[tactic.line.co]
+0 That's a high line. One good ball over the top and they're in trouble.
+[tactic.sit.co]
+0 They're happy to sit in and wait for the break.
+[tactic.short.co]
+0 Everybody wants the ball in this team. Little triangles, all over the pitch.
+[tactic.keeper.co]
+0 If it wasn't for the goalkeeper, this could be a lot more.
+[tactic.waste.co]
+0 They're making the chances. Now somebody has to finish one.
+[tactic.shy.co]
+0 Not one shot on target yet. That tells you everything.
+[star.quiet]
+0 {p}. Not seen much of the ball yet.
+[star.bright]
+1 {p}. Having a wonderful game.

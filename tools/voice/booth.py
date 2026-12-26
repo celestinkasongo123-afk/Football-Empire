@@ -35,3 +35,15 @@ def seat(x, rate, tone=0, level=0.0):
     n = int(.12 * RATE); e = np.sqrt(np.convolve(x ** 2, np.ones(n) / n, "same")) + 1e-6; ref = np.sqrt((x ** 2).mean()); x = x * np.clip(e / ref, .3, 4) ** -.22
     loud = np.sort(np.abs(x))[-int(len(x) * .5):]; x *= 10 ** ((LEVEL[tone] + level) / 20) / np.sqrt((loud ** 2).mean()) * 1.25
     return (np.tanh(x / .9) * .9).astype(np.float32)
+
+
+def breaths(x):
+    """Pauses inside a clip where somebody can stop, in ms: at least 80 ms of near silence."""
+    n = int(.01 * RATE); e = np.sqrt(np.convolve(x ** 2, np.ones(2 * n) / (2 * n), "same"))[::n]; quiet = e < np.sort(e)[-max(1, len(e) // 4):].mean() * .06
+    out, start = [], None
+    for i, q in enumerate([*quiet, False]):
+        if q and start is None: start = i
+        if not q and start is not None:
+            if i - start >= 8 and start * 10 > 250 and (len(e) - i) * 10 > 250: out.append(start * 10 + 30)
+            start = None
+    return out

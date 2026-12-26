@@ -1,3 +1,17 @@
+# Verification for 0.34.0
+
+Same machine and method as 0.26.0. All 88 suites pass headlessly with isolated saves and no logged errors. The full run found one fault, a goal in a match without names in the line-up. After it was fixed, `match_test`, `commentary` and the other suites that play whole matches were repeated. The suite `commentary` is largely new: who may stop whom, that a sentence ends at a recorded pause, that a conversation waits for an attack to be over, that remarks are dropped when they are no longer true, replays, the score at half-time, and a whole match in which at most seven lines in a hundred are stopped, only by a chance, and none of Cormac's remarks begins during an attack.
+
+Checks beyond the suites:
+
+- Every line of whole matches was logged with its time, what happened around it and whether it was stopped. In 0.33.0 10 of 92 lines a match were stopped, 6 of them with more than 0.6 seconds missing, and the two spoke 67% of the time. Now it is 1 in 353 lines in three matches played from the walk-out to the result, with replays and the page at half-time, and 47 to 54% of the time.
+- A match of 12 minutes has about 350 lines. No sentence of more than four words came twice, apart from a goal of the same player. Short calls do.
+- The game recorded its own sound during matches, and speech recognition listened to every line. Of the longer lines it got back 97%, in 0.33.0 90%, where several ended early. No clip stops while it is loud.
+- All new recordings were checked by speech recognition when they were made.
+- A robot pressed random buttons through about 260 minutes of Player Career without errors.
+
+Not tested: how it sounds to a person, Windows itself, a physical controller, and the speed on the target computer.
+
 # Verification for 0.33.0
 
 Same machine and method as 0.26.0: a cloud machine with four cores and software OpenGL. All 88 suites passed headlessly with isolated saves and no logged errors. After that run three small things changed, the sleeves of the officials, their place when the camera cuts to a set piece, and a rounded number in the diary, and the suites that use them were repeated. New suites: `restarts` with the officials, cards, the walk to the tunnel, advantage in both ways, throw-ins, goal kicks and offside in which nobody moves more than a step at a time, `air` with 44 headed duels, crosses, dives, your buttons and the jump itself, and `craft` with give and go, tricks, cutbacks, switches, the held pass, goalkeepers off their line and the switch button.

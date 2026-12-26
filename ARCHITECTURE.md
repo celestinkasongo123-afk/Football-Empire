@@ -384,6 +384,13 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
 - `registrations.gd::shirts()` takes numbers that nobody may wear.
 
+## 0.34.0 commentary
+
+- `game/desk.gd` decides what is said and when, `game/commentary.gd` owns the voices. The desk listens to `match.moment` and is called every frame. `heat` runs from 0 (play is stopped) to 3 (danger). `_name()` calls players on the ball, `_carrying()` says what can be seen about them, `_lull()` fills quiet spells with a fact, a view or a story.
+- `box.speak(event, data, weight, wait, keep, when)` asks for a line. `when` is a word that `desk.fits()` checks at the moment of speaking: `ball` the player still has it, `side` the team still has it, `rest` no attack is on, `dead`, `set`, `lull`, `air`, `away`. `data.room` is the silence wanted before it, `data.limit` the longest line allowed, `data.energy` lifts a name.
+- Only weights 3 to 5 may stop somebody, see `_goes_first()`. `_wind_up()` looks for the end of the clip or a pause in it. The pauses are the fourth entry of a clip in `data/voice.json`, found by `tools/voice/booth.py::breaths()` when the bank is packed. `settle()` holds a conversation while an attack is on, `hurry()` ends small talk, `replay()` and `replay_over()` frame a replay, `interval()` is the talk at half-time.
+- New moments: `advantage`, `advantage.back`, `card` when it is shown, `block`, `aerial`, `flick`, `onetwo`, `cutback`.
+
 ## 0.33.0 officials, high balls, restarts and craft
 
 - `game/officials.gd` (`match.officials`) owns three athletes that are not in `players`, so every loop over 22 stays as it is. `tick()` runs at the start of each step, also while play is stopped. It moves them with `pace.gd`, holds their arms through `athlete.arm_pose` and `arm_weight`, shows cards (`show`, `view` for the camera) and walks players off (`walkers`). `showing()` makes the aftermath of a foul wait, but never without a visible referee and never longer than nine seconds. `stand()` places one of them in scenes. Drills answer `staffed()` with false and have none.

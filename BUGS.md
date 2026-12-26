@@ -1,5 +1,9 @@
-# Known limitations in 0.33.0
+# Known limitations in 0.34.0
 
+- Names, clubs and numbers are recorded one by one, so the melody of a line with a name in it is not that of a sentence spoken in one go.
+- Only about one line in a hundred has to be faded out, but it still happens when no pause is near and a goal falls.
+- The commentators know the two teams, the table situation and this match. They do not know earlier matches of the season or careers of other players.
+- Names of about eight in a hundred first-team players of the big leagues have not been recorded. They are left out.
 - The referee and the assistants never make a mistake and never change a result. There is no video review.
 - Advantage is judged once, by who is nearest to the ball. The three seconds are the same for every foul.
 - Corners, penalties and free kicks near a goal still cut to their own camera.

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.34.0
+
+New rules for the commentators.
+
+They finish what they say
+
+- A sentence is no longer cut off in the middle of a word. If a chance comes up while somebody is speaking, they stop at the end of the line or at the next pause for breath. In a match about one line in a hundred is still faded out, mostly for a goal or the woodwork. Before this it was one in ten.
+- The end of a word is not swallowed any more when the game has to load a recording.
+- The half-time line, the score and a few words about the half are heard while the page between the halves is open. Until now that page silenced them in mid-sentence.
+- After a longer pause the old sentence is not continued in the middle.
+
+They speak when there is something to say
+
+- Rupert calls the play: a name as the ball reaches somebody, few of them in midfield, faster and livelier close to goal. One call for a chance, one for what comes of it.
+- Cormac speaks after something has happened, during replays and in quiet spells, and never into an attack.
+- Conversations need a real lull. If an attack comes in between, the answer waits until the ball is away. The end of a close match has no jokes.
+- They talk about half of the time in place of two thirds.
+- Remarks have to be true at that moment: plenty of room only with nobody near, under pressure only with somebody there, turns only after a turn. They were picked at random before.
+- After a goal: the shout, the crowd, who it was and what it means, then Cormac, then the replay. The score is read at the restart.
+- Cards are called when they are shown, saves by what happens to the ball, corners not twice.
+- Short matches announce ten minutes to go and nothing else.
+
+What they say
+
+- 130 new lines: one against one, one-twos, cutbacks, long balls, switches of play, headers, diving headers, blocks, advantage, won high up the pitch, pressure, and remarks by Cormac that fit the kind of goal, save or miss and the way the teams play.
+- Facts about the match: who is on top, chances without a goal, a player of yours who has seen little of the ball or is having a great day, somebody close to a second yellow card.
+- No sentence comes back within a match, no conversation either, and what was said in the last matches is remembered.
+
 ## 0.33.0
 
 A referee, a game in the air, restarts without a pause, and opponents with ideas.

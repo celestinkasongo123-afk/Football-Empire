@@ -3,12 +3,13 @@
 
     python tools/voice/bake_voice.py CACHE
 
-The bank is a row of Ogg Vorbis streams, each with a few dozen clips.
+The bank is a row of Ogg Vorbis streams, each with a few dozen clips. A clip is [stream, start, length] in ms,
+and a list of the pauses in it if there are any.
 """
 import json, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np, soundfile as sf
-from booth import RATE, seat
+from booth import RATE, breaths, seat
 from script import *
 
 cache = Path(sys.argv[1]); STORED = 18000   # the voices hold next to nothing above 9 kHz
@@ -62,8 +63,8 @@ bank, place, streams = bytearray(), {}, []
 def close(files):
     sound, at = [], 0
     for f in files:
-        x, r = sf.read(cache / f"{f}.flac"); x = (seat(x, r, *how[f]) * 32000).astype("<i2")
-        place[f] = [len(streams), round(at / RATE * 1000), round(len(x) / RATE * 1000)]
+        x, r = sf.read(cache / f"{f}.flac"); x = seat(x, r, *how[f]); stops = breaths(x) if len(x) > 1.2 * RATE else []; x = (x * 32000).astype("<i2")
+        place[f] = [len(streams), round(at / RATE * 1000), round(len(x) / RATE * 1000)] + ([stops] if stops else [])
         sound += [x, GAP]; at += len(x) + len(GAP)
     with tempfile.TemporaryDirectory() as d:
         sf.write(f"{d}/in.wav", np.concatenate(sound), RATE)

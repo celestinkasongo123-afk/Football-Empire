@@ -260,6 +260,11 @@ Voices of 0.17.0, replaced in 0.18.0:
 - Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
 - Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.
 
+## 0.34.0 commentary
+
+- 130 new lines written for this game and spoken by the two synthetic voices of 0.18.0, with the same models and checks (`tools/voice`). Rupert and Cormac are invented. No line is taken from a broadcast or another game.
+- EA Sports FC is the reference for the order of things, as the project owner asked: names on the ball, one call for a chance, analysis afterwards, silence in between. This rests on general knowledge of such games.
+
 ## 0.33.0 officials and headers
 
 - The officials are generated players in plain shirts without crest, maker or sponsor. They have no names and are no real people.

@@ -223,6 +223,7 @@ func _meet(i: int, other: int) -> void:
 		return	# The normal reception judges offside.
 	if other >= 0:
 		g.stats[i].aerials += 1
+		g.moment.emit("aerial",i)
 		_shoulder(i,other)
 	var before: int = g.last_touch
 	g.give(i,g.ground())
@@ -329,6 +330,7 @@ func _flick(i: int, height: float) -> bool:
 		if i == g.controlled: _away(i,true)
 		return i == g.controlled
 	_show(i,"flickon")
+	g.moment.emit("flick",pick)
 	var run: Vector3 = ahead*clampf(4.0+g.velocity[pick].dot(ahead)*.5,4.0,8.0)
 	_send(i,pick,clampf(.65+(g.spot(pick)+run-g.ground()).length()/17.0,.8,1.6),height,run)
 	return true

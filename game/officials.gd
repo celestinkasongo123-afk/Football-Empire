@@ -354,6 +354,7 @@ func _card(dt: float) -> void:
 	_draw_card()
 
 func _draw_card() -> void:
+	g.moment.emit("card",show.who)
 	for c in cards: cards[c].visible = c == show.colours[show.step]
 	g.audio.cue("whistle") if show.step == 0 and show.get("late",false) else null
 

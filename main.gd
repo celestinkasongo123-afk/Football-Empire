@@ -680,7 +680,7 @@ func _process(delta):
 	if page in ["article","photo"]: news_ui.tick(self,delta)
 	if page=="life": life_ui.tick(self,delta)
 	if page=="goodbye": farewell_ui.tick(self,delta)
-	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES
+	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES and not (page=="pause" and game.message=="Half time")
 	if page=="kick":
 		shootout.tick(self,delta)
 		return
@@ -702,6 +702,7 @@ func _process(delta):
 		if game.second_half and game.message=="Half time" and not interval_seen:
 			interval_seen = true
 			pause()
+			game.box.interval()
 			return
 		matchday.tick(self,delta)
 		# The board goes up in the farewell match, when the ball is at somebody's feet.
@@ -1111,6 +1112,7 @@ func stop_replay():
 		return
 	automatic = false
 	since_replay = 0.0
+	game.box.replay_over()
 	hud()
 	hint_time = 0.0
 	# A moment to find your player again before the ball is live.
@@ -1144,8 +1146,7 @@ func show_chance(delta) -> bool:
 	if not game.rig.start_replay(game,shown,passes): return false
 	automatic = true
 	reel_age = 0.0
-	if randf()<.45: game.box.speak("chat:replay" if shown.kind=="goal" else "chat:replay.chance",{},2,.4,3.0)
-	elif shown.kind!="goal" or randf()<.4: game.box.speak("replay.goal" if shown.kind=="goal" else "replay",{},1,.3,2.5)
+	game.box.replay(shown.kind=="goal")
 	game.process_mode = Node.PROCESS_MODE_DISABLED
 	matchday.replay(self,shown)
 	return true

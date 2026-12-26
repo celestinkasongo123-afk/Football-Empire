@@ -1,4 +1,4 @@
-# Football Empire 0.33.0
+# Football Empire 0.34.0
 
 - Movement with weight: momentum, braking and bends for every player, steps from 26,000 moments of recorded people, feet that stay where they stand, and pictures between two steps of the match for fast screens.
 - Kicks with a backswing in eight kinds, shots with power, first-time passes and shots, five tricks, first touches with foot, thigh and chest, and shoulder charges.
@@ -143,6 +143,11 @@
 - 58 recorded clips for kicks, volleys, headers, tackles, slides, trips, hurdles, stumbles, saves, catches, throws, dances and a spin move, next to the library for running.
 - Goalkeepers start their dive before the ball arrives, hold caught balls in their hands and place the ball for goal kicks. Scorers run to the corner.
 - Tricks on E or RT with a direction (0.32.0).
+
+## Commentary (0.34.0)
+
+- Play by play by one voice, analysis by the other, with silence in between. What is said depends on how dangerous the situation is and is checked against the match at the moment it is spoken.
+- Interruptions at pauses for breath, conversations that wait for an attack to be over, a half-time talk on the page between the halves, and remarks during replays that end with the picture.
 
 ## Officials, high balls and restarts (0.33.0)
 

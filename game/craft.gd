@@ -71,6 +71,7 @@ func _first_time(i: int) -> bool:
 	var run := dashes(j)
 	# A runner leaves the marker behind, somebody standing still needs some room.
 	if not run and g.keeper_margin(i,j,false) < -1.0 or not g.lane_open(i,g.spot(j)+g.velocity[j]*.5): return false
+	if run: g.moment.emit("onetwo",j)
 	g.footwork.pass_on(i,j,false,run,false,false,.05)
 	return true
 
@@ -84,6 +85,7 @@ func _return(i: int) -> bool:
 	var to: Vector3 = g.spot(it.by)+g.velocity[it.by]*.8
 	if g.flair.randf() > .10 or not g.lane_open(i,to): return false
 	runs[i/11] = {}
+	g.moment.emit("onetwo",it.by)
 	g.footwork.pass_on(i,it.by,false,true)
 	return true
 
@@ -105,6 +107,7 @@ func _cut_back(i: int) -> bool:
 			best = value
 			pick = j
 	if pick < 0: return false
+	g.moment.emit("cutback",i)
 	g.footwork.pass_on(i,pick,false,false,true)
 	return true
 

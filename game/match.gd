@@ -644,6 +644,7 @@ func give(i: int, point: Vector3):
 			elif target >= 0:
 				stats[i].interceptions += 1
 				if shot_age < 0: moment.emit("intercept",i)
+			elif shot_age >= 0 and i%11 != 0: moment.emit("block",i)
 		elif target >= 0:
 			stats[last_touch].completed += 1
 			# Chest, thigh or foot. On the run a touch in stride is enough.

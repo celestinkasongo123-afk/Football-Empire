@@ -467,6 +467,7 @@ func _play_on(offender: int, victim: int, what: Dictionary, mate: int) -> void:
 	g.flight = way.normalized()*clampf(way.length()*1.5+2.5,4.0,10.0)
 	g.say("Advantage",1.6)
 	g.officials.advantage()
+	g.moment.emit("advantage",victim)
 	g.audio.cue("thud",-4.0)
 
 func _wait_and_see(dt: float) -> bool:
@@ -484,6 +485,7 @@ func _wait_and_see(dt: float) -> bool:
 func recall() -> bool:
 	if pending.is_empty(): return false
 	var it := pending
+	g.moment.emit("advantage.back",it.victim)
 	_stop(it.offender,it.victim,it.what,it.at,true)
 	return true
 
