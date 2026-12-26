@@ -2,6 +2,7 @@ extends RefCounted
 ## Squad screen: the 4–3–3 on a pitch in match slot order, the bench below and
 ## a player panel that turns into a comparison once a card is pinned.
 
+const Keeper = preload("res://career/keeper.gd")
 const Style = preload("res://ui/style.gd")
 const Face = preload("res://ui/face.gd")
 const DEVELOPMENT = preload("res://career/development.gd")
@@ -233,8 +234,8 @@ func _details(s,app):
 	for j in DEVELOPMENT.TRAITS.size():
 		var field = DEVELOPMENT.TRAITS[j]
 		var y = 438+j*48
-		var value = p[field]
-		Style.text(s,field.capitalize(),Rect2(29,y,150,40),27,Style.WHITE)
+		var value = Keeper.shown(p,field)
+		Style.text(s,Keeper.label(p,field),Rect2(29,y,150,40),27,Style.WHITE)
 		Style.meter(s,Rect2(182,y+14,266,13),value/100.0,Style.grade(value))
 		Style.text(s,value,Rect2(456,y,70,40),36,Style.grade(value),true,Style.RIGHT)
 
@@ -253,9 +254,9 @@ func _compare(s,app,left,right):
 	for j in 8:
 		var field = (DEVELOPMENT.TRAITS+["fitness","potential"])[j]
 		var y = 346+j*47
-		var a = left[field]
-		var b = right[field]
+		var a = Keeper.shown(left,field) if j<6 else left[field]
+		var b = Keeper.shown(right,field) if j<6 else right[field]
 		Style.text(s,a,Rect2(24,y,70,38),35,Style.GOLD if a>=b else Style.MUTE,true)
 		Style.text(s,b,Rect2(460,y,70,38),35,Style.LIME if b>=a else Style.MUTE,true,Style.RIGHT)
-		Style.text(s,field.capitalize(),Rect2(152,y-3,250,30),24,Style.WHITE,false,Style.CENTRE)
+		Style.text(s,Keeper.label(left,field) if j<6 else field.capitalize(),Rect2(152,y-3,250,30),24,Style.WHITE,false,Style.CENTRE)
 		Style.duel(s,Rect2(100,y+28,354,8),maxf(a-20,1),maxf(b-20,1),Color(Style.GOLD,1.0 if a>=b else .42),Color(Style.LIME,1.0 if b>=a else .42))

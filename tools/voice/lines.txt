@@ -283,6 +283,27 @@
 0 I like this one. Always wants the ball.
 0 That's the sort of player you'd pay to watch. If they ever let me pay.
 0 Everyone in here knows where the danger is.
+[star.keeper]
+0 {p}. In goal today.
+0 And between the posts, {p}.
+0 Keep an eye on the goalkeeper today. {p}.
+[star.keeper.co]
+0 Loneliest job in football, that. And the best seat in the house.
+0 One mistake and everybody knows your name. I'd never have had the nerve.
+[star.wall]
+1 {p} again!
+1 {p}. They just can't find a way past.
+1 {p}. What a shift this is turning into.
+[star.wall.co]
+0 That's worth a goal, that. Every time.
+0 You start to wonder what they have to do to beat this goalkeeper.
+0 Good goalkeepers make the goal look smaller. Look at it. It's tiny.
+[star.clean]
+0 {p}. Minutes away from a clean sheet.
+0 {p}. Nothing past this goalkeeper so far.
+[star.leaky.co]
+0 You've got to feel for the goalkeeper. That's a long walk to pick the ball out of the net.
+0 Nothing a goalkeeper hates more than that sound. The net, behind you.
 [debut.co]
 0 Ah, my own debut. I threw up in a bucket. It wasn't even our bucket.
 0 Just the simple pass first. Then breathe. That's what I'd say.
@@ -688,6 +709,13 @@
 [claim]
 0 Keeper comes for it. And he's got it.
 0 Good hands.
+[smother]
+2 Out comes the goalkeeper! Got it!
+2 Brave! Right at the feet!
+1 Smothered. That took some courage.
+[fumble]
+2 It's spilled! It's loose!
+1 Oh, that's slipped through the gloves.
 [punch]
 1 Punched away!
 [clear]

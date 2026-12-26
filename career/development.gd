@@ -20,7 +20,7 @@ static func initialize(p: Dictionary, id: int, controlled: bool) -> void:
 static func attributes(p: Dictionary) -> void:
 	var offsets: Array
 	match p.position:
-		"GK": offsets = [-22, -42, -5, -12, 4, -14]
+		"GK": offsets = [-14, 1, -4, 0, 2, 0] if p.get("id",0) == 10 else [-22, -42, -5, -12, 4, -14]	# see keeper.gd
 		"CB", "DM": offsets = [-4, -20, 0, -6, 6, 4]
 		"LB", "RB": offsets = [7, -18, 2, 0, 2, 7]
 		"ST": offsets = [2, 7, -8, 2, -24, -3]
@@ -177,7 +177,7 @@ static func _follow(c, team: int, slot: int, level: float, dice: RandomNumberGen
 			_swap(roster,slot,best)
 			slot = best
 	var place := slot+1
-	var position: String = c.ROLES[slot]
+	var position: String = preload("res://career/keeper.gd").role(c,slot) if own else c.ROLES[slot]
 	var p := {}
 	var shirt = old.get("shirt",null)
 	if slot < 11: p = {"age":dice.randi_range(20,25),"rating":clampi(roundi(level+dice.randf_range(-3,3)),46,90)}
@@ -221,8 +221,8 @@ static func _promote(c, team: int) -> void:
 
 # Choose an outfield job at creation. The saved profile remains at index nine
 # so transfers, shirt changes and legacy saves retain a consistent identity.
-const POSITIONS = ["AM","ST","LW","RW","CM","DM","CB","LB","RB"]
-const SLOTS = [6,9,8,10,7,5,3,1,4]
+const POSITIONS = ["AM","ST","LW","RW","CM","DM","CB","LB","RB","GK"]
+const SLOTS = [6,9,8,10,7,5,3,1,4,0]
 # Where each of the first eleven squad places lines up. Squad order is GK RB LB
 # CB CB DM RW CM ST AM LW. Pitch spots run from left to right in every line.
 const PLACES = [0,4,1,2,3,5,10,7,9,6,8]
@@ -241,6 +241,7 @@ static func role_slot(position: String) -> int:
 static func goal_share(position: String) -> float:
 	match position:
 		"ST": return 1.4
+		"GK": return 0.0
 		"CB","LB","RB": return 0.36
 		"DM": return 0.60
 		"CM": return 0.85

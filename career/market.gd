@@ -48,7 +48,7 @@ static func recruit(c) -> void:
 	for team in c.rosters.size():
 		if team == c.club_id:
 			continue
-		var incumbent: Dictionary = c.rosters[team][9]
+		var incumbent: Dictionary = c.Keeper.incumbent(c,c.rosters[team])
 		var prospect: Dictionary = c.squad()[9]
 		var outlook: float = c.skill + (prospect.potential - c.skill) * 0.3 + (c.form - 6.5) * 2
 		var fit: float = outlook - incumbent.rating + 0.5 * (incumbent.age - prospect.age)
@@ -110,11 +110,14 @@ static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:
 	c.budgets[a] += fee
 	c.budgets[b] -= fee
 	var moving: Dictionary = c.rosters[a][slot]
+	var pro: bool = c.mode=="player" and slot==9 and moving.id==10
+	if pro: c.Keeper.arrive(moving,c.rosters[b])
 	var returning: Dictionary = c.rosters[b][slot]
 	moving.erase("cover_slot")
 	returning.erase("cover_slot")
 	c.rosters[b][slot] = moving
 	c.rosters[a][slot] = returning
+	if pro: c.Keeper.depart(moving,c.rosters[a])
 	c.transfers.append("S%d W%02d   %s → %s   /   %s → %s" % [
 		c.season,c.week,moving.name,c.CLUBS[b],returning.name,c.CLUBS[a]])
 	c.deals.append({"season":c.season, "week":c.week, "from":a, "to":b,

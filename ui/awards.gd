@@ -84,7 +84,7 @@ func _race(a, c):
 			Style.text(s,r.club,Rect2(162,y+32,300,22),18,SOFT)
 			Flag.paint(s,Rect2(476,y+17,36,24),r.nation)
 			Style.text(s,r.position,Rect2(524,y,56,58),23,SOFT,false,Style.CENTRE)
-			for fact in [[r.goals,596,"G"],[r.assists,664,"A"]]:
+			for fact in [[int(r.get("clean",0)),630,"CLEAN"]] if r.position=="GK" else [[r.goals,596,"G"],[r.assists,664,"A"]]:
 				Style.text(s,fact[0],Rect2(fact[1],y+2,60,36),28,WHITE,true,Style.CENTRE)
 				Style.text(s,fact[2],Rect2(fact[1],y+36,60,18),15,Style.MUTE,false,Style.CENTRE)
 			Style.rating(s,Rect2(738,y+12,70,34),"%.1f"%r.rating,Style.score(r.rating),25)
@@ -381,7 +381,7 @@ func _months(a, c):
 			Style.text(s,"%d–%02d"%[2025+m.season,(2026+m.season)%100],Rect2(x+114,y+66,120,24),17,Style.MUTE)
 			Style.text(s,m.name.to_upper(),Rect2(x+114,y+32,300,40),32,LIME if own else WHITE,true)
 			Style.text(s,m.club,Rect2(x+210,y+66,210,24),18,SOFT)
-			Style.text(s,"%d G   %d A"%[m.goals,m.assists],Rect2(x+424,y+18,130,34),25,WHITE,false,Style.CENTRE)
+			Style.text(s,"%d clean"%int(m.get("clean",0)) if m.get("position","")=="GK" else "%d G   %d A"%[m.goals,m.assists],Rect2(x+424,y+18,130,34),25,WHITE,false,Style.CENTRE)
 			Style.rating(s,Rect2(x+452,y+54,74,32),"%.1f"%m.rating,Style.score(m.rating),23)
 			for k in mini(2,m.next.size()): Style.text(s,"%d.  %s, %s"%[k+2,m.next[k][0],m.next[k][1]],Rect2(x+568,y+18+k*32,264,30),18,SOFT))
 	a.follow_faces(card)

@@ -173,6 +173,7 @@ static func sides(c, f: Dictionary) -> Array:
 		if at < 0: at = own.find_custom(func(p): return p.position in preload("res://career/registrations.gd").COVER.get(role,[]) and (p.position == "GK") == (i == 0))
 		if at < 0: at = own.find_custom(func(p): return p.position != "GK")
 		first.append(own.pop_at(maxi(0,at)) if own.size() else side(c,f.home_id)[i])
+	c.Keeper.seat(c,first)
 	first[9] = pro
 	var guests := people(c).filter(func(g): return g.id not in plan(c).away)
 	var held := [10,pro.id]
@@ -211,7 +212,7 @@ static func merit(c) -> float:
 	for y in c.season_log:
 		if y.club != name: continue
 		years += 1
-		sum += 7.0+y.goals*.40+y.assists*.30
+		sum += 7.0+y.goals*.40+y.assists*.30+(int(y.get("clean",0))*.40 if c.Keeper.mine(c) else 0.0)
 	for h in Tour.honours(c): if h.get("club","") == name: sum += 16.0
 	return sum+minf(years,6)*2.0+c.Life.of(c).fans*.20
 
@@ -246,6 +247,7 @@ static func facts(c) -> Dictionary:
 	var titles: int = sum.cups.values().reduce(func(x,y): return x+y,0)
 	var start: int = sum.clubs[0]["from"] if sum.clubs.size() else c.season
 	return {"host":called(c,host(c)),"first":sum.clubs[0].club if sum.clubs.size() else called(c,host(c)),"matches":many.call(sum.apps,"match").replace("matchs","matches"),"goals":many.call(sum.goals,"goal"),
+		"saves":many.call(int(p.get("keeping",{}).get("all",{}).get("saves",0)),"save"),"clean":many.call(int(p.get("keeping",{}).get("all",{}).get("clean",0)),"match").replace("matchs","matches"),
 		"titles":many.call(titles,"title") if titles else "a few medals","seasons":many.call(maxi(1,s.get("goodbye",c.season)-start+1),"season"),"number":str(number(c)),"relative":s.relative,"her":s.relative.to_lower(),
 		"friend":Story.name_of(c,"friend"),"mentor":Story.name_of(c,"mentor"),"kid":Story.name_of(c,"kid"),"rival":Story.name_of(c,"rival"),"clubs":many.call(sum.clubs.size(),"club")}
 
@@ -262,6 +264,8 @@ static func _fits(c, line: Dictionary) -> bool:
 			"home": if Story.summary(c).clubs.size() > 1: return false
 			"goals": if Story.summary(c).goals < 40: return false
 			"few": if Story.summary(c).goals >= 40: return false
+			"hands": if not c.Keeper.mine(c) or int(c.Keeper.book(c).all.get("saves",0)) < 20: return false
+			"field": if c.Keeper.mine(c): return false
 	return true
 
 ## Four or five sentences: the start, whom it is for, and the last words.

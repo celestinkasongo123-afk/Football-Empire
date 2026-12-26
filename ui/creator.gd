@@ -27,6 +27,7 @@ const BODY_ONLY = ["position","age","roll","nation","foot"]
 const PICTURES = {"shade":"head","look":"face","eyes":"eyes","brows":"eyes","lines":"face","neck_ink":"neck","arm_ink":"arms","cut":"head","hair_colour":"head","tips":"head",
 	"recede":"face","beard":"face","beard_colour":"face","headband":"head","boot_tone":"boots","boot_accent":"boots","celebration":"cheer"}
 const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
+const HANDS = ["Longer and more exact kicks","Sharper reflexes on the line","Faster off the line"]
 const HEADBANDS = ["None","White","Black","Club colour","Red"]
 const WRISTS = ["None","White tape","Black tape"]
 # What builds before 0.7.0 show for each newer choice.
@@ -49,6 +50,18 @@ var hint: Label
 var name_draft := ""
 var place_draft := ""
 
+func _in_goal() -> bool: return value.has("position") and Development.POSITIONS[value.position]=="GK"
+
+## A new goalkeeper is tall and wears the one, unless somebody has chosen something else.
+func _moved(id: String):
+	if id!="position" or not fresh: return
+	if _in_goal():
+		if value.shirt==9: value.shirt = 0
+		if value.height_cm==18: value.merge({"height_cm":28,"weight_kg":27},true)
+	else:
+		if value.shirt==0: value.shirt = 9
+		if value.height_cm==28 and value.weight_kg==27: value.merge({"height_cm":18,"weight_kg":18},true)
+
 ## Everything that can be chosen: a list of words, or a range of numbers.
 func options(id: String) -> Array:
 	match id:
@@ -70,7 +83,7 @@ func options(id: String) -> Array:
 		"height_cm": return range(160,207)
 		"weight_kg": return range(55,106)
 		"foot": return ["Right","Left"]
-		"style": return ["Playmaker","Finisher","Sprinter"]
+		"style": return ["Distributor","Shot stopper","Sweeper"] if _in_goal() else ["Playmaker","Finisher","Sprinter"]
 		"celebration": return ["Salute","Wings","Fist pump","Knee slide","Dance","Hip hop"]
 		"shirt": return range(1,100)
 		"print_name": return ["Surname","First name","No name"]
@@ -213,12 +226,14 @@ func choose(id: String):
 		"paint":func(s,i,area,ink,active): _tile(s,id,allowed[i],words[i],area,ink,active,pictured,numbers),
 		"try_on":func(i):
 			value[id] = allowed[i]
+			_moved(id)
 			if id=="age": overall = Development.roll(age())
 			_dress()
 			if id=="celebration": preview.celebrate()
 			if id=="called" and _heard()!="": Commentary.sample(app,_heard()),
 		"done":func(i):
 			value[id] = before if i<0 else allowed[i]
+			_moved(id)
 			if id=="age" and i>=0: _roll()
 			draw(tab,id)})
 
@@ -270,6 +285,7 @@ func step(id: String, by := 1):
 		pulls[n] = clampf(snappedf(pulls[n]+by*.1,.1),-1,1)
 	else:
 		value[id] = posmod(value[id]+by,options(id).size())
+		_moved(id)
 		if id=="beard" and value.beard==1: value.beard = posmod(1+signi(by),options(id).size())
 		if id=="area":
 			draw(tab,"area")
@@ -410,7 +426,7 @@ func refresh():
 		# Kept as text for screen readers; the row draws itself.
 		rows[id].text = _label(id)+"   /   "+shown(id)
 		rows[id].queue_redraw()
-	hint.text = ["Click a row to see every choice. The arrows go one step back or forward.","Pick a part, then shape it from −10 to +10.","","%s"%ABILITIES[value.style],"Type any number from 1 to 99 above.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
+	hint.text = ["Click a row to see every choice. The arrows go one step back or forward.","Pick a part, then shape it from −10 to +10.","","%s"%(HANDS if _in_goal() else ABILITIES)[value.style],"Type any number from 1 to 99 above.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
 	_dress()
 	card.queue_redraw()
 

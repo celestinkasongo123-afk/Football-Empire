@@ -384,6 +384,17 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
 - `registrations.gd::shirts()` takes numbers that nobody may wear.
 
+## 0.36.0 the goalkeeper
+
+- The created player always stands at `squad()[9]`. Everything in the career relies on it, so a goalkeeper stays there too and trades places: `squad()[0]` holds the number ten of the club, `squad()[11]` its former number one, who is the rival. `career/keeper.gd` (`career.Keeper`) does this. `flip()` puts a squad into the normal order around transfers, `arrive()` and `depart()` move the player between clubs, `seat()` repairs a side, `role(c, slot)` tells which position a place stands for.
+- `Keeper.board(match)` swaps places 0 and 9 of the line-up before a match, so on the pitch the player is index 0 like every goalkeeper. `match.STAR` is the index of the created player (9 or 0) and must be used instead of 9. `Keeper.ledger(match)` returns the statistics in career order. Use it wherever `stats` leaves the match.
+- The six stored attributes keep their keys, so saves and pages stay as they are. `Keeper.LABELS` gives them other names: pace is speed, finishing diving, passing kicking, control handling, defending reflexes, stamina positioning. `match.prepare_player()` turns them into `diving`, `handling` and so on and gives neutral values for the outfield ones. `Keeper.shown()` estimates them for other goalkeepers.
+- `game/gloves.gd` (`match.gloves`) is the user's goalkeeper. `tick()` runs in every step, also during a penalty. `_watch()` follows the path of a shot into `shot` (`at`, `eta`, `goal`, and the `guess` that the ring shows). `_throw()` puts a dive into `ready` until the arms would meet the ball, `_launch()` starts it and never flies further than the arms need. `gap()` measures the way of the ball against body and arms, `first()` is asked by `move_ball()` before anybody else, `challenge()` by the dribble. `stretch()` gives the length of a step (slow motion, skipping) and `steps()` how many of them make a picture.
+- Buttons are read once per picture, but skipping runs three steps in it. Anything that switches a state with a button has to survive the second step, see `quiet` in `_keys()`.
+- `p.keeping` counts matches, saves, clean sheets, goals conceded and saved penalties for the season, the league and the whole career. `Keeper.guess()` makes the figures of a simulated match from the result.
+- Drills: `game/drills/between.gd` is the common part, `Drills.HANDS` the five kinds. A child has to call `super()` in `_init()`.
+- Interviews and moments have an optional `for`: `gk` or `field`.
+
 ## 0.35.0 control and rhythm
 
 - `game/ricochet.gd` (`match.ricochet`) has every ball that hits somebody: `shot()` lets defenders near stretch a leg, `meets()` runs in `move_ball()` after each step of a shot, `cross()` right after a cross leaves, `toe()` before a pass is intercepted, `by_the_line()` turns the way of a tackle, `to_touch()` is a clearance. `loose()` makes it nobody's ball. A shot faster than 12 m/s is no longer received by outfield players.

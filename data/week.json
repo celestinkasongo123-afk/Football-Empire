@@ -159,5 +159,60 @@
 "A cinema in the afternoon, almost empty.",
 "Three hours with a guitar and two chords."
 ]
+},
+"hands": {
+"train": {
+"good": [
+"The coach stops the session because nobody can score any more.",
+"You catch everything, also the ball that nobody meant for you.",
+"A save with the foot, and the strikers applaud.",
+"The small-sided game ends one nil. The one is not against you."
+],
+"ok": [
+"A normal session. Gloves dirty, knees green.",
+"Two good saves, one bad kick, nothing to talk about.",
+"The hands do what they should most of the time."
+],
+"bad": [
+"Three balls slip through, and the coach writes something down.",
+"The goal seems wider than usual this morning.",
+"A kick into the forest. You fetch the ball yourself."
+]
+},
+"finishing": [
+"Left, right, up, left, until the grass knows your shape.",
+"You dive over a bench, forty times on each side.",
+"The coach throws, you fly, and the mud is warm at last."
+],
+"passing": [
+"Long kicks to a cone on the halfway line.",
+"Rolled, thrown, kicked: a hundred balls to the full-backs.",
+"You hit the wing mirror of the van. It was the target."
+],
+"control": [
+"Wet balls from the machine, at every height.",
+"You catch a tennis ball with one hand, then with the other.",
+"Crosses until the winger asks for a break."
+],
+"defending": [
+"Shots from five metres. You see them when they are already there.",
+"The coach stands behind you and shouts left or right too late.",
+"Balls through a curtain. You never know which one is coming."
+],
+"stamina": [
+"You draw lines from the ball to the middle of the goal, all afternoon.",
+"Four steps out, two steps back. It is dull, and it works.",
+"A rope from post to post to ball. You learn where you are."
+],
+"setpieces": [
+"Corners, one after the other, and a crowd of dummies in the way.",
+"Free kicks over a wooden wall. You learn to look around it.",
+"Penalties. The kit man hits them surprisingly hard."
+],
+"video": [
+"The number nine of {next} looks to the left before shooting to the right.",
+"You watch every penalty of {next} from the last two seasons.",
+"{next} bring every corner to the near post. Now you know."
+]
 }
 }

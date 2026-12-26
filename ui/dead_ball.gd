@@ -4,7 +4,7 @@ extends Control
 
 const Style = preload("res://ui/style.gd")
 const Prompts = preload("res://ui/prompts.gd")
-const KEYS = {"A":"J","B":"K","X":"L","LB":"Q","RT":"E","RB":"SHIFT","LS":"WASD"}
+const KEYS = {"A":"J","B":"K","X":"L","LB":"Q","RT":"E","RB":"SHIFT","LS":"WASD","LT":"CTRL"}
 const NAMES = {"free":"FREE KICK","wide":"FREE KICK","corner":"CORNER","penalty":"PENALTY"}
 const STEADY = .88	# more power than this makes the shot wild
 
@@ -72,13 +72,14 @@ func _card(g,sets):
 	var title: String = NAMES[sets.kind]+("   •   %d M"%roundi(far) if sets.kind in ["free","wide"] else "")
 	var who: String = app.matchday.player_name(app,sets.taker) if g.lineup.size() == 22 else ""
 	var kit: Color = g.kits[sets.taker/11].shirt
-	var area := Rect2(640,150 if app.brand.get("layout",0) == 2 else 112,640,74)
+	var area := Rect2(640,150 if app.brand.get("layout",0) == 2 or "phase" in g else 112,640,74)
 	var lean := 74*Style.SLANT
 	Style.slab(self,area,Style.blue("0f2f63f0"),Style.blue("07193af4"),0,lean)
 	Style.slab(self,Rect2(area.position,Vector2(74,74)),kit,kit.darkened(.2),0,lean)
 	Style.text(self,app.matchday.shirt_number(g,sets.taker),Rect2(area.position,Vector2(74,74)),42,Color.WHITE if kit.get_luminance() < .5 else Style.NAVY,true,Style.CENTRE)
 	Style.text(self,title,Rect2(area.position+Vector2(100,7),Vector2(510,28)),23,Style.LIME)
 	Style.text(self,who.to_upper(),Rect2(area.position+Vector2(100,30),Vector2(510,42)),36,Style.WHITE,true)
+	if sets.kind == "penalty" and g.gloves.active() and g.gloves.glance != "": Style.chip(self,Rect2(area.position+Vector2(150,82),Vector2(340,40)),g.gloves.glance.to_upper(),Style.GOLD,Style.NAVY,27,true)
 
 func _on_screen(view: Camera3D, spot: Vector3) -> Vector2:
 	# The canvas is always 1920 wide, whatever the window is.

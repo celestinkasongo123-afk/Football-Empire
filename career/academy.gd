@@ -23,7 +23,7 @@ static func apps(r) -> int: return r.apps+int(r.get("cup_apps",0))
 ## A goal or an assist against the first team convinces everybody at once.
 static func stood_out(c) -> bool:
 	var trial = record(c).get("trials",{}).get(c.season,{})
-	return trial.get("passed",false) and trial.get("goals",0)+trial.get("assists",0)>0
+	return trial.get("passed",false) and (trial.get("goals",0)+trial.get("assists",0)>0 or trial.get("clean",false) and trial.get("saves",0)>=2)
 
 ## What is still missing for the offer, in words, or "".
 static func missing(c) -> String:
@@ -147,10 +147,11 @@ static func resolve_cup(c,score=[],pens=[]):
 			var fit = available(c)
 			var goals = score[2] if live else int(fit and gf>0 and rng.randf()<.35)
 			var assists = score[3] if live else int(fit and gf>goals and rng.randf()<.25)
+			_note_hands(c,r,score,gf,ga)
 			Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,true)
-			var points = reward(c,r,fit,win,goals,assists,false,_rating(score))
+			var points = reward(c,r,fit,win,goals,assists,false,_rating(score),_hands(c,score,gf,ga))
 			r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
-				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win,"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0})
+				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win,"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0}.merged(r.get("last_hands",{}) if fit else {}))
 		else:
 			Prospects.record_game(c,r,left,right,gf,ga,[],0,0,false,true)
 	cup.results.append(results)
@@ -160,9 +161,23 @@ static func resolve_cup(c,score=[],pens=[]):
 		cup.won = winners[0]==c.club_id
 		c.Legacy._story(c,cup.champion+" win the Academy Cup!")
 
-static func reward(c,r,fit,win,goals,assists,league,rating=0.0):
+# The figures of a goalkeeper, played or not. Empty for everybody else.
+static func _hands(c,score,gf,ga):
+	if not c.Keeper.mine(c): return {}
+	return score[4][9] if score.size()>4 and score[4].size()==22 else c.Keeper.guess(hash([c.season,c.week,gf,ga]),gf,ga,c.skill+8)
+
+static func _note_hands(c,r,score,gf,ga):
+	var hands = _hands(c,score,gf,ga)
+	if not hands.is_empty(): r.last_hands = {"clean":int(hands.conceded==0),"saves":int(hands.saves)}
+
+static func reward(c,r,fit,win,goals,assists,league,rating=0.0,hands={}):
 	if not fit: return 0
 	var points = 1+int(league and c.trained)+int(win)+mini(2,goals+assists)
+	if not hands.is_empty():
+		points += c.Keeper.points(hands)
+		rating = hands.rating
+		r.clean = r.get("clean",0)+int(hands.conceded==0)
+		r.saves = r.get("saves",0)+hands.saves
 	r.apps+=1
 	r.goals+=goals
 	r.assists+=assists
@@ -170,8 +185,8 @@ static func reward(c,r,fit,win,goals,assists,league,rating=0.0):
 	if rating<=0: rating = estimate(goals,assists,1 if win else 0)
 	r.last_trust = impress(c,rating,goals,win)
 	r.last_rating = rating
-	c.Skills.learn(c,{"goals":goals,"assists":assists,"rating":rating})
-	c._improve(maxf(.12*points,.05+c.Development.lesson(90,goals,assists,rating)))
+	c.Skills.learn(c,{"goals":goals,"assists":assists,"rating":rating}.merged(hands))
+	c._improve(maxf(.12*points,.05+(c.Keeper.lesson(hands) if not hands.is_empty() else c.Development.lesson(90,goals,assists,rating))))
 	return points
 
 static func _rating(score) -> float:
@@ -192,6 +207,7 @@ static func fixture(c):
 static func side(c,club):
 	var players = Prospects.cohort(c,record(c))[club].duplicate(true)
 	if club==c.club_id:
+		c.Keeper.seat(c,players)
 		players[9] = c.squad()[9].duplicate()
 		players[9].erase("academy")
 	return players
@@ -252,10 +268,11 @@ static func advance(c,score):
 				var roll = rng.randf()
 				if roll<.22*c.Development.goal_share(c.squad()[9].position): goals+=1
 				elif roll>.78: assists+=1
+		_note_hands(c,r,score,gf,ga)
 		Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,false)
-		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score))
+		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score),_hands(c,score,gf,ga))
 		r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
-			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty(),"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0})
+			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty(),"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0}.merged(r.get("last_hands",{}) if fit else {}))
 	if c.week!=c.rounds() or table[c.club_id].played!=c.rounds(): return
 	if not r.has("boots"): r.boots = {}
 	var leaders = Prospects.rankings(c,r)
@@ -282,12 +299,15 @@ static func trial_result(c,stats):
 	if not r.has("trials"): r.trials = {}
 	var stops = stats.tackles+stats.interceptions
 	var passed = stats.reds==0 and (stats.completed>=5 or stops>=2 or stats.goals+stats.assists>0)
+	var keeper = c.Keeper.mine(c)
+	if keeper: passed = stats.reds==0 and (stats.saves>=2 or stats.conceded==0)
 	var gain = mini(100-c.trust,7 if passed else 1)
 	c.trust+=gain
 	c.form = lerpf(c.form,stats.rating,.3)
 	c.learn(stats)
 	r.trials[c.season] = {"passed":passed,"trust":gain,"passes":stats.completed,"stops":stops,
 		"goals":stats.goals,"assists":stats.assists,"week":c.week,"club":c.club}
+	if keeper: r.trials[c.season].merge({"saves":stats.saves,"clean":stats.conceded==0})
 	if stood_out(c): r.trials[c.season].offer = true
 	if passed:
 		r.merit+=3

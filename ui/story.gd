@@ -133,8 +133,8 @@ func _people(a, c) -> void:
 			Style.person(s,(c.squad()[9].name if i == 0 else s_.rival.name).to_upper(),Rect2(x+10,200,266,38),29,WHITE,true,Style.CENTRE)
 			Style.text(s,gap[i],Rect2(x,250,286,90),84,LIME if gap[i] >= gap[1-i] else SOFT,true,Style.CENTRE)
 			var r: Dictionary = rows[i]
-			Style.text(s,"%d G   %d A   %.2f"%[r.goals,r.assists,r.total_rating/r.apps] if r.get("apps",0) > 0 else "No match yet",Rect2(x,342,286,32),24,SOFT,false,Style.CENTRE)
-		Style.text(s,"Goals count four, assists three, good marks a little.",Rect2(22,382,580,30),20,Style.MUTE,false,Style.CENTRE)
+			Style.text(s,"%d %s   %d %s   %.2f"%[c.Keeper.two(c.squad()[9],r)[0][3],c.Keeper.two(c.squad()[9])[0][2],c.Keeper.two(c.squad()[9],r)[1][3],c.Keeper.two(c.squad()[9])[1][2],r.total_rating/r.apps] if r.get("apps",0) > 0 else "No match yet",Rect2(x,342,286,32),24,SOFT,false,Style.CENTRE)
+		Style.text(s,"Clean sheets count three, saves and good marks a little." if c.Keeper.mine(c) else "Goals count four, assists three, good marks a little.",Rect2(22,382,580,30),20,Style.MUTE,false,Style.CENTRE)
 		for i in mini(4,s_.duels.size()):
 			var d: Dictionary = s_.duels[i]
 			var y := 424+i*50
@@ -149,7 +149,7 @@ func _people(a, c) -> void:
 func _ambitions(a, c) -> void:
 	var s_ := Story.of(c)
 	a.panel(94,214,1090,698,"Ambitions","%d of %d chosen   •   two ability points each"%[s_.goals.size(),Story.SLOTS])
-	var ids: Array = Story.AMBITIONS.keys().filter(func(id): return id not in s_.goals and id not in s_.done and Story.progress(c,id)[0] < Story.progress(c,id)[1])
+	var ids: Array = Story.AMBITIONS.keys().filter(func(id): return Story.suits(c,id) and id not in s_.goals and id not in s_.done and Story.progress(c,id)[0] < Story.progress(c,id)[1])
 	ids = s_.goals+ids
 	page = clampi(page,0,maxi(0,(ids.size()-1)/9))
 	for i in mini(9,ids.size()-page*9):
@@ -325,7 +325,7 @@ func _career(a, c, top: int) -> void:
 		Style.text(s,p.name.to_upper(),Rect2(24,590,356,50),42,WHITE,true)
 		Style.text(s,"%s   •   %s"%[p.position,sum.title],Rect2(25,640,356,32),23,GOLD))
 	a.panel(512,top,1314,206,"In figures","Peak overall %d   •   worth up to %s"%[sum.peak,Story.money(sum.worth)])
-	a.stats(536,top+66,1270,120,[["League matches",sum.apps],["Goals",sum.goals],["Assists",sum.assists],["Average","%.2f"%sum.rating if sum.apps > 0 else "–"],["Caps",sum.caps],["Awards",sum.prizes,GOLD],["Hall of fame","#%d"%sum.place if sum.place > 0 else "–",GOLD]],7)
+	a.stats(536,top+66,1270,120,[["League matches",sum.apps]]+c.Keeper.tiles(p,c.legacy.get("lifetime",{}).get(p.id,{}))+[["Average","%.2f"%sum.rating if sum.apps > 0 else "–"],["Caps",sum.caps],["Awards",sum.prizes,GOLD],["Hall of fame","#%d"%sum.place if sum.place > 0 else "–",GOLD]],7)
 	a.panel(512,top+222,760,476,"Clubs","%d"%sum.clubs.size())
 	a.paint(512,top+280,760,412,func(s):
 		if sum.clubs.is_empty(): Style.text(s,"The first match is still to come.",Rect2(20,150,720,40),27,SOFT,false,Style.CENTRE)
@@ -338,7 +338,7 @@ func _career(a, c, top: int) -> void:
 			if at >= 0: a.home.paint_crest(s,at,Rect2(28,y+7,44,48))
 			Style.text(s,r.club,Rect2(88,y,330,62),28,WHITE)
 			Style.text(s,"%d–%02d"%[2025+r["from"],(2026+r.to)%100],Rect2(424,y,110,62),24,SOFT)
-			Style.text(s,"%d goals   %d assists"%[r.goals,r.assists],Rect2(540,y,196,62),23,LIME,false,Style.RIGHT))
+			Style.text(s,"%d clean   %d saves"%[r.get("clean",0),r.get("saves",0)] if c.Keeper.mine(c) else "%d goals   %d assists"%[r.goals,r.assists],Rect2(540,y,196,62),23,LIME,false,Style.RIGHT))
 	a.panel(1290,top+222,536,476,"Titles","%d"%sum.cups.values().reduce(func(x,y): return x+y,0),GOLD)
 	a.paint(1290,top+280,536,412,func(s):
 		var names: Array = sum.cups.keys()

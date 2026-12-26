@@ -34,11 +34,11 @@ func panel(a,side=0):
 		g.performance(i)
 		var accuracy = "%d%%"%roundi(100.0*row.completed/row.passes) if row.passes else "–"
 		var face = g.lineup[i] if full else null
-		rows.append([a.matchday.shirt_number(g,i),face,player(a,i),g.lineup[i].position if full else "",row.goals,row.assists,row.shots,row.on_target,accuracy,row.tackles,row.interceptions,"%.2f"%row.xg,"%.2f"%row.xa,"%.1f"%(row.distance/1000.0),row.rating])
+		rows.append([a.matchday.shirt_number(g,i),face,player(a,i),g.lineup[i].position if full else "",row.goals,row.assists,row.saves if n==0 else "",row.shots,row.on_target,accuracy,row.tackles,row.interceptions,"%.2f"%row.xg,"%.2f"%row.xa,"%.1f"%(row.distance/1000.0),row.rating])
 		if g.controlled==i: marks[n] = LIME
 		if row.yellows or row.reds: cards[n] = Color("ff4c40") if row.reds else Color("ffd21f")
-	var columns = [{"title":"#","w":58,"align":1,"tone":SOFT},{"kind":"face","w":70},{"title":"PLAYER","w":452},{"title":"ROLE","w":84,"align":1,"tone":LIME}]
-	for item in [["GOALS",92],["ASSISTS",98],["SHOTS",92],["ON",74],["PASS",96],["TACKLES",104],["INT",76],["xG",92],["xA",92],["KM",84]]:
+	var columns = [{"title":"#","w":58,"align":1,"tone":SOFT},{"kind":"face","w":70},{"title":"PLAYER","w":376},{"title":"ROLE","w":84,"align":1,"tone":LIME}]
+	for item in [["GOALS",92],["ASSISTS",98],["SAVES",76],["SHOTS",92],["ON",74],["PASS",96],["TACKLES",104],["INT",76],["xG",92],["xA",92],["KM",84]]:
 		columns.append({"title":item[0],"w":item[1],"align":1})
 	columns.append({"title":"RATING","w":134,"align":1,"kind":"score"})
 	a.panel(94,214,1732,734,a.home_name+"  %d – %d  "%[g.home,g.away]+a.rival,a.matchday.competition(a).capitalize())

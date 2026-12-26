@@ -197,7 +197,7 @@ func title(a):
 	var resume = not a.career.slots("player").is_empty()
 	for part in [[hero,"PLAYER\nCAREER","Take control of your pro" if resume else "Create your pro and earn your place",128,"CAREERS" if resume else "NEW CAREER"],
 		[quick,"KICK OFF","Exhibition match  •  11 v 11",92,"11 V 11"],
-		[manager,"MANAGER\nCAREER","Lead the club",62,""],[practice,"TRAINING\nGROUND","Twelve drills, three medals",62,""]]:
+		[manager,"MANAGER\nCAREER","Lead the club",62,""],[practice,"TRAINING\nGROUND","Seventeen drills, three medals",62,""]]:
 		part[0].title = part[1]
 		part[0].note = part[2]
 		part[0].px = part[3]
@@ -379,8 +379,8 @@ func dashboard(a,tab="Central"):
 		a.paint(884,484,440,134,func(s):
 			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),40)
 			Style.text(s,pro.name.to_upper(),Rect2(26,8,390,46),42,WHITE,true)
-			var own = a.Academy.record(c) if in_academy else {"goals":c.season_goals,"assists":c.season_assists}
-			Style.text(s,("U18   •   " if in_academy else "")+"%d goal%s   •   %d assist%s   •   form %.1f"%[own.goals,"" if own.goals==1 else "s",own.assists,"" if own.assists==1 else "s",c.form],Rect2(27,52,390,30),24,SOFT)
+			var own = a.Academy.record(c) if in_academy else c.Keeper.book(c).year if c.Keeper.mine(c) else {"goals":c.season_goals,"assists":c.season_assists}
+			Style.text(s,("U18   •   " if in_academy else "")+"%s   •   form %.1f"%[c.Keeper.line(pro,own),c.form],Rect2(27,52,390,30),24,SOFT)
 			var words = "DEVELOPMENT" if not c.trained else "SESSION COMPLETE"
 			var review = Coach.report(c)
 			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
@@ -492,7 +492,7 @@ func dashboard(a,tab="Central"):
 	target.content = func(s,ink,active):
 		Style.icon(s,"target",Vector2(56,63),58,ink if active else LIME)
 		Style.text(s,"SEASON TARGET",Rect2(108,18,240,28),25,ink if active else LIME)
-		Style.text(s,"%d / %d %s"%[c.progress(),c.objective(),"goals + assists" if player else "points"],Rect2(300,18,250,28),25,ink,false,Style.RIGHT)
+		Style.text(s,"%d / %d %s"%[c.progress(),c.objective(),"clean sheets" if c.Keeper.mine(c) else "goals + assists" if player else "points"],Rect2(300,18,250,28),25,ink,false,Style.RIGHT)
 		Style.meter(s,Rect2(110,66,436,20),float(c.progress())/c.objective(),NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
 	footer(a,_status(c),c.save_error,TABS)
 
@@ -758,12 +758,12 @@ func _season(a,c):
 		Style.text(s,c.progress(),Rect2(28,6,320,150),160,LIME,true)
 		var wide = Style.measure(c.progress(),160,true)
 		Style.text(s,"/ %d"%c.objective(),Rect2(48+wide,54,300,80),76,WHITE,true)
-		Style.text(s,"goals and assists" if player else "league points",Rect2(500,70,330,50),36,SOFT,false,Style.RIGHT)
+		Style.text(s,"clean sheets" if c.Keeper.mine(c) else "goals and assists" if player else "league points",Rect2(500,70,330,50),36,SOFT,false,Style.RIGHT)
 		Style.meter(s,Rect2(32,182,796,26),ratio)
 		Style.text(s,"Target complete. Your overall went up." if c.target_met else "%d more to go with %d rounds left"%[maxi(0,c.objective()-c.progress()),c.rounds()-c.week+1],Rect2(32,222,796,44),29,WHITE))
 	a.panel(972,214,854,360,"Career so far",c.club)
 	var facts = [["Overall","%.1f"%c.skill],["Titles",c.titles],["Targets met",c.targets_met],["League position",ordinal(c.standings().map(func(r):return r.name).find(c.club)+1)]]
-	if player: facts = [["Overall","%.1f"%c.skill],["Goals",c.goals],["Assists",c.assists],["Titles",c.titles],["Targets met",c.targets_met],["Form","%.1f"%c.form]]
+	if player: facts = [["Overall","%.1f"%c.skill]]+c.Keeper.tiles(c.squad()[9],a.club_ui._ever(c))+[["Titles",c.titles],["Targets met",c.targets_met],["Form","%.1f"%c.form]]
 	a.stats(1000,286,800,266,facts,3 if player else 2)
 	a.panel(94,592,1732,356,"Past seasons")
 	if c.season_log.is_empty():
@@ -772,8 +772,8 @@ func _season(a,c):
 	var lines = []
 	for i in mini(5,c.season_log.size()):
 		var past = c.season_log[-1-i]
-		lines.append(["%d–%02d"%[2025+past.season,(2026+past.season)%100],past.club,ordinal(past.rank).to_lower(),past.pts,past.wins,past.draws,past.losses,past.goals if player else "–",past.assists if player else "–","Met" if past.target_met else "Missed",past.winner])
-	a.table(112,648,1696,[{"title":"SEASON","w":150},{"title":"CLUB","w":310},{"title":"FINISH","w":110,"align":1,"display":true},{"title":"PTS","w":90,"align":1},{"title":"W","w":80,"align":1},{"title":"D","w":80,"align":1},{"title":"L","w":80,"align":1},{"title":"GOALS","w":110,"align":1},{"title":"ASSISTS","w":120,"align":1},{"title":"TARGET","w":160,"align":1},{"title":"CHAMPIONS","w":406}],lines,50)
+		lines.append(["%d–%02d"%[2025+past.season,(2026+past.season)%100],past.club,ordinal(past.rank).to_lower(),past.pts,past.wins,past.draws,past.losses,c.Keeper.two(c.squad()[9],past)[0][3] if player else "–",c.Keeper.two(c.squad()[9],past)[1][3] if player else "–","Met" if past.target_met else "Missed",past.winner])
+	a.table(112,648,1696,[{"title":"SEASON","w":150},{"title":"CLUB","w":310},{"title":"FINISH","w":110,"align":1,"display":true},{"title":"PTS","w":90,"align":1},{"title":"W","w":80,"align":1},{"title":"D","w":80,"align":1},{"title":"L","w":80,"align":1},{"title":c.Keeper.two(c.squad()[9])[0][1],"w":110,"align":1},{"title":c.Keeper.two(c.squad()[9])[1][1],"w":120,"align":1},{"title":"TARGET","w":160,"align":1},{"title":"CHAMPIONS","w":406}],lines,50)
 
 func _records(a,c):
 	a.panel(94,214,1160,734,"Season records")
@@ -793,7 +793,7 @@ func _records(a,c):
 				Style.text(s,ordinal(past.rank),Rect2(620,y,130,84),46,Style.GOLD if won else LIME,true,Style.CENTRE)
 				Style.text(s,"%d pts"%past.pts,Rect2(752,y,110,84),28,WHITE,false,Style.CENTRE)
 				Style.text(s,"Champions" if won else "Champions: "+past.winner,Rect2(870,y+10,236,34),24,SOFT,false,Style.RIGHT)
-				Style.text(s,("%d G   %d A"%[past.goals,past.assists]+("   •   " if past.target_met else "") if c.mode=="player" else "")+("Target met" if past.target_met else ""),Rect2(870,y+43,236,30),23,LIME,false,Style.RIGHT))
+				Style.text(s,("%d %s   %d %s"%[c.Keeper.two(c.squad()[9],past)[0][3],c.Keeper.two(c.squad()[9])[0][2],c.Keeper.two(c.squad()[9],past)[1][3],c.Keeper.two(c.squad()[9])[1][2]]+("   •   " if past.target_met else "") if c.mode=="player" else "")+("Target met" if past.target_met else ""),Rect2(870,y+43,236,30),23,LIME,false,Style.RIGHT))
 	var best = c.season_log.map(func(p):return p.rank)
 	a.panel(1272,214,554,396,"Best marks")
 	a.stats(1300,286,500,300,[["Titles",c.titles],["Best finish",ordinal(best.min()) if best.size() else "–"],["Seasons",c.season_log.size()],["Targets met",c.targets_met]],2)

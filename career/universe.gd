@@ -216,7 +216,7 @@ static func assessment(c,key,n):
 	var p = c.squad()[9]
 	if n not in range(w.rosters.size()): return {"reason":"Unavailable"}
 	if p.age<18: return {"reason":"Eligible at 18"}
-	var rival = w.rosters[n][9]
+	var rival = c.Keeper.incumbent(c,w.rosters[n])
 	if c.skill+0.25*(p.potential-c.skill)+2*(c.form-6.5)<rival.rating-(7 if c.Story.dream(c)==lists[w.league_id][n] else 4): return {"reason":"Rating / form"}
 	var base = maxi(1000,roundi(c.skill*c.skill*(1+c.form/10)))
 	# The selling club values the remaining contract independently of the buyer.
@@ -256,9 +256,11 @@ static func move(c,key,n):
 	c.Terms.release(c)
 	c.Medical.discharge(c.rosters)
 	var old = snapshot(c)
+	c.Keeper.arrive(pro,w.rosters[n])
 	var replacement = w.rosters[n][9]
 	c.squad()[9] = replacement
 	w.rosters[n][9] = pro
+	c.Keeper.depart(pro,c.squad())
 	c.budgets[c.club_id]+=deal.fee
 	w.budgets[n]-=deal.fee+deal.bonus
 	c.world.erase(key)

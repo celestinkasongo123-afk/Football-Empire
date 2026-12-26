@@ -76,7 +76,8 @@
     "The team makes it easy for me at the moment.",
     "You haven't seen my best yet.",
     "No. I lost the ball too often before that."
-   ]
+   ],
+   "for": "field"
   },
   {
    "id": "goal2",
@@ -87,7 +88,8 @@
     "Nothing. We practise it every week.",
     "That the goalkeeper has no chance.",
     "That I missed one like it last month, and I hated it."
-   ]
+   ],
+   "for": "field"
   },
   {
    "id": "assist1",
@@ -186,7 +188,8 @@
     "The last pass. It'll come if we keep working.",
     "A bit of courage. Give me the ball earlier.",
     "We were too slow. People paid to see more than that."
-   ]
+   ],
+   "for": "field"
   },
   {
    "id": "loss1",
@@ -516,7 +519,8 @@
     "As many as I can help the young ones with.",
     "Ask the defenders who tried to catch me.",
     "I count matches, not seasons."
-   ]
+   ],
+   "for": "field"
   },
   {
    "id": "any1",
@@ -549,7 +553,116 @@
     "I ring home. Every evening.",
     "I watch football. Mostly my own goals.",
     "I sleep. Badly after defeats."
-   ]
+   ],
+   "for": "field"
+  },
+  {
+   "id": "gk_clean1",
+   "when": "clean",
+   "weight": 1,
+   "ask": "Another clean sheet. Who gets the credit?",
+   "answers": [
+    "The four in front of me. I had the best view in the house.",
+    "I'll take most of it, if nobody minds.",
+    "We gave them two chances. On another day one goes in."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_clean2",
+   "when": "clean",
+   "weight": 2,
+   "ask": "Nothing went past you today. What does that feel like?",
+   "answers": [
+    "Like something the whole defence built together.",
+    "Normal. That's what I'm here for.",
+    "Like relief. A goalkeeper only breathes after the whistle."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_saves1",
+   "when": "wall",
+   "weight": 2,
+   "ask": "You kept them in it with one save after another. Were you enjoying yourself?",
+   "answers": [
+    "I'd enjoy it more if they let fewer of them shoot.",
+    "Every second. Let them come.",
+    "No. If I'm busy, something is going wrong."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_pen1",
+   "when": "pen_saved",
+   "weight": 3,
+   "ask": "You saved the penalty. Did you know where it was going?",
+   "answers": [
+    "We look at the takers together before every match. That was teamwork.",
+    "Of course. You can see it in the eyes.",
+    "I guessed. Anybody who says otherwise is lying."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_pen2",
+   "when": "pen_saved",
+   "weight": 3,
+   "ask": "What goes through a goalkeeper's head before a penalty?",
+   "answers": [
+    "That nobody expects you to save it. That makes it easy.",
+    "That the other one is more afraid than I am.",
+    "Nothing. You stay still for as long as you can, and then you jump."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_leaky1",
+   "when": "leaky",
+   "weight": 2,
+   "ask": "You had to pick the ball out of the net three times. How do you get over that?",
+   "answers": [
+    "You help each other up. Nobody lets in three goals alone.",
+    "By keeping the next one out. Watch.",
+    "You don't. You lie awake and see every one of them again."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_quiet1",
+   "when": "idle",
+   "weight": 1,
+   "ask": "You had almost nothing to do out there. Is that harder than a busy day?",
+   "answers": [
+    "The others worked so hard that I got cold. I'll thank them for that.",
+    "I had time to count the crowd.",
+    "Much harder. You have to be awake for the one ball that comes."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_any1",
+   "when": "post",
+   "weight": 1,
+   "ask": "Why does anybody become a goalkeeper?",
+   "answers": [
+    "Somebody had to, and I liked helping the others out.",
+    "Because one of you has to win the match with their hands.",
+    "I was too slow for everything else."
+   ],
+   "for": "gk"
+  },
+  {
+   "id": "gk_any2",
+   "when": "post",
+   "weight": 1,
+   "ask": "What do you shout at your defenders all match long?",
+   "answers": [
+    "Mostly thank you. They just never hear it.",
+    "Where to stand. I see everything from back there.",
+    "You can't broadcast that."
+   ],
+   "for": "gk"
   }
  ]
 }

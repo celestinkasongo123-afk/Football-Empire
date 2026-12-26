@@ -181,7 +181,7 @@ static func honours(c) -> Array:
 	var out := []
 	if c.mode == "player":
 		for m in c.legacy.get("months",[]):
-			if m.id == 10: out.append({"name":"Player of the Month","kind":"award","season":m.season,"club":m.club,"note":"%s, %d goals"%[m.month,m.goals],"personal":true})
+			if m.id == 10: out.append({"name":"Player of the Month","kind":"award","season":m.season,"club":m.club,"note":"%s, %d %s"%[m.month,m.get("clean",0) if m.get("position","") == "GK" else m.goals,"clean sheets" if m.get("position","") == "GK" else "goals"],"personal":true})
 	return preload("res://career/prizes.gd").honours(c)+out
 
 # ---- the player of the month ----
@@ -223,7 +223,7 @@ static func _month(c) -> void:
 	if list.size() > 60: list.pop_back()
 	var Academy = preload("res://career/academy.gd")
 	if Academy.active(c): return
-	var x := {"p":win.name,"who":win.id,"c":win.club,"t":win.month,"n":win.goals,"r":"%.1f"%win.rating,"d":"%d goals, %d assists and an average of %.1f in %d matches."%[win.goals,win.assists,win.rating,win.apps]}
+	var x := {"p":win.name,"who":win.id,"c":win.club,"t":win.month,"n":win.goals,"r":"%.1f"%win.rating,"d":"%d clean sheets and an average of %.1f in %d matches."%[win.clean,win.rating,win.apps] if win.position == "GK" else "%d goals, %d assists and an average of %.1f in %d matches."%[win.goals,win.assists,win.rating,win.apps]}
 	preload("res://career/newsroom.gd").file(c,"month","%s is the player of the month for %s."%[win.name,win.month],x)
 	if win.id == 10 and c.mode == "player":
 		c.Pathway.milestone(c,"Player of the Month   •   "+win.month)
@@ -241,7 +241,7 @@ static func total(c, key: String, field: String) -> int:
 	return sum
 
 ## Adds the league match just played to the figures of the player in this league.
-static func count(c, goals: int, assists: int, minutes: int) -> void:
+static func count(c, goals: int, assists: int, minutes: int, clean := 0) -> void:
 	if c.background or c.mode != "player" or minutes <= 0: return
 	var all: Dictionary = c.Legacy.ready(c).get_or_add("tally",{})
 	if not all.has(c.competition_key):
@@ -256,7 +256,8 @@ static func count(c, goals: int, assists: int, minutes: int) -> void:
 	mine.goals += goals
 	mine.assists += assists
 	mine.apps += 1
-	_chase(c,goals,assists)
+	mine.clean = int(mine.get("clean",0))+clean
+	_chase(c,goals,assists,clean)
 
 ## Everything there is to break: [title, holder, mark, own figure, when, field].
 static func chase(c) -> Array:
@@ -265,34 +266,41 @@ static func chase(c) -> Array:
 	var league: Dictionary = marks.leagues.get(c.competition_key,{})
 	var name: String = c.Universe.titles[c.league_id].get_slice(" • ",1) if " • " in c.Universe.titles[c.league_id] else c.Universe.titles[c.league_id]
 	var add := func(field: String, title: String, own: int): if league.has(field): out.append({"title":title,"holder":league[field][0],"mark":int(league[field][1]),"own":own,"when":league[field][2] if league[field].size() > 2 else "","field":field})
-	add.call("goals","Goals in the "+name,total(c,c.competition_key,"goals"))
-	add.call("season_goals","Goals in one season",c.season_goals)
-	add.call("assists","Assists in the "+name,total(c,c.competition_key,"assists"))
-	add.call("season_assists","Assists in one season",c.season_assists)
+	var hands: bool = c.Keeper.mine(c)
+	if hands:
+		add.call("clean","Clean sheets in the "+name,total(c,c.competition_key,"clean"))
+		add.call("season_clean","Clean sheets in one season",c.Keeper.book(c).league.clean)
+	else:
+		add.call("goals","Goals in the "+name,total(c,c.competition_key,"goals"))
+		add.call("season_goals","Goals in one season",c.season_goals)
+		add.call("assists","Assists in the "+name,total(c,c.competition_key,"assists"))
+		add.call("season_assists","Assists in one season",c.season_assists)
 	add.call("apps","Matches in the "+name,total(c,c.competition_key,"apps"))
 	var europe := [0,0]
 	for season in c.legacy.get("cups",{}):
 		var t: Dictionary = c.legacy.cups[season].get("Champions League",{})
 		for line in t.get("lines",[]):
 			if line.get("player_id",10) != 10: continue
-			europe[0] += line.goals
-			if season == c.season: europe[1] += line.goals
+			var step: int = int(line.get("clean",false)) if hands else line.goals
+			europe[0] += step
+			if season == c.season: europe[1] += step
 	var cup: Dictionary = marks.cups["Champions League"]
-	out.append({"title":"Goals in the Champions League","holder":cup.goals[0],"mark":int(cup.goals[1]),"own":europe[0],"when":"","field":"ucl"})
-	out.append({"title":"Goals in one Champions League season","holder":cup.season_goals[0],"mark":int(cup.season_goals[1]),"own":europe[1],"when":cup.season_goals[2],"field":"ucl_season"})
+	if hands: out.append({"title":"Clean sheets in the Champions League","holder":cup.clean[0],"mark":int(cup.clean[1]),"own":europe[0],"when":"","field":"ucl"})
+	else: out.append({"title":"Goals in the Champions League","holder":cup.goals[0],"mark":int(cup.goals[1]),"own":europe[0],"when":"","field":"ucl"})
+	if not hands: out.append({"title":"Goals in one Champions League season","holder":cup.season_goals[0],"mark":int(cup.season_goals[1]),"own":europe[1],"when":cup.season_goals[2],"field":"ucl_season"})
 	var balls: int = preload("res://career/prizes.gd").count_of(c,"ballon")
 	out.append({"title":"Wins of the "+BALL,"holder":"Lionel Messi","mark":8,"own":balls,"when":"","field":"ball"})
 	return out
 
 ## News when a mark of the league comes close or falls.
-static func _chase(c, goals: int, assists: int) -> void:
+static func _chase(c, goals: int, assists: int, clean := 0) -> void:
 	var News = preload("res://career/newsroom.gd")
 	var p: Dictionary = c.squad()[9]
 	for row in chase(c):
-		var step: int = {"goals":goals,"season_goals":goals,"assists":assists,"season_assists":assists,"apps":1}.get(row.field,0)
+		var step: int = {"goals":goals,"season_goals":goals,"assists":assists,"season_assists":assists,"apps":1,"clean":clean,"season_clean":clean}.get(row.field,0)
 		if step == 0: continue
 		var before: int = row.own-step
-		var close: int = {"goals":10,"season_goals":3,"assists":6,"season_assists":2,"apps":10}[row.field]
+		var close: int = {"goals":10,"season_goals":3,"assists":6,"season_assists":2,"apps":10,"clean":8,"season_clean":2}[row.field]
 		var x := {"p":p.name,"who":p.id,"c":c.club,"o":row.holder,"n":row.mark,"t":row.title}
 		if before <= row.mark and row.own > row.mark:
 			x.d = "%s held it with %d. The new mark is %d."%[row.holder,row.mark,row.own]

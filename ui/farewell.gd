@@ -15,7 +15,7 @@ const SOFT = Style.SOFT
 const GOLD = Style.GOLD
 static var LIME: Color:
 	get: return Style.LIME
-const STAR := 9
+var STAR := 9
 const PACE := 1.45
 const SCENES := {"entrance":[["gate",5.2],["face",5.4]],
 	"goodbye":[["board",4.2],["lane",7.0],["rows",5.2],["speech",0.0],["toss",8.4],["lap",9.0],["stand",5.4],["last",13.0]],
@@ -44,6 +44,7 @@ var dark := 0
 
 func play(a, which: String, done: Callable) -> void:
 	var g = a.game
+	STAR = g.STAR
 	scene = which
 	after = done
 	list = SCENES[which].duplicate()

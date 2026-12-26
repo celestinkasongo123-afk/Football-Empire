@@ -121,12 +121,12 @@ static func graphic(a, s: CanvasItem, post: Dictionary, area: Rect2) -> void:
 			Style.text(s,"PLAYER OF",at.call(34,44,330,56),px.call(56),ink,true)
 			Style.text(s,"THE MATCH",at.call(34,98,330,56),px.call(56),ink,true)
 			Style.text(s,pic.r,at.call(34,162,260,130),px.call(128),Style.GOLD if tone.get_luminance() < .6 else Style.NAVY,true)
-			Style.text(s,"%s goals   •   %s assists"%[pic.g,pic.a],at.call(36,290,330,34),px.call(27),ink)
+			Style.text(s,"%s saves   •   %s"%[pic.v,"clean sheet" if pic.z else "%s conceded"%pic.n] if pic.has("v") else "%s goals   •   %s assists"%[pic.g,pic.a],at.call(36,290,330,34),px.call(27),ink)
 			Style.text(s,c.squad()[9].name.to_upper(),at.call(34,326,420,48),px.call(42),ink,true)
 		"stat":
 			Style.fade(s,Rect2(area.position,Vector2(area.size.x*.66,area.size.y)),Style.blue("061735f4"),Style.blue("06173500"))
 			var row := 0
-			for fact in [[pic.g,"GOALS THIS SEASON"],[pic.a,"ASSISTS"],[pic.r,"LAST RATING"]]:
+			for fact in ([[pic.z,"CLEAN SHEETS"],[pic.v,"SAVES"],[pic.r,"LAST RATING"]] if pic.has("v") else [[pic.g,"GOALS THIS SEASON"],[pic.a,"ASSISTS"],[pic.r,"LAST RATING"]]):
 				Style.text(s,fact[0],at.call(34,34+row*104,170,96),px.call(92),Style.LIME if row == 0 else WHITE,true)
 				Style.text(s,fact[1],at.call(196,58+row*104,260,46),px.call(28),SOFT,true)
 				row += 1
@@ -479,7 +479,7 @@ func _sponsors(a, c, life: Dictionary) -> void:
 			Style.slab(s,Rect2(0,0,1004,196),Color("ffffff14"),Color("ffffff07"),24)
 			Style.text(s,d.brand.to_upper(),Rect2(306,16,440,50),42,WHITE,true)
 			Style.text(s,"%s   •   %d round%s left"%[d.kind,d.left,"" if d.left==1 else "s"],Rect2(308,64,440,32),25,SOFT)
-			Style.text(s,"%d of %d goals and assists"%[mini(d.done,d.goal),d.goal],Rect2(308,104,440,32),25,LIME if d.get("hit",false) else WHITE)
+			Style.text(s,"%d of %d %s"%[mini(d.done,d.goal),d.goal,"clean sheets" if c.Keeper.mine(c) else "goals and assists"],Rect2(308,104,440,32),25,LIME if d.get("hit",false) else WHITE)
 			Style.meter(s,Rect2(308,144,420,14),float(d.done)/d.goal,LIME)
 			Style.text(s,"£"+Life._money(d.pay),Rect2(740,18,236,56),46,GOLD,true,Style.RIGHT)
 			Style.text(s,"a round",Rect2(740,70,236,28),22,SOFT,false,Style.RIGHT)
@@ -499,7 +499,7 @@ func _sponsors(a, c, life: Dictionary) -> void:
 			Style.text(s,"%s   •   %d rounds"%[o.kind,o.rounds],Rect2(96,56,330,30),23,SOFT)
 			Style.text(s,"£"+Life._money(o.pay),Rect2(420,14,200,46),38,GOLD,true,Style.RIGHT)
 			Style.text(s,"a round",Rect2(420,58,200,28),21,SOFT,false,Style.RIGHT)
-			Style.text(s,"£%s more for %d goals and assists"%[Life._money(o.bonus),o.goal],Rect2(28,92,590,30),23,WHITE))
+			Style.text(s,"£%s more for %d %s"%[Life._money(o.bonus),o.goal,"clean sheets" if c.Keeper.mine(c) else "goals and assists"],Rect2(28,92,590,30),23,WHITE))
 		var yes = a.button("Sign",y+130,func():
 			Life.sign_deal(c,n)
 			open(a,"Sponsors"),1188,300,54)

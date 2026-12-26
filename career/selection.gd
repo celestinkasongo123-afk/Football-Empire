@@ -29,11 +29,16 @@ static func plan(c) -> Dictionary:
 		return decision
 	var best := -INF
 	var busy: Array = c.Medical.covers(c,c.club_id).values()
-	for i in range(12,roster.size()):
+	var keeper: bool = p.position == "GK"
+	if keeper: decision.reserve = 11
+	for i in range(11,roster.size()):
 		var rival: Dictionary = roster[i]
+		if (rival.position == "GK") != keeper: continue
 		if i in busy or c.Medical.out(rival): continue
 		var fit := 0 if rival.position == p.position else 10 if rival.position in COVER.get(p.position,[]) else 14
 		var value: float = rival.rating - fit - (100 - rival.fitness)*0.15
+		# The best goalkeeper of a club is not out of reach for ever.
+		if keeper: value = minf(value,p.rating+7)
 		if value > best:
 			best = value
 			decision.reserve = i
@@ -75,6 +80,7 @@ static func plan(c) -> Dictionary:
 		congested = rest in range(0,5)
 		if congested:
 			score -= 4
+	if keeper: return c.Keeper.pick(c,decision,score+(4 if congested else 0))
 	var rival_name: String = roster[decision.reserve].name
 	if score < 0 or c.fitness < 70 or c.trust < 40:
 		decision.role = "Substitute"

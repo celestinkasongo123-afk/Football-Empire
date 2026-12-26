@@ -58,13 +58,14 @@ func _country(a, c):
 	var team: Array = Youth.side(c,{"nations":true,"age":99,"senior":true},country,false)
 	var star: Dictionary = p if mine else team.slice(1).reduce(func(x,y): return x if x.rating>=y.rating else y)
 	a.stand(a.Kits.national(country) if a.Kits.NATIONAL.has(country) else a.club_kit(),94,214,430,698,.14,star)
+	var hands = c.Keeper.sum(p,Youth.record(c,true).filter(func(l): return l.appeared)) if mine and c.Keeper.mine(c) else {}
 	a.paint(94,214,430,698,func(s):
 		Flag.paint(s,Rect2(26,26,108,72),country)
 		Style.text(s,Nations.place(c,country),Rect2(300,20,104,60),62,LIME,true,Style.RIGHT)
 		Style.text(s,"IN THE WORLD",Rect2(250,78,154,24),18,SOFT,false,Style.RIGHT)
 		Style.fade(s,Rect2(2,500,426,196),Style.blue("04102a00"),Style.blue("04102af2"),true)
 		Style.text(s,country.to_upper(),Rect2(26,548,380,54),46,WHITE,true)
-		var facts = [[p.get("caps",0),"CAPS"],[p.get("international_goals",0),"GOALS"],[p.get("international_assists",0),"ASSISTS"]] if mine else [[star.name.get_slice(" ",star.name.count(" ")),star.position]]
+		var facts = [[p.get("caps",0),"CAPS"],[hands.clean if hands else p.get("international_goals",0),"CLEAN SHEETS" if hands else "GOALS"],[hands.saves if hands else p.get("international_assists",0),"SAVES" if hands else "ASSISTS"]] if mine else [[star.name.get_slice(" ",star.name.count(" ")),star.position]]
 		for i in facts.size():
 			Style.text(s,facts[i][0],Rect2(26+i*126,606,120 if mine else 360,50),42 if mine else 34,LIME if mine else SOFT,true)
 			Style.text(s,facts[i][1],Rect2(26+i*126,654,120,24),18,SOFT)
@@ -242,8 +243,17 @@ func _own(a, c, page: int):
 	var nation: String = _home(c)
 	var mark: Array = Nations.record_of(nation)
 	var goals: int = p.get("international_goals",0) if c.mode=="player" else 0
-	a.panel(94,214,540,250,"Record scorer of "+nation,"",GOLD)
+	var hands: bool = c.mode == "player" and c.Keeper.mine(c)
+	a.panel(94,214,540,250,"In goal for "+nation if hands else "Record scorer of "+nation,"",GOLD)
 	a.paint(94,272,540,190,func(s):
+		if hands:
+			var clean: int = rows.filter(func(l): return int(l.get("ga",1)) == 0).size()
+			Style.text(s,clean,Rect2(26,0,150,84),86,LIME,true)
+			Style.text(s,"CLEAN SHEETS",Rect2(28,84,200,26),20,SOFT)
+			Style.text(s,p.get("caps",0),Rect2(364,0,150,84),86,WHITE,true,Style.RIGHT)
+			Style.text(s,"MATCHES",Rect2(280,84,234,26),20,SOFT,false,Style.RIGHT)
+			Style.meter(s,Rect2(28,122,484,14),clean/maxf(1,rows.size()),LIME)
+			return
 		if mark.is_empty():
 			Style.prose(s,"No record is known to the game.",Rect2(28,40,480,80),26,SOFT,2)
 			return

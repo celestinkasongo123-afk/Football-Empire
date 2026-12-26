@@ -435,7 +435,7 @@ static func _game(t: Dictionary, me: String):
 static func fixture(c, key: String) -> Dictionary:
 	var t: Dictionary = edition(c).get(key,{})
 	var me := own(c)
-	if t.is_empty() or t.winner != "" or me == "" or me not in t.clubs or not c.match_plan().minutes: return {}
+	if t.is_empty() or t.winner != "" or me == "" or me not in t.clubs or not c.match_plan().minutes and not c.Keeper.cup_night(c,PLANS.has(t.key)): return {}
 	var due := weeks(c,t)
 	if t.done >= due.size() or due[t.done] != c.week: return {}
 	return describe(c,t,me)
@@ -621,7 +621,7 @@ static func _share(c, t: Dictionary, key: String, other: String, scored: int, co
 		_result(c,t,key,other,scored,conceded,tie,{})
 		return
 	var p: Dictionary = c.squad()[9]
-	var minutes: int = c.match_plan().minutes
+	var minutes: int = 90 if c.Keeper.cup_night(c,PLANS.has(t.key)) else c.match_plan().minutes
 	var line := {"played":false,"appeared":minutes > 0,"goals":0,"assists":0}
 	if minutes > 0:
 		var part: float = c.Development.goal_share(p.position)*.36*minutes/90.0
@@ -629,6 +629,10 @@ static func _share(c, t: Dictionary, key: String, other: String, scored: int, co
 			var roll := rng.randf()
 			if roll < part: line.goals += 1
 			elif roll < part+.16*minutes/90.0: line.assists += 1
+	if minutes > 0 and c.Keeper.mine(c):
+		var hands: Dictionary = c.Keeper.guess(hash([c.season,c.week,t.key,t.done]),scored,conceded,c.skill,minutes)
+		line.merge(c.Keeper.words(hands))
+		line.rating = hands.rating
 	_count(t,p.id,p.name,key,line.goals)
 	_credit(t,key,map[key],scored-line.goals,rng,p.id)
 	_result(c,t,key,other,scored,conceded,tie,line)
@@ -656,7 +660,8 @@ static func book(c, f: Dictionary, score: Array, pens: Array, game = null) -> vo
 		for i in 22: _count(t,game.lineup[i].id,game.lineup[i].name,me if i < 11 else other,game.stats[i].goals)
 	var line := {"played":true,"appeared":true,"goals":score[2],"assists":score[3]}
 	if game:
-		var row: Dictionary = game.stats[9]
+		var row: Dictionary = game.stats[game.STAR]
+		if c.Keeper.mine(c): line.merge(c.Keeper.words(row))
 		line.merge({"rating":float(row.rating),"red":row.reds > 0,"missed":row.pens > row.pen_goals,"best":row.get("motm",false)})
 	_result(c,t,me,other,score[0],score[1],tie,line if c.mode == "player" else {})
 
@@ -685,14 +690,15 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 	t.lines.append(line)
 	if line.appeared:
 		c.earnings += c.wage+(c.wage/4)*line.goals
-		c.trust = clampi(c.trust+(1 if gap > 0 else 0)+mini(2,line.goals),0,100)
+		c.trust = clampi(c.trust+(1 if gap > 0 else 0)+mini(2,line.goals)+(c.Keeper.points(line) if line.has("keeper") else 0),0,100)
+		if line.has("keeper"): c.Keeper.enter(c,line)
 	if last and won:
 		# A medal for the final, or for having helped on the way there.
 		line.title = line.appeared or t.lines.filter(func(l): return l.appeared).size() >= 3
 	if over: _tell(c,t,other,tie,won,last,line)
 	c.Life.after(c,{"opponent":line.opponent,"gf":scored,"ga":conceded,"goals":line.goals,"assists":line.assists,"minutes":90 if line.appeared else 0,
 		"rating":line.get("rating",clampf(6.4+line.goals+line.assists*.7+gap*.3,1,10)),"cup":true,"cup_name":t.name,"stage":line.stage,"leg":line.leg,"over":over,"won":over and won,"won_cup":last and won,"final":last,
-		"pens":tie.has("pens"),"red":line.get("red",false),"missed":line.get("missed",false),"best":line.get("best",false),"played":line.played,"europe":PLANS.has(t.key)})
+		"pens":tie.has("pens"),"red":line.get("red",false),"missed":line.get("missed",false),"best":line.get("best",false),"played":line.played,"europe":PLANS.has(t.key)}.merged({"keeper":true,"clean":line.clean,"saves":line.saves,"pen_saves":line.pen_saves,"conceded":conceded} if line.has("keeper") else {}))
 
 static func _tell(c, t: Dictionary, other: String, tie: Dictionary, won: bool, last: bool, line: Dictionary) -> void:
 	var name := club(c,other)

@@ -166,7 +166,7 @@ func _card(a, c, before: int, area: Rect2) -> void:
 			if done.has("afternoon"): preload("res://ui/drills.gd").medal(s,Vector2(28,s.size.y-38),11,done.afternoon[1])
 			Style.icon(s,{"good":"star","bad":"clock"}.get(done.get("mark",""),"ball"),Vector2(34,150),24,GOLD if done.get("mark","") == "good" else Style.CORAL if done.get("mark","") == "bad" else quiet)
 			Style.text(s,{"good":"Strong session","bad":"Weak session","ok":"Solid session"}.get(done.get("mark",""),"Done"),Rect2(54,132,w-64,36),22,quiet)
-			Style.text(s,Week.ACTS[done.act][0],Rect2(16,196,w-32,38),25,ink)
+			Style.text(s,Week.title(c,done.act),Rect2(16,196,w-32,38),25,ink)
 			if done.has("up"): Style.text(s,done.up,Rect2(16,232,w-32,34),25,ink if active else LIME,true)
 			Style.check(s,Vector2(w-34,s.size.y-32),true,14)
 			return
@@ -175,14 +175,14 @@ func _card(a, c, before: int, area: Rect2) -> void:
 			var seen := Week.played(c,before,["morning","afternoon"][i])
 			if not seen.is_empty(): preload("res://ui/drills.gd").medal(s,Vector2(w-26,[92,176][i]),11,seen.medal)
 		Style.icon(s,Week.ACTS[id][1],Vector2(w*.5,204),56,ink if active else Style.MUTE if id == "free" else LIME)
-		Style.prose(s,Week.ACTS[id][0],Rect2(14,240,w-28,60),25,ink,2)
-		if blocked not in ["","full"]: Style.text(s,"%s: %s"%[Week.ACTS[Week.act(c,before)][0],blocked.to_lower()],Rect2(14,s.size.y-32,w-28,26),17,ink if active else Style.CORAL)
+		Style.prose(s,Week.title(c,id),Rect2(14,240,w-28,60),25,ink,2)
+		if blocked not in ["","full"]: Style.text(s,"%s: %s"%[Week.title(c,Week.act(c,before)),blocked.to_lower()],Rect2(14,s.size.y-32,w-28,26),17,ink if active else Style.CORAL)
 	if before == 0 or kind == "cup":
 		a.paint(area.position.x,area.position.y,area.size.x,area.size.y,func(s):
 			Style.slab(s,Rect2(Vector2.ZERO,area.size),Color(GOLD,.26),Color(GOLD,.06),18)
 			job.call(s,WHITE,false))
 		return
-	var b = a.row("%s, %s, %s"%[Week.weekday(c,before),plan[1],Week.ACTS[id][0]],area.position.x,area.position.y,area.size.x,area.size.y,func():
+	var b = a.row("%s, %s, %s"%[Week.weekday(c,before),plan[1],Week.title(c,id)],area.position.x,area.position.y,area.size.x,area.size.y,func():
 		if lived: told = before
 		else:
 			told = -1
@@ -202,7 +202,7 @@ func _choices(a, c) -> void:
 	a.panel(94,602,1732,316,"%s afternoon"%Week.weekday(c,day),"")
 	strip = a.paint(560,602,1240,56,func(s):
 		var no := Week.why(c,day,hint)
-		Style.text(s,Week.ACTS[hint][2]+("" if no == "" else "   •   already planned %d times"%Week.ACTS[hint][4] if no == "full" else "   •   "+no.to_lower()),Rect2(0,4,1240,48),25,GOLD if no == "" else SOFT,false,Style.RIGHT))
+		Style.text(s,Week.gift(c,hint)+("" if no == "" else "   •   already planned %d times"%Week.ACTS[hint][4] if no == "full" else "   •   "+no.to_lower()),Rect2(0,4,1240,48),25,GOLD if no == "" else SOFT,false,Style.RIGHT))
 	for g in Week.GROUPS.size():
 		var x := 108+g*286
 		a.paint(x,656,280,28,func(s): Style.text(s,Week.GROUPS[g].to_upper(),Rect2(6,0,270,28),19,LIME))
@@ -211,7 +211,7 @@ func _choices(a, c) -> void:
 			var id: String = ids[i]
 			var no := Week.why(c,day,id)
 			var on: bool = Week.act(c,day) == id
-			var b = a.row(Week.ACTS[id][0],x,684+i*38,280,35,func():
+			var b = a.row(Week.title(c,id),x,684+i*38,280,35,func():
 				if no != "":
 					hint = id
 					strip.queue_redraw()
@@ -225,7 +225,7 @@ func _choices(a, c) -> void:
 				else: _focus(a,"On to match day"),func(s,ink,active):
 				var tone: Color = ink if no == "" or active else Style.MUTE
 				Style.icon(s,Week.ACTS[id][1],Vector2(20,17),20,ink if active else GOLD if on else tone)
-				Style.text(s,Week.ACTS[id][0],Rect2(40,0,206,35),21,tone)
+				Style.text(s,Week.title(c,id),Rect2(40,0,206,35),21,tone)
 				if on: Style.check(s,Vector2(262,17),true,9))
 			b.chosen = on
 			b.set_meta("act",id)

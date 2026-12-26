@@ -7,7 +7,7 @@ extends RefCounted
 
 const Tour = preload("res://career/tournaments.gd")
 const GAMES := {"finishing":preload("res://game/drills/finishing.gd"),"passing":preload("res://game/drills/passing.gd"),"control":preload("res://game/drills/control.gd"),
-	"pace":preload("res://game/drills/pace.gd"),"defending":preload("res://game/drills/defending.gd"),"stamina":preload("res://game/drills/stamina.gd"),"attack":preload("res://game/drills/attack.gd"),"heading":preload("res://game/drills/heading.gd")}
+	"pace":preload("res://game/drills/pace.gd"),"defending":preload("res://game/drills/defending.gd"),"stamina":preload("res://game/drills/stamina.gd"),"attack":preload("res://game/drills/attack.gd"),"stops":preload("res://game/drills/stops.gd"),"claims":preload("res://game/drills/claims.gd"),"duels":preload("res://game/drills/duels.gd"),"spot":preload("res://game/drills/spot.gd"),"throws":preload("res://game/drills/throws.gd"),"heading":preload("res://game/drills/heading.gd")}
 # Title, icon, what it is about, the attribute behind it, marks for bronze, silver and
 # gold, unit, and what to do in three lines. A lower mark is better when it is a time.
 const LIST := {
@@ -34,7 +34,20 @@ const LIST := {
 	"corner":["CORNERS","tactics","Find a head in the box","passing",[1,3,5],"chances",
 		["Eight corners from both sides.","Choose where the ball comes down.","Every header or shot counts."]],
 	"crossing":["CROSSING","tactics","Eight deliveries from the wing","passing",[4,6,8],"crosses",
-		["Eight balls from the wing.","Cross when your striker makes the run.","Every ball that arrives counts."]]}
+		["Eight balls from the wing.","Cross when your striker makes the run.","Every ball that arrives counts."]],
+	"stops":["SHOT STOPPING","shield","Ten shots, ten places","defending",[40,62,84],"points",
+		["Stay on the line between ball and goal.","Hold a direction and dive when the ring appears.","A held ball is 12 points, one pushed away 8."]],
+	"claims":["HIGH BALLS","ball","Eight crosses, one pair of gloves","control",[30,50,68],"points",
+		["Read where the cross comes down and go early.","Claim it for 10 points, or punch it away for 7.","In a crowd the fist is safer."]],
+	"duels":["ONE ON ONE","person","Six strikers, nobody else","finishing",[28,46,62],"points",
+		["Run out and make the goal small.","Go down at the feet for 12 points, a save brings 10.","Forced wide still counts 6. A penalty costs 4."]],
+	"spot":["ELEVEN METRES","target","Eight penalties against you","stamina",[1,2,4],"saves",
+		["Watch where the taker looks.","Take a step along the line if you like.","Pick a side and dive as the ball is struck."]],
+	"throws":["THE FIRST PASS","people","Eight balls to the lit man","passing",[50,80,105],"points",
+		["Roll it, throw it or kick it to whoever is in the light.","Aim, and hold the button for somebody far away.","10 points, 5 more within two seconds."]]}
+## The ones between the posts, and what a goalkeeper trains altogether.
+const HANDS := ["stops","claims","duels","spot","throws"]
+const ORDER_HANDS := ["stops","claims","duels","spot","throws","pace","stamina"]
 const ORDER := ["finishing","passing","control","pace","defending","stamina","attack","heading","free","penalty","corner","crossing"]
 const MEDALS := ["No medal","Bronze","Silver","Gold"]
 const TONES := [Color("8fa0b8"),Color("d08a52"),Color("cfd8e4"),Color("ffd23c")]
@@ -68,7 +81,9 @@ static func best(c, kind: String) -> Dictionary:
 	var m = c.squad()[9].get("marks")
 	return m.get(kind,{}) if m is Dictionary else {}
 
-static func golds(c) -> int: return ORDER.filter(func(k): return best(c,k).get("medal",0) == 3).size()
+static func order(c) -> Array: return ORDER_HANDS if preload("res://career/keeper.gd").mine(c) else ORDER
+
+static func golds(c) -> int: return order(c).filter(func(k): return best(c,k).get("medal",0) == 3).size()
 
 ## Notes a finished drill. Better medals bring experience, once each.
 static func record(c, kind: String, mark: float) -> Dictionary:
@@ -86,7 +101,7 @@ static func record(c, kind: String, mark: float) -> Dictionary:
 		out.fresh = true
 	all[kind] = row
 	if out.xp and preload("res://career/story.gd").active(c): preload("res://career/story.gd").apply(c,{"xp":out.xp})
-	if golds(c) == ORDER.size() and not all.has("full"):
+	if golds(c) == order(c).size() and not all.has("full"):
 		all.full = c.season
 		out.full = true
 		c.Pathway.milestone(c,"Gold in every drill")
@@ -101,18 +116,21 @@ static func table(c, kind: String) -> Array:
 	var id: String = LIST[kind][3]
 	var out := []
 	var list: Array = preload("res://career/academy.gd").side(c,c.club_id) if preload("res://career/academy.gd").active(c) else c.squad()
+	var hands: bool = kind in HANDS
+	# Goalkeepers measure themselves with the goalkeepers of the league.
+	if hands: list = c.rosters.map(func(team): return team[0] if team[0].position == "GK" else team[11])
 	for i in list.size():
 		var p: Dictionary = list[i]
-		if i == 9 or p.position == "GK": continue
+		if i == 9 and not hands or p.id == 10 or (p.position == "GK") != hands: continue
 		var rng := Tour._dice(c,["marks",c.season,kind,p.name])
 		# An attribute of 60 is close to bronze, one of 90 beyond gold.
-		var level := (float(p.get(id,p.rating))-64)/9.5+rng.randf_range(-.75,.75)
+		var level := (float(preload("res://career/keeper.gd").shown(p,id) if hands else p.get(id,p.rating))-64)/9.5+rng.randf_range(-.75,.75)
 		var step := clampf(level,-1.2,3.4)
 		var low: float = need[0]-(need[1]-need[0])
 		var steps := [low,need[0],need[1],need[2],need[2]+(need[2]-need[1])*.8]
 		var at := clampf(step+1,0,3.999)
 		var mark: float = lerpf(steps[int(at)],steps[int(at)+1],at-int(at))
-		if kind in ["free","penalty","corner","crossing"]: mark = clampf(mark,0,8)
+		if kind in ["free","penalty","corner","crossing","spot"]: mark = clampf(mark,0,8)
 		out.append({"name":p.name,"id":p.id,"mark":maxf(0,snappedf(mark,.1) if quick(kind) else roundf(mark)),"player":p})
 	var mine := best(c,kind)
 	if mine.get("season",-1) == c.season: out.append({"name":c.squad()[9].name,"id":10,"mark":mine.top,"player":c.squad()[9],"you":true})
@@ -129,7 +147,7 @@ static func place(c, kind: String) -> int:
 ## What the coach has planned for a morning with the team.
 static func coach(c, before: int) -> String:
 	var spot: String = c.squad()[9].position
-	var list: Array = ["defending","attack","passing","stamina","pace"] if spot in ["LB","RB","DM"] else ["defending","heading","attack","passing","stamina"] if spot == "CB" else ["attack","finishing","heading","passing","control","stamina","pace"]
+	var list: Array = HANDS if spot == "GK" else ["defending","attack","passing","stamina","pace"] if spot in ["LB","RB","DM"] else ["defending","heading","attack","passing","stamina"] if spot == "CB" else ["attack","finishing","heading","passing","control","stamina","pace"]
 	var rng := Tour._dice(c,["coach",c.season,c.week])
 	return list[(rng.randi()%list.size()+before)%list.size()]
 

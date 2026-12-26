@@ -55,6 +55,13 @@ static func occasions(c, f: Dictionary) -> Array:
 	add.call(f.assists > 0 and f.goals == 0 and gap >= 0,"assist")
 	add.call(f.get("best",false) and gap >= 0,"motm")
 	add.call(f.rating < 5.8 and not f.get("red",false),"bad")
+	if f.get("keeper",false):
+		add.call(f.get("pen_saves",0) > 0,"pen_saved")
+		add.call(f.get("clean",false),"clean")
+		add.call(f.get("saves",0) >= 5 and gap >= -1,"wall")
+		add.call(f.get("conceded",0) >= 3,"leaky")
+		add.call(f.get("clean",false) and f.get("saves",0) <= 1,"idle")
+		add.call(true,"post")
 	add.call(gap >= 4,"big_win")
 	add.call(gap <= -4,"heavy_loss")
 	add.call(gap > 0 and gap < 4,"win")
@@ -94,7 +101,8 @@ static func due(c, f: Dictionary, how := 0) -> Array:
 	var there := occasions(c,f)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([c.season,c.week,c.club,f.opponent,f.gf,f.ga,"press"])
-	var list := pool.filter(func(q): return q.when in there and q.id not in life.asked)
+	var hands: bool = f.get("keeper",false)
+	var list := pool.filter(func(q): return q.when in there and q.id not in life.asked and q.get("for","") != ("field" if hands else "gk"))
 	list.sort_custom(func(a,b): return a.weight > b.weight)
 	if list.is_empty(): return []
 	var top: int = list[0].weight

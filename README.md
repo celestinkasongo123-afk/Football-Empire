@@ -1,8 +1,10 @@
-# Football Empire 0.35.1
+# Football Empire 0.36.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
 **On the pitch** — Players have weight now, and their steps come from recordings of real people. Tackle when the opponent touches the ball a little too far (Space or Y), slide to stop somebody who is getting away (L or X), and jump up again. Hold Shoot for more power. Press Pass or Shoot before the ball reaches you to play it first time. Skill with a direction is a trick: ahead a step-over or a spin, sideways a roll, back a drag, and at full speed a long touch into the space.
+
+**In goal** — Choose GK as position and the career is yours between the posts. Hold a direction and press K or B to dive, Space or Y to run out and to catch a cross, L or X to punch it. J or A rolls the ball out, L kicks it. Ctrl or LT keeps you on the right line, Q or LB moves your defence. Press Space or Y while the ball is far away to skip ahead. Settings → Matchday → Goalkeeper help makes it easier or harder. Practise on the Training ground, which has five drills for goalkeepers.
 
 **Referee and high balls** — A referee and two assistants are on the pitch. They show cards, let play go on when it helps the fouled side, and raise the flag. High balls are won in the air: press Shoot, Pass or Lofted pass just as the ball comes down to head it at goal, to a team mate or on for a runner. Hold Pass to find somebody further away. The pale arrow shows who you get with the switch button.
 
@@ -12,7 +14,7 @@
 
 **Farewell match** — From the age of 28 you can announce your last season under My story, Farewell. When it is over, the club invites everybody to a match for you. Choose opponents, ground, shirt and guests, play 85 minutes, and say goodbye.
 
-**Training ground** — Twelve drills with bronze, silver and gold. Open it from the main menu, or in a Player Career from This week or from the training page. In a career the sessions of the week can be played: choose Play on the page of the week. The buttons are those of a match and are shown before every drill.
+**Training ground** — Seventeen drills, five of them for goalkeepers, with bronze, silver and gold. Open it from the main menu, or in a Player Career from This week or from the training page. In a career the sessions of the week can be played: choose Play on the page of the week. The buttons are those of a match and are shown before every drill.
 
 **This week** — The tile This week on the hub of a Player Career shows the days until the next match. Pick an afternoon, choose what to do, and live the days one by one or go on to match day. Every week holds a plan for all weeks: Fresh legs, Balanced, Hard work, People first, Match winner, or your own. The club decides switches it off.
 

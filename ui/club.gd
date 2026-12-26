@@ -4,6 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Market = preload("res://career/market.gd")
 const DRILLS = ["Balanced","Finishing","Passing","Pace","Recovery"]
+const HANDS = ["Balanced","Diving","Kicking","Speed","Recovery"]	# the same sessions for a goalkeeper
 const DRILL_NOTES = [["cone","Best overall gain   •   −5 fitness"],["target","+1 finishing   •   −9 fitness"],
 	["ball","+1 passing   •   −9 fitness"],["speed","+1 pace   •   −9 fitness"],["heart","+30 fitness"]]
 static var LIME: Color:
@@ -124,8 +125,8 @@ func development(a):
 		var fields = a.formation.DEVELOPMENT.TRAITS
 		for i in fields.size():
 			var y = i*58
-			var value = p[fields[i]]
-			Style.text(s,fields[i].capitalize(),Rect2(28,y,150,46),28,WHITE)
+			var value = c.Keeper.shown(p,fields[i])
+			Style.text(s,c.Keeper.label(p,fields[i]),Rect2(28,y,150,46),28,WHITE)
 			Style.meter(s,Rect2(178,y+16,254,14),value/100.0,Style.grade(value))
 			Style.text(s,value,Rect2(440,y,72,46),40,Style.grade(value),true,Style.RIGHT)
 		s.draw_rect(Rect2(28,358,484,1.5),Color(Style.LINE,.35))
@@ -161,8 +162,9 @@ func development(a):
 	else:
 		for i in DRILLS.size():
 			var row = a.home.tile(a,1228,282+i*110,580,102,drill.bind(a,i))
-			row.title = DRILLS[i].to_upper()
+			row.title = (HANDS if c.Keeper.mine(c) else DRILLS)[i].to_upper()
 			row.note = DRILL_NOTES[i][1]
+			if c.Keeper.mine(c) and i in [1,2,3]: row.note = "+1 %s   •   −9 fitness"%HANDS[i].to_lower()
 			row.mark = DRILL_NOTES[i][0]
 			row.px = 38
 			if i==0:
@@ -191,7 +193,7 @@ func _routine(a,c,p):
 		var now = int(p.get("routine",-1))
 		Style.text(s,"Every round",Rect2(20,0,170,64),25,ink if active else SOFT)
 		s.stepper(190,560,32,ink if active else LIME,9)
-		Style.text(s,DRILLS[now] if now>=0 else "I decide",Rect2(212,0,326,64),29,ink,true,Style.CENTRE)
+		Style.text(s,(HANDS if c.Keeper.mine(c) else DRILLS)[now] if now>=0 else "I decide",Rect2(212,0,326,64),29,ink,true,Style.CENTRE)
 
 func drill(a,index):
 	a.career.train(index)
@@ -464,7 +466,7 @@ func saves(a,note=""):
 		Style.text(s,"Season %d   •   Round %d"%[c.season,c.week],Rect2(248,168,340,36),28,SOFT))
 	a.follow_faces(card)
 	a.stats(986,606,820,276,[["Overall","%.1f"%c.skill],["Titles",c.titles],["League position",a.home.ordinal(c.standings().map(func(r):return r.name).find(c.club)+1)],
-		["Goals",c.goals] if c.mode=="player" else ["Seasons",c.season_log.size()],["Assists",c.assists] if c.mode=="player" else ["Targets met",c.targets_met],["Autosave","Failed" if c.save_error else "On",Style.CORAL if c.save_error else LIME]],3)
+		["Seasons",c.season_log.size()] if c.mode!="player" else c.Keeper.tiles(c.squad()[9],_ever(c))[0],["Targets met",c.targets_met] if c.mode!="player" else c.Keeper.tiles(c.squad()[9],_ever(c))[1],["Autosave","Failed" if c.save_error else "On",Style.CORAL if c.save_error else LIME]],3)
 	if note!="":
 		a.paint(450,930,1376,72,func(s): Style.text(s,note,Rect2(0,0,1376,72),30,LIME,true,Style.RIGHT))
 	a.button("Back",930,a.hub,94,330,72)
@@ -686,7 +688,7 @@ func coach_review(a):
 				Style.check(s,Vector2(50,y+36),g.hit)
 				Style.text(s,g.opponent,Rect2(92,y,420,72),31,WHITE)
 				Style.text(s,"%d min"%g.minutes,Rect2(530,y,130,72),27,SOFT)
-				Style.text(s,"%s   •   %s"%[plural(g.goals,"goal"),plural(g.assists,"assist")],Rect2(680,y,320,72),27,SOFT)
+				Style.text(s,("Clean sheet" if g.conceded==0 else "%d conceded"%g.conceded) if g.has("conceded") else "%s   •   %s"%[plural(g.goals,"goal"),plural(g.assists,"assist")],Rect2(680,y,320,72),27,SOFT)
 				Style.text(s,"%.2f"%g.rating,Rect2(1010,y,110,72),38,Style.score(g.rating),true,Style.RIGHT)
 				Style.text(s,"Met" if g.hit else "Missed",Rect2(1130,y,120,72),27,LIME if g.hit else Style.MUTE,false,Style.RIGHT))
 	if not r.get("active",false):
@@ -742,6 +744,9 @@ func _portrait(a,c,p,x=94,w=430):
 		Style.text(s,p.name.to_upper(),Rect2(26,610,w-50,46),40,WHITE,true)
 		Style.text(s,"%s   •   Age %d"%[p.position,p.age],Rect2(27,654,w-50,30),24,SOFT))
 
+## All figures of the career of the user's player.
+func _ever(c) -> Dictionary: return c.Keeper.book(c).all if c.Keeper.mine(c) else {"goals":c.goals,"assists":c.assists}
+
 func _training(a,c,p):
 	_portrait(a,c,p)
 	a.panel(542,214,1284,698,"Personal session","Done for this round" if c.trained else "One attribute each round")
@@ -752,7 +757,7 @@ func _training(a,c,p):
 		var area = Rect2(560+(i%2)*632,338+(i/2)*188,616,174)
 		var job = func(s,ink,active):
 			Style.icon(s,["speed","target","ball","tactics","shield","heart"][i],Vector2(60,64),62,ink if active else LIME)
-			Style.text(s,key.to_upper(),Rect2(116,24,330,50),44,ink,true)
+			Style.text(s,c.Keeper.label(p,key).to_upper(),Rect2(116,24,330,50),44,ink,true)
 			Style.text(s,"At its limit" if full else "Session complete" if c.trained else "+1 this round",Rect2(118,74,330,32),25,ink if active else SOFT)
 			Style.text(s,p[key],Rect2(440,18,150,90),84,ink if active else Style.grade(p[key]),true,Style.RIGHT)
 			Style.meter(s,Rect2(28,128,560,14),p[key]/100.0,Style.NAVY if active else Style.grade(p[key]),Color("00000030") if active else Color("ffffff1c"))
@@ -762,7 +767,7 @@ func _training(a,c,p):
 				job.call(s,SOFT,false))
 		else:
 			var b = a.home.tile(a,area.position.x,area.position.y,area.size.x,area.size.y,act.bind(a,c.train.bind([3,1,2,5,6,7][i]),0))
-			b.accessibility_name = "%s, %d"%[key.capitalize(),p[key]]
+			b.accessibility_name = "%s, %d"%[c.Keeper.label(p,key),p[key]]
 			b.content = job
 
 func _manager(a,c,p):
@@ -889,7 +894,7 @@ func _agent(a,c,p):
 			Style.slab(s,Rect2(0,0,1038,138),Color("ffffff10"),Color("ffffff08"),24)
 			a.home.paint_crest(s,a.home.index_of(a,host),Rect2(22,18,96,102))
 			Style.text(s,c.CLUBS[host].to_upper(),Rect2(140,20,410,50),38,WHITE,true)
-			Style.text(s,"You would replace %s, %d"%[c.rosters[host][9].name,c.rosters[host][9].rating],Rect2(141,72,410,34),23,SOFT))
+			Style.text(s,"You would replace %s, %d"%[c.Keeper.incumbent(c,c.rosters[host]).name,c.Keeper.incumbent(c,c.rosters[host]).rating],Rect2(141,72,410,34),23,SOFT))
 		a.button("Six rounds",y+34,act.bind(a,Pathway.loan.bind(c,host,true),2),1336,218,70).centred = true
 		a.button("Season",y+34,act.bind(a,Pathway.loan.bind(c,host),2),1566,218,70).centred = true
 
@@ -926,7 +931,7 @@ func _milestones(a,c,p,page):
 		Style.text(s,fame,Rect2(28,0,504,220),220,LIME,true)
 		Style.meter(s,Rect2(28,236,504,20),fame/100.0)
 		Style.text(s,"Helps your agent in wage talks",Rect2(29,266,500,36),25,SOFT))
-	a.stats(122,622,510,264,[["League matches",row.get("apps",0)],["Goals",row.get("goals",0)],["Assists",row.get("assists",0)],["Player of the match",p.get("motm",0),Style.GOLD]],2)
+	a.stats(122,622,510,264,[["League matches",row.get("apps",0)]]+c.Keeper.tiles(p,row)+[["Player of the match",p.get("motm",0),Style.GOLD]],2)
 	var log = p.get("journal",[])
 	a.panel(672,214,1154,698,"Milestones","%d so far"%log.size())
 	if log.is_empty():
@@ -1042,7 +1047,7 @@ func loan_report(a,note=""):
 		var d = loan.bid
 		a.panel(542,562,1284,350,"Permanent contract",c.CLUBS[loan.parent]+" agree the sale",Style.GOLD)
 		a.stats(570,634,1230,130,[["Weekly wage",money(d.wage)],["Contract","%d years"%d.years],["Signing bonus",money(d.bonus)],["Transfer fee",millions(d.fee)]],4)
-		a.home.type(a,"Sign before the final loan match. %s stays at %s."%[c.rosters[loan.parent][9].name,c.CLUBS[loan.parent]],570,800,26,1230,SOFT)
+		a.home.type(a,"Sign before the final loan match. %s stays at %s."%[c.Keeper.incumbent(c,c.rosters[loan.parent]).name,c.CLUBS[loan.parent]],570,800,26,1230,SOFT)
 		a.button("Stay on loan",930,resolve_bid.bind(a,false),1034,330,72)
 		a.button("Sign permanently",930,resolve_bid.bind(a,true),1382,444,72).strong = true
 		return

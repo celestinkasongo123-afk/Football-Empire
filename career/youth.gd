@@ -216,7 +216,7 @@ static func side(c, t: Dictionary, key: String, with_player: bool) -> Array:
 			me.erase("academy")
 			out.append(me)
 		else:
-			var p: Dictionary = list[i].duplicate(true)
+			var p: Dictionary = list[9 if i == 0 and with_player and c.Keeper.mine(c) else i].duplicate(true)
 			if p.has("made"):
 				var nation: String = p.nation
 				c.Development.initialize(p,p.id,false)
@@ -743,6 +743,10 @@ static func _play(c, t: Dictionary, a: String, b: String, i: int, decider: bool,
 				if roll < .21*share: line.goals += 1
 				elif roll > (.92 if late else .80): line.assists += 1
 			line.rating = clampf(6.3+line.goals*.9+line.assists*.6+signi(leg[s]-leg[1-s])*.35+rng.randf_range(-.4,.4),4.5,10.0)
+			if c.Keeper.mine(c):
+				var hands: Dictionary = c.Keeper.guess(hash([c.season,c.week,t.key,t.done]),leg[s],leg[1-s],c.skill,minutes)
+				line.merge(c.Keeper.words(hands))
+				line.rating = hands.rating
 			mine_goals = line.goals
 			Tour._count(t,c.squad()[9].id,c.squad()[9].name,me,mine_goals)
 			_result(c,t,me,[b,a][s],leg[s],leg[1-s],tie,line)
@@ -797,7 +801,8 @@ static func book(c, f: Dictionary, score: Array, pens: Array, game = null) -> vo
 			if game.stats[i].has("replaced") and game.stats[i].replaced.has("profile"): Tour._count(t,game.stats[i].replaced.profile.id,game.stats[i].replaced.profile.name,me if i < 11 else other,game.stats[i].replaced.goals)
 	var line := {"played":true,"appeared":true,"goals":score[2],"assists":score[3],"rating":6.5}
 	if game:
-		var row: Dictionary = game.stats[9]
+		var row: Dictionary = game.stats[game.STAR]
+		if c.Keeper.mine(c): line.merge(c.Keeper.words(row))
 		line.merge({"rating":float(row.rating),"red":row.reds > 0,"yellow":int(row.yellows),"best":row.get("motm",false),"minutes":int(row.get("minutes",90))},true)
 	_result(c,t,me,other,score[0],score[1],tie,line)
 	if senior(t): _nations().rate(c,t,tie.a,tie.b,leg,tie)
@@ -822,7 +827,8 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 	t.lines.append(line)
 	if last and won: line.title = line.appeared or t.lines.filter(func(l): return l.appeared).size() >= 3
 	if line.appeared:
-		var lesson: float = c.Development.lesson(clampi(line.get("minutes",90),1,90),line.goals,line.assists,line.rating)
+		var lesson: float = c.Keeper.lesson(line) if line.has("keeper") else c.Development.lesson(clampi(line.get("minutes",90),1,90),line.goals,line.assists,line.rating)
+		if line.has("keeper") and senior(t): c.Keeper.enter(c,line)
 		# Many small lessons. Together they are worth about a third of a season.
 		c._improve(lesson*(.45 if line.played else .16))
 		if senior(t): _nations().capped(c,t,line)

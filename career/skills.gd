@@ -19,7 +19,14 @@ const LIST := {
 	"reader":["Reads the game","search","Reaches passes of the other team earlier",["CB","DM","CM"]],
 	"cool":["Two good feet","shirt","The weaker foot costs up to 80% less",["ST","AM","CM","LW","RW"]],
 	"clutch":["Late hero","medal","From minute 75, when not ahead, everything is up to 20% more exact",["ST","AM"]],
-	"leader":["Leader","people","The whole team tires up to 9% less",["CB","DM","CM"]]}
+	"leader":["Leader","people","The whole team tires up to 9% less",["CB","DM","CM"]],
+	"cat":["Cat","star","Dives reach up to 20 cm further",["GK"]],
+	"nerves":["Quick nerves","clock","Time goes slower when a shot comes in, and the ring settles sooner",["GK"]],
+	"mitts":["Safe hands","shield","Holds hard shots and crosses that others drop",["GK"]],
+	"air":["Lord of the air","ball","Reaches crosses earlier and wins them in a crowd",["GK"]],
+	"brave":["Brave","heart","Down at somebody's feet faster, and with fewer fouls",["GK"]],
+	"mind":["Mind reader","search","Sees more often where a penalty goes",["GK"]],
+	"boss":["Voice from the back","people","The back four stands closer to its opponents",["GK"]]}
 const LEVELS := ["–","Bronze","Silver","Gold"]
 const FROM := [0,0,68,78]	# overall for each level
 
@@ -44,7 +51,13 @@ static func of(c) -> Dictionary:
 
 ## Abilities in the order that makes sense for a position.
 static func suited(p: Dictionary) -> Array:
-	var ids: Array = LIST.keys()
+	# Hands for those who may use them, and what helps everybody.
+	if p.position == "GK":
+		var first := {"cat":p.finishing,"nerves":p.defending,"mitts":p.control,"air":p.control-2,"brave":p.pace+6,"mind":p.stamina,"boss":p.stamina-3}
+		var own: Array = first.keys()
+		own.sort_custom(func(a,b): return first[a] > first[b])
+		return own+["vision","leader","rocket"]
+	var ids: Array = LIST.keys().filter(func(id): return LIST[id][3] != ["GK"])
 	var strong := {"finisher":p.finishing,"long":p.finishing-3,"header":p.get("height_cm",180)-108,"dead":(p.finishing+p.passing)/2-4,"vision":p.passing,"cross":p.passing-1,"glue":p.control,"trick":p.control-2,"rocket":p.pace,"engine":p.stamina,"thief":p.defending,"reader":p.defending-1,"cool":60,"clutch":64,"leader":55+p.age/2}
 	ids.sort_custom(func(a,b): return strong[a]+(12 if p.position in LIST[a][3] else 0) > strong[b]+(12 if p.position in LIST[b][3] else 0))
 	return ids
@@ -91,7 +104,7 @@ static func gain(c, amount: float) -> void:
 static func learn(c, line: Dictionary) -> void:
 	var minutes: int = line.get("minutes",90)
 	if minutes <= 0: return
-	gain(c,minutes/90.0*12+minf(4,line.get("goals",0))*20+minf(4,line.get("assists",0))*15+maxf(0,line.get("rating",6.5)-6.5)*14)
+	gain(c,minutes/90.0*12+minf(4,line.get("goals",0))*20+minf(4,line.get("assists",0))*15+(c.Keeper.deeds(line) if c.Keeper.mine(c) else 0.0)+maxf(0,line.get("rating",6.5)-6.5)*14)
 
 ## For the match engine: every level as a third.
 static func perks(c) -> Dictionary:

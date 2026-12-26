@@ -329,7 +329,9 @@ func tick(dt: float) -> void:
 	age += dt
 	for i in 22:
 		if g.stats[i].reds or i == taker: continue
-		if i == _free_star() and i == g.controlled: _roam(i,dt)
+		if i == _free_star() and i == g.controlled and kind == "penalty" and i == _keeper(): g.gloves.on_the_line(dt)
+		elif i == _free_star() and i == g.controlled and g.gloves.busy(i): g.gloves.on_the_line(dt)
+		elif i == _free_star() and i == g.controlled: _roam(i,dt)
 		elif places.has(i): _walk(i,places[i],dt)
 		else: g.players[i].animate(0.0,dt,false)
 	if run >= 0:
@@ -439,8 +441,12 @@ func _camera_ahead() -> Vector3:
 func _decide() -> void:
 	match kind:
 		"penalty":
-			reticle = Vector3(GOAL*side_x(),rng.randf_range(.25,1.75),rng.randf_range(1.9,3.1)*(1 if rng.randf() < .5 else -1))
+			var hard: bool = g.gloves.mine(_keeper())	# against you they aim nearer to the post
+			reticle = Vector3(GOAL*side_x(),rng.randf_range(.25,1.75),(rng.randf_range(2.1,3.2) if hard else rng.randf_range(1.9,3.1))*(1 if rng.randf() < .5 else -1))
 			power = rng.randf_range(.45,.85)
+			if g.gloves.mine(_keeper()):
+				if not g.gloves.dive.is_empty(): reticle.z = absf(reticle.z)*-signf(g.gloves.dive.side+.01)	# too early, they have seen it
+				g.gloves.reads(reticle.z)
 			_go({"what":"shot"})
 		"free":
 			if at.distance_to(place(GOAL,0)) < 29.5 and absf(at.z) < 17 and rng.randf() < .86: _plan_shot()
@@ -593,6 +599,9 @@ func _strike() -> void:
 	if "event" in g.players[i] and g.players[i].event == "approach": g.players[i].action("instep")
 
 func _shoot(i: int, from: Vector3) -> void:
+	if struck == "penalty" and g.gloves.mine(_keeper()) and g.gloves.dive.get("age",0.0) > .13 and rng.randf() < .62:
+		# Whoever jumps too early shows them the other corner.
+		reticle.z = absf(reticle.z)*(-1.0 if g.gloves.dive.side > 0 else 1.0)
 	var skill := ability(i,"penalty" if struck == "penalty" else "free")
 	var far := from.distance_to(place(GOAL,0))
 	var over := maxf(0,power-.88)*5.0
@@ -606,7 +615,7 @@ func _shoot(i: int, from: Vector3) -> void:
 	var chance := .76 if struck == "penalty" else clampf(.115-(far-18)*.006,.02,.13)
 	g.penalty_kick = struck == "penalty"
 	g.gamble = 0
-	if struck == "penalty": g.gamble = 1 if rng.randf() < .47 else -1
+	if struck == "penalty" and not g.gloves.mine(_keeper()): g.gamble = 1 if rng.randf() < .47 else -1
 	if struck == "penalty": g.stats[i].pens += 1
 	g.count_shot(i,far,chance,"penalty" if struck == "penalty" else "free kick")
 	var curl := bend*CURL
@@ -818,6 +827,7 @@ func duel() -> bool:
 		var spot: Vector3 = g.spot(i)
 		spot.y = 0
 		var keeper := i%11 == 0
+		if g.gloves.mine(i) and i/11 != team: continue	# the user comes for it or stays
 		if keeper and (i/11 == team or depth_of(spot) < 41 or not brave and spot.distance_to(under) > .9): continue
 		var arm := 1.5 if keeper else 1.02
 		var gap := spot.distance_to(under)
@@ -895,6 +905,10 @@ func _away(i: int, push: Vector3) -> void:
 func _camera() -> void:
 	view = {}
 	watching = not human() and kind not in ["free","penalty"]
+	# Somebody in goal wants to see it from there.
+	if g.gloves.mine(_keeper()) and g.camera_name == g.gloves.VIEW:
+		watching = true
+		return
 	if watching:
 		# From the side, the way the match is shown, with the whole box in it.
 		view = {"at":Vector3(side_x()*39.5,14.5,31),"look":Vector3(side_x()*44.5,.8,-1.0),"fov":40.0}

@@ -12,12 +12,13 @@ static func start(c,impact):
 	c._save()
 	return true
 
-static func record(c,minutes,rating,goals,assists):
+static func record(c,minutes,rating,goals,assists,conceded=1):
 	var r=report(c)
 	if minutes<=0 or not r.get("active",false): return
 	var hit=goals+assists>0 if r.impact else rating>=6.5
+	if c.Keeper.mine(c) and r.impact: hit=conceded==0 or rating>=7.4
 	if hit: r.hits+=1
-	r.games.append({"opponent":c.opponent(),"minutes":minutes,"rating":rating,"goals":goals,"assists":assists,"hit":hit})
+	r.games.append({"opponent":c.opponent(),"minutes":minutes,"rating":rating,"goals":goals,"assists":assists,"hit":hit}.merged({"conceded":conceded} if c.Keeper.mine(c) else {}))
 	if r.games.size()==3:
 		r.active=false
 		if r.hits>=2:

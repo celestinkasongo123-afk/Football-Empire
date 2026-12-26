@@ -36,7 +36,7 @@ func _ready():
 		stats[i].reds = 1
 		players[i].visible = false
 		players[i].position = AWAY+Vector3(0,0,i*.9)
-	role_slot = CENTRE
+	role_slot = CENTRE if STAR != 0 else 0
 	message = ""
 	audio.size = .12
 	_build()

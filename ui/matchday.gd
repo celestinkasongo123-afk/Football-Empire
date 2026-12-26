@@ -195,11 +195,13 @@ func story(a) -> Dictionary:
 	var season = c.legacy.get("current",{}).get(p.id,{})
 	var goals = int(life.get("goals",0))
 	out.first_ever = goals==0
+	var hands = c.Keeper.mine(c)
 	if league:
 		if int(life.get("apps",0))==0: out.star = "debut"
 		elif p.get("clubs_served",[]).has(c.opponent()): out.star = "return"
 		elif int(season.get("streak",0))>=3: out.star = "form"
 		for mark in c.Legacy.MILESTONES:
+			if hands: break
 			if goals<mark and mark-goals<=4 and mark>=25:
 				out.milestone = mark-goals
 				if mark-goals==1 and not out.has("star"): out.star = "milestone"
@@ -211,7 +213,8 @@ func story(a) -> Dictionary:
 		elif known.fans>=78 and out.host==0: out.fame = "loved"
 		elif known.fans<24: out.fame = "doubted"
 	var facts = [p.position]
-	if int(season.get("goals",0)): facts.append("%d goal%s this season"%[season.goals,"" if season.goals==1 else "s"])
+	if hands and int(season.get("clean",0)): facts.append("%d clean sheet%s this season"%[season.clean,"" if season.clean==1 else "s"])
+	elif int(season.get("goals",0)): facts.append("%d goal%s this season"%[season.goals,"" if season.goals==1 else "s"])
 	elif int(season.get("apps",0)): facts.append("%d appearance%s this season"%[season.apps,"" if season.apps==1 else "s"])
 	else: facts.append("First appearance of the season")
 	facts.append("%d overall"%int(c.skill))
@@ -382,10 +385,23 @@ func hud(a):
 	a.dead_ball.app = a
 	a.put(a.dead_ball,0,0,1920,1080)
 	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() and not a.drill else null
+	a.lesson = null
+	if g.STAR==0 and g.mode=="player" and not a.drill and a.career.Keeper.book(a.career).all.apps<3 and not a.told_hands:
+		# The first matches between the posts.
+		a.lesson = a.paint(60,300,560,372,_lesson)
+		a.lesson_time = 22.0
 	a.radar = preload("res://ui/radar.gd").new()
 	a.radar.game = g
 	a.radar.modulate.a = .92
 	a.put(a.radar,834,868,252,163)
+	a.skip_hint = null
+	if g.STAR==0 and g.mode=="player" and not a.drill:
+		a.skip_hint = a.home.Prompts.new()
+		a.skip_hint.plate = true
+		a.skip_hint.items = [["Y","Skip ahead"]]
+		a.skip_hint.names = preload("res://ui/dead_ball.gd").KEYS.merged({"Y":"SPACE"})
+		a.put(a.skip_hint,1140,1000,240,52)
+		a.skip_hint.visible = false
 	a.radar.visible = not a.drill
 	a.direction = a.home.Prompts.new()
 	a.direction.items = [["START","Pause"],["VIEW","Camera"]]
@@ -479,6 +495,17 @@ func _goal(s,a):
 	Style.text(s,item.get("name","No. %d"%(item.player%11+1)).to_upper(),Rect2(left,64,440,60),52,WHITE,true)
 	Style.text(s,("Own goal   •   " if item.kind=="own_goal" else "")+"%d′   •   %s %d – %d %s"%[item.minute,a.home_name,g.home,g.away,a.rival],Rect2(left,128,430,36),26,SOFT)
 
+## What the hands can do, in the first matches of a goalkeeper.
+static func _lesson(s: Control) -> void:
+	Style.slab(s,Rect2(0,0,560,372),Style.blue("0f2f63e8"),Style.blue("07193af0"),22)
+	Style.text(s,"YOU ARE IN GOAL",Rect2(28,12,500,50),40,Style.LIME,true)
+	var rows := [["K","B","Dive. Hold a direction for the side"],["SPACE","Y","Run out, or claim a cross"],["L","X","Punch a cross"],["CTRL","LT","Stay on the right line"],["J","A","Roll it out. L kicks it"],["Q","LB","Defence higher or deeper"]]
+	var pad: bool = preload("res://ui/prompts.gd").pad
+	for i in rows.size():
+		var y := 74+i*47
+		Style.glyph(s,rows[i][1] if pad else rows[i][0],Vector2(28,y),36,not pad)
+		Style.text(s,rows[i][2],Rect2(150,y,390,36),27,WHITE)
+
 ## How much power is in the shot while the button is held.
 static func _force(s: Control, a) -> void:
 	var g = a.game
@@ -499,7 +526,7 @@ func tick(a,delta):
 		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
 		if is_instance_valid(a.tally): a.tally.text = "AGG  %d – %d"%[g.home+g.carry[0],g.away+g.carry[1]]
-	if a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[9])
+	if a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[g.STAR])
 	if not a.drill: a.hint_time = maxf(0,a.hint_time-delta)
 	a.direction.modulate.a = clampf(a.hint_time,0,1)
 	a.rival_time -= delta
@@ -518,6 +545,33 @@ func tick(a,delta):
 	if pushing >= 0: a.force.queue_redraw()
 	a.bar.size.x = 300*g.stamina
 	a.bar.color = LIME if g.stamina>.45 else Style.GOLD if g.stamina>.22 else Style.CORAL
+	if a.radar and g.STAR==0:
+		# Behind the goal the goalkeeper stands where the radar usually is.
+		var from_behind = g.camera_name=="Keeper" and not g.gloves.skipping
+		a.radar.position = Vector2(1608,800) if from_behind else Vector2(834,868)
+	if is_instance_valid(a.lesson):
+		a.lesson_time -= delta
+		a.lesson.modulate.a = clampf(a.lesson_time,0,1)
+		a.lesson.visible = a.game.sets.kind!="penalty"
+		if a.lesson_time<=0:
+			a.lesson.queue_free()
+			a.lesson = null
+			a.told_hands = true
+	if is_instance_valid(a.skip_hint):
+		var flies = g.gloves.skipping
+		var spot = g.sets.kind=="penalty" and g.sets.team==1
+		if spot!=a.skip_hint.get_meta("spot",false):
+			a.skip_hint.set_meta("spot",spot)
+			a.skip_hint.items = [["LS","Step and side"],["B","Dive"]] if spot else [["Y","Skip ahead"]]
+			a.skip_hint.size.x = 400 if spot else 240
+			a.skip_hint.position = Vector2(1020 if spot else 1140,1000)
+			a.skip_hint.queue_redraw()
+		a.skip_hint.visible = spot or flies or g.gloves.calm() and g.gloves.quiet>.8 and g.delay<=0
+		if a.skip_hint.visible and flies!=a.skip_hint.get_meta("flies",false):
+			a.skip_hint.set_meta("flies",flies)
+			a.skip_hint.items = [["Y","Stop"]] if flies else [["Y","Skip ahead"]]
+			a.skip_hint.position = Vector2(840,816) if flies else Vector2(1140,1000)
+			a.skip_hint.queue_redraw()
 	if a.shown_camera!=g.camera_name:
 		a.shown_camera = g.camera_name
 		a.toast_time = 1.6
@@ -705,7 +759,7 @@ func result(a):
 	for i in 22:
 		g.performance(i)
 	var top = g.best()
-	var star = 9 if g.mode=="player" else top
+	var star = g.STAR if g.mode=="player" else top
 	var line = g.stats[star]
 	var kit = g.kits[star/11]
 	var tone = Style.vivid(kit.shirt)
@@ -721,7 +775,7 @@ func result(a):
 			Style.text(s,"+%.1f"%a.growth,Rect2(236,84,170,64),58,LIME,true)
 			Style.text(s,"OVERALL %.1f"%a.career.skill,Rect2(238,146,190,30),24,WHITE)
 		Style.text(s,player_name(a,star).to_upper(),Rect2(28,210,370,52),42,WHITE,true)
-		var facts = [["Goals",line.goals],["Assists",line.assists],["Shots",line.shots],["Passes","%d/%d"%[line.completed,line.passes]],["Tackles",line.tackles],["Km","%.1f"%(line.distance/1000.0)]]
+		var facts = [["Saves",line.saves],["Conceded",line.conceded],["Claims",line.claims+line.punches],["Passes","%d/%d"%[line.completed,line.passes]],["Down low",line.smothers],["Km","%.1f"%(line.distance/1000.0)]] if star%11==0 else [["Goals",line.goals],["Assists",line.assists],["Shots",line.shots],["Passes","%d/%d"%[line.completed,line.passes]],["Tackles",line.tackles],["Km","%.1f"%(line.distance/1000.0)]]
 		for i in facts.size():
 			Style.text(s,facts[i][1],Rect2(16+i*108,292,102,50),40,WHITE,true,Style.CENTRE)
 			Style.text(s,facts[i][0],Rect2(16+i*108,342,102,30),21,SOFT,false,Style.CENTRE))
@@ -734,7 +788,7 @@ func result(a):
 
 ## What the match did for the player's standing, along the bottom of the page.
 func _outcomes(a):
-	var row = a.game.stats[9]
+	var row = a.game.stats[a.game.STAR]
 	var facts = []
 	var reward = ""
 	if a.cup_fixture.has("free"):
@@ -742,12 +796,13 @@ func _outcomes(a):
 		facts = [["Rating x 10",roundi(said.rating*10),68],["Goals, assists",said.involved,1]]
 		reward = "CONTRACT OFFER" if said.passed else "NO OFFER"
 	elif a.cup_fixture.get("farewell",false):
-		facts = [["Goals",row.goals,0],["Assists",row.assists,0]]
+		facts = [["Saves",row.saves,0],["Conceded",row.conceded,0]] if a.game.STAR==0 else [["Goals",row.goals,0],["Assists",row.assists,0]]
 		reward = "ONE LAST TIME"
 	elif a.cup_fixture.get("trial",false):
 		var report = a.Academy.record(a.career).trials[a.career.season]
 		var signed = a.Academy.stood_out(a.career)
 		facts = [["Passes",report.passes,5],["Stops",report.stops,2],["Goals, assists",report.goals+report.assists,1]]
+		if report.has("saves"): facts = [["Saves",report.saves,2],["Nothing conceded",int(report.clean),1]]
 		reward = "CONTRACT OFFER" if signed else "+%d TRUST"%report.trust+("   +3 MERIT" if report.passed else "")
 	elif a.cup_fixture.get("academy",false):
 		var line = a.Academy.record(a.career).history[0]

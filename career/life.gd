@@ -105,6 +105,11 @@ static func after(c, facts: Dictionary) -> void:
 		var play: float = facts.rating-6.6
 		by.fans += (minf(3,facts.goals)*1.3+facts.assists*.7+play*.9)*heat
 		by.mates += facts.assists*.9+clampf(play,-1.5,1.5)*.5
+		if facts.get("keeper",false):
+			var kept: float = float(facts.clean)*1.5+minf(3,facts.pen_saves)*1.8+minf(7,facts.saves)*.2
+			by.fans += kept*heat
+			by.mates += float(facts.clean)*.8+facts.pen_saves*.8
+			by.press += kept*.45
 		by.press += minf(3,facts.goals)*.7+maxf(0,play)*.5+(.9 if facts.get("best",false) else 0.0)
 		if facts.get("red",false):
 			by.fans -= 2.5
@@ -120,7 +125,7 @@ static func after(c, facts: Dictionary) -> void:
 	# Slowly everything returns to where it came from. A flat near the others helps.
 	for who in REST: life[who] = lerpf(life[who],REST[who],.015 if not (who == "mates" and life.owned.has("flat")) else .006)
 	var goal := _crowd(c,life)
-	life.followers = roundi(lerpf(life.followers,goal,.12))+(facts.goals*maxi(40,int(life.followers*.008)) if there else 0)
+	life.followers = roundi(lerpf(life.followers,goal,.12))+((facts.goals+int(facts.get("clean",false))+facts.get("pen_saves",0))*maxi(40,int(life.followers*.008)) if there else 0)
 	_work(c,life,facts if there else {})
 	if there and facts.rating >= 7.5 and life.owned.has("analyst"): c.trust = mini(100,c.trust+1)
 	if life.owned.has("school"): c.earnings += 9000
@@ -172,15 +177,15 @@ static func _work(c, life: Dictionary, facts: Dictionary) -> void:
 		c.earnings += deal.pay
 		deal.paid += deal.pay
 		deal.left -= 1
-		if not facts.is_empty(): deal.done += facts.goals+facts.assists
+		if not facts.is_empty(): deal.done += int(facts.clean) if facts.get("keeper",false) else facts.goals+facts.assists
 		if deal.done >= deal.goal and not deal.get("hit",false):
 			deal.hit = true
 			c.earnings += deal.bonus
 			deal.paid += deal.bonus
-			c.Inbox.send(c,"bonus "+deal.brand,deal.brand+" pay the bonus","%d goals and assists, as agreed. £%s is on your account."%[deal.goal,_money(deal.bonus)],"Life")
+			c.Inbox.send(c,"bonus "+deal.brand,deal.brand+" pay the bonus","%d %s, as agreed. £%s is on your account."%[deal.goal,"clean sheets" if c.Keeper.mine(c) else "goals and assists",_money(deal.bonus)],"Life")
 		if deal.left <= 0:
 			life.deals.erase(deal)
-			if not deal.get("hit",false): c.Inbox.send(c,"end "+deal.brand,"The deal with %s has ended"%deal.brand,"They paid £%s in all, but they had hoped for more goals."%_money(deal.paid),"Life")
+			if not deal.get("hit",false): c.Inbox.send(c,"end "+deal.brand,"The deal with %s has ended"%deal.brand,"They paid £%s in all, but they had hoped for more %s."%[_money(deal.paid),"clean sheets" if c.Keeper.mine(c) else "goals"],"Life")
 	life.offers = life.offers.filter(func(o): return (c.season-1)*60+c.week < o.until)
 	if c.week%3 == 0 and life.offers.size() < 3: _knock(c,life)
 

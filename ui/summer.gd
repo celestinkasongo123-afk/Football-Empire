@@ -86,7 +86,7 @@ func _side(a, c, season: int, main: Dictionary, now: Dictionary):
 		Style.text(s,nation.to_upper(),Rect2(26,538,380,50),44,WHITE,true)
 		Style.text(s,main.name if there else "%s without %s"%[main.name,nation],Rect2(26,586,380,30),23,GOLD)
 		if lines.size():
-			var facts = [["MATCHES",lines.size()],["GOALS",lines.reduce(func(sum,l): return sum+l.goals,0)],["ASSISTS",lines.reduce(func(sum,l): return sum+l.assists,0)]]
+			var facts = [["MATCHES",lines.size()],[c.Keeper.two(c.squad()[9])[0][1],c.Keeper.two(c.squad()[9],c.Keeper.sum(c.squad()[9],lines))[0][3]],[c.Keeper.two(c.squad()[9])[1][1],c.Keeper.two(c.squad()[9],c.Keeper.sum(c.squad()[9],lines))[1][3]]]
 			for i in 3:
 				Style.text(s,facts[i][1],Rect2(26+i*128,614,110,44),38,LIME,true)
 				Style.text(s,facts[i][0],Rect2(26+i*128,656,120,24),18,SOFT)

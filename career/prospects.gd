@@ -8,6 +8,14 @@ const TRACKS = [
 	["Anchor","Concede at most one goal twice in three games","defending",2]
 ]
 
+# The same three programmes for a goalkeeper, with the number one of the club.
+const TRACKS_HANDS = [
+	["Shot stopper","Make nine saves in three appearances","defending",9],
+	["Safe hands","Keep a clean sheet in three appearances","control",1],
+	["Commander","Concede at most one goal twice in three games","stamina",2]
+]
+static func tracks(c) -> Array: return TRACKS_HANDS if c.Keeper.mine(c) else TRACKS
+
 static func cohort(c,r):
 	r.origin = c.competition_key
 	if r.get("intake",0)==c.season: return r.teams
@@ -54,7 +62,7 @@ static func credit(c,r,team,gf,ga,rng,stats,offset,personal=0,created=0,fit=true
 	var live = stats.size()==22
 	for i in 11:
 		if own and i==9: continue
-		var p = xi[i]
+		var p = xi[9 if own and i==0 and c.Keeper.mine(c) else i]	# see keeper.gd
 		p.apps+=1
 		p.xp+=2+int(gf>ga)+int(i<6 and ga==0)
 		if live:
@@ -89,8 +97,9 @@ static func record_game(c,r,left,right,gf,ga,scoreline,goals,assists,fit,cup):
 	var session = r.get("session",{})
 	if session.is_empty(): return
 	session.games+=1
-	session.progress+=[goals,assists,int(ga<=1)][session.track]
-	var track = TRACKS[session.track]
+	var hands = r.get("last_hands",{}) if c.Keeper.mine(c) else {}
+	session.progress+=[goals,assists,int(ga<=1)][session.track] if hands.is_empty() else [hands.saves,hands.clean,int(ga<=1)][session.track]
+	var track = tracks(c)[session.track]
 	var passed = session.progress>=track[3]
 	if passed or session.games==3:
 		session.passed = passed
@@ -104,6 +113,7 @@ static func record_game(c,r,left,right,gf,ga,scoreline,goals,assists,fit,cup):
 			if not c.legacy.is_empty(): c.Legacy._story(c,"%s completed the %s programme with %s."%[p.name,track[0],session.mentor])
 
 static func mentor(c,index):
+	if c.Keeper.mine(c): return c.squad()[11]
 	var best = c.squad()[1]
 	for p in c.squad():
 		if p.id==10 or p.position=="GK": continue

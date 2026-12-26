@@ -31,6 +31,8 @@ All trophies in the game are original designs. They do not copy the real ones. N
 
 `data/records.json` lists the record scorer and the player with the most matches of 13 leagues, assists in England, the best season of a scorer in England, Spain, Italy and the Champions League, and the record scorer of the Champions League. The facts were read on 25 December 2026 from the English Wikipedia pages of the leagues, *Premier League records and statistics*, *List of La Liga top scorers*, *Serie A records and statistics*, *List of UEFA Champions League top scorers* and *European Cup and UEFA Champions League records and statistics*, text under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Only marks found there were taken. The eight Ballons d'Or of Lionel Messi are general knowledge. Winners in a career are results of the simulation.
 
+Marks for goalkeepers were read on 26 December 2026. England: Petr Čech with 202 clean sheets ([Guinness World Records](https://www.guinnessworldrecords.com/world-records/87445-most-clean-sheets-in-the-premier-league-by-a-football-soccer-goalkeeper)) and 24 in 2004–05 ([Premier League](https://premierleague.com/hall-of-fame/inductees/petr-cech)). Spain: Andoni Zubizarreta with 233 ([Sportskeeda](https://sportskeeda.com/slideshow/football-10-la-liga-records-here-stay), StatMuse counts 232) and Francisco Liaño with 26 in 1993–94 ([FC Barcelona](https://www.fcbarcelona.com/en/news/3494621/liga-clean-sheet-record-matched)). Germany: Manuel Neuer with 226, as of September 2024, and 21 in 2015–16 ([Bundesliga](https://www.bundesliga.com/en/bundesliga/news/manuel-neuer-bayern-munich-record-breaking-career-in-numbers-25882)). Champions League: Manuel Neuer with 62 ([IFFHS](https://iffhs.com/posts/4325)). Sources differ by a few matches, and Neuer's marks may have grown since. Other leagues have none in the game.
+
 ## Record scorers of national teams
 
 `data/national_records.json` holds the record scorer of 225 national teams with goals and caps. The facts come from the Wikipedia page [List of top international men's association football goal scorers by country](https://en.wikipedia.org/wiki/List_of_top_international_men%27s_association_football_goal_scorers_by_country), text under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), read on 25 December 2026. `tools/import_national_records.py` reads a saved copy of the page and keeps country, names, goals and caps. The order of the world ranking at the start of a career, the hosts and the three-letter codes in `career/nations.gd` were written from general knowledge. All results of internationals in a career are simulated or played.
@@ -259,6 +261,13 @@ Voices of 0.17.0, replaced in 0.18.0:
 
 - Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
 - Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.
+
+## 0.36.0 goalkeeper career
+
+- Five drills, nine interview questions, ten moments, training diaries, feed posts and news lines were written for this game. No real person is quoted.
+- 18 new lines of commentary were spoken by the two synthetic voices of 0.18.0 with the same models and checks (`tools/voice`).
+- All dives, catches and punches use recordings and poses that were in the game already. No new pictures or animations.
+- Figures of real goalkeepers for diving, handling, reflexes and positioning are estimated from their overall and are not facts about them. Their marks in drills are simulated.
 
 ## 0.35.0 control and rhythm
 

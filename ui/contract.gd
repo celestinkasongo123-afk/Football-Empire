@@ -184,7 +184,7 @@ func ended(a):
 	var t = Contract.talks(c)
 	var open = t.get("status","")=="Open"
 	a.panel(632,214,1194,330,"Thank you, "+p.name.get_slice(" ",0),"Season %d"%c.season)
-	a.stats(664,292,1130,220,[["League matches",row.get("apps",0)],["Goals",row.get("goals",0)],["Assists",row.get("assists",0)],["Overall","%.1f"%c.skill],["Last wage",money(c.wage)],["Bank account",a.club_ui.millions(c.earnings)]],3)
+	a.stats(664,292,1130,220,[["League matches",row.get("apps",0)]]+c.Keeper.tiles(p,row)+[["Overall","%.1f"%c.skill],["Last wage",money(c.wage)],["Bank account",a.club_ui.millions(c.earnings)]],3)
 	var tiles = []
 	if open:
 		var stay = a.home.tile(a,632,562,1194,110,talks.bind(a))
@@ -230,7 +230,7 @@ func trials(a):
 			var quiet = ink if active else SOFT
 			a.home.paint_crest(s,index,Rect2(30,22,122,128))
 			Style.text(s,c.CLUBS[team].to_upper(),Rect2(184,22,640,58),50,ink,true)
-			Style.text(s,"Squad rating %.0f   •   their number ten is %s, %d"%[c._strength(team),c.rosters[team][9].name,c.rosters[team][9].rating],Rect2(186,80,740,32),25,quiet)
+			Style.text(s,"Squad rating %.0f   •   their %s is %s, %d"%[c._strength(team),"goalkeeper" if c.Keeper.mine(c) else "number ten",c.Keeper.incumbent(c,c.rosters[team]).name,c.Keeper.incumbent(c,c.rosters[team]).rating],Rect2(186,80,740,32),25,quiet)
 			Style.text(s,"PLAY TRIAL",Rect2(186,116,400,38),31,ink if active else LIME,true)
 			Style.chevron(s,Vector2(1100,86),18,ink if active else LIME,5)
 		if i==0:

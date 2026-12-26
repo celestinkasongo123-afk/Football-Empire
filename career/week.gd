@@ -45,6 +45,10 @@ const OWN := {"free":2,"rest":6,"physio":10,"sponsor":-3,"night":-9,"setpieces":
 const MATCH := 14	# what 90 minutes cost somebody who plans
 const GROUPS := ["Rest","Work","Match","People","Outside","Future"]
 const LESSONS := 12
+# What work and preparation are called between the posts, see keeper.gd for the abilities.
+const HANDS := {"finishing":"Extra dives","passing":"Extra kicks and throws","control":"Extra handling","pace":"Extra sprints","defending":"Extra reflexes","stamina":"Extra positioning","setpieces":"Corners and penalties"}
+const GIFTS := {"setpieces":"Wins crosses and reads penalties in the next match, −3 fitness","video":"Reads shots and penalties in the next match"}
+const PLAYED := {"finishing":"duels","passing":"throws","control":"claims","pace":"pace","defending":"stops","stamina":"spot"}
 const EVENINGS := 16
 # Plans to start from: 1 to 6 days before the match.
 const PRESETS := [["Fresh legs",["rest","physio","hobby","rest","video","rest"]],["Balanced",["rest","video","physio","*","family","*"]],["Hard work",["rest","*","*","+","physio","+"]],["People first",["rest","family","friend","mentor","community","friend"]],["Match winner",["rest","video","setpieces","physio","*","rest"]]]
@@ -116,13 +120,20 @@ static func slots(c) -> Array:
 
 static func planned(c) -> bool: return c.squad()[9].get("plan") is Array and c.squad()[9].plan.size() == LONG
 
+static func title(c, id: String) -> String: return HANDS.get(id,ACTS[id][0]) if c.Keeper.mine(c) else ACTS[id][0]
+
+static func gift(c, id: String) -> String: return GIFTS.get(id,ACTS[id][2]) if c.Keeper.mine(c) else ACTS[id][2]
+
+## The drill that belongs to an afternoon of work.
+static func game_of(c, id: String) -> String: return PLAYED.get(id,id) if c.Keeper.mine(c) else id
+
 static func act(c, before: int) -> String:
 	var id: String = c.squad()[9].plan[before] if planned(c) else "free"
 	return id if ACTS.has(id) else "free"
 
 ## The part of the game somebody of this position works on.
 static func suits(c, second := false) -> String:
-	var by: Array = {"ST":["finishing","control"],"LW":["control","pace"],"RW":["control","pace"],"AM":["passing","finishing"],"CM":["passing","stamina"],"DM":["defending","passing"],"CB":["defending","pace"],"LB":["defending","stamina"],"RB":["defending","stamina"]}.get(c.squad()[9].position,["passing","control"])
+	var by: Array = {"GK":["defending","finishing"],"ST":["finishing","control"],"LW":["control","pace"],"RW":["control","pace"],"AM":["passing","finishing"],"CM":["passing","stamina"],"DM":["defending","passing"],"CB":["defending","pace"],"LB":["defending","stamina"],"RB":["defending","stamina"]}.get(c.squad()[9].position,["passing","control"])
 	return by[int(second)]
 
 static func set_act(c, before: int, id: String, keep := true) -> void:
@@ -228,8 +239,8 @@ static func sessions(c) -> Array:
 	var out := []
 	if club(c,before)[0] == "train": out.append({"before":before,"when":"morning","kind":_drills().coach(c,before),"act":""})
 	var id := real(c,before) if club(c,before)[0] != "cup" else "free"
-	if ACTS[id][3] == "Work": out.append({"before":before,"when":"afternoon","kind":id,"act":id})
-	elif id == "setpieces": out.append({"before":before,"when":"afternoon","kind":["free","penalty","corner"][(c.week+c.season)%3],"act":id})
+	if ACTS[id][3] == "Work": out.append({"before":before,"when":"afternoon","kind":game_of(c,id),"act":id})
+	elif id == "setpieces": out.append({"before":before,"when":"afternoon","kind":["claims","spot"][(c.week+c.season)%2] if c.Keeper.mine(c) else ["free","penalty","corner"][(c.week+c.season)%3],"act":id})
 	for plan in out: plan.goes = played(c,before,plan.when).get("goes",0)
 	return out
 
@@ -251,8 +262,8 @@ static func note(c, before: int, when: String, kind: String, mark: float) -> Dic
 	c._save()
 	var words := ""
 	if when == "morning": words = ["The coach has seen better.   –1 trust","A normal session.","The coach is happy with that.   +1 trust","The others stop to watch.   +2 trust"][row.medal]
-	elif real(c,before) == "setpieces": words = "Dead balls are %d %% more exact in the next match."%roundi(DEAD[row.medal]*100)
-	else: words = "+%.2f of a point in %s"%[EARNED[row.medal],real(c,before)]
+	elif real(c,before) == "setpieces": words = ("Crosses and penalties are yours %d %% more often in the next match." if c.Keeper.mine(c) else "Dead balls are %d %% more exact in the next match.")%roundi(DEAD[row.medal]*100)
+	else: words = "+%.2f of a point in %s"%[EARNED[row.medal],c.Keeper.label(c.squad()[9],real(c,before)).to_lower()]
 	var still: int = _drills().GOES-row.goes
 	return {"goes":row.goes,"medal":row.medal,"words":words,"left":"The best try counts. "+("%d more %s possible."%[still,"try is" if still == 1 else "tries are"] if still > 0 else "That is enough for today.")}
 
@@ -279,7 +290,7 @@ static func live(c, before: int) -> Dictionary:
 				# Whoever plays the session decides how it went.
 				day.mark = ["bad","ok","good","good"][seen.medal]
 				day.morning = [_line(seen),seen.medal]
-			day.club = _pick(rng,words.train[day.mark])
+			day.club = _pick(rng,(words.hands.train if c.Keeper.mine(c) else words.train)[day.mark])
 			by = {"good":{"trust":1,"xp":5},"ok":{},"bad":{"trust":-1,"fitness":-1}}[day.mark]
 			if seen.get("medal",0) == 3: by = {"trust":2,"xp":8,"form":.05}
 		"cup": day.club = "A match in the middle of the week."
@@ -300,7 +311,7 @@ static func _own(c, p: Dictionary, day: Dictionary, rng: RandomNumberGenerator) 
 		return
 	var by := {}
 	var s := Story.of(c)
-	day.own = Story.fill(c,_pick(rng,words.acts[id]))
+	day.own = Story.fill(c,_pick(rng,words.hands[id] if c.Keeper.mine(c) and words.hands.has(id) else words.acts[id]))
 	var seen := played(c,day.before,"afternoon")
 	if not seen.is_empty(): day.afternoon = [_line(seen),seen.medal]
 	match id:
@@ -322,9 +333,10 @@ static func _own(c, p: Dictionary, day: Dictionary, rng: RandomNumberGenerator) 
 			if rng.randf() < .22:
 				day.own = "It got late, and somebody had a phone."
 				by.merge({"trust":-4,"press":2},true)
-		"video": _ready(c,{"reader":.30,"vision":.20})
+		"video": _ready(c,{"nerves":.35,"mind":.35} if c.Keeper.mine(c) else {"reader":.30,"vision":.20})
 		"setpieces":
-			_ready(c,{"dead":DEAD[seen.get("medal",1)]})
+			var much: float = DEAD[seen.get("medal",1)]
+			_ready(c,{"air":much,"mind":much} if c.Keeper.mine(c) else {"dead":much})
 		"language":
 			s.lessons = int(s.get("lessons",0))+1 if s.get("tongue","") == tongue(c) else 1
 			s.tongue = tongue(c)
@@ -350,7 +362,7 @@ static func _own(c, p: Dictionary, day: Dictionary, rng: RandomNumberGenerator) 
 			if p.drill[id] >= .999:
 				p.drill[id] = maxf(0,p.drill[id]-1.0)
 				p[id] = maxi(p[id],mini(mini(99,p.potential+4),p[id]+1))
-				day.up = "%s %d"%[id.capitalize(),p[id]]
+				day.up = "%s %d"%[c.Keeper.label(p,id),p[id]]
 			c._improve(.03)
 			# Tired legs break more easily.
 			if c.fitness < 58 and c.Medical.level > 0 and rng.randf() < .07*c.Medical.level:

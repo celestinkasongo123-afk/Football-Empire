@@ -56,6 +56,9 @@ func challenge(dt: float) -> void:
 		if i == g.dribble_rival and trailing and relative.length() > 2.1:
 			g.stats[carrier].dribbles += 1
 			g.dribble_rival = -1
+		if g.gloves.mine(i):
+			if g.gloves.challenge(carrier): return
+			continue
 		if i%11 == 0:
 			if g.ground().distance_to(g.spot(i)) < 1.5+(g.attributes[i].defending-g.attributes[carrier].control)*.004:
 				_keeper_dives_in(i,carrier)

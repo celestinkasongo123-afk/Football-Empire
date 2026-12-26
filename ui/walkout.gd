@@ -171,7 +171,7 @@ func _titles(s, a) -> void:
 			if g.lineup.size()!=22: return
 			var p: Dictionary = g.lineup[i]
 			var facts: String = str(p.get("position",""))
-			if i==9 and g.mode=="player" and story.get("facts","")!="": facts = story.facts
+			if i==g.STAR and g.mode=="player" and story.get("facts","")!="": facts = story.facts
 			elif p.has("rating"): facts += "   •   %d overall"%roundi(p.rating)
 			_strap(s,"%s   %s"%[a.matchday.shirt_number(g,i),p.name.to_upper()],facts,g.kits[team].shirt)
 

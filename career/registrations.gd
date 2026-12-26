@@ -209,7 +209,8 @@ static func modern(c) -> bool:
 static func take_over(c,slot):
 	var team = c.squad()
 	var pro = team[slot]
-	if not pro.has("uid") or pro.position=="GK": return false
+	if not pro.has("uid"): return false
+	if pro.position=="GK": return _between_the_posts(c,slot)
 	var spare = team[9]
 	team[slot] = spare
 	team[9] = pro
@@ -220,8 +221,30 @@ static func take_over(c,slot):
 	spare.potential = 78
 	spare.erase("shirt")
 	Development.attributes(spare)
+	return _own(c,pro,slot)
+
+# A goalkeeper: whoever was free for the created player goes to midfield.
+static func _between_the_posts(c,slot):
+	var team = c.squad()
+	var pro = team[slot]
+	var spare = team[9]
+	if slot!=0: team[slot] = team[0]
+	team[slot].number = slot+1
+	team[0] = spare
+	team[9] = pro
+	spare.id = pro.id
+	spare.number = 1
+	spare.position = "AM"
+	spare.rating = 68
+	spare.potential = 78
+	spare.erase("shirt")
+	Development.attributes(spare)
+	return _own(c,pro,slot)
+
+static func _own(c,pro,slot):
 	pro.id = 10
 	pro.number = 10
+	if pro.position=="GK": Development.attributes(pro)
 	# The look becomes the player's own, so the creator can change it.
 	var seen = Look.likeness(pro)
 	var tone = Look.tone_for(seen,Look.identity(pro,70))

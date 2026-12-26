@@ -17,7 +17,7 @@ func run():
 	c.begin("player",12,0)
 	c.set_origin(2,"Right","DR Congo","ST")
 	for position in c.Development.POSITIONS:
-		var row={"minutes":15,"completed":2,"reds":0,"interceptions":1,"tackles":0,"dribbles":1,"on_target":1,"goals":0,"assists":1,"chances":0}
+		var row={"minutes":15,"completed":2,"reds":0,"interceptions":1,"tackles":0,"dribbles":1,"on_target":1,"goals":0,"assists":1,"chances":0,"saves":1}
 		Rules.start(row,position)
 		assert(row.challenge.target==1 and row.challenge.passes<=2)
 		c.trust=60

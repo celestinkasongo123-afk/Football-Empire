@@ -3,6 +3,7 @@ extends RefCounted
 # Match-local coordinates. Broadcast cameras keep +X to the right. Chase
 # and Pro look upfield, so the same stick mapping can serve both of them.
 const MODES := ["Broadcast", "Chase", "Tele", "Dynamic", "Pro", "Tactical"]
+const KEEPER := "Keeper"	# from behind the own goal, for goalkeepers only
 const SAMPLE_RATE := 30
 const WINDOW := 6 * SAMPLE_RATE + 1
 const ANGLES := 5
@@ -56,13 +57,17 @@ func cycle(game) -> void:
 		_angle = (_angle + 1) % ANGLES
 		_replay_view(game)
 		return
-	game.camera_name = MODES[(MODES.find(game.camera_name) + 1) % MODES.size()]
+	var list: Array = MODES
+	if "gloves" in game and game.STAR == 0 and game.mode == "player": list = [KEEPER]+MODES
+	game.camera_name = list[(list.find(game.camera_name) + 1) % list.size()]
 	_frame(game, 1.0)
 
 func update(game, dt: float) -> void:
 	if not _live.is_empty():
 		return
-	game.cursor.position = game.spot(game.controlled) + Vector3.UP * 2.32
+	var behind: bool = _last == KEEPER
+	game.cursor.position = game.spot(game.controlled) + (Vector3.DOWN*6.0 if behind else Vector3.UP * 2.32)	# in the way when looking over their head
+	_thin(game,.16 if behind and game.sets.view.is_empty() else 1.0)
 	_frame(game, dt)
 	# A one-second update requests a hard cut before kick-off.
 	if dt > 0.25:
@@ -100,7 +105,17 @@ func _frame(game, dt: float) -> void:
 	var rush: Vector3 = (game.velocity[game.possession]*.55 if game.possession >= 0 else game.flight*.16) if "possession" in game and game.velocity.size() else Vector3.ZERO
 	_lead = _lead.lerp(rush.slide(Vector3.UP).limit_length(4.2),1.0-exp(-2.2*dt))
 	var near_goal := smoothstep(30.0,44.0,absf(ball.x))*smoothstep(26.0,12.0,absf(ball.z))
-	match game.camera_name:
+	var name: String = game.gloves.picture(game.camera_name) if "gloves" in game else game.camera_name
+	match name:
+		KEEPER:
+			# Over the bar and past the goalkeeper up the pitch. The lens gets longer when the
+			# ball is far away.
+			var far := smoothstep(24.0,56.0,gap.length())
+			var aside := clampf(gap.z/maxf(9.0,gap.x+9.0),-.9,.9)
+			focus = player+Vector3(9.0,.55+far*.9,aside*lerpf(5.0,8.5,far))
+			location = Vector3(maxf(player.x-5.4,-57.1),3.45,player.z*.86-aside*1.4)
+			fov = lerpf(60.0,36.0,far)
+			response = 9
 		"Chase", "Pro":
 			var pro: bool = game.camera_name == "Pro"
 			# Cap the pan to keep the user in shot when the ball travels
@@ -134,7 +149,7 @@ func _frame(game, dt: float) -> void:
 			focus += _lead
 			location = Vector3(focus.x * 0.88, 12.4 + spread * 0.6, minf(42, focus.z + 25.5))
 			fov = 38 + minf(20, spread * 0.65)-near_goal*3.5
-	if game.camera_name not in ["Chase", "Pro"]:
+	if name not in ["Chase", "Pro", KEEPER]:
 		if hold > 0:
 			var shift := (anchor - focus) * hold
 			focus += shift
@@ -151,7 +166,7 @@ func _frame(game, dt: float) -> void:
 			var horizontal := absf(offset.x) * (9.0 / 16) / 0.88
 			pull = maxf(pull, maxf(vertical, horizontal) / slope + offset.z)
 		location -= direction * pull
-	var cut: bool = _last != game.camera_name or dt > 0.25 or view.position.distance_to(location) > 17
+	var cut: bool = _last != name or dt > 0.25 or view.position.distance_to(location) > 17
 	if cut:
 		view.position = location
 		_target = focus
@@ -168,7 +183,16 @@ func _frame(game, dt: float) -> void:
 		view.fov = lerpf(view.fov, fov / zoom, 1.0-exp(-response*.6*dt))
 	view.look_at(_target)
 	if cut and view.is_inside_tree(): view.reset_physics_interpolation()
-	_last = game.camera_name
+	_last = name
+
+var _cloth := 1.0
+
+## The net between this camera and the pitch is hardly there.
+func _thin(game, much: float) -> void:
+	if is_equal_approx(_cloth,much): return
+	_cloth = much
+	var ground: Node = game.get_child(0)
+	if "nets" in ground and ground.nets.has(-1): ground.nets[-1].set_shader_parameter("fade",much)
 
 func _pivots(node: Node3D) -> void:
 	_parts.append(node)
@@ -254,6 +278,7 @@ func start_replay(game, reel := {}, passes := []) -> bool:
 	_live_mode = game.camera_name
 	_live_cursor = game.cursor.visible
 	game.camera_name = "Replay"
+	_thin(game,1.0)
 	game.cursor.visible = false
 	game.spot_ring.visible = false
 	_angle = _passes[0][0]

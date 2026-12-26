@@ -109,6 +109,10 @@ var notice: Control
 var bar: ColorRect
 var force: Control	# power of a shot
 var radar
+var skip_hint	# only for goalkeepers
+var lesson	# what the hands can do, in their first matches
+var lesson_time := 0.0
+var told_hands := false
 var dead_ball
 var tally
 var drill_kind := "crossing"
@@ -304,15 +308,38 @@ func header(text,back="Back"):
 	home.heading(self,text.left(cut).strip_edges() if cut>=0 else text,text.substr(cut+1).strip_edges() if cut>=0 else "")
 	home.footer(self,"",false,[["A","Select"],["B",back]],1022)
 
-func guide(back):
+# The same for goalkeepers: without the ball on the left, with it on the right.
+const GUIDE_HANDS = [
+	["Move","W A S D   /   Arrows","Left stick"],
+	["Dive to a side","K","B"],
+	["Down at a striker's feet","K","B"],
+	["Run out / claim a cross","Space","Y"],
+	["Punch a cross","L","X"],
+	["Stay on the right line","Ctrl","LT"],
+	["Second man on the ball","E","RT"],
+	["Defence higher or deeper","Q","LB"],
+	["Skip ahead when it is quiet","Space","Y"],
+	["Roll or throw, held for far","J","A"],
+	["Kick, held for far","L","X"],
+	["Kick as far as it goes","K","B"],
+	["Into the path of a runner","Space","Y"],
+	["Call for a back pass","J","A"],
+	["Run faster","Shift","RB"],
+	["Penalty: along the line","A   /   D","Left stick"],
+	["Penalty: dive to a side","K","B"],
+	["Change camera / Pause","C   /   Esc","View   /   Start"]
+]
+
+func guide(back,hands=null):
+	if hands==null: hands = game!=null and is_instance_valid(game) and game.STAR==0 or career.mode=="player" and career.Keeper.mine(career)
 	clear("guide")
-	header("Controls    /    Keyboard and controller")
+	header("Controls    /    "+("Goalkeeper" if hands else "Keyboard and controller"))
 	for half in 2:
 		var x = 94+half*874
-		var rows = GUIDE.slice(half*9,half*9+9)
+		var rows = (GUIDE_HANDS if hands else GUIDE).slice(half*9,half*9+9)
 		panel(x,214,858,698)
 		paint(x,214,858,698,func(s):
-			Style.text(s,"ACTION",Rect2(30,16,300,34),22,Style.MUTE)
+			Style.text(s,["WITHOUT THE BALL","WITH THE BALL AND MORE"][half] if hands else "ACTION",Rect2(30,16,300,34),22,Style.MUTE)
 			Style.text(s,"KEYBOARD",Rect2(330,16,240,34),22,Style.MUTE)
 			Style.text(s,"CONTROLLER",Rect2(640,16,190,34),22,Style.MUTE)
 			s.draw_rect(Rect2(24,54,810,2),Color(Style.LINE,.35))
@@ -323,6 +350,7 @@ func guide(back):
 				_combo(s,rows[i][1],Vector2(330,y+15),true)
 				_combo(s,rows[i][2],Vector2(640,y+15)))
 	button("Back",930,back,94,330,72)
+	button("Outfield players" if hands else "Goalkeeper",930,guide.bind(back,not hands),1406,420,72)
 
 ## Draws a key combination such as "Shift + J" or "LB + X".
 func _combo(s,value,at,plain=false):
@@ -483,6 +511,9 @@ func start_game(mode,show_intro=false,fixture={}):
 			# ten is taken by a reserve.
 			var first_team = career.squad().slice(0,11)
 			first_team[9] = career.squad()[14]
+			if career.Keeper.mine(career):
+				first_team[9] = career.squad()[0]
+				first_team[0] = career.squad()[11]
 			game.lineup = Academy.side(career,career.club_id)+first_team.duplicate(true)
 			home_name = "Academy XI"
 			rival = "First team"
@@ -500,6 +531,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	if mode!="quick" and not national and not drill:
 		for side in 2: if side==0 or match_ids[1]!=match_ids[0]: resting[side] = career.Farewell.resting(career,match_ids[side])
 	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player",resting)
+	if not drill: career.Keeper.board(game)
 	if drill: pass	# the bibs are on
 	elif away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
@@ -551,7 +583,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		game.second_half = true
 		interval_seen = true
 		for line in game.stats: line.minutes = 30
-		game.say("Trial   •   5 passes, 2 stops or a goal contribution",4.0)
+		game.say("Trial   •   2 saves or nothing conceded" if game.STAR==0 else "Trial   •   5 passes, 2 stops or a goal contribution",4.0)
 	if fixture.get("senior",false) and fixture.minutes<90:
 		var team = Nations.eleven(career,fixture.country)
 		career.Selection.enter(career,game,{"role":"Substitute","minutes":fixture.minutes},team[9],Nations.quality(career,fixture.country)-Nations.quality(career,fixture.opponent))
@@ -560,7 +592,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		career.Selection.enter(career,game,career.match_plan())
 		if fixture.is_empty(): game.sets.assign(preload("res://career/duties.gd").order(career),career.squad()[9].id)
 		if fixture.is_empty():
-			ChallengeUI.Rules.start(game.stats[9],career.squad()[9].position)
+			ChallengeUI.Rules.start(game.stats[game.STAR],career.squad()[9].position)
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
 	desk.hurry()
@@ -951,8 +983,8 @@ func _settle(home,away,goals,assists) -> bool:
 	if cup_fixture.get("farewell",false):
 		if cup_fixture.get("booked",false): return false
 		cup_fixture.booked = true
-		game.performance(9)
-		career.Farewell.book(career,cup_fixture,home,away,game.stats[9],farewell_ui.crowd(self),farewell_ui.said)
+		game.performance(game.STAR)
+		career.Farewell.book(career,cup_fixture,home,away,game.stats[game.STAR],farewell_ui.crowd(self),farewell_ui.said)
 	elif cup_fixture.get("academy",false) or cup_fixture.get("youth",false):
 		if cup_fixture.get("recorded",false): return false
 		if cup_fixture.get("cup",false) and home==away and shootout==null:
@@ -960,27 +992,27 @@ func _settle(home,away,goals,assists) -> bool:
 			return false
 		cup_fixture.recorded = true
 		if cup_fixture.get("youth",false):
-			game.performance(9)
-			career.learn(game.stats[9])
+			game.performance(game.STAR)
+			career.learn(game.stats[game.STAR])
 			preload("res://career/cups.gd").youth_fixture(career,[home,away,goals,assists])
 			career._save()
 		elif cup_fixture.has("free"):
-			game.performance(9)
-			career.Contract.trial_result(career,cup_fixture.free,game.stats[9])
+			game.performance(game.STAR)
+			career.Contract.trial_result(career,cup_fixture.free,game.stats[game.STAR])
 		elif cup_fixture.get("trial",false):
-			Academy.trial_result(career,game.stats[9])
+			Academy.trial_result(career,game.stats[game.STAR])
 		elif cup_fixture.cup:
-			Academy.resolve_cup(career,[home,away,goals,assists,game.stats],shootout.scores if shootout else [])
+			Academy.resolve_cup(career,[home,away,goals,assists,career.Keeper.ledger(game)],shootout.scores if shootout else [])
 			career._save()
 		else:
-			career.simulate([home,away,goals,assists,game.stats])
+			career.simulate([home,away,goals,assists,career.Keeper.ledger(game)])
 	elif cup_fixture.has("young"):
 		if cup_fixture.get("booked",false): return false
 		if cup_fixture.decider and home==away and shootout==null:
 			_penalties()
 			return false
 		cup_fixture.booked = true
-		game.performance(9)
+		game.performance(game.STAR)
 		Youth.book(career,cup_fixture,[home,away,goals,assists],shootout.scores if shootout else [],game)
 		if cup_fixture.decider:
 			var kicks = shootout.scores if shootout else [0,0]
@@ -992,8 +1024,8 @@ func _settle(home,away,goals,assists) -> bool:
 			_penalties()
 			return false
 		cup_fixture.booked = true
-		game.performance(9)
-		career.learn(game.stats[9])
+		game.performance(game.STAR)
+		career.learn(game.stats[game.STAR])
 		var Tour = preload("res://career/tournaments.gd")
 		Tour.book(career,cup_fixture,[home,away,goals,assists],shootout.scores if shootout else [],game)
 		if cup_fixture.decider:
@@ -1005,18 +1037,21 @@ func _settle(home,away,goals,assists) -> bool:
 		if home==away and shootout==null:
 			_penalties()
 			return false
-		game.performance(9)
-		career.learn(game.stats[9])
+		game.performance(game.STAR)
+		career.learn(game.stats[game.STAR])
 		var cup = career.cups[career.season][cup_fixture.key]
 		preload("res://career/cups.gd").resolve(career,cup_fixture.key,cup,[home,away,goals,assists],shootout.scores if shootout else [])
 		for row in cup.games:
 			if home_name in row.slice(0,2) and rival in row.slice(0,2): cup_fixture.winner = row[4]
 		career._save()
 	elif game.mode!="quick":
-		career.advance(home,away,goals,assists,game.stats)
+		career.advance(home,away,goals,assists,career.Keeper.ledger(game))
 	return true
 
 func result_screen():
+	if shootout and shootout.kept>0 and career.Keeper.mine(career) and not cup_fixture.get("counted",false):
+		cup_fixture.counted = true
+		career.Keeper.shot_out(career,shootout.kept)
 	matchday.result(self)
 
 func lineup_screen(slot=-1):

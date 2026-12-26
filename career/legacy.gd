@@ -61,6 +61,13 @@ static func _simulate(roster: Array, scored: int, conceded: int, personal: int, 
 		var bonus = 0.6 if defense and conceded == 0 else -0.15*conceded if defense else 0.0
 		line.rating = clampf(6.25 + rng.randf_range(-0.6,0.6) + signi(scored-conceded)*0.38 +
 			bonus + line.goals*0.8 + line.assists*0.55 + (roster[i].rating-70)*0.015, 3, 10)
+	for i in 11:
+		# Goalkeepers of a simulated match have something to do as well.
+		if roster[i].position != "GK": continue
+		var hands := preload("res://career/keeper.gd").guess(seed_value+(0 if i == 9 else 7),scored,conceded,roster[i].rating)
+		lines[i].saves = hands.saves
+		lines[i].pen_saves = hands.pen_saves
+		if i == 9 and personal >= 0 and minutes == 90: lines[i].rating = hands.rating
 	if minutes < 90 and minutes > 0:
 		var performance := clampf(6.3 + personal + created*0.75 + signi(scored-conceded)*0.3,1,10)
 		lines[9] = {"goals":personal,"assists":created,"minutes":minutes,"rating":performance,
@@ -87,6 +94,8 @@ static func _update(rows: Dictionary, player: Dictionary, club: String, line: Di
 	if player.position == "GK" and line.get("minutes",90) >= 60:
 		row.kept = row.get("kept",0)+1
 		row.conceded = row.get("conceded",0)+conceded
+		row.saves = row.get("saves",0)+int(line.get("saves",0))
+		row.pen_saves = row.get("pen_saves",0)+int(line.get("pen_saves",0))
 	row.total_rating += float(line.rating)
 	row.peak = maxi(row.peak,player.rating)
 	row.streak = row.streak + 1 if line.goals else 0

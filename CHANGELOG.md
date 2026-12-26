@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.36.0
+
+Goalkeeper career. Choose GK as your position and play the whole Player Career between the posts, from the academy to the farewell match.
+
+On the pitch
+
+- You see the match from behind your goal. The net fades so that nothing hides the ball.
+- Hold a direction and press Shoot to dive. You are in the air when the ball is there, not too early. Time slows down a little when a shot comes, and a ring shows roughly where it goes. The better your reflexes, the sooner it settles.
+- Hard shots are pushed away. The stick decides to which side, and good hands send them wide of the goal.
+- Hold Tackle to run out and press it again to catch a cross. Lofted pass is the fist, for a crowd in front of you. Shoot goes down at the feet of somebody who comes alone.
+- Roll the ball out with Pass, kick it with Lofted pass or Shoot. Switch moves your defence up or back, and holding Trick sends a second defender to the ball.
+- Shield keeps you on the right line between ball and goal.
+- Skip ahead: when the ball is far away, Tackle lets the match run faster until you are needed.
+- Penalties: watch where the taker looks, take a step, pick a side. Some are honest and some are not. In a shoot-out you see the glance as well.
+- Settings, Matchday, Goalkeeper help has three steps. Off is without ring, slow motion and early dives.
+- The first three matches show the buttons on a card, and the page Controls has a list of its own for goalkeepers.
+
+In the career
+
+- Six abilities of their own: speed, diving, kicking, handling, reflexes and positioning. Three styles, and seven abilities to buy, among them Cat, Safe hands, Mind reader and Voice from the back.
+- You fight with the number one of your club for the place. There is one goalkeeper, so there are no short appearances as a substitute, but as number two you start at least once in three rounds and in the national cup.
+- Match ratings, growth, trust, challenges and season targets count saves, claims, clean sheets and goals conceded. The academy, trials, loans, buyouts, national teams, European nights and youth tournaments know goalkeepers.
+- Five new drills with medals: Shot stopping, High balls, One on one, Eleven metres and The first pass. Your list there is that of the goalkeepers in your league. The week has goalkeeper training, and the academy has three mentor programmes for you.
+- Clean sheets and saves stand in place of goals and assists on every page about you, and in the match report.
+- Records to chase: clean sheets in England, Spain, Germany and the Champions League, for a career and for one season.
+- The commentators, the reporter, the newspapers, the feed, ten new moments in your story and the speech at your farewell talk about what goalkeepers do.
+- You can also take over a real goalkeeper.
+
+Also changed
+
+- Computer goalkeepers have their own figures on every page, estimated from their overall.
+- The training ground has seventeen drills.
+
 ## 0.35.1
 
 - Teams that sit off, such as those that play on the counter or park the bus, lose patience after some seconds and come for the ball. Until now you could stand in your own half with it for as long as you liked.

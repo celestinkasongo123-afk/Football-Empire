@@ -204,6 +204,8 @@ func _corner_flags() -> void:
 			_box(corner+Vector3.UP*.78,Vector3(.04,1.56,.04),WHITE)
 			_box(corner+Vector3(s*.23,1.40,0),Vector3(.46,.32,.02),colours[0])
 
+var nets := {}	# the cloth of each goal by its side, -1 or 1
+
 func _goal(side: int) -> void:
 	var x := 52.5*side
 	_box(Vector3(x,2.5,0),Vector3(.12,.12,7.56),WHITE)
@@ -243,6 +245,7 @@ func _goal(side: int) -> void:
 	var cord := ShaderMaterial.new()
 	cord.shader = preload("res://world/shaders/net.gdshader")
 	node.material_override = cord
+	nets[side] = cord
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 

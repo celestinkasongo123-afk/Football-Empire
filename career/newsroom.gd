@@ -259,7 +259,7 @@ static func _academy(c) -> void:
 		if row.season != c.season or row.week != c.week: break
 		if row.get("cup",false): continue
 		var p: Dictionary = c.squad()[9]
-		var d := "%s missed the match."%p.name if not row.fit else "%s scored %d."%[p.name,row.goals] if row.goals > 0 else "%s set up %d."%[p.name,row.assists] if row.assists > 0 else "%s played from start to finish."%p.name
+		var d := "%s missed the match."%p.name if not row.fit else ("%s kept a clean sheet."%p.name if row.ga == 0 else "%s made %d saves."%[p.name,row.get("saves",0)]) if c.Keeper.mine(c) else "%s scored %d."%[p.name,row.goals] if row.goals > 0 else "%s set up %d."%[p.name,row.assists] if row.assists > 0 else "%s played from start to finish."%p.name
 		file(c,"youth_report","%s U18 %d–%d %s."%[c.club,row.gf,row.ga,row.rival],{"c":c.club,"o":row.rival,"s":"%d–%d"%[row.gf,row.ga],"w":row.week,"d":d,"p":p.name,"who":p.id,"young":true,"n":18})
 		break
 

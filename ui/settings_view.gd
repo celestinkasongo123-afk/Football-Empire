@@ -4,7 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail"]],
-	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","interviews","venue","weather","zoom","rumble"]],
+	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","hands","interviews","venue","weather","zoom","rumble"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
@@ -29,6 +29,7 @@ const HELP = {
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],
 	"rumble":["Vibration","A controller shakes with tackles, fouls and shots."],
 	"interviews":["Interviews","A reporter waits after some of your matches in Player Career. Big moments leaves only debuts, hat-tricks, derbies, finals and the like. Off also keeps the newspapers of the next morning away."],
+	"hands":["Goalkeeper help","Normal keeps your goalkeeper on the right line, slows time for a shot and shows where it goes. Full also comes out and dives when you do not. Off leaves everything to you."],
 	"walkout":["Walk-out","Both teams come out of the tunnel before the match. Press Pass to skip it."],
 	"volume":["Master volume","Everything you hear."],
 	"stands":["Crowd","Songs, cheers and groans from the stands."],

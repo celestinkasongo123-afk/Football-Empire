@@ -10,7 +10,7 @@ const KEEP := 48
 # What goes with a post: "match" is a photograph of the player from this match,
 # "score", "star", "table", "stat" and "next" are graphics, the rest are scenes.
 const PICS := {
-	"fan.goal":["match","","fans_seat self selfie","match"],"fan.goal.lost":["match",""],"fan.brace":["match","fans_joy"],"fan.hattrick":["match"],"fan.assist":["match",""],"fan.great":["match","fans_seat self selfie"],"fan.bad":["","* half low"],
+	"fan.goal":["match","","fans_seat self selfie","match"],"fan.goal.lost":["match",""],"fan.brace":["match","fans_joy"],"fan.hattrick":["match"],"fan.assist":["match",""],"fan.clean":["match","","fans_seat self selfie"],"fan.saves":["match","match",""],"fan.penalty":["match","fans_joy"],"fan.leaky":["","* half low"],"rival.beaten":[""],"press.clean":["match","stat"],"press.hands":["match","stat"],"press.penalty":["match"],"fan.great":["match","fans_seat self selfie"],"fan.bad":["","* half low"],
 	"fan.win":["fans_seat self selfie","fans_joy","fans_back","fans_seat","fans_sing"],"fan.draw":["","fans_worry","fans_seat"],"fan.loss":["fans_sad","","wet","fans_worry"],"fan.rout":["fans_joy","fans_flags","fans_seat self selfie"],"fan.crushed":["fans_sad","wet"],
 	"fan.derby.win":["fans_smoke","fans_flags"],"fan.derby.loss":["fans_sad","fans_worry"],"fan.cup":["fans_scarves","fans_back"],"fan.cup.out":["fans_sad"],"fan.trophy":["night half hoist","fans_smoke"],
 	"fan.missed":["","spot"],"fan.red":["","* half argue"],"fan.sub":["","tunnel half stare"],"fan.adored":["fans_flags","fans_seat self selfie"],"fan.unwanted":[""],"fan.absent":["","medical half hip"],
@@ -19,12 +19,16 @@ const PICS := {
 	"press.trophy":["night half hug"],"press.captain":["tunnel half mean captain"],"press.score":["score2"],"press.europe":["fans_flags"],
 	"fan.nat.goal":["match","fans_flags","match"],"fan.nat.win":["fans_joy","fans_flags","fans_scarves","fans_smoke"],"fan.nat.loss":["fans_sad","","fans_worry"],"fan.nat.draw":["","fans_worry"],"fan.nat.on":["fans_joy","fans_flags","fans_smoke"],"fan.nat.out":["fans_sad","wet"],"fan.nat.title":["fans_smoke","fans_flags","fans_joy"],"fan.nat.debut":["match","fans_flags"],
 	"press.nat":["score"],"press.nat.goal":["match","score"],"press.nat.debut":["match"],"press.nat.title":["night half hoist"],"press.nat.record":["match"],
-	"club.win":["score"],"club.loss":["score"],"club.draw":["score"],"club.star":["star"],"club.trophy":["night half hoist"],"club.derby":["score"],"club.next":["next"],"club.train":["train full run+","train full dribble"],"club.shirt":["dressing"]
+	"club.win":["score"],"club.loss":["score"],"club.draw":["score"],"club.star":["star"],"club.wall":["star"],"club.trophy":["night half hoist"],"club.derby":["score"],"club.next":["next"],"club.train":["train full run+","train full dribble"],"club.shirt":["dressing"]
 }
 
 const POSTS := {
 	# supporters of the own club
 	"fan.goal":["{p} again. I'm running out of ways to say it.","Tell me who else in this league scores that. I'll wait. {p}!","My dad just hugged a stranger. Thank you {p}.","{p} makes it look so easy it's almost rude.","Put {p} on the wall next to the legends. Too early? Don't care.","I had {p} to score. I always have {p} to score.","That finish from {p}. I've watched it nine times.","Whatever we pay {p}, it isn't enough."],
+	"fan.clean":["Nothing. Got. Past. {p}.","Clean sheet for {p}. I'm framing the zero.","{p} has bought the goal and nobody else gets a key.","Another day, another zero. Thank you {p}.","My heart rate has halved since {p} is in goal."],
+	"fan.saves":["{v} saves. {v}! {p} has more arms than the rest of us.","How did {p} get to that one? Somebody explain it to me slowly.","Without {p} that's a very long evening.","{p} and ten others today. Mostly {p}.","I shouted goal three times. {p} disagreed three times."],
+	"fan.penalty":["{p} SAVES THE PENALTY. I'm on the table. The table is broken.","Penalty for {o}. {p} said no.","I couldn't watch. My sister told me. {p}!!!"],
+	"fan.leaky":["{u} goals in one match. Nobody wants to be {p} tonight.","Was it {p}, was it the defence? Yes.","I love {p}, but the third one goes through my head again and again."],
 	"fan.goal.lost":["{p} scores and we still lose. Story of my life.","At least {p} turned up.","One player ran for ten others today, and it was {p}.","Take {p} out of this team and we'd be playing for throw-ins."],
 	"fan.brace":["TWO from {p}. I need to lie down.","{p} with the brace. My phone hasn't stopped.","Two goals and it could have been four. {p} is on another level.","I'm naming the dog {p}. It's decided."],
 	"fan.hattrick":["HAT-TRICK {S}. Nobody talk to me until Tuesday.","{g} goals. {g}. In one match. {p} isn't real.","I was there when {p} scored {g}. I'll be telling my grandchildren.","The keeper is going to see {p} in his sleep."],
@@ -50,7 +54,11 @@ const POSTS := {
 	# other clubs' supporters
 	"rival.lost":["{p} wouldn't get into our team. I'm lying. {p} would.","Fair play, {p} was too good for us today.","Whoever was marking {p}: we need to talk."],
 	"rival.won":["{p}? Who's {p}? {s}.","All that talk about {p} and we had a quiet afternoon."],
+	"rival.beaten":["{u} past {p} today. We could have had more.","{p}? Bend down, pick it up, repeat. {s}."],
 	# media
+	"press.clean":["{P} keeps {o} out. {c} finish {s}. Our rating: {r}.","A clean sheet for {P}. That makes {Z} this season.","{c} {s} {o}, and nothing behind {P}. Full report tonight."],
+	"press.hands":["{v} saves by {P} as {c} finish {s} against {o}.","{c} {s} {o}. {P} had plenty to do: {v} saves, a rating of {r}.","The numbers on {P} this season: {Z} clean sheets, {V} saves."],
+	"press.penalty":["{P} saves a penalty against {o}. {s} at the end.","From eleven metres there is no way past {P}. {c} finish {s}."],
 	"press.goal":["{P} scores as {c} finish {s} against {o}. Our rating: {r}.","{c} {s} {o}: {p} decides it. Full report tonight.","The numbers on {p} this season: {G} goals, {A} assists.","{p} keeps {c} moving. {s} against {o}."],
 	"press.hattrick":["{g} goals for {P} against {o}. A performance people will remember.","Hat-trick hero: {P} takes {o} apart."],
 	"press.quiet":["{s} between {c} and {o}. A rating of {r} for {P} on a difficult day.","{o} find the answer to {P}. {s}.","Questions for {c} after {s} against {o}."],
@@ -82,6 +90,7 @@ const POSTS := {
 	"club.loss":["Full time: {s}. We go again.","Not our day. {s} against {o}. Thank you for travelling."],
 	"club.draw":["Full time: {s} against {o}."],
 	"club.star":["Player of the match, chosen by you: {P}.","{g} for {P} today. The match ball is on its way."],
+	"club.wall":["Player of the match, chosen by you: {P}.","{v} saves by {P} today. Sleep well, all of you."],
 	"club.trophy":["CHAMPIONS OF THE {T}. This one is for you.","It's coming home with us. {t} winners."],
 	"club.derby":["{D}: {s}. Sleep well, everybody.","The city has spoken. {s}."],
 	"club.next":["Next up: {h} against {v}. See you there.","Save the date: {h} v {v}, round {w}.","The next one is {h} v {v}. Bring your voice."],
@@ -156,6 +165,8 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 	var words := {"p":surname(p.name),"P":p.name,"S":surname(p.name).to_upper(),"c":c.club,"o":facts.opponent,"s":score,"g":facts.goals,"a":facts.assists,"r":"%.1f"%facts.rating,
 		"d":facts.get("derby_name","the derby"),"D":str(facts.get("derby_name","The derby")).left(1).to_upper()+str(facts.get("derby_name","The derby")).substr(1),"t":facts.get("cup_name",""),"T":str(facts.get("cup_name","")).to_upper(),"n":p.get("shirt",p.get("number",10)),
 		"G":c.season_goals,"A":c.season_assists,"k":0}
+	var hands: bool = facts.get("keeper",false)
+	if hands: words.merge({"v":facts.saves,"u":facts.conceded,"z":facts.clean,"Z":c.Keeper.book(c).year.clean,"V":c.Keeper.book(c).year.saves})
 	var there: bool = facts.minutes > 0
 	var kinds := []	# [kind, heat], the least important first so that the best ends on top
 	# The rest of the league.
@@ -174,7 +185,7 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 			var spot: int = table.find_custom(func(r): return r.name == c.club)+1
 			_say(c,life,"press.table",words.merged({"x":table[0].name,"w":c.week,"n":"on top as well" if spot == 1 else preload("res://career/tournaments.gd")._nth(spot)}) if spot > 1 else words.merged({"x":c.club,"w":c.week,"n":"the team to beat"}),rng,.3)
 	if there and c.offers.size() > 0 and rng.randf() < .4: kinds.append(["press.rumour",.6])
-	if gap < 0 and there and facts.goals == 0 and rng.randf() < .35: kinds.append(["rival.won",.3])
+	if gap < 0 and there and facts.goals == 0 and rng.randf() < .35: kinds.append(["rival.beaten" if hands else "rival.won",.3])
 	elif gap > 0 and facts.goals > 0 and rng.randf() < .45: kinds.append(["rival.lost",.4])
 	if facts.get("derby",false) and gap != 0: kinds.append(["fan.derby.win" if gap > 0 else "fan.derby.loss",.8])
 	elif facts.get("won_cup",false): kinds.append(["fan.trophy",1.0])
@@ -185,6 +196,7 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 		if row.get("streak",0) >= 4 and facts.goals > 0:
 			words.k = row.streak
 			kinds.append(["press.form",.7])
+		elif hands: kinds.append(["press.penalty" if facts.pen_saves > 0 else "press.clean" if facts.clean else "press.hands" if facts.saves >= 2 else "press.quiet",.5])
 		elif facts.goals > 0: kinds.append(["press.hattrick" if facts.goals >= 3 else "press.goal",.6])
 		else: kinds.append(["press.quiet",.3])
 		if life.fans >= 80 and rng.randf() < .35: kinds.append(["fan.adored",.8])
@@ -192,6 +204,12 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 		if captain_line(c) and rng.randf() < .12: kinds.append(["press.captain",.5])
 		if facts.get("red",false): kinds.append(["fan.red",.7])
 		elif facts.get("missed",false): kinds.append(["fan.missed",.6])
+		elif hands:
+			if facts.pen_saves > 0: kinds.append(["fan.penalty",1.0])
+			elif facts.clean: kinds.append(["fan.clean",.7])
+			elif facts.saves >= 5 and facts.rating >= 6.4: kinds.append(["fan.saves",.7])
+			elif facts.conceded >= 3: kinds.append(["fan.leaky",.5])
+			elif facts.rating < 5.9: kinds.append(["fan.bad",.4])
 		elif facts.goals >= 3: kinds.append(["fan.hattrick",1.0])
 		elif facts.goals == 2: kinds.append(["fan.brace",.8])
 		elif facts.goals == 1: kinds.append(["fan.goal" if gap >= 0 else "fan.goal.lost",.6])
@@ -201,7 +219,7 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 		elif facts.minutes < 45 and rng.randf() < .5: kinds.append(["fan.sub",.3])
 	else: kinds.append(["fan.absent" if c.Medical.out(p) else "press.none",.3])
 	if facts.get("won_cup",false): kinds.append(["press.trophy",.9])
-	kinds.append(["club.trophy" if facts.get("won_cup",false) else "club.derby" if facts.get("derby",false) and gap > 0 else "club.star" if there and (facts.goals >= 2 or facts.get("best",false)) and gap >= 0 else "club.win" if gap > 0 else "club.draw" if gap == 0 else "club.loss",.6])
+	kinds.append(["club.trophy" if facts.get("won_cup",false) else "club.derby" if facts.get("derby",false) and gap > 0 else "club.wall" if there and hands and facts.get("best",false) and gap >= 0 else "club.star" if there and (facts.goals >= 2 or facts.get("best",false)) and gap >= 0 else "club.win" if gap > 0 else "club.draw" if gap == 0 else "club.loss",.6])
 	for item in kinds: _say(c,life,item[0],words,rng,item[1])
 	if c.week < c.rounds() and not facts.get("cup",false):
 		# The club looks ahead.
@@ -231,8 +249,8 @@ static func _pic(c, kind: String, words: Dictionary, rng: RandomNumberGenerator)
 		"": return {}
 		"score": return {"k":"score","c":words.get("nation",c.club),"o":words.o,"s":words.s,"t":words.t}
 		"score2": return {"k":"score","c":words.x,"o":words.y,"s":words.s2,"t":""}
-		"star": return {"k":"star","r":words.r,"g":words.g,"a":words.a}
-		"stat": return {"k":"stat","g":words.G,"a":words.A,"r":words.r,"n":words.k}
+		"star": return {"k":"star","r":words.r,"g":words.g,"a":words.a}.merged({"v":words.v,"z":words.z,"n":words.u} if words.has("v") else {})
+		"stat": return {"k":"stat","g":words.G,"a":words.A,"r":words.r,"n":words.k}.merged({"v":words.V,"z":words.Z} if words.has("v") else {})
 		"next": return {"k":"next","c":words.h,"o":words.v,"w":words.w}
 		"table":
 			var top: Array = c.standings()

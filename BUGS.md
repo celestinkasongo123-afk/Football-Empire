@@ -1,5 +1,14 @@
-# Known limitations in 0.35.1
+# Known limitations in 0.36.0
 
+- The figures of real goalkeepers for diving, handling, reflexes and positioning are an estimate around their overall. The lists they come from were made for outfield players.
+- Whether a dive reaches the ball is worked out with the body and the arms as two straight lines. The hands of the picture can be a little beside the ball.
+- The ring and the slow motion are a help and not a promise. The ring moves until about a quarter of a second before the ball arrives.
+- A goalkeeper career has no short appearances from the bench. Whoever is not first choice plays about two of five league matches and the national cup. A real number two would wait much longer.
+- Goalkeepers of the user do not take penalties, free kicks or corners and do not go forward for the last corner.
+- Skip ahead runs three times as fast. It is not a jump to the next scene.
+- Clean sheet records are known for England, Spain, Germany and the Champions League. Sources differ by a few matches.
+- A career cannot change between outfield player and goalkeeper.
+- A goalkeeper career cannot be opened with a version before 0.36.0. Older careers open in this one.
 - A shot is blocked by a circle around a player of half a metre, a little more with a leg out. The exact shape of the body does not count.
 - A deflected shot that still goes on target counts for the striker, otherwise the last touch is the defender's.
 - Only one player of each side can be sent forward at a time.
@@ -25,7 +34,6 @@
 - A shirt number that a club has given away is replaced in matches. Lists of a squad can still show the old number.
 - The marks of team mates in the list of a drill are calculated from their attributes. They do not really play the drills.
 - The limits for medals were set with two robots, a practised and a casual one, not with people. Lights, slalom and the beep may be too easy or too hard for some.
-- There is no drill for goalkeepers.
 - Marks from the main menu are kept in the settings file, apart from those of careers.
 - The week belongs to the league calendar. In leagues of the game's own world a round is two weeks long, but only the last seven days are shown.
 - Cup matches and matches for the country take place on one day in the middle of the week, whatever their real date is. Two of them in one round share that day.
@@ -176,7 +184,7 @@
 - Calendar gap means the destination fixture is over ten days behind yours. League simulation uses a representative round date, so rescheduled games can still affect eligibility.
 
 - Kits of national teams use original designs in the national colours.
-- The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Goalkeepers cannot be selected for Player Career. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
+- The optional existing-player start uses 31 December 2025 memberships inside the 2026 simulation. No fully registered squads. Only four clubs have partial data. Exhibition squads, physical appearance, animations, contracts and abilities remain procedural. Positions are formation assignments. Some shirt numbers and feet are estimated. Real player history is separate from simulated statistics.
 
 - Only the controlled player has a club cup record. Older results lack personal stats. Simulated contributions use position and projected minutes. Finals won count only appearances in winning finals. Simulated ties still use automatic tiebreaks. Live shootouts resolve direction, finishing and chance at confirmation. Guided ball paths and keeper animations can disagree visually with hand contact. Advancing past the playable round simulates any remaining ties. Transfers can change competition timing.
 
@@ -185,7 +193,7 @@
 - Expressions are simple: blinking, effort and a smile. The menu cover art depicts fictional football figures.
 - This is a stylized prototype. Ball control, collision detection, AI, marking and goalkeeping are approximate. Players can bunch up. Fast contacts may be missed. Dribbling uses guided possession. Camera and gameplay quality need human playtesting.
 - Teams keep their ends. Restart placement, offside, foul and card rules are simplified. Straight reds are only given for bringing down the last man outside the area. Manager substitutions use the pause menu from minute 1 until minute 89. Active participants and already replaced positions cannot be replaced. The replay buffer resets when a player model is rebuilt.
-- Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. No playable goalkeeper career, international youth tournaments or external manager job offers.
+- Stadiums use shared procedural components. Imported clubs use original kits and 393 sourced and 49 generated crests. Exhibition players use generic attributes. Text editing requires a keyboard. 
 - World simulation advances by rounds using representative dates and repeats schedules. The two worlds are separate. AI deals stay within leagues. Cross-league scouting covers limited roles. The historical player directory is separate from all generated squads. No promotion or relegation. No full scouting, staff, agent, interview or rivalry system. The news feed retains 48 items. Awards use formula scores rather than external voting data.
 - Deals are permanent exchanges with a fee for the user's transfer. No work permits or full financial accounts. Live substitutions apply to the current fixture only.
 - Old saves preserve career totals. Version 1 lacks individual season records beyond year one. The new league ledger begins at the first fixture after migration. Earlier individual performances are not reconstructed. Older builds cannot open version 4 saves. The archive grows and file size is capped at 128 MiB. No cloud synchronization or in-game slot deletion. Larger worlds can pause briefly during saves and when listing careers.

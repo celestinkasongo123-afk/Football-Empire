@@ -39,8 +39,12 @@ Covered by tests/inbox.gd and tests/navigation.gd.
 
 - [x] Abilities with an effect on the pitch, people around the player, moments with decisions, ambitions, a dream club, market value and reputation, a hall of fame, an announced last season and a training routine. Covered by tests/story.gd.
 
+## Delivered in 0.36.0
+
+- [x] A playable career as goalkeeper, from the academy to the farewell. Covered by tests/keeper.gd, tests/keeper_drills.gd and tests/keeper_career.gd.
+
 ## Open objectives
 
-- [ ] Learning a second position, and a playable career as goalkeeper.
+- [ ] Learning a second position.
 
 - [x] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.

@@ -59,6 +59,9 @@ func open(a, back: Callable, focus := ""):
 
 func _ask(a,back,c,job,x,takers,first,focus):
 	var p = c.squad()[9]
+	if c.Keeper.mine(c):
+		a.paint(x,584,560,230,func(s): Style.prose(s,{"penalty":"You wait at the other end. Your turn comes when they get one.","free":"You set the wall when it is on the other side.","corner":"You stay on the halfway line, in case it comes back."}.get(job,""),Rect2(28,28,504,120),29,SOFT,3))
+		return first
 	var yours: bool = takers.get(job,-1)==p.id
 	var own := Duties.skill(p,job)
 	var price := Duties.price(c,job)

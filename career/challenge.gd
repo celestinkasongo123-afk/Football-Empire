@@ -22,12 +22,17 @@ static func start(row,position):
 			passes=6
 		"AM","CM":
 			passes=10
+		"GK":
+			key="hands"
+			target=4
+			passes=4
 	row.challenge={"position":position,"key":key,"target":ceili(target*minutes/90.0),
 		"passes":ceili(passes*minutes/90.0),"minutes":minutes}
 
 static func count(row):
 	match row.challenge.key:
 		"stops": return row.tackles+row.interceptions
+		"hands": return row.get("saves",0)+row.get("claims",0)+row.get("punches",0)+row.get("smothers",0)
 		"chances": return maxi(row.chances,row.assists)
 		"on_target": return maxi(row.on_target,row.goals)
 	return row.dribbles

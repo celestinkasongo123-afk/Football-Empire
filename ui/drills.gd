@@ -25,7 +25,13 @@ const PROMPTS := {
 	"free":[["LS","Aim"],["B","Hold for power"],["LB+RT","Bend"]],
 	"penalty":[["LS","Aim"],["B","Hold for power"]],
 	"corner":[["LS","Aim"],["X","Deliver"],["LB+RT","Bend"]],
-	"crossing":[["LS","Move"],["X","Cross"]]}
+	"crossing":[["LS","Move"],["X","Cross"]],
+	"stops":[["LS","Move, side of the dive"],["B","Dive"],["LT","Right line"]],
+	"claims":[["Y","Come and claim"],["X","Punch"],["B","Dive"]],
+	"duels":[["Y","Run out"],["B","Down at the feet, dive"]],
+	"spot":[["LS","Along the line, side"],["B","Dive"]],
+	"throws":[["LS","Aim"],["A","Roll, throw"],["X","Kick"]]}
+var gloves := false	# the drills between the posts, from the title page
 var from := "title"	# "title", "career" or "week"
 var session := {}	# {"before","when","kind"} for a session of the week
 var focus := "finishing"
@@ -74,14 +80,19 @@ func _best(a, kind: String) -> Dictionary:
 
 # ---- overview ----
 
+## What there is to train: goalkeepers have drills of their own.
+func list(a) -> Array: return Drills.order(a.career) if _career(a) else Drills.ORDER_HANDS if gloves else Drills.ORDER
+
 func open(a, where := "") -> void:
 	if where != "": from = where
 	session = {}
 	a.clear("training" if from == "title" else "drills")
-	a.header("Training ground"+("" if not _career(a) else "    /    Gold in %d of %d"%[Drills.golds(a.career),Drills.ORDER.size()]))
+	var order: Array = list(a)
+	if focus not in order: focus = order[0]
+	a.header("Training ground"+("" if not _career(a) else "    /    Gold in %d of %d"%[Drills.golds(a.career),order.size()]))
 	var tiles := []
-	for i in Drills.ORDER.size():
-		var kind: String = Drills.ORDER[i]
+	for i in order.size():
+		var kind: String = order[i]
 		var row: Array = Drills.LIST[kind]
 		var best := _best(a,kind)
 		var got: int = best.get("medal",0)
@@ -105,14 +116,18 @@ func open(a, where := "") -> void:
 	# What has been won so far.
 	a.paint(440,930,794,72,func(s):
 		for k in 3:
-			var many := Drills.ORDER.filter(func(kind): return _best(a,kind).get("medal",0) == k+1).size()
+			var many := order.filter(func(kind): return _best(a,kind).get("medal",0) == k+1).size()
 			medal(s,Vector2(470+k*116,26),18,k+1)
 			Style.text(s,many,Rect2(494+k*116,2,60,56),36,WHITE if many else Style.MUTE,true))
 	a.panel(1254,206,572,700)
 	detail = a.paint(1254,206,572,700,_detail.bind(a))
 	var foot = a.button("Back",930,back.bind(a),94,330,72)
 	for t in tiles.slice(-3): t.focus_neighbor_bottom = t.get_path_to(foot)
-	a.first = tiles[Drills.ORDER.find(focus)]
+	if not _career(a):
+		a.button("Outfield" if gloves else "Goalkeepers",930,func():
+			gloves = not gloves
+			open(a),440,330,72).mark = "swap"
+	a.first = tiles[order.find(focus)]
 	a.first.grab_focus()
 
 func _detail(s, a) -> void:
@@ -131,7 +146,7 @@ func _detail(s, a) -> void:
 		Style.text(s,"Your best here",Rect2(28,y,300,44),26,SOFT)
 		Style.text(s,Drills.words(focus,best.best) if best.has("best") else "Nothing yet",Rect2(300,y,244,44),34,WHITE,true,Style.RIGHT)
 		return
-	Style.text(s,"THE SQUAD THIS SEASON",Rect2(28,y,400,34),22,LIME)
+	Style.text(s,"GOALKEEPERS OF THE LEAGUE" if focus in Drills.HANDS else "THE SQUAD THIS SEASON",Rect2(28,y,400,34),22,LIME)
 	_table(s,a,focus,Rect2(28,y+34,516,230),5)
 
 ## The best of the season and the created player wherever they stand.
@@ -195,9 +210,15 @@ func cast(a, game, kind: String) -> void:
 			pro = list[9]
 			game.rating = pro.rating
 	list = list.duplicate()
+	var hands: bool = kind in Drills.HANDS
+	if hands and pro.position != "GK": pro = list[0]	# without a career the goalkeeper of the club
 	pro = pro.duplicate(true)
 	pro.id = 10
-	list[9] = pro
+	if hands:
+		# Between the posts, and somebody else where they stand in the list.
+		if list[9].position == "GK": list[9] = list[0]
+		list[0] = pro
+	else: list[9] = pro
 	var crew: Array = game.crew if "crew" in game else range(22)
 	game.lineup = Drills.people(list,crew)
 	if kind == "crossing":
@@ -223,7 +244,7 @@ func sky(a) -> int:
 ## The player up close on the right half, with the equipment behind.
 func _portrait(g) -> void:
 	var who: int = g.crosser if "crosser" in g else g.controlled
-	if "sets" in g and g.sets.kind != "" and g.sets.taker >= 0: who = g.sets.taker
+	if "sets" in g and g.sets.kind != "" and g.sets.taker >= 0 and g.STAR != 0: who = g.sets.taker
 	var at: Vector3 = g.spot(who)
 	var ahead: Vector3 = g.facing[who]
 	var side := ahead.cross(Vector3.UP)
@@ -243,7 +264,7 @@ func intro(a) -> void:
 	g.cursor.visible = false
 	_portrait(g)
 	var where := "Training ground"
-	if not session.is_empty(): where = "%s %s    •    %s"%[Week.weekday(a.career,session.before),session.when,"The coach has chosen this" if session.when == "morning" else Week.ACTS[session.act][0]]
+	if not session.is_empty(): where = "%s %s    •    %s"%[Week.weekday(a.career,session.before),session.when,"The coach has chosen this" if session.when == "morning" else Week.title(a.career,session.act)]
 	a.paint(0,0,1920,1080,func(s):
 		Style.fade(s,Rect2(0,0,1180,1080),Style.blue("051636f6"),Style.blue("05163600"))
 		Style.fade(s,Rect2(0,860,1920,220),Style.blue("030c2200"),Style.blue("030c22e6"),true)
@@ -262,8 +283,8 @@ func intro(a) -> void:
 		Style.text(s,"Your best: "+Drills.words(kind,best.best) if best.has("best") else "Your first time",Rect2(98,580,620,40),26,SOFT)
 		if _career(a):
 			var rows := Drills.table(a.career,kind)
-			if rows.size() and not rows[0].has("you"): Style.text(s,"Best in the squad: %s, %s"%[rows[0].name,Drills.words(kind,rows[0].mark)],Rect2(98,734,760,36),25,SOFT)
-			elif rows.size(): Style.text(s,"You lead the squad this season",Rect2(98,734,760,36),25,GOLD))
+			if rows.size() and not rows[0].has("you"): Style.text(s,("Best in the league: %s, %s" if kind in Drills.HANDS else "Best in the squad: %s, %s")%[rows[0].name,Drills.words(kind,rows[0].mark)],Rect2(98,734,760,36),25,SOFT)
+			elif rows.size(): Style.text(s,"You lead the league this season" if kind in Drills.HANDS else "You lead the squad this season",Rect2(98,734,760,36),25,GOLD))
 	var go = a.button("Start",812,a.hud,94,440,84)
 	go.strong = true
 	var no = a.button("Not today" if not session.is_empty() else "Back",812,a.leave,550,280,84)
@@ -406,7 +427,7 @@ func results(a) -> void:
 		for i in mini(3,r.facts.size()):
 			Style.text(s,r.facts[i][0],Rect2(44,474+i*50,440,44),27,SOFT)
 			Style.text(s,r.facts[i][1],Rect2(440,474+i*50,276,44),32,WHITE,true,Style.RIGHT))
-	a.panel(878,206,948,640,"The squad this season" if _career(a) else "Medals","")
+	a.panel(878,206,948,640,("Goalkeepers of the league" if a.drill_kind in Drills.HANDS else "The squad this season") if _career(a) else "Medals","")
 	a.paint(878,272,948,574,func(s):
 		if not _career(a):
 			for i in 3:

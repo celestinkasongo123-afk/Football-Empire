@@ -21,7 +21,7 @@ static func track(c,minutes,rating):
 	loan.unfunded=c.budgets[c.club_id]<fee+wage*4
 	if loan.unfunded: return
 	loan.bid={"fee":fee,"wage":wage,"bonus":wage*4,"years":3 if p.age<28 else 2,
-		"other":c.rosters[loan.parent][9].id}
+		"other":c.Keeper.incumbent(c,c.rosters[loan.parent]).id}
 	c.Inbox.send(c,"buyout","Permanent offer from "+c.club,"Decide before your final loan fixture.","Loan report")
 
 static func decide(c,accept):
@@ -37,7 +37,7 @@ static func decide(c,accept):
 		return true
 	var deal=loan.bid
 	var parent=loan.parent
-	var other=c.rosters[parent][9]
+	var other=c.Keeper.incumbent(c,c.rosters[parent])
 	var cost=deal.fee+deal.bonus
 	if other.id!=deal.other or c.budgets[c.club_id]<cost: return false
 	# The exchange already happened at loan registration. Settle ownership only.

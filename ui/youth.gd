@@ -113,7 +113,7 @@ func _overview(a, c):
 			var part: Dictionary = Youth.role(c,t)
 			var on = Youth.alive(t,me)
 			var state = "WINNERS" if t.winner==me else "OUT" if not on or t.winner!="" else Youth.stage(t,mini(t.done,Youth.steps(t)-1)).to_upper()
-			Style.text(s,part.why if player and on and t.winner=="" else "%d matches, %d goals"%[t.lines.filter(func(l): return l.appeared).size(),t.lines.reduce(func(sum,l): return sum+l.goals,0)] if player else Youth.team(c,t,me),Rect2(86,y+34,356,26),19,LIME if part["in"] and on and t.winner=="" else SOFT)
+			Style.text(s,part.why if player and on and t.winner=="" else "%d matches, %d %s"%[t.lines.filter(func(l): return l.appeared).size(),c.Keeper.two(c.squad()[9],c.Keeper.sum(c.squad()[9],t.lines))[0][3],c.Keeper.two(c.squad()[9])[0][0].to_lower()] if player else Youth.team(c,t,me),Rect2(86,y+34,356,26),19,LIME if part["in"] and on and t.winner=="" else SOFT)
 			Style.text(s,state,Rect2(440,y,166,64),22,GOLD if t.winner==me else SOFT if not on else WHITE,true,Style.RIGHT))
 
 func _go(a, what: String) -> void:
@@ -387,11 +387,12 @@ func _honours(a, _c, won: Array, title: String, words: String, top: int):
 
 ## The matches of the player for a youth team or the country.
 func _lines(a, c, rows: Array, page: int, title: String, words: String):
-	a.panel(652,214,1174,698,title,"%d matches, %d goals, %d assists"%[rows.size(),rows.reduce(func(sum,l): return sum+l.goals,0),rows.reduce(func(sum,l): return sum+l.assists,0)])
+	a.panel(652,214,1174,698,title,"%d matches, %s"%[rows.size(),c.Keeper.line(c.squad()[9],c.Keeper.sum(c.squad()[9],rows),", ")])
+	var short: Array = c.Keeper.two(c.squad()[9])
 	var shown = rows.slice(page*10,(page+1)*10)
 	a.paint(652,272,1174,636,func(s):
 		if shown.is_empty(): Style.text(s,words,Rect2(40,260,1094,40),28,SOFT,false,Style.CENTRE)
-		for item in ([["ROUND",22],["COMPETITION",130],["OPPONENT",560],["SCORE",880],["G",976],["A",1026],["RATING",1070]] if shown.size() else []): Style.text(s,item[0],Rect2(item[1],2,200,28),19,Style.MUTE)
+		for item in ([["ROUND",22],["COMPETITION",130],["OPPONENT",560],["SCORE",880],[short[0][2],976],[short[1][2],1026],["RATING",1070]] if shown.size() else []): Style.text(s,item[0],Rect2(item[1],2,200,28),19,Style.MUTE)
 		for i in shown.size():
 			var l = shown[i]
 			var y = 32+i*59
@@ -404,8 +405,9 @@ func _lines(a, c, rows: Array, page: int, title: String, words: String):
 			Style.text(s,l.opponent,Rect2(610,y,220,56),23,WHITE)
 			Style.outcome(s,Rect2(840,y+14,28,28),"W" if l.won else "D" if l.gf==l.ga and not l.over else "L")
 			Style.text(s,"%d–%d"%[l.gf,l.ga],Rect2(880,y,80,56),29,WHITE,true)
-			Style.text(s,l.goals,Rect2(976,y,40,56),26,LIME if l.goals else Style.MUTE,true)
-			Style.text(s,l.assists,Rect2(1026,y,40,56),26,LIME if l.assists else Style.MUTE,true)
+			for k in 2:
+				var n: int = c.Keeper.two(c.squad()[9],l)[k][3]
+				Style.text(s,n,Rect2(976+k*50,y,40,56),26,LIME if n else Style.MUTE,true)
 			Style.rating(s,Rect2(1074,y+10,70,36),"%.1f"%l.rating,Style.score(l.rating),26))
 	if page>0: a.button("Newer",930,show.bind(a,"Record",page-1),1158,326,72)
 	if (page+1)*10<rows.size(): a.button("Older",930,show.bind(a,"Record",page+1),1500,326,72)

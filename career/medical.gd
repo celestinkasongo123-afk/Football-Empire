@@ -47,7 +47,7 @@ static func covers(c, team: int) -> Dictionary:
 		var pick := -1
 		for i in range(11,18):
 			var p: Dictionary = roster[i]
-			if out(p) or i in swaps.values() or (slot==0)!=(p.position=="GK"): continue
+			if out(p) or i in swaps.values() or (roster[slot].position=="GK")!=(p.position=="GK"): continue
 			var need: String = roster[slot].position
 			var value: float = p.rating-(0 if p.position==need else 6 if p.position in Selection.COVER.get(need,[]) else 14)
 			if value>best:

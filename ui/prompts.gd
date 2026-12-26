@@ -3,7 +3,7 @@ extends Control
 ## device was used last.
 
 const Style = preload("res://ui/style.gd")
-const KEYS = {"A":"ENTER","B":"ESC","LB":"Q","RB":"E","DPAD":"ARROWS","START":"ESC","VIEW":"C","X":"L"}
+const KEYS = {"A":"ENTER","B":"ESC","LB":"Q","RB":"E","DPAD":"ARROWS","START":"ESC","VIEW":"C","X":"L","Y":"SPACE"}
 static var pad := false
 ## Other names for the keys, for prompts of the match instead of the menus.
 var names := {}

@@ -1,11 +1,12 @@
-# Football Empire 0.35.1
+# Football Empire 0.36.0
 
+- A complete career as goalkeeper: a camera behind the goal, dives, crosses, duels, penalties, throws and kicks, a voice for the defence and a way to skip the quiet minutes, with abilities, drills, targets, records, news and commentary of its own.
 - Movement with weight: momentum, braking and bends for every player, steps from 26,000 moments of recorded people, feet that stay where they stand, and pictures between two steps of the match for fast screens.
 - Kicks with a backswing in eight kinds, shots with power, first-time passes and shots, five tricks, first touches with foot, thigh and chest, and shoulder charges.
 - Tackles in four kinds on two legs and slides along the grass, won only when the foot gets there, with jumps, stumbles and falls of the other one, and a living pitch after a foul.
 - Hair and beards made of strands for every style, long hair that swings, and looser kits.
 - A farewell match after the last season, with chosen opponents and guests, a guard of honour, a speech, a flight into the air, a lap and lights that go out, and a number or a stand that stays with your name.
-- A training ground with twelve drills to play, eight of them new, with medals, personal bests, a season list of the squad, and results that count in the week of a Player Career.
+- A training ground with seventeen drills to play, five of them for goalkeepers, with medals, personal bests, a season list of the squad, and results that count in the week of a Player Career.
 - A week between matches with real dates, a club programme and 23 ways to spend the afternoons, with fatigue that is felt on the pitch, preparation for the next opponent, language lessons, a coaching licence and plans that run by themselves.
 - A story for every player: 15 abilities that change how you play, a friend, a mentor and a rival, 66 moments with decisions, ambitions, a dream club, a market value with its curve, a hall of fame since 1948 and a farewell season.
 - An office for managers: a board with aims, the sack and new jobs in every league, staff, training plans, scouts, price negotiations, bids for your players, an academy and a press room.

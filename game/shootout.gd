@@ -10,6 +10,9 @@ var dive = 0
 var saved = false
 var miss = false
 var keeper = 0
+var corner = -1	# where the other side will shoot, decided before you choose
+var glance = -1	# and where the taker seems to look, only a goalkeeper sees it
+var kept = 0	# penalties saved by the user's goalkeeper
 const CONTACT = 1.0
 const FLIGHT = 0.51
 var scores = [0,0]
@@ -48,12 +51,15 @@ func record(scored):
 func kick(app,choice):
 	if complete or active: return
 	var g = app.game
-	var other = rng.randi_range(0,2)
+	var mine = side==1 and g.STAR==0 and g.mode=="player"
+	var other = corner if side==1 and corner>=0 else rng.randi_range(0,2)
+	corner = -1
 	aim = choice if side==0 else other
 	dive = other if side==0 else choice
 	var skill = g.attributes[taker()].finishing
 	miss = rng.randf()<clampf(0.10+(70-skill)*0.003,0.03,0.25)
-	saved = not miss and choice==other and rng.randf()<0.79
+	saved = not miss and choice==other and rng.randf()<(.68+.27*g.gloves.skill("diving") if mine else .79)
+	if mine and saved: kept += 1
 	var scored = not miss and not saved
 	var result = "Goal" if scored else "Over" if miss and aim==1 else "Wide" if miss else "Saved"
 	last = "%s    •    %s    •    %s"%[g.lineup[taker()].name,["Left","Centre","Right"][aim],result]
@@ -138,10 +144,17 @@ func panel(app):
 	g.view.fov = 32
 	g.view.look_at(Vector3(52.5,-.62,-.1))
 	_board(app)
+	glance = -1
+	if side==1:
+		if corner<0: corner = [0,0,1,2,2][rng.randi()%5]
+		if g.STAR==0 and g.mode=="player":
+			var honest = lerpf(.42,.72,g.gloves.skill("positioning"))+.2*g.perk(0,"mind")
+			glance = corner if rng.randf()<honest else rng.randi_range(0,2)
 	var sudden = attempts[1].size()>=5
 	app.paint(0,0,1920,1080,func(s):
 		Style.fade(s,Rect2(0,760,1920,320),Style.blue("030c2200"),Style.blue("030c22f2"),true)
 		Style.text(s,"CHOOSE YOUR SHOT" if side==0 else "CHOOSE YOUR DIVE",Rect2(560,812,800,60),56,Style.WHITE,true,Style.CENTRE)
+		if glance>=0: Style.chip(s,Rect2(790,768,340,38),["A GLANCE TO THE LEFT","EYES ON THE BALL","A GLANCE TO THE RIGHT"][glance],Style.GOLD,Style.NAVY,26,true)
 		Style.text(s,last if last!="" else "Five kicks each, then sudden death",Rect2(360,868,1200,36),26,Style.SOFT,false,Style.CENTRE))
 	_taker_plate(app,"SUDDEN DEATH" if sudden else "KICK %d OF 5"%(attempts[side].size()+1))
 	for i in 3:

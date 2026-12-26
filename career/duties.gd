@@ -32,7 +32,7 @@ static func best(side: Array, job: String, without := -1) -> Dictionary:
 static func _star(c) -> Dictionary: return c.squad()[9]
 
 static func mine(c, job: String) -> bool:
-	if c.mode != "player": return false
+	if c.mode != "player" or c.Keeper.mine(c): return false	# they wait at the other end
 	var p := _star(c)
 	var given: Dictionary = p.get("duties",{})
 	if given.get(job,{}).get("club",-1) == c.kit_id(c.club_id): return given[job].on

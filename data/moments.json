@@ -29,7 +29,7 @@
 },
 {
 "id": "extra",
-"when": "senior friend",
+"when": "senior friend !gk",
 "title": "After training",
 "text": "Everybody walks to the showers. {friend} stays on the pitch with a bag of balls and waves you over.",
 "scene": "train full strike",
@@ -525,7 +525,7 @@
 },
 {
 "id": "drought",
-"when": "drought",
+"when": "drought !gk",
 "title": "Four matches",
 "text": "No goal in four matches. The posts have become thicker, the goalkeepers longer, and the night has too many hours.",
 "scene": "rain half low",
@@ -1350,7 +1350,7 @@
 },
 {
 "id": "rival1",
-"when": "behind",
+"when": "behind !gk",
 "title": "The other one",
 "text": "{rival} has scored again. The table of the two of you is printed in every newspaper, and this week you are on the right.",
 "scene": "* half stare",
@@ -1954,6 +1954,288 @@
 ],
 "weight": 0.7,
 "wear": "suit"
+},
+{
+"id": "gk_gloves",
+"when": "gk senior",
+"title": "The old gloves",
+"text": "In a bag at the bottom of the wardrobe {family} has found your first gloves. The left one has no thumb any more.",
+"scene": "* half smile",
+"options": [
+{
+"say": "Hang them up at home",
+"out": "They have a nail next to the door now. You touch them on the way out.",
+"by": {
+"family": 5,
+"form": 0.15
+}
+},
+{
+"say": "Give them to the academy",
+"out": "They lie behind glass, and somebody small asks whether they are from the war.",
+"by": {
+"fans": 4,
+"press": 1
+}
+}
+]
+},
+{
+"id": "gk_extra",
+"when": "gk senior friend",
+"title": "After training",
+"text": "Everybody walks to the showers. {friend} stays on the pitch with a bag of balls and points at the goal.",
+"scene": "train full strike",
+"options": [
+{
+"say": "Stay for fifty shots",
+"out": "Thirty-one saves. {friend} says twenty-nine, and buys the coffee anyway.",
+"by": {
+"xp": 26,
+"friend": 6,
+"fitness": -5
+}
+},
+{
+"say": "Go in, it is enough for today",
+"out": "{friend} shoots at an empty goal and misses twice.",
+"by": {
+"fitness": 4,
+"friend": -3
+}
+}
+]
+},
+{
+"id": "gk_error",
+"when": "gk bad",
+"title": "The one that slipped through",
+"text": "It was a simple ball. The whole city has seen it, most of them in slow motion.",
+"scene": "dressing half low",
+"weight": 2,
+"options": [
+{
+"say": "Watch it once more, then never again",
+"out": "The elbow was too wide. Now you know, and now it is over.",
+"by": {
+"xp": 24,
+"form": 0.1
+}
+},
+{
+"say": "Apologise to the team",
+"out": "The captain throws you a bottle of water. That was all.",
+"by": {
+"mates": 6
+}
+},
+{
+"say": "Not read anything for a week",
+"out": "It is a quiet week. {family} hides the newspapers.",
+"by": {
+"form": 0.25,
+"press": -3
+}
+}
+]
+},
+{
+"id": "gk_penalty",
+"when": "gk pensaved",
+"title": "The ball from the spot",
+"text": "The one who missed is waiting in the corridor. The eyes are red.",
+"scene": "tunnel half stare",
+"weight": 2.5,
+"options": [
+{
+"say": "Say something kind",
+"out": "You talk about your own worst day. It takes ten minutes and nobody films it.",
+"by": {
+"mates": 3,
+"fans": 3
+}
+},
+{
+"say": "Swap shirts",
+"out": "It hangs in your hall. Everybody asks about it.",
+"by": {
+"press": 4,
+"form": 0.15
+}
+},
+{
+"say": "Walk past, music on",
+"out": "A camera has seen it after all.",
+"by": {
+"fans": -2,
+"form": 0.2
+}
+}
+]
+},
+{
+"id": "gk_line",
+"when": "gk senior !captain",
+"title": "Four people who will not listen",
+"text": "In training the back four stood ten metres too deep again, although you had shouted yourself hoarse.",
+"scene": "train half fists",
+"options": [
+{
+"say": "Take them aside, one by one",
+"out": "By Thursday they move before you shout.",
+"by": {
+"mates": 5,
+"trust": 2
+}
+},
+{
+"say": "Shout louder",
+"out": "The neighbours of the training ground have written a letter.",
+"by": {
+"trust": 1,
+"mates": -3,
+"fans": 2
+}
+}
+]
+},
+{
+"id": "gk_study",
+"when": "gk senior",
+"title": "Eleven metres, two hundred times",
+"text": "The goalkeeping coach has cut together every penalty of the next opponents. It is four hours long.",
+"scene": "office half point",
+"options": [
+{
+"say": "Watch all of it",
+"out": "The third one always looks at the corner that it will not be.",
+"by": {
+"xp": 34,
+"fitness": -4
+}
+},
+{
+"say": "Watch the last twenty",
+"out": "That will have to do. You sleep well.",
+"by": {
+"xp": 14,
+"fitness": 2
+}
+}
+]
+},
+{
+"id": "gk_boy",
+"when": "gk senior",
+"title": "Somebody has to",
+"text": "On the way home some children play between two jackets. The smallest one stands in goal and would rather not.",
+"scene": "half_wall",
+"options": [
+{
+"say": "Take over for a while",
+"out": "You let in eleven. The smallest one scores four of them.",
+"by": {
+"fans": 6,
+"fitness": -2
+}
+},
+{
+"say": "Give the small one a tip",
+"out": "Hands up, one step forward. The next ball stays out.",
+"by": {
+"fans": 3,
+"form": 0.1
+}
+},
+{
+"say": "Drive on",
+"out": "In the mirror the ball rolls into the road, and back again.",
+"by": {}
+}
+]
+},
+{
+"id": "gk_wall",
+"when": "gk clean",
+"title": "Zero",
+"text": "Nothing went in. The caretaker has written a zero on the board in the dressing room, as big as a wheel.",
+"scene": "dressing half smile",
+"weight": 1.5,
+"options": [
+{
+"say": "Let the back four sign it",
+"out": "Nobody may wipe the board until the next match.",
+"by": {
+"mates": 6
+}
+},
+{
+"say": "Take a photo",
+"out": "Forty thousand people like a zero.",
+"by": {
+"fans": 4,
+"press": 2
+}
+}
+]
+},
+{
+"id": "gk_aca",
+"when": "gk academy",
+"title": "Rain on a Tuesday",
+"text": "The others train indoors. The goalkeeping coach stands in the mud behind the pitch with two buckets of balls and looks at the clock.",
+"scene": "wet",
+"options": [
+{
+"say": "Get your gloves",
+"out": "Two hours of falling down. It has seldom been so much fun.",
+"by": {
+"xp": 32,
+"fitness": -6
+}
+},
+{
+"say": "Stay in the warm",
+"out": "Somebody else gets the extra hour.",
+"by": {
+"fitness": 4,
+"xp": 4
+}
+}
+]
+},
+{
+"id": "gk_first",
+"when": "gk bench senior",
+"title": "The one in front of you",
+"text": "There is only one goal, and {reserve} stands in it. You have carried the gloves back to the dressing room again without a stain on them.",
+"scene": "tunnel half fold",
+"weight": 1.8,
+"options": [
+{
+"say": "Ask {reserve} for extra training",
+"out": "You learn more in an hour than in a month on the bench.",
+"by": {
+"xp": 30,
+"mates": 3
+}
+},
+{
+"say": "Tell the coach that you are ready",
+"out": "“I know,” says the look over the glasses. It is noted.",
+"by": {
+"trust": 4,
+"mates": -2
+}
+},
+{
+"say": "Wait",
+"out": "It is part of the job. Goalkeepers have time.",
+"by": {
+"form": 0.15
+}
+}
+]
 }
 ]
 }

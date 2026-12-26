@@ -206,21 +206,26 @@ func support():
 
 func patience():
 	# A team that sits off waits for a while, and then comes for the ball.
-	fresh()
-	g.plans[1] = g.Styles.ALL.counter
-	g.players[2].position = Vector3(-40,0,-20)
-	g.give(2,Vector3(-39.6,0,-20))
+	# How long differs a lot, so there are six of them, always the same.
 	var waited := 0.0
-	var came := false
-	for t in 60*22:
-		g.controlled = 2
-		if g.possession == 2: g.hold = 1.0
-		g._physics_process(DT)
-		if g.possession != 2:
-			came = true
-			break
-		waited += DT
-	assert(came and waited > 4.0 and waited < 18.0,"%s after %.1f s"%[came,waited])
+	var long := 0
+	for n in 6:
+		fresh()
+		seed(n*17+1)
+		g.flair.seed = n
+		g.plans[1] = g.Styles.ALL.counter
+		g.players[2].position = Vector3(-40,0,-20)
+		g.give(2,Vector3(-39.6,0,-20))
+		waited = 0.0
+		for t in 60*26:
+			g.controlled = 2
+			if g.possession == 2: g.hold = 1.0
+			g._physics_process(DT)
+			if g.possession != 2: break
+			waited += DT
+		assert(waited < 25.0,"Nobody came in %.1f s"%waited)
+		long += int(waited > 4.0)
+	assert(long >= 3,"%d of 6 waited"%long)
 	g.plans[1] = g.Styles.ALL.balanced
 	# Your own goalkeeper has eight seconds.
 	fresh()

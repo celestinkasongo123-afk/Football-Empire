@@ -13,6 +13,7 @@ const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
 const Week = preload("res://career/week.gd")
 const Farewell = preload("res://career/farewell.gd")
+const Keeper = preload("res://career/keeper.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -220,6 +221,9 @@ func set_origin(stage: int, foot: String, nation: String, position: String = "AM
 		if profile.stage > 0:
 			wage = maxi(1000, Market.salary(self, club_id))
 			trust = clampi(52 + age - 18, 52, 68)
+	if profile.position == "GK":
+		Keeper.enlist(self)
+		profile.merge({"height_cm":188,"weight_kg":82,"shirt":1},true)
 	Market.recruit(self)
 	_save()
 
@@ -303,17 +307,19 @@ func _reset_objective() -> void:
 
 # The target stays fixed for the season, even when training improves skill.
 func objective() -> int:
+	if Keeper.mine(self): return maxi(2,roundi(mini(7+season,14)*rounds()/38.0))
 	if mode == "player":
 		return roundi(mini(8 + season * 2, 20)*Development.goal_share(squad()[9].position))
 	return mini(26 + season * 2, 42)
 
 func progress() -> int:
+	if Keeper.mine(self): return Keeper.book(self).league.clean
 	return season_goals + season_assists if mode == "player" else table[club_id].pts
 
 func objective_text() -> String:
 	if target_met:
 		return "Season target reached   •   OVR bonus applied"
-	var unit := "goals + assists" if mode == "player" else "league points"
+	var unit := "clean sheets" if Keeper.mine(self) else "goals + assists" if mode == "player" else "league points"
 	return "Season target   %d / %d %s   •   +1 OVR (max 99)" % [progress(), objective(), unit]
 
 func _check_objective() -> void:
@@ -379,7 +385,7 @@ func _improve(gain: float) -> void:
 func learn(line: Dictionary) -> void:
 	if mode != "player": return
 	Skills.learn(self,line)
-	_improve(Development.lesson(line.get("minutes",90),line.goals,line.assists,line.get("rating",6.5)))
+	_improve(Keeper.lesson(line) if Keeper.mine(self) else Development.lesson(line.get("minutes",90),line.goals,line.assists,line.get("rating",6.5)))
 
 func _strength(team: int) -> float:
 	var sum := 0
@@ -433,6 +439,8 @@ func simulate(academy_score:Array=[]) -> void:
 func advance(home: int, away: int, personal: int, created: int, stats: Array = [], academy_score:Array=[]) -> void:
 	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else match_plan().minutes
 	var played_rating := 6.0
+	var hands := {}	# the figures of a goalkeeper
+	if Keeper.mine(self) and minutes>0: hands = stats[9] if stats.size()==22 else Keeper.guess(Keeper.seed_of(self),home,away,squad()[9].rating,minutes)
 	if mode=="player" and minutes==0:
 		personal = 0
 		created = 0
@@ -464,6 +472,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if free: Contract.wait(self)
 		else: earnings += wage * 2 + (wage / 4) * personal + wage / 10
 		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
+		if not hands.is_empty(): performance = hands.rating
 		if stats.size() == 22:
 			performance = stats[9].get("rating", performance)
 		played_rating = performance
@@ -472,14 +481,15 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if not free: Inbox.advance(self,minutes)
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
-			Skills.learn(self,{"minutes":minutes,"goals":personal,"assists":created,"rating":performance})
+			if not hands.is_empty(): Keeper.enter(self,hands,true)
+			Skills.learn(self,{"minutes":minutes,"goals":personal,"assists":created,"rating":performance}.merged(hands))
 			# Quiet at home, and people who say what they think, get over a bad day sooner.
 			var soft: float = (.8 if performance < form and Story.close(self,"family") else 1.0) * (.5 if Life.has(self,"house") and performance < form else 1.0) * (.75 if performance < form and Life.active(self) and Life.nature(Life.of(self)) == "sharp" else 1.0)
 			form = lerpf(form, performance, 0.3 * soft)
 			var step := roundi((performance - 6.5) * 2)
 			if step < -2 and Life.active(self) and Life.nature(Life.of(self)) == "calm": step = -2
 			trust = clampi(trust + step, 0, 100)
-			preload("res://career/coach.gd").record(self,minutes,performance,personal,created)
+			preload("res://career/coach.gd").record(self,minutes,performance,personal,created,away)
 		Week.tire(self,minutes)
 		if not free: fitness = clampi(fitness + 2 + (2 if Life.has(self,"chef") else 0), 45, 100)
 		squad()[9].fitness = fitness
@@ -495,15 +505,16 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 				bonus = 0.06 * personal
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
-		_improve((Development.lesson(minutes,personal,created,performance) + bonus) * (1.08 if Life.has(self,"coach") else 1.0) * (1.06 if Story.close(self,"mentor") else 1.0))
-		Awards.count(self,personal,created,minutes)
+		if not hands.is_empty(): bonus = .03 if away == 0 else 0.0
+		_improve(((Keeper.lesson(hands) if not hands.is_empty() else Development.lesson(minutes,personal,created,performance)) + bonus) * (1.08 if Life.has(self,"coach") else 1.0) * (1.06 if Story.close(self,"mentor") else 1.0))
+		Awards.count(self,personal,created,minutes,int(not hands.is_empty() and away==0 and minutes>=60))
 	else:
 		_improve(0.26 if home > away else 0.08)
 		Office.after(self,home,away)
 	_check_objective()
 	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
 	if stats.size()==22: preload("res://career/duties.gd").settle(self,stats)
-	if mode=="player" and not background: Life.after(self,_facts(home,away,personal,created,minutes,played_rating,stats))
+	if mode=="player" and not background: Life.after(self,_facts(home,away,personal,created,minutes,played_rating,stats).merged(Keeper.words(hands)))
 	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
@@ -571,10 +582,10 @@ func _rollover() -> void:
 		"season":season, "rank":rank, "club":club, "winner":rows[0].name, "pts":team.pts,
 		"goals":season_goals, "assists":season_assists, "target_met":target_met,
 		"skill":skill, "wins":team.wins, "draws":team.draws, "losses":team.losses
-	})
+	}.merged({"clean":Keeper.book(self).league.clean,"saves":Keeper.book(self).league.saves,"apps":Keeper.book(self).league.apps} if Keeper.mine(self) else {}))
 	var line := "S%d   Champions  %s   •   #%d   •   %d pts" % [season, rows[0].name, rank, team.pts]
 	if mode == "player":
-		line += "   •   %dG %dA" % [season_goals, season_assists]
+		line += "   •   %d clean sheets" % Keeper.book(self).league.clean if Keeper.mine(self) else "   •   %dG %dA" % [season_goals, season_assists]
 	if target_met:
 		line += "   •   Target met"
 	records.append(line)
@@ -879,6 +890,7 @@ func retire_to_management():
 	# A number that the club has given away stays free.
 	while replacement.number in Farewell.resting(coach,coach.kit_id(coach.club_id)): replacement.number += 1
 	coach.squad()[9] = replacement
+	Keeper.depart(replacement,coach.squad())
 	coach.skill = coach._strength(coach.club_id)
 	coach.offers.clear()
 	coach.signed = false

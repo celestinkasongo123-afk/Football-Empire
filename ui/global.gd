@@ -247,7 +247,7 @@ func _exchange(a,c,p,crest,club_name,accept,back):
 	a.panel(632,214,656,698,"The deal","Exchange plus fee")
 	a.paint(632,280,656,630,func(s):
 		var rows = [["Overall",p.rating,old.rating],["Potential",p.potential,old.potential]]
-		for field in a.formation.DEVELOPMENT.TRAITS: rows.append([field.capitalize(),p[field],old[field]])
+		for field in a.formation.DEVELOPMENT.TRAITS: rows.append([c.Keeper.label(p,field),c.Keeper.shown(p,field),c.Keeper.shown(old,field)])
 		for r in rows.size():
 			var y = r*50
 			Style.text(s,rows[r][1],Rect2(28,y,90,40),34,LIME if rows[r][1]>=rows[r][2] else WHITE,true)
@@ -380,20 +380,20 @@ func international(a,league,page=0,youth=false):
 	for line in rows:
 		if line.status=="Selected":
 			totals[0]+=1
-			totals[1]+=line.goals
-			totals[2]+=line.assists
+			totals[1]+=c.Keeper.two(c.squad()[9],line)[0][3]
+			totals[2]+=c.Keeper.two(c.squad()[9],line)[1][3]
 			if line.title: totals[3]+=1
 	_record_page(a,a.Kits.national(nation) if a.Kits.NATIONAL.has(nation) else a.club_kit(),nation,"%s   •   Overall %d"%[c.squad()[9].position,roundi(c.skill)],
-		[["Caps",totals[0]],["Goals",totals[1]],["Assists",totals[2]],["Titles",totals[3],GOLD]])
+		[["Caps",totals[0]],[c.Keeper.two(c.squad()[9])[0][0],totals[1]],[c.Keeper.two(c.squad()[9])[1][0],totals[2]],["Titles",totals[3],GOLD]])
 	a.paint(94,214,420,120,func(s): Flag.paint(s,Rect2(26,26,96,64),nation))
 	a.panel(532,378,1294,534,"Call-ups","Age, fitness, form and rating decide selection")
 	if rows.is_empty(): a.home.type(a,"No national team fixtures recorded yet.",560,620,30,1240,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var lines = []
 	for row in rows.slice(page*7,(page+1)*7):
 		var picked = row.status=="Selected"
-		lines.append(["S%d   R%02d"%[row.season,row.week],row.competition.replace("    ","  "),row.opponent,row.opponent,["Champions" if row.title else "Played" if row.get("played",false) else row.status,GOLD if row.title else LIME if picked else SOFT],row.goals if picked else "–",row.assists if picked else "–"])
+		lines.append(["S%d   R%02d"%[row.season,row.week],row.competition.replace("    ","  "),row.opponent,row.opponent,["Champions" if row.title else "Played" if row.get("played",false) else row.status,GOLD if row.title else LIME if picked else SOFT],c.Keeper.two(c.squad()[9],row)[0][3] if picked else "–",c.Keeper.two(c.squad()[9],row)[1][3] if picked else "–"])
 	if not lines.is_empty():
-		a.table(550,432,1258,[{"title":"ROUND","w":140,"tone":SOFT},{"title":"COMPETITION","w":380},{"kind":"flag","w":72},{"title":"OPPONENT","w":266},{"title":"STATUS","w":200,"fixed":true},{"title":"GOALS","w":100,"align":1},{"title":"ASSISTS","w":100,"align":1}],lines,62)
+		a.table(550,432,1258,[{"title":"ROUND","w":140,"tone":SOFT},{"title":"COMPETITION","w":380},{"kind":"flag","w":72},{"title":"OPPONENT","w":266},{"title":"STATUS","w":200,"fixed":true},{"title":c.Keeper.two(c.squad()[9])[0][1],"w":100,"align":1},{"title":c.Keeper.two(c.squad()[9])[1][1],"w":100,"align":1}],lines,62)
 	a.button("National team",930,a.nations_ui.show.bind(a),94,300,72)
 	a.button("Senior record" if youth else "Under-18 record",930,international.bind(a,league,0,not youth),412,380,72)
 	if page>0: a.button("Newer",930,international.bind(a,league,page-1,youth),1190,310,72)
@@ -407,20 +407,20 @@ func club_record(a,league,page=0):
 	var totals = [0,0,0,0]
 	for row in rows:
 		if row.appeared: totals[0]+=1
-		totals[1]+=row.goals
-		totals[2]+=row.assists
+		totals[1]+=c.Keeper.two(c.squad()[9],row)[0][3]
+		totals[2]+=c.Keeper.two(c.squad()[9],row)[1][3]
 		if row.title: totals[3]+=1
 	_record_page(a,a.club_kit(),c.club,"%s   •   Overall %d"%[c.squad()[9].position,roundi(c.skill)],
-		[["Appearances",totals[0]],["Goals",totals[1]],["Assists",totals[2]],["Finals won",totals[3],GOLD]])
+		[["Appearances",totals[0]],[c.Keeper.two(c.squad()[9])[0][0],totals[1]],[c.Keeper.two(c.squad()[9])[1][0],totals[2]],["Finals won",totals[3],GOLD]])
 	a.panel(532,378,1294,534,"Cup ties","Shootout kicks are not counted as goals")
 	if rows.is_empty(): a.home.type(a,"Your next club cup result will appear here.",560,620,30,1240,SOFT,false,HORIZONTAL_ALIGNMENT_CENTER)
 	var lines = []
 	for r in rows.slice(page*7,(page+1)*7):
 		var pens = " (%d–%d)"%r.kicks if r.has("kicks") else " (pens)" if r.gf==r.ga and not r.get("draw",false) else ""
 		lines.append(["S%d   R%02d"%[r.season,r.week],[r.competition if r.stage is String or r.competition=="Champions League" else "Domestic cup",WHITE],r.stage if r.stage is String else ROUNDS[r.stage],History.badge(a,r.club),History.badge(a,r.opponent),r.opponent,
-			"D" if r.get("draw",false) else "W" if r.won else "L","%d–%d%s"%[r.gf,r.ga,pens],r.goals if r.appeared else "–",r.assists if r.appeared else "–",["Played" if r.played else "Simulated" if r.appeared else "Left out",SOFT]])
+			"D" if r.get("draw",false) else "W" if r.won else "L","%d–%d%s"%[r.gf,r.ga,pens],c.Keeper.two(c.squad()[9],r)[0][3] if r.appeared else "–",c.Keeper.two(c.squad()[9],r)[1][3] if r.appeared else "–",["Played" if r.played else "Simulated" if r.appeared else "Left out",SOFT]])
 	if not lines.is_empty():
-		a.table(550,432,1258,[{"title":"ROUND","w":120,"tone":SOFT},{"title":"COMPETITION","w":196},{"title":"STAGE","w":140,"tone":SOFT},{"kind":"crest","w":52},{"kind":"crest","w":52},{"title":"OPPONENT","w":222},{"kind":"result","w":50},{"title":"SCORE","w":148,"align":1},{"title":"G","w":56,"align":1},{"title":"A","w":56,"align":1},{"title":"","w":166,"align":2}],lines,62)
+		a.table(550,432,1258,[{"title":"ROUND","w":120,"tone":SOFT},{"title":"COMPETITION","w":196},{"title":"STAGE","w":140,"tone":SOFT},{"kind":"crest","w":52},{"kind":"crest","w":52},{"title":"OPPONENT","w":222},{"kind":"result","w":50},{"title":"SCORE","w":148,"align":1},{"title":c.Keeper.two(c.squad()[9])[0][2],"w":56,"align":1},{"title":c.Keeper.two(c.squad()[9])[1][2],"w":56,"align":1},{"title":"","w":166,"align":2}],lines,62)
 	a.button("Cups",930,cups.bind(a,league),94,300,72)
 	if page>0: a.button("Newer",930,club_record.bind(a,league,page-1),1190,310,72)
 	if rows.size()>(page+1)*7: a.button("Older",930,club_record.bind(a,league,page+1),1516,310,72)

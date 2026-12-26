@@ -3,7 +3,7 @@ extends RefCounted
 static func reputation(c):
 	var p=c.squad()[9]
 	var row=c.legacy.get("lifetime",{}).get(p.id,{})
-	return clampi(int(row.get("apps",0)/4)+row.get("goals",0)+row.get("assists",0)+row.get("awards",0)*8+row.get("titles",0)*5+p.get("caps",0)*2,0,100)
+	return clampi(int(row.get("apps",0)/4)+row.get("goals",0)+row.get("assists",0)+(row.get("clean",0)+int(p.get("keeping",{}).get("all",{}).get("pens",0)) if p.position=="GK" else 0)+row.get("awards",0)*8+row.get("titles",0)*5+p.get("caps",0)*2,0,100)
 
 static func milestone(c,title):
 	var p=c.squad()[9]
@@ -63,8 +63,8 @@ static func hosts(c):
 	var result=[]
 	if c.mode!="player" or c.signed or not c.Market.open(c) or c.Contract.unattached(c) or c.squad()[9].has("loan") or preload("res://career/academy.gd").active(c): return result
 	for i in c.rosters.size():
-		if i!=c.club_id and c.rosters[i][9].rating<=c.skill+6: result.append(i)
-	result.sort_custom(func(a,b): return c.rosters[a][9].rating<c.rosters[b][9].rating)
+		if i!=c.club_id and c.Keeper.incumbent(c,c.rosters[i]).rating<=c.skill+6: result.append(i)
+	result.sort_custom(func(a,b): return c.Keeper.incumbent(c,c.rosters[a]).rating<c.Keeper.incumbent(c,c.rosters[b]).rating)
 	return result.slice(0,3)
 
 static func loan(c,host,short_term=false):

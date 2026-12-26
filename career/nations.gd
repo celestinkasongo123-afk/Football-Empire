@@ -208,6 +208,7 @@ static func role(c, t := {}) -> Dictionary:
 	if c.fitness < 60: return no.call("Not fit enough")
 	var at := standing(c)
 	if at.rank > at.places: return no.call("Not in the 23. The coach wants %d overall in good form"%at.need)
+	if c.Keeper.mine(c) and not at.starts: return no.call("In the 23, but %s is in goal"%at.ahead)
 	return {"in":true,"why":"In the starting eleven" if at.starts else "On the bench, for the last half an hour","minutes":90 if at.starts else 30}
 
 ## A senior match of the own country in this round that the player is called up for.
@@ -241,6 +242,7 @@ static func capped(c, t: Dictionary, line: Dictionary) -> void:
 	elif p.caps in [10,25,50,75,100,125,150]:
 		c.Pathway.milestone(c,"%s   •   %d senior caps"%[p.nation,p.caps])
 		x.d = "%d goals in %d matches for %s."%[p.international_goals,p.caps,p.nation]
+		if line.has("keeper"): x.d = "%d matches in goal for %s."%[p.caps,p.nation]
 		preload("res://career/newsroom.gd").file(c,"nation_caps","%s wins cap number %d for %s."%[p.name,p.caps,p.nation],x)
 	var before: int = p.international_goals-line.goals
 	_chase(c,p,line.goals,x)
@@ -253,7 +255,7 @@ static func capped(c, t: Dictionary, line: Dictionary) -> void:
 		c.Inbox.send(c,"nation captain","You lead %s out"%p.nation,"The armband of your country is yours. Few have worn it.","Nations")
 	if c.Life.active(c):
 		var stage: float = 1.6 if t.get("summer",false) else 1.0
-		c.Life.shift(c,{"fans":(.6+line.goals*1.2)*stage*(.6 if t.get("friendly",false) else 1.0),"press":(.8+line.goals*1.4)*stage},"%s %d–%d %s"%[p.nation,line.gf,line.ga,line.opponent])
+		c.Life.shift(c,{"fans":(.6+line.goals*1.2+(1.0 if line.get("clean",false) else 0.0)+line.get("pen_saves",0)*1.5)*stage*(.6 if t.get("friendly",false) else 1.0),"press":(.8+line.goals*1.4)*stage},"%s %d–%d %s"%[p.nation,line.gf,line.ga,line.opponent])
 		var record := record_of(p.nation)
 		if not t.get("friendly",false) or line.goals > 0 or p.caps == 1: preload("res://career/feed.gd").nation(c,c.Life.of(c),line,t.name,record.size() > 0 and before <= record[1] and p.international_goals > record[1])
 
@@ -272,7 +274,7 @@ static func facts(c, f: Dictionary) -> Dictionary:
 	var t := Youth.find(c,f.young,f.season)
 	if t.is_empty() or t.lines.is_empty(): return {}
 	var l: Dictionary = t.lines[-1]
-	return {"nation":true,"cup":true,"opponent":l.opponent,"gf":l.gf,"ga":l.ga,"goals":l.goals,"assists":l.assists,"minutes":l.get("minutes",90),"rating":l.rating,"red":l.get("red",false),"best":l.get("best",false),"played":true,
+	return {"nation":true,"cup":true,"opponent":l.opponent,"gf":l.gf,"ga":l.ga,"goals":l.goals,"assists":l.assists,"minutes":l.get("minutes",90),"rating":l.rating,"red":l.get("red",false),"best":l.get("best",false),"keeper":l.has("keeper"),"clean":l.get("clean",false),"saves":l.get("saves",0),"pen_saves":l.get("pen_saves",0),"conceded":l.ga,"played":true,
 		"over":l.over,"won":l.won,"final":f.final,"won_cup":l.title,"pens":l.has("kicks"),"cup_name":t.name}
 
 ## The record of the country: first in sight, then level, then broken.
@@ -672,6 +674,7 @@ static func prizes(c, t: Dictionary) -> void:
 			sum[0] += l.goals
 			sum[1] += l.assists
 			sum[2] += l.rating
+			sum[1] += 2*int(l.get("clean",false))	# goalkeepers win tournaments, too
 		list.append({"id":me.id,"name":me.name,"club":me.nation,"age":me.age,"goals":sum[0],"worth":c.skill+sum[0]*1.7+sum[1]*.9+far.get(me.nation,-8.0)+(sum[2]/lines.size()-7.0)*4.0-(0.0 if lines.size() >= 4 or t.has("tier") else 4.0)})
 	list.sort_custom(func(a,b): return a.worth > b.worth if a.worth != b.worth else a.id < b.id)
 	t.ball = list[0]
@@ -682,7 +685,7 @@ static func prizes(c, t: Dictionary) -> void:
 	if t.ball.id == me.id and lines.size():
 		c.Pathway.milestone(c,"Player of the tournament   •   "+t.name)
 		c.Inbox.send(c,"nation ball "+t.key,"Player of the "+t.name,"Out of everybody who came, they chose you.","Nations")
-		preload("res://career/newsroom.gd").file(c,"nation_ball","%s is the player of the %s."%[me.name,t.name],{"p":me.name,"who":me.id,"c":me.nation,"u":me.nation,"t":t.name,"d":"%d goals in %d matches for %s."%[t.ball.goals,lines.size(),me.nation]})
+		preload("res://career/newsroom.gd").file(c,"nation_ball","%s is the player of the %s."%[me.name,t.name],{"p":me.name,"who":me.id,"c":me.nation,"u":me.nation,"t":t.name,"d":"%s in %d matches for %s."%[c.Keeper.line(me,c.Keeper.sum(me,lines)," and ") if c.Keeper.mine(c) else "%d goals"%t.ball.goals,lines.size(),me.nation]})
 
 ## Matches of one day of the summer that belongs to a season, by competition:
 ## [competition, stage, [[home, away, score or [], note], ...]].

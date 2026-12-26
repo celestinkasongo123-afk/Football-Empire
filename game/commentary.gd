@@ -632,8 +632,9 @@ func intro() -> void:
 		speak("star."+story.fame,{"i":ace},1,1.6,44)
 		speak("chat:"+{"captain":"captain","loved":"banner","doubted":"doubted"}[story.fame],{"i":ace},1,1.7,48)
 	elif ace >= 0:
-		speak("star."+story.star if story.get("star","") != "" else "star",{"i":ace},1,1.6,44)
-		speak("debut.co" if story.get("star","") == "debut" else "star.co",{},1,1.7,48)
+		var hands: bool = ace == 0 and story.get("star","") not in ["debut","return"]
+		speak("star.keeper" if hands else "star."+story.star if story.get("star","") != "" else "star",{"i":ace},1,1.6,44)
+		speak("star.keeper.co" if hands else "debut.co" if story.get("star","") == "debut" else "star.co",{},1,1.7,48)
 	# Cormac sticks his neck out, and hears about it afterwards.
 	guess = ["home","away","draw","goals","tight"][rng.randi()%5]
 	speak("chat:predict."+guess,{},1,1.8,60)

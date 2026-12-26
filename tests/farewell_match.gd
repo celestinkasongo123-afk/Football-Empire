@@ -5,6 +5,7 @@ func run():
 	preload("res://game/controls.gd").install()
 	await _match()
 	await _scenes()
+	await _hands()
 	print("Farewell match: page, all opponents, no cards, board after 85 minutes, result, newspaper, thank-you page and all scenes passed")
 	quit()
 
@@ -75,6 +76,44 @@ func _match():
 	if a.page=="paper": a.paper.finish(a)
 	assert(a.page=="farewell" and a.game==null)
 	assert(_buttons(a).any(func(b): return b.text=="A comeback"))
+	a.queue_free()
+	await process_frame
+
+## The same evening for somebody who stood in goal.
+func _hands():
+	var a = load("res://main.tscn").instantiate()
+	root.add_child(a)
+	await process_frame
+	var c = Career.new()
+	c.use_new_slot("player")
+	c.begin("player",U.ids.find("en.1"),6,false)
+	c.set_origin(2,"Right","England","GK",34,84)
+	Story.of(c)
+	c.Legacy.ready(c).launch = 99
+	finish_career(c)
+	past(c,9)
+	a.career = c
+	var said := {}
+	for n in 40:
+		c.squad()[9].name = "Kit %d"%n
+		for line in Farewell.speech(c,["fans","mates"][n%2],0): said[line] = true
+	assert(said.keys().any(func(l): return "stand still" in l or "held one" in l) and not said.keys().any(func(l): return "when I scored" in l or "Nobody scores" in l or "{" in l),str(said.keys()))
+	a.start_game("player",true,Farewell.fixture(c))
+	var g = a.game
+	g.set_physics_process(false)
+	assert(g.STAR==0 and g.lineup[0].id==10 and g.lineup[0].position=="GK" and g.lineup[11].position=="GK" and g.lineup[9].position!="GK")
+	a.hud()
+	for i in 30:
+		g._physics_process(1.0/60)
+		a._process(1.0/60)
+	assert(a.page=="match" and g.camera_name=="Keeper" and g.controlled==0)
+	g.sets.clear()
+	g.delay = 0
+	g.stats[0].saves = 5
+	g.minute = 85.1
+	g.give(9,Vector3.ZERO)
+	a._process(1.0/60)
+	assert(a.page=="result" and Farewell.done(c).crowd>1000)
 	a.queue_free()
 	await process_frame
 

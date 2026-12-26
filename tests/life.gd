@@ -107,7 +107,7 @@ func _captain():
 func _script():
 	Press._load()
 	Box._load()
-	assert(Press.pool.size()==50)
+	assert(Press.pool.size()==59)
 	var spoken = Box.index.lines.ask.map(func(r): return r.text)
 	var source = FileAccess.get_file_as_string("res://career/press.gd")
 	var ids = {}

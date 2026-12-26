@@ -132,7 +132,7 @@ static func ask_more(c, offer: Dictionary) -> void:
 # How much a club in the league wants him, as in the transfer market.
 static func fit(c, team: int) -> float:
 	var p := pro(c)
-	var rival: Dictionary = c.rosters[team][9]
+	var rival: Dictionary = c.Keeper.incumbent(c,c.rosters[team])
 	return c.skill+(p.potential-c.skill)*.3+(c.form-6.5)*2-rival.rating+.5*(rival.age-p.age)
 
 ## Clubs that would take him when his contract runs out.
@@ -269,7 +269,7 @@ static func trial_side(c, team: int) -> Array:
 		if i==9:
 			side.append(pro(c).duplicate())
 			continue
-		var role: String = c.ROLES[i]
+		var role: String = c.Keeper.role(c,i)
 		var pick := bench.find_custom(func(p): return p.position==role)
 		if pick>=0:
 			side.append(bench.pop_at(pick))

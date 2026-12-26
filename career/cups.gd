@@ -278,7 +278,7 @@ static func national_side(c,nation,own,youth=false):
 		if i==9 and own:
 			side.append(c.squad()[9].duplicate(true))
 			continue
-		var role = c.ROLES[i]
+		var role = c.Keeper.role(c,i) if own else c.ROLES[i]
 		var index = pool.find_custom(func(p):return p.position==role)
 		if index<0 and not known.is_empty():
 			for other in Registry.COVER[role]:

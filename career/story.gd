@@ -13,6 +13,7 @@ const FAME := ["Unknown","Local talent","Name to remember","Known in the league"
 const AMBITIONS := {
 	"goals50":["Score 50 league goals",50],"goals100":["Score 100 league goals",100],"goals200":["Score 200 league goals",200],"goals300":["Score 300 league goals",300],
 	"assists50":["50 league assists",50],"assists100":["100 league assists",100],"clean50":["Keep 50 clean sheets with your team",50],
+	"clean100":["100 league clean sheets",100],"clean200":["200 league clean sheets",200],"pens10":["Save ten penalties",10],"saves500":["Make 500 saves",500],"glove":["Win a prize for goalkeepers",1],
 	"title":["Win a league title",1],"title5":["Win five league titles",5],"cup":["Win a national cup",1],"europe":["Win the greatest cup of your continent",1],
 	"boot":["Be the top scorer of a league",1],"best":["Be the player of the season",1],"ballon":["Win the Ballon d'Or",1],"cap":["Play for your country",1],"caps50":["Play 50 times for your country",50],
 	"caps100":["Play 100 times for your country",100],"nation":["Win a tournament with your country",1],"captain":["Lead your club out as captain",1],"loyal":["Stay eight seasons at one club",8],
@@ -107,6 +108,7 @@ static func _rival(c, s: Dictionary) -> void:
 static func score(row: Dictionary) -> int:
 	if row.is_empty() or row.get("apps",0) == 0: return 0
 	var average: float = row.total_rating/row.apps
+	if row.position == "GK": return roundi(row.clean*3+int(row.get("saves",0))*.35+int(row.get("pen_saves",0))*3+maxf(0,average-6.0)*row.apps*1.5+row.goals*4)
 	return roundi(row.goals*4+row.assists*3+maxf(0,average-6.0)*row.apps*1.5+(row.clean*1.2 if row.position in ["CB","LB","RB","DM","GK"] else 0.0))
 
 static func duel(c) -> Array:
@@ -166,7 +168,10 @@ static func progress(c, id: String) -> Array:
 	match id:
 		"goals50","goals100","goals200","goals300": now = row.get("goals",0)
 		"assists50","assists100": now = row.get("assists",0)
-		"clean50": now = row.get("clean",0)
+		"clean50","clean100","clean200": now = row.get("clean",0)
+		"pens10": now = c.Keeper.book(c).all.pens if c.Keeper.mine(c) else 0
+		"saves500": now = c.Keeper.book(c).all.saves if c.Keeper.mine(c) else 0
+		"glove": now = c.Prizes.own(c).filter(func(w): return c.Prizes.info(w.id).rule in ["keeper","clean","ratio","cup_keeper"]).size()
 		"title","title5": now = c.titles
 		"cup": now = Tour.honours(c).filter(func(h): return h.kind == "cup").size()
 		"europe": now = Tour.honours(c).filter(func(h): return h.kind in ["Champions League","Copa Libertadores","CAF Champions League","AFC Champions League"]).size()
@@ -193,6 +198,11 @@ static func _years(c) -> int:
 		if c.season_log[i].club != c.club: break
 		n += 1
 	return n
+
+## Goalkeepers dream of other things than strikers.
+static func suits(c, id: String) -> bool:
+	if c.Keeper.mine(c): return not id.begins_with("goals") and not id.begins_with("assists") and id != "boot"
+	return id not in ["clean100","clean200","pens10","saves500","glove"]
 
 static func aim(c, id: String) -> bool:
 	var s := of(c)
@@ -243,6 +253,9 @@ static func signs(c) -> Dictionary:
 		"title":c.week > c.rounds()*.7 and c.standings()[0].name == c.club,"sinking":c.week > c.rounds()*.6 and c.standings().slice(-3).any(func(r): return r.name == c.club),"abroad":preload("res://career/youth.gd").COUNTRY.get(c.competition_key.get_slice(".",0),p.nation) != p.nation,
 		"new":p.get("joined",0) == c.season or _years(c) == 1 and c.season_log.size() > 0,"capped":p.get("caps",0) > 0,"loved":c.Life.of(c).fans >= 72,"unloved":c.Life.of(c).fans < 38,"friend":s.has("friend"),"mentor":s.has("mentor"),"kid":s.has("kid"),"rival":s.has("rival"),
 		"goodbye":s.get("last",0) == c.season,"loan":p.has("loan")})
+	out.gk = c.Keeper.mine(c)
+	out.clean = there and f.get("clean",false)
+	out.pensaved = there and f.get("pen_saves",0) > 0
 	var gap := duel(c)
 	out.ahead = gap.size() == 2 and c.week > 6 and gap[0] > gap[1]+3
 	out.behind = gap.size() == 2 and c.week > 6 and gap[0] < gap[1]-3
@@ -433,13 +446,15 @@ static func summary(c) -> Dictionary:
 	var row: Dictionary = c.legacy.get("lifetime",{}).get(p.id,{})
 	var clubs := []
 	var now: Dictionary = c.legacy.get("current",{}).get(p.id,{})
-	var years: Array = c.season_log.map(func(y): return [y.club,y.season,y.goals,y.assists])
-	if now.get("apps",0) > 0: years.append([c.club,c.season,now.goals,now.assists])
+	var years: Array = c.season_log.map(func(y): return [y.club,y.season,y.goals,y.assists,y.get("clean",0),y.get("saves",0)])
+	if now.get("apps",0) > 0: years.append([c.club,c.season,now.goals,now.assists,now.get("clean",0),now.get("saves",0)])
 	for y in years:
-		if clubs.is_empty() or clubs[-1].club != y[0]: clubs.append({"club":y[0],"from":y[1],"to":y[1],"goals":0,"assists":0})
+		if clubs.is_empty() or clubs[-1].club != y[0]: clubs.append({"club":y[0],"from":y[1],"to":y[1],"goals":0,"assists":0,"clean":0,"saves":0})
 		clubs[-1].to = y[1]
 		clubs[-1].goals += y[2]
 		clubs[-1].assists += y[3]
+		clubs[-1].clean += y[4]
+		clubs[-1].saves += y[5]
 	var cups := {}
 	for h in Tour.honours(c): cups[h.name] = cups.get(h.name,0)+1
 	return {"clubs":clubs,"apps":row.get("apps",0),"goals":row.get("goals",0),"assists":row.get("assists",0),"rating":row.total_rating/row.apps if row.get("apps",0) > 0 else 0.0,"caps":p.get("caps",0),"country":p.get("international_goals",0),

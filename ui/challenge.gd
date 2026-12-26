@@ -3,7 +3,7 @@ extends RefCounted
 
 const Rules = preload("res://career/challenge.gd")
 const Style = preload("res://ui/style.gd")
-const TITLES = {"stops":"Tackles and interceptions","chances":"Chances created","on_target":"Shots on target","dribbles":"Dribbles"}
+const TITLES = {"stops":"Tackles and interceptions","chances":"Chances created","on_target":"Shots on target","dribbles":"Dribbles","hands":"Saves, claims and punches"}
 
 ## Label, count and target of both objectives.
 static func facts(row) -> Array:
@@ -11,7 +11,7 @@ static func facts(row) -> Array:
 	return [[TITLES[d.key],Rules.count(row),d.target],["Completed passes",row.completed,d.passes]]
 
 static func live(a):
-	var row = a.game.stats[9]
+	var row = a.game.stats[a.game.STAR]
 	if not row.has("challenge"): return null
 	var card = a.paint(60,874,430,100,func(s):
 		Style.slab(s,Rect2(0,0,430,100),Style.blue("0f2f63c8"),Style.blue("07193ad8"),0,0)

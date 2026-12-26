@@ -23,7 +23,7 @@ func run():
 	preload("res://game/controls.gd").install()
 	_rules()
 	_people()
-	for kind in Drills.GAMES: _whole(kind)
+	for kind in Drills.GAMES: if kind not in Drills.HANDS: _whole(kind)	# keeper_drills.gd has the others
 	_events()
 	_week()
 	await _pages()
@@ -31,8 +31,9 @@ func run():
 	quit()
 
 func _rules():
-	assert(Drills.ORDER.size()==Drills.LIST.size() and Drills.GAMES.keys().all(func(k): return k in Drills.ORDER))
-	for kind in Drills.ORDER:
+	assert(Drills.ORDER.size()+Drills.HANDS.size()==Drills.LIST.size() and Drills.GAMES.keys().all(func(k): return (k in Drills.ORDER)!=(k in Drills.HANDS)))
+	assert(Drills.ORDER_HANDS.all(func(k): return k in Drills.HANDS or k in ["pace","stamina"]))
+	for kind in Drills.ORDER+Drills.HANDS:
 		var need = Drills.LIST[kind][4]
 		for i in 3: assert(Drills.medal(kind,need[i])==i+1)
 		assert(Drills.medal(kind,999.0 if Drills.quick(kind) else 0.0)==0 and Drills.next(kind,need[2])=="" and need[0]!=need[2])
@@ -298,8 +299,11 @@ func _pages():
 	await process_frame
 	# Without a career, every drill opens, shows its introduction and can be left.
 	a.home.training(a)
-	assert(a.page=="training" and _buttons(a).size()==Drills.ORDER.size()+1 and a.first.has_focus())
-	for kind in Drills.ORDER:
+	assert(a.page=="training" and _buttons(a).size()==Drills.ORDER.size()+2 and a.first.has_focus())
+	_press(a,"Goalkeepers")
+	assert(a.page=="training" and _buttons(a).size()==Drills.ORDER_HANDS.size()+2)
+	for kind in Drills.ORDER+Drills.HANDS:
+		if a.drills_ui.gloves!=(kind in Drills.HANDS): _press(a,"Goalkeepers" if kind in Drills.HANDS else "Outfield")
 		a.drills_ui.start(a,kind)
 		assert(a.page=="drill" and a.drill and a.game.lineup.size()==22 and a.drill_kind==kind)
 		a.hud()
@@ -310,6 +314,7 @@ func _pages():
 		a.hud()
 		a.leave()
 		assert(a.page=="training" and a.game==null and not a.drill)
+	_press(a,"Outfield")
 	a.drills_ui.start(a,"pace")
 	a.hud()
 	a.game.mark = 17

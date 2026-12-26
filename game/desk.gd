@@ -77,6 +77,7 @@ func fits(when: String, data: Dictionary) -> bool:
 
 ## Every frame while the match runs.
 func tick(dt: float) -> void:
+	if g.gloves.skipping: return	# time flies, there is nothing to keep up with
 	since_name += dt
 	since_tail += dt
 	since_info += dt
@@ -271,7 +272,9 @@ func _fact() -> bool:
 	for t in 2: if g.shots[t] >= g.shots[1-t]+4 and minute > 18: rows.append(["better",{"side":t},"better%d"%t])
 	if spell > 11 and g.possession >= 0: rows.append(["spell",{"side":spell_side},"spell%d"%int(minute/20)])
 	if star >= 0 and g.stats[star].minutes >= 40:
-		if minute > 24 and minute < 60 and g.stats[star].passes+g.stats[star].shots < 4: rows.append(["star.quiet",{"i":star},"star.word"])
+		if star == 0:
+			if minute > 78 and (g.away if star < 11 else g.home) == 0: rows.append(["star.clean",{"i":star},"star.clean"])
+		elif minute > 24 and minute < 60 and g.stats[star].passes+g.stats[star].shots < 4: rows.append(["star.quiet",{"i":star},"star.word"])
 		elif minute > 40 and (g.stats[star].goals >= 1 and g.stats[star].rating >= 7.6 or g.stats[star].rating >= 8.2): rows.append(["star.bright",{"i":star},"star.word"])
 		if minute > 62 and g.energy[star] < .42: rows.append(["tired",{"i":star},"tired"])
 	rows = rows.filter(func(r): return not box.told.has(r[2]))
@@ -321,9 +324,9 @@ func _story() -> void:
 	if g.second_half and minute > 78 and absi(g.home-g.away) <= 1 and heat == 1: return
 	var story: Dictionary = box.story
 	var topics := ["quiet","quiet","quiet"]
-	if star >= 0 and minute > 12: topics.append("star")
+	if star > 0 and minute > 12: topics.append("star")	# they talk about a ten there, not about gloves
 	if star >= 0 and minute > 35 and g.stats[star].minutes >= 40:
-		if g.stats[star].rating >= 8.0: topics += ["star.good","star.good"]
+		if g.stats[star].rating >= 8.0 and star > 0: topics += ["star.good","star.good"]
 		elif g.stats[star].rating < 5.8: topics.append("star.bad")
 	if story.get("sky","") != "": topics.append(story.sky)
 	if story.get("derby","") != "": topics.append("derby")
@@ -349,6 +352,7 @@ func _remark(events: Array, data: Dictionary, wait: float, keep := 5.0, when := 
 	box.speak(known[box.rng.randi()%known.size()],data,1,wait,keep,when)
 
 func moment(kind: String, i: int) -> void:
+	if g.gloves.skipping and kind not in ["goal","own_goal","penalty","red","half","full","kickoff"]: return
 	var side := i/11 if i >= 0 else 0
 	var who := {"i":i,"side":side}
 	match kind:
@@ -440,6 +444,8 @@ func moment(kind: String, i: int) -> void:
 			box.speak("wall",who,4,.05,1)
 			_remark(["wall.co"],{},1.2,3)
 		"claim": box.speak("claim",who,2,.2,1)
+		"smother": box.speak("smother",who,4,.05,.8)
+		"fumble": box.speak("fumble",who,4,.03,.5)
 		"punch": box.speak("punch",who,3,.05,.6)
 		"clear": if _chance(.7): box.speak("clear",who,2,.12,.7)
 		"injury":
@@ -494,6 +500,12 @@ func _saved(who: Dictionary) -> void:
 	var event := "save.big" if big and _chance(.62) else "save.held" if held and _chance(.6) else "save.behind" if behind else "save.away" if not held and _chance(.6) else "save"
 	if event == "save.behind": behind_at = box.clock
 	box.speak(event,who,4,0.0,.9)
+	if who.i == 0 and box.star() == 0 and int(g.stats[0].saves) in [3,5,8] and not box.told.has("wall%d"%int(g.stats[0].saves)):
+		# The one everybody is watching has done it again.
+		box.told["wall%d"%int(g.stats[0].saves)] = true
+		box.speak("star.wall",who,3,.25,2.4)
+		_remark(["star.wall.co"],{},1.1,5)
+		return
 	if not _chance(.62): return
 	var rows := ["save.co"]
 	if g.ball.position.y < .7: rows += ["save.low.co","save.low.co"]
@@ -591,6 +603,9 @@ func _goal(i: int) -> void:
 func _after_goal(side: int) -> void:
 	var next := _state(side)
 	if next != "": box.speak(next,{"side":side,"room":.9},4,2.6,6)
+	if side == 1 and box.star() == 0 and g.away >= 3 and not box.told.has("leaky"):
+		box.told["leaky"] = true
+		_remark(["star.leaky.co"],{},3.4,7,"dead")
 	box.behind[1-side] = box.behind[1-side] or [g.home,g.away][1-side] < [g.home,g.away][side]
 
 func _full() -> void:

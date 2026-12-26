@@ -59,7 +59,7 @@ func open(a, won: Dictionary) -> void:
 	lifted = false
 	pictured = false
 	crew = []
-	hero = 9 if g.mode=="player" and not g.stats[9].reds else Walkout._best(g,0)
+	hero = g.STAR if g.mode=="player" and not g.stats[g.STAR].reds else Walkout._best(g,0)
 	for i in 22: g.players[i].visible = i<11 and not g.stats[i].reds
 	var n := 0
 	for i in 11:

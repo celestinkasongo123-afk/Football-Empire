@@ -1,3 +1,29 @@
+# Verification for 0.36.0
+
+Same machine and method as 0.26.0. All 93 suites were run headlessly with isolated saves. 90 passed. The other three failed on their own expectations and pass after these changes:
+
+- `life` counted 50 interview questions, there are 59.
+- `drills` expected every drill in one list. Goalkeepers have a list of their own now.
+- `ricochet` waited for an opponent who took 18.3 seconds, with 18 allowed. The same scene played 24 times gives the same waiting times in 0.35.1 and in this version, and one of them is 20 seconds. The test uses six fixed scenes now.
+
+After the full run a goalkeeper who is second choice was given more matches. `keeper_career` and `keeper_drills` were repeated after that.
+
+New suites: `keeper` with saves without and with a dive, a dive to the wrong side, reach by skill, crosses caught and punched, a striker who comes alone, passes out of the hands, skipping ahead, the camera and penalties. `keeper_drills` with the five drills and all texts. `keeper_career` with squads in every league, two seasons, moves, loans, the academy, a taken over real goalkeeper and the figures. `farewell_match` got the evening of a goalkeeper, `prospects` stayed as it was and the academy programmes for goalkeepers are in `keeper_career`. `tests/run.sh` had missed nine suites since 0.32.0, they were run by hand. It has all of them now.
+
+Checks beyond the suites:
+
+- Whole matches in goal, three minutes long, abilities 75, nine each: a robot that dives after 0.24 to 0.34 seconds and picks the right side nine times out of ten lets in 0.3 goals and stops 88 of 100 shots on target. Without touching a button it is 1.7 goals and 32 of 100.
+- Reach of a dive against a hard shot from 17 metres: 2.0 metres to the side with abilities of 55, 2.8 with 75 and 3.4 with 95.
+- Drills, 30 rounds each by the same robot and by nobody, middle values: shot stopping 80 and 36 points, high balls 67 and 22, one on one 58 and 20. Penalties: two of eight saved. The first pass is easy, the robot found all eight men every time. The medals were set from that and not with people.
+- Outfield matches with a robot, 12 each: goals 2.8 (3.3 with 0.35.1), shots 11.0 (11.8), completed passes 84 of 100 (83). The differences are within chance.
+- New goalkeepers of 63 to 72 at clubs of the Premier League play 14 to 18 of 36 league matches in the first season, somebody of 79 plays 34.
+- A robot pressed random buttons through goalkeeper careers and the other modes. No impossible places, speeds or poses and no play that stands still.
+- Careers from 0.35.1 (professional, academy and manager) were opened and played on, and one outfield career of this version with 0.35.1. A goalkeeper career should not be opened with an older version, it was not tried.
+- One step of a match takes 3.5 ms in this version and in 0.35.1, measured side by side on a busy machine.
+- Creator, hub, squad, training, abilities, people, ambitions, week, drills, feed, national team, academy, trial, set pieces, match with card and ring, skipping, penalty, corner, shoot-out, result, report, news and the farewell were rendered and inspected.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer.
+
 # Verification for 0.35.1
 
 The changes to waiting teams, standing players and the goalkeeper's eight seconds are covered by new checks in `ricochet`.

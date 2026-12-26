@@ -51,10 +51,10 @@ func show(a,table=false,page=0):
 		Style.text(s,p.rating,Rect2(26,16,200,86),88,LIME,true)
 		Style.text(s,"OVERALL",Rect2(30,98,160,30),23,SOFT)
 		Style.text(s,p.name.to_upper(),Rect2(26,602,420,48),44,WHITE,true)
-		Style.text(s,"%s   •   Age %d   •   %d goals   •   %d assists"%[p.position,p.age,r.goals,r.assists],Rect2(27,650,420,30),24,SOFT))
+		Style.text(s,"%s   •   Age %d   •   %s"%[p.position,p.age,c.Keeper.line(p,r)],Rect2(27,650,420,30),24,SOFT))
 	a.panel(582,214,1244,262,"First team offer" if ready else "Road to the first team","Season %d   •   Round %d"%[c.season,c.week])
 	var note = "Still needed: "+Academy.missing(c)+"."
-	if not r.get("trials",{}).has(c.season): note += " Or score or set up a goal in your trial%s."%(", the invitation is here" if Academy.trial_available(c) else "")
+	if not r.get("trials",{}).has(c.season): note += (" Or keep a clean sheet with two saves in your trial%s." if c.Keeper.mine(c) else " Or score or set up a goal in your trial%s.")%(", the invitation is here" if Academy.trial_available(c) else "")
 	if ready: note = "Your trial convinced them. Sign now, or stay and play for the U18 titles." if Academy.stood_out(c) else "Sign now, or stay and play for the U18 titles."
 	elif not Academy.available(c): note = "Rest until your fitness is back to 55 and any injury has cleared."
 	a.paint(582,214,1244,262,func(s):
@@ -67,7 +67,7 @@ func show(a,table=false,page=0):
 		var quiet = ink if active else SOFT
 		Style.icon(s,"whistle",Vector2(62,66),62,ink if active else LIME)
 		Style.text(s,"SENIOR MENTOR",Rect2(116,28,460,32),25,ink if active else LIME)
-		var track = Pool.TRACKS[session.track] if not session.is_empty() else []
+		var track = Pool.tracks(c)[session.track] if not session.is_empty() else []
 		Style.text(s,track[0].to_upper() if track else "CHOOSE YOUR FOCUS",Rect2(116,58,470,50),46,ink,true)
 		if track.is_empty():
 			Style.prose(s,"Three matches with a first team player. Meet the target for +2 to an attribute and +4 trust.",Rect2(30,150,550,140),30,ink,4)
@@ -101,7 +101,7 @@ func mentors(a):
 	_open(a,"MENTORS")
 	var kit = a.club_kit()
 	for i in 3:
-		var track = Pool.TRACKS[i]
+		var track = Pool.tracks(c)[i]
 		var guide = Pool.mentor(c,i)
 		var x = 94+584*i
 		var running = r.has("session") and r.session.track==i
@@ -111,9 +111,9 @@ func mentors(a):
 			Style.fade(s,Rect2(2,0,560,260),Color(tone,.10),Color(tone,.50))
 			a.Face.paint(s,Rect2(152,0,260,260),a.faces,guide,kit)
 			Style.text(s,guide.name.to_upper(),Rect2(20,268,524,48),42,WHITE,true,Style.CENTRE)
-			Style.text(s,"%s   •   %s %d"%[guide.position,track[2].capitalize(),guide[track[2]]],Rect2(20,314,524,34),26,SOFT,false,Style.CENTRE)
+			Style.text(s,"%s   •   %s %d"%[guide.position,c.Keeper.label(c.squad()[9],track[2]),c.Keeper.shown(guide,track[2])],Rect2(20,314,524,34),26,SOFT,false,Style.CENTRE)
 			Style.prose(s,track[1],Rect2(40,370,484,70),28,WHITE,2)
-			Style.text(s,"+2 %s   •   +4 trust"%track[2],Rect2(40,450,484,44),32,LIME,true))
+			Style.text(s,"+2 %s   •   +4 trust"%c.Keeper.label(c.squad()[9],track[2]).to_lower(),Rect2(40,450,484,44),32,LIME,true))
 		a.follow_faces(card)
 		if not r.has("session"):
 			a.button("Start programme",816,enrol.bind(a,i),x+18,528,78).strong = true
@@ -178,7 +178,7 @@ func details(a,table=false,page=0):
 	a.panel(94,214,470,698,"Career totals","Under 18")
 	var cups = r.get("cups",{}).values().filter(func(item):return item.get("won",item.get("champion","")==c.club))
 	var boots = r.get("boots",{}).values().filter(func(item):return item.id==10)
-	a.stats(122,290,420,360,[["Appearances",r.apps],["Merit",r.merit],["Goals",r.goals],["Assists",r.assists],["League titles",r.titles.size(),Style.GOLD],["Academy Cups",cups.size(),Style.GOLD]],2)
+	a.stats(122,290,420,360,[["Appearances",r.apps],["Merit",r.merit]]+c.Keeper.tiles(c.squad()[9],r)+[["League titles",r.titles.size(),Style.GOLD],["Academy Cups",cups.size(),Style.GOLD]],2)
 	var words = "Golden Boots   %d"%boots.size()
 	var message = "First team offer waiting." if ready else "Recover before the next match." if active and not Academy.available(c) else "Joined the first team: %s"%r.get("debut_offer","at 18") if not active else "Still needed for an offer: %s."%Academy.missing(c)
 	a.paint(94,660,470,240,func(s):
@@ -203,9 +203,9 @@ func details(a,table=false,page=0):
 		for row in r.history.slice(page*11,(page+1)*11):
 			var won = row.win if row.has("win") else row.gf>row.ga
 			lines.append(["S%d   R%02d"%[row.season,row.week],preload("res://ui/legacy.gd").badge(a,row.rival),row.rival,["Cup" if row.get("cup",false) else "League",Style.GOLD if row.get("cup",false) else SOFT],
-				"W" if won else "D" if row.gf==row.ga and not row.has("win") else "L","%d – %d"%[row.gf,row.ga],["Played" if row.played else "Simulated" if row.fit else "Missed",SOFT],row.goals,row.assists,"+%d"%row.points])
+				"W" if won else "D" if row.gf==row.ga and not row.has("win") else "L","%d – %d"%[row.gf,row.ga],["Played" if row.played else "Simulated" if row.fit else "Missed",SOFT],c.Keeper.two(c.squad()[9],row)[0][3],c.Keeper.two(c.squad()[9],row)[1][3],"+%d"%row.points])
 		if not lines.is_empty():
-			a.table(600,268,1208,[{"title":"ROUND","w":130,"tone":SOFT},{"kind":"crest","w":54},{"title":"OPPONENT","w":310},{"title":"","w":100,"fixed":true},{"kind":"result","w":56},{"title":"SCORE","w":110,"align":1,"display":true},{"title":"","w":140,"align":1,"fixed":true},{"title":"GOALS","w":96,"align":1},{"title":"ASSISTS","w":100,"align":1},{"title":"MERIT","w":112,"align":1,"display":true}],lines,54)
+			a.table(600,268,1208,[{"title":"ROUND","w":130,"tone":SOFT},{"kind":"crest","w":54},{"title":"OPPONENT","w":310},{"title":"","w":100,"fixed":true},{"kind":"result","w":56},{"title":"SCORE","w":110,"align":1,"display":true},{"title":"","w":140,"align":1,"fixed":true},{"title":c.Keeper.two(c.squad()[9])[0][1],"w":96,"align":1},{"title":c.Keeper.two(c.squad()[9])[1][1],"w":100,"align":1},{"title":"MERIT","w":112,"align":1,"display":true}],lines,54)
 	if ready: a.button("Review contract",930,contract.bind(a),94,380,72).strong = true
 	a.button("Career hub",930,a.hub,492 if ready else 94,330,72)
 	if not table:
@@ -329,14 +329,16 @@ func trial(a):
 	a.paint(812,274,1014,630,func(s):
 		var note = "One trial each season." if invited else "Three appearances, 6 merit and full fitness bring an invitation."
 		if past: note = "%d passes   •   %d stops   •   +%d trust"%[past.passes,past.stops,past.trust]
+		var hands = c.Keeper.mine(c)
+		if past and past.has("saves"): note = "%d saves   •   %s   •   +%d trust"%[past.saves,"nothing conceded" if past.clean else "beaten",past.trust]
 		Style.text(s,note,Rect2(28,4,958,50),32,LIME)
 		Style.text(s,"Meet any one of these without a red card",Rect2(28,72,958,40),27,SOFT)
 		for i in 3:
 			var y = 130+i*106
 			Style.slab(s,Rect2(18,y,978,94),Color("ffffff10"),Color("ffffff08"),18)
 			Style.icon(s,["swap","shield","ball"][i],Vector2(74,y+47),50,LIME)
-			Style.text(s,["Complete five passes","Make two tackles or interceptions","Score or set up a goal"][i],Rect2(126,y,840,94),34,WHITE)
-		Style.text(s,"A GOAL OR AN ASSIST: CONTRACT OFFER AT ONCE   •   +7 TRUST, +3 MERIT",Rect2(28,480,958,60),38,Style.GOLD,true))
+			Style.text(s,(["Make two saves","Concede nothing in half an hour","Both: two saves and a clean sheet"] if hands else ["Complete five passes","Make two tackles or interceptions","Score or set up a goal"])[i],Rect2(126,y,840,94),34,WHITE)
+		Style.text(s,("BOTH TOGETHER" if hands else "A GOAL OR AN ASSIST")+": CONTRACT OFFER AT ONCE   •   +7 TRUST, +3 MERIT",Rect2(28,480,958,60),38,Style.GOLD,true))
 	a.button("Academy",930,show.bind(a),94,330,72)
 
 func review(a):
@@ -362,8 +364,8 @@ func review(a):
 		Style.text(s,"UNDER 18 LEAGUE",Rect2(616,250,500,40),27,SOFT,false,Style.CENTRE))
 	for i in 3:
 		var x = 94+584*i
-		a.panel(x,592,564,210,["Goals","Assists","Merit"][i])
-		a.home.type(a,[line.goals,line.assists,"+%d"%line.points][i],x+28,648,100,500,LIME,true)
+		a.panel(x,592,564,210,[c.Keeper.two(c.squad()[9])[0][0],c.Keeper.two(c.squad()[9])[1][0],"Merit"][i])
+		a.home.type(a,[c.Keeper.two(c.squad()[9],line)[0][3],c.Keeper.two(c.squad()[9],line)[1][3],"+%d"%line.points][i],x+28,648,100,500,LIME,true)
 	var summary = "First team offer waiting" if Academy.ready(c) else "Your first team trial is ready" if Academy.trial_available(c) else "For an offer: %s"%Academy.missing(c)
 	if line.fit: summary = "Rating %.1f   •   Trust %+d   •   Form %.1f   •   %s"%[line.get("rating",6.5),line.get("trust",0),c.form,summary]
 	if not line.fit: summary = "You missed the match. Recover before the next one."
