@@ -292,6 +292,7 @@ func _stands() -> void:
 	if bowl.design.roof != "ring" and venue != 7: _pylons()
 	_glints(bowl.lamps,bowl.design.roof != "ring")
 	_flags()
+	if match_node and str(match_node.get_meta("stand","")) != "": name_stand(match_node.get_meta("stand"))
 
 # Features that make a few famous grounds recognisable from the pitch.
 func _landmarks() -> void:
@@ -684,6 +685,33 @@ func banner(words: String, cloth: Color, ink: Color) -> void:
 	sheet.add_child(label)
 	var room := label.font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,128).x*label.pixel_size
 	if room > wide-.8: label.pixel_size *= (wide-.8)/room
+
+## The far stand carries the name of a player: letters on the edge of the roof, or above
+## the last row where there is none.
+var stand_sign := Vector3.ZERO
+func name_stand(words: String) -> void:
+	if stand_sign != Vector3.ZERO or bowl == null or bowl.blocks.is_empty(): return
+	var roofed: bool = bowl.covered and str(bowl.design.roof) == "ring"
+	var tall := 2.3 if roofed else 1.6
+	stand_sign = Vector3(0,bowl.roof_height+2.9,-(41+bowl.lip)) if roofed else Vector3(0,bowl.top+3.2,-(41+bowl.depth+1.9))
+	var label := _sign(stand_sign,PI,words,tall,WHITE)
+	label.font = preload("res://art/Display.ttf")
+	label.shaded = false
+	var room := label.font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,64).x*label.pixel_size
+	_box(stand_sign-Vector3(0,.05,.22),Vector3(room+2.4,tall*1.35,.2),colours[0].darkened(.35) if colours[0].get_luminance() < .30 else NAVY)
+	_box(stand_sign-Vector3(0,tall*.74,.12),Vector3(room+2.4,.14,.3),WHITE)
+	_flush("Stand sign")
+
+## The lamps go down to a share of what they give.
+func dim(share: float) -> void:
+	sun.light_energy = _pick("key")*share
+	bounce.light_energy = _pick("fill")*share
+	environment.ambient_light_energy = _pick("ambient")*(1. if quality>0 else 1.25)*lerpf(.22,1.0,share)
+	gradient.set_shader_parameter("photo_gain",_pick("sky_gain")*lerpf(.35,1.0,share))
+	stand_material.set_shader_parameter("glow",_pick("soffit")*share)
+	stand_material.set_shader_parameter("lamps",_pick("lamps")*share)
+	crowd.light(Color(_pick("crowd_tone")),_pick("crowd")*1.5*share)
+	glint_material.set_shader_parameter("power",[0.,.18,.55,.62,1.][weather]*share)
 
 ## Home supporters hold up coloured cards, 0 none and 1 all of them.
 var cards := 0.0

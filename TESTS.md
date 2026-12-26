@@ -1,3 +1,16 @@
+# Verification for 0.31.0
+
+Same machine and method as 0.26.0. All 83 suites passed headlessly on the final code with isolated saves and no logged errors. New suites: `farewell` with opponents, guests and both elevens in three worlds without anybody twice, the three gifts, comeback, saving, resting numbers, the manager afterwards and all speeches, and `farewell_match` with the page, a match against every opponent, cards, the board in minute 85, the result, the newspaper and every scene from start to end.
+
+Checks beyond the suites:
+
+- A robot pressed about 2,850 buttons in two careers whose last season had just ended, and went through the farewell again and again, without errors.
+- Careers from 0.30.0 and 0.28.0 were opened and played on, and one of this version with 0.29.0.
+- The page, all scenes, the match, the result and the last page were rendered and inspected at 1920 x 1080 in software OpenGL.
+- The sponsor atlases differ from the lossless ones by less than one step of brightness on average and by 16 of 255 at most.
+
+Not tested: Windows itself, a physical controller, and sound by ear.
+
 # Verification for 0.30.0
 
 Same machine and method as 0.26.0. All 81 suites passed headlessly on the final code with isolated saves and no logged errors. New suite `drills`: medals and records, the list of the squad, people and bibs in three leagues without anybody twice on the pitch, eight new drills played from the countdown to the end, what single events are worth, sessions of a week with three tries and their effect, saving, and the way through all pages with and without a career.

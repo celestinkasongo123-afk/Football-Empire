@@ -180,7 +180,7 @@ func _build(a) -> void:
 			stage.add_child(jet)
 			bursts.append(jet)
 
-func _paper(kit: Dictionary, amount: int, life: float) -> CPUParticles3D:
+func _paper(kit: Dictionary, amount: int, life: float, host: Node3D = stage) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.amount = amount
 	p.lifetime = life
@@ -207,7 +207,7 @@ func _paper(kit: Dictionary, amount: int, life: float) -> CPUParticles3D:
 	tones.offsets = PackedFloat32Array([0,.28,.5,.68,.88])
 	tones.colors = PackedColorArray(list)
 	p.color_initial_ramp = tones
-	stage.add_child(p)
+	host.add_child(p)
 	return p
 
 func tick(a, dt: float) -> void:

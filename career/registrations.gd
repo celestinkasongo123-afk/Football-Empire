@@ -250,16 +250,18 @@ static func take_over(c,slot):
 	return not c.save_error
 
 # The lineup is a per-match copy. Prefer the chosen pro, then source numbers.
-static func shirts(lineup,player_mode):
+## `resting` has numbers for each side that nobody wears any more.
+static func shirts(lineup,player_mode,resting=[[],[]]):
 	if lineup.size()!=22: return
 	for first in [0,11]:
 		var used = {}
+		for n in resting[first/11]: used[n] = true
 		for priority in 3:
 			for i in range(first,first+11):
 				var p = lineup[i]
 				if priority!=(0 if player_mode and i==9 else 1 if p.has("shirt") else 2): continue
 				var n = p.get("shirt",p.get("number",i-first+1))
-				if used.has(n):
+				if used.has(n) and not (player_mode and i==9):
 					n = 12
 					while used.has(n): n+=1
 				p.shirt = n

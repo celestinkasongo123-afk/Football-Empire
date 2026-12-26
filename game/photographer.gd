@@ -91,6 +91,9 @@ func frame_shot(kind: String, i: int) -> Dictionary:
 	if kind == "ground":
 		var side := -1.0 if hash(str(game.get_meta("host",""))) % 2 else 1.0
 		return {"from":Vector3(side*50,17.0,35.0),"at":Vector3(-side*10,1.5,-10),"fov":56.0,"focus":60.0,"room":600.0,"contrast":1.05}
+	if kind == "farewell":
+		var man: Node3D = game.players[i]
+		return {"from":Vector3(3.6,1.1,8.2),"at":Vector3(0,2.05,0),"fov":34.0,"focus":8.4,"room":4.5}
 	if kind == "trophy":
 		var man: Node3D = game.players[i]
 		return {"from":man.position+Vector3(1.4,.75,7.4),"at":man.position+Vector3(0,1.42,-.3),"fov":27.0,"focus":7.2,"room":2.4}

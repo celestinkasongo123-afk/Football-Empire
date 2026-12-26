@@ -12,6 +12,7 @@ const Scouts = preload("res://career/scouts.gd")
 const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
 const Week = preload("res://career/week.gd")
+const Farewell = preload("res://career/farewell.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -875,6 +876,8 @@ func retire_to_management():
 		"rating":coach.rng.randi_range(58,72)}
 	Development.initialize(replacement,coach.next_id,false)
 	coach.next_id+=1
+	# A number that the club has given away stays free.
+	while replacement.number in Farewell.resting(coach,coach.kit_id(coach.club_id)): replacement.number += 1
 	coach.squad()[9] = replacement
 	coach.skill = coach._strength(coach.club_id)
 	coach.offers.clear()

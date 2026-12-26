@@ -252,7 +252,7 @@ func follow_faces(node):
 	faces.ready_for.connect(node.queue_redraw.unbind(1))
 
 # Pages during which the commentators keep talking.
-const MATCH_PAGES = ["match","replay","preview","drill","walkout","ceremony","lineups","wardrobe","kick","shootout","result","report"]
+const MATCH_PAGES = ["match","replay","preview","drill","goodbye","walkout","ceremony","lineups","wardrobe","kick","shootout","result","report"]
 const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
 
 ## Recolours the interface for a league, a tournament or, when empty, the house.
@@ -370,7 +370,8 @@ func hub(tab="Central"):
 		return
 	# After the last season of a player comes the farewell.
 	if tab=="Central" and career.Story.active(career) and career.Story.of(career).has("goodbye"):
-		story_ui.farewell(self)
+		if career.Farewell.due(career): farewell_ui.plan(self)
+		else: story_ui.farewell(self)
 		return
 	# Before the new kits come the tournaments of the summer.
 	if tab=="Central" and summer_ui.due(career):
@@ -418,12 +419,13 @@ func start_game(mode,show_intro=false,fixture={}):
 	var young = fixture.has("young")	# youth cups and youth internationals
 	var academy = fixture.get("academy",false) or young and not national
 	var trial = fixture.get("trial",false)
+	var goodbye = fixture.get("farewell",false)
 	if mode=="manager" and career.Office.idle(career) or mode=="player" and career.Contract.unattached(career) and fixture.is_empty():
 		hub()
 		return
 	# The days before a match are over when it begins.
-	if mode=="player" and not trial: career.Week.finish(career,not fixture.is_empty() and not fixture.get("academy",false))
-	if mode=="player" and not young and not national and not academy and not career.match_plan().minutes:
+	if mode=="player" and not trial and not goodbye: career.Week.finish(career,not fixture.is_empty() and not fixture.get("academy",false))
+	if mode=="player" and not young and not national and not academy and not goodbye and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
 	interval_seen = false
@@ -437,6 +439,10 @@ func start_game(mode,show_intro=false,fixture={}):
 	if not fixture.is_empty(): match_ids[1] = fixture.id
 	home_name = selection.name_for(match_ids[0])
 	rival = selection.name_for(match_ids[1])
+	if goodbye:
+		match_ids[0] = fixture.home_id
+		home_name = fixture.home
+		rival = fixture.opponent
 	if national:
 		match_ids[0] = fixture.home_id
 		home_name = fixture.country
@@ -475,6 +481,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			home_name = "Academy XI"
 			rival = "First team"
 		elif young: game.lineup = Youth.sides(career,fixture)
+		elif goodbye: game.lineup = career.Farewell.sides(career,fixture)
 		elif academy:
 			game.lineup = Academy.side(career,career.club_id)+Academy.side(career,fixture.other)
 		elif national:
@@ -483,13 +490,17 @@ func start_game(mode,show_intro=false,fixture={}):
 			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
 		else:
 			game.lineup = (career.Medical.arranged(career,career.club_id).slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
-	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player")
+	var resting = [[],[]]	# numbers a club has given away for good
+	if mode!="quick" and not national and not drill:
+		for side in 2: if side==0 or match_ids[1]!=match_ids[0]: resting[side] = career.Farewell.resting(career,match_ids[side])
+	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player",resting)
 	if drill: pass	# the bibs are on
 	elif away:
 		game.kits = Kits.pair(match_ids[1],match_ids[0])
 		game.kits.reverse()
 	else:
 		game.kits = Kits.pair(match_ids[0],match_ids[1])
+	if goodbye: game.kits = farewell_ui.kits(self,fixture)
 	if national:
 		game.kits = Kits.separate(Kits.national(rival if away else home_name),Kits.national(home_name if away else rival))
 		if away: game.kits.reverse()
@@ -505,6 +516,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			host_name = selection.name_for(host_id)
 		game.set_meta("ground_profile",preload("res://world/grounds.gd").profile(career.Universe.keys[host_id],host_name,academy))
 		game.set_meta("home_colour",Kits.strip(host_id if fixture.get("ground","")=="" else match_ids[0],0).shirt)
+	if mode!="quick" and not drill and not national: game.set_meta("stand",career.Farewell.stand(career,match_ids[int(away)] if fixture.get("ground","")=="" else -1))
 	if fixture.get("arena","")!="":
 		var arena = preload("res://world/grounds.gd").profile("",fixture.arena)
 		arena.name = fixture.arena
@@ -536,7 +548,8 @@ func start_game(mode,show_intro=false,fixture={}):
 	if fixture.get("senior",false) and fixture.minutes<90:
 		var team = Nations.eleven(career,fixture.country)
 		career.Selection.enter(career,game,{"role":"Substitute","minutes":fixture.minutes},team[9],Nations.quality(career,fixture.country)-Nations.quality(career,fixture.opponent))
-	if mode=="player" and not national and not academy:
+	game.friendly = goodbye
+	if mode=="player" and not national and not academy and not goodbye:
 		career.Selection.enter(career,game,career.match_plan())
 		if fixture.is_empty(): game.sets.assign(preload("res://career/duties.gd").order(career),career.squad()[9].id)
 		if fixture.is_empty():
@@ -557,20 +570,25 @@ func start_game(mode,show_intro=false,fixture={}):
 		bosses.setup(game,names,preload("res://world/suit.gd").SETS[career.Office.of(career).suit][1].merged({"cut":0}) if mode=="manager" else {})
 	if not drill:
 		var star = mode=="player" and career.Life.active(career) and not national and not academy and not trial
-		game.lead_out(star and career.Life.captain(career))
+		game.lead_out(star and (career.Life.captain(career) or goodbye))
 		if star:
 			var life = career.Life.of(career)
 			game.bond = career.Life.bond(career)
 			if career.Story.close(career,"friend"): game.friend = game.lineup.slice(0,11).find_custom(func(q): return q.id==career.Story.of(career).friend)
-			var bye = career.Story.leaving(career)
-			if (life.fans>=75 or bye) and not away and fixture.get("ground","")=="":
+			var bye = career.Story.leaving(career) or goodbye
+			if goodbye: game.bond = 1.0
+			if (life.fans>=75 or bye) and not away and (goodbye or fixture.get("ground","")==""):
 				var pro = career.squad()[9]
 				game.get_child(0).banner((("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
 	if mode=="player" and not drill:
 		game.perks = career.Skills.perks(career)
 		# Tired legs are tired from the first minute.
 		game.fresh = clampf(.78+(career.fitness-45)*.0045,.78,1.0)
+		if goodbye: game.fresh = 1.0
 		game.energy[game.STAR] = game.fresh
+		if fixture.is_empty() and career.Farewell.last_home(career):
+			game.set_meta("last_home",true)
+			game.get_child(0).tifo(1.0)
 	if mode=="manager": game.sets.assign(preload("res://career/duties.gd").order(career))
 	walkout.places = []
 	story = matchday.story(self)
@@ -598,6 +616,7 @@ var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
 var week_ui = preload("res://ui/week.gd").new()
 var drills_ui = preload("res://ui/drills.gd").new()
+var farewell_ui = preload("res://ui/farewell.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var match_angle := 0
 var tour_time := 0.0
@@ -656,6 +675,7 @@ func _process(delta):
 	if page=="paper": paper.tick(self,delta)
 	if page in ["article","photo"]: news_ui.tick(self,delta)
 	if page=="life": life_ui.tick(self,delta)
+	if page=="goodbye": farewell_ui.tick(self,delta)
 	if is_instance_valid(game) and game.get("box"): game.box.hushed = page not in MATCH_PAGES
 	if page=="kick":
 		shootout.tick(self,delta)
@@ -680,6 +700,10 @@ func _process(delta):
 			pause()
 			return
 		matchday.tick(self,delta)
+		# The board goes up in the farewell match, when the ball is at somebody's feet.
+		if cup_fixture.get("farewell",false) and game.minute>=career.Farewell.LEAVE and game.possession>=0 and game.delay<=0 and not game.over:
+			farewell_ui.depart(self)
+			return
 
 func _input(event):
 	Prompts.watch(event,get_tree())
@@ -695,6 +719,10 @@ func _input(event):
 		return
 	if page=="ceremony" and ceremony.clock>.8 and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pass_ball")):
 		ceremony.finish(self)
+		get_viewport().set_input_as_handled()
+		return
+	if page=="goodbye" and farewell_ui.asking=="" and (event.is_action_pressed("ui_accept") or event.is_action_pressed("pass_ball")):
+		farewell_ui.next(self)
 		get_viewport().set_input_as_handled()
 		return
 	var back = event is InputEventJoypadButton and event.button_index==JOY_BUTTON_B and event.pressed and page!="match"
@@ -730,7 +758,8 @@ func _input(event):
 			"story": story_ui.back(self)
 			"week": week_ui.back(self)
 			"moment": story_ui.later(self)
-			"farewell": title()
+			"farewell","testimonial": title()
+			"goodbye": farewell_ui.skip(self)
 			"office":
 				if career.Office.idle(career): title()
 				else: hub()
@@ -862,7 +891,7 @@ func result(home,away,goals,assists):
 	var season = career.season
 	match_round = [career.season,career.week]
 	if not _settle(home,away,goals,assists): return
-	if game.mode=="player" and not drill: Awards.goal(career,game.strikes,rival,season)
+	if game.mode=="player" and not drill and not cup_fixture.get("farewell",false): Awards.goal(career,game.strikes,rival,season)
 	_print_pictures()
 	growth = career.skill-before if game.mode=="player" else 0.0
 	var won = ceremony.earned(self,season)
@@ -872,7 +901,9 @@ func result(home,away,goals,assists):
 		var facts = Nations.facts(career,cup_fixture) if abroad else career.Life.of(career).get("last",{}).duplicate()
 		facts.title = won.get("kind","")=="league"
 		talk = preload("res://career/press.gd").due(career,facts,options.interviews)
-	if won.is_empty() or OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY"): result_screen()
+	var quiet = OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY")
+	if won.is_empty() and game.has_meta("last_home") and not quiet: farewell_ui.play(self,"home",result_screen)
+	elif won.is_empty() or quiet: result_screen()
 	else: ceremony.open(self,won)
 
 ## The photographers hand in their pictures.
@@ -909,7 +940,12 @@ func _trophy_picture():
 
 ## Books a finished match. False while it is not decided or already counted.
 func _settle(home,away,goals,assists) -> bool:
-	if cup_fixture.get("academy",false) or cup_fixture.get("youth",false):
+	if cup_fixture.get("farewell",false):
+		if cup_fixture.get("booked",false): return false
+		cup_fixture.booked = true
+		game.performance(9)
+		career.Farewell.book(career,cup_fixture,home,away,game.stats[9],farewell_ui.crowd(self),farewell_ui.said)
+	elif cup_fixture.get("academy",false) or cup_fixture.get("youth",false):
 		if cup_fixture.get("recorded",false): return false
 		if cup_fixture.get("cup",false) and home==away and shootout==null:
 			_penalties()

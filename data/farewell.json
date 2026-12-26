@@ -1,0 +1,21 @@
+{"note":"Written for this game. The words belong to the created player. {tokens} are filled in by career/farewell.gd, `if` names what has to be true.",
+"open":[
+[{"say":"Good evening. I have practised this in front of the mirror, and it was longer there."},{"say":"I was told to keep it short. I have never been good at that."},{"say":"Please sit down. No? Then I will stand as well."}],
+[{"if":"clubs","say":"{seasons}, {clubs}, {matches}. It all began at {first}, with boots that were too big."},{"if":"home","say":"{seasons} and {matches}, and never another shirt than this one."},{"if":"goals","say":"{goals} in {matches}. I still see the ones that went wide."},{"if":"few","say":"{matches}, and I remember the dressing room before every one of them."}]],
+"thanks":{
+"fans":{"name":"The supporters","icon":"people","lines":[
+[{"say":"You came in the rain, on Mondays, and when we were four goals down."},{"say":"I have heard you sing when there was nothing to sing about."},{"say":"Some of you have been here longer than the seats."}],
+[{"say":"When my legs were gone, the noise carried them for ten more minutes. That was you."},{"say":"You whistled when I deserved it, and you got up when I scored. I needed both."}]]},
+"family":{"name":"My family","icon":"heart","lines":[
+[{"say":"{relative} drove me to every training session in a car without heating."},{"say":"{relative} washed the shirt at midnight so that it was dry in the morning."}],
+[{"say":"I have missed birthdays, weddings and most Sundays. From tomorrow I will be on time."},{"say":"You never asked for the result first. You asked whether I had eaten."}]]},
+"mates":{"name":"My team mates","icon":"shirt","lines":[
+[{"if":"friend","say":"{friend} knows every bad joke I have, and still sat next to me on the bus."},{"if":"mentor","say":"{mentor} told me on the first day to listen more and run less. I managed one of the two."},{"say":"Nobody scores alone. I have tried."}],
+[{"if":"rival","say":"And {rival}, thank you as well. Without you I would have gone home earlier every evening."},{"if":"kid","say":"{kid}, the place next to the window is free now. Look after it."},{"say":"I will miss the dressing room more than the pitch. Do not tell anybody."}]]},
+"start":{"name":"The people at the beginning","icon":"cone","lines":[
+[{"say":"There was a groundsman who left the gate open for us in the evenings. He knew exactly what he was doing."},{"say":"My first coach had one ball for eighteen children. We learned to share."}],
+[{"if":"clubs","say":"If there is a child at {first} tonight who has been left out of the team: so was I."},{"say":"If somebody small is watching tonight and was left out of the team this week: so was I."}]]}},
+"last":[
+{"name":"Thank you. That was it.","lines":[{"say":"Thank you. That was it."}]},
+{"name":"See you in the stand","lines":[{"say":"I have bought two season tickets. See you up there."}]},
+{"name":"About the shirt","lines":[{"say":"That was number {number}. It was never heavy."}]}]}

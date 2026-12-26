@@ -114,6 +114,7 @@ var delay := 0.0
 var notice := 0.0
 var restart := -1
 var knockout := false
+var friendly := false	# no cards, and defenders who do not mind
 var fresh := 1.0	# how much energy the created player can have today
 var perks := {}	# abilities of the created player, each 0 to 1
 var friend := -1	# slot of the closest team mate
@@ -1260,7 +1261,7 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 static var strictness := 0.0
 var gamble := 0
 func rigor() -> float:
-	return clampf(sqrt(duration_seconds/180.0),0.8,2.0)+strictness
+	return clampf(sqrt(duration_seconds/180.0),0.8,2.0)+strictness-(.35 if friendly else 0.0)
 
 # How far a goalkeeper gets to a shot. Right in front of them only the body is in
 # the way. With time to react the whole dive counts.
@@ -1755,7 +1756,8 @@ func award_foul(offender: int):
 	row.fouls += 1
 	var card := ""
 	# Book reckless challenges from behind and persistent offenders.
-	if offender % 11 != 0 and (slide_player == offender and sliding > 0 or row.fouls >= (3 if row.yellows == 0 else 5) or velocity[offender].length()>7.2):
+	if friendly: pass
+	elif offender % 11 != 0 and (slide_player == offender and sliding > 0 or row.fouls >= (3 if row.yellows == 0 else 5) or velocity[offender].length()>7.2):
 		row.yellows += 1
 		card = "   /   Yellow card"
 		record_event("yellow",offender)

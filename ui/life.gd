@@ -291,7 +291,7 @@ func choices(a) -> Array:
 	var out := []
 	for row in a.Album.list(c):
 		if row.season*100+row.week < c.season*100+c.week-1 or out.size() >= 3: break
-		if row.get("name","") == c.squad()[9].name and row.kind in ["joy","strike","dribble","duel","portrait","trophy"]: out.append({"k":"photo","f":row.file,"label":"Match photo"})
+		if row.get("name","") == c.squad()[9].name and row.kind in ["joy","strike","dribble","duel","portrait","trophy","farewell"]: out.append({"k":"photo","f":row.file,"label":"Match photo"})
 	for part in [["half_dressing self selfie","Selfie"],["train full dribble","Training"],["tunnel half fold","Tunnel"]]: out.append({"k":"scene","s":part[0],"label":part[1]})
 	out.append({"label":"No picture"})
 	return out

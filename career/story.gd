@@ -399,7 +399,9 @@ static func season_over(c) -> void:
 		c.Life.shift(c,{"fans":2.5 if won else -.5,"press":2.0 if won else 0.0},"The duel with "+s.rival.name)
 		if won: Skills.gain(c,60.0)
 		c.Inbox.send(c,"duel","%d–%d against %s"%[gap[0],gap[1],s.rival.name],"You were ahead at the end. People will remember that." if won else "The season belongs to somebody else. There will be another one." if gap[0] < gap[1] else "Nobody can say who was better.","Story")
-	if s.get("last",0) == c.season: s.goodbye = c.season
+	if s.get("last",0) == c.season:
+		s.goodbye = c.season
+		s.goodbye_club = c.club
 
 # ---- the farewell ----
 
@@ -415,8 +417,12 @@ static func announce(c) -> bool:
 
 static func play_on(c) -> void:
 	var s := of(c)
-	s.erase("last")
-	s.erase("goodbye")
+	# Whoever comes back after the farewell can have another one later.
+	if s.has("farewell"):
+		if not s.has("comebacks"): s.comebacks = []
+		s.comebacks.append(s.farewell)
+		c.Pathway.milestone(c,"Came back after the farewell")
+	for key in ["last","goodbye","goodbye_club","farewell","testimonial","no_match"]: s.erase(key)
 	c._save()
 
 static func leaving(c) -> bool: return active(c) and of(c).get("last",0) == c.season

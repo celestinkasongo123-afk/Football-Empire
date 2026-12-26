@@ -1,10 +1,12 @@
-# Football Empire 0.30.0
+# Football Empire 0.31.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
 **Youth football** — Start in the academy at 16 or 17 and play the UEFA Youth League, the youth cup of your country and the tournaments of the U18 and U21 national teams, up to the World Cups. Open Youth cups on the career hub. Until you are promoted you only hear from the academy. The first team offers a contract after six matches with 12 merit and 45 trust, or at once if you score or set up a goal in your trial.
 
 **News and pictures** — Photographers stand at the side of the pitch in every career match. Their pictures lead the news on the career hub, the feed and, after a great night, the front page of tomorrow's newspaper. News → Album keeps the best of them.
+
+**Farewell match** — From the age of 28 you can announce your last season under My story, Farewell. When it is over, the club invites everybody to a match for you. Choose opponents, ground, shirt and guests, play 85 minutes, and say goodbye.
 
 **Training ground** — Twelve drills with bronze, silver and gold. Open it from the main menu, or in a Player Career from This week or from the training page. In a career the sessions of the week can be played: choose Play on the page of the week. The buttons are those of a match and are shown before every drill.
 

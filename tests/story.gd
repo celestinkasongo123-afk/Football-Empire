@@ -320,10 +320,13 @@ func _pages():
 	a.game = null
 	Story.of(c).goodbye = c.season
 	a.hub()
+	assert(a.page=="testimonial")
+	_buttons(a).filter(func(b): return b.text.begins_with("No match"))[0].pressed.emit()
 	assert(a.page=="farewell")
 	_buttons(a).filter(func(b): return b.text=="One more year")[0].pressed.emit()
 	assert(a.page=="hub")
 	Story.of(c).goodbye = c.season
+	c.Farewell.quiet(c)
 	a.hub()
 	_buttons(a).filter(func(b): return b.text=="Become a manager")[0].pressed.emit()
 	assert(a.career.mode=="manager" and a.career.Office.of(a.career).rep>20)

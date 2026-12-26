@@ -229,7 +229,7 @@ static func assessment(c,key,n):
 	return {"deal":{"wage":wage,"fee":price,"bonus":wage*(6 if free else 4)}}
 
 # What belongs to the career and not to the league it is in.
-const CARRIED = ["cups","salt","album","album_n","youth","talents","nations","ranking","ranking_from","gala","months","strike","tally","nights","crowns","won","told","office"]
+const CARRIED = ["cups","salt","album","album_n","youth","talents","nations","ranking","ranking_from","gala","months","strike","tally","nights","crowns","won","told","office","house"]
 
 static func _carry(c,old):
 	for field in CARRIED:

@@ -1,5 +1,9 @@
-# Known limitations in 0.30.0
+# Known limitations in 0.31.0
 
+- A farewell needs an announced last season. Careers that go straight into management have none.
+- Guests are people of today: friend, mentor, student, rival and one player of each old club. The game does not remember former team mates who have left.
+- The speech is text. There is no voice for it.
+- A shirt number that a club has given away is replaced in matches. Lists of a squad can still show the old number.
 - The marks of team mates in the list of a drill are calculated from their attributes. They do not really play the drills.
 - The limits for medals were set with two robots, a practised and a casual one, not with people. Lights, slalom and the beep may be too easy or too hard for some.
 - There is no drill for goalkeepers.

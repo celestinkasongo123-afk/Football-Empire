@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.31.0
+
+The farewell match.
+
+- After your announced last season the club gives you a match of your own. You choose the opponents (a World XI, an old club, your country, the club you dreamed of), the ground, the shirt of today or of your first season there, and where the money goes.
+- Friend, mentor, student, rival and somebody from every old club are invited. The first three play with you, the rival against you. You can leave anybody out.
+- Both teams wait in two rows when you come out of the tunnel.
+- After 85 minutes the board goes up with your number. Then follow the way out between both teams, a speech at the centre circle, a flight into the air, a lap along the stand and the lights that go out. Every scene can be skipped.
+- In the speech you decide whom you thank and how it ends. It uses your own career: clubs, matches, goals and people.
+- The club says thank you with a framed shirt, with your number, or with a stand that carries your name. That depends on years, goals, titles and supporters there. Numbers and stands stay when you become a manager.
+- The match counts for no table and no statistics, there are no cards, and a newspaper and a photo remain.
+- The last home match of the last season has coloured cards in the stands and a short lap afterwards.
+- A comeback after the farewell is possible, and another farewell later.
+- The atlases of shirt sponsors are packed smaller. The difference cannot be seen.
+
 ## 0.30.0
 
 Training you play yourself.

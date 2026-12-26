@@ -374,3 +374,12 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `career/drills.gd` has names, marks for medals, `record()`, the list of the squad, `coach()` and the people on the pitch. Marks are in `marks` on the player.
 - `ui/drills.gd` draws overview, introduction, display and result. `session` says which session of the week is being played. Outside a career marks are in `options.marks`.
 - `week.gd::sessions()` lists what can be played on the next day, `note()` keeps the best of three tries in `week.played`, and `live()` reads it. Days that are not played are lived as in 0.29.0.
+
+## 0.31.0 the farewell
+
+- `career/farewell.gd`: `due()` is true between the end of an announced last season and the match. `plan()` keeps the choices in `testimonial` of the story, `fixture()` turns them into a fixture with `farewell`, `sides()` builds both elevens, `book()` writes `farewell`. `merit()` and `gift()` decide what the club gives. `house` in the legacy holds numbers and stands of clubs and moves with a career.
+- `ui/farewell.gd` has the page and the scenes. A scene is a list of shots, each with a function `_name_shot` that places players and camera for one moment. The match is stopped meanwhile. `depart()` is called by `main.gd` in minute 85, `result()` afterwards as for every match.
+- `athlete.gd`: `applaud`, `greet` and `aloft` are layers over the standing pose, like `joy`.
+- `stadium.gd`: `name_stand()` puts letters on the roof of the far stand, `dim()` turns the lamps down. Settings bring everything back.
+- `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
+- `registrations.gd::shirts()` takes numbers that nobody may wear.

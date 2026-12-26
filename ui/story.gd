@@ -352,11 +352,12 @@ func _career(a, c, top: int) -> void:
 func farewell(a) -> void:
 	var c = a.career
 	a.clear("farewell")
-	a.header("Thank you, %s"%c.squad()[9].name,"Main menu")
+	var end: Dictionary = c.Farewell.done(c)
+	a.header("Thank you, %s"%c.squad()[9].name+("" if end.is_empty() else "    /    %d–%d against %s, %s people, %s raised"%[end.score[0],end.score[1],end.against,a.club_ui.thousands(end.crowd),Story.money(end.raised)]),"Main menu")
 	_career(a,c,214)
 	var coach = a.button("Become a manager",930,a.club_ui.appoint.bind(a),442,440,72)
 	coach.strong = true
-	a.button("One more year",930,func():
+	a.button("One more year" if end.is_empty() else "A comeback",930,func():
 		Story.play_on(c)
 		a.hub(),898,400,72)
 	a.button("Trophies",930,a.legacy_ui.show_panel.bind(a,"Trophies"),1314,250,72).mark = "trophy"

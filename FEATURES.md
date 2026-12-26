@@ -1,5 +1,6 @@
-# Football Empire 0.30.0
+# Football Empire 0.31.0
 
+- A farewell match after the last season, with chosen opponents and guests, a guard of honour, a speech, a flight into the air, a lap and lights that go out, and a number or a stand that stays with your name.
 - A training ground with twelve drills to play, eight of them new, with medals, personal bests, a season list of the squad, and results that count in the week of a Player Career.
 - A week between matches with real dates, a club programme and 23 ways to spend the afternoons, with fatigue that is felt on the pitch, preparation for the next opponent, language lessons, a coaching licence and plans that run by themselves.
 - A story for every player: 15 abilities that change how you play, a friend, a mentor and a rival, 66 moments with decisions, ambitions, a dream club, a market value with its curve, a hall of fame since 1948 and a farewell season.

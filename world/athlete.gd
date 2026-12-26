@@ -189,6 +189,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	shielding = false
 	hoist = -1.0
 	joy = 0.0
+	applaud = 0.0
+	greet = 0.0
+	aloft = 0.0
 	mirth = 0.0
 	talking = 0.0
 	head_turn = 0.0
@@ -503,6 +506,9 @@ var shield_weight := 0.0
 # the arms in the air of everybody else.
 var hoist := -1.0
 var joy := 0.0
+var applaud := 0.0	# clapping hands in front of the chest
+var greet := 0.0	# one arm up, waving to the stands
+var aloft := 0.0	# lying in the air, thrown up by others
 var mirth := 0.0	# how much they beam
 var talking := 0.0
 var cradle_weight := 0.0
@@ -739,6 +745,25 @@ func _carry(delta: float) -> void:
 			_aim(i,Vector3(.17+.05*sin(beat*.5+i),.25,-.05+wave*.4),Vector3(.02-.10*wave,.27,-.03+wave*.5),joy)
 		torso.rotation.y += .10*sin(beat*.5)*joy
 		head.rotation.x += .14*joy
+	if applaud > 0 and event == "":
+		# Everybody claps at their own speed, some a little higher than others.
+		var beat := .065*absf(sin(own_clock*(8.2+uneven*14)+uneven*40))
+		for i in 2: _aim(i,Vector3(.085,-.215+uneven*.5,-.140),Vector3(-.150+beat,.085,-.195),applaud)
+		fist = lerpf(fist,.05,applaud)
+	if greet > 0 and event == "":
+		var sway := sin(own_clock*6.4)
+		_aim(1,Vector3(.115,.265,-.045),Vector3(.075+.085*sway,.275,-.030),greet)
+		torso.rotation.z += -.05*greet
+		head.rotation.x += .10*greet
+		fist = lerpf(fist,.0,greet)
+	if aloft > 0 and event == "":
+		var loose := own_clock*7.5
+		for i in 2:
+			var side := i*2-1
+			_aim(i,Vector3(.235,.02+.05*sin(loose+i*2.0),-.06),Vector3(.215,.10+.07*sin(loose*1.1+i),-.10),aloft)
+			_toward(thighs[i],Vector3(.36+.16*sin(loose*.9+i*2.4),0,side*.16),aloft)
+			_toward(knees[i],Vector3(-.62-.20*sin(loose+i*1.7),0,0),aloft)
+		head.rotation.x += -.22*aloft
 	cradle_weight = move_toward(cradle_weight,1.0 if cradle or overhead else 0.0,delta*5)
 	if cradle_weight <= 0 or event != "": return
 	if overhead: Motion.sample(Motion.clip("throw"),0,false,false,blend_b)

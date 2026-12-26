@@ -62,7 +62,7 @@ func competition(a) -> String:
 ## on by the time the result is shown.
 func round_label(a,mode="") -> String:
 	if mode=="": return a.game.get_meta("stage","")
-	if mode=="quick" or a.drill: return ""
+	if mode=="quick" or a.drill or a.cup_fixture.get("farewell",false): return ""
 	if a.cup_fixture.get("academy",false) or a.cup_fixture.get("youth",false):
 		return "ROUND %d"%a.career.week if a.cup_fixture.key=="Academy League" else ""
 	if a.cup_fixture.has("young"): return a.cup_fixture.stage.to_upper()
@@ -75,7 +75,9 @@ func round_label(a,mode="") -> String:
 
 ## Club badge, or the flag in a national fixture.
 func emblem(a,s,side,area):
-	if a.cup_fixture.has("country"):
+	var guests: String = a.cup_fixture.get("kind","") if a.cup_fixture.get("farewell",false) and side==1 else ""
+	if guests=="world": Style.icon(s,"globe",area.get_center(),minf(area.size.x,area.size.y)*.86,Style.GOLD)
+	elif a.cup_fixture.has("country") or guests=="nation":
 		var high = minf(area.size.y*.66,area.size.x/1.5)
 		Flag.paint(s,Rect2(area.position.x+(area.size.x-high*1.5)*.5,area.position.y+(area.size.y-high)*.5,high*1.5,high),[a.home_name,a.rival][side])
 	else:
@@ -175,6 +177,10 @@ func story(a) -> Dictionary:
 		out.champions = Rivals.crown(c)
 		var gap = c._strength(c.club_id)-c._strength(c.opponent_id())
 		if absf(gap)>=6.5: out.outsider = 0 if gap<0 else 1
+	elif a.cup_fixture.get("farewell",false):
+		out.merge({"stakes":"","fame":"loved","facts":"The last match","clubs":["",""]},true)
+		for key in ["derby","derby_name","heat"]: out.erase(key)
+		return out
 	elif round_label(a)=="FINAL": out.stakes = "final"
 	elif a.cup_fixture.has("country") and (not a.cup_fixture.has("young") or a.cup_fixture.get("senior",false)): out.stakes = "international"
 	elif a.cup_fixture.get("stage","").begins_with("Matchday") or a.cup_fixture.get("stage","").begins_with("Group"): out.stakes = "group"
@@ -214,6 +220,11 @@ func story(a) -> Dictionary:
 
 ## First screen of a match: the walk-out, or the titles when it is switched off.
 func arrive(a):
+	if a.cup_fixture.get("farewell",false) and a.options.walkout==0 and not OS.has_environment("FE_TEST"):
+		# Both teams are already waiting.
+		if a.walkout.places.is_empty(): a.walkout.places = a.game.players.map(func(p): return p.transform)
+		a.farewell_ui.play(a,"entrance",preview.bind(a))
+		return
 	if a.options.walkout==0 and not a.drill and a.game.minute<=0 and not OS.has_environment("FE_TEST"): a.walkout.open(a)
 	else:
 		preview(a)
@@ -282,7 +293,7 @@ func preview(a):
 	a.tour_button = a.button("View    /    "+ANGLES[a.match_angle],140,a.next_angle,94,300,64)
 	a.tour_button.mark = "camera"
 	var row = [a.tour_button]
-	if a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36):
+	if not a.cup_fixture.get("farewell",false) and (a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36)):
 		row.append(a.button("Choose kits",140,a.wardrobe.open.bind(a),408,300,64))
 		row[-1].mark = "shirt"
 	if g.mode!="player":
@@ -611,7 +622,11 @@ func result(a):
 	# The league is already in the header of its own pages.
 	var note = "   •   ".join([competition(a),round_label(a)].filter(func(part): return part!="" and part!=a.brand.get("title","")))
 	var fixture = a.cup_fixture
-	if fixture.get("trial",false): title = "TRIAL REVIEW"
+	if fixture.get("farewell",false):
+		var end = a.career.Farewell.done(a.career)
+		title = "THANK YOU"
+		note = "%s people   •   %s for %s"%[a.club_ui.thousands(end.crowd),a.career.Story.money(end.raised),a.career.Farewell.CAUSES[end.cause][0].to_lower()] if not end.is_empty() else "Farewell match"
+	elif fixture.get("trial",false): title = "TRIAL REVIEW"
 	elif fixture.get("academy",false):
 		if fixture.cup: title = "TIE WON" if a.Academy.record(a.career).history[0].get("win",false) else "KNOCKED OUT"
 	elif fixture.has("young") and not fixture.has("winner"): note = "%s   •   %s"%[fixture.key,fixture.stage]
@@ -694,6 +709,9 @@ func _outcomes(a):
 		var said = a.career.squad()[9].trial_report
 		facts = [["Rating x 10",roundi(said.rating*10),68],["Goals, assists",said.involved,1]]
 		reward = "CONTRACT OFFER" if said.passed else "NO OFFER"
+	elif a.cup_fixture.get("farewell",false):
+		facts = [["Goals",row.goals,0],["Assists",row.assists,0]]
+		reward = "ONE LAST TIME"
 	elif a.cup_fixture.get("trial",false):
 		var report = a.Academy.record(a.career).trials[a.career.season]
 		var signed = a.Academy.stood_out(a.career)
