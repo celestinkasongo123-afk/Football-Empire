@@ -146,6 +146,7 @@ func kicks():
 	play(20)
 	g.players[8].position = Vector3(16,0,-6)
 	await tap("pass_ball",3)
+	play(1)	# a pass starts when the button is let go
 	assert(g.passes[0] == 0 and g.footwork.busy(9) and g.players[9].event in ["inside","outside"])
 	var since := 0
 	while g.passes[0] == 0 and since < 30:

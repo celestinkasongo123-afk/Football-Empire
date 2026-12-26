@@ -81,3 +81,5 @@ func _physics_process(dt:float):
 		delivered = true
 	if not lofted:
 		sent = false
+
+func staffed() -> bool: return false

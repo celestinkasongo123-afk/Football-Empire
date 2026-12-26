@@ -74,17 +74,18 @@ func update(game, dt: float) -> void:
 
 func _frame(game, dt: float) -> void:
 	var view: Camera3D = game.view
-	if "sets" in game and not game.sets.view.is_empty():
-		# A dead ball has a place of its own to watch it from.
-		var shot: Dictionary = game.sets.view
-		var fresh := _last != "set piece"
+	if "sets" in game and (not game.sets.view.is_empty() or not game.officials.view.is_empty()):
+		# A dead ball has a place of its own to watch it from, and so has a card.
+		var card: bool = not game.officials.view.is_empty()
+		var shot: Dictionary = game.officials.view if card else game.sets.view
+		var fresh := _last != ("card" if card else "set piece")
 		view.position = shot.at if fresh else view.position.lerp(shot.at,1.0-exp(-5.0*dt))
 		_target = shot.look if fresh else _target.lerp(shot.look,1.0-exp(-5.0*dt))
 		view.look_at(_target)
 		view.fov = shot.fov/sqrt(zoom)
 		_drift = Vector3.ZERO
 		_sweep = Vector3.ZERO
-		_last = "set piece"
+		_last = "card" if card else "set piece"
 		return
 	var player: Vector3 = game.spot(game.controlled)
 	var ball: Vector3 = game.ball.position
@@ -187,11 +188,13 @@ func _visible_mask(game) -> int:
 	for i in game.players.size():
 		if game.players[i].visible:
 			mask |= 1 << i
+	for k in game.officials.people.size(): if game.officials.people[k].visible: mask |= 1 << (24+k)
 	return mask
 
 func _apply_mask(game, mask: int) -> void:
 	for i in game.players.size():
 		game.players[i].visible = bool(mask & (1 << i))
+	for k in game.officials.people.size(): game.officials.people[k].visible = bool(mask & (1 << (24+k)))
 
 func _valid() -> bool:
 	for part in _parts:
@@ -204,7 +207,7 @@ func _record(game) -> void:
 	if not _valid():
 		_parts = [game.ball]
 		if game.ball.get_child_count(): _parts.append(game.ball.get_child(0))
-		for player in game.players:
+		for player in game.players+game.officials.people:
 			_pivots(player)
 		_frames.clear()
 		_visibility.clear()
@@ -295,7 +298,7 @@ func playback(game, delta: float) -> bool:
 		var a: Transform3D = before[j]
 		var b: Transform3D = after[j]
 		_parts[j].transform = a if a.origin.distance_squared_to(b.origin) > 9 else a.interpolate_with(b, blend)
-	for player in game.players:
+	for player in game.players+game.officials.people:
 		player.follow()
 	_replay_view(game)
 	return _elapsed < last or _pass < _passes.size() - 1
@@ -340,7 +343,7 @@ func _replay_view(game) -> void:
 	view.fov = [36, 38, 42, 42, 23][_angle] / zoom
 	view.look_at(focus)
 	# Nobody walks through the lens.
-	for player: Node3D in game.players:
+	for player: Node3D in game.players+game.officials.people:
 		if player.visible and view.position.distance_to(player.position + Vector3.UP) < 3.4:
 			player.visible = false
 
@@ -349,7 +352,7 @@ func stop_replay(game) -> void:
 		return
 	for i in _parts.size():
 		_parts[i].transform = _live[i]
-	for player in game.players:
+	for player in game.players+game.officials.people:
 		player.follow()
 	_apply_mask(game, _live_mask)
 	game.view.transform = _live_view

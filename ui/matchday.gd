@@ -111,13 +111,13 @@ func figures(g) -> Array:
 	var share = roundi(100*g.time_on_ball[0]/total) if total>0 else 50
 	var sums = [{},{}]
 	for i in g.stats.size():
-		for key in ["on_target","completed","tackles","interceptions","xg"]:
+		for key in ["on_target","completed","tackles","interceptions","aerials","xg"]:
 			sums[i/11][key] = sums[i/11].get(key,0)+g.stats[i][key]
 	var accuracy = [0,1].map(func(t): return roundi(100.0*sums[t].completed/g.passes[t]) if g.passes[t] else 0)
 	return [["Possession",share,100-share,"%"],["Shots",g.shots[0],g.shots[1],""],["On target",sums[0].on_target,sums[1].on_target,""],
 		["Expected goals",snappedf(sums[0].xg,.01),snappedf(sums[1].xg,.01),""],["Passes",g.passes[0],g.passes[1],""],
 		["Pass accuracy",accuracy[0],accuracy[1],"%"],["Tackles",sums[0].tackles,sums[1].tackles,""],
-		["Saves",g.saves[0],g.saves[1],""],["Fouls",g.fouls[0],g.fouls[1],""],["Interceptions",sums[0].interceptions,sums[1].interceptions,""]]
+		["Saves",g.saves[0],g.saves[1],""],["Fouls",g.fouls[0],g.fouls[1],""],["Interceptions",sums[0].interceptions,sums[1].interceptions,""],["Headers won",sums[0].aerials,sums[1].aerials,""]]
 
 func tones(g) -> Array:
 	var a = Style.vivid(g.kits[0].shirt)
@@ -684,7 +684,7 @@ func result(a):
 		if g.home+g.away>0: Style.icon(s,"ball",Vector2(866,254),34,Color(SOFT,.8)))
 	a.panel(94,532,1040,394,"")
 	a.paint(94,532,1040,394,func(s):
-		for half in 2: stat_rows(s,g,Rect2(34+half*502,18,470,370),73,half*5,5)
+		for half in 2: stat_rows(s,g,Rect2(34+half*502,18,470,370),61,half*6,6)
 		s.draw_rect(Rect2(519,30,2,334),Color(Style.LINE,.25)))
 	# Player card: your own rating in Player Career, otherwise the player of the match.
 	for i in 22:

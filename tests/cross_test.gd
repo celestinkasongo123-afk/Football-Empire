@@ -26,6 +26,8 @@ func run():
 				g.pass_to(8,9,true)
 				assert(g.passes[0] == attempts)
 				if live:
+					# Nobody there to contest it, that is tested in air.gd.
+					for k in range(12,22): g.players[k].position = Vector3(-30,0,k)
 					var completed = g.stats[8].completed
 					for tick in 160:
 						g._physics_process(dt)

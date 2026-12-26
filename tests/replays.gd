@@ -71,7 +71,7 @@ func run():
 	shoot(g,Vector3(36,0,0),Vector3(26,7.6,1))
 	play(g,1.6)
 	assert(g.home==1 and seen.size()==2 and seen[1][0]=="miss",str(seen))
-	assert(g.message=="Goal kick" or g.possession==11)
+	assert(g.breaks.kind=="Goal kick" or g.possession==11)
 	assert(a.reel.kind=="miss")
 	a._process(DT)
 	assert(a.page=="replay")

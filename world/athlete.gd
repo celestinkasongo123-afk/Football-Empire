@@ -19,18 +19,19 @@ const ARM := Vector3(.1985,.3850,-.0263)
 const THROAT := Vector3(0,.4955,-.0194)
 const SKULL := Vector3(0,.1017,-.0362)
 
+const Heading := preload("res://world/heading.gd")
 const DURATIONS := {
 	"lunge": .93, "reach": 1.07, "poke": .56, "hook": .56, "slide": 1.70, "hurdle": 1.0, "hop": .70, "dive": 1.95, "catch": 0.95,
-	"celebrate": 1.85, "header": 0.72, "volley": .97, "throw": 0.85, "scissor": 1.80,
+	"celebrate": 1.85, "header": .95, "flickon": .95, "nod": .80, "plunge": 2.10, "volley": .97, "throw": 0.85, "scissor": 1.80,
 	"instep": 1.0, "strike": 1.10, "finesse": .90, "inside": .52, "outside": .52, "cross": 1.0, "heel": .52,
 	"receive": .56, "control": .54, "cushion": .46, "chest": .66, "flick": .62, "fall": 2.45, "tumble": 2.10, "stumble": 1.10, "stumble2": .97, "hurt": 1.5, "innocent": 1.55, "sorry": 1.4, "argue": 1.45,
-	"disappointed": 1.64, "relief": 1.55, "jump": .62, "call": .95,
+	"disappointed": 1.64, "relief": 1.55, "jump": .95, "call": .95,
 	"stepover": .56, "feint": .44, "drag": .60, "roll": .44,
 	"claim": 1.10, "leap": 1.05, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
 	"approach": .7667, "stretch": 1.95, "fly": 2.45, "block": 2.10, "smother": 2.0, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
 }
 # Seconds from the start of a kick, with its backswing, to the moment the ball is met.
-const HITS := {"instep":.300,"strike":.325,"cross":.226,"finesse":.233,"inside":.153,"outside":.153,"volley":.133,"heel":.20,"lunge":.367,"reach":.267,"poke":.20,"hook":.20}
+const HITS := {"instep":.300,"strike":.325,"cross":.226,"finesse":.233,"inside":.153,"outside":.153,"volley":.133,"heel":.20,"lunge":.367,"reach":.267,"poke":.20,"hook":.20,"header":Heading.HIT,"flickon":Heading.HIT,"jump":Heading.HIT,"nod":.30,"plunge":.34}
 # Actions played from a recording: clip, end of the blend in and start of the
 # blend out as shares of the action, sideways travel that is kept.
 const TAKES := {
@@ -40,7 +41,7 @@ const TAKES := {
 	"volley":["volley",.10,.60,0.0], "scissor":["scissor",.05,.88,0.0], "throw":["throw",.06,.60,0.0],
 	"lunge":["lunge",.12,.54,0.0], "reach":["reach",.10,.42,0.0], "poke":["poke",.20,.58,0.0], "hook":["poke",.20,.58,0.0],
 	"hurdle":["hurdle",.12,.84,0.0], "hop":["hop",.16,.76,0.0], "stumble":["stumble",.12,.84,0.0], "stumble2":["stumble2",.12,.84,0.0], "hurt":["hurt",.12,.90,0.0],
-	"slide":["slide",.05,.90,0.0], "fall":["fall",.05,.90,0.0], "tumble":["tumble",.05,.88,0.0], "dive":["dive",.05,.86,.34],
+	"slide":["slide",.05,.90,0.0], "fall":["fall",.05,.90,0.0], "tumble":["tumble",.05,.88,0.0], "plunge":["tumble",.06,.88,0.0], "nod":["header",.14,.60,0.0], "dive":["dive",.05,.86,.34],
 	"stretch":["stretch",.05,.86,.34], "fly":["fly",.05,.88,.36], "block":["block",.06,.88,.42], "smother":["smother",.06,.86,.42], "scoop":["scoop",.10,.76,0.0],
 	"bowl":["bowl",.06,.66,0.0], "punt":["punt",.08,.55,0.0], "beaten":["beaten",.12,.86,0.0],
 	"catch":["catch",.12,.70,0.0], "claim":["claim",.10,.74,0.0], "leap":["leap",.08,.76,0.0], "hurl":["hurl",.08,.62,0.0],
@@ -52,7 +53,7 @@ const TOUCHES := ["receive","control","cushion","flick"]
 const CHALLENGES := ["lunge","reach","poke","hook"]
 # Saves that end on the ground, and everything else that does.
 const DIVES := ["dive","stretch","fly","block","smother"]
-const LYING := ["slide","fall","tumble","hurt","dive","stretch","fly","block","smother","scissor"]
+const LYING := ["slide","fall","tumble","plunge","hurt","dive","stretch","fly","block","smother","scissor"]
 # Celebrations from a recording: clip and seconds.
 const DANCES := {4:["dance",8.07],5:["hiphop",13.7]}
 const KNEES := 3
@@ -575,6 +576,10 @@ var applaud := 0.0	# clapping hands in front of the chest
 var greet := 0.0	# one arm up, waving to the stands
 var aloft := 0.0	# lying in the air, thrown up by others
 var mirth := 0.0	# how much they beam
+# Arms held in a certain way by somebody else, for signals: direction of the upper and the
+# lower arm for the right side, and how much they count.
+var arm_pose := [[Vector3.DOWN,Vector3.DOWN],[Vector3.DOWN,Vector3.DOWN]]
+var arm_weight := [0.0,0.0]
 var talking := 0.0
 var cradle_weight := 0.0
 var aim_yaw := 0.0
@@ -723,7 +728,7 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 	elif event in CHALLENGES or event in ["stumble","stumble2","hurdle","hop"]:
 		planted = _stands(Motion.clip(TAKES[event][0]))
 		if event in CHALLENGES and elapsed < HITS[event]+.05: planted &= ~(1 << leg_used)
-	elif event in ["claim","leap","throw","hurl","bowl","spin","header","jump"]: planted = 0
+	elif event in ["claim","leap","throw","hurl","bowl","spin","header","flickon","jump"]: planted = 0
 	elif not moving and (TAKES.has(event) or event == "celebrate" and DANCES.has(celebration)):
 		planted = _stands(Motion.clip(TAKES[event][0] if event != "celebrate" else DANCES[celebration][0]))
 	_settle(delta)
@@ -1245,6 +1250,7 @@ func _carry(delta: float) -> void:
 			_toward(thighs[i],Vector3(.36+.16*sin(loose*.9+i*2.4),0,side*.16),aloft)
 			_toward(knees[i],Vector3(-.62-.20*sin(loose+i*1.7),0,0),aloft)
 		head.rotation.x += -.22*aloft
+	for i in 2: if arm_weight[i] > .001: _aim(i,arm_pose[i][0],arm_pose[i][1],smoothstep(0,1,arm_weight[i]))
 	cradle_weight = move_toward(cradle_weight,1.0 if cradle or overhead else 0.0,delta*5)
 	if cradle_weight <= 0 or event != "": return
 	if overhead: Motion.sample(Motion.clip("throw"),0,false,false,blend_b)
@@ -1451,15 +1457,7 @@ func _overlay(t: float) -> void:
 					_toward(shoulders[i],Vector3(.52+.12*sin(TAU*t*3),0,side*.84),w)
 					_toward(elbows[i],Vector3(1.05+.28*sin(TAU*t*3),0,0),w)
 			fist = lerpf(fist,.05,w)
-		"header", "jump":
-			pelvis.position.y += lift*(.39 if event == "header" else .18)
-			torso.rotation.x = lerpf(torso.rotation.x,.28-.73*smoothstep(.28,.59,t),w)
-			head.rotation.x = -.22*w
-			for i in 2:
-				_toward(shoulders[i],Vector3(.30,0,(i*2-1)*1.16),w)
-				elbows[i].rotation.x = lerpf(elbows[i].rotation.x,1.05,w)
-				thighs[i].rotation.x = lerpf(thighs[i].rotation.x,.42+.37*i,w)
-				knees[i].rotation.x = lerpf(knees[i].rotation.x,-1.14,w)
+		"header", "flickon", "jump": Heading.pose(self,event,elapsed)
 		"celebrate":
 			if celebration == KNEES:
 				_kneel(t)

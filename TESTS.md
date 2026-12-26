@@ -1,3 +1,21 @@
+# Verification for 0.33.0
+
+Same machine and method as 0.26.0: a cloud machine with four cores and software OpenGL. All 88 suites passed headlessly with isolated saves and no logged errors. After that run three small things changed, the sleeves of the officials, their place when the camera cuts to a set piece, and a rounded number in the diary, and the suites that use them were repeated. New suites: `restarts` with the officials, cards, the walk to the tunnel, advantage in both ways, throw-ins, goal kicks and offside in which nobody moves more than a step at a time, `air` with 44 headed duels, crosses, dives, your buttons and the jump itself, and `craft` with give and go, tricks, cutbacks, switches, the held pass, goalkeepers off their line and the switch button.
+
+Changed tests: free kicks far from goal are taken a moment later, a tap on Pass counts when the button is let go, crosses in the crossing drill can be headed away, and a cross without opponents is tested without opponents.
+
+Checks beyond the suites:
+
+- Goals in three-minute matches: 1.9 between two teams of the computer in 14 matches, 2.7 with a robot at the buttons in 12. In 0.32.0 the same scripts gave 1.4 and 2.6 in 9 matches each. The samples are small. Four to five headed duels a match, where there were none.
+- With nobody else around, 56, 36 and 21 of 100 shots from 8, 14 and 24 metres go in for the player, and 32, 14 and 10 for the computer. In 0.32.0 it was 77, 59 and 24, and 46, 29 and 8.
+- A robot pressed random buttons through about 1,900 minutes of matches in all three modes and looked for impossible places, speeds and poses and for play that stands still. None were found.
+- A robot pressed about 4,500 buttons in two careers without errors.
+- A career from 0.32.0 was opened and played on, and one of this version with 0.32.0.
+- One step of a match takes 2.5 to 2.8 ms on this machine, 0.32.0 measured alongside 2.1 to 2.6.
+- Cards, advantage, offside, throw-ins, duels, a diving header, the walk-out, the line-up, the shoot-out, the trophy and the changed pages were rendered and inspected.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer.
+
 # Verification for 0.32.0
 
 Same machine and method as 0.26.0: a cloud machine with four cores and software OpenGL. All 85 suites passed headlessly with isolated saves and no logged errors. After that run two small things changed, the strands of hair at the temples and the place from which the ball leaves a sliding player, and the eight suites that use them were repeated. New suites: `footwork` with momentum, bends and braking, the library of steps, feet that stay where they stand, the swing of every kick, power, first-time play, tricks and shoulders, and `tackles` with every way of going in, slides that win the ball or miss it, loose balls, jumps, stumbles and falls that end on two feet, fouls with the moment afterwards, red cards, goalkeepers at the feet of a striker, the marks in the grass and vibration.

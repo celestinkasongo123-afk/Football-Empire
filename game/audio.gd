@@ -237,7 +237,7 @@ func _process(dt: float) -> void:
 			_play(self,"bounce%d"%noise.randi_range(1,2),noise.randf_range(.92,1.06),lerpf(-20,-7,clampf(-falling/9,0,1)))
 		falling = game.flight.y
 	else: falling = 0.0
-	if game.delay > 0 or game.over or game.controlled < 0 or game.controlled >= game.velocity.size():
+	if game.idle() or game.over or game.controlled < 0 or game.controlled >= game.velocity.size():
 		return
 	var speed: float = game.velocity[game.controlled].length()
 	if speed > 1.:

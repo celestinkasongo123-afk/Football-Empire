@@ -9,6 +9,7 @@ func _init(game) -> void: g = game
 func clear() -> void:
 	swing = {}
 	charging = -1.0
+	weighing = {}
 	eager = {}
 
 # ---- kicks take a moment ----
@@ -77,7 +78,7 @@ func swung(dt: float) -> bool:
 const FULL := .72	# seconds until the shot goes off by itself
 var charging := -1.0
 
-func power() -> float: return clampf((charging-.14)/(FULL-.20),0,1) if charging >= 0 else 0.0
+func power() -> float: return clampf((charging-.14)/(FULL-.20),0,1) if charging >= 0 else reach()
 
 func _kind() -> String:
 	if Input.is_action_pressed("switch"): return "chip"
@@ -93,6 +94,31 @@ func charge(i: int, dt: float) -> bool:
 	var hurry := minf(.08,charging)
 	charging = -1.0
 	shot(i,_kind(),push,hurry)
+	return true
+
+# ---- the pass button ----
+# A tap finds somebody near. Held, it looks for somebody further away and is hit harder.
+# High balls leave at once, their length follows from where the team mate is.
+const REACH := .46
+var weighing := {}	# {age} while it is held
+
+## No longer on the ball: whatever was being held is forgotten.
+func let_go() -> void:
+	charging = -1.0
+	weighing = {}
+
+func begin_pass() -> void: weighing = {"age":0.0}
+
+func reach() -> float: return clampf((weighing.age-.14)/(REACH-.14),0,1) if not weighing.is_empty() else 0.0
+
+func weigh(i: int, dt: float) -> bool:
+	if weighing.is_empty(): return false
+	weighing.age += dt
+	if Input.is_action_pressed("pass_ball") and weighing.age < REACH: return true
+	var far := reach()
+	var hurry := minf(.09,weighing.age)
+	weighing = {}
+	pass_on(i,g.receiver(i,false,far),false,false,Input.is_action_pressed("sprint") or far > .6,false,hurry)
 	return true
 
 # ---- first time ----
@@ -208,7 +234,7 @@ func bump(i: int, j: int, dt: float) -> void:
 	bumped[j] = .45
 	for pair in [[i,-1.0],[j,1.0]]:
 		if g.players[pair[0]].has_method("shove"): g.players[pair[0]].shove(rush*.42*pair[1])
-	if rush.length() > 4.5:
+	if rush.length() > 4.5 and not (g.air.fights(i) and g.air.fights(j)):
 		var hit := i if g.velocity[i].length() < g.velocity[j].length() else j
 		if g.players[hit].event == "" and g.velocity[hit].length() > 2.0: g.gesture(hit,"stumble",1.0 if g.flair.randf() < .5 else -1.0)
 

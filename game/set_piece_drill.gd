@@ -63,3 +63,5 @@ func _physics_process(dt: float):
 	pause += dt
 	# A moment to see where it went, longer after a goal.
 	if pause > (3.4 if message == "GOAL!" else 1.5 if sets.live <= 0 and beyond <= 0 else 5.5): next_ball()
+
+func staffed() -> bool: return false

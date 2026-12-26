@@ -1,4 +1,4 @@
-# Football Empire 0.32.0
+# Football Empire 0.33.0
 
 - Movement with weight: momentum, braking and bends for every player, steps from 26,000 moments of recorded people, feet that stay where they stand, and pictures between two steps of the match for fast screens.
 - Kicks with a backswing in eight kinds, shots with power, first-time passes and shots, five tricks, first touches with foot, thigh and chest, and shoulder charges.
@@ -143,6 +143,14 @@
 - 58 recorded clips for kicks, volleys, headers, tackles, slides, trips, hurdles, stumbles, saves, catches, throws, dances and a spin move, next to the library for running.
 - Goalkeepers start their dive before the ball arrives, hold caught balls in their hands and place the ball for goal kicks. Scorers run to the corner.
 - Tricks on E or RT with a direction (0.32.0).
+
+## Officials, high balls and restarts (0.33.0)
+
+- Referee and two assistants with positions of their own, signals, flags, shown cards, advantage with a late whistle and late cards. Players who are sent off walk to the tunnel.
+- Headed duels in open play for both teams with clearances, nods, flicks and headers on goal, by button for the controlled player. Jumps before the ball arrives, also at corners.
+- Throw-ins, goal kicks, corners, offside and free kicks far from goal without a freeze or a jump to another place.
+- Computer teams with first-time passes and shots, give and go, cutbacks, switches of play and tricks. Goalkeepers who come out for somebody who is through and for balls behind the defence.
+- A longer pass by holding the button, and a switch button that shows and picks the next useful player.
 - Photographed grass, earth, concrete, roof sheets and five skies.
 
 ## Match presentation and play
@@ -170,7 +178,7 @@
 - Movement includes acceleration, fatigue, sprint, shielding, jockeying, first-touch reception and attribute-based speed. On the ball use directional, driven, lofted and through passes, normal, power, chip and finesse shots, headers and volleys. Call for a pass when a teammate has possession.
 - Flight integrates gravity, drag, lateral spin, bounce, ground resistance and post or bar rebounds. Passing and shooting error consider marking pressure, facing, fatigue, attributes and foot preference.
 - AI uses team shape, pressure, runs into space, overlapping fullbacks, turnover response, lane coverage and late score adjustments. Keepers track shots, close space, catch, parry and dive at the feet of a striker. Defenders wait for their moment and tackle standing or sliding.
-- Rules include goals, own goals, throw-ins, goal kicks, corners, offside on reception, fouls, free kicks, penalty placement, cautions, second yellows and straight reds for the last man. See BUGS.md for simplifications.
+- Rules include goals, own goals, throw-ins, goal kicks, corners, offside on reception, fouls, advantage, free kicks, penalty placement, cautions, second yellows and straight reds for the last man. See BUGS.md for simplifications.
 - Live reports include individual ratings, goals, assists, shots, shots on target, pass accuracy, tackles, interceptions, expected goals and assists and metres covered. The timeline records goals, cards and substitutions.
 - Six adjustable live cameras and a six-second slow-motion replay buffer with three replay angles. Replays restore the field, score and camera without replaying simulation events.
 - Kit details, body scaling, articulated locomotion, head and foot movement, tackling, goalkeeping, aerial actions and celebrations. Stadium details include changing crowd density, dugouts, technical areas, roof trusses, skyline, pitch markings, nets and floodlights. Crowd sound responds to play. Menu, step, ball, whistle, post and save cues are synthesized.

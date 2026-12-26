@@ -232,3 +232,5 @@ func hide_ball(at: Vector3) -> void:
 	ball.visible = false
 	ball.position = at+Vector3.UP*.9
 	for i in crew: cooldown[i] = 1.0
+
+func staffed() -> bool: return false

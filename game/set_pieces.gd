@@ -853,7 +853,7 @@ func _head(i: int) -> void:
 	var height: float = g.ball.position.y
 	g.give(i,g.ground())
 	g.ball.position.y = height
-	g.gesture(i,"header")
+	g.air._show(i,"header")
 	if g.spot(i).distance_to(g.forward(i)*GOAL) < 17:
 		g.header = true
 		# Jumping with a marker on the shoulder, few of them go where they should.
@@ -865,7 +865,7 @@ func _head(i: int) -> void:
 	clear()
 
 func _clear(i: int) -> void:
-	g.gesture(i,"header")
+	g.air._show(i,"header")
 	g.stats[i].interceptions += 1
 	if rng.randf() < .16 and absf(g.ground().x) > 44:
 		# Off the wrong side of the head, and behind.

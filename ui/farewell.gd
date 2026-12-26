@@ -56,6 +56,7 @@ func play(a, which: String, done: Callable) -> void:
 	g.cursor.visible = false
 	g.spot_ring.visible = false
 	g.ball.visible = false
+	g.officials.seen(false)
 	crew = range(22).filter(func(i): return i != STAR and not g.stats[i].reds)
 	for i in 22:
 		g.players[i].visible = not g.stats[i].reds or i == STAR
@@ -128,6 +129,7 @@ func finish(a) -> void:
 		g.players[i].visible = not g.stats[i].reds
 		g.players[i].basis = Basis(Vector3.UP,g.players[i].rotation.y)
 		g.players[i].position.y = 0
+	g.officials.seen(true)
 	if is_instance_valid(stage): stage.queue_free()
 	# Sun and lamps as they were.
 	a.options.apply(a)

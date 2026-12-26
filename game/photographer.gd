@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 	var plan: Array = plans.pop_front()
 	if plan[0] < -.35: return	# too late for this one
 	# A computer that is busy enough only takes pictures while play has stopped.
-	if game.delay <= 0 and Engine.get_frames_per_second() < 42 and not OS.has_environment("FE_TEST"): return
+	if not game.idle() and Engine.get_frames_per_second() < 42 and not OS.has_environment("FE_TEST"): return
 	take(plan[1],plan[2],plan[3])
 
 func take(kind: String, i: int, weight: int) -> void:

@@ -42,7 +42,7 @@ func run():
 				break
 		await process_frame
 	# Most crosses find a team mate. Defenders cut out some of the long ones.
-	assert(app.page=="practice_results" and g.deliveries in range(5,9))
+	assert(app.page=="practice_results" and g.deliveries in range(4,9))
 	assert(g.deliveries+g.stats.slice(11).reduce(func(sum,row): return sum+row.interceptions,0) >= 7)
 	print("Practice: ",g.deliveries," of 8 crosses, ",g.home," goals")
 	await capture("practice_results")

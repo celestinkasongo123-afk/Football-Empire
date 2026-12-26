@@ -47,6 +47,7 @@ func run():
 	assert(not player.keeper)
 	for kind in player.DURATIONS:
 		player.action(kind,-1.0)
+		if kind == "header": player.elapsed = 0.0	# with the way up
 		var duration: float = player.DURATIONS[kind]
 		player.animate(0,1.0/60,false)
 		player.animate(0,duration*.45-1.0/60,false)

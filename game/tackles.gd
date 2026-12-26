@@ -15,6 +15,7 @@ func clear() -> void:
 	floored = {}
 	slide = {}
 	scene = {}
+	pending = {}
 
 # Seconds until the foot is there. A poke comes out of standing, a lunge out of a run, a
 # hook from the side and the long one for a ball that is nearly gone.
@@ -37,6 +38,7 @@ func challenge(dt: float) -> void:
 		floored[i] -= dt
 		if floored[i] <= 0: floored.erase(i)
 	instinct -= dt
+	if not pending.is_empty() and _wait_and_see(dt): return
 	_mind_the_legs()
 	if _on_the_ground(dt): return
 	for i in going.keys(): if _arrives(i,dt): return
@@ -364,24 +366,38 @@ func stopped() -> bool: return not scene.is_empty()
 func whistle(offender: int) -> void:
 	var victim: int = g.possession
 	if victim < 0 or stopped(): return
+	var promising := _promising(offender,victim)
 	g.bring_down(offender,victim)
 	var what: Dictionary = g.book_foul(offender,victim)
+	if promising >= 0 and not what.painful and not what.off and not what.penalty:
+		_play_on(offender,victim,what,promising)
+		return
+	_stop(offender,victim,what,g.spot(victim))
+
+# Everybody stops. Late when play went on for a moment first.
+func _stop(offender: int, victim: int, what: Dictionary, at: Vector3, late := false) -> void:
+	pending = {}
 	var angry := []
 	if what.card != "" or what.penalty or what.painful:
 		# The two nearest team mates have something to say about it.
 		var crowd := range(victim/11*11+1,victim/11*11+11).filter(func(k): return k != victim and not g.stats[k].reds and g.spot(k).distance_to(g.spot(offender)) < 17)
 		crowd.sort_custom(func(a,b): return g.spot(a).distance_to(g.spot(offender)) < g.spot(b).distance_to(g.spot(offender)))
 		angry = crowd.slice(0,2)
-	scene = {"offender":offender,"victim":victim,"what":what,"at":g.spot(victim),"age":0.0,"told":false,"shown":[],"angry":angry,
+	scene = {"offender":offender,"victim":victim,"what":what,"at":at,"age":0.0,"told":late,"shown":[],"angry":angry,
 		"left":1.7+(.8 if what.card != "" else 0.0)+(.9 if what.painful else 0.0)}
 	if what.painful and "stay_down" in g.players[victim]: g.players[victim].stay_down = true
+	if late:
+		g.say("Free kick"+what.card,2.4)
+		g.audio.cue("whistle")
+	g.officials.free_kick(victim/11,what.penalty)
+	if what.card != "": g.officials.caution(offender,_colours(offender,what))
 	g.footwork.clear()
 	going = {}
 	g.possession = -1
 	g.rolling_pass = true
 	g.lofted = false
-	g.flight = (g.ground()-g.spot(offender)).normalized()*2.0+g.velocity[victim]*.35
-	g.audio.cue("thud",-4.0)
+	g.flight = (g.ground()-g.spot(offender)).normalized()*2.0+g.velocity[victim]*.35 if not late else g.flight*.3
+	if not late: g.audio.cue("thud",-4.0)
 	if offender == g.controlled or victim == g.controlled: g.footwork.feel(.6,.9,.28)
 
 ## Runs instead of the match while something is left of it.
@@ -398,7 +414,9 @@ func aftermath(dt: float) -> bool:
 		scene.told = true
 		g.announce_foul(scene.offender,scene.victim,scene.what)
 	# Nobody has to watch it to the end.
-	if scene.age > .7: for key in ["pass_ball","shoot","lob","tackle"]: if Input.is_action_just_pressed(key): scene.left = 0.0
+	if scene.age > .7: for key in ["pass_ball","shoot","lob","tackle"]: if Input.is_action_just_pressed(key):
+		scene.left = 0.0
+		g.officials.hurry()
 	if not slide.is_empty(): slide.age += dt
 	for i in 22: if not g.stats[i].reds or i == scene.offender: _linger(i,dt)
 	var next: Vector3 = g.flight.move_toward(Vector3.ZERO,g.ROLL_DECEL*dt)
@@ -407,13 +425,71 @@ func aftermath(dt: float) -> bool:
 	g.flight = next
 	g.show_ball(dt)
 	g.update_camera(dt)
-	if scene.left <= 0:
+	g.cursor.visible = g.officials.view.is_empty()
+	if scene.left <= 0 and not g.officials.showing():
 		var it := scene
 		clear()
 		if "stay_down" in g.players[it.victim]: g.players[it.victim].stay_down = false
 		g.possession = it.victim
 		g.place_foul(it.offender,it.victim,it.what,it.at,true)
 	return true
+
+# ---- advantage ----
+# The fouled side has the ball in a good place: play goes on. If nothing comes of it, the
+# free kick is given after all. A caution waits until play has stopped.
+var pending := {}
+
+# A team mate who gets to the ball first, or -1.
+func _promising(offender: int, victim: int) -> int:
+	if not g.breaks.on or not pending.is_empty() or victim%11 == 0 or g.last_man(offender): return -1
+	var at: Vector3 = g.spot(victim)
+	var ahead: Vector3 = g.forward(victim)
+	if at.dot(ahead) < -12 or at.dot(ahead) > 36 and absf(at.z) < 20.2: return -1
+	var mate: int = g.nearest(victim/11,g.ground(),victim)
+	if mate < 0 or g.spot(mate).distance_to(g.ground()) > 7.5 or (g.spot(mate)-at).dot(ahead) < -6: return -1
+	var rival: int = g.nearest(1-victim/11,g.ground(),offender)
+	if rival >= 0 and g.spot(rival).distance_to(g.ground()) < g.spot(mate).distance_to(g.ground())+1.5: return -1
+	return mate if g.flair.randf() < .85 else -1
+
+func _play_on(offender: int, victim: int, what: Dictionary, mate: int) -> void:
+	pending = {"offender":offender,"victim":victim,"what":what,"at":g.spot(victim),"left":2.8}
+	floored[victim] = 1.5
+	g.cooldown[victim] = 1.5
+	g.cooldown[offender] = 1.4
+	if victim == g.controlled and g.team_can_switch(): g.controlled = mate
+	var way: Vector3 = g.spot(mate)+g.velocity[mate]*.35-g.ground()
+	way.y = 0
+	g.possession = -1
+	g.last_touch = victim
+	g.target = mate
+	g.lofted = false
+	g.rolling_pass = true
+	g.flight = way.normalized()*clampf(way.length()*1.5+2.5,4.0,10.0)
+	g.say("Advantage",1.6)
+	g.officials.advantage()
+	g.audio.cue("thud",-4.0)
+
+func _wait_and_see(dt: float) -> bool:
+	pending.left -= dt
+	if g.possession >= 0 and g.possession/11 != pending.victim/11: return recall()
+	if pending.left <= 0 or g.shot_age >= 0:
+		var it := pending
+		pending = {}
+		if it.what.card != "":
+			var who: String = g.lineup[it.offender].get("name","") if g.lineup.size() == 22 else ""
+			g.breaks.late.append([it.offender,_colours(it.offender,it.what),"Yellow card"+("   /   "+who if who != "" else "")])
+	return false
+
+## Back to where the foul was. False when there was none.
+func recall() -> bool:
+	if pending.is_empty(): return false
+	var it := pending
+	_stop(it.offender,it.victim,it.what,it.at,true)
+	return true
+
+func _colours(offender: int, what: Dictionary) -> Array:
+	if not what.off: return ["yellow"]
+	return ["yellow","red"] if g.stats[offender].yellows >= 2 else ["red"]
 
 func _linger(i: int, dt: float) -> void:
 	var p = g.players[i]
@@ -426,7 +502,8 @@ func _linger(i: int, dt: float) -> void:
 		if i in scene.angry and scene.age > .35:
 			var gap: Vector3 = there-g.spot(i)
 			gap.y = 0
-			if gap.length() > 1.9: goal = gap.normalized()*minf(4.4,1.2+gap.length()*.6)
+			# Once the card is out, everybody stays where they are.
+			if gap.length() > 1.9: goal = gap.normalized()*minf(4.4,1.2+gap.length()*.6) if g.officials.view.is_empty() else Vector3.ZERO
 			elif i not in scene.shown and p.has_method("action"):
 				scene.shown.append(i)
 				g.gesture(i,"argue")

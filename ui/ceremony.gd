@@ -53,6 +53,7 @@ func open(a, won: Dictionary) -> void:
 	g.cursor.visible = false
 	g.spot_ring.visible = false
 	g.ball.visible = false
+	g.officials.seen(false)
 	clock = 0.0
 	shot = -1
 	lifted = false

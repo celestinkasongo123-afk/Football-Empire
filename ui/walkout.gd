@@ -6,6 +6,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Rivals = preload("res://career/rivals.gd")
 const SPEED := 1.42
+const MIDDLE := 1.86	# where each row begins, beside the officials
 # Seconds at which each of the three shots begins, and the end.
 const CUTS := [0.0,4.6,9.0,15.4]
 var clock := 0.0
@@ -72,7 +73,7 @@ func tick(a, dt: float) -> void:
 				at = Vector3(side*(1.05+.10*sin(i*2.4)),0,head-n*1.32-.18*sin(i*1.7)+SPEED*t)
 			else:
 				# Shoulder to shoulder, facing the main stand.
-				at = Vector3(side*(.75+n*.92),0,-8.0-.05*sin(i*3.1))
+				at = Vector3(side*(MIDDLE+n*.92),0,-8.0-.05*sin(i*3.1))
 				look = Vector3.FORWARD
 				pace = 0.0
 			if fresh:
@@ -87,6 +88,13 @@ func tick(a, dt: float) -> void:
 				if shot==0: p.phase = fposmod(i*1.37,TAU)
 			p.position = at
 			p.animate(pace,step,false)
+	# The referee leads them out with the assistants, and stands in the middle later.
+	for k in 3:
+		var aside: float = [0.0,-.88,.88][k]
+		if shot<2:
+			var from := Vector3(aside*.8,0,(-38.9 if shot==0 else -29.5)+(2.05 if k==0 else 1.55)+SPEED*t)
+			g.officials.stand(k,from,from+Vector3.BACK,SPEED,step,fresh)
+		else: g.officials.stand(k,Vector3(aside,0,-8.0),Vector3(aside,0,-20),0.0,step,fresh)
 	var view: Camera3D = g.view
 	var ease := smoothstep(0.0,1.0,t/(CUTS[shot+1]-CUTS[shot]))
 	match shot:
@@ -100,7 +108,7 @@ func tick(a, dt: float) -> void:
 			view.fov = 44
 			view.look_at(Vector3(-1.2,2.35,-31.0+SPEED*t))
 		2:
-			var x := lerpf(-9.6,9.0,ease)
+			var x := lerpf(-10.6,10.2,ease)
 			view.position = Vector3(x,1.58,-12.1)
 			view.fov = 33
 			view.look_at(Vector3(x+.55,1.46,-8))
@@ -120,6 +128,7 @@ func restore(a) -> void:
 		p.transform = places[i]
 		p.last_position = p.position
 		p.last_yaw = p.rotation.y
+	a.game.officials.gather()
 	places = []
 
 func _titles(s, a) -> void:
@@ -154,7 +163,10 @@ func _titles(s, a) -> void:
 			# The strap belongs to whoever the camera is passing.
 			var x: float = g.view.position.x+.55
 			var team := 0 if x<0 else 1
-			var n := clampi(roundi((absf(x)-.75)/.92),0,10)
+			if absf(x) < MIDDLE-.46 and g.officials.on():
+				_strap(s,"MATCH OFFICIALS","Referee and assistants",Style.LIME)
+				return
+			var n := clampi(roundi((absf(x)-MIDDLE)/.92),0,10)
 			var i: int = order[team][n]
 			if g.lineup.size()!=22: return
 			var p: Dictionary = g.lineup[i]

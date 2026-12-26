@@ -66,6 +66,10 @@ var box = preload("res://game/commentary.gd").new()
 var sets = preload("res://game/set_pieces.gd").new(self)
 var footwork = preload("res://game/footwork.gd").new(self)
 var tackles = preload("res://game/tackles.gd").new(self)
+var officials = preload("res://game/officials.gd").new(self)
+var breaks = preload("res://game/restarts.gd").new(self)
+var air = preload("res://game/air.gd").new(self)
+var craft = preload("res://game/craft.gd").new(self)
 var grass: Node3D	# blades that fly up and tracks of slides
 var flagged: Array[int] = []
 var exempt := false
@@ -169,6 +173,7 @@ var alert: Array[bool] = []
 var loose_by := -1
 var falling := 0.0
 var spot_ring := MeshInstance3D.new()
+var next_mark: MeshInstance3D
 var used_reserves: Array[int] = []
 var incidents: Array[Dictionary] = []
 
@@ -192,7 +197,7 @@ func prepare_player(i: int, profile: Dictionary):
 	attrs.left = profile.get("foot","Right") == "Left"
 	attributes.append(attrs)
 	var row := {"minutes":90, "shots":0, "on_target":0, "goals":0, "own_goals":0, "assists":0,
-		"passes":0, "completed":0, "interceptions":0, "tackles":0, "saves":0,
+		"passes":0, "completed":0, "interceptions":0, "tackles":0, "saves":0, "aerials":0,
 		"fouls":0, "yellows":0, "reds":0, "chances":0, "dribbles":0, "losses":0,
 		"distance":0.0, "sprint_distance":0.0, "claims":0, "punches":0, "pens":0, "pen_goals":0, "free_goals":0, "xg":0.0, "xa":0.0, "rating":6.0, "possession":0.0}
 	stats.append(row)
@@ -323,8 +328,9 @@ func show_ball(dt: float) -> void:
 		holder = possession
 		held = 1.0
 	elif throw_in and possession >= 0:
+		# Picked up from the grass first.
 		holder = possession
-		held = 1.0
+		held = move_toward(held,1.0,dt*9)
 	if possession >= 0 and "overhead" in players[possession]: players[possession].overhead = throw_in
 	var skin: Node3D = ball.get_child(0) if ball.get_child_count() else null
 	if skin == null: return
@@ -346,7 +352,8 @@ func senses(i: int) -> void:
 # Off the ball nobody sprints to a spot two steps away. The closer it is and the
 # less urgent, the slower they get there.
 func urgency(i: int) -> float:
-	if i == controlled or i%11 == 0 or i == possession or i == target or sets.hurry(i) or i == chase[i/11] or i == swarm[i/11] or i == pressure[i/11]: return 1.0
+	if breaks.waiting(): return 1.0 if i == controlled else .62
+	if i == controlled or i%11 == 0 or i == possession or i == target or craft.dashes(i) or sets.hurry(i) or i == chase[i/11] or i == swarm[i/11] or i == pressure[i/11]: return 1.0
 	var path := destination(i)-spot(i)
 	var way := path.length()
 	# Runs in attack and the race back in defence are never held back.
@@ -370,8 +377,17 @@ var party := 0.0
 func rejoice(dt: float) -> void:
 	var scorer := last_touch
 	if scorer < 0: return
+	var grounded: bool = tackles.down(scorer)
+	for i in tackles.floored.keys():
+		tackles.floored[i] -= dt
+		if tackles.floored[i] <= 0: tackles.floored.erase(i)
 	var before := party
 	party += dt
+	if grounded:
+		# Scored from the grass. Up first, then the celebration.
+		party = minf(party,.4)
+		delay += dt
+		if not tackles.down(scorer) and not (players[scorer].get("celebration") is int and players[scorer].celebration >= 3): gesture(scorer,"celebrate")
 	if party > .8 and highlight_wait > .05 and (Input.is_action_just_pressed("pass_ball") or Input.is_action_just_pressed("shoot")):
 		# On to the replay, or straight back to the centre circle.
 		highlight_wait = .01
@@ -392,6 +408,7 @@ func rejoice(dt: float) -> void:
 			if i == scorer:
 				goal = flag
 				pace = 5.6 if not show or party < 1.0 else 0.0
+				if grounded: pace = 0.0
 				if show and style_of_joy == star.KNEES and party >= 1.0:
 					# Sliding to a halt on the knees.
 					goal = spot(i)+facing[i]*9
@@ -458,6 +475,18 @@ func _ready():
 	cursor.material_override = mat
 	cursor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(cursor)
+	next_mark = MeshInstance3D.new()
+	next_mark.mesh = pointer
+	next_mark.scale = Vector3(.62,.62,.62)
+	next_mark.top_level = true
+	var pale := StandardMaterial3D.new()
+	pale.albedo_color = Color(1,1,1,.62)
+	pale.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pale.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	next_mark.material_override = pale
+	next_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	next_mark.visible = false
+	cursor.add_child(next_mark)
 	# Shows where a pass to the controlled player is going to arrive.
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.62
@@ -475,8 +504,19 @@ func _ready():
 	add_child(box)
 	# Sixty steps a second, but as many pictures as the screen can show.
 	for part: Node3D in [ball,view,cursor,spot_ring]+players: part.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	if staffed(): officials.arrive()
+	else: breaks.on = false
 	kickoff(0)
 	update_camera(1.0)
+
+## Nothing at stake for a moment: a goal is celebrated or the ball is being fetched.
+func idle() -> bool: return delay > 0 or breaks.waiting()
+
+## Matches have a referee, drills do not.
+func staffed() -> bool: return true
+
+## Whether the person at the keyboard plays whoever is nearest, and not one player only.
+func team_can_switch() -> bool: return mode != "player" or stats[STAR].reds > 0
 
 ## The first whistle, once the players are ready and the titles are gone.
 var opened := false
@@ -502,6 +542,7 @@ func level() -> bool: return home+carry[0] == away+carry[1]
 func open_play() -> void:
 	if opened: return
 	opened = true
+	officials.seen(true)
 	audio.cue("whistle")
 	moment.emit("kickoff",possession)
 
@@ -547,6 +588,10 @@ func kickoff(team: int):
 	sets.clear()
 	footwork.clear()
 	tackles.clear()
+	breaks.clear()
+	air.reset()
+	craft.clear()
+	officials.gather()
 	for i in 22:
 		if stats[i].reds:
 			continue
@@ -652,6 +697,7 @@ func _physics_process(dt: float):
 		rig.cycle(self)
 		update_camera(1.0)
 	_count_down(dt)
+	officials.tick(dt)
 	parried += dt
 	notice -= dt
 	if notice <= 0:
@@ -665,7 +711,10 @@ func _physics_process(dt: float):
 		else:
 			for i in 22:
 				if not stats[i].reds:
-					players[i].animate(0.0,dt,false)
+					# Whoever was moving comes to rest, nobody freezes.
+					velocity[i] = velocity[i].move_toward(Vector3.ZERO,7*dt)
+					players[i].position += velocity[i]*dt
+					players[i].animate(velocity[i].length(),dt,false)
 		sets.hop(dt)
 		sets.linger(dt)
 		show_ball(dt)
@@ -677,6 +726,14 @@ func _physics_process(dt: float):
 		return
 	# After a foul people react before the free kick is set up.
 	if tackles.aftermath(dt): return
+	if breaks.waiting():
+		var hand := Input.get_vector("left", "right", "up", "down")
+		aim = Vector3(-hand.y,0,hand.x) if camera_name in ["Chase","Pro"] else Vector3(hand.x,0,hand.y)
+		breaks.tick(dt)
+		# The clock does not wait for a throw-in for long. The whistle does wait for it.
+		var end: float = (90+15*extra_period if second_half else 45)+added_time
+		if breaks.age > 1.0 and not officials.showing() and minute < end-.05: minute = minf(end-.05,minute+dt*90/duration_seconds)
+		return
 	# A set piece won before the whistle is still taken.
 	if sets.kind != "" and minute < (90+15*extra_period if second_half else 45)+added_time:
 		var stand := Input.get_vector("left", "right", "up", "down")
@@ -732,7 +789,10 @@ func _physics_process(dt: float):
 		aim = Vector3(-stick.y, 0, stick.x)
 	if not sets.view.is_empty(): aim = sets.steer(stick)
 	if mode != "player" and Input.is_action_just_pressed("switch") and possession != controlled:
-		controlled = nearest(0, ground(), controlled)
+		controlled = maxi(1,craft.next_man())
+	_show_next()
+	air.look(dt)
+	craft.tick(dt)
 	turnover -= dt
 	sliding -= dt
 	skill_time -= dt
@@ -746,6 +806,7 @@ func _physics_process(dt: float):
 		# Against a carrier the man ahead steps out, not the one chasing behind.
 		var due := velocity[possession]*0.40 if possession >= 0 and possession/11 != team else flight.slide(Vector3.UP)*0.25
 		chase[team] = nearest(team, ground()+due, exclude)
+		if air.contested and air.eta > 0 and air.who[team] >= 0: chase[team] = air.who[team]
 		pressure[team] = -1
 		swarm[team] = -1
 		contain[team] = false
@@ -774,9 +835,9 @@ func _physics_process(dt: float):
 		hold += dt
 		if hold > 1.0:
 			exempt = false
-		if possession != controlled: footwork.charging = -1.0
+		if possession != controlled: footwork.let_go()
 		if not footwork.swung(dt): decide()
-	else: footwork.charging = -1.0
+	else: footwork.let_go()
 	for i in 22:
 		if not stats[i].reds:
 			move_player(i, dt)
@@ -812,13 +873,14 @@ func decide():
 		pass_to(i,receiver(i),false)
 		return
 	if i == controlled:
-		if footwork.charge(i,tick): return
+		if footwork.charge(i,tick) or footwork.weigh(i,tick): return
 		if footwork.first_time("shoot"): footwork.shot(i,footwork._kind(),0.0,.14)
 		elif Input.is_action_just_pressed("shoot"): footwork.charging = 0.0
 		elif Input.is_action_just_pressed("skill"):
 			if skill_rest <= 0: footwork.trick(i,aim)
 		elif footwork.asked("tackle"):
 			footwork.pass_on(i,receiver(i,true),false,true,false,false,.05 if footwork.first_time("tackle") else 0.0)
+		elif not throw_in and Input.is_action_just_pressed("pass_ball"): footwork.begin_pass()
 		elif footwork.asked("pass_ball") or footwork.asked("lob"):
 			var high: bool = footwork.asked("lob")
 			var hurry := .05 if not footwork.eager.is_empty() else 0.0
@@ -835,6 +897,7 @@ func decide():
 	if i % 11 == 0:
 		keeper_play(i)
 		return
+	if craft.play(i): return
 	var plan: Dictionary = plans[i/11]
 	if hold < 0.24 - (attributes[i].control - 70) * 0.004:
 		return
@@ -1007,15 +1070,24 @@ func told_to_shoot(i: int) -> bool:
 	footwork.shot(i,kind)
 	return true
 
+# A small arrow over the one the switch button would pick.
+func _show_next() -> void:
+	if next_mark == null: return
+	var pick: int = craft.next_man() if mode != "player" and mode != "ai" and controlled >= 0 and (possession >= 11 or possession < 0 and last_touch >= 11) and sets.kind == "" else -1
+	next_mark.visible = pick >= 0
+	if pick >= 0: next_mark.global_position = spot(pick)+Vector3.UP*2.22
+
 func show_target():
-	spot_ring.visible = target >= 0 and target == controlled and possession < 0 and controlled < 11
+	var jumps: bool = controlled >= 0 and air.fights(controlled)
+	spot_ring.visible = (target >= 0 and target == controlled or jumps) and possession < 0 and controlled < 11
 	if spot_ring.visible:
-		var at := landing if lofted else meeting_point(target)
+		var at: Vector3 = air.at if jumps else landing if lofted else meeting_point(target)
 		spot_ring.position = Vector3(at.x,0.03,at.z)
 
 # First place on the ball's path that this player can reach in time.
 func meeting_point(i: int) -> Vector3:
 	var p := ground()
+	if air.fights(i): return air.place(i)
 	if lofted and (landing-p).dot(flight) > 0:
 		return landing
 	var way := flight.slide(Vector3.UP)
@@ -1107,7 +1179,7 @@ func keeper_play(i: int) -> void:
 				pick = j
 		pass_to(i,pick if pick >= 0 else receiver(i),true)
 
-func receiver(i: int, lead := false) -> int:
+func receiver(i: int, lead := false, stretch := -1.0) -> int:
 	var best := -INF
 	var selected := -1
 	var limit_x := offside_line(i)
@@ -1120,6 +1192,8 @@ func receiver(i: int, lead := false) -> int:
 		var offset := spot(j) - spot(i)
 		var plan: Dictionary = plans[team] if i != controlled else Styles.ALL.balanced
 		var score: float = offset.dot(forward(i)) * (0.5 + mentality(team) * 0.22 + plan.forward) - absf(offset.length() - plan.reach) * 0.55
+		# The pass button says how far: a tap to the next one, held to somebody far off.
+		if stretch >= 0: score = offset.dot(forward(i))*.15-absf(offset.length()-lerpf(11.0,38.0,stretch))*.75
 		if slot_for(j) in [1,4,8,10]: score += plan.wide
 		elif slot_for(j) == CENTRE: score += plan.target
 		if lead:
@@ -1242,6 +1316,7 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 	if possession != i or i == j or j < 0 or stats[j].reds:
 		return
 	stats[i].passes += 1
+	craft.passed(i,j)
 	spin = 0.0
 	passes[i / 11] += 1
 	target = j
@@ -1285,7 +1360,9 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 	var lift := 0.0
 	if throw_in:
 		gesture(i,"throw")
+		# Thrown from behind the line, in play from the line on.
 		ball.position.y = 1.85
+		ball.position.z = clampf(ball.position.z,-33.9,33.9)
 		lift = 2.0
 	else:
 		gesture(i,("bowl" if offset.length() < 24 else "hurl") if cradled == i else "instep" if driven else ("outside" if lead else "inside"))
@@ -1309,7 +1386,14 @@ func save_reach(i: int, flown: float) -> float:
 	# At a penalty they pick a side before the kick, and it may be the wrong one.
 	if gamble < 0: return 0.62
 	if gamble > 0: return lerpf(0.7,2.32+skill,smoothstep(0.05,0.36,flown))
-	return lerpf(0.47+0.20*late+skill*0.4,1.04+1.0*late+skill,smoothstep(0.06,0.46,flown))
+	return lerpf(0.47+0.20*late+skill*0.4,1.04+1.0*late+skill,smoothstep(0.06,0.46,flown))+spread(i)
+
+## Off the line and close to the shooter, arms and legs wide, they cover much more of the
+## goal. Not when the ball goes over them.
+func spread(i: int) -> float:
+	if last_shot < 0 or last_shot/11 == i/11 or ball.position.y > 1.25 or shot_kind == "penalty": return 0.0
+	var out := 52.5+spot(i).dot(forward(i))
+	return (.14+(attributes[i].defending-74)*.006)*smoothstep(2.6,6.0,out)*smoothstep(13.0,6.0,shot_from-out)
 
 func count_shot(i: int, range_m: float, chance: float, kind: String) -> void:
 	stats[i].xg += chance
@@ -1454,6 +1538,12 @@ func keeper_position(i: int) -> Vector3:
 		var eta := clampf((spot(i).x-p.x)/flight.x, 0, 0.5)
 		var path := flight.rotated(Vector3.UP,spin*eta*0.5)
 		return Vector3(spot(i).x,0,clampf(p.z + eta * path.z,-3.6,3.6))
+	var early: Vector3 = craft.sweep(i)
+	if early != Vector3.INF: return early
+	if possession >= 0 and possession/11 != i/11 and p.dot(attack) < -31 and craft.alone(possession):
+		# Nobody else left. Out to make themselves big, and down at the feet when close.
+		var out := p+attack*51
+		return -attack*51 + out.limit_length(minf(9.0,out.length()*0.52))
 	if possession >= 0 and possession/11 != i/11 and p.dot(attack) < -39 and absf(p.z) < 11:
 		# Out to narrow the angle, but never onto the striker's toes.
 		var out := p+attack*51
@@ -1498,6 +1588,9 @@ func destination(i: int) -> Vector3:
 		return p + dribble_line(i)
 	if i % 11 == 0:
 		return keeper_position(i)
+	if breaks.waiting() and breaks.kind in ["Offside","Free kick"] and i/11 != breaks.team and spot(i).distance_to(breaks.at) < 10.0:
+		# Ten metres, please.
+		return breaks.at+(spot(i)-breaks.at+forward(breaks.team*11)*.5).normalized()*10.8
 	if sets.live > 0:
 		var errand: Vector3 = sets.errand(i)
 		if errand != Vector3.INF: return errand
@@ -1520,8 +1613,10 @@ func destination(i: int) -> Vector3:
 		return p.lerp(spot(way_out),0.55) if way_out >= 0 else p - attack*2.0
 	if chase[team] == i and contain[team]:
 		return p - attack*minf(9.0,4.0+(p.dot(attack)-plan.zone)*0.25)
+	if air.fights(i): return air.place(i)
 	if i == target and lofted and (landing-p).dot(flight)>0:
 		return landing
+	if craft.dashes(i): return craft.dash(i)
 	if i == target:
 		return meeting_point(i)
 	if (chase[team] == i and (possession < 0 or possession / 11 != team)):
@@ -1623,7 +1718,7 @@ func move_player(i: int, dt: float):
 		return
 	var assist := mode == "player" and i == controlled and i == STAR and possession != i and Input.is_action_pressed("switch") and aim.length_squared() < 0.01
 	var drive := aim if i == controlled and not assist else steer_to(i,destination(i))
-	if i == controlled and i == target and possession < 0:
+	if i == controlled and (i == target or air.fights(i)) and possession < 0:
 		# Meet the pass: on its own with the stick released, otherwise by bending
 		# the run towards it when both point roughly the same way.
 		var path := meeting_point(i)-spot(i)
@@ -1647,7 +1742,7 @@ func move_player(i: int, dt: float):
 			if gap.length_squared()<6.25:
 				space+=gap.normalized()*(1.0-gap.length()/2.5)
 		drive = (drive+space*0.85).limit_length()
-	var sprint: bool = Input.is_action_pressed("sprint") if i == controlled else i == chase[i/11] and not contain[i/11] or i == target or sets.hurry(i) or i == swarm[i/11] or i == pressure[i/11] and since_loss[i/11] < plans[i/11].counter + 1.0
+	var sprint: bool = Input.is_action_pressed("sprint") if i == controlled else i == chase[i/11] and not contain[i/11] or i == target or craft.dashes(i) or sets.hurry(i) or i == swarm[i/11] or i == pressure[i/11] and since_loss[i/11] < plans[i/11].counter + 1.0
 	var cautious := i == controlled and Input.is_action_pressed("shield")
 	sprint = sprint and not cautious and energy[i] > 0.08 and drive.length_squared() > 0.1
 	var cost := 1.0-.25*perk(i,"engine")-(.09*perk(STAR,"leader") if i < 11 else 0.0)
@@ -1655,7 +1750,7 @@ func move_player(i: int, dt: float):
 	var haste := urgency(i)
 	var speed := running_speed(i,sprint,cautious)*haste
 	var calmly := lerpf(.5,1.0,smoothstep(.5,1.0,haste))
-	if i == controlled and Input.is_action_just_pressed("lob") and (possession >= 11 or possession < 0 and last_touch >= 11 and target != controlled):
+	if i == controlled and not breaks.waiting() and not air.fights(i) and Input.is_action_just_pressed("lob") and (possession >= 11 or possession < 0 and last_touch >= 11 and target != controlled):
 		tackles.start_slide(i,true)
 		if tackles.down(i): return
 	if i%11 == 0 and shot_age >= 0 and last_touch/11 != i/11: speed *= (0.48 if veil <= 0 or last_touch != controlled else 0.42) if gamble == 0 else 0.0 # Shuffling across, the dive does the rest.
@@ -1700,6 +1795,10 @@ func move_player(i: int, dt: float):
 
 # Bodies keep apart. Then the challenges for the ball, see tackles.gd.
 func resolve_contacts():
+	part_bodies()
+	tackles.challenge(tick)
+
+func part_bodies() -> void:
 	for i in 22:
 		if stats[i].reds:
 			continue
@@ -1716,8 +1815,8 @@ func resolve_contacts():
 				players[j].position -= shift
 				footwork.bump(i,j,tick)
 	for i in 22:
-		players[i].position = spot(i).clamp(Vector3(-52,0,-33.8), Vector3(52,0,33.8))
-	tackles.challenge(tick)
+		# Not those who fetch the ball from behind the line or walk off for good.
+		if not stats[i].reds and not (breaks.waiting() and i == breaks.taker) and not (throw_in and i == possession and breaks.on): players[i].position = spot(i).clamp(Vector3(-52,0,-33.8), Vector3(52,0,33.8))
 
 # Nobody but the goalkeeper was left between the one brought down and the goal.
 # Inside the area the penalty is enough.
@@ -1823,11 +1922,17 @@ func announce_foul(offender: int, victim: int, what: Dictionary) -> void:
 func place_foul(offender: int, victim: int, what: Dictionary, at: Vector3, lingered := false) -> void:
 	var taker := victim
 	if what.off:
-		players[offender].visible = false
+		if lingered: officials.walk_off(offender)
+		else: players[offender].visible = false
 		if offender == controlled: controlled = nearest(0,at)
 	sliding = -1
 	var attack := forward(taker)
 	var penalty: bool = what.penalty
+	if lingered and breaks.on and not penalty and sets.fits(victim/11,at,false,false) == "":
+		# Far from both goals somebody just takes it.
+		for i in 22: if "event" in players[i] and i != offender and i != victim: players[i].event = ""
+		breaks.begin("Free kick",victim/11,at,nearest(victim/11,at,victim) if what.painful or tackles.floored.has(victim) else victim)
+		return
 	if penalty:
 		at = attack * 41.5
 	for i in 22:
@@ -1998,17 +2103,17 @@ func move_ball(dt: float):
 			flight.x *= -0.15
 		if beyond <= 0:
 			missed = true
-			boundary()
+			out()
 			missed = false
-	elif absf(ball.position.x) > 52.5 or absf(ball.position.z) > 34:
+	elif (absf(ball.position.x) > 52.5 or absf(ball.position.z) > 34) and not (throw_in and possession >= 0):
 		var close := shot_age >= 0 and shot_age < 3.0 and absf(ball.position.z) < 7.0 and ball.position.y < 4.4 and flight.length() > 7
 		if close and absf(ball.position.x) > 52.5 and not (absf(ball.position.z) < 3.66 and ball.position.y < 2.44):
 			beyond = 0.65
 			feature("miss",0.5)
 			moment.emit("miss",last_shot)
 		else:
-			boundary()
-	elif possession < 0 and not sets.duel():
+			out()
+	elif possession < 0 and not sets.duel() and not air.duel():
 		for i in 22:
 			if stats[i].reds:
 				continue
@@ -2074,14 +2179,19 @@ func move_ball(dt: float):
 						spin = 0.0
 						break
 				if i in flagged:
+					audio.cue("whistle")
+					moment.emit("offside",i)
+					if breaks.on:
+						officials.offside(ground())
+						flight *= 0.25
+						breaks.begin("Offside",1-i/11,ground())
+						return
 					var other := nearest(1-i/11,ground())
 					players[other].position = ground()
 					last_touch = -1
 					give(other,ground())
 					delay = 1.0
 					say("Offside")
-					audio.cue("whistle")
-					moment.emit("offside",i)
 				elif strike:
 					var height := ball.position.y
 					give(i,ground())
@@ -2090,7 +2200,8 @@ func move_ball(dt: float):
 					volley = not header
 					# With the back to goal the ball can only go overhead.
 					var turned := facing[i].dot(forward(i)) < -0.1
-					gesture(i,"header" if header else "scissor" if turned and height > .8 else "volley")
+					if header: air._show(i,"header")
+					else: gesture(i,"scissor" if turned and height > .8 else "volley")
 					shoot(i)
 					header = false
 					volley = false
@@ -2134,7 +2245,7 @@ func boundary():
 					stats[previous].assists += 1
 				party = 0.0
 				moment.emit("goal",last_touch)
-				if not (players[last_touch].get("celebration") is int and players[last_touch].celebration >= 3): gesture(last_touch,"celebrate")
+				if not tackles.down(last_touch) and not (players[last_touch].get("celebration") is int and players[last_touch].celebration >= 3): gesture(last_touch,"celebrate")
 			goals = stats[STAR].goals
 			assists = stats[STAR].assists
 			moment.emit("net",-1)
@@ -2151,21 +2262,42 @@ func boundary():
 			label = "Corner"
 	else:
 		p = p.clamp(Vector3(-51,0,-33), Vector3(51,0,33))
-	var i := team * 11 if label == "Goal kick" else nearest(team, p)
-	players[i].position = p
-	facing[i] = -p.normalized()
-	players[i].rotation.y = atan2(-facing[i].x,-facing[i].z)
+	restart_ball(label,team,p,team * 11 if label == "Goal kick" else nearest(team, p),0.85)
+	say(label)
+
+## The ball has left the pitch. Goals count at once, everything else takes its time.
+func out() -> void:
+	var p := ground()
+	var within := absf(p.x) > 52.5 and absf(p.z) < 3.66 and ball.position.y < 2.44 and not missed
+	if within or not breaks.on or last_touch < 0:
+		boundary()
+		return
+	var team := 1-last_touch/11
+	if tackles.recall(): return
+	if absf(p.x) > 52.5:
+		if (1 if p.x > 0 else 0) == team: breaks.begin("Goal kick",team,-forward(team*11)*47)
+		else: breaks.begin("Corner",team,Vector3(signf(p.x)*51,0,signf(p.z)*33))
+	else: breaks.begin("Throw in",team,p.clamp(Vector3(-51,0,-33),Vector3(51,0,33)))
+
+## Play goes on from here. `wait` holds everybody for a moment.
+func restart_ball(label: String, team: int, p: Vector3, i: int, wait := 0.0) -> void:
+	var walked := spot(i).distance_to(p) < 1.6 and wait == 0.0
+	if not walked:
+		players[i].position = p
+		facing[i] = -p.normalized() if label != "Offside" and label != "Free kick" else forward(i)
+		players[i].rotation.y = atan2(-facing[i].x,-facing[i].z)
+		if players[i].is_inside_tree(): players[i].reset_physics_interpolation()
 	velocity[i] = Vector3.ZERO
 	last_touch = -1
 	give(i, p)
-	exempt = true
+	exempt = label != "Offside" and label != "Free kick"
 	if label == "Goal kick": gesture(i,"place")
 	throw_in = label == "Throw in"
+	if throw_in: held = 0.0
 	if label == "Corner":
 		moment.emit("corner",i)
 		if sets.fits(team,p,true) != "": sets.begin("corner",team,Vector3(signf(p.x)*52.1,0,signf(p.z)*33.6))
-	delay = 0.85
-	say(label)
+	delay = wait if wait > 0 else 0.85 if label == "Goal kick" else 0.02
 
 func update_camera(dt: float):
 	rig.update(self,dt)

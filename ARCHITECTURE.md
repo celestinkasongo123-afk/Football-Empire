@@ -384,6 +384,17 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `match.gd::friendly` switches cards off and makes goalkeepers a little more generous.
 - `registrations.gd::shirts()` takes numbers that nobody may wear.
 
+## 0.33.0 officials, high balls, restarts and craft
+
+- `game/officials.gd` (`match.officials`) owns three athletes that are not in `players`, so every loop over 22 stays as it is. `tick()` runs at the start of each step, also while play is stopped. It moves them with `pace.gd`, holds their arms through `athlete.arm_pose` and `arm_weight`, shows cards (`show`, `view` for the camera) and walks players off (`walkers`). `showing()` makes the aftermath of a foul wait, but never without a visible referee and never longer than nine seconds. `stand()` places one of them in scenes. Drills answer `staffed()` with false and have none.
+- `game/restarts.gd` (`match.breaks`) is the time between two bits of play. `match.out()` calls `begin()` with a kind, a side and a place, the taker is moved by `_fetch()`, everybody else by `move_player()`, and `restart_ball()` puts it into play. `boundary()` still judges goals and sets the ball at once, which drills and some tests use. `match.idle()` is true during a goal celebration or a break. `late` holds cautions until play stops.
+- Advantage lives in `tackles.gd`: `_promising()` decides, `pending` waits, `recall()` takes play back, also from `match.out()`.
+- `game/air.gd` (`match.air`) looks where a lofted ball comes down to head height (`at`, `eta`), picks one player of each side (`who`), sends them there through `match.destination()` and lets them jump `HIT` seconds before. `duel()` runs in `move_ball()` before the normal reception. Without an opponent near nothing happens and the ball is taken down. Corners keep `set_pieces.duel()` and use only the jump. `_dive()` is the header along the ground for a low ball, started 0.33 seconds before the ball is there.
+- `world/heading.gd` holds the poses of a jump as key frames, for `header`, `flickon` and `jump` (without the ball).
+- `game/craft.gd` (`match.craft`) is asked by `decide()` before the older rules: first time within the first 0.09 seconds, then return pass, cutback, switch and tricks. `runs` are players who keep going after a pass. It also has `alone()` and `sweep()` for goalkeepers and `next_man()` for the switch button. `match.spread()` adds to the reach of a keeper who has come out.
+- `footwork.weighing` is the held pass button. `receiver()` takes `stretch` from 0 to 1 for the wanted distance, or -1 for the old choice.
+- Camera replays record the officials after the players. The visibility mask uses bits 24 to 26 for them.
+
 ## 0.32.0 movement, tackles and hair
 
 - `game/pace.gd` is the momentum of a player: `step()` changes a velocity for one step (starting, braking, turning, bends), `distance()` says how far somebody gets in a time. `match.gd` moves everybody with it and uses it to meet the ball. `steer_to()` in the match leads a runner to a moving goal.

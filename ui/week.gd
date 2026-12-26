@@ -257,7 +257,7 @@ func _diary(a, c) -> void:
 	if d.is_empty(): return
 	a.panel(94,602,1732,316,Week.weekday(c,told),Week.label(c,told))
 	var rows := []
-	for key in NAMES: if absf(float(d.by.get(key,0.0))) > .04: rows.append([NAMES[key],float(d.by[key]),key])
+	for key in NAMES: if absf(float(d.by.get(key,0.0))) >= .05: rows.append([NAMES[key],float(d.by[key]),key])
 	a.paint(94,660,1732,254,func(s):
 		for i in 2:
 			var words: String = [d.club,d.own][i]
@@ -283,7 +283,7 @@ func _ready(a, c) -> void:
 	var sum := {}
 	for b in Week.diary(c): Week._add(sum,Week.diary(c)[b].by)
 	var rows := []
-	for key in NAMES: if absf(float(sum.get(key,0.0))) > .04: rows.append([NAMES[key],float(sum[key]),key])
+	for key in NAMES: if absf(float(sum.get(key,0.0))) >= .05: rows.append([NAMES[key],float(sum[key]),key])
 	a.paint(94,660,1732,254,func(s):
 		if rows.is_empty(): Style.text(s,"Nothing that would be worth a line.",Rect2(28,60,1676,60),32,SOFT,false,Style.CENTRE)
 		for n in mini(12,rows.size()):

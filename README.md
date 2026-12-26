@@ -1,8 +1,10 @@
-# Football Empire 0.32.0
+# Football Empire 0.33.0
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
 **On the pitch** — Players have weight now, and their steps come from recordings of real people. Tackle when the opponent touches the ball a little too far (Space or Y), slide to stop somebody who is getting away (L or X), and jump up again. Hold Shoot for more power. Press Pass or Shoot before the ball reaches you to play it first time. Skill with a direction is a trick: ahead a step-over or a spin, sideways a roll, back a drag, and at full speed a long touch into the space.
+
+**Referee and high balls** — A referee and two assistants are on the pitch. They show cards, let play go on when it helps the fouled side, and raise the flag. High balls are won in the air: press Shoot, Pass or Lofted pass just as the ball comes down to head it at goal, to a team mate or on for a runner. Hold Pass to find somebody further away. The pale arrow shows who you get with the switch button.
 
 **Youth football** — Start in the academy at 16 or 17 and play the UEFA Youth League, the youth cup of your country and the tournaments of the U18 and U21 national teams, up to the World Cups. Open Youth cups on the career hub. Until you are promoted you only hear from the academy. The first team offers a contract after six matches with 12 merit and 45 trust, or at once if you score or set up a goal in your trial.
 
@@ -30,7 +32,7 @@
 
 **Derbies** — 111 rivalries with their own titles, card displays in the stands and more at stake in your career. Both teams walk out of the tunnel before a match. Press Pass to skip it.
 
-**Goals** — Matches end with three to five goals on average, whatever their length. Settings → Matchday → Goals gives you more or fewer.
+**Goals** — Matches end with about three goals on average, whatever their length. Settings → Matchday → Goals gives you more or fewer.
 
 **Choosing from pictures** — In the player creator click a row to see every choice at once, with your own player on each hairstyle, beard, tattoo, boot and celebration. Point at one to try it on. The small arrows go one step back or forward.
 
@@ -106,7 +108,7 @@ Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in
 |---|---|---|
 | Move and aim | WASD or arrows | Left stick / D-pad |
 | Sprint | Shift | RB |
-| Pass or call | J | A |
+| Pass or call. Hold for somebody further away | J | A |
 | Shoot, longer for more power, or tell the teammate on the ball to shoot (Player Career) | K | B |
 | Cross from wide attacking positions or lofted pass | L | X |
 | Through ball or standing tackle | Space | Y |
@@ -119,9 +121,10 @@ Your team attacks right in Broadcast, Tele, Dynamic and Tactical, and forward in
 | First-time pass or shot | The same button while the ball is still coming | The same button |
 | Trick: step-over or spin ahead, roll to the side, drag back, knock on at full speed | E + direction | RT + left stick |
 | Header or volley on a high incoming pass | Hold K | Hold B |
+| In a headed duel: at goal or away, to a team mate, flick on | K, J, L as the ball comes down | B, A, X |
 | Sliding tackle, also into a pass of the opponent | L | X |
 | Assisted positioning or teammate pressure in Player Career | Hold Q | Hold LB |
-| Switch in team modes | Q | LB |
+| Switch in team modes, with a direction for somebody there. A pale arrow shows who is next | Q | LB |
 | Camera | C | View |
 | Pause | Esc | Start |
 

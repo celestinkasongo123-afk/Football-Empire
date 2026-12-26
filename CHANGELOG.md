@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.33.0
+
+A referee, a game in the air, restarts without a pause, and opponents with ideas.
+
+Referee
+
+- A referee and two assistants are on the pitch, in a colour that neither team wears. The referee follows play from behind and keeps out of the way, the assistants run along the line with the last defender.
+- They show what they decide: an arm for the direction of a free kick, the penalty spot, the flag for throw-ins, goal kicks, corners and offside.
+- Cards are shown. The referee walks up to the player, the camera comes close, and the yellow or red card goes up, for a second yellow card both one after the other. A button skips it.
+- Advantage: if a team mate of the fouled player can go on with the ball, play goes on. If it is lost within three seconds, the free kick is given after all. A yellow card is shown when the ball is dead.
+- Whoever is sent off walks off through the tunnel.
+- The three lead both teams out before the match and stand between them in the line-up. In a shoot-out one stands beside the area and one on the goal line.
+
+In the air
+
+- High balls are fought for. One player of each side goes to where the ball comes down, both jump in time, and height, ability, a run-up and a little luck decide.
+- What follows depends on the place: a long clearance, a nod down to somebody free, a flick for a runner, or a header on goal. Before this, defenders never headed a ball in open play.
+- Your button decides what your header does: Shoot heads at goal or far away, Pass finds a team mate, Lofted pass flicks it on. A press just as the ball comes down makes you win more often. A ring shows where to go.
+- Diving headers at low crosses just out of reach. Yours needs the Shoot button.
+- A new header: bend, take-off with the arms, back arched, forehead to the ball, landing on bent legs. The one who loses the duel jumps as well and is pushed aside. Corners use it too.
+- The figures of a match count headers won.
+
+Play goes on
+
+- Nobody freezes and nobody jumps to another place any more when the ball is out, for offside or for a free kick far from goal. The ball rolls out, somebody jogs over and gets it, for throw-ins it is rolled back, and the others walk to where they are needed. The clock runs on after a second.
+- Opponents keep away from a free kick. Press Pass to take it before they have.
+
+Computer teams
+
+- They play first time, give and go, pull the ball back from the goal line, and switch to the free side of the pitch.
+- Players with good feet take opponents on with step-overs, rolls and drag backs.
+- Goalkeepers come out when somebody is through alone and make themselves big, and collect balls behind the defence when they are there first.
+
+Controls
+
+- Hold Pass for somebody further away, the bar shows how far. A tap finds the nearest one in that direction.
+- Switch player picks somebody who can still stop the attack in place of the nearest one, and a held direction picks somebody there. A pale arrow shows who is next. When they play it high, you get the player who can reach it.
+
+Other changes
+
+- Somebody who scores while lying on the grass gets up before the celebration.
+- Goalkeepers who have come out block more with their body, so a chance alone in front of them needs a good corner or a chip. Goals per match stay at the level of 0.32.0.
+- Fixed: the diary of a week could show a change of +0.0.
+
 ## 0.32.0
 
 A new feel on the pitch, new tackles and new hair.

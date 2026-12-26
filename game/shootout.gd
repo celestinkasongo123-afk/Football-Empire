@@ -70,6 +70,7 @@ func tick(app,dt):
 	time += dt
 	var striker = g.players[taker()]
 	var goalie = g.players[keeper]
+	_attend(g,dt)
 	var run = minf(1,time/CONTACT)
 	striker.position = Vector3(38.0+3.05*run,0,-1.0+1.0*run)
 	striker.animate(3.2 if run<1.0 else 0.0,dt,false)
@@ -108,6 +109,12 @@ func tick(app,dt):
 	else:
 		panel(app)
 
+# The referee beside the area, an assistant on the goal line.
+func _attend(g, dt: float, fresh := false) -> void:
+	g.officials.seen(false)
+	g.officials.stand(0,Vector3(44.6,0,7.2),Vector3(47,0,0),0.0,dt,fresh)
+	g.officials.stand(1,Vector3(52.3,0,-8.6),Vector3(50,0,0),0.0,dt,fresh)
+
 func panel(app):
 	app.clear("shootout")
 	var g = app.game
@@ -125,6 +132,7 @@ func panel(app):
 		p.rotation = Vector3(0,PI/2 if i==keeper else -PI/2,0)
 		p.animate(0,0.016,false)
 	g.ball.position = Vector3(41.5,0.11,0)
+	_attend(g,.016,true)
 	# High and tilted down, so the ball and the taker clear the buttons.
 	g.view.position = Vector3(29.8,2.9,.75)
 	g.view.fov = 32

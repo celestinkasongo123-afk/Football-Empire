@@ -1,11 +1,16 @@
-# Known limitations in 0.32.0
+# Known limitations in 0.33.0
 
+- The referee and the assistants never make a mistake and never change a result. There is no video review.
+- Advantage is judged once, by who is nearest to the ball. The three seconds are the same for every foul.
+- Corners, penalties and free kicks near a goal still cut to their own camera.
+- A header is decided by height, ability, place and time as numbers. The heads of both players are not checked against the ball.
+- The give and go is for players of the computer. In Player Career a team mate plays it back when you call.
+- Holding Pass does not change high balls. They leave at once and are as long as the way to the team mate.
+- The switch button cannot be used in Player Career, where you stay one player.
 - Recorded steps are 30 pictures a second from three people. Very sharp changes of direction and steps backwards at speed are blends of what there is.
 - Bodies keep apart as circles. In a tackle arms and legs of two players can pass through each other, and somebody who falls over a sliding player can lie across them for a moment.
 - A slide is judged along one line in front of the hips, not by the exact shape of the leg.
-- A player who is sent off leaves the pitch when the free kick is set up. They do not walk to the tunnel.
-- There is no advantage rule. Every foul stops play.
-- Power, first-time play and tricks belong to the player you control. Players of the computer use only the spin.
+- Shots with power belong to the player you control.
 - The long hair of the close-up model is cut to the same shape as in the match, so single strands can show at the neck.
 - Vibration has not been tried on a real controller.
 - A farewell needs an announced last season. Careers that go straight into management have none.

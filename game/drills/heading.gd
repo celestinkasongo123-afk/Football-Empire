@@ -4,7 +4,7 @@ extends "res://game/drills/finishing.gd"
 const WINGS := [-1,1,-1,1,1,-1,1,-1]
 const SPOTS := [[41,2],[41,-2],[39,3],[42,-3],[41,1],[41,-1],[39,-3],[40,3]]
 const MARKER := 14
-var air := false
+var aloft := false
 var heads := 0
 
 func _init():
@@ -43,11 +43,11 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 func high() -> bool: return true
 
 func count_shot(i: int, range_m: float, chance: float, how: String) -> void:
-	air = i == STAR and (header or volley)
+	aloft = i == STAR and (header or volley)
 	heads += int(i == STAR and header)
 	super(i,range_m,chance,how)
 
-func _score(inside: bool) -> float: return (10 if air else 3)+(5 if inside else 0)
+func _score(inside: bool) -> float: return (10 if aloft else 3)+(5 if inside else 0)
 
 func _title(inside: bool) -> String: return ("Header" if shot_kind == "header" else "Volley" if air else "Goal, but along the grass")+(", lit corner" if inside else "")
 

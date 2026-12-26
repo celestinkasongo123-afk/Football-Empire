@@ -19,7 +19,7 @@ const TACTICS = ["Contain","Balanced","Attack"]
 const GUIDE = [
 	["Move and aim","W A S D   /   Arrows","Left stick"],
 	["Sprint","Shift","RB"],
-	["Pass or request","J","A"],
+	["Pass, held for far / request","J","A"],
 	["Driven pass","Shift + J","RB + A"],
 	["Through ball / tackle","Space","Y"],
 	["Cross or loft / slide tackle","L","X"],
@@ -450,6 +450,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		match_ids[0] = fixture.home_id
 		home_name = fixture.country
 		rival = fixture.opponent
+	if is_instance_valid(game): game.queue_free()
 	if drill:
 		var played = preload("res://career/drills.gd").GAMES
 		game = played[drill_kind].new() if played.has(drill_kind) else preload("res://game/crossing_drill.gd").new() if drill_kind=="crossing" else preload("res://game/set_piece_drill.gd").new()
@@ -1130,7 +1131,7 @@ func show_chance(delta) -> bool:
 	since_replay += delta
 	if reel.is_empty(): return false
 	reel_age += delta
-	if reel.kind!="goal" and not (game.delay>0 or game.keeper_holds()):
+	if reel.kind!="goal" and not (game.idle() or game.keeper_holds()):
 		if reel_age>12: reel = {}
 		return false
 	var shown = reel

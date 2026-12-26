@@ -204,7 +204,7 @@ func fouls():
 	assert(is_equal_approx(g.minute,minute) or g.minute-minute < .3)
 	assert(g.lost_seconds > lost+.8,"The clock gives it back")
 	var at: Vector3 = g.tackles.scene.at
-	play(240,func(): return not g.tackles.stopped())
+	play(700,func(): return not g.tackles.stopped() and not g.breaks.waiting())
 	assert(not g.tackles.stopped() and g.possession/11 == 1 and g.ground().distance_to(at) < 1.5,"Then the free kick is set up")
 	assert(g.tackles.floored.is_empty() and g.tackles.going.is_empty())
 	# A button cuts it short.
@@ -226,8 +226,11 @@ func fouls():
 	g.foul(RED)
 	play(30)
 	assert(g.stats[RED].reds == 1 and g.players[RED].visible and g.tackles.scene.angry.size() <= 2)
-	play(400,func(): return not g.tackles.stopped())
-	assert(not g.players[RED].visible)
+	assert(g.officials.showing() and g.officials.show.colours == ["yellow","red"])
+	play(700,func(): return not g.tackles.stopped())
+	assert(g.officials.walkers.has(RED) and not g.officials.showing(),"Off they go, on foot")
+	play(2400,func(): return not g.players[RED].visible)
+	assert(not g.players[RED].visible and g.officials.walkers.is_empty())
 	# A friendly shows no cards, and a drill places the ball at once.
 	fresh()
 	g.award_foul(RED)

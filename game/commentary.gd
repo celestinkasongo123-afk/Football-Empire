@@ -701,7 +701,7 @@ func _full() -> void:
 # Names as the ball moves, and small talk when little happens.
 func _watch(dt: float) -> void:
 	var i: int = game.possession
-	if game.delay > 0: return
+	if game.idle(): return
 	var minute: float = game.minute
 	if game.second_half:
 		for row in [["quarter",75.0],["ten",80.0],["five",85.0]]:

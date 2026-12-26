@@ -260,6 +260,12 @@ Voices of 0.17.0, replaced in 0.18.0:
 - Formats follow the public rules of the competitions as far as the calendar of a career allows. Shirts and flags of 83 more countries are simple designs in the national colours made for this game. Names of stadiums of host countries are general knowledge.
 - Squads use the young players that were imported before (see 0.17.0) and invented ones. All youth results, call-ups and prizes are simulation.
 
+## 0.33.0 officials and headers
+
+- The officials are generated players in plain shirts without crest, maker or sponsor. They have no names and are no real people.
+- The jump of a header, the signals with the arms, the cards and the flags are made in code. The standing nod is a clip of the Mixamo pack named under 0.15.0.
+- No new pictures, sounds or recordings.
+
 ## 0.32.0 movement and hair
 
 - Running, starting, stopping, turning, side steps, jumps, stumbles, two of the standing tackles and the relaxed way of standing come from motion capture of the Advanced Computing Center for the Arts and Design (ACCAD), The Ohio State University, Open Motion Project, sets Female1, Male1 and Male2, https://accad.osu.edu/research/motion-lab/mocap-system-and-data, licence Creative Commons Attribution 3.0 Unported. The recordings were cut, turned onto the skeleton of this game, mirrored, played at other speeds and reduced to joint tables by `tools/bake_matching.py` and `tools/bake_motion.py`. The notice is in `licenses/ACCAD-MOTION.txt` and in every download.
