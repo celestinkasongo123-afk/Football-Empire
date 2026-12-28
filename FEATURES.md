@@ -1,4 +1,8 @@
-# Football Empire 0.40.0
+# Football Empire 0.41.0
+
+- In the editor, portraits and close match shots, outfield players have separate knuckle, middle and end joints on each finger and a thumb that folds over the fist. A raised index signals for a pass. Pointing poses use the same movement.
+- Blinks have their own timing. Eyelids narrow with effort and expression. The iris, pupil and corneal reflection move separately, and the head and limbs share a seamless skin texture.
+- Breathing, arm reach and torso rotation move the shirt. The shorts gather separately on the lifting thigh. Replays interpolate grip, pointing, toe roll, expressions, gaze and fabric motion with the recorded poses.
 
 - The shared body mesh changes shoulder breadth, chest depth, waist taper, thighs and calves across five builds. Match kits follow the same contours. The editor has a more relaxed stance with extra room for the hands.
 - Portraits, the editor and close match views refine curved edges across the head, limbs and kit. Medium and High switch back to the light geometry at distance. Low keeps the light match model.

@@ -1,7 +1,10 @@
-# Known limitations in 0.40.0
+# Known limitations in 0.41.0
+
+- Finger articulation applies to close bare hands. Goalkeeper gloves and distant players use grouped fingers. Hand poses approximate the contact with a ball or trophy. Fingers can still overlap on tight grips.
+- Fabric deformation follows the pose without a collision solver. Very high kicks and extreme shoulder poses can still expose seams or clipping. Changes in camera distance can reveal the switch between detailed and simpler hands.
 
 - Detailed meshes are generated on first use. A cold cache may briefly slow the first portrait, editor change or close shot. No target hardware frame rate measurement is available.
-- The rig still uses shared finger joints and hair cards. Extreme joint angles may expose clipping around clothing. Head turns can expose a hard edge at the neckline. The extra surface detail does not replace the skeleton or the underlying textures.
+- The rig still uses hair cards. Head turns can expose a hard edge at the neckline.
 
 - The six individual sculpts use hand-tuned approximations. Hair cards, the neck and cheek contours can still look angular in profile. Changing to another base head in the creator replaces the individual sculpt with that head's proportions.
 - The rendered kit check covers one striped design at two angles on Mesa. Other hardware and every seasonal design have yet to be checked.

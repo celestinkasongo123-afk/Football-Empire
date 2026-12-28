@@ -29,10 +29,13 @@ static func glide(now: Vector3, goal: Vector3, speed: Vector3, rate: float, dt: 
 	var fade := exp(-rate*dt)
 	return [goal+(gap+pull)*fade,(speed-pull*rate)*fade]
 
-# Live play only records the animated transforms. AI, clock, scores, input,
+# Live play records animated transforms and secondary motion. AI, clock, scores, input,
 # animation timers and RNG stay untouched while the caller pauses the match.
 var _parts: Array[Node3D] = []
 var _frames: Array[Array] = []
+var _details: Array[PackedVector4Array] = []
+var _live_details := PackedVector4Array()
+var _reel_details: Array = []
 var _visibility := PackedInt32Array()
 var _live_mask := 0
 var _head := 0
@@ -229,6 +232,21 @@ func _pose() -> Array[Transform3D]:
 		pose[i] = _parts[i].transform
 	return pose
 
+# Three small vectors per figure keep the full finger rig out of the buffer.
+# As with the transforms, a stored clip keeps references to immutable samples.
+func _detail_pose(game) -> PackedVector4Array:
+	var frame := PackedVector4Array()
+	for athlete in game.players+game.officials.people:
+		athlete.record_detail(frame)
+	return frame
+
+func _show_detail(game, a: PackedVector4Array, b: PackedVector4Array, blend: float) -> void:
+	var offset := 0
+	for athlete in game.players+game.officials.people:
+		athlete.show_detail(a[offset].lerp(b[offset],blend),a[offset+1].lerp(b[offset+1],blend),
+			a[offset+2].lerp(b[offset+2],blend))
+		offset += 3
+
 func _visible_mask(game) -> int:
 	var mask := 0
 	for i in game.players.size():
@@ -255,6 +273,7 @@ func _record(game) -> void:
 	if "turned" in game and game.turned != _turned:
 		_turned = game.turned
 		_frames.clear()
+		_details.clear()
 		_visibility.clear()
 		_head = 0
 	# Rebuilding a shirt/rig for a substitution invalidates prior joint IDs.
@@ -265,13 +284,16 @@ func _record(game) -> void:
 			_pivots(player)
 		if "strings" in game.get_child(0): _parts.append_array(game.get_child(0).strings)
 		_frames.clear()
+		_details.clear()
 		_visibility.clear()
 		_head = 0
 	if _frames.size() < WINDOW:
 		_frames.append(_pose())
+		_details.append(_detail_pose(game))
 		_visibility.append(_visible_mask(game))
 	else:
 		_frames[_head] = _pose()
+		_details[_head] = _detail_pose(game)
 		_visibility[_head] = _visible_mask(game)
 		_head = (_head + 1) % WINDOW
 
@@ -280,10 +302,11 @@ func _record(game) -> void:
 func clip(seconds: float) -> Dictionary:
 	if not _valid() or _frames.size() < 2: return {}
 	var count := mini(_frames.size(), roundi(seconds * SAMPLE_RATE) + 1)
-	var out := {"frames": [], "mask": PackedInt32Array(), "parts": _parts, "turned": _turned}
+	var out := {"frames": [], "details": [], "mask": PackedInt32Array(), "parts": _parts, "turned": _turned}
 	for i in count:
 		var at := (_head + _frames.size() - count + i) % _frames.size()
 		out.frames.append(_frames[at])
+		out.details.append(_details[at])
 		out.mask.append(_visibility[at])
 	return out
 
@@ -298,6 +321,7 @@ func start_replay(game, reel := {}, passes := []) -> bool:
 	if reel.is_empty(): reel = clip(99.0)
 	elif not playable(reel): return false
 	_reel = reel.frames
+	_reel_details = reel.details
 	_reel_mask = reel.mask
 	_passes = passes.duplicate() if passes.size() else [[0, 0, _reel.size() - 1, 0.0]]
 	_pass = 0
@@ -307,6 +331,7 @@ func start_replay(game, reel := {}, passes := []) -> bool:
 		_live_turned = game.turned
 		_turn(game,reel.get("turned",game.turned))
 	_live = _pose()
+	_live_details = _detail_pose(game)
 	_live_mask = _visible_mask(game)
 	_live_view = game.view.transform
 	_live_fov = game.view.fov
@@ -358,8 +383,7 @@ func playback(game, delta: float) -> bool:
 		var a: Transform3D = before[j]
 		var b: Transform3D = after[j]
 		_parts[j].transform = a if a.origin.distance_squared_to(b.origin) > 9 else a.interpolate_with(b, blend)
-	for player in game.players+game.officials.people:
-		player.follow()
+	_show_detail(game,_reel_details[i],_reel_details[mini(i+1,last)],blend)
 	_replay_view(game)
 	return _elapsed < last or _pass < _passes.size() - 1
 
@@ -420,8 +444,7 @@ func stop_replay(game) -> void:
 		return
 	for i in _parts.size():
 		_parts[i].transform = _live[i]
-	for player in game.players+game.officials.people:
-		player.follow()
+	_show_detail(game,_live_details,_live_details,0.)
 	_apply_mask(game, _live_mask)
 	if "turned" in game: _turn(game,_live_turned)
 	game.view.transform = _live_view
@@ -429,5 +452,7 @@ func stop_replay(game) -> void:
 	game.cursor.visible = _live_cursor
 	game.camera_name = _live_mode
 	_live.clear()
+	_live_details.clear()
+	_reel_details = []
 	_reel = []
 	_reel_mask = PackedInt32Array()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.41.0
+
+- Added 24 finger joints to close bare hands, adjusted thumb motion and animated the pass signal, posed photos and trophy gestures. Preserved the original glove bindings.
+- Made shirt and shorts movement follow each player's pose and breathing. Removed black speckles from the sock cuffs.
+- Replaced the repeated face atlas on the skin with seamless grain. Improved iris shading, close gaze and blink timing across player models.
+- Replays now sample and restore secondary movement and expressions. Added pose, hand, replay interpolation and rendered cuff checks. No roster or save format changes.
+
 ## 0.40.0
 
 - Reshaped all five player builds and refined curved surfaces on close heads, limbs and playing kits. Added variation for generated faces and builds while retaining explicit editor settings.

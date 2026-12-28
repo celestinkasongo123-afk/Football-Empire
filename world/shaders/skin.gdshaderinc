@@ -1,4 +1,5 @@
 // Shared skin response: light wraps softly and bleeds red at the terminator.
+uniform sampler2D skin_grain : repeat_enable, filter_linear_mipmap;
 uniform float field_bounce = 0.;
 uniform float sweat : hint_range(0., 1.) = .35;
 varying float oil;

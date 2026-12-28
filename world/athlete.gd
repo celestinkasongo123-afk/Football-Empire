@@ -4,6 +4,7 @@ extends Node3D
 # Visual scale and stunt offsets never affect match heading or collision tests.
 # Sixteen plain pivots are posed by gait and action code. The remaining bones
 # (spine, neck, clavicles, hands and toes) are derived from them every frame.
+const Hands := preload("res://world/hand_rig.gd")
 const Contours := preload("res://world/body_contours.gd")
 const Look := preload("res://world/athlete_look.gd")
 const Kits := preload("res://game/kits.gd")
@@ -143,13 +144,15 @@ func _blink_clip() -> void:
 		var track := clip.add_track(Animation.TYPE_BLEND_SHAPE)
 		clip.track_set_path(track,"Face:Blink")
 		for time in [0.0,2.61,2.68,2.78,6.78,6.85,6.97,8.6]:
-			clip.blend_shape_track_insert_key(track,time,1.0 if time in [2.68,6.85] else 0.0)
+			clip.blend_shape_track_insert_key(track,time,1.0 if time in [2.68,6.85] else .055)
 		eye_library = AnimationLibrary.new()
 		eye_library.add_animation("blink",clip)
 	var animation := AnimationPlayer.new()
 	body.add_child(animation)
 	animation.add_animation_library("",eye_library)
 	animation.play("blink")
+	# A still photo may use the very first frame. Start between blinks.
+	animation.seek(fposmod(own_clock,1.75),true)
 
 func _expression(delta: float, run: float) -> void:
 	# x: pleasure, y: effort, plus how far the mouth opens.
@@ -193,9 +196,11 @@ func _expression(delta: float, run: float) -> void:
 			(beard.material_override as ShaderMaterial).set_shader_parameter("mood",now)
 	if not cinematic:
 		# Quick closure and a slower return, independent of sprint cadence.
-		var t := fposmod(own_clock+phase,4.8)
+		var t := fposmod(own_clock,8.6)
 		var blink := smoothstep(2.4,2.47,t)*(1.0-smoothstep(2.49,2.62,t))
-		face.set_blend_shape_value(0,blink)
+		blink += smoothstep(6.70,6.77,t)*(1.0-smoothstep(6.79,6.94,t))
+		var squint := .05+.12*maxf(0.,mood.y)+.08*maxf(0.,mood.x)+.11*maxf(0.,eye_target.y)
+		face.set_blend_shape_value(0,lerpf(squint,1.,blink))
 
 func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1,
 		profile: Dictionary = {}, is_keeper: bool = number == 1) -> void:
@@ -215,6 +220,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	turn = 0.0
 	lean = 0.0
 	fist = .3
+	pointing = 0.
 	watch = 1.0
 	grab_weight = 0.0
 	reach_height = .6
@@ -393,6 +399,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		if not cinematic: fold.visibility_range_end = 30.0
 		torso.add_child(fold)
 	if cinematic:
+		if not keeper: Hands.fit(body,limb_surface)
 		_blink_clip()
 	animate(0,0,false)
 
@@ -429,13 +436,19 @@ func frame_detail(camera: Camera3D) -> void:
 			extent = 2.0*camera.global_position.distance_to(head.global_position)*tan(deg_to_rad(camera.fov)*.5)
 		near = extent < (5.0 if close_up else 3.7) and camera.is_position_in_frustum(head.global_position)
 	if near==close_up: return
-	if not near:
-		eye_target = Vector2.ZERO
-		face.material_override.set_shader_parameter("glance",eye_target)
+	face.material_override.set_shader_parameter("glance",eye_target if near else Vector2.ZERO)
 	close_up = near
 	if worn_build>=0:
 		outfit.mesh = Contours.mesh(Look.mesh("kit"),true,worn_build,near)
 		limb_surface.mesh = Contours.mesh(Look.mesh("limbs"),false,worn_build,near)
+	if not keeper:
+		if worn_build<0: limb_surface.mesh = Look.mesh("limbs")
+		if near:
+			Hands.fit(body,limb_surface)
+		else:
+			limb_surface.skin = Look.binds()
+		# Restore the matching thumb on the frame the camera changes.
+		follow()
 	if near and close_head.is_empty(): close_head = _make_head(true)
 	var chosen := close_head if near else base_head
 	hair.hide()
@@ -635,7 +648,9 @@ var turn := 0.0
 var lean := 0.0
 var breath_clock := 0.0
 var fist := .3
+var pointing := 0.
 var flutter := 0.0
+var cloth_phase := 0.0
 var shout := 0.0
 var roll := [0.0,0.0]
 
@@ -787,6 +802,7 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 		if natural < .998: _solved(run,stride,cadence)
 		if natural > .002: _recorded(natural,stride,run,gait,off,delta)
 	_carry(delta)
+	pointing = 0.
 	fist = lerpf(fist,.16 if keeper else clampf(.34+.42*grip+.22*run,0,.92),1-exp(-6*delta))
 	if event != "":
 		# Someone who has to run again gets up faster.
@@ -1291,14 +1307,22 @@ func _look_around(delta: float) -> void:
 	else: goal = .16*sin(breath_clock*.5)*(1-smoothstep(.1,1.5,gait_speed))
 	# Eyes acquire the target before the head catches up. Only the close
 	# lens needs a material update. Far models keep the same animation clock.
-	if close_up:
+	if cinematic:
+		# Brief eye movements at rest. The player editor can turn the model
+		# without moving the pupils to the far edge of the lids.
+		var pause := fposmod(own_clock,5.7)
+		var aside := smoothstep(.9,1.,pause)*(1.-smoothstep(1.51,1.66,pause))
+		var glance := Vector2(.19*aside-.10*sin(own_clock*.81),.045*sin(own_clock*1.55)+.06*aside)
+		eye_target = eye_target.lerp(glance,1.-exp(-19.*delta))
+		face.material_override.set_shader_parameter("glance",eye_target)
+	else:
 		var down := 0.0
 		if gaze.is_finite():
 			var relative := gaze-head.global_position
 			down = clampf(-relative.y/maxf(1.0,Vector2(relative.x,relative.z).length()),-.34,.32)
 		var aim := Vector2(clampf((goal-head_turn)*1.45+.12*goal,-.46,.46),down)
 		eye_target = eye_target.lerp(aim,1.0-exp(-26.0*delta))
-		face.material_override.set_shader_parameter("glance",eye_target)
+		if close_up: face.material_override.set_shader_parameter("glance",eye_target)
 	head_turn = lerpf(head_turn,goal,1-exp(-6*delta))
 
 # Arms close around a ball that a goalkeeper has caught.
@@ -1532,6 +1556,7 @@ func _overlay(t: float) -> void:
 			_toward(shoulders[1],Vector3(2.55+.20*sin(TAU*t*3),0,.22),w)
 			_toward(elbows[1],Vector3(.30+.25*sin(TAU*t*3),0,0),w)
 			head.rotation.x += .10*w
+			pointing = w
 			fist = lerpf(fist,-.05,w)
 		"argue","disappointed","relief":
 			var downcast := event == "disappointed"
@@ -1633,11 +1658,40 @@ func _trail_hair(delta: float) -> void:
 	for node: MeshInstance3D in strands: (node.material_override as ShaderMaterial).set_shader_parameter("sway",here)
 
 func _finish(run: float) -> void:
+	flutter = clampf(run*1.1+(.5 if event != "" else 0.0),0,1)
+	cloth_phase = breath_clock
 	follow()
-	var wind := snappedf(clampf(run*1.1+(.5 if event != "" else 0.0),0,1),.1)
-	if wind != flutter:
-		flutter = wind
-		(outfit.material_override as ShaderMaterial).set_shader_parameter("flutter",wind)
+
+# Store the visible result. Replaying it never advances gesture, face or breathing timers.
+func record_detail(frame: PackedVector4Array) -> void:
+	frame.append(Vector4(fist,pointing,roll[0],roll[1]))
+	frame.append(Vector4(face.get_blend_shape_value(0),face.get_blend_shape_value(1),
+		face.get_blend_shape_value(2),face.get_blend_shape_value(3)))
+	frame.append(Vector4(eye_target.x,eye_target.y,flutter,cloth_phase))
+
+func show_detail(hands_feet: Vector4, expression: Vector4, gaze_cloth: Vector4) -> void:
+	fist = hands_feet.x
+	pointing = hands_feet.y
+	roll[0] = hands_feet.z
+	roll[1] = hands_feet.w
+	for i in 4: face.set_blend_shape_value(i,expression[i])
+	whiskers = Vector3(expression.y,expression.z,expression.w)
+	if beard: beard.material_override.set_shader_parameter("mood",whiskers)
+	eye_target = Vector2(gaze_cloth.x,gaze_cloth.y)
+	if close_up: face.material_override.set_shader_parameter("glance",eye_target)
+	flutter = gaze_cloth.z
+	cloth_phase = gaze_cloth.w
+	follow()
+
+func _tailor(chest: Basis) -> void:
+	# Gather the shorts independently on the rising thigh, pull on the
+	# side of the shirt under a raised arm, open the ribs on the inhale.
+	var pull := Vector4(thighs[0].basis.y.z,thighs[1].basis.y.z,
+		1.-shoulders[0].basis.y.y,1.-shoulders[1].basis.y.y)
+	var motion := Vector4(chest.x.z,chest.x.y,cloth_phase,flutter)
+	var fabric := outfit.material_override as ShaderMaterial
+	fabric.set_shader_parameter("pull",pull)
+	fabric.set_shader_parameter("motion",motion)
 
 # Secondary joints follow from the posed pivots, then everything is skinned.
 # Replays restore the pivots themselves and call this to move the body.
@@ -1649,6 +1703,7 @@ func follow() -> void:
 	body.set_bone_pose(3,Transform3D(neck,THROAT))
 	# The lower back bends half as far as the chest.
 	var chest := torso.basis.orthonormalized()
+	if worn_build>=0: _tailor(chest)
 	body.set_bone_pose(1,Transform3D(Basis.IDENTITY.slerp(chest,.42),torso.position))
 	for i in 2:
 		var side := i*2-1
@@ -1670,6 +1725,7 @@ func follow() -> void:
 		_pose(first+6,Vector3(-.42*fist,0,0))
 		# Toes stay flat while the heel rolls off the ground.
 		_pose(19+i*4+3,Vector3(roll[i]*.55,0,0))
+	if (cinematic or close_up) and not keeper: Hands.pose(body,fist,pointing)
 	for index in pivots.size():
 		body.set_bone_pose(drives[index],pivots[index].transform)
 

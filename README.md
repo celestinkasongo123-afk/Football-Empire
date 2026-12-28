@@ -1,4 +1,6 @@
-# Football Empire 0.40.0
+# Football Empire 0.41.0
+
+**New in 0.41.0** — Watch an outfield player call for a pass, then replay it up close. Fingers open and close independently, eyes follow the play and the kit moves with each stride. For close match detail choose **Settings → Graphics → Player detail → Medium or High**. The editor also shows the new skin and eyes. Existing saves keep their player settings.
 
 **New in 0.40.0** — The shared player model has five reshaped builds and smoother close-up faces, limbs and kit surfaces. Try Edit your player → Body → Build, rotate the model, then check the same player in a close replay. Saved sliders and selected builds take priority.
 

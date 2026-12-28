@@ -310,3 +310,7 @@ The landmark positions, shape recipes, motion and material changes are original 
 ## 0.40.0 shared player models
 
 The surface refinement, contours, generated slider distributions and rig changes use the existing character meshes, materials and bone data. No external models, photographs, roster entries or club art were added.
+
+## 0.41.0 player movement and surfaces
+
+The joint placements, skin weights, shader adjustments and generated pore texture are original work for the shared player model. They use the existing limb meshes and face maps. No new player data, photos, external textures, animations or licensed assets were added.

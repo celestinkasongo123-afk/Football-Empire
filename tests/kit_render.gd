@@ -38,4 +38,30 @@ func run():
 			printerr("Missing kit pattern or chest number")
 			quit(1)
 			return
+	# The folded cuff used to sample the baked fabric at an invalid UV
+	# and show black flecks. Aim at the shin so the test follows the pose.
+	portraits._pose({"id":11,"position":"ST","look":5,"skin":1,"shade":4,"shot":"head"},
+		{"shirt":Color("af1022"),"trim":Color.WHITE,"shorts":Color("141722"),"pattern":"rails"})
+	var model = portraits.model
+	model.rotation.y = 0.
+	model.follow()
+	var shin: Transform3D = model.body.global_transform*model.body.get_bone_global_pose(24)
+	var aim := shin*Vector3(0,-.135,0)
+	portraits.camera.position = aim+Vector3(0,.04,-1.)
+	portraits.camera.look_at(aim)
+	portraits.camera.fov = 18.
+	await RenderingServer.frame_post_draw
+	var close := portraits.stage.get_texture().get_image()
+	var bright := 0
+	var black := 0
+	for y in range(154,176):
+		for x in range(155,232):
+			var value := close.get_pixel(x,y).get_luminance()
+			if value>.55: bright += 1
+			if value<.20: black += 1
+	print("White cuff pixels ",bright," dark pixels ",black)
+	if bright<1200 or black>10:
+		printerr("Missing or speckled sock cuff")
+		quit(1)
+		return
 	quit()

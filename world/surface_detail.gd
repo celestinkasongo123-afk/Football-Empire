@@ -29,6 +29,7 @@ func _build(kind: String, source: Array) -> void:
 			if mid.has(key): continue
 			# Leave eye, mouth interior and tiny expression loops intact.
 			var threshold := .018 if kind == "limbs" else .035
+			if kind == "limbs" and maxf(absf(pos[a].x),absf(pos[b].x))>.51: threshold = .007
 			if kind == "face":
 				if maxf(uv[a].x,uv[b].x) > .715: continue
 				threshold = .0045 if pos[a].z < -.124 and pos[b].z < -.124 else .010

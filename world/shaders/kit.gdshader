@@ -63,7 +63,10 @@ uniform vec4 badge;
 uniform vec4 emblem;
 uniform vec4 maker;
 uniform vec2 sponsor_size = vec2(.25, .05);
-uniform float flutter = 0.;
+// Flexion at each thigh and reach of each arm, from the animated skeleton.
+uniform vec4 pull = vec4(0.);
+// Chest twist, lateral bend, respiratory phase and airflow, sampled by replays.
+uniform vec4 motion = vec4(0.);
 uniform float dirt = 0.;
 varying vec3 bare;
 varying float sheen;
@@ -315,6 +318,11 @@ float sublimation(vec2 p) {
 
 // Oblique tension folds from the waist and across the front of each
 // thigh. UV2 is in tailoring metres and follows the player through a stride.
+vec2 tension(float x) {
+	float right = smoothstep(-.055, .055, x);
+	return vec2(mix(pull.x, pull.y, right), mix(pull.z, pull.w, right));
+}
+
 vec2 gather(vec2 p, bool shirt_panel) {
 	float x = abs(p.x);
 	float side = smoothstep(.025,.13,x);
@@ -322,7 +330,12 @@ vec2 gather(vec2 p, bool shirt_panel) {
 	float zone = shirt_panel ? smoothstep(.91,.98,p.y) * (1. - smoothstep(1.02,1.25,p.y))
 	                         : smoothstep(.69,.75,p.y) * (1. - smoothstep(.78,.91,p.y));
 	float phase = y * (shirt_panel ? 86. : 113.) + 1.3 * sin(x * 24. + y * 12.) + p.x * 6.;
-	return vec2(sin(phase),cos(phase)) * zone * (.32 + .68 * side);
+	vec2 load = tension(p.x);
+	// Diagonal folds move with the twist and fall flatter on the long side.
+	float stretch = clamp(.52 * load.y + 2.3 * p.x * motion.y, -.35, 1.);
+	phase += shirt_panel ? 23. * motion.x * p.x - 2.4 * stretch : 1.9 * load.x;
+	float depth = shirt_panel ? 1. - .65 * stretch : .85 + .67 * abs(load.x);
+	return vec2(sin(phase),cos(phase)) * zone * (.32 + .68 * side) * depth;
 }
 
 void vertex() {
@@ -339,16 +352,27 @@ void vertex() {
 		float drape = sin(turn * 7. + UV2.y * 9.) * .6 + sin(turn * 13. - UV2.y * 5. + 1.7) * .4;
 		VERTEX += aside * hang * (.0150 + waist_ease + .0075 * drape * smoothstep(1.24, .96, UV2.y));
 		VERTEX += aside * .0038 * gather(UV2,true).x;
+		float lift = tension(UV2.x).y * smoothstep(.012, .158, abs(UV2.x));
+		float ribs = smoothstep(1.03, 1.29, UV2.y) * (1. - smoothstep(1.31, 1.46, UV2.y));
+		float inhale = .5 + .5 * sin(motion.z);
+		VERTEX += aside * ribs * inhale * (.004 + .003 * motion.w);
+		VERTEX.y += .013 * lift * (1. - smoothstep(1.02, 1.36, UV2.y));
+		VERTEX.y += .0025 * inhale * ribs;
 	} else if (part_of == 1) {
 		// Shorts end wide around the thigh.
 		float middle = sign(VERTEX.x) * .10;
 		vec3 aside = normalize(vec3(VERTEX.x - middle, 0., VERTEX.z + .0001));
 		VERTEX += aside * smoothstep(.90, .72, UV2.y) * .0060;
 		VERTEX += aside * .0026 * gather(UV2,false).x;
+		float bend = tension(UV2.x).x;
+		float hem = (1. - smoothstep(.635, .84, UV2.y)) * smoothstep(.012, .075, abs(UV2.x));
+		// Draw up the leading edge without tightening the opening on the thigh.
+		VERTEX.y += hem * (.009 * abs(bend) - .007 * bend * aside.z);
+		VERTEX += aside * hem * abs(bend) * .003;
 	}
-	float loose = COLOR.g * flutter;
+	float loose = COLOR.g * motion.w;
 	if (loose > .001) {
-		float wave = sin(VERTEX.y * 23. + VERTEX.x * 9. - TIME * 17.) + .6 * sin(VERTEX.x * 31. + VERTEX.z * 14. + TIME * 23.);
+		float wave = sin(VERTEX.y * 23. + VERTEX.x * 9. - motion.z * 3.4) + .6 * sin(VERTEX.x * 31. + VERTEX.z * 14. + motion.z * 4.6);
 		// Cloth and its turned-in lining face opposite ways, so both move along a
 		// shared direction. Following the normal let the lining swing into view.
 		int piece = int(round(COLOR.r * 50.)) / 5;
@@ -366,7 +390,7 @@ void fragment() {
 	int panel_id = packed - part * 5;
 	float seam = (state.b - .5) * .2;
 	vec2 p = UV2;
-	vec4 folds = texture(bake, UV);
+	vec4 folds = part == 4 ? vec4(.5,.5,1.,0.) : texture(bake, UV);
 	bool body_panel = panel_id > 2;
 	bool front = panel_id == 4;
 	vec3 colour = shirt;
@@ -579,6 +603,13 @@ void fragment() {
 	float loose_amount = (part <= 1 ? .42 + .38 * state.g : .10) * fine * 2.;
 	slope += crumple.xy * loose_amount * .44 + (small.rg * 2. - 1.) * loose_amount * .30;
 	vec3 n = normalize(NORMAL * sqrt(max(.06, 1. - min(dot(slope, slope), .94))) + TANGENT * slope.x + BINORMAL * slope.y);
+	// The rolled cuff has no usable tangent UVs for the normal map.
+	// Shade its knitted ribs in tailoring space.
+	if (part == 4) {
+		n = normalize(NORMAL);
+		float ribs = p.x * 92.;
+		colour *= 1. - .065 * (1. - smoothstep(.20, .50, fwidth(ribs))) * (.5 + .5 * cos(ribs * TAU));
+	}
 	bare = FRONT_FACING ? NORMAL : -NORMAL;
 	if (!FRONT_FACING) {
 		n = -n;

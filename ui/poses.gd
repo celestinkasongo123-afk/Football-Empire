@@ -47,6 +47,7 @@ static func strike(p, pose: String, scene: Node3D, rng: RandomNumberGenerator, m
 			p._aim(1,Vector3(.10,.22,-.11),Vector3(.03,.26,-.05),1.0)
 			p.head.rotation.x += .16
 			p.fist = .8
+			p.pointing = 1.
 			grin = .8
 			open = .12
 		"fold":
@@ -163,6 +164,7 @@ static func prize(p, cup: Node3D, style := "show", from := "show", share := 1.0)
 	if style == "kiss" or style == "face": p.head.rotation = p.head.rotation.lerp(Vector3(-.10 if style == "kiss" else .02,-.42 if style == "kiss" else -.16,.10),k)
 	elif style == "point": p.head.rotation = p.head.rotation.lerp(Vector3(.0,.10,0),k)
 	p.fist = .42
+	p.pointing = lerpf(float(from=="point"),float(style=="point"),k)
 	if style == "point": p.fist = lerpf(.42,.62,k)
 	p._finish(0.0)
 	var one := hand(p,1)

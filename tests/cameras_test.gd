@@ -66,6 +66,12 @@ func run():
 	for tick in range(1, 421):
 		player.position.x = tick * 0.05
 		player.animate(3, 1.0 / 60, false)
+		player.fist = tick/500.
+		player.pointing = 1.-player.fist
+		player.roll[0] = tick/600.
+		player.face.set_blend_shape_value(3,tick/700.)
+		player.eye_target = Vector2(tick/1000.,0.)
+		player.follow()
 		game.ball.position.x = player.position.x + 1
 		if tick == 300:
 			game.players[18].visible = false
@@ -76,6 +82,9 @@ func run():
 	var ball: Transform3D = game.ball.transform
 	var live: Transform3D = player.transform
 	var minute: float = game.minute
+	var live_motion := PackedVector4Array()
+	player.record_detail(live_motion)
+	var breath: float = player.breath_clock
 	assert(rig.start_replay(game))
 	assert(not rig.start_replay(game))
 	assert(game.camera_name == "Replay" and not game.cursor.visible)
@@ -85,6 +94,11 @@ func run():
 	assert(skinned(player))
 	assert(rig.playback(game, 1.0 / 30))
 	assert(is_equal_approx(player.position.x, 3.05) and skinned(player))
+	assert(is_equal_approx(player.fist,61./500.) and is_equal_approx(player.pointing,1.-61./500.))
+	assert(is_equal_approx(player.roll[0],61./600.))
+	assert(is_equal_approx(player.face.get_blend_shape_value(3),61./700.))
+	assert(is_equal_approx(player.eye_target.x,.061) and player.cloth_phase<breath)
+	assert(player.breath_clock==breath)
 	for i in 3:
 		await capture("camera_replay_" + str(i))
 		var before: Transform3D = game.view.transform
@@ -105,6 +119,9 @@ func run():
 	assert(live.is_equal_approx(player.transform))
 	assert(not game.players[18].visible)
 	assert(game.minute == minute and game.controlled == initial)
+	var restored := PackedVector4Array()
+	player.record_detail(restored)
+	assert(restored==live_motion and player.breath_clock==breath)
 	# Replacing the character rebuilds all of its pivots and flushes stale frames.
 	player.setup(0, 10)
 	assert(not rig.start_replay(game))

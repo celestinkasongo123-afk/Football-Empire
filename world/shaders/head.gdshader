@@ -58,23 +58,30 @@ float speckle(vec2 p) {
 
 void vertex() {
 	cavity = COLOR.r;
-	if (UV.x > .715 && UV.y < .56) {
-		// Leave the edges of both atlas islands fixed as the pupils move.
-		vec2 tile = (UV * vec2(1024.,1536.) - vec2(740.,8.)) / 276.;
-		vec2 centre = tile.x < .5 ? vec2(.2895,.7070) : vec2(.7055,.2970);
-		float mask = 1. - smoothstep(.143, .204, length(tile - centre));
-		UV -= glance * mask * (276. * .1165) / vec2(1024.,1536.);
-		UV.y += eye_row * 284. / 1536.;
-	}
 }
 
 void fragment() {
 	bool inner = UV.x > .7155;
 	glass = 0.;
-	vec3 base = mix(texture(skin_map, UV).rgb, texture(blend_map, UV).rgb, blend);
+	vec2 sample_uv = UV;
+	vec2 iris = vec2(0.);
+	vec2 local_eye = vec2(0.);
+	bool eye_surface = inner && UV.y < .56;
+	if (eye_surface) {
+		// Move only the iris. Blending at the perimeter of the eye in
+		// fragment space avoids stretching it across sparse triangles.
+		vec2 tile = (UV * vec2(1024.,1536.) - vec2(740.,8.)) / 276.;
+		vec2 centre = tile.x < .5 ? vec2(.2895,.7070) : vec2(.7055,.2970);
+		local_eye = (tile-centre) / .1165;
+		vec2 offset = glance * (1. - smoothstep(1.46,1.79,length(local_eye)));
+		iris = local_eye-offset;
+		sample_uv -= offset * (276. * .1165) / vec2(1024.,1536.);
+		sample_uv.y += eye_row * 284. / 1536.;
+	}
+	vec3 base = mix(texture(skin_map, sample_uv).rgb, texture(blend_map, sample_uv).rgb, blend);
 	float shade = mix(.42, 1., cavity);
 	if (inner) {
-		bool eye = UV.y < .75;
+		bool eye = eye_surface;
 		bool tooth = UV.y > .906;
 		// The back of the mouth falls into shadow, teeth stay bright in front.
 		ALBEDO = base * (eye ? mix(.60, .96, cavity) : tooth ? 1. : mix(.10, .55, cavity));
@@ -83,9 +90,6 @@ void fragment() {
 		oil = eye ? 3. : 1.;
 		glass = eye ? 1. : 0.;
 		if (eye) {
-			// Local iris coordinates for the two eye islands in each atlas row.
-			vec2 tile = (UV * vec2(1024.,1536.) - vec2(740.,8. + eye_row * 284.)) / 276.;
-			vec2 iris = (tile - (tile.x < .5 ? vec2(.2895,.7070) : vec2(.7055,.2970))) / .1165;
 			float radius = length(iris);
 			float white = smoothstep(.90, 1.08, radius);
 			// Recessed iris, limbal ring and a warm, shaded sclera under the lids.
@@ -96,15 +100,21 @@ void fragment() {
 			float fibre = sin(57. * angle + 3. * radius) * sin(23. * angle - radius);
 			float ring = smoothstep(.31, .45, radius) * (1. - border * .64);
 			ring *= 1. + .20 * fibre * (1. - smoothstep(.06,.25,fwidth(radius)));
-			float lid = smoothstep(-.82, .18, iris.y + glance.y);
-			vec3 pigment = base * ring * (eye_row < .5 ? vec3(.69,.56,.48) : vec3(.88));
-			ALBEDO = mix(pigment, base * vec3(.65,.60,.56), white) * mix(.32, .90, shadow) * mix(.49, 1., lid);
-			// A soft sky reflection over the dome, with the key light supplied by light().
-			float sky = smoothstep(.28, .92, -iris.y) * (1. - white);
-			ALBEDO += vec3(.023,.036,.049) * sky * shadow;
-			vec2 glint = iris + glance * .6 + vec2(.28,.31);
-			float catchlight = exp(-dot(glint, glint) * 66.);
-			ALBEDO += vec3(.39,.44,.49) * catchlight * shadow;
+			float lid = smoothstep(-.85, .25, local_eye.y);
+			vec3 pigment = base * ring * (eye_row < .5 ? vec3(1.08,.96,.86) : vec3(.95));
+			// A little reflected light below the pupil gives dark irises
+			// volume without lifting the pupil or recolouring light eyes.
+			float crescent = smoothstep(-.20,.68,iris.y) * ring;
+			pigment += mix(vec3(.035,.015,.006),.09*base,step(.5,eye_row)) * crescent;
+			ALBEDO = mix(pigment,base * vec3(.72,.67,.64),white) * mix(.45,.96,shadow) * mix(.52,1.,lid);
+			// Reflections sit on the curved cornea, above the moving iris.
+			float sky = smoothstep(.06,.86,-local_eye.y) * (1. - white);
+			vec2 glint = local_eye - glance * .32 + vec2(.29,.23);
+			float width = clamp(fwidth(radius),.0,.6);
+			float spread = .017 + width * width * .26;
+			float catchlight = exp(-dot(glint,glint)/spread) * .017/spread;
+			float bounce = exp(-dot(glint-vec2(.52,.45),glint-vec2(.52,.45))*27.);
+			ALBEDO += (vec3(.046,.061,.083)*sky + vec3(.86,.92,1.)*catchlight + vec3(.078,.075,.069)*bounce) * mix(.48,1.,shadow);
 			oil = mix(1.22, .21, white) * mix(.55, 1., shadow);
 			ROUGHNESS = .18 + .14 * white;
 		}
@@ -119,7 +129,7 @@ void fragment() {
 	} else {
 		vec4 mask = texture(masks, UV);
 		vec4 fine = texture(detail, UV);
-		vec4 pores = texture(detail, UV * vec2(4.3, 4.7) + .13);
+		vec4 pores = texture(skin_grain, UV * vec2(17.2,25.8) + .13);
 		vec2 slope = (fine.rg * 2. - 1.) * (1.05 + 1.1 * wrinkles) + (pores.rg * 2. - 1.) * .30;
 		NORMAL = bent(NORMAL, TANGENT, BINORMAL, slope);
 		vec3 flesh = base * tint;
@@ -132,7 +142,7 @@ void fragment() {
 		vec4 place = field(UV, 2.);
 		vec3 spot = vec3(place.g * .2, place.b * .2 - .1257, .0497 - place.a * .2);
 		if (dot(ink_pick, vec4(1.)) > 0.) flesh = mix(flesh, flesh * vec3(.17, .20, .23) + vec3(.004, .006, .008), .84 * dot(texture(ink, UV), ink_pick));
-		float mottle = clamp(.5 + (texture(detail, UV * vec2(1.7, 1.9) + .37).b - .5) * 1.1, 0., 1.);
+		float mottle = clamp(.5 + (texture(skin_grain, UV * vec2(3.9,5.8) + .37).b - .5) * 1.1, 0., 1.);
 		flesh = complexion(flesh, spot, mottle) * mix(1., .94 + .12 * pores.b, .8);
 		// Occlusion beneath the supraorbital ridge. Keep it out of the ear and neck.
 		float socket = dab(spot.xy,vec2(.031,.046),vec2(.021,.010)) * smoothstep(.070,.090,-spot.z);
@@ -183,7 +193,7 @@ void fragment() {
 		float lip = dab(spot.xy, vec2(0.,-.034), vec2(.021,.006));
 		float zone = (.44 * brow + .70 * cheek + .92 * lip) * forehead * (1. - cover);
 		ALBEDO *= mix(vec3(1.),vec3(1.02,.91,.91),lip * forehead);
-		oil = (oil + .58 * zone) * (.58 + .42 * pores.b) * (1. - .46 * socket);
+		oil = (oil + .58 * zone) * (.65 + .34 * pores.b) * (1. - .46 * socket);
 		ROUGHNESS = mix(.66 - .20 * fine.b * sweat - .14 * zone, .78, cover);
 		SPECULAR = .35;
 	}

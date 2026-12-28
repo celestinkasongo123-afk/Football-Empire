@@ -462,3 +462,11 @@ Close models upload a two-dimensional glance to the iris shader. The pupil follo
 `world/surface_detail.gd` creates an adaptive edge split plan per reference topology. Each selected edge gets one shared curved midpoint. Bone weights, colour masks, UVs, normals and tangent frames follow the split. The original vertices retain their indices for facial hair. All head shapes and expressions share the reference topology. The camera switches the whole playing model using the existing head-detail thresholds. Suits retain their original tailoring.
 
 `Look.proportions` uses a private random stream based on the registration or player ID for missing sliders. Saved and authored arrays take priority. The new player editor starts from its own defaults.
+
+## 0.41.0 hands, secondary motion and replays
+
+`world/hand_rig.gd` appends four three-joint chains to each bare hand at the first close view. The original 27 names, order and bindings stay intact. Each chain starts in the palm frame. A shared 51-bind skin and a cached copy of each detailed limb mesh redirect only the finger and tip influences. Thumb opposition uses the existing thumb joint. A distant view restores the original skin and mesh, leaving the added joints idle for reuse. Gloves use their original rig at both distances.
+
+`Athlete.follow` derives fabric tension from thigh, upper arm and chest transforms. The shader uses the player's breathing phase for rib movement and flutter. `Look.grain` creates a shared mipmapped, periodic relief texture from a private random stream. The anatomical face atlas is sampled at its original coordinates.
+
+`game/cameras.gd` stores three packed four-component vectors per actor beside each transform sample. They hold grip, pointing and toe rolls, the four facial blend weights, then gaze, wind strength and cloth phase. Playback interpolates these with the same cut and blend as the ball and calls `follow` to recompute derived joints and kit deformation. It restores the live detail sample on exit. Clips remain in memory and expire with the rig.

@@ -39,7 +39,7 @@ func run():
 		var high := [p.outfit.mesh,p.limb_surface.mesh,p.face.mesh]
 		for i in 3:
 			assert(high[i].surface_get_array_len(0)>low[i].surface_get_array_len(0))
-			check_surface(high[i])
+			check_surface(high[i],p.limb_surface.skin.get_bind_count() if i==1 else Look.BONES.size())
 		for kind in ["instep","slide","header","catch"]:
 			p.action(kind)
 			for tick in 10: p.animate(3.,p.length(kind)/10.,false)
@@ -59,7 +59,7 @@ func run():
 	print("100 generated profiles, five physique meshes, skin weights, expressions, poses and detail reuse passed")
 	quit()
 
-func check_surface(mesh: Mesh):
+func check_surface(mesh: Mesh, bind_count: int):
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var n := vertices.size()
@@ -70,7 +70,7 @@ func check_surface(mesh: Mesh):
 	for i in n:
 		var total := 0.
 		for j in range(4*i,4*i+4):
-			assert(bones[j]>=0 and bones[j]<Look.BONES.size())
+			assert(bones[j]>=0 and bones[j]<bind_count)
 			total += weights[j]
 		assert(absf(total-1.)<.0002)
 	for surface in [arrays]+mesh.surface_get_blend_shape_arrays(0):

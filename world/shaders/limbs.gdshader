@@ -4,7 +4,6 @@ render_mode cull_back;
 // Arms and knees. COLOR: r cavity, g distance along the arm, b arm mask.
 uniform sampler2D skin_map : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D blend_map : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D skin_grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cloth : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint = vec3(1.);
 uniform float blend = 0.;
@@ -66,8 +65,8 @@ void fragment() {
 		ALBEDO *= mix(vec3(1.), vec3(1.0,.94,.91), muscle);
 		// Use the same fine skin grain as the head. Let the mip chain
 		// average the grain back out on broadcast cameras.
-		vec4 grain = texture(skin_grain, UV * vec2(3.4, 4.1));
-		NORMAL = bent(NORMAL, TANGENT, BINORMAL, (grain.rg * 2. - 1.) * .53);
+		vec4 grain = texture(skin_grain, UV * vec2(17.3, 23.1));
+		NORMAL = bent(NORMAL, TANGENT, BINORMAL, (grain.rg * 2. - 1.) * .27);
 		ALBEDO *= .946 + .108 * grain.b;
 		oil = (.42 + .21 * muscle) * (.72 + .56 * grain.b);
 		ROUGHNESS = .55;

@@ -1,3 +1,13 @@
+# Verification for 0.41.0
+
+Godot 4.7.2 on Linux passed 25 isolated headless suites with no script errors. The tested suites were `model_detail`, `hand_motion`, `athlete_test`, `likeness`, `motion`, `creator`, `cameras_test`, `replays`, `keeper`, `keeper_drills`, `keeper_career`, `footwork`, `presentation`, `wardrobe`, `suits`, `settings6`, `match_test`, `season_kits`, `club_kits`, `kits`, `air`, `scoring`, `calls`, `changes`, `tackles`. The full suite was not rerun.
+
+`hand_motion` checks every added joint has a valid bind and vertex weights across five builds, changes in grip during a call, pose-dependent kit uniforms, skin reuse and the separate keeper path. `cameras_test` checks the interpolated finger, toe, expression, gaze and cloth channels after a buffer wrap and checks restoration when skipping playback.
+
+Mesa llvmpipe Compatibility rendered a 1920×1080 generated line-up for visual checks of a sprint, shot, raised hand and close face. The white sock cuff check in `kit_render` measured 1,694 bright pixels and no dark pixels. The chest print remained visible at both angles. No images were saved to the project.
+
+`tests/package.sh` verified the Windows x64 archive, extracted executable, embedded pack, audio and 22-player match. Both `tests/kit_render.gd` and `tests/close_replay.gd` passed with Godot loading the extracted executable as the main pack on Linux. The latter uses a real display and FE_TEST=1 to check a 51-bone player calling for the ball in a saved replay. Native Windows launch and target GPU performance remain unverified.
+
 # Verification for 0.40.0
 
 The new `model_detail` suite in `tests/run.sh` exercises 100 generated identities and all five body builds. It checks both camera distances, index bounds, normalized skin weights, thigh attachment at the shorts hems, expression channels and skeleton transforms during running, kicking, sliding, heading and catching.

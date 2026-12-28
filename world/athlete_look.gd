@@ -283,6 +283,32 @@ static func skin_values(material: ShaderMaterial, prefix: String, look: Dictiona
 	tint = tint*(1.0+look.vary*.16)
 	material.set_shader_parameter("tint",Vector3(tint.r,tint.g,tint.b))
 
+# Repeatable pore relief, shared by face and limbs. The head atlas has
+# specific anatomical markings and unused borders, so it cannot be tiled.
+static func grain() -> Texture2D:
+	if cache.has("grain"): return cache.grain
+	const SIZE := 128
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 78123
+	var height := PackedFloat32Array()
+	for i in SIZE*SIZE:
+		var h := rng.randf()-.46
+		if rng.randf()<.09: h -= .55
+		height.append(h)
+	var pixels := Image.create(SIZE,SIZE,false,Image.FORMAT_RGBA8)
+	for y in SIZE:
+		for x in SIZE:
+			var l := height[y*SIZE+posmod(x-1,SIZE)]
+			var r := height[y*SIZE+(x+1)%SIZE]
+			var t := height[posmod(y-1,SIZE)*SIZE+x]
+			var b := height[((y+1)%SIZE)*SIZE+x]
+			var h := height[y*SIZE+x]
+			var pore := (h*3.+l+r+t+b)*.14
+			pixels.set_pixel(x,y,Color(.5+.14*(l-r),.5+.14*(t-b),.5+.70*pore,1.))
+	pixels.generate_mipmaps()
+	cache.grain = ImageTexture.create_from_image(pixels)
+	return cache.grain
+
 static func head_material(look: Dictionary, feature: int, sweat: float) -> ShaderMaterial:
 	var material := shader("head")
 	skin_values(material,"head_",look)
@@ -291,6 +317,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 		material.set_shader_parameter("ink",image("head_ink.png"))
 		material.set_shader_parameter("ink_pick",[Vector4(1,0,0,0),Vector4(0,1,0,0),Vector4(0,0,1,0),Vector4(0,0,0,1)][look.neck_ink-1])
 	material.set_shader_parameter("detail",image("head_detail.png"))
+	material.set_shader_parameter("skin_grain",grain())
 	material.set_shader_parameter("hair",look.colour.lerp(Color("171110"),lerpf(.36,.10,minf(1,look.colour.get_luminance()*1.5))))
 	var style: Dictionary = STYLES[look.hair]
 	var kind: Dictionary = WHISKERS[feature]
@@ -317,7 +344,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 static func limb_material(look: Dictionary, accessory: int, cloth: Color, sweat: float) -> ShaderMaterial:
 	var material := shader("limbs")
 	skin_values(material,"limbs_",look)
-	material.set_shader_parameter("skin_grain",image("head_detail.png"))
+	material.set_shader_parameter("skin_grain",grain())
 	material.set_shader_parameter("cloth",image("res://art/cloth.png"))
 	if look.arm_ink > 0:
 		material.set_shader_parameter("ink",image("arm_ink.png"))
