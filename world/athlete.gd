@@ -4,6 +4,7 @@ extends Node3D
 # Visual scale and stunt offsets never affect match heading or collision tests.
 # Sixteen plain pivots are posed by gait and action code. The remaining bones
 # (spine, neck, clavicles, hands and toes) are derived from them every frame.
+const Contours := preload("res://world/body_contours.gd")
 const Look := preload("res://world/athlete_look.gd")
 const Kits := preload("res://game/kits.gd")
 const Motion := preload("res://world/motion.gd")
@@ -88,6 +89,8 @@ var face: MeshInstance3D
 var beard: MeshInstance3D
 var whiskers := Vector3.ZERO	# the expression the beard follows
 var outfit: MeshInstance3D
+var limb_surface: MeshInstance3D
+var worn_build := -1
 var hair: MeshInstance3D
 const Groom = preload("res://world/groom.gd")
 # Each match player starts with the lighter head. Only a player framed closely
@@ -261,7 +264,8 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 
 	var height := clampf(float(profile.get("height_cm",182)),145,220)
 	var weight := clampf(float(profile.get("weight_kg",Look.estimated_weight(height) if profile.has("uid") else 76)),40,140)
-	var build: Vector4 = Look.BUILDS[Look.physique(profile)]
+	var shape := Look.physique(profile)
+	var build: Vector4 = Look.BUILDS[shape]
 	# Body volume is approximately proportional to mass at equal density.
 	var width := clampf(sqrt((weight/76.0)/(height/182.0)),.8,1.24)
 	body = Skeleton3D.new()
@@ -313,6 +317,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	keeper = is_keeper
 	look = Look.resolve(who,skin_index%4,hair_index,profile)
 	strip = _strip(team,profile.get("kit",{}))
+	worn_build = -1 if strip.has("suit") or profile.get("spectator",false) else shape
 	number_text = str(profile.get("shirt",number))
 	var feature := clampi(int(profile.get("beard",profile.get("face",Look.whiskers_for(who,int(profile.get("age",26)))))),0,Look.WHISKERS.size()-1)
 	var surname := str(profile.get("name","")) if strip.names else ""
@@ -329,11 +334,11 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		for key in Suit.parts(strip.suit):
 			var part := _dress(key.capitalize().replace(" ",""),Look.mesh(key),wool)
 			if key == "suit": outfit = part
-	else: outfit = _dress("Kit",Look.mesh("kit"),fabric)
+	else: outfit = _dress("Kit",Contours.mesh(Look.mesh("kit"),true,shape,cinematic and worn_build>=0),fabric)
 	var shine := .26 if cinematic else .55
 	var style: Dictionary = Look.STYLES[look.hair]
 	face_uid = str(profile.get("uid",""))
-	face_pulls = profile.get("pulls",[]).duplicate()
+	face_pulls = Look.proportions(profile)
 	beard_style = feature
 	whiskers = Vector3.ZERO
 	close_up = false
@@ -355,7 +360,10 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	if profile.get("spectator",false):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
-	_dress("Limbs",Look.mesh("limbs"),limbs)
+	var skin_mesh := Look.mesh("limbs")
+	if not strip.has("suit") and not profile.get("spectator",false):
+		skin_mesh = Contours.mesh(skin_mesh,false,shape,cinematic)
+	limb_surface = _dress("Limbs",skin_mesh,limbs)
 	if keeper:
 		_dress("Gloves",Look.mesh("gloves"),fabric)
 	mane = style.get("loose",0.0)
@@ -425,6 +433,9 @@ func frame_detail(camera: Camera3D) -> void:
 		eye_target = Vector2.ZERO
 		face.material_override.set_shader_parameter("glance",eye_target)
 	close_up = near
+	if worn_build>=0:
+		outfit.mesh = Contours.mesh(Look.mesh("kit"),true,worn_build,near)
+		limb_surface.mesh = Contours.mesh(Look.mesh("limbs"),false,worn_build,near)
 	if near and close_head.is_empty(): close_head = _make_head(true)
 	var chosen := close_head if near else base_head
 	hair.hide()
@@ -1152,7 +1163,7 @@ func _solved(run: float, stride: float, cadence: float) -> void:
 	crouch += guard_weight*.10
 	# Compress on contact, extend into the flight phase.
 	var rise := (.020+.044*run)*sin(phase)*sin(phase)
-	pelvis.position = Vector3(.018*sway+.026*settle,HIP-.018+.003*breath+stride*(rise-.050*run)-crouch-.006*absf(settle),0)
+	pelvis.position = Vector3(.018*sway+.026*settle,HIP-.018+.012*idle*(1.0 if cinematic and not keeper else 0.0)+.003*breath+stride*(rise-.050*run)-crouch-.006*absf(settle),0)
 	pelvis.rotation = Vector3(-.075*run*absf(direction.y),.150*stride*sin(phase),-.040*sway-.030*settle)
 	torso.rotation = Vector3(-.035-.20*run*absf(direction.y)-crouch*1.9-.100*lean+.010*breath,
 		-.36*stride*sin(phase)+.22*turn+.36*dribble*guard_weight,.17*turn*run+.050*sway+.045*settle)
@@ -1163,10 +1174,10 @@ func _solved(run: float, stride: float, cadence: float) -> void:
 		_step(i,side,run,stride,cadence,settle)
 		var swing := side*sin(phase-.91)*stride
 		var forward := maxf(0,swing)
-		shoulders[i].rotation = Vector3(-.03-.36*run+(.52+.46*run)*swing*(-direction.y)+crouch*3.2+.012*breath,
+		shoulders[i].rotation = Vector3(-.03-.056*idle-.36*run+(.52+.46*run)*swing*(-direction.y)+crouch*3.2+.012*breath,
 			side*(.16*idle+.34*run+crouch*1.5),
-			side*(.105+.14*run+crouch*3.0+.36*guard_weight*dribble+.020*breath*idle)+.21*direction.x*swing)
-		elbows[i].rotation = Vector3(.26+1.02*run+(.10+.34*run)*forward+crouch*5.4,0,0)
+			side*(.105+.052*idle+.14*run+crouch*3.0+.36*guard_weight*dribble+.020*breath*idle)+.21*direction.x*swing)
+		elbows[i].rotation = Vector3(.26+.025*idle+1.02*run+(.10+.34*run)*forward+crouch*5.4,0,0)
 
 func _mix(other: Array[Quaternion], w: float) -> void:
 	for i in Motion.JOINTS: blend_a[i] = blend_a[i].slerp(other[i],w)
@@ -1372,7 +1383,7 @@ func _step(i: int, side: int, run: float, stride: float, cadence: float, settle:
 		reach += roll[i]*.045
 		toe = -roll[i]*.62+.22*(1-smoothstep(0,.22,planted))*stride
 	var forward := -reach*direction.y
-	var spread := lerpf(.128,.034,stride)+.075*guard_weight+(.075*(1-stride) if keeper else 0.0)
+	var spread := lerpf(.110 if cinematic and not keeper else .128,.034,stride)+.075*guard_weight+(.075*(1-stride) if keeper else 0.0)
 	var across := side*spread+reach*direction.x-pelvis.position.x
 	# Keep the trailing foot on its own side when jockeying.
 	across = side*maxf(-.030,side*across)
@@ -1643,14 +1654,17 @@ func follow() -> void:
 		var side := i*2-1
 		var reach := shoulders[i].basis*Vector3.DOWN
 		# Shoulders drop when the arms hang and lift as they rise.
-		var raise := -.15+.15*smoothstep(-1.0,-.35,reach.y)+smoothstep(-.35,1.0,reach.y)*.46
-		var protract := clampf(-reach.z,-.6,1.0)*.17
+		var raise := -.108+.108*smoothstep(-1.0,-.35,reach.y)+smoothstep(-.35,1.0,reach.y)*.46
+		var protract := clampf(-reach.z,-.6,1.0)*.22
 		var clavicle := Basis.from_euler(Vector3(0,side*protract,side*raise))
 		var root := Vector3(CLAVICLE.x*side,CLAVICLE.y,CLAVICLE.z)
 		shoulders[i].position = root+clavicle*(Vector3(ARM.x*side,ARM.y,ARM.z)-root)
 		var first := 5+i*7
 		body.set_bone_pose(first,Transform3D(clavicle,root))
-		_pose(first+3,Vector3(-.10+.12*fist,0,0))
+		# Keep a relaxed wrist under gravity when the arms hang. As the
+		# arm lifts, return control to the catch, throw or celebration.
+		var slack := smoothstep(.66,.98,-reach.y)*(1.-fist) if not keeper else 0.
+		_pose(first+3,Vector3(-.10+.12*fist-.08*slack,side*.11*slack,side*.14*slack))
 		_pose(first+4,Vector3(-1.18*fist,0,0))
 		_pose(first+5,Vector3(-1.30*fist,0,0))
 		_pose(first+6,Vector3(-.42*fist,0,0))

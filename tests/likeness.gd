@@ -175,7 +175,9 @@ func test_planes():
 			var base = Look.sculpt(prefix,index,[])
 			assert(base == Look.sculpt(prefix,index,[],false,"unregistered"))
 			assert(base.get_blend_shape_count()==4)
-			assert(base.surface_get_array_len(0)==Look.mesh(prefix+str(index)).surface_get_array_len(0))
+			var original_size = Look.mesh(prefix+str(index)).surface_get_array_len(0)
+			if prefix=="face": assert(base.surface_get_array_len(0)>original_size)
+			else: assert(base.surface_get_array_len(0)==original_size)
 		for uid in Look.Planes.CUSTOM:
 			var index = Look.Planes.CUSTOM[uid][0]
 			var standard = Look.sculpt(prefix,index,[])

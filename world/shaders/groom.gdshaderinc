@@ -72,6 +72,13 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 	vec3 out_ = normalize(p - vec3(0., .066, .008));
 	if (kind == 1) out_ = normalize(mix(p - knot, vec3((p.x - knot.x) * 5., 0., .05), smoothstep(-.01, -.05, p.y - knot.y)));
 	float wide = meta.r * 255. * 1e-4 * widen * (kind == 3 ? 1. : fade_ * mix(1., thin_out.y, less));
+	// Keep the opaque centre of curly styles below strand tips. Fade the
+	// volume towards the perimeter so a card cannot cover the forehead.
+	if (kind == 2 && meta.g > .49) {
+		float density = smoothstep(.0, .018, edge);
+		wide *= mix(.25,.84,density);
+		p -= out_ * mix(.0055,.002,density);
+	}
 	if (line_up > 0.) {
 		// Trim both length and width into the temple so no full curl hangs
 		// over a bare sideburn. Vary the tips while keeping each root fixed.

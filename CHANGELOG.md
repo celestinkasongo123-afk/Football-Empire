@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.0
+
+- Reshaped all five player builds and refined curved surfaces on close heads, limbs and playing kits. Added variation for generated faces and builds while retaining explicit editor settings.
+- Adjusted resting arm clearance, wrist posture, shoulder movement, skin grain and the edges of curly hairstyles. Reweighted the shorts to follow the raised leg during runs and shots.
+- Added mesh, hem, animation and camera regression checks. No changes to individual player or club data.
+
 ## 0.39.0
 
 - Reshaped all 12 base heads and added individual sculpt profiles for Junior Kroupi, Kylian Mbappé, Jude Bellingham, Vinícius Júnior, Erling Haaland and Bukayo Saka. The match and portrait models use the same landmark adjustments.

@@ -1,6 +1,6 @@
-# Football Empire 0.39.0
+# Football Empire 0.40.0
 
-**New in 0.39.0** — This build changes face geometry, close-up eye movement, hair and fabric. It fixes black patches covering kit colours and logos. Start a match with Bournemouth and use a close replay to see Junior Kroupi's new face and kit.
+**New in 0.40.0** — The shared player model has five reshaped builds and smoother close-up faces, limbs and kit surfaces. Try Edit your player → Body → Build, rotate the model, then check the same player in a close replay. Saved sliders and selected builds take priority.
 
 **Player models** — The 20 Premier League squads now have individual appearance profiles for all 497 listed players. For a career started as a real player in an older version, open Edit your player, choose **Squad look** to preview the current face, hair and build, then select **Save changes** or **Cancel**. Opponents with an appearance profile update automatically. In Settings → Graphics → Player detail, choose Medium or High for the full facial mesh during match close-ups.
 

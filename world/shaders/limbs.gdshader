@@ -4,6 +4,7 @@ render_mode cull_back;
 // Arms and knees. COLOR: r cavity, g distance along the arm, b arm mask.
 uniform sampler2D skin_map : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D blend_map : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D skin_grain : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cloth : repeat_enable, filter_linear_mipmap;
 uniform vec3 tint = vec3(1.);
 uniform float blend = 0.;
@@ -29,7 +30,7 @@ void vertex() {
 		// Taper to zero at the cuff, elbow and both edges of the wrist tape.
 		float biceps = smoothstep(.28, .35, state.g) * (1. - smoothstep(.35, .44, state.g));
 		float forearm = smoothstep(.46, .54, state.g) * (1. - smoothstep(.54, .72, state.g));
-		VERTEX += NORMAL * (lift + definition * (.005 * biceps + .003 * forearm));
+		VERTEX += NORMAL * (lift + (.0035 + definition * .0055) * biceps + (.0025 + definition * .0035) * forearm);
 		// The arm is a little slimmer inside the sleeve, so it never breaks through.
 		VERTEX -= NORMAL * .0085 * smoothstep(sleeve_edge + .014, sleeve_edge - .012, state.g);
 	}
@@ -63,7 +64,12 @@ void fragment() {
 		ALBEDO = flesh * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
 		float muscle = arm ? smoothstep(.32,.46,state.g) * (1. - smoothstep(.52,.70,state.g)) : .5;
 		ALBEDO *= mix(vec3(1.), vec3(1.0,.94,.91), muscle);
-		oil = .46 + .23 * muscle;
+		// Use the same fine skin grain as the head. Let the mip chain
+		// average the grain back out on broadcast cameras.
+		vec4 grain = texture(skin_grain, UV * vec2(3.4, 4.1));
+		NORMAL = bent(NORMAL, TANGENT, BINORMAL, (grain.rg * 2. - 1.) * .53);
+		ALBEDO *= .946 + .108 * grain.b;
+		oil = (.42 + .21 * muscle) * (.72 + .56 * grain.b);
 		ROUGHNESS = .55;
 		SPECULAR = .35;
 	}

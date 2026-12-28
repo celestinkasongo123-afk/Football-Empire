@@ -36,13 +36,13 @@ void fragment() {
 			light = mix(.12, .78, smoothstep(0., .28, bundle) * smoothstep(1., .62, bundle)) + .16 * (texture(strands, vec2((fract(bundle * .5) + 1.) / 8., half_)).r - .5);
 		}
 	} else {
-		vec4 map = texture(strands, vec2((column + clamp(place.x, .02, .98)) / 8., place.y * .97 + .01));
+		vec4 map = texture(strands, vec2((min(column,7.) + clamp(place.x, .02, .98)) / 8., place.y * .97 + .01));
 		light = map.r;
 		cover = map.g * (kind < 2 ? rooted() : 1.);
 		if (column > 7.5) {
 			// The inside of a volume is dark and closed.
-			light = .30 + .25 * map.r;
-			cover = 1. - smoothstep(.55, .95, length(place * 2. - 1.));
+			light = .19 + .58 * map.r;
+			cover = 1. - smoothstep(.42, .80 + .20 * map.g, length(place * 2. - 1.));
 		}
 	}
 	light = clamp(.5 + (light - .5) * 1.25 + (tone - .5) * .20, 0., 1.);

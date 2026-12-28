@@ -454,3 +454,11 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 `world/facial_planes.gd` stores landmark offsets in head-local millimetres. A registration-specific recipe applies only on the corresponding original base head. A compact cubic field displaces vertices and its inverse transpose transforms normals. The field cache is shared by mesh resolution, base and recipe. The separate sculpt cache includes slider offsets and taper state. Vertex order stays stable for beard anchors, skeleton weights and expression targets.
 
 Close models upload a two-dimensional glance to the iris shader. The pupil follows the difference between desired and current head yaw, plus target elevation. Returning to the light mesh clears the uniform. Kit decals use bounded atlas coordinates and explicit texture gradients.
+
+## 0.40.0 shared model surfaces
+
+`world/body_contours.gd` reshapes the existing bind-space kit and limbs. The torso and legs have independent smooth deformation regions, with normal correction and clearance for cuffs and hems. The opening of each shorts leg transfers hip influence to its own upper leg. The ten surface pairs for five builds at two resolutions are shared across the squad.
+
+`world/surface_detail.gd` creates an adaptive edge split plan per reference topology. Each selected edge gets one shared curved midpoint. Bone weights, colour masks, UVs, normals and tangent frames follow the split. The original vertices retain their indices for facial hair. All head shapes and expressions share the reference topology. The camera switches the whole playing model using the existing head-detail thresholds. Suits retain their original tailoring.
+
+`Look.proportions` uses a private random stream based on the registration or player ID for missing sliders. Saved and authored arrays take priority. The new player editor starts from its own defaults.

@@ -159,7 +159,7 @@ func _appearance(p: Dictionary,new_player: bool):
 		"recede":clampi(roundi(p.get("recede",0.0)*3),0,3),"beard":int(p.get("beard",p.get("face",0))),"beard_colour":int(p.get("beard_colour",-1))+1,
 		"physique":Look.physique(p),"neck_ink":int(p.get("neck_ink",0)),"arm_ink":int(p.get("arm_ink",0))},true)
 	if value.beard==1: value.beard = 0
-	pulls = p.get("pulls",[]).duplicate()
+	pulls = p.get("pulls",[]).duplicate() if new_player else Look.proportions(p)
 	pulls.resize(SLIDERS.size())
 	for i in pulls.size():
 		if pulls[i]==null: pulls[i] = 0.0

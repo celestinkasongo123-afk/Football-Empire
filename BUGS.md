@@ -1,4 +1,7 @@
-# Known limitations in 0.39.0
+# Known limitations in 0.40.0
+
+- Detailed meshes are generated on first use. A cold cache may briefly slow the first portrait, editor change or close shot. No target hardware frame rate measurement is available.
+- The rig still uses shared finger joints and hair cards. Extreme joint angles may expose clipping around clothing. Head turns can expose a hard edge at the neckline. The extra surface detail does not replace the skeleton or the underlying textures.
 
 - The six individual sculpts use hand-tuned approximations. Hair cards, the neck and cheek contours can still look angular in profile. Changing to another base head in the creator replaces the individual sculpt with that head's proportions.
 - The rendered kit check covers one striped design at two angles on Mesa. Other hardware and every seasonal design have yet to be checked.

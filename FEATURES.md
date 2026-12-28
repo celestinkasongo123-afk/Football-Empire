@@ -1,4 +1,8 @@
-# Football Empire 0.39.0
+# Football Empire 0.40.0
+
+- The shared body mesh changes shoulder breadth, chest depth, waist taper, thighs and calves across five builds. Match kits follow the same contours. The editor has a more relaxed stance with extra room for the hands.
+- Portraits, the editor and close match views refine curved edges across the head, limbs and kit. Medium and High switch back to the light geometry at distance. Low keeps the light match model.
+- Players with an ID and no saved shape sliders receive stable variation across 25 features. Existing slider values take priority.
 
 - Facial proportions vary around the jaw, cheeks, nose, eyes and mouth. Six players have additional individual shapes. Existing editor sliders still work on top of the new geometry.
 - Close match shots show eye tracking and a quicker blink. The kit has angled folds at the waist and thighs, with hems that fade into the cloth at a distance.

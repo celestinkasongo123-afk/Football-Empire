@@ -306,3 +306,7 @@ Run `python3 -I tools/import_squads.py --looks-only` to regenerate looks against
 ## 0.39.0 character changes
 
 The landmark positions, shape recipes, motion and material changes are original adjustments to the existing licensed character assets. The six player profiles are visual approximations. No photographs, scans, new third-party meshes or new player data were added.
+
+## 0.40.0 shared player models
+
+The surface refinement, contours, generated slider distributions and rig changes use the existing character meshes, materials and bone data. No external models, photographs, roster entries or club art were added.

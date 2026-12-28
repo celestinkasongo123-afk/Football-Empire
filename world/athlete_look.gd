@@ -201,6 +201,20 @@ static func likeness(profile: Dictionary) -> Dictionary:
 			described[uid] = row
 	return profile.merged(described[profile.uid]) if described.has(profile.uid) else profile
 
+# A stable face for squad members without saved slider edits. Keep the
+# random stream private to appearance so it cannot affect match simulation.
+# Feature limits are tenths of the editor range, in its 25-slider order.
+const VARIATION := [3,4,2,3,3,2,2,3,3,4,3,3,3,2,4,4,3,3,3,2,4,3,3,2,2]
+static func proportions(profile: Dictionary) -> Array:
+	if profile.has("pulls"): return profile.pulls.duplicate()
+	if not (profile.has("uid") or profile.has("id")) or profile.get("spectator",false): return []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("contours/"+str(profile.uid if profile.has("uid") else int(profile.id)))
+	var shape := []
+	for limit in VARIATION:
+		shape.append(.1*rng.randi_range(-limit,limit))
+	return shape
+
 # Use the same estimate before and after taking control of a professional.
 static func estimated_weight(height: float) -> int:
 	return clampi(roundi(height*.95-96),60,95)
@@ -209,7 +223,7 @@ static func physique(profile: Dictionary) -> int:
 	if profile.has("physique"): return clampi(int(profile.physique),0,BUILDS.size()-1)
 	# Respect existing custom builds. Missing registrations have stable variation
 	# across club and national sides, independent of position and shirt number.
-	if profile.has("uid"):
+	if profile.has("uid") or profile.has("id"):
 		return pick([0,1,0,2,3,1,3,0,4],hash(identity(profile,0)*711+19))
 	return 0
 
@@ -303,6 +317,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 static func limb_material(look: Dictionary, accessory: int, cloth: Color, sweat: float) -> ShaderMaterial:
 	var material := shader("limbs")
 	skin_values(material,"limbs_",look)
+	material.set_shader_parameter("skin_grain",image("head_detail.png"))
 	material.set_shader_parameter("cloth",image("res://art/cloth.png"))
 	if look.arm_ink > 0:
 		material.set_shader_parameter("ink",image("arm_ink.png"))
@@ -363,6 +378,7 @@ static func groom_look(material: ShaderMaterial, look: Dictionary) -> void:
 static var tables := {}
 static var sculptures := {}
 
+const SurfaceDetail := preload("res://world/surface_detail.gd")
 const Planes := preload("res://world/facial_planes.gd")
 
 ## Apply the skull field and the saved editor offsets to every expression.
@@ -422,6 +438,11 @@ static func sculpt(prefix: String, index: int, pulls: Array, taper := false, uid
 		arrays[Mesh.ARRAY_VERTEX] = points
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		if arrays != from: moves.append(arrays)
+	if prefix == "face":
+		var detail = SurfaceDetail.plan("face",mesh("face0"))
+		detail.refine(from)
+		for expression in moves: detail.refine(expression,true)
+		count = from[Mesh.ARRAY_VERTEX].size()
 	# The face atlas clips the top of the forehead at 74 mm. Keep the true
 	# rest coordinates for close cuts so the hairline meets the strands.
 	if taper:

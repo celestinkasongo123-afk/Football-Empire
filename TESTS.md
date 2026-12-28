@@ -1,3 +1,13 @@
+# Verification for 0.40.0
+
+The new `model_detail` suite in `tests/run.sh` exercises 100 generated identities and all five body builds. It checks both camera distances, index bounds, normalized skin weights, thigh attachment at the shorts hems, expression channels and skeleton transforms during running, kicking, sliding, heading and catching.
+
+On Godot 4.7.2 Linux with Mesa llvmpipe Compatibility, `tests/kit_render.gd` passed at both angles. A synthetic 22-player match at 1920×1080 showed thigh clipping in two running poses and a shooting pose. The same three views cleared after adjusting the garment weights and clearance. No images are stored in the repository.
+
+Sixteen targeted headless suites passed on the final model code. They were `model_detail`, `athlete_test`, `likeness`, `motion`, `creator`, `suits`, `kits`, `replays`, `wardrobe`, `presentation`, `cameras_test`, `settings6`, `match_test`, `footwork`, `keeper_drills` and `club_kits`. The full suite was not rerun.
+
+The Windows x64 ZIP passed integrity and extracted binary comparisons. On Linux, Godot loaded the embedded data and ran a 22-player match. Both `model_detail` and `kit_render` also passed from the package. Close models used 9,505 head vertices, 4,767 limb vertices and 9,962 kit vertices. Native Windows performance is unverified.
+
 # Verification for 0.39.0
 
 Godot 4.7.2 on Linux. The likeness suite now checks both mesh resolutions for 12 bases and six player-specific shapes, cache reuse, expression count, finite normals, head changes, eye direction and reset on zooming out.
