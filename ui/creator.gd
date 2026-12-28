@@ -17,10 +17,10 @@ const SLIDERS = ["Face width","Face fullness","Forehead","Brow height","Brow ang
 	"Jaw width","Chin length","Chin forward","Ear size","Ear angle"]
 const AREAS = [["Head",[0,1,2,14,15]],["Eyes",[5,6,7,8,3,4]],["Nose",[9,10,11,12,13]],["Mouth",[16,17,18,19]],["Jaw",[20,21,22]],["Ears",[23,24]]]
 const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_ink"]],["SHAPE",["area"]],
-	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","arm_ink","foot","style","celebration"]],
+	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","physique","arm_ink","foot","style","celebration"]],
 	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","age","roll","nation","called"]]]
 # Where the camera goes for each option.
-const SHOTS = {"height_cm":"body","weight_kg":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
+const SHOTS = {"height_cm":"body","weight_kg":"body","physique":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
 	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body","called":"head"}
 const BODY_ONLY = ["position","age","roll","nation","foot"]
 # Pictures on the tiles of the chooser. Rows without one show words or numbers.
@@ -31,7 +31,7 @@ const HANDS = ["Longer and more exact kicks","Sharper reflexes on the line","Fas
 const HEADBANDS = ["None","White","Black","Club colour","Red"]
 const WRISTS = ["None","White tape","Black tape"]
 # What builds before 0.7.0 show for each newer choice.
-const OLD_HAIR = [0,1,2,3,1,1,1,2,1,3,0,2,0,0,2,2,1,1,3,3,1,1,0,0,2,2,1,1,1,1,2]
+const OLD_HAIR = Look.LEGACY_HAIR
 const OLD_FACE = [0,1,2,3,0,2,3,3,3,3,3,3,2,2,0,2,3,3,2]
 
 var app
@@ -47,6 +47,7 @@ var number_field: LineEdit
 var preview
 var card: Control
 var hint: Label
+var squad_look := {}
 var name_draft := ""
 var place_draft := ""
 
@@ -82,6 +83,7 @@ func options(id: String) -> Array:
 		"beard_colour": return ["Like the hair"]+Look.HAIR_NAMES
 		"height_cm": return range(160,207)
 		"weight_kg": return range(55,106)
+		"physique": return Look.BUILD_NAMES
 		"foot": return ["Right","Left"]
 		"style": return ["Distributor","Shot stopper","Sweeper"] if _in_goal() else ["Playmaker","Finisher","Sprinter"]
 		"celebration": return ["Salute","Wings","Fist pump","Knee slide","Dance","Hip hop"]
@@ -100,7 +102,7 @@ func options(id: String) -> Array:
 
 const LABELS = {"shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrows","lines":"Lines","freckles":"Freckles","neck_ink":"Neck tattoo","arm_ink":"Arm tattoos","area":"Part of the face",
 	"cut":"Hair","hair_colour":"Hair colour","tips":"Tips","recede":"Hairline","beard":"Facial hair","beard_colour":"Beard colour",
-	"height_cm":"Height","weight_kg":"Weight","foot":"Foot","style":"Play style","celebration":"Celebration","shirt":"Shirt number",
+	"height_cm":"Height","weight_kg":"Weight","physique":"Build","foot":"Foot","style":"Play style","celebration":"Celebration","shirt":"Shirt number",
 	"print_name":"Name on shirt","sleeves":"Sleeves","wrist":"Wrist","headband":"Headband","boot_tone":"Boots","boot_accent":"Boot details",
 	"position":"Position","age":"Age","roll":"Overall","nation":"Nation","called":"Commentators say"}
 
@@ -131,25 +133,44 @@ func open(a,new_player=false):
 	var p = a.career.squad()[9]
 	name_draft = p.name
 	place_draft = p.birthplace
-	var seen = Look.resolve(Look.identity(p,70),int(p.skin),int(p.get("cut",p.hair)),p)
+	squad_look = {}
+	if not fresh and p.has("uid"):
+		var original = Look.likeness({"uid":p.uid})
+		if original.has("look"): squad_look = original
 	var tape = int(p.get("accessory",0))
-	value = {"shade":seen.shade,"look":seen.face,"eyes":seen.eyes,"brows":clampi(roundi(p.get("brows",0.0)*2)+2,0,4),
+	value = {
+		"height_cm":int(p.height_cm)-160,"weight_kg":int(p.weight_kg)-55,"foot":int(p.foot=="Left"),"style":int(p.style),
+		"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
+		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),
+		"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
+		"position":maxi(0,Development.POSITIONS.find(p.position)),"age":(18 if new_player else int(p.age))-Development.YOUNGEST,"roll":0,"nation":maxi(0,nations().find(p.nation)),"called":Commentary.names().find(p.get("called",""))+1}
+	_appearance(p,new_player)
+	for id in value: value[id] = clampi(value[id],0,options(id).size()-1)
+	overall = Development.roll(age()) if new_player else roundi(a.career.skill)
+	draw(0)
+
+# A previous career may have saved the generated face before a description
+# existed. Let the user try the current one without changing their save.
+func _appearance(p: Dictionary,new_player: bool):
+	var seen = Look.resolve(Look.identity(p,70),int(p.skin),int(p.get("cut",p.get("hair",-1))),p)
+	value.merge({"shade":seen.shade,"look":seen.face,"eyes":seen.eyes,"brows":clampi(roundi(p.get("brows",0.0)*2)+2,0,4),
 		"lines":clampi(roundi(maxf(0,p.get("lines",0.0))*3),0,3),"freckles":int(p.get("freckles",p.get("beard",p.get("face",0))==1)),"area":0,
 		"cut":seen.hair,"hair_colour":2 if new_player and not p.has("hair_colour") else seen.colour_id,"tips":int(p.get("tips",-1))+1,
 		"recede":clampi(roundi(p.get("recede",0.0)*3),0,3),"beard":int(p.get("beard",p.get("face",0))),"beard_colour":int(p.get("beard_colour",-1))+1,
-		"height_cm":int(p.height_cm)-160,"weight_kg":int(p.weight_kg)-55,"foot":int(p.foot=="Left"),"style":int(p.style),
-		"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
-		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),"neck_ink":int(p.get("neck_ink",0)),"arm_ink":int(p.get("arm_ink",0)),
-		"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
-		"position":maxi(0,Development.POSITIONS.find(p.position)),"age":(18 if new_player else int(p.age))-Development.YOUNGEST,"roll":0,"nation":maxi(0,nations().find(p.nation)),"called":Commentary.names().find(p.get("called",""))+1}
+		"physique":Look.physique(p),"neck_ink":int(p.get("neck_ink",0)),"arm_ink":int(p.get("arm_ink",0))},true)
 	if value.beard==1: value.beard = 0
-	for id in value: value[id] = clampi(value[id],0,options(id).size()-1)
 	pulls = p.get("pulls",[]).duplicate()
 	pulls.resize(SLIDERS.size())
 	for i in pulls.size():
 		if pulls[i]==null: pulls[i] = 0.0
-	overall = Development.roll(age()) if new_player else roundi(a.career.skill)
-	draw(0)
+
+func restore_squad_look():
+	if squad_look.is_empty(): return
+	_appearance(squad_look,false)
+	if tab==1: draw(tab)
+	else: refresh()
+	preview.shot = "head"
+	hint.text = "Squad face, hair and build applied. Save changes to keep them."
 
 func age() -> int:
 	return Development.YOUNGEST+value.age if fresh else int(app.career.squad()[9].age)
@@ -157,7 +178,7 @@ func age() -> int:
 ## The choices in the form a roster entry stores them.
 func details() -> Dictionary:
 	var v = value
-	var out = {"height_cm":160+v.height_cm,"weight_kg":55+v.weight_kg,"shirt":v.shirt+1,"foot":["Right","Left"][v.foot],
+	var out = {"height_cm":160+v.height_cm,"weight_kg":55+v.weight_kg,"physique":v.physique,"shirt":v.shirt+1,"foot":["Right","Left"][v.foot],
 		"face":OLD_FACE[v.beard] if not v.freckles or v.beard else 1,"beard":v.beard,"accessory":3 if v.sleeves else v.wrist,"celebration":v.celebration,
 		"cut":v.cut,"boot":clampi(v.boot_tone,0,5),"look":v.look,"hair_colour":v.hair_colour,"shade":v.shade,"eyes":v.eyes,
 		"brows":(v.brows-2)*.5,"lines":v.lines/3.0,"freckles":bool(v.freckles),"recede":v.recede/3.0,"sleeves":v.sleeves,"wrist":v.wrist,
@@ -372,9 +393,11 @@ func draw(open_tab: int, focus_id := ""):
 	var ids = TABS[tab][1].duplicate()
 	if tab==1:
 		for n in AREAS[value.area][1]: ids.append("pull%d"%n)
+	var spacing = 64 if tab==3 else 73
+	var row_height = 60 if tab==3 else 65
 	for i in ids.size():
 		var id = ids[i]
-		var b = a.button("",386+i*73,press.bind(id),94,866,65)
+		var b = a.button("",386+i*spacing,press.bind(id),94,866,row_height)
 		b.nudge = func(by): step(id,by)
 		b.sideways = true
 		b.disabled = _locked(id)
@@ -382,13 +405,15 @@ func draw(open_tab: int, focus_id := ""):
 		b.focus_entered.connect(_look_at.bind(id))
 		rows[id] = b
 	if tab==3:
-		a.button("Play celebration",386+ids.size()*73,func(): preview.celebrate(),94,866,65).mark = "forward"
+		a.button("Play celebration",386+ids.size()*spacing,func(): preview.celebrate(),94,866,row_height).mark = "forward"
 	hint = a.label("",96,898,20,LIME,866)
 	a.button("Start career" if fresh else "Save changes",930,save,94,340,72).strong = true
 	a.button("Cancel",930,leave,446,220,72)
 	a.button("Randomise",930,randomise,678,282,72).mark = "swap"
-	a.button("Rotate",930,func(): preview.turn(),980,414,72)
-	a.button("Zoom",930,func(): preview.zoom(),1412,414,72)
+	var can_reset = not squad_look.is_empty()
+	if can_reset: a.button("Squad look",930,restore_squad_look,980,300,72)
+	a.button("Rotate",930,func(): preview.turn(),1292 if can_reset else 980,260 if can_reset else 414,72)
+	a.button("Zoom",930,func(): preview.zoom(),1564 if can_reset else 1412,262 if can_reset else 414,72)
 	a.home.footer(a,"",false,[["DPAD","Change"],["A","See all"],["LB+RB","Switch tab"],["B","Cancel"]],1022)
 	refresh()
 	a.first = rows.get(focus_id,_first())

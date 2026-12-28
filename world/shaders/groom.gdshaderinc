@@ -1,4 +1,5 @@
 // Strips of hair, built from a picture of points. See world/groom.gd.
+#include "taper.gdshaderinc"
 uniform sampler2D points : filter_nearest, repeat_disable;
 uniform sampler2D strands : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 color : source_color = vec3(.03);
@@ -59,6 +60,7 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 	vec3 root = spot(strip, 0);
 	float edge = texelFetch(points, ivec2(strip, 1), 0).b * .03;
 	float temple = smoothstep(.018, .050, abs(root.x)) * smoothstep(-.030, -.075, root.z) + .45 * smoothstep(-.055, -.085, root.z);
+	edge = taper_edge(root, edge);
 	edge -= recede * temple * .034;
 	edge -= bare * smoothstep(-.020, .030, root.z) * smoothstep(.040, -.020, root.y);
 	if (crown_spot > .01) edge = min(edge, length(root - vec3(0., .150, .040)) - .045 * crown_spot);
@@ -70,6 +72,14 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 	vec3 out_ = normalize(p - vec3(0., .066, .008));
 	if (kind == 1) out_ = normalize(mix(p - knot, vec3((p.x - knot.x) * 5., 0., .05), smoothstep(-.01, -.05, p.y - knot.y)));
 	float wide = meta.r * 255. * 1e-4 * widen * (kind == 3 ? 1. : fade_ * mix(1., thin_out.y, less));
+	if (line_up > 0.) {
+		// Trim both length and width into the temple so no full curl hangs
+		// over a bare sideburn. Vary the tips while keeping each root fixed.
+		float fade = smoothstep(.059, .108, root.y + .30 * max(0., root.z - .01));
+		float border = smoothstep(0., .017, edge);
+		p = mix(root, p, fade * mix(.38, .92 + .16 * meta.b, border));
+		wide *= fade * mix(.40, .95, border);
+	}
 	if (edge < 0.) wide = 0.;
 	vec3 across = normalize(cross(along_, out_));
 	p -= out_ * sink * (1. - .4 * t) * smoothstep(-.06, -.02, root.y);

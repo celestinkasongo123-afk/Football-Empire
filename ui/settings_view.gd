@@ -3,7 +3,7 @@ extends RefCounted
 
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
-	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail"]],
+	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail","player_detail"]],
 	["MATCHDAY",["length","scoring","growth","injuries","replays","walkout","ends","hands","interviews","venue","weather","zoom","rumble"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
@@ -19,6 +19,7 @@ const HELP = {
 	"crowd":["Crowd","How full the stands look and how much supporters move."],
 	"grass":["Grass","Blades near the camera and detail in the turf."],
 	"detail":["Stadium detail","Roof lights, flags, the skyline and stand details."],
+	"player_detail":["Player detail","Medium and High use detailed faces for close shots. Low keeps the lighter match model. Hair density updates next match."],
 	"length":["Match length","Real minutes for a full 90-minute match."],
 	"replays":["Replays","Shows goals, big saves and near misses again. Press Pass to skip one."],
 	"scoring":["Goals","How easily goals are scored in the matches you play, by both teams."],
@@ -66,7 +67,7 @@ static func panel(o,a,selected):
 			var gap = minf(60,600.0/count)
 			for k in count:
 				Style.slab(s,Rect2(348-count*gap*.5+k*gap,440,gap-8,12),Style.LIME if k==at else Color("ffffff2a"),null,0,12*Style.SLANT)
-		if shown[0] in ["quality","aa","shadows","crowd","grass","detail","render_scale"]:
+		if shown[0] in ["quality","aa","shadows","crowd","grass","detail","player_detail","render_scale"]:
 			Style.text(s,"ESTIMATED LOAD",Rect2(32,540,300,34),23,Style.MUTE)
 			var load = o.load()
 			Style.meter(s,Rect2(32,582,632,18),load,Color("49c96d") if load<.45 else Style.GOLD if load<.75 else Style.CORAL)

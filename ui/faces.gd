@@ -41,11 +41,11 @@ static func light(stage_node: Node, view: Camera3D) -> void:
 	var env := Environment.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("bcc6e0")
-	env.ambient_light_energy = .34
+	env.ambient_light_energy = .27
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.06
+	env.tonemap_exposure = 1.0
 	view.environment = env
-	for item in [[Vector3(-32,148,0),.98,"fff0df"],[Vector3(-16,-30,0),.80,"b4cdf6"],[Vector3(-8,222,0),.36,"cfdaf2"]]:
+	for item in [[Vector3(-28,144,0),.92,"fff2e6"],[Vector3(-16,-35,0),1.20,"abcaff"],[Vector3(-10,220,0),.28,"cedcf7"]]:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = item[0]
 		lamp.light_energy = item[1]
@@ -56,11 +56,11 @@ static func key_for(player: Dictionary, kit: Dictionary) -> String:
 	var keeper: bool = player.get("position","") == "GK"
 	var strip: Color = kit.get("keeper",Color("ffde39")) if keeper else kit.get("shirt",Color.WHITE)
 	var person := ""
-	for field in ["nation","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink"]:
+	for field in ["nation","height_cm","weight_kg","physique","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink"]:
 		person += str(player.get(field,""))+","
 	if player.has("shot"):
 		# Pictures for the chooser show parts that a bust leaves out.
-		for field in ["shot","arm_ink","boot_tone","boot_accent","celebration","sleeves","wrist","height_cm","weight_kg"]: person += str(player.get(field,""))+","
+		for field in ["shot","arm_ink","boot_tone","boot_accent","celebration","sleeves","wrist"]: person += str(player.get(field,""))+","
 	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),"%s.%s"%[kit.get("club",-1),kit.get("season",0)]]
 
 ## Returns the finished portrait, or null while it is being prepared.

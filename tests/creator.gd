@@ -77,7 +77,7 @@ func run():
 	assert(make.preview.model.number_text=="58")
 	make.name_field.text = "Junior Kasende Mbala Ilunga"
 	make.value.merge({"shade":7,"look":9,"cut":15,"hair_colour":9,"tips":5,"beard":9,"beard_colour":8,"eyes":3,"brows":4,"lines":2,
-		"freckles":1,"recede":1,"headband":3,"boot_tone":14,"boot_accent":3,"print_name":1,"height_cm":46,"weight_kg":50,"position":1,"nation":make.nations().find("DR Congo")},true)
+		"freckles":1,"recede":1,"headband":3,"boot_tone":14,"boot_accent":3,"print_name":1,"height_cm":46,"weight_kg":50,"physique":4,"position":1,"nation":make.nations().find("DR Congo")},true)
 	for i in 25: make.pulls[i] = snappedf(sin(i*1.7),.1)
 	var wanted: Dictionary = make.details()
 	make.save()
@@ -88,7 +88,7 @@ func run():
 	assert(p.age==29 and p.stage==2 and absf(c.skill-opening)<1.5 and not a.Academy.active(c))
 	assert(p.name=="Junior Kasende Mbala Ilu" and p.shirt==58 and p.nation=="DR Congo")
 	for key in wanted: assert(p[key]==wanted[key],key)
-	assert(p.height_cm==206 and p.weight_kg==105)
+	assert(p.height_cm==206 and p.weight_kg==105 and p.physique==4)
 	# Builds that only know the first four choices still find valid ones.
 	assert(p.skin in range(4) and p.hair in range(4) and p.boots in range(4) and p.face in range(4) and p.accessory in range(4))
 	# Portraits are cached by everything that shapes the face.
@@ -106,7 +106,7 @@ func run():
 	a.leave()
 	# Editing later keeps what was chosen and locks the career facts.
 	a.profile()
-	assert(make.value.cut==15 and make.value.shirt==57 and make.shown("beard")=="Long beard")
+	assert(make.value.cut==15 and make.value.physique==4 and make.value.shirt==57 and make.shown("beard")=="Long beard")
 	make.draw(5)
 	assert(make.rows.position.disabled and make.rows.nation.disabled)
 	make.draw(0)

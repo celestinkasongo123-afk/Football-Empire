@@ -1,4 +1,8 @@
-# Known limitations in 0.37.0
+# Known limitations in 0.38.0
+
+- The 920 named looks are artistic approximations using 12 head bases. Only 207 have individual face slider adjustments. Styles and colours may differ from the real players. Other players still use generated appearances.
+- Older Player Career saves keep the controlled player's saved appearance. For a player with a profile, use Squad look in the editor to preview the update.
+- On Medium and High detail, the first close shot of a player may cost extra time while the detailed mesh and beard are prepared. Switching levels can show small differences around hair and ears. Low detail keeps the lighter match model. Windows frame times on the target GPU are unverified.
 
 - On paper everybody attacks in the same direction all match. After half-time the ground, the cameras, the stick and the map are turned, which looks the same. Dead balls and close cameras need no turning.
 - The computer changes players in Kick Off, in league and cup matches of clubs. Youth, academy and national team matches are played by eleven. You are never taken off.

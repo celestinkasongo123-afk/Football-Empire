@@ -2,6 +2,8 @@
 """Turns open player tables into data/squads.json.
 
     python3 -I tools/import_squads.py WORLD_CUP_DIR [TRANSFERMARKT_DIR]
+    python3 -I tools/import_squads.py --looks-only
+    python3 -I tools/import_squads.py --check-looks
 
 WORLD_CUP_DIR holds squads_and_players.csv and teams.csv from
 github.com/mominullptr/FIFA-World-Cup-2026-Dataset (CC0-1.0).
@@ -114,11 +116,34 @@ def read_looks(people):
             if slider: pulls[int(slider[1])] = int(slider[2]) / 10
             elif word == "f": look["freckles"] = 1
             else:
-                field, scale = {"e": ("eyes", 1), "b": ("brows", 2), "r": ("recede", 3), "l": ("lines", 3), "t": ("tips", 1), "c": ("beard_colour", 1), "h": ("headband", 1), "n": ("neck_ink", 1), "a": ("arm_ink", 1), "w": ("worth", 1)}[word[0]]
+                field, scale = {"p": ("physique", 1), "e": ("eyes", 1), "b": ("brows", 2), "r": ("recede", 3), "l": ("lines", 3), "t": ("tips", 1), "c": ("beard_colour", 1), "h": ("headband", 1), "n": ("neck_ink", 1), "a": ("arm_ink", 1), "w": ("worth", 1)}[word[0]]
                 look[field] = int(word[1:]) / scale if scale > 1 else int(word[1:])
         if any(pulls): look["pulls"] = pulls
         out[found[0]] = look
     return out, missing
+
+
+def write_looks(out, people, looks, missing, check=False):
+    listed = {row[0] for rows in [*out["clubs"].values(), out["free"]] for row in rows}
+    faces = {people[k]["uid"]: {f: v for f, v in look.items() if f not in ("role", "worth")} for k, look in looks.items() if people[k]["uid"] in listed}
+    lines = ",\n".join(json.dumps(uid) + ":" + json.dumps(look, separators=(",", ":")) for uid, look in sorted(faces.items()))
+    path = HERE / "data/looks.json"
+    contents = "{\n" + lines + "\n}\n"
+    if check:
+        if path.read_text() != contents:
+            raise SystemExit("Outdated data/looks.json. Run tools/import_squads.py --looks-only.")
+    else:
+        path.write_text(contents)
+    print(f"{len(faces)} described looks. Not in the tables: {', '.join(missing) or 'none'}")
+
+
+def refresh_looks(check=False):
+    """Use the shipped IDs without revisiting transfers, squad limits or ratings."""
+    squads = json.loads((HERE / "data/squads.json").read_text())
+    people = {(r[2], r[0]): dict(zip(squads["fields"], r))
+              for rows in [*squads["clubs"].values(), squads["free"]] for r in rows}
+    looks, missing = read_looks(people)
+    write_looks(squads, people, looks, missing, check)
 
 
 def main(cup, market=None):
@@ -164,11 +189,7 @@ def main(cup, market=None):
     out["clubs"] = dict(sorted(out["clubs"].items()))
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("]],", "]],\n").replace("],[", "],\n[")
     (HERE / "data/squads.json").write_text(text + "\n")
-    listed = {row[0] for rows in [*out["clubs"].values(), out["free"]] for row in rows}
-    faces = {people[k]["uid"]: {f: v for f, v in look.items() if f not in ("role", "worth")} for k, look in looks.items() if people[k]["uid"] in listed}
-    lines = ",\n".join(json.dumps(uid) + ":" + json.dumps(look, separators=(",", ":")) for uid, look in sorted(faces.items()))
-    (HERE / "data/looks.json").write_text("{\n" + lines + "\n}\n")
-    print(f"{len(faces)} described looks. Not in the tables: {', '.join(missing) or 'none'}")
+    write_looks(out, people, looks, missing)
     used = sum(len(v) for v in out["clubs"].values())
     print(f"{used} players at {len(out['clubs'])} clubs in the game, {len(out['free'])} more in national squads only")
 
@@ -211,4 +232,7 @@ def merge_market(people, folder, club):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1:] in (["--looks-only"], ["--check-looks"]):
+        refresh_looks(check=sys.argv[1] == "--check-looks")
+    else:
+        main(*sys.argv[1:])

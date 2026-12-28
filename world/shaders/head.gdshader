@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back;
 #include "skin.gdshaderinc"
 #include "whiskers.gdshaderinc"
+#include "taper.gdshaderinc"
 // Face, neck, mouth and eyes share one atlas. Hair cover is painted on the
 // scalp so short cuts keep a natural hairline from any distance.
 uniform sampler2D skin_map : source_color, filter_linear_mipmap_anisotropic;
@@ -75,6 +76,21 @@ void fragment() {
 		SPECULAR = .3;
 		oil = eye ? 3. : 1.;
 		glass = eye ? 1. : 0.;
+		if (eye) {
+			// Local iris coordinates for the two eye islands in each atlas row.
+			vec2 tile = (UV * vec2(1024.,1536.) - vec2(740.,8. + eye_row * 284.)) / 276.;
+			vec2 iris = (tile - (tile.x < .5 ? vec2(.2895,.7070) : vec2(.7055,.2970))) / .1165;
+			float radius = length(iris);
+			float white = smoothstep(.90, 1.08, radius);
+			// Recessed iris, limbal ring and a warm, shaded sclera under the lids.
+			float border = smoothstep(.70, .95, radius) * (1. - white);
+			float shadow = smoothstep(.10, .95, cavity);
+			float ring = smoothstep(.24, .42, radius) * (1. - border * .42);
+			vec3 pigment = base * ring * (eye_row < .5 ? vec3(.54,.49,.46) : vec3(.88));
+			ALBEDO = mix(pigment, base * vec3(.75,.71,.69), white) * mix(.35, .90, shadow);
+			oil = mix(1.90, .36, white) * mix(.55, 1., shadow);
+			ROUGHNESS = .18 + .14 * white;
+		}
 		if (tooth) {
 			// Rounded crowns catch light from everywhere, so they never go dark.
 			NORMAL = normalize(NORMAL * .35 + VIEW);
@@ -106,9 +122,17 @@ void fragment() {
 		// A hairline as people have it: round at the temples and soft over some millimetres.
 		float forehead = smoothstep(-.045, -.080, spot.z);
 		float inside = (mask.g - .5) * .0255 - forehead * .0050 * dab(vec2(spot.x, spot.y), vec2(.049, .104), vec2(.015, .020)) + .0016 * (fine.b - .5) + .0010 * sin(spot.x * 900.) * forehead;
+		inside = taper_edge(vec3(UV2, spot.z), inside);
+		if (line_up > 0.) {
+			inside += .004 - .0012 * fine.b;
+			top *= .975 + .055 * fine.b;
+		}
 		top *= mix(smoothstep(-.0020, .0080, inside), smoothstep(-.0008, .0075, inside), dense);
-		float line = spot.y + .30 * max(0., spot.z - .01);
-		top *= mix(.10, 1., smoothstep(skin_fade.x, min(skin_fade.y, .073), line));
+		float line = (line_up > 0. ? UV2.y : spot.y) + .30 * max(0., spot.z - .01);
+		float finish = line_up > 0. ? skin_fade.y : min(skin_fade.y, .073);
+		float fade = smoothstep(skin_fade.x, finish, line);
+		top *= mix(.10, 1., fade);
+		if (line_up > 0.) top *= mix(.70 + .50 * pores.b, 1., fade);
 		if (ridge > 0.) top *= mix(.25, 1., smoothstep(.040, .018, spot.x));
 		float temple = smoothstep(.018, .050, spot.x) * smoothstep(-.030, -.075, spot.z) + .45 * smoothstep(-.055, -.085, spot.z);
 		top *= 1. - smoothstep(.25, .75, recede * temple) * .96;
@@ -124,7 +148,14 @@ void fragment() {
 		cover = max(cover, shadow);
 		// Whiskers and stubble scatter the floodlights.
 		oil = mix(.24 + fine.b * .62 + .25 * dab(spot.xy, vec2(0., .010), vec2(.014, .030)), .05, smoothstep(.04, .45, cover));
-		ROUGHNESS = mix(.68 - .20 * fine.b * sweat, .75, cover);
+		// Break the highlight across the brow, cheek ridge, nose and lower lip.
+		float brow = dab(spot.xy, vec2(0., .068), vec2(.046,.019));
+		float cheek = dab(spot.xy, vec2(.045,.016), vec2(.021,.011));
+		float lip = dab(spot.xy, vec2(0.,-.034), vec2(.021,.006));
+		float zone = (.44 * brow + .70 * cheek + .92 * lip) * forehead * (1. - cover);
+		ALBEDO *= mix(vec3(1.),vec3(1.02,.91,.91),lip * forehead);
+		oil = (oil + zone) * (.78 + .44 * pores.b);
+		ROUGHNESS = mix(.66 - .20 * fine.b * sweat - .14 * zone, .78, cover);
 		SPECULAR = .35;
 	}
 	AO = shade;

@@ -296,3 +296,9 @@ Voices of 0.17.0, replaced in 0.18.0:
 - Hair, beards and their shine are original, grown and drawn by `tools/athlete/groom.py`. The hairstyles from MakeHuman and the strips of 0.10.0 are no longer part of the game.
 - The marks in the grass, the sounds of a slide and of a fall are made in code.
 - EA Sports FC is the reference for how play should feel, as the project owner asked. This rests on general knowledge of how such games behave. No asset, animation or design was taken from it.
+
+## 0.38.0 appearance profiles
+
+The additional presets in `tools/looks.txt` are original visual estimates made with the game's own meshes and creator settings. No face scans, photographs, sports game models or textures were imported. Hair, build, eye colour and facial proportions are artistic choices. The appearances have not been individually verified against current photos. Profiles cover 920 of the 9,954 squad and free player entries, including all 497 listed in the Premier League. The club lists, source IDs, biography data and ratings are unchanged.
+
+Run `python3 -I tools/import_squads.py --looks-only` to regenerate looks against the shipped squad table. Run `python3 -I tools/import_squads.py --check-looks` to check reproducibility without writing. Names with an optional year are resolved to the shipped IDs. Five older descriptions have no corresponding registration in this dataset and remain out of the generated file.

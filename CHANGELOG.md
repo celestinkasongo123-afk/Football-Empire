@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.0
+
+- Added 286 appearance profiles and revised 50 existing ones, including every player at Bournemouth. Fixed the generated look for Junior Kroupi. The total is 920 profiles.
+- Added two tapered cuts, five body builds and a Squad look option for existing careers. Separated Player detail from Stadium detail in graphics settings. Improved eye shading, pitch lighting on the player, hairlines and skin highlights.
+- Match camera distance and zoom now control the level of detail on heads. The closer mesh preserves expression weights, beard placement and haircut.
+- Added checks for profile coverage, rendering detail selection, old opponents, career takeover, editing and saving. The corner test now seeds the random generators used by the dead ball and aerial systems.
+
 ## 0.37.0
 
 Teams that defend together, runs behind them, and more to do with the ball.

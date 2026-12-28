@@ -74,7 +74,8 @@ func _people():
 			var ids = g.crew.map(func(i): return list[i].id)
 			for id in ids: assert(ids.count(id)==1,"%s twice"%kind)
 			if 11 in g.crew: assert(list[11].position=="GK" and list[11].id!=list[0].id)
-			for part in [g.view,g.cursor,g.spot_ring,g.audio,g.box]: part.free()
+			# The roster probe never enters the tree, so commentary has no children yet.
+			for part in [g.view,g.cursor,g.spot_ring,g.audio,g.box.voice,g.box.spare,g.box.aside,g.box]: part.free()
 			g.free()
 	for hex in ["ff7a1f","ffffff","101010","1751ff","d8f02a","de1032"]:
 		var kit = {"shirt":Color(hex),"trim":Color.WHITE,"shorts":Color.WHITE,"socks":Color.WHITE,"pattern":"clean","club":40}

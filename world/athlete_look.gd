@@ -20,7 +20,7 @@ const SHADES := [
 	{"base":"olive","blend":"dark","mix":.20,"tint":Color(.92,.82,.73)},
 	{"base":"olive","blend":"dark","mix":.42,"tint":Color(1.0,.88,.79)},
 	{"base":"olive","blend":"dark","mix":.62,"tint":Color(1.0,.88,.79)},
-	{"base":"dark","blend":"olive","mix":.36,"tint":Color(1.04,.92,.84)},
+	{"base":"dark","blend":"olive","mix":.16,"tint":Color(1.06,.96,.89)},
 	{"base":"dark","blend":"deep","mix":.20,"tint":Color(1.02,.94,.89)},
 	{"base":"dark","blend":"deep","mix":.60,"tint":Color(.88,.82,.79)}]
 const SHADE_NAMES := ["Porcelain","Fair","Beige","Tan","Olive brown","Light brown","Brown","Dark brown","Deep","Ebony"]
@@ -33,6 +33,13 @@ const HAIR_COLOURS := ["100e0d","1e1612","33261c","4a3122","94774d","673a24","cb
 const HAIR_NAMES := ["Black","Dark brown","Brown","Chestnut","Blond","Auburn","Platinum","Silver","Light brown","Ginger","White","Red","Blue","Green","Pink"]
 const NECK_NAMES := ["None","Rose and swallow","Script and star","Full","Stars"]
 const ARM_NAMES := ["None","Left sleeve","Right sleeve","Both sleeves"]
+# Visual proportions only. The first two components scale breadth and depth,
+# the third controls arm definition and the fourth is waist ease in metres.
+const BUILD_NAMES := ["Balanced","Lean","Compact","Athletic","Powerful"]
+const BUILDS := [
+	Vector4(1.,1.,0.,0.), Vector4(.948,.955,-.60,-.006),
+	Vector4(1.030,1.045,.25,.003), Vector4(1.035,1.,.85,-.010),
+	Vector4(1.078,1.064,1.35,-.003)]
 const EYE_NAMES := ["Dark brown","Blue grey","Green grey","Hazel"]
 # Iris rows in the head atlas: dark brown, blue-grey, green-grey, hazel.
 const EYES := [[1,3,0,1,2,3],[0,3,0,0,2,3],[0,0,0,3,0],[0]]
@@ -40,6 +47,7 @@ const HAIR_POOL := [[1,2,2,3,4,1,2,3,0,1,4,2,5,3],[0,1,1,2],[0,0,1,0],[0,0,0,1]]
 # Order matters: careers store these numbers. "groom" names the strands in groom.bin,
 # "trim" shortens them, "scalp" is how dark the skin under the hair is painted, and
 # "skin_fade" gives the heights between bare and covered sides. Loose hair swings.
+const LEGACY_HAIR := [0,1,2,3,1,1,1,2,1,3,0,2,0,0,2,2,1,1,3,3,1,1,0,0,2,2,1,1,1,1,2,2,0]
 const STYLES := [
 	{"name":"Cropped","groom":"cropped","scalp":.90},
 	{"name":"Quiff","groom":"swept","scalp":.94},
@@ -71,7 +79,9 @@ const STYLES := [
 	{"name":"Swept quiff","groom":"quiff","scalp":.98,"skin_fade":Vector2(.028,.104)},
 	{"name":"Long waves","loose":0.9,"groom":"flowing","scalp":1.0},
 	{"name":"Curtains","loose":0.4,"groom":"curtains","scalp":1.0},
-	{"name":"Ringlets","loose":0.35,"groom":"ringlets","scalp":1.0}]
+	{"name":"Ringlets","loose":0.35,"groom":"ringlets","scalp":1.0},
+	{"name":"Coil taper","groom":"shortafro","trim":.55,"scalp":1.0,"line_up":.108,"skin_fade":Vector2(.046,.083)},
+	{"name":"Low fade","groom":"cropped","trim":.49,"scalp":1.0,"line_up":.107,"skin_fade":Vector2(.047,.082)}]
 # Facial hair. grown switches regions on: full, moustache, chin, ring, then jawline,
 # sideburns, soul patch. Numbers are edge shifts in metres and -1 is off. 0 to 5
 # are what older careers store.
@@ -191,6 +201,18 @@ static func likeness(profile: Dictionary) -> Dictionary:
 			described[uid] = row
 	return profile.merged(described[profile.uid]) if described.has(profile.uid) else profile
 
+# Use the same estimate before and after taking control of a professional.
+static func estimated_weight(height: float) -> int:
+	return clampi(roundi(height*.95-96),60,95)
+
+static func physique(profile: Dictionary) -> int:
+	if profile.has("physique"): return clampi(int(profile.physique),0,BUILDS.size()-1)
+	# Respect existing custom builds. Missing registrations have stable variation
+	# across club and national sides, independent of position and shirt number.
+	if profile.has("uid"):
+		return pick([0,1,0,2,3,1,3,0,4],hash(identity(profile,0)*711+19))
+	return 0
+
 static func whiskers_for(who: int, age: int) -> int:
 	var pool := [0,0,4,0,1] if age < 20 else [0,4,0,3,0,4,5,3,0,2,4]
 	return pool[posmod(hash(who*31+5),pool.size())]
@@ -203,6 +225,8 @@ static func tone_for(profile: Dictionary, who: int) -> int:
 # stable seed second.
 static func resolve(who: int, tone: int, hair: int, profile: Dictionary) -> Dictionary:
 	profile = likeness(profile)
+	if tone < 0: tone = tone_for(profile,who)
+	if hair < 0: hair = int(profile.get("cut",-1))
 	var hashed: int = hash(who*7919+31)
 	var home: Dictionary = region(str(profile.get("nation","")))
 	var face: int = int(profile.get("look",-1))
@@ -257,6 +281,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	var style: Dictionary = STYLES[look.hair]
 	var kind: Dictionary = WHISKERS[feature]
 	material.set_shader_parameter("scalp",style.scalp)
+	material.set_shader_parameter("line_up",style.get("line_up",0.0))
 	material.set_shader_parameter("recede",maxf(style.get("recede",0.0),look.recede))
 	material.set_shader_parameter("brows",look.brows)
 	var natural: Color = look.get("beard_colour",look.colour) if look.age < .5 else look.colour
@@ -331,7 +356,7 @@ static func groom_look(material: ShaderMaterial, look: Dictionary) -> void:
 	material.set_shader_parameter("color",look.colour)
 	material.set_shader_parameter("tips",look.get("tips",_sheen(look.colour)))
 	if look.has("tips"): material.set_shader_parameter("dye",Vector2(.30,.62))
-	for key: String in ["trim","waves","knot","skin_fade"]: if style.has(key) and not (key == "skin_fade" and style.has("ridge")): material.set_shader_parameter(key,style[key])
+	for key: String in ["trim","waves","knot","skin_fade","line_up"]: if style.has(key) and not (key == "skin_fade" and style.has("ridge")): material.set_shader_parameter(key,style[key])
 	material.set_shader_parameter("recede",maxf(style.get("recede",0.0),look.recede))
 	material.set_shader_parameter("crown_spot",look.get("crown",0.0))
 
@@ -339,10 +364,10 @@ static var tables := {}
 static var sculptures := {}
 
 ## Moves the features of a face. `pulls` holds one value from -1 to 1 per slider.
-static func sculpt(prefix: String, index: int, pulls: Array) -> Mesh:
+static func sculpt(prefix: String, index: int, pulls: Array, taper := false) -> Mesh:
 	var plain := mesh("%s%d"%[prefix,index])
-	if pulls.is_empty() or pulls.all(func(v): return absf(v) < .01): return plain
-	var key := "%s%d %s"%[prefix,index,pulls.map(func(v): return roundi(v*50))]
+	if not taper and (pulls.is_empty() or pulls.all(func(v): return absf(v) < .01)): return plain
+	var key := "%s%d %s %s"%[prefix,index,taper,pulls.map(func(v): return roundi(v*50))]
 	if sculptures.has(key): return sculptures[key]
 	if not tables.has(prefix):
 		var sheet_image: Image = load(ART+"sliders_%s.res"%prefix)
@@ -394,6 +419,16 @@ static func sculpt(prefix: String, index: int, pulls: Array) -> Mesh:
 		arrays[Mesh.ARRAY_VERTEX] = points
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		if arrays != from: moves.append(arrays)
+	# The face atlas clips the top of the forehead at 74 mm. Keep the true
+	# rest coordinates for close cuts so the hairline meets the strands.
+	if taper:
+		var origin := frame(4).origin
+		var skull := PackedVector2Array()
+		skull.resize(count)
+		for i in count:
+			var local: Vector3 = from[Mesh.ARRAY_VERTEX][i]-origin
+			skull[i] = Vector2(local.x,local.y)
+		from[Mesh.ARRAY_TEX_UV2] = skull
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,from,moves)
 	if sculptures.size() > 60: sculptures.erase(sculptures.keys()[0])
 	sculptures[key] = result

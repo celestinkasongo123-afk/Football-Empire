@@ -178,6 +178,9 @@ func _corner():
 		seed(1000+n)
 		s = fresh()
 		g.flair.seed = 1000+n
+		# Dead ball decisions and aerial contests have their own generators.
+		s.rng.seed = 1000+n
+		g.air.rng.seed = 1000+n
 		g.moment.connect(func(kind,_i): seen[kind] = seen.get(kind,0)+1)
 		s.begin("corner",n%2,Vector3(52.1 if n%2 == 0 else -52.1,0,33.6))
 		steps(1.0)

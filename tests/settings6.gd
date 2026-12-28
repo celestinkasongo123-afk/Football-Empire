@@ -25,6 +25,22 @@ func run():
 	assert(restored.aa==1 and restored.render_scale==1 and restored.weather==1 and !restored.vsync and restored.borderless)
 	assert(root.msaa_3d==Viewport.MSAA_DISABLED)
 	assert(is_equal_approx(root.scaling_3d_scale,.85))
+	var groom = preload("res://world/groom.gd")
+	settings.detail = 1
+	settings.player_detail = 3
+	settings.keep()
+	restored.restore(app)
+	assert(restored.values().player_detail=="High" and restored.values().detail=="Low" and groom.quality==2)
+	restored.panel(app,"player_detail")
+	assert(app.first.has_focus())
+	var config = ConfigFile.new()
+	assert(config.load(settings.PATH)==OK)
+	config.erase_section_key("game","player_detail")
+	assert(config.save(settings.PATH)==OK)
+	restored.restore(app)
+	assert(restored.player_detail==1 and groom.quality==0)
+	settings.detail = 0
+	settings.player_detail = 0
 	settings.render_scale = 0
 	settings.aa = 0
 	settings.shadows = 0

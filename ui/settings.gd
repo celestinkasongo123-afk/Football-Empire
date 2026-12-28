@@ -7,14 +7,14 @@ const LEVELS = ["Low","Medium","High"]
 const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
-	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,
+	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,"player_detail":4,
 	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"ends":2,"hands":3,"interviews":3,"captions":2,"banter":3
 }
 const LENGTHS = [3,6,9,12]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","venue","weather","replays","injuries","growth","scoring","walkout","ends","hands","interviews","captions","stands","voice","banter","rumble"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","walkout","ends","hands","interviews","captions","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -33,6 +33,7 @@ var shadows = 0
 var crowd = 0
 var grass = 0
 var detail = 0
+var player_detail = 0
 var venue = 0
 var weather = 4 # Night: the floodlit bowl is the game at its best.
 var walkout = 0
@@ -58,6 +59,8 @@ func restore(a):
 		for key in CYCLES:
 			if get(key)<0 or get(key)>=CYCLES[key]:
 				set(key,0)
+		# Earlier releases used stadium detail for both the venue and hair.
+		if not config.has_section_key("game","player_detail"): player_detail = detail
 		var kept = config.get_value("training","marks",{})
 		if kept is Dictionary: marks = kept
 		zoom = clampf(zoom,0.75,1.30) if is_finite(zoom) else 1.0
@@ -94,7 +97,7 @@ func apply(a):
 	preload("res://game/match.gd").strictness = [0.0,-.55,.55][scoring]
 	preload("res://game/match.gd").changes_ends = ends == 0
 	preload("res://career/medical.gd").level = [1.0,.4,0.0][injuries]
-	preload("res://world/groom.gd").quality = level(detail)
+	preload("res://world/groom.gd").quality = level(player_detail)
 	preload("res://game/footwork.gd").shake = rumble
 	preload("res://game/gloves.gd").help = [1,2,0][hands]
 	Engine.max_fps = limit
@@ -151,7 +154,7 @@ func values() -> Dictionary:
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
 		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
-		"grass":levels[grass],"detail":levels[detail],"weather":Stadium.WEATHER[weather],
+		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
 		"replays":["All chances","Goals only","Off"][replays],"injuries":["Normal","Rare","Off"][injuries],
 		"growth":["Normal","Fast","Slow"][growth],"scoring":["Normal","More","Fewer"][scoring]}
@@ -170,7 +173,7 @@ func index(key) -> int:
 ## Rough share of the heaviest settings, for the bar on the settings page.
 func load() -> float:
 	var share = 0.0
-	for part in [[aa,.18],[shadows,.24],[crowd,.22],[grass,.20],[detail,.16]]: share += level(part[0])*.5*part[1]
+	for part in [[aa,.18],[shadows,.24],[crowd,.22],[grass,.20],[detail,.09],[player_detail,.07]]: share += level(part[0])*.5*part[1]
 	return clampf((.12+.88*share)*pow(SCALES[render_scale]/100.0,1.4),.04,1)
 
 func panel(a,selected="quality"):

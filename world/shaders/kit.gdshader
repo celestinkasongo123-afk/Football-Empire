@@ -4,6 +4,8 @@ render_mode cull_disabled;
 // UV: baked folds. UV2: tailoring space in metres. COLOR: r part and panel
 // (part * 5 + panel) / 50, g looseness, b distance from the armhole, a cavity.
 // Panels: 4 front, 3 back, 1 left, 2 right.
+uniform float field_bounce = 0.;
+uniform float waist_ease = 0.;
 uniform sampler2D bake : filter_linear_mipmap_anisotropic;
 uniform sampler2D cloth : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform sampler2D prints : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -318,7 +320,7 @@ void vertex() {
 		float hang = smoothstep(1.26, 1.09, UV2.y) * smoothstep(.86, .93, UV2.y);
 		float turn = atan(VERTEX.x, VERTEX.z);
 		float drape = sin(turn * 7. + UV2.y * 9.) * .6 + sin(turn * 13. - UV2.y * 5. + 1.7) * .4;
-		VERTEX += aside * hang * (.0175 + .0050 * drape * smoothstep(1.24, .96, UV2.y));
+		VERTEX += aside * hang * (.0175 + waist_ease + .0050 * drape * smoothstep(1.24, .96, UV2.y));
 	} else if (part_of == 1) {
 		// Shorts end wide around the thigh.
 		float middle = sign(VERTEX.x) * .10;
@@ -578,7 +580,7 @@ void light() {
 	float turn = smoothstep(-.04, .34, dot(bare, LIGHT));
 	float nl = clamp((dot(NORMAL, LIGHT) + .10) / 1.10, 0., 1.) * turn;
 	vec3 lamp = ATTENUATION * LIGHT_COLOR / PI;
-	DIFFUSE_LIGHT += nl * lamp;
+	DIFFUSE_LIGHT += nl * lamp + field_bounce * .65 * (1. - nl) * LIGHT_COLOR / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float a = ROUGHNESS * ROUGHNESS;
 	float tight = 2. / max(a * a, .004) - 1.;

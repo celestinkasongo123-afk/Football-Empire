@@ -90,6 +90,13 @@ var whiskers := Vector3.ZERO	# the expression the beard follows
 var outfit: MeshInstance3D
 var hair: MeshInstance3D
 const Groom = preload("res://world/groom.gd")
+# Each match player starts with the lighter head. Only a player framed closely
+# ever needs to keep a second sculpt and the hair rooted to it.
+var base_head := {}
+var close_head := {}
+var close_up := false
+var face_pulls := []
+var beard_style := 0
 var strands := []	# strips of hair, see groom.gd
 var mane := 0.0	# how much of the hair swings
 var trail := Vector3.ZERO	# where its ends are, away from rest, in the world
@@ -249,13 +256,14 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	duel_weight = 0.0
 
 	var height := clampf(float(profile.get("height_cm",182)),145,220)
-	var weight := clampf(float(profile.get("weight_kg",76)),40,140)
+	var weight := clampf(float(profile.get("weight_kg",Look.estimated_weight(height) if profile.has("uid") else 76)),40,140)
+	var build: Vector4 = Look.BUILDS[Look.physique(profile)]
 	# Body volume is approximately proportional to mass at equal density.
 	var width := clampf(sqrt((weight/76.0)/(height/182.0)),.8,1.24)
 	body = Skeleton3D.new()
 	body.name = "Body"
 	# The scanned build is slightly heavier than the 76 kg reference.
-	body.scale = Vector3(width*.955,height/182.0,width*.955)
+	body.scale = Vector3(width*.955*build.x,height/182.0,width*.955*build.y)
 	# Between two steps of the match only the whole figure glides on. Joints and hair keep
 	# the same moment as the skin.
 	body.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -308,6 +316,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		1: surname = surname.strip_edges().get_slice(" ",0)
 		2: surname = ""
 	var fabric := Look.kit_material(strip,boots_index,number_text,surname)
+	fabric.set_shader_parameter("waist_ease",build.w)
 	if profile.has("boot_tone"):
 		fabric.set_shader_parameter("boot",Color(Look.BOOT_COLOURS[int(profile.boot_tone)%16]))
 		fabric.set_shader_parameter("boot_accent",Color(Look.BOOT_COLOURS[int(profile.get("boot_accent",1))%16]))
@@ -318,34 +327,36 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 			if key == "suit": outfit = part
 	else: outfit = _dress("Kit",Look.mesh("kit"),fabric)
 	var shine := .26 if cinematic else .55
-	face = _dress("Face",Look.sculpt("face" if cinematic else "head",look.face,profile.get("pulls",[])),Look.head_material(look,feature,shine))
-	beard = null
+	var style: Dictionary = Look.STYLES[look.hair]
+	face_pulls = profile.get("pulls",[]).duplicate()
+	beard_style = feature
 	whiskers = Vector3.ZERO
-	if Look.WHISKERS[feature].has("length"):
-		var kind: Dictionary = Look.WHISKERS[feature]
-		beard = Groom.beard(face.mesh,cinematic,kind.length+kind.get("chin",0.0),func(material): Look.beard_look(material,look,feature))
-		head.add_child(beard)
-		# From the stands the painted shadow is enough.
-		if not cinematic: beard.visibility_range_end = 26.0
+	close_up = false
+	close_head = {}
+	base_head = {}
+	base_head = _make_head(cinematic)
+	face = _dress("Face",base_head.skull,Look.head_material(look,feature,shine))
+	hair = base_head.hair
+	beard = base_head.beard
+	strands = base_head.strands
+	set_process(not cinematic and not profile.get("spectator",false) and DisplayServer.get_name()!="headless")
 	var sleeve: Color = strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim)
 	var limbs := Look.limb_material(look,accessory,sleeve,shine)
+	if not cinematic:
+		for material: ShaderMaterial in [face.material_override,limbs,fabric]:
+			material.set_shader_parameter("field_bounce",.115)
 	limbs.set_shader_parameter("hands_only",strip.has("suit"))
+	limbs.set_shader_parameter("definition",build.z)
 	if profile.get("spectator",false):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
 	_dress("Limbs",Look.mesh("limbs"),limbs)
 	if keeper:
 		_dress("Gloves",Look.mesh("gloves"),fabric)
-	var style: Dictionary = Look.STYLES[look.hair]
-	hair = MeshInstance3D.new()
-	hair.name = "Hair"
-	strands = []
 	mane = style.get("loose",0.0)
 	trail = Vector3.ZERO
 	trail_speed = Vector3.ZERO
 	crown_at = Vector3.INF
-	if style.has("groom"): strands = Groom.dress(hair,style.groom,cinematic,func(material,_kind): Look.groom_look(material,look))
-	head.add_child(hair)
 	var band := int(profile.get("headband",0))
 	if band > 0:
 		var elastic := MeshInstance3D.new()
@@ -371,6 +382,57 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	if cinematic:
 		_blink_clip()
 	animate(0,0,false)
+
+func _make_head(detailed: bool) -> Dictionary:
+	var style: Dictionary = Look.STYLES[look.hair]
+	var skull := Look.sculpt("face" if detailed else "head",look.face,face_pulls,style.has("line_up"))
+	var kind: Dictionary = Look.WHISKERS[beard_style]
+	var facial_hair: MeshInstance3D
+	if kind.has("length"):
+		facial_hair = Groom.beard(skull,detailed,kind.length+kind.get("chin",0.0),func(material): Look.beard_look(material,look,beard_style))
+		head.add_child(facial_hair)
+		if not detailed: facial_hair.visibility_range_end = 26.0
+	var cut := MeshInstance3D.new()
+	cut.name = "Hair" if base_head.is_empty() else "CloseHair"
+	var strips := []
+	if style.has("groom"):
+		strips = Groom.dress(cut,style.groom,detailed,func(material,_kind): Look.groom_look(material,look))
+	head.add_child(cut)
+	return {"skull":skull,"beard":facial_hair,"hair":cut,"strands":strips}
+
+func _process(_delta: float) -> void:
+	if not head or not is_visible_in_tree(): return
+	var camera := get_viewport().get_camera_3d()
+	if camera: frame_detail(camera)
+
+# Approximate projected head height as a fraction of the frame. A zoom lens
+# can see a face from further away. Use separate entry and exit thresholds.
+func frame_detail(camera: Camera3D) -> void:
+	if cinematic: return
+	var near := false
+	if Groom.quality>0:
+		var extent := camera.size
+		if camera.projection!=Camera3D.PROJECTION_ORTHOGONAL:
+			extent = 2.0*camera.global_position.distance_to(head.global_position)*tan(deg_to_rad(camera.fov)*.5)
+		near = extent < (5.0 if close_up else 3.7) and camera.is_position_in_frustum(head.global_position)
+	if near==close_up: return
+	close_up = near
+	if near and close_head.is_empty(): close_head = _make_head(true)
+	var chosen := close_head if near else base_head
+	hair.hide()
+	if beard: beard.hide()
+	hair = chosen.hair
+	hair.show()
+	strands = chosen.strands
+	beard = chosen.beard
+	if beard:
+		beard.show()
+		beard.material_override.set_shader_parameter("mood",whiskers)
+	# Setting a new mesh resets the blink, smile, focus and mouth weights.
+	var expression := PackedFloat32Array()
+	for i in Look.EXPRESSIONS.size(): expression.append(face.get_blend_shape_value(i))
+	face.mesh = chosen.skull
+	for i in expression.size(): face.set_blend_shape_value(i,expression[i])
 
 func kit_neck() -> int:
 	return int(strip.get("neck",0))

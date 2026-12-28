@@ -12,6 +12,7 @@ uniform vec3 wrap_color : source_color = vec3(1.);
 uniform int cover = 0;
 // Supporters wear long trousers.
 uniform bool trousers = false;
+uniform float definition = 0.;
 uniform float sleeve_edge = .300;
 // Under a suit only the hands are seen.
 uniform bool hands_only = false;
@@ -24,7 +25,11 @@ void vertex() {
 	state = COLOR.rgb;
 	if (state.b > .5) {
 		float lift = cover == 2 ? smoothstep(.86, .80, state.g) * .0022 : 0.;
-		VERTEX += NORMAL * lift;
+		// Arm coordinates stay attached to the mesh even as the elbow bends.
+		// Taper to zero at the cuff, elbow and both edges of the wrist tape.
+		float biceps = smoothstep(.28, .35, state.g) * (1. - smoothstep(.35, .44, state.g));
+		float forearm = smoothstep(.46, .54, state.g) * (1. - smoothstep(.54, .72, state.g));
+		VERTEX += NORMAL * (lift + definition * (.005 * biceps + .003 * forearm));
 		// The arm is a little slimmer inside the sleeve, so it never breaks through.
 		VERTEX -= NORMAL * .0085 * smoothstep(sleeve_edge + .014, sleeve_edge - .012, state.g);
 	}
@@ -56,7 +61,9 @@ void fragment() {
 			flesh = mix(flesh, flesh * vec3(.19, .22, .25), .80 * drawn * texture(ink, UV * 6.5).r);
 		}
 		ALBEDO = flesh * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
-		oil = .62;
+		float muscle = arm ? smoothstep(.32,.46,state.g) * (1. - smoothstep(.52,.70,state.g)) : .5;
+		ALBEDO *= mix(vec3(1.), vec3(1.0,.94,.91), muscle);
+		oil = .46 + .23 * muscle;
 		ROUGHNESS = .55;
 		SPECULAR = .35;
 	}

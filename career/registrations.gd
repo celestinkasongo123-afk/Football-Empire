@@ -254,7 +254,7 @@ static func _own(c,pro,slot):
 	if spot in Development.POSITIONS: pro.position = spot
 	var height = pro.get("height_cm",178)
 	var number = pro.get("shirt",slot+1)
-	pro.merge({"stage":2 if pro.age>=23 else 1,"height_cm":height,"weight_kg":clampi(roundi(height*.95-96),60,95),"birthplace":"","shirt":number})
+	pro.merge({"stage":2 if pro.age>=23 else 1,"height_cm":height,"weight_kg":Look.estimated_weight(height),"birthplace":"","shirt":number})
 	pro.merge(c.DEFAULT_PROFILE.merged({"skin":tone},true))
 	if not known:
 		# Keep the look the player had in the squad list.
@@ -262,7 +262,7 @@ static func _own(c,pro,slot):
 		var made = Look.resolve(who,tone,-1,{"nation":pro.nation})
 		pro.merge({"look":made.face,"cut":made.hair,"hair_colour":made.colour_id,"shade":made.shade,"eyes":made.eyes,"beard":Look.whiskers_for(who,pro.age)},true)
 	if pro.has("cut"):
-		pro.hair = [0,1,2,3,1,1,1,2,1,3,0,2,0,0,2,2,1,1,3,3,1,1,0,0,2,2,1,1,1,1,2][pro.cut]
+		pro.hair = Look.LEGACY_HAIR[pro.cut]
 		pro.face = 0 if pro.beard==0 else 3
 	c.skill = float(pro.rating)
 	c.trust = 65 if slot<11 else 46

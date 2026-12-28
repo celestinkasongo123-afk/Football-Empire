@@ -1,4 +1,9 @@
-# Football Empire 0.37.0
+# Football Empire 0.38.0
+
+- All 497 entries across the 20 Premier League squads have assigned looks. All 25 Bournemouth players have different facial sculpts. Junior Kroupi has dark brown eyes, a close coil taper and a new sculpt tied to his persistent ID.
+- Close cameras use the more detailed head, hair and facial hair on Medium and High player detail. Player detail can be set independently of Stadium detail. The eyes have softer whites, darker iris edges and a moist highlight. Skin catches the light differently across brows, lips and cheekbones.
+- The creator has 33 cuts including Coil taper and Low fade. Body → Build changes the player's proportions, shirt fit and arms. Choose Balanced, Lean, Compact, Athletic or Powerful.
+- Squad look restores a registered player's default appearance in the editor preview. Keep the current name, number, kit, height, weight and career progress. Choose Save changes to commit the new look.
 
 - Teams that defend as a block with one back line, attackers who run into the gaps behind it, crosses with somebody at each post, and offside that matters.
 - Fake shots, clean contact, low hard shots and a first touch that goes where you point.

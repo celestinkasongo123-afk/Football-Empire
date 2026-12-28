@@ -1,3 +1,15 @@
+# Verification for 0.38.0
+
+Godot 4.7.2 stable, Linux x86-64. Each suite in `tests/run.sh` ran headlessly in a separate data directory, with three suites running concurrently. The full run passed 96 of 97 suites. All 97 have passing results after targeted reruns. No visual captures were written.
+
+- `likeness` checks all 497 listed Premier League players, unique face shapes across the Bournemouth list, and Junior Kroupi in a 22-player match. It checks the registered UID, two mesh resolutions, zoom and distance changes, the Low setting, expression continuity and beard switching. It covers taking control, loading a save, editing a build and previewing, cancelling and saving Squad look.
+- `creator` exercised 469 changes, the saved build and the match model. `settings6` tested independent player detail, the graphics panel and migration from the combined setting. `squads` checked the ranges of the supplied faces and opened, saved, reloaded and played 23 careers. The model, editor, settings, replay and squad checks were repeated after refinements.
+- `python3 -I tools/import_squads.py --check-looks` reproduced 920 profiles from the shipped tables. No roster or ratings file changed.
+- The first set piece run had no keeper claims or punches in its sample of corners. The test seeded the global and flair generators but left the set piece and air generators random. With those generators also seeded, the original assertions passed.
+- The drills tests initially reported objects left at shutdown. The roster checks instantiate drills without entering the scene, leaving three commentary voices per drill unparented. Freeing these alongside the other test nodes removed the warning on rerun.
+- Checked the creator and match at 1920×1080 in the Compatibility renderer on Mesa llvmpipe. The close and distant Kroupi heads had 5,323 and 1,461 vertices. Also inspected frontal and side portraits in memory.
+- `tests/package.sh` exported a Windows x86-64 executable. ZIP integrity, file comparison, the embedded game boot, 22-player smoke test and sound checks passed. A separate `--main-pack` run of `tests/likeness.gd` passed against the unpacked executable. These checks used Linux Godot. Native Windows execution and target GPU performance remain unverified.
+
 # Verification for 0.37.0
 
 Same machine and method as 0.26.0. All 96 suites were run headlessly with isolated saves on the finished rules. 95 passed, `changes` had a line in the wrong order and passes since. After that shots under pressure, goalkeepers and the matches of a goalkeeper were tuned once more, and the 27 suites that play matches or drills were repeated. `drills` then showed that four drills had become easier or harder. Their medals were adjusted, and it passes.

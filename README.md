@@ -1,4 +1,6 @@
-# Football Empire 0.37.0
+# Football Empire 0.38.0
+
+**Player models** — The 20 Premier League squads now have individual appearance profiles for all 497 listed players. For a career started as a real player in an older version, open Edit your player, choose **Squad look** to preview the current face, hair and build, then select **Save changes** or **Cancel**. Opponents with an appearance profile update automatically. In Settings → Graphics → Player detail, choose Medium or High for the full facial mesh during match close-ups.
 
 **One game** — This version joins the career work (academy, loans, agent, free agents, 24 leagues, club grounds and kits) with the rebuilt footballers, stadiums and menus. Matches start at night under floodlights. If you have played before, your saved setting stays, so open Settings → Matchday → Conditions and pick Night to see it. Start with the Medium graphics preset on a GTX 1650 and use Low if the frame rate drops.
 
