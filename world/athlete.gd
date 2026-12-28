@@ -96,6 +96,7 @@ var base_head := {}
 var close_head := {}
 var close_up := false
 var face_pulls := []
+var face_uid := ""
 var beard_style := 0
 var strands := []	# strips of hair, see groom.gd
 var mane := 0.0	# how much of the hair swings
@@ -188,7 +189,9 @@ func _expression(delta: float, run: float) -> void:
 			whiskers = now
 			(beard.material_override as ShaderMaterial).set_shader_parameter("mood",now)
 	if not cinematic:
-		var blink := maxf(0,1-absf(fposmod(breath_clock,13.2)-6.6)/.24)
+		# Quick closure and a slower return, independent of sprint cadence.
+		var t := fposmod(own_clock+phase,4.8)
+		var blink := smoothstep(2.4,2.47,t)*(1.0-smoothstep(2.49,2.62,t))
 		face.set_blend_shape_value(0,blink)
 
 func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1,
@@ -223,6 +226,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	mirth = 0.0
 	talking = 0.0
 	head_turn = 0.0
+	eye_target = Vector2.ZERO
 	gaze = Vector3.INF
 	tired = 0.0
 	cradle_weight = 0.0
@@ -328,6 +332,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	else: outfit = _dress("Kit",Look.mesh("kit"),fabric)
 	var shine := .26 if cinematic else .55
 	var style: Dictionary = Look.STYLES[look.hair]
+	face_uid = str(profile.get("uid",""))
 	face_pulls = profile.get("pulls",[]).duplicate()
 	beard_style = feature
 	whiskers = Vector3.ZERO
@@ -385,7 +390,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 
 func _make_head(detailed: bool) -> Dictionary:
 	var style: Dictionary = Look.STYLES[look.hair]
-	var skull := Look.sculpt("face" if detailed else "head",look.face,face_pulls,style.has("line_up"))
+	var skull := Look.sculpt("face" if detailed else "head",look.face,face_pulls,style.has("line_up"),face_uid)
 	var kind: Dictionary = Look.WHISKERS[beard_style]
 	var facial_hair: MeshInstance3D
 	if kind.has("length"):
@@ -416,6 +421,9 @@ func frame_detail(camera: Camera3D) -> void:
 			extent = 2.0*camera.global_position.distance_to(head.global_position)*tan(deg_to_rad(camera.fov)*.5)
 		near = extent < (5.0 if close_up else 3.7) and camera.is_position_in_frustum(head.global_position)
 	if near==close_up: return
+	if not near:
+		eye_target = Vector2.ZERO
+		face.material_override.set_shader_parameter("glance",eye_target)
 	close_up = near
 	if near and close_head.is_empty(): close_head = _make_head(true)
 	var chosen := close_head if near else base_head
@@ -546,6 +554,7 @@ var own_clock := 0.0
 var gaze := Vector3.INF
 var tired := 0.0
 var head_turn := 0.0
+var eye_target := Vector2.ZERO
 
 func _character(who: int, height: float, weight: float, pace: float) -> void:
 	var dice := RandomNumberGenerator.new()
@@ -1269,6 +1278,16 @@ func _look_around(delta: float) -> void:
 		var beat := fposmod(own_clock*.13,1.0)
 		if beat > .90 and dribble < .3: goal = clampf(goal+(.9 if int(own_clock*.13)%2 else -.9),-1.2,1.2)
 	else: goal = .16*sin(breath_clock*.5)*(1-smoothstep(.1,1.5,gait_speed))
+	# Eyes acquire the target before the head catches up. Only the close
+	# lens needs a material update. Far models keep the same animation clock.
+	if close_up:
+		var down := 0.0
+		if gaze.is_finite():
+			var relative := gaze-head.global_position
+			down = clampf(-relative.y/maxf(1.0,Vector2(relative.x,relative.z).length()),-.34,.32)
+		var aim := Vector2(clampf((goal-head_turn)*1.45+.12*goal,-.46,.46),down)
+		eye_target = eye_target.lerp(aim,1.0-exp(-26.0*delta))
+		face.material_override.set_shader_parameter("glance",eye_target)
 	head_turn = lerpf(head_turn,goal,1-exp(-6*delta))
 
 # Arms close around a ball that a goalkeeper has caught.

@@ -302,3 +302,7 @@ Voices of 0.17.0, replaced in 0.18.0:
 The additional presets in `tools/looks.txt` are original visual estimates made with the game's own meshes and creator settings. No face scans, photographs, sports game models or textures were imported. Hair, build, eye colour and facial proportions are artistic choices. The appearances have not been individually verified against current photos. Profiles cover 920 of the 9,954 squad and free player entries, including all 497 listed in the Premier League. The club lists, source IDs, biography data and ratings are unchanged.
 
 Run `python3 -I tools/import_squads.py --looks-only` to regenerate looks against the shipped squad table. Run `python3 -I tools/import_squads.py --check-looks` to check reproducibility without writing. Names with an optional year are resolved to the shipped IDs. Five older descriptions have no corresponding registration in this dataset and remain out of the generated file.
+
+## 0.39.0 character changes
+
+The landmark positions, shape recipes, motion and material changes are original adjustments to the existing licensed character assets. The six player profiles are visual approximations. No photographs, scans, new third-party meshes or new player data were added.

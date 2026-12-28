@@ -40,12 +40,12 @@ func _ready() -> void:
 static func light(stage_node: Node, view: Camera3D) -> void:
 	var env := Environment.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("bcc6e0")
-	env.ambient_light_energy = .27
+	env.ambient_light_color = Color("ccd5eb")
+	env.ambient_light_energy = .31
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.0
 	view.environment = env
-	for item in [[Vector3(-28,144,0),.92,"fff2e6"],[Vector3(-16,-35,0),1.20,"abcaff"],[Vector3(-10,220,0),.28,"cedcf7"]]:
+	for item in [[Vector3(-34,148,0),.96,"fff2e6"],[Vector3(-22,-54,0),1.65,"abcaff"],[Vector3(-9,208,0),.34,"cedcf7"]]:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = item[0]
 		lamp.light_energy = item[1]

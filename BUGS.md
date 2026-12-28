@@ -1,4 +1,7 @@
-# Known limitations in 0.38.0
+# Known limitations in 0.39.0
+
+- The six individual sculpts use hand-tuned approximations. Hair cards, the neck and cheek contours can still look angular in profile. Changing to another base head in the creator replaces the individual sculpt with that head's proportions.
+- The rendered kit check covers one striped design at two angles on Mesa. Other hardware and every seasonal design have yet to be checked.
 
 - The 920 named looks are artistic approximations using 12 head bases. Only 207 have individual face slider adjustments. Styles and colours may differ from the real players. Other players still use generated appearances.
 - Older Player Career saves keep the controlled player's saved appearance. For a player with a profile, use Squad look in the editor to preview the update.

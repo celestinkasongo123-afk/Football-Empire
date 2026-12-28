@@ -1,3 +1,13 @@
+# Verification for 0.39.0
+
+Godot 4.7.2 on Linux. The likeness suite now checks both mesh resolutions for 12 bases and six player-specific shapes, cache reuse, expression count, finite normals, head changes, eye direction and reset on zooming out.
+
+Run `FE_TEST=1 godot --audio-driver Dummy --script tests/kit_render.gd` with a display. On Mesa llvmpipe, the previous shader yielded zero red and zero white pixels in the test region. With the fix the front view yielded 8,040 red pixels and 725 white pixels. The rotated view yielded 7,050 and 652. The check reads the frame in memory. Native Windows and GTX 1650 performance remain untested.
+
+Thirteen headless suites passed with isolated data directories: `likeness`, `athlete_test`, `creator`, `motion`, `kits`, `club_kits`, `wardrobe`, `presentation`, `match_test`, `scoring`, `replays`, `cameras_test`, `settings6`. The first gaze assertion assumed world axes for both teams. It passed after the fixture placed the target in front of each player in local space and reset the head turn and scan clock.
+
+The Windows ZIP passed the archive test and binary comparison. Godot on Linux ran an embedded match with 22 players. The rendered kit check passed against the exported pack with the same pixel counts. The full suite was not rerun.
+
 # Verification for 0.38.0
 
 Godot 4.7.2 stable, Linux x86-64. Each suite in `tests/run.sh` ran headlessly in a separate data directory, with three suites running concurrently. The full run passed 96 of 97 suites. All 97 have passing results after targeted reruns. No visual captures were written.

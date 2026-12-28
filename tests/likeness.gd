@@ -13,6 +13,7 @@ func _initialize():
 
 func run():
 	assert(OS.get_environment("FE_TEST")=="1")
+	test_planes()
 	var c = Career.new()
 	c.begin("player",3,0,false)
 	var league = c.Universe.db.competitions[0]
@@ -143,12 +144,20 @@ func test_lens(player):
 	assert(is_equal_approx(player.face.get_blend_shape_value(1),.47))
 	if stubble: assert(not stubble.visible and player.beard.visible)
 	var close_mesh = player.face.mesh
+	player.own_clock = 0.0
+	player.head_turn = 0.0
+	player.gaze = player.global_transform * Vector3(3,0,-4)
+	player._look_around(.05)
+	var glance = player.face.material_override.get_shader_parameter("glance")
+	assert(glance.x < 0 and glance.x >= -.46 and glance.y > 0)
+	player.gaze = Vector3.INF
 	camera.position = point + Vector3.BACK*4.6
 	player.frame_detail(camera)
 	assert(player.close_up)
 	camera.position = point + Vector3.BACK*10
 	player.frame_detail(camera)
 	assert(not player.close_up and player.face.mesh==original and distant.visible)
+	assert(player.face.material_override.get_shader_parameter("glance")==Vector2.ZERO)
 	if stubble: assert(player.beard==stubble and stubble.visible)
 	camera.fov = 15
 	player.frame_detail(camera)
@@ -159,3 +168,29 @@ func test_lens(player):
 	assert(not player.close_up)
 	player.Groom.quality = quality
 	camera.free()
+
+func test_planes():
+	for prefix in ["head","face"]:
+		for index in Look.FACES:
+			var base = Look.sculpt(prefix,index,[])
+			assert(base == Look.sculpt(prefix,index,[],false,"unregistered"))
+			assert(base.get_blend_shape_count()==4)
+			assert(base.surface_get_array_len(0)==Look.mesh(prefix+str(index)).surface_get_array_len(0))
+		for uid in Look.Planes.CUSTOM:
+			var index = Look.Planes.CUSTOM[uid][0]
+			var standard = Look.sculpt(prefix,index,[])
+			var custom = Look.sculpt(prefix,index,[],false,uid)
+			assert(standard != custom)
+			assert(custom == Look.sculpt(prefix,index,[],false,uid))
+			var other = (index+1)%Look.FACES
+			assert(Look.sculpt(prefix,other,[],false,uid)==Look.sculpt(prefix,other,[]))
+			var a = standard.surface_get_arrays(0)
+			var b = custom.surface_get_arrays(0)
+			var distance = 0.0
+			for i in a[Mesh.ARRAY_VERTEX].size():
+				var normal = b[Mesh.ARRAY_NORMAL][i]
+				assert(normal.is_finite() and is_equal_approx(normal.length(),1.0))
+				distance = maxf(distance,a[Mesh.ARRAY_VERTEX][i].distance_to(b[Mesh.ARRAY_VERTEX][i]))
+			assert(distance > .0005 and distance < .016)
+			assert(a[Mesh.ARRAY_INDEX] == b[Mesh.ARRAY_INDEX])
+	print("12 bases and six custom sculpts checked at both detail levels")

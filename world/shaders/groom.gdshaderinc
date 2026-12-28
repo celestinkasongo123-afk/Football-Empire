@@ -77,7 +77,14 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 		// over a bare sideburn. Vary the tips while keeping each root fixed.
 		float fade = smoothstep(.059, .108, root.y + .30 * max(0., root.z - .01));
 		float border = smoothstep(0., .017, edge);
-		p = mix(root, p, fade * mix(.38, .92 + .16 * meta.b, border));
+		// Coil guides start above the scalp. Lower the opaque undercoat too
+		// when trimming, so individual fibres break the silhouette.
+		if (kind == 2) {
+			float core = step(7.5, floor(meta.g * 255. / 16. + .5));
+			p -= out_ * (.002 + .005 * core) * (1. - trim) * fade;
+			wide *= mix(.77, .58, core);
+		}
+		p = mix(root, p, fade * mix(.28, .88 + .26 * meta.b, border));
 		wide *= fade * mix(.40, .95, border);
 	}
 	if (edge < 0.) wide = 0.;

@@ -25,6 +25,7 @@ uniform float brows = 0.;	// -1 thin, 1 thick
 uniform float wrinkles = 0.;
 uniform float freckles = 0.;
 uniform float eye_row = 0.;
+uniform vec2 glance = vec2(0.); // in iris radii
 uniform sampler2D ink : filter_linear_mipmap_anisotropic;
 uniform vec4 ink_pick = vec4(0.);	// which neck design shows
 varying float cavity;
@@ -58,6 +59,11 @@ float speckle(vec2 p) {
 void vertex() {
 	cavity = COLOR.r;
 	if (UV.x > .715 && UV.y < .56) {
+		// Leave the edges of both atlas islands fixed as the pupils move.
+		vec2 tile = (UV * vec2(1024.,1536.) - vec2(740.,8.)) / 276.;
+		vec2 centre = tile.x < .5 ? vec2(.2895,.7070) : vec2(.7055,.2970);
+		float mask = 1. - smoothstep(.143, .204, length(tile - centre));
+		UV -= glance * mask * (276. * .1165) / vec2(1024.,1536.);
 		UV.y += eye_row * 284. / 1536.;
 	}
 }
@@ -85,10 +91,21 @@ void fragment() {
 			// Recessed iris, limbal ring and a warm, shaded sclera under the lids.
 			float border = smoothstep(.70, .95, radius) * (1. - white);
 			float shadow = smoothstep(.10, .95, cavity);
-			float ring = smoothstep(.24, .42, radius) * (1. - border * .42);
-			vec3 pigment = base * ring * (eye_row < .5 ? vec3(.54,.49,.46) : vec3(.88));
-			ALBEDO = mix(pigment, base * vec3(.75,.71,.69), white) * mix(.35, .90, shadow);
-			oil = mix(1.90, .36, white) * mix(.55, 1., shadow);
+			// Dark lash shadow above, fine radial fibres inside the limbus.
+			float angle = atan(iris.y, iris.x + .00001);
+			float fibre = sin(57. * angle + 3. * radius) * sin(23. * angle - radius);
+			float ring = smoothstep(.31, .45, radius) * (1. - border * .64);
+			ring *= 1. + .20 * fibre * (1. - smoothstep(.06,.25,fwidth(radius)));
+			float lid = smoothstep(-.82, .18, iris.y + glance.y);
+			vec3 pigment = base * ring * (eye_row < .5 ? vec3(.69,.56,.48) : vec3(.88));
+			ALBEDO = mix(pigment, base * vec3(.65,.60,.56), white) * mix(.32, .90, shadow) * mix(.49, 1., lid);
+			// A soft sky reflection over the dome, with the key light supplied by light().
+			float sky = smoothstep(.28, .92, -iris.y) * (1. - white);
+			ALBEDO += vec3(.023,.036,.049) * sky * shadow;
+			vec2 glint = iris + glance * .6 + vec2(.28,.31);
+			float catchlight = exp(-dot(glint, glint) * 66.);
+			ALBEDO += vec3(.39,.44,.49) * catchlight * shadow;
+			oil = mix(1.22, .21, white) * mix(.55, 1., shadow);
 			ROUGHNESS = .18 + .14 * white;
 		}
 		if (tooth) {
@@ -117,6 +134,9 @@ void fragment() {
 		if (dot(ink_pick, vec4(1.)) > 0.) flesh = mix(flesh, flesh * vec3(.17, .20, .23) + vec3(.004, .006, .008), .84 * dot(texture(ink, UV), ink_pick));
 		float mottle = clamp(.5 + (texture(detail, UV * vec2(1.7, 1.9) + .37).b - .5) * 1.1, 0., 1.);
 		flesh = complexion(flesh, spot, mottle) * mix(1., .94 + .12 * pores.b, .8);
+		// Occlusion beneath the supraorbital ridge. Keep it out of the ear and neck.
+		float socket = dab(spot.xy,vec2(.031,.046),vec2(.021,.010)) * smoothstep(.070,.090,-spot.z);
+		flesh *= 1. - .22 * socket;
 		float roots = .74 + .2 * fine.b;
 		float top = mix(roots, smoothstep(.08, .42, roots) * .96, dense) * scalp;
 		// A hairline as people have it: round at the temples and soft over some millimetres.
@@ -125,13 +145,18 @@ void fragment() {
 		inside = taper_edge(vec3(UV2, spot.z), inside);
 		if (line_up > 0.) {
 			inside += .004 - .0012 * fine.b;
-			top *= .975 + .055 * fine.b;
+			float clipper = smoothstep(-.0008,.0038,inside);
+			top *= .84 + .25 * fine.b + .12 * pores.b;
+			top *= mix(.77,1.,clipper);
 		}
 		top *= mix(smoothstep(-.0020, .0080, inside), smoothstep(-.0008, .0075, inside), dense);
 		float line = (line_up > 0. ? UV2.y : spot.y) + .30 * max(0., spot.z - .01);
 		float finish = line_up > 0. ? skin_fade.y : min(skin_fade.y, .073);
 		float fade = smoothstep(skin_fade.x, finish, line);
 		top *= mix(.10, 1., fade);
+		// Short down along the temples bridges the scalp and long strands.
+		float baby = smoothstep(-.003,.004,inside) * (1. - smoothstep(.004,.011,inside));
+		top = max(top, baby * scalp * fade * (.35 + .50 * pores.b));
 		if (line_up > 0.) top *= mix(.70 + .50 * pores.b, 1., fade);
 		if (ridge > 0.) top *= mix(.25, 1., smoothstep(.040, .018, spot.x));
 		float temple = smoothstep(.018, .050, spot.x) * smoothstep(-.030, -.075, spot.z) + .45 * smoothstep(-.055, -.085, spot.z);
@@ -141,7 +166,11 @@ void fragment() {
 		float d = whisker(UV);
 		float stubs = .55 + .9 * (fine.b - .5) + .5 * (speckle(UV * vec2(520., 780.)) - .3);
 		float shadow = under * burn(UV) * smoothstep(-.0010, mix(.0150, .0035, smoothstep(.52, .80, under)), d) * clamp(mix(stubs, 1., under * under), 0., 1.);
-		float brow_cover = pow(mask.a, exp2(-1.5 * brows - .55)) * mix(.80, 1., clamp(brows + 1., 0., 1.));
+		float brow_cover = pow(mask.a, exp2(-1.2 * brows - .34)) * mix(.80, 1., clamp(brows + 1., 0., 1.));
+		// Fine breaks in the brow rather than a solid painted band.
+		brow_cover *= .72 + .43 * pores.b;
+		float arch = smoothstep(.012,.019,spot.x) * (1. - smoothstep(.046,.061,spot.x));
+		brow_cover *= mix(.63,1.,arch);
 		float cover = clamp(max(top, brow_cover * .92), 0., .97);
 		vec3 cloth_tone = mix(hair, brow_tone, step(top, brow_cover)) * mix(.80, 1.12, fine.b) * mix(1., .55, dense * step(mask.a, .2));
 		ALBEDO = mix(mix(flesh, whisker_tone * .9, shadow * (1. - cover)), cloth_tone, cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
@@ -154,7 +183,7 @@ void fragment() {
 		float lip = dab(spot.xy, vec2(0.,-.034), vec2(.021,.006));
 		float zone = (.44 * brow + .70 * cheek + .92 * lip) * forehead * (1. - cover);
 		ALBEDO *= mix(vec3(1.),vec3(1.02,.91,.91),lip * forehead);
-		oil = (oil + zone) * (.78 + .44 * pores.b);
+		oil = (oil + .58 * zone) * (.58 + .42 * pores.b) * (1. - .46 * socket);
 		ROUGHNESS = mix(.66 - .20 * fine.b * sweat - .14 * zone, .78, cover);
 		SPECULAR = .35;
 	}

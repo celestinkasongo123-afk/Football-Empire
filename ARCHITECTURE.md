@@ -448,3 +448,9 @@ career/challenge.gd attaches targets to the controlled match stats after substit
 - `Look.BUILDS` controls width, depth, arm definition and shirt ease. Explicit weight takes precedence. A registration without weight uses the same height estimate as a takeover. Unassigned builds vary by persistent ID. The match collision rules and ratings are unchanged.
 - Match players start with the lighter head. On Medium and High detail, the visible camera span at the head selects a detailed mesh below 3.7 metres and switches back beyond 5 metres. The high detail hair and beard are made on demand and cached on the player. The skeleton and face material stay in place and the four expression weights carry over. Rebuilding for a replacement player discards both versions. The headless tests drive the same selection explicitly.
 - Graphics settings store player detail separately from stadium detail. A settings file without the new field inherits its previous stadium value. The camera reads the player level live and the initial strand count is chosen when the model is built.
+
+## 0.39.0 face geometry and eye tracking
+
+`world/facial_planes.gd` stores landmark offsets in head-local millimetres. A registration-specific recipe applies only on the corresponding original base head. A compact cubic field displaces vertices and its inverse transpose transforms normals. The field cache is shared by mesh resolution, base and recipe. The separate sculpt cache includes slider offsets and taper state. Vertex order stays stable for beard anchors, skeleton weights and expression targets.
+
+Close models upload a two-dimensional glance to the iris shader. The pupil follows the difference between desired and current head yaw, plus target elevation. Returning to the light mesh clears the uniform. Kit decals use bounded atlas coordinates and explicit texture gradients.

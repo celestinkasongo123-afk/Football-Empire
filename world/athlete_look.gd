@@ -363,13 +363,16 @@ static func groom_look(material: ShaderMaterial, look: Dictionary) -> void:
 static var tables := {}
 static var sculptures := {}
 
-## Moves the features of a face. `pulls` holds one value from -1 to 1 per slider.
-static func sculpt(prefix: String, index: int, pulls: Array, taper := false) -> Mesh:
+const Planes := preload("res://world/facial_planes.gd")
+
+## Apply the skull field and the saved editor offsets to every expression.
+static func sculpt(prefix: String, index: int, pulls: Array, taper := false, uid := "") -> Mesh:
 	var plain := mesh("%s%d"%[prefix,index])
-	if not taper and (pulls.is_empty() or pulls.all(func(v): return absf(v) < .01)): return plain
-	var key := "%s%d %s %s"%[prefix,index,taper,pulls.map(func(v): return roundi(v*50))]
+	var amounts := Planes.recipe(index,uid)
+	var field_key := "%s%d %s"%[prefix,index,amounts]
+	var key := "%s %s %s"%[field_key,taper,pulls.map(func(v): return roundi(v*50))]
 	if sculptures.has(key): return sculptures[key]
-	if not tables.has(prefix):
+	if not pulls.is_empty() and not tables.has(prefix):
 		var sheet_image: Image = load(ART+"sliders_%s.res"%prefix)
 		sheet_image = sheet_image.duplicate()
 		sheet_image.convert(Image.FORMAT_RGBF)
@@ -390,18 +393,18 @@ static func sculpt(prefix: String, index: int, pulls: Array, taper := false) -> 
 		tables[prefix] = rows
 	var from: Array = plain.surface_get_arrays(0)
 	var count: int = from[Mesh.ARRAY_VERTEX].size()
-	var shift := PackedVector3Array()
-	var bend := PackedVector3Array()
-	shift.resize(count)
-	bend.resize(count)
-	for s in mini(pulls.size(),tables[prefix].size()/4):
+	var planes := Planes.field(field_key,plain,frame(4).origin,amounts)
+	var shift: PackedVector3Array = planes[0].duplicate()
+	var bend: PackedVector3Array = planes[1].duplicate()
+	var sliders: Array = tables.get(prefix,[])
+	for s in mini(pulls.size(),sliders.size()/4):
 		var amount := clampf(absf(pulls[s]),0,1.5)
 		if amount < .01: continue
 		var row := s*4+(2 if pulls[s] > 0 else 0)
 		for part in 2:
 			var target := shift if part == 0 else bend
-			var at: PackedInt32Array = tables[prefix][row+part][0]
-			var by: PackedVector3Array = tables[prefix][row+part][1]
+			var at: PackedInt32Array = sliders[row+part][0]
+			var by: PackedVector3Array = sliders[row+part][1]
 			for i in at.size(): target[at[i]] += by[i]*amount
 			if part == 0: shift = target
 			else: bend = target

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.39.0
+
+- Reshaped all 12 base heads and added individual sculpt profiles for Junior Kroupi, Kylian Mbappé, Jude Bellingham, Vinícius Júnior, Erling Haaland and Bukayo Saka. The match and portrait models use the same landmark adjustments.
+- Updated portrait lighting, coil tapers, brows, skin highlights and irises. Close match cameras show the eyes tracking play before the head finishes turning.
+- Fixed shirt and shorts prints obscuring the underlying colours on the Compatibility renderer. Added tension folds, hem detail and a rendered regression check.
+
 ## 0.38.0
 
 - Added 286 appearance profiles and revised 50 existing ones, including every player at Bournemouth. Fixed the generated look for Junior Kroupi. The total is 920 profiles.

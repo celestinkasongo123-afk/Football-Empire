@@ -1,4 +1,7 @@
-# Football Empire 0.38.0
+# Football Empire 0.39.0
+
+- Facial proportions vary around the jaw, cheeks, nose, eyes and mouth. Six players have additional individual shapes. Existing editor sliders still work on top of the new geometry.
+- Close match shots show eye tracking and a quicker blink. The kit has angled folds at the waist and thighs, with hems that fade into the cloth at a distance.
 
 - All 497 entries across the 20 Premier League squads have assigned looks. All 25 Bournemouth players have different facial sculpts. Junior Kroupi has dark brown eyes, a close coil taper and a new sculpt tied to his persistent ID.
 - Close cameras use the more detailed head, hair and facial hair on Medium and High player detail. Player detail can be set independently of Stadium detail. The eyes have softer whites, darker iris edges and a moist highlight. Skin catches the light differently across brows, lips and cheekbones.

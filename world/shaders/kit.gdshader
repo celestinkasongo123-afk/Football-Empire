@@ -79,29 +79,34 @@ float strip(float x, float centre, float half_width) {
 	return inside(abs(x - centre) - half_width);
 }
 
+// Clip every print before sampling the atlas. Compute gradients outside
+// the branch so mip selection is stable along the edge of a patch.
 float stamp(sampler2D sheet, vec4 rect, vec2 p, vec2 centre, vec2 size) {
 	vec2 q = (p - centre) / size + .5;
-	float mask = step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.);
-	q = clamp(q, 0., 1.);
-	return texture(sheet, rect.xy + vec2(q.x, 1. - q.y) * rect.zw).r * mask;
+	vec2 at = rect.xy + vec2(q.x, 1. - q.y) * rect.zw;
+	vec2 dx = dFdx(at), dy = dFdy(at);
+	if (rect.z <= 0. || any(greaterThan(abs(p - centre), size * .5))) return 0.;
+	return textureGrad(sheet, at, dx, dy).r;
 }
 
 // The print and a soft border around it, read from a blurred copy of the sheet.
 vec2 stamp_outlined(sampler2D sheet, vec4 rect, vec2 p, vec2 centre, vec2 size) {
+	float ink_value = stamp(sheet, rect, p, centre, size);
+	if (any(greaterThan(abs(p - centre), size * .5 + .0075))) return vec2(0.);
 	vec2 q = (p - centre) / size + .5;
-	vec2 room = vec2(.0075) / size;
-	float near = step(-room.x, q.x) * step(q.x, 1. + room.x) * step(-room.y, q.y) * step(q.y, 1. + room.y);
 	vec2 at = rect.xy + vec2(q.x, 1. - q.y) * rect.zw;
-	float mask = step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.);
-	return vec2(texture(sheet, at).r * mask, smoothstep(.10, .30, textureLod(sheet, at, 3.2).r) * near);
+	return vec2(ink_value, smoothstep(.10, .30, textureLod(sheet, at, 3.2).r));
 }
 
 vec4 seal(vec2 p, vec2 centre, float size) {
-	vec2 q = (p - centre) / (size * mark_size) + .5;
-	float mask = step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.) * step(.0001, mark_rect.z);
+	if (mark_rect.z <= 0.) return vec4(0.);
+	vec2 extent = size * mark_size;
+	vec2 q = (p - centre) / extent + .5;
+	vec2 span = mark_rect.zw * vec2(1., -1.);
+	vec2 dx = dFdx(q) * span, dy = dFdy(q) * span;
+	if (any(greaterThan(abs(p - centre), extent * .5))) return vec4(0.);
 	q = clamp(q, .004, .996);
-	vec4 c = texture(mark, mark_rect.xy + vec2(q.x, 1. - q.y) * mark_rect.zw);
-	return vec4(c.rgb, c.a * mask);
+	return textureGrad(mark, mark_rect.xy + vec2(q.x, 1. - q.y) * mark_rect.zw, dx, dy);
 }
 
 // Plain cloth behind the chest print and the back number.
@@ -148,7 +153,7 @@ float splinters(vec2 p) {
 		float taper = 1. - abs(along) / reach;
 		float line = inside((abs(across) - .016 * sqrt(max(taper, 0.))) * gauge) * on;
 		float room = (reach - along) * .34;
-		float wedge = step(.30, r.y) * on * step(0., across) * step(across, room) * pow(1. - across / max(room, .001), .6) * smoothstep(-reach, reach, along) * .80;
+		float wedge = step(.30, r.y) * on * step(0., across) * step(across, room) * pow(max(0., 1. - across / max(room, .001)), .6) * smoothstep(-reach, reach, along) * .80;
 		out_cover = max(out_cover, max(line * .95, wedge));
 	}
 	return out_cover;
@@ -308,6 +313,18 @@ float sublimation(vec2 p) {
 	return 0.;
 }
 
+// Oblique tension folds from the waist and across the front of each
+// thigh. UV2 is in tailoring metres and follows the player through a stride.
+vec2 gather(vec2 p, bool shirt_panel) {
+	float x = abs(p.x);
+	float side = smoothstep(.025,.13,x);
+	float y = p.y + (shirt_panel ? -.24 : .16) * x;
+	float zone = shirt_panel ? smoothstep(.91,.98,p.y) * (1. - smoothstep(1.02,1.25,p.y))
+	                         : smoothstep(.69,.75,p.y) * (1. - smoothstep(.78,.91,p.y));
+	float phase = y * (shirt_panel ? 86. : 113.) + 1.3 * sin(x * 24. + y * 12.) + p.x * 6.;
+	return vec2(sin(phase),cos(phase)) * zone * (.32 + .68 * side);
+}
+
 void vertex() {
 	state = COLOR.rgb;
 	cavity = COLOR.a;
@@ -320,12 +337,14 @@ void vertex() {
 		float hang = smoothstep(1.26, 1.09, UV2.y) * smoothstep(.86, .93, UV2.y);
 		float turn = atan(VERTEX.x, VERTEX.z);
 		float drape = sin(turn * 7. + UV2.y * 9.) * .6 + sin(turn * 13. - UV2.y * 5. + 1.7) * .4;
-		VERTEX += aside * hang * (.0175 + waist_ease + .0050 * drape * smoothstep(1.24, .96, UV2.y));
+		VERTEX += aside * hang * (.0150 + waist_ease + .0075 * drape * smoothstep(1.24, .96, UV2.y));
+		VERTEX += aside * .0038 * gather(UV2,true).x;
 	} else if (part_of == 1) {
 		// Shorts end wide around the thigh.
 		float middle = sign(VERTEX.x) * .10;
 		vec3 aside = normalize(vec3(VERTEX.x - middle, 0., VERTEX.z + .0001));
-		VERTEX += aside * smoothstep(.90, .72, UV2.y) * .0070;
+		VERTEX += aside * smoothstep(.90, .72, UV2.y) * .0060;
+		VERTEX += aside * .0026 * gather(UV2,false).x;
 	}
 	float loose = COLOR.g * flutter;
 	if (loose > .001) {
@@ -548,6 +567,15 @@ void fragment() {
 	vec3 crumple = vec3(texture(cloth, weave_uv * vec2(.52, .30) + .31).rg * 2. - 1., 0.);
 	float weave = texture(cloth, weave_uv * 5.3).b;
 	vec2 slope = (folds.rg * 2. - 1.) * depth * 1.05;
+	if (part == 1 || (part == 0 && body_panel)) {
+		vec2 fold = gather(p,part == 0);
+		slope += vec2(.048 * sign(p.x),-.16) * fold.y;
+		colour *= 1. + .09 * fold.x;
+		// Twin needle hems, filtered out before they can shimmer at distance.
+		float hem = p.y - (part == 0 ? .915 : .708);
+		float stitch = strip(hem,.0,.00085) + strip(hem,.004,.00085);
+		colour *= 1. - .18 * stitch * (1. - smoothstep(.001,.004,fwidth(hem)));
+	}
 	float loose_amount = (part <= 1 ? .42 + .38 * state.g : .10) * fine * 2.;
 	slope += crumple.xy * loose_amount * .44 + (small.rg * 2. - 1.) * loose_amount * .30;
 	vec3 n = normalize(NORMAL * sqrt(max(.06, 1. - min(dot(slope, slope), .94))) + TANGENT * slope.x + BINORMAL * slope.y);
