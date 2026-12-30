@@ -11,7 +11,9 @@ uniform vec3 wrap_color : source_color = vec3(1.);
 // 0 bare, 1 wrist tape, 2 base layer to the wrist.
 uniform int cover = 0;
 // Supporters wear long trousers.
+uniform bool high_socks = false;
 uniform bool trousers = false;
+uniform vec3 flex = vec3(0.); // elbow bend on each side, grip
 uniform float definition = 0.;
 uniform float sleeve_edge = .300;
 // Under a suit only the hands are seen.
@@ -25,6 +27,10 @@ varying vec3 state;
 
 void vertex() {
 	state = COLOR.rgb;
+	if (state.b < .5 && high_socks) {
+		float cover_knee = 1.-smoothstep(.488,.532,UV2.y);
+		VERTEX -= NORMAL*.015*cover_knee;
+	}
 	if (state.b > .5) {
 		float lift = cover == 2 ? smoothstep(.86, .80, state.g) * .0022 : 0.;
 		// Arm coordinates stay attached to the mesh even as the elbow bends.
@@ -32,6 +38,13 @@ void vertex() {
 		float biceps = smoothstep(.28, .35, state.g) * (1. - smoothstep(.35, .44, state.g));
 		float forearm = smoothstep(.46, .54, state.g) * (1. - smoothstep(.54, .72, state.g));
 		VERTEX += NORMAL * (lift + (.0035 + definition * .0055) * biceps + (.0025 + definition * .0035) * forearm);
+		// In the shared arm UV islands the positive side occupies the
+		// first half. Avoid the wrist and fingers, which use other islands.
+		float bent_arm = smoothstep(.03,1.25,UV.x < .5 ? flex.y : flex.x);
+		float curl = smoothstep(.24,.34,state.g) * (1. - smoothstep(.34,.43,state.g));
+		float grip = smoothstep(.49,.61,state.g) * (1. - smoothstep(.61,.715,state.g));
+		VERTEX += NORMAL * ((.004 + definition * .003) * curl * bent_arm
+			+ .0033 * grip * flex.z + .0021 * forearm * bent_arm);
 		// The arm is a little slimmer inside the sleeve, so it never breaks through.
 		VERTEX -= NORMAL * .0085 * smoothstep(sleeve_edge + .014, sleeve_edge - .012, state.g);
 	}
@@ -41,10 +54,11 @@ void fragment() {
 	vec3 flesh = mix(texture(skin_map, UV).rgb, texture(blend_map, UV).rgb, blend) * tint;
 	float shade = mix(.35, 1., state.r);
 	bool arm = state.b > .5;
+	if (cover == 2 && arm && state.g < .754) discard;
 	if (hands_only && (!arm || state.g < .800)) discard;
 	if (legs_off && !arm) discard;
 	glass = 0.;
-	bool fabric = arm && ((cover == 2 && state.g < .828) || (cover == 1 && state.g > .725 && state.g < .806));
+	bool fabric = arm && ((cover == 2 && state.g < .762) || (cover == 1 && state.g > .725 && state.g < .806));
 	if (trousers && !arm) {
 		ALBEDO = trouser_color * shade;
 		ROUGHNESS = .9;
@@ -64,6 +78,11 @@ void fragment() {
 			flesh = mix(flesh, flesh * vec3(.19, .22, .25), .80 * drawn * texture(ink, UV * 6.5).r);
 		}
 		ALBEDO = flesh * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
+		if (arm) {
+			float crease = smoothstep(.374,.435,state.g) * (1. - smoothstep(.435,.486,state.g));
+			float bent_arm = smoothstep(.03,1.25,UV.x < .5 ? flex.y : flex.x);
+			ALBEDO *= 1. - .115 * bent_arm * crease;
+		}
 		float muscle = arm ? smoothstep(.32,.46,state.g) * (1. - smoothstep(.52,.70,state.g)) : .5;
 		ALBEDO *= mix(vec3(1.), vec3(1.0,.94,.91), muscle);
 		// Use the same fine skin grain as the head. Let the mip chain
@@ -72,7 +91,10 @@ void fragment() {
 		NORMAL = bent(NORMAL, TANGENT, BINORMAL, (grain.rg * 2. - 1.) * .27);
 		ALBEDO *= .946 + .108 * grain.b;
 		oil = (.42 + .21 * muscle) * (.72 + .56 * grain.b);
-		ROUGHNESS = .55;
+		float wet = max(condition.x,condition.y);
+		ALBEDO *= mix(vec3(1.),vec3(1.01,.94,.93),condition.x);
+		ROUGHNESS = .55-.18*wet;
+		oil *= 1.+.48*wet;
 		SPECULAR = .35;
 	}
 	AO = shade;

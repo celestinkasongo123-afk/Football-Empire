@@ -337,3 +337,23 @@ The joint placements, skin weights, shader adjustments and generated pore textur
 - `data/positions.json`: the column `player_positions` of `data/players.csv` in github.com/ismailoksuz/EAFC26-DataHub, the table that 0.13.0 already used for potential. The positions originate from EA SPORTS FC 26. The repository states no licence. Players were matched by birth date and a shared word of the name: 6,149 of 8,919 outfield players in the squads, 4,300 of them with other positions. The source file is not included.
 - The figures for how close two positions are, what counts in each one and how fast somebody learns were made for this game.
 - The sentences of the week, the moments and the articles about positions were written for this game. The drill uses the existing equipment and animations.
+
+## ChatGPT's 0.42.0: shared model detail
+
+The new anatomical contours, skin weights, brow and lash anchors, hair curves, material shaders, collar insert and movement code are original project work on the existing character art. Brow coverage uses the existing head mask. Hair uses the existing packed guides. This update adds no photographs, scans, third-party meshes or new player-specific data.
+
+## ChatGPT's 0.43.0: footwear
+
+The four boot patterns, tape, grip sock markings, raised laces, eyelets and plate are original procedural work on the existing kit mesh. The studs, skeleton, animation clips and number atlas use the project's existing sources. The default combinations are simulated visual variety. No new external assets, manufacturer marks or player equipment data were imported.
+
+## ChatGPT's 0.44.0: player reactions
+
+The additional facial offsets, shading, hair ribbons, fabric response and grass marks are original procedural work using the existing head, clothing and groom assets. The preview presets and timings are artistic approximations. This release adds no likeness scans, photographs, external models or roster data.
+
+## ChatGPT's 0.45.0: kit tailoring
+
+The shirt shaping, articulated sleeve geometry, shin guard relief, captain's C, waistband and cuff shaders are original procedural additions to the existing rig and kit assets. Unspecified equipment choices are simulated from stable identities. This release adds no third-party assets or external player records.
+
+## ChatGPT's 0.46.0: running form and studio ball
+
+Running parameters, gaze timing, foot targeting and studio ball paths are original procedural additions to the existing animation library, rig and match ball. Default running styles are simulated even on registered players. No new animation captures, third-party assets or player data were imported.

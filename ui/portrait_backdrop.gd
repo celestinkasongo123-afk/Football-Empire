@@ -3,6 +3,10 @@ extends Control
 
 const Style = preload("res://ui/style.gd")
 const Art = preload("res://ui/art.gd")
+var show_plinth := true:
+	set(value):
+		show_plinth = value
+		queue_redraw()
 var compact := false
 var plinth_x := 0.5
 var tone := Color("2a63ff")
@@ -31,10 +35,11 @@ func _draw():
 		Style.text(self,ghost,Rect2(size.x*plinth_x-size.x*.5,size.y*.02,size.x,size.y*.80),px,Color("ffffff12"),true,Style.CENTRE)
 	if compact:
 		return
-	draw_set_transform(Vector2(size.x*plinth_x,size.y*(.925-caption)),0,Vector2(1,.17)*size.y/790.0*(1.0-caption*.8))
-	draw_circle(Vector2.ZERO,236,Color("00000050"),true,-1,true)
-	draw_circle(Vector2.ZERO,214,Color(deep.lightened(.10),.95),true,-1,true)
-	draw_circle(Vector2.ZERO,214,Color("ffffff90"),false,4,true)
-	draw_circle(Vector2.ZERO,170,Color("ffffff28"),false,3,true)
-	draw_set_transform(Vector2.ZERO)
+	if show_plinth:
+		draw_set_transform(Vector2(size.x*plinth_x,size.y*(.925-caption)),0,Vector2(1,.17)*size.y/790.0*(1.0-caption*.8))
+		draw_circle(Vector2.ZERO,236,Color("00000050"),true,-1,true)
+		draw_circle(Vector2.ZERO,214,Color(deep.lightened(.1),.95),true,-1,true)
+		draw_circle(Vector2.ZERO,214,Color("ffffff90"),false,4,true)
+		draw_circle(Vector2.ZERO,170,Color("ffffff28"),false,3,true)
+		draw_set_transform(Vector2.ZERO)
 	Style.frame(self,area,Color("ffffff30"),1.5,cut)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Neck := preload("res://world/neck.gd")
 
 # Anatomical landmarks in millimetres from the head joint. Each paired
 # landmark pulls both sides of the face. Keep the eyes, lids, teeth and
@@ -7,11 +8,17 @@ extends RefCounted
 const CENTRES := [
 	Vector3(53,-40,-49), Vector3(0,-65,-86), Vector3(44,-7,-80),
 	Vector3(47,16,-82), Vector3(33,55,-97), Vector3(43,42,-91),
-	Vector3(14,-6,-109), Vector3(20,-32,-102)]
+	Vector3(14,-6,-109),Vector3(20,-32,-102),
+	Vector3(3,21,-111),Vector3(6,0,-122),Vector3(7,-22,-109),
+	Vector3(8,-36,-109),Vector3(9,-48,-109),Vector3(38,25,-92),
+	Vector3(62,42,-64),Vector3(59,-29,-46),Vector3(29,-16,-95)]
 const RADII := [
 	Vector3(38,42,34), Vector3(50,35,40), Vector3(31,34,32),
 	Vector3(30,25,31), Vector3(23,16,22), Vector3(14,10,23),
-	Vector3(10,19,25), Vector3(15,16,29)]
+	Vector3(10,19,25),Vector3(15,16,29),
+	Vector3(10,24,18),Vector3(10,11,15),Vector3(6,8,13),
+	Vector3(15,7,17),Vector3(20,7,16),Vector3(19,9,14),
+	Vector3(18,27,28),Vector3(20,23,31),Vector3(13,17,18)]
 
 # Width of jaw, chin length, cheek volume, cheekbone, brow depth,
 # outer eye lift, nose wing width, corner of mouth lift (mm).
@@ -45,7 +52,14 @@ static func field(key: String, mesh: Mesh, origin: Vector3, amounts: Array) -> A
 		Vector3(amounts[0],0,0), Vector3(0,-amounts[1],0),
 		Vector3(.40,0,-.65)*amounts[2], Vector3(.38,.18,-.83)*amounts[3],
 		Vector3(0,-.5,-1)*amounts[4], Vector3(0,amounts[5],0),
-		Vector3(amounts[6],0,0), Vector3(0,amounts[7],0)]
+		Vector3(amounts[6],0,0),Vector3(0,amounts[7],0),
+
+		Vector3(0,0,-.65-.46*amounts[4]),Vector3(0,.32,-.82-.31*amounts[6]),
+		Vector3(0,.32,-.67),Vector3(0,-.27,-1.05-.16*amounts[2]),
+		Vector3(0,0,.86),
+
+		Vector3(.2,.14,-1.08),Vector3(-1.45,0,.83),
+		Vector3(1.18+.32*amounts[0],-.28,0),Vector3(.36,.26,-.84)]
 	var source := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = source[Mesh.ARRAY_NORMAL]
@@ -58,15 +72,10 @@ static func field(key: String, mesh: Mesh, origin: Vector3, amounts: Array) -> A
 		# The stock neck flares above the collar when the head turns.
 		# Taper that outer ridge into the trapezius and leave the shirt
 		# opening, jaw and front of the throat at their fitted dimensions.
-		if p.y < -53. and p.y > -120. and absf(p.x) > 28. and p.z > -18.:
-			var taper := smoothstep(28.,58.,absf(p.x))*smoothstep(-18.,14.,p.z)
-			var h := (p.y+86.)/33.
-			var ridge := 1.0-h*h
-			var inward := -signf(p.x)*6.5*taper
-			offsets[i].x = .001*inward*ridge*ridge
-			var n := normals[i]
-			n.y += n.x*4.*h*inward*ridge/33.
-			bends[i] = n.normalized()-normals[i]
+		if p.y < -24.0 and p.y > -143.0 and p.z > -65.0:
+			var change := Neck.adjust(p,normals[i])
+			offsets[i] = change[0]
+			bends[i] = change[1]
 		if p.z > 0 or p.y > 90 or p.y < -116: continue
 		var side := Vector3(signf(p.x),1,1)
 		p.x = absf(p.x)

@@ -35,7 +35,7 @@ var carry := ""			# phone, cup, fold or hip: an arm that keeps doing something
 var held: Node3D
 var dice := RandomNumberGenerator.new()
 var head_yaw := 0.0
-var head_pitch := 0.0
+var nod := 0.0
 var glance_time := 0.0
 var glance := Vector2.ZERO
 var hold := 0.0
@@ -214,12 +214,12 @@ func _look(dt: float) -> void:
 	else:
 		yaw = .12*sin(own_clock*.37)
 	pitch -= bowed*.75
-	var before := Vector2(head_yaw,head_pitch)
+	var before := Vector2(head_yaw,nod)
 	head_yaw = lerpf(head_yaw,yaw*.86,1-exp(-4.6*dt))
-	head_pitch = lerpf(head_pitch,pitch*.86,1-exp(-4.6*dt))
+	nod = lerpf(nod,pitch*.86,1-exp(-4.6*dt))
 	# What the recording does with the head stays as a small part of it.
 	var own := head.basis.get_euler()
-	head.basis = Basis.from_euler(Vector3(head_pitch+clampf(own.x,-.4,.4)*.18+(.045*sin(own_clock*5.1)*voice),head_yaw,clampf(own.z,-.3,.3)*.45+.03*sin(own_clock*.9)))
+	head.basis = Basis.from_euler(Vector3(nod+clampf(own.x,-.4,.4)*.18+(.045*sin(own_clock*5.1)*voice),head_yaw,clampf(own.z,-.3,.3)*.45+.03*sin(own_clock*.9)))
 	torso.basis = torso.basis*Basis(Vector3.UP,head_yaw*.10)
 	var aim := Vector2(clampf((yaw-before.x)*1.1+yaw*.10,-.46,.46),clampf(-(pitch-before.y)*.9,-.30,.30))+glance
 	eye_target = eye_target.lerp(aim,1-exp(-24*dt))

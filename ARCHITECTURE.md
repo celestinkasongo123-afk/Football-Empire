@@ -506,3 +506,12 @@ Close models upload a two-dimensional glance to the iris shader. The pupil follo
 - `tools/sets/builder.py` places boxes, tubes and Poly Haven models, unwraps them with xatlas, lights them with Cycles through `bpy` and cleans the result with Intel Open Image Denoise. `tools/bake_acting.py` turns motion capture into `art/athlete/acting.bin`. `tools/voice/story.py` records and packs voices into `art/voice/story.bank`, found by the MD5 of voice and line. `tools/compose.py` writes the music.
 - Head shapes are packed in `art/athlete/faces.bin` and unpacked on a background thread when the game starts. The game waits for it when it closes.
 - `FE_TEST` keeps scenes from opening by themselves, `FE_SAGA` switches them on, also around matches.
+
+### ChatGPT's 0.42 to 0.46
+
+Their source was not in the repository, only the Windows builds on the branches `downloads-v0.42.0` to `downloads-v0.46.0`. The changes were read back from the build of 0.46.0: scripts from the compiled tokens, shaders as they are, compared with the build of 0.41.0 and put on top of the source of 0.41.0. The result was merged three ways with this branch. Comments of the new files were lost on the way.
+
+- New: `world/neck.gd`, `eye_hair.gd`, `footwear.gd`, `boot_contact.gd`, `contact_shadows.gd`, `tailoring.gd`, `player_response.gd`, `running_form.gd` and `ui/studio_ball.gd`, with `shaders/eye_hair.gdshader` and `reaction.gdshaderinc`.
+- `world/athlete.gd` carries them for everybody, so also for `world/actor.gd`. An actor has its own head movement (`nod`) next to `head_pitch` of the footballer. Clothes marked `civil` have no tailoring.
+- A recorded frame of a replay has six rows per player: sway of the hair, reaction and wear came to hands, expression and gaze.
+- The creator has a tab for boots, the biography moved from the sixth to the seventh.

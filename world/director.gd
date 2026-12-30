@@ -46,6 +46,11 @@ func _seen(from: Vector3, to: Vector3, others: Array) -> float:
 		if near.distance_to(from) < far-.15 and room_ < .24: best = minf(best,.55+room_)
 	return best
 
+## A wide picture needs room on both sides: nothing large may stand right beside the lens.
+func _roomy(from: Vector3, at: Vector3) -> float:
+	var wide := (at-from).cross(Vector3.UP).normalized()*from.distance_to(at)*.42
+	return _free(from,at)*.5+_free(from,at+wide)*.25+_free(from,at-wide)*.25
+
 ## kind: a name of Kinds or "" to choose. who and them: eye positions. all: everybody's eyes.
 ## beat: how many lines this place has seen. long: seconds the shot will last.
 func plan(kind: String, who: Vector3, them: Vector3, all: Array, beat: int, long: float, forward: Vector3) -> Dictionary:
@@ -74,7 +79,7 @@ func plan(kind: String, who: Vector3, them: Vector3, all: Array, beat: int, long
 			at = middle+Vector3(0,-.32,0)
 			var far := (1.9+spread*1.75)*(1.25 if kind == "group" else 1.0)
 			var out := (forward if all.size() == 1 or line.dot(forward) < .35 else across*side)
-			for turn in [.35,-.35,.8,-.8,0.0,1.3,-1.3]: tries.append(middle+out.rotated(Vector3.UP,turn*side)*far+Vector3(0,.18,0))
+			for turn in [.35,-.35,.8,-.8,0.0,.55,-.55,1.3,-1.3]: tries.append(middle+out.rotated(Vector3.UP,turn*side)*far+Vector3(0,.18,0))
 		"two":
 			at = who.lerp(them,.5)+Vector3(0,-.12,0)
 			# Side by side they are filmed from the front, face to face from the side.
@@ -104,7 +109,7 @@ func plan(kind: String, who: Vector3, them: Vector3, all: Array, beat: int, long
 	var others := all.filter(func(e): return e.distance_to(who) > .05 and (kind != "over" or e.distance_to(them) > .05))
 	for spot in tries:
 		if not open: spot = _inside(spot)
-		var clear := _seen(spot,at,others) if kind not in ["wide","group","two","long"] else _free(spot,at)
+		var clear := _seen(spot,at,others) if kind not in ["wide","group","two","long"] else _roomy(spot,at)
 		if clear > score+.02:
 			score = clear
 			from = spot if clear >= .99 else at+(spot-at)*maxf(.35,clear*.9)

@@ -32,11 +32,21 @@ vec3 spot(int strip, int row) {
 	return vec3((a.r * 256. + a.g) / 65535. - .5, (a.b * 256. + a.a) / 65535. - .5, (b.r * 256. + b.g) / 65535. - .5) * .56;
 }
 
-vec3 path(int strip, float t, vec3 root) {
-	float at = clamp(t, 0., 1.) * float(steps - 1);
+// Catmull-Rom through the authored points, with one-sided end tangents.
+// Derive the direction from the same curve to avoid a crease at each knot.
+vec3 path(int strip, float t, vec3 root, out vec3 tangent) {
+	float at = t * float(steps - 1);
 	int k = min(int(at), steps - 2);
-	vec3 p = mix(spot(strip, k), spot(strip, k + 1), at - float(k));
-	return root + (p - root) * trim;
+	float u = at - float(k);
+	vec3 a = spot(strip, k);
+	vec3 b = spot(strip, k + 1);
+	vec3 m = k == 0 ? b - a : .5 * (b - spot(strip, max(0,k-1)));
+	vec3 n = k == steps - 2 ? b - a : .5 * (spot(strip, min(k+2,steps-1)) - a);
+	vec3 q = 3. * (b-a) - 2. * m - n;
+	vec3 r = m + n - 2. * (b-a);
+	vec3 d = m + u * (2. * q + u * 3. * r);
+	tangent = dot(d,d) > 1e-12 ? normalize(d) : vec3(0.,1.,0.);
+	return root + (a - root + u * (m + u * (q + u * r))) * trim;
 }
 
 // Fills in the place of a strip: point, normal, direction, and across, along, column, tone,
@@ -46,6 +56,16 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 	place_ = vec2(0.);
 	kept = vec4(0., 0., 0., 1.);
 	int strip = int(vertex.x + .5);
+	// Each group of count ribbons follows the same set of stored paths.
+	int fibre = 0;
+	if (kind == 3 && strip >= count) {
+		fibre = strip / count;
+		strip -= fibre * count;
+	}
+	#ifdef DETAIL_GROOM
+	bool loose = strip >= count;
+	if (loose) strip = (strip - count) * 2 + 1;
+#endif
 	float t = vertex.y;
 	float side = vertex.z;
 	// Fewer and wider strips from a distance. They shrink one after the other.
@@ -66,9 +86,7 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 	if (crown_spot > .01) edge = min(edge, length(root - vec3(0., .150, .040)) - .045 * crown_spot);
 	// The skin carries a fade. No hairs stand on the bare part.
 	if (root.y + .30 * max(0., root.z - .01) < mix(skin_fade.x, min(skin_fade.y, .073), .55 + .45 * meta.b)) edge = -1.;
-	vec3 p = path(strip, t, root);
-	float gap = .5 / float(steps - 1);
-	along_ = normalize(path(strip, t + gap, root) - path(strip, t - gap, root) + vec3(0., 1e-6, 0.));
+	vec3 p = path(strip, t, root, along_);
 	vec3 out_ = normalize(p - vec3(0., .066, .008));
 	if (kind == 1) out_ = normalize(mix(p - knot, vec3((p.x - knot.x) * 5., 0., .05), smoothstep(-.01, -.05, p.y - knot.y)));
 	float wide = meta.r * 255. * 1e-4 * widen * (kind == 3 ? 1. : fade_ * mix(1., thin_out.y, less));
@@ -95,28 +113,70 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 		wide *= fade * mix(.40, .95, border);
 	}
 	if (edge < 0.) wide = 0.;
-	vec3 across = normalize(cross(along_, out_));
+	vec3 across = cross(along_, out_);
+	if (dot(across,across) < 1e-8) {
+		across = cross(along_, abs(along_.x) < .9 ? vec3(1.,0.,0.) : vec3(0.,0.,1.));
+	}
+	across = normalize(across);
 	p -= out_ * sink * (1. - .4 * t) * smoothstep(-.06, -.02, root.y);
 	kept.x = floor(meta.g * 255. / 16. + .5);
 	if (kind < 2) kept.w = length(p - root) / min(.0044, .22 * length(spot(strip, steps - 1) - root) * trim + .0004);
-	p += sway * t * t;
+	float span = length(spot(strip, steps - 1) - root) * trim;
+	// Keep the short hairs at the temple anchored as a ponytail swings.
+	p += sway * t * t * smoothstep(.018,.104,span);
+#ifdef DETAIL_GROOM
+	if (loose) {
+		// Guard hairs break the outline of a lock. Never grow them from
+		// the opaque fill cards inside a coil.
+		if (kept.x > 7.5) wide = 0.;
+		float seed = fract(meta.b * 17.3 + float(strip) * .618);
+		float turn = seed * 6.283 + t * (kind == 2 ? 7.4 : 3.4);
+		float reach = min(wide * .65, .009) * smoothstep(0.,.012,span);
+		float lift = sin(t * 2.4) * (.36 + .9 * meta.b);
+		p += reach * (out_ * (lift + .23 * sin(turn)) + across * (.32 * cos(turn) + seed - .5));
+		p += along_ * t * t * reach * (.26 + seed);
+		wide = min(wide * .16, .00086) * (1. - .88 * t * t);
+		kept.x = 9.;
+	} else if (kept.x < 7.5) {
+		wide *= 1. - (.26 + .36 * meta.b) * smoothstep(.68,1.,t);
+	}
+#endif
 	if (kind == 3) {
-		// Round, a little uneven, and closed towards the tip.
-		float a = side * 6.2832;
+		bool braid = kept.x > .5;
+		float seed = fract(meta.b*21.39 + float(fibre)*.618034);
+		float beat = t * float(steps - 1) * 3.4;
+		float turn = side;
+		if (fibre > 0) {
+			turn = seed + (.11+.40*seed)*t + .063*sin(beat*.52+seed*19.);
+		}
+		float a = turn * 6.283185;
 		vec3 up = cross(across, along_);
 		vec3 ring = across * cos(a) + up * sin(a);
-		float r = wide * .5 * (1. - .55 * smoothstep(.80, 1., t)) * (.92 + .10 * sin(t * 60. + meta.b * 40. + a));
-		vertex = p + ring * r;
-		normal = normalize(ring + out_ * .35);
-		place_ = vec2(side * 2., t * 9. + meta.b * 7.);
-		if (kept.x > .5) {
-			// Braids: three bundles cross over each other.
-			float beat = t * float(steps - 1) * 3.4;
-			r = wide * .5 * (.86 + .16 * abs(sin(beat + a)));
-			vertex = p + ring * r * vec3(1.);
-			place_ = vec2(side, beat);
+		float taper = 1.-smoothstep(.84,1.,t);
+		float ridge = braid ? .88+.16*abs(sin(beat+a)) : .94+.10*sin(beat+meta.b*40.+3.*a);
+		// Ease the first rows into the scalp, including the cut end at
+		// the temple. Keep the guide anchored under the first crossing.
+		float rooted_width = smoothstep(0.,braid ? .12 : .17,t);
+		p -= out_*(1.-rooted_width)*wide*.36;
+		float r = wide*.5*ridge*mix(.24,1.,rooted_width);
+		if (fibre > 0) {
+			// A short loop leaves the body of the twist and then rejoins
+			// it. Loose fibres at its end finish at different lengths.
+			float curl_loop = sin(beat*(.44+.25*seed)+seed*23.);
+			float fray = smoothstep(.68,1.,t);
+			float width = min(.00042,wide*.068)*(.82+.36*seed)*(1.-smoothstep(.82,1.,t));
+			p += cross(ring,along_)*width*(side*2.-1.);
+			p += along_*min(.005,wide*.60)*fray*seed;
+			r *= (.96+.26*curl_loop+.18*seed)*mix(1.,.18+.52*seed,fray);
+		} else {
+			r *= taper;
 		}
-		kept.z = mix(.45, .85, .5 + .5 * dot(ring, out_)) * mix(.45, 1., smoothstep(0., .22, t));
+		vertex = p + ring*r;
+		normal = normalize(ring + out_*.26 + along_*(1.-taper)*.58);
+		place_ = vec2(turn,braid ? beat : t*9.+meta.b*7.);
+		kept.w = t;
+		kept.z = mix(.42,.94,.5+.5*dot(ring,out_))*mix(.42,1.,smoothstep(0.,.22,t));
+		if (fibre > 0) kept.z *= 1.18;
 	} else {
 		float u = side * 2. - 1.;
 		wide *= (kind == 2 ? .75 : .55) + .45 * smoothstep(0., .25, t);
@@ -127,7 +187,7 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 		place_ = vec2((meta.b > .5 ? u : -u) * .5 + .5, t);
 		float deep = mix(kind == 2 ? .34 : .52, 1., meta.a);
 		// Short hair has no depth to lose light in.
-		float body = smoothstep(.012, .045, length(spot(strip, steps - 1) - root) * trim);
+		float body = smoothstep(.012, .045, span);
 		kept.z = mix(1., deep, body) * mix(mix(.82, .50, body), 1., smoothstep(0., .38, t));
 		if (kind == 2) kept.z = deep * (kept.x > 7.5 ? 1. : mix(.55, 1., smoothstep(0., .6, t)));
 	}
@@ -142,7 +202,7 @@ float rooted() {
 }
 
 vec3 dyed(float light) {
-	vec3 c = mix(color, tips, max(smoothstep(.55, 1., light) * .8, smoothstep(dye.x, dye.y, place.y)));
+	vec3 c = mix(color, tips, max(smoothstep(.55, 1., light) * .8, smoothstep(dye.x, dye.y, kind == 3 ? risen : place.y)));
 	return c * mix(.40, 1.42, light);
 }
 

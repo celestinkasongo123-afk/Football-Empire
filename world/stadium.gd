@@ -560,6 +560,8 @@ void fragment() {
 	rain.material_override = mist
 	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rain)
+const ContactShadows := preload("res://world/contact_shadows.gd")
+const BASE_CONTACTS := 23*4
 
 # Soft occlusion where boots meet turf, plus the crossed shadows cast by the
 # other floodlights after dark. One draw call covers both teams and the ball.
@@ -567,21 +569,8 @@ const SPREAD := [Vector2(.86,.5),Vector2(-.86,.5),Vector2(.3,-.95)]
 var contact_node: MultiMeshInstance3D
 func _contacts() -> void:
 	if match_node == null: return
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE
-	quad.orientation = PlaneMesh.FACE_Y
-	contacts = MultiMesh.new()
-	contacts.transform_format = MultiMesh.TRANSFORM_3D
-	contacts.use_custom_data = true
-	contacts.mesh = quad
-	contacts.instance_count = 23*4
-	contact_node = MultiMeshInstance3D.new()
-	contact_node.name = "Contacts"
-	contact_node.multimesh = contacts
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://world/shaders/contact.gdshader")
-	contact_node.material_override = mat
-	contact_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact_node = ContactShadows.batch(BASE_CONTACTS+22*ContactShadows.PER_PLAYER)
+	contacts = contact_node.multimesh
 	contact_node.custom_aabb = AABB(Vector3(-70,-1,-50),Vector3(140,3,100))
 	add_child(contact_node)
 
@@ -590,8 +579,11 @@ func turn(on: bool) -> void:
 	rotation.y = PI if on else 0.0
 	reset_physics_interpolation()
 
-func _ground_contacts() -> void:
+func _ground_contacts(lens: Camera3D) -> void:
 	if contacts == null or match_node.players.size() < 22 or match_node.ball == null: return
+	var visible_count := BASE_CONTACTS
+	var eye := lens.global_position if lens else Vector3.INF
+	var to_floor := global_transform.affine_inverse()
 	var night := .30 if weather >= 3 else .0
 	var here := transform.affine_inverse()
 	for i in 23:
@@ -604,6 +596,12 @@ func _ground_contacts() -> void:
 			var hip: Vector3 = here.basis*(body.basis*body.pelvis.position)
 			p += Vector3(hip.x,0,hip.z)*.7
 			if body.pelvis.position.y<.6: size = 1.5
+			var distance := eye.distance_squared_to(body.global_position)
+			if body.visible and distance < 14.0*14.0:
+				var fade := 1.0-smoothstep(9.0*9.0,14.0*14.0,distance)
+				ContactShadows.feet(contacts,visible_count,body,to_floor,.75*fade,.009)
+				visible_count += ContactShadows.PER_PLAYER
+				strength *= 1.0-.42*fade
 		contacts.set_instance_transform(i*4,Transform3D(Basis.from_scale(Vector3(size,1,size)),Vector3(p.x,.008,p.z)))
 		contacts.set_instance_custom_data(i*4,Color(strength,0,0,0))
 		for n in 3:
@@ -612,6 +610,7 @@ func _ground_contacts() -> void:
 			var basis := Basis(Vector3(-away.y,0,away.x)*(.62 if i<22 else .26),Vector3.UP,Vector3(away.x,0,away.y)*length)
 			contacts.set_instance_transform(i*4+n+1,Transform3D(basis,Vector3(p.x+away.x*(length*.42+lift),.006,p.z+away.y*(length*.42+lift))))
 			contacts.set_instance_custom_data(i*4+n+1,Color(night*(1. if body.visible else 0.),1,0,0))
+	contacts.visible_instance_count = visible_count
 
 func apply_quality(level: int) -> void:
 	level = clampi(level,0,2)
@@ -622,6 +621,7 @@ func _pick(key: String): return LOOK[key][weather]
 func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int, conditions: int) -> void:
 	quality = level
 	weather = conditions
+	if match_node and "raining" in match_node: match_node.raining = weather == 2
 	crowd_level = density
 	if not skyline: return
 	sun.shadow_enabled = shadow > 0
@@ -776,7 +776,7 @@ func _process(dt: float) -> void:
 		flag_material.set_shader_parameter("clock",elapsed)
 	var lens := get_viewport().get_camera_3d()
 	if lens: pitch.follow(lens.global_position,dt)
-	_ground_contacts()
+	_ground_contacts(lens)
 	var since := strings[2].position.x
 	if since < 6.0 or swinging:
 		swinging = since < 6.0

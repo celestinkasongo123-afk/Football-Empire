@@ -119,7 +119,8 @@ func duels():
 func in_the_box():
 	var shots := 0
 	var cleared := 0
-	for n in 20:
+	# About one in five goes on goal, so it takes some to say anything.
+	for n in 60:
 		high(Vector3(43,0,2),Vector3(36,0,28))
 		var kept: int = g.shots[0]
 		play(170,func(): return g.stats[RED].aerials+g.stats[BLUE].aerials > 0 or g.shots[0] > kept)
@@ -127,7 +128,7 @@ func in_the_box():
 			shots += 1
 			assert(g.shot_kind == "header" and g.last_shot == RED)
 		elif g.stats[BLUE].aerials: cleared += 1
-	assert(shots > 2 and cleared > 2,"%d headers on goal, %d cleared"%[shots,cleared])
+	assert(shots > 4 and cleared > 12,"%d headers on goal, %d cleared"%[shots,cleared])
 
 func diving():
 	# Just out of reach of a runner in front of goal. Your own needs the button.

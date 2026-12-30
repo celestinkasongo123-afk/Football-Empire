@@ -3,6 +3,10 @@ extends RefCounted
 ## randomised and saved from that description.
 
 const Style = preload("res://ui/style.gd")
+const Preview = preload("res://ui/player_preview.gd")
+const RunningForm = preload("res://world/running_form.gd")
+const Tailoring = preload("res://world/tailoring.gd")
+const BIOGRAPHY := 6
 const Look = preload("res://world/athlete_look.gd")
 const Flag = preload("res://ui/flag.gd")
 const Development = preload("res://career/development.gd")
@@ -16,16 +20,27 @@ const SLIDERS = ["Face width","Face fullness","Forehead","Brow height","Brow ang
 	"Nose width","Nose length","Nose bridge","Nose depth","Nose tip","Cheekbones","Cheeks","Mouth width","Upper lip","Lower lip","Mouth height",
 	"Jaw width","Chin length","Chin forward","Ear size","Ear angle"]
 const AREAS = [["Head",[0,1,2,14,15]],["Eyes",[5,6,7,8,3,4]],["Nose",[9,10,11,12,13]],["Mouth",[16,17,18,19]],["Jaw",[20,21,22]],["Ears",[23,24]]]
-const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_ink"]],["SHAPE",["area"]],
-	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","physique","arm_ink","foot","style","celebration"]],
-	["KIT",["shirt","print_name","sleeves","wrist","headband","boot_tone","boot_accent"]],["BIOGRAPHY",["position","age","roll","nation","called"]]]
-# Where the camera goes for each option.
-const SHOTS = {"height_cm":"body","weight_kg":"body","physique":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
-	"arm_ink":"arms","sleeves":"arms","wrist":"arms","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body","called":"head"}
+const SAMPLES := [
+	["At rest","",Vector4.ZERO],
+	["Goal","celebrate",Vector4(.35,0,0,0)],
+	["Missed chance","disappointed",Vector4(.23,0,0,0)],
+	["Call for a pass","call",Vector4(.32,0,0,0)],
+	["Protest","argue",Vector4(.58,0,0,0)],
+	["Relief","relief",Vector4(.43,0,0,0)],
+	["After a sprint","sprint",Vector4(.95,0,0,0)],
+	["Rain","strike",Vector4(.22,1,0,0)],
+	["Wet tackle","slide",Vector4(.65,.78,.9,.19)]]
+const TABS = [["FACE",["shade","look","eyes","brows","lines","freckles","neck_ink","sample"]],["SHAPE",["area"]],
+	["HAIR",["cut","hair_colour","tips","recede","beard","beard_colour"]],["BODY",["height_cm","weight_kg","physique","arm_ink","foot","style","run_style","celebration"]],
+	["KIT",["shirt","print_name","shirt_fit","tuck","sleeves","wrist","headband","sock_height","movement"]],
+	["BOOTS",["boot_style","boot_tone","boot_accent","ankle_tape","movement"]],["BIOGRAPHY",["position","age","roll","nation","called"]]]
+
+const SHOTS = {"run_style":"body","movement":"body","height_cm":"body","weight_kg":"body","physique":"body","foot":"body","style":"body","celebration":"body","shirt":"back","print_name":"back",
+	"arm_ink":"arms","shirt_fit":"torso","tuck":"torso","sock_height":"shins","sleeves":"arms","wrist":"arms","ankle_tape":"boots","boot_style":"boots","boot_tone":"boots","boot_accent":"boots","position":"body","age":"body","roll":"body","nation":"body","called":"head"}
 const BODY_ONLY = ["position","age","roll","nation","foot"]
 # Pictures on the tiles of the chooser. Rows without one show words or numbers.
 const PICTURES = {"shade":"head","look":"face","eyes":"eyes","brows":"eyes","lines":"face","neck_ink":"neck","arm_ink":"arms","cut":"head","hair_colour":"head","tips":"head",
-	"recede":"face","beard":"face","beard_colour":"face","headband":"head","boot_tone":"boots","boot_accent":"boots","celebration":"cheer"}
+	"recede":"face","beard":"face","beard_colour":"face","headband":"head","ankle_tape":"boots","boot_style":"boots","boot_tone":"boots","boot_accent":"boots","celebration":"cheer"}
 const ABILITIES = ["Sharper passing","Stronger shooting","Higher sprint speed"]
 const HANDS = ["Longer and more exact kicks","Sharper reflexes on the line","Faster off the line"]
 const HEADBANDS = ["None","White","Black","Club colour","Red"]
@@ -66,6 +81,9 @@ func _moved(id: String):
 ## Everything that can be chosen: a list of words, or a range of numbers.
 func options(id: String) -> Array:
 	match id:
+		"run_style": return RunningForm.NAMES
+		"movement": return Preview.MOVES
+		"sample": return SAMPLES.map(func(row): return row[0])
 		"shade": return Look.SHADE_NAMES
 		"look": return range(1,Look.FACES+1)
 		"eyes": return Look.EYE_NAMES
@@ -89,9 +107,14 @@ func options(id: String) -> Array:
 		"celebration": return ["Salute","Wings","Fist pump","Knee slide","Dance","Hip hop"]
 		"shirt": return range(1,100)
 		"print_name": return ["Surname","First name","No name"]
-		"sleeves": return ["Short","Long"]
+		"sleeves": return Tailoring.SLEEVES
+		"shirt_fit": return Tailoring.FITS
+		"sock_height": return Tailoring.HEIGHTS
+		"tuck": return ["Untucked","Tucked in"]
 		"wrist": return WRISTS
 		"headband": return HEADBANDS
+		"ankle_tape": return Look.ANKLE_TAPE
+		"boot_style": return Look.BOOT_STYLES
 		"boot_tone","boot_accent": return Look.BOOT_NAMES
 		"position": return Development.POSITIONS
 		"age": return range(Development.YOUNGEST,Development.YOUNGEST+Development.AGES.size())
@@ -100,10 +123,10 @@ func options(id: String) -> Array:
 		"called": return called()
 	return []
 
-const LABELS = {"shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrows","lines":"Lines","freckles":"Freckles","neck_ink":"Neck tattoo","arm_ink":"Arm tattoos","area":"Part of the face",
+const LABELS = {"run_style":"Running style","movement":"Movement preview","sample":"Match preview","shade":"Skin tone","look":"Face","eyes":"Eyes","brows":"Eyebrows","lines":"Lines","freckles":"Freckles","neck_ink":"Neck tattoo","arm_ink":"Arm tattoos","area":"Part of the face",
 	"cut":"Hair","hair_colour":"Hair colour","tips":"Tips","recede":"Hairline","beard":"Facial hair","beard_colour":"Beard colour",
 	"height_cm":"Height","weight_kg":"Weight","physique":"Build","foot":"Foot","style":"Play style","celebration":"Celebration","shirt":"Shirt number",
-	"print_name":"Name on shirt","sleeves":"Sleeves","wrist":"Wrist","headband":"Headband","boot_tone":"Boots","boot_accent":"Boot details",
+	"print_name":"Name on shirt","shirt_fit":"Shirt fit","tuck":"Shirt hem","sock_height":"Sock height","sleeves":"Sleeves","wrist":"Wrist","headband":"Headband","ankle_tape":"Ankle tape","boot_style":"Boot design","boot_tone":"Boot colour","boot_accent":"Boot details",
 	"position":"Position","age":"Age","roll":"Overall","nation":"Nation","called":"Commentators say"}
 
 static var countries := []
@@ -138,12 +161,15 @@ func open(a,new_player=false):
 		var original = Look.likeness({"uid":p.uid})
 		if original.has("look"): squad_look = original
 	var tape = int(p.get("accessory",0))
+	var kit_cut := Tailoring.settings(p,p.get("position","") == "GK")
 	value = {
 		"height_cm":int(p.height_cm)-160,"weight_kg":int(p.weight_kg)-55,"foot":int(p.foot=="Left"),"style":int(p.style),
-		"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
-		"sleeves":int(tape==3 or p.get("sleeves",0)==1),"wrist":int(p.get("wrist",tape if tape<3 else 0)),"headband":int(p.get("headband",0)),
-		"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
+		"run_style":RunningForm.resolve(p,70),"celebration":int(p.get("celebration",0)),"shirt":int(p.get("shirt",10))-1,"print_name":int(p.get("print_name",0)),
+		"shirt_fit":kit_cut.x,"sock_height":kit_cut.y,"tuck":kit_cut.z,"sleeves":kit_cut.w,"wrist":int(p.get("wrist",tape if tape < 3 else 0)),"headband":int(p.get("headband",0)),
+		"ankle_tape":Look.ankle_tape(p,0),"boot_style":Look.boot_style(p,0),"boot_tone":int(p.get("boot_tone",Look.BOOT_TONES[int(p.get("boot",p.boots))][0])),"boot_accent":int(p.get("boot_accent",Look.BOOT_TONES[int(p.get("boot",p.boots))][1])),
 		"position":maxi(0,Development.POSITIONS.find(p.position)),"age":(18 if new_player else int(p.age))-Development.YOUNGEST,"roll":0,"nation":maxi(0,nations().find(p.nation)),"called":Commentary.names().find(p.get("called",""))+1}
+	value.sample = 0
+	value.movement = 0
 	_appearance(p,new_player)
 	for id in value: value[id] = clampi(value[id],0,options(id).size()-1)
 	overall = Development.roll(age()) if new_player else roundi(a.career.skill)
@@ -179,10 +205,10 @@ func age() -> int:
 func details() -> Dictionary:
 	var v = value
 	var out = {"height_cm":160+v.height_cm,"weight_kg":55+v.weight_kg,"physique":v.physique,"shirt":v.shirt+1,"foot":["Right","Left"][v.foot],
-		"face":OLD_FACE[v.beard] if not v.freckles or v.beard else 1,"beard":v.beard,"accessory":3 if v.sleeves else v.wrist,"celebration":v.celebration,
+		"face":OLD_FACE[v.beard] if not v.freckles or v.beard else 1,"beard":v.beard,"accessory":3 if v.sleeves else v.wrist,"celebration":v.celebration,"run_style":v.run_style,
 		"cut":v.cut,"boot":clampi(v.boot_tone,0,5),"look":v.look,"hair_colour":v.hair_colour,"shade":v.shade,"eyes":v.eyes,
-		"brows":(v.brows-2)*.5,"lines":v.lines/3.0,"freckles":bool(v.freckles),"recede":v.recede/3.0,"sleeves":v.sleeves,"wrist":v.wrist,
-		"headband":v.headband,"neck_ink":v.neck_ink,"arm_ink":v.arm_ink,"boot_tone":v.boot_tone,"boot_accent":v.boot_accent,"print_name":v.print_name,"pulls":pulls.duplicate()}
+		"brows":(v.brows-2)*.5,"lines":v.lines/3.0,"freckles":bool(v.freckles),"recede":v.recede/3.0,"sleeves":v.sleeves,"wrist":v.wrist,"shirt_fit":v.shirt_fit,"sock_height":v.sock_height,"tuck":v.tuck,
+		"headband":v.headband,"neck_ink":v.neck_ink,"arm_ink":v.arm_ink,"ankle_tape":v.ankle_tape,"boot_style":v.boot_style,"boot_tone":v.boot_tone,"boot_accent":v.boot_accent,"print_name":v.print_name,"pulls":pulls.duplicate()}
 	for id in ["tips","beard_colour"]: out[id] = v[id]-1
 	return out
 
@@ -231,14 +257,14 @@ func choose(id: String):
 		words = allowed.map(func(i): return words[i])
 	var pictured = PICTURES.has(id)
 	var size = Vector2(212,236) if pictured else Vector2(142,86) if numbers else Vector2(280,92)
-	var note = {"nation":"%d countries. You can play for the one you pick."%list.size(),"age":"Older players start with a higher overall.","shirt":"Numbers 1 to 99.","called":"Type a few letters. You hear each one you point at."}.get(id,"%d choices"%allowed.size())
+	var note = {"run_style":"Rotate to compare the arm swing and lean. Pace stays the same.","movement":"Preview only. Pick Stand to return to the resting pose.","sample":"Preview only. Zoom out to check the kit.","nation":"%d countries. You can play for the one you pick."%list.size(),"age":"Older players start with a higher overall.","shirt":"Numbers 1 to 99.","called":"Type a few letters. You hear each one you point at."}.get(id,"%d choices"%allowed.size())
 	app.picker.open(app,{"title":LABELS[id],"note":note,"words":words,"at":maxi(0,allowed.find(before)),"tile":size,"plain":numbers,
 		"figure":func(window):
 			var at = window.FIGURE
 			preview = app.stand(app.club_kit(),at.position.x,at.position.y,at.size.x,at.size.y,.17)
 			preview.interactive = true
 			preview.mouse_filter = Control.MOUSE_FILTER_PASS
-			preview.shot = SHOTS.get(id,"head")
+			_look_at(id)
 			_dress(),
 		"card":func(s,i):
 			if id=="nation": Flag.paint(s,Rect2(s.size.x*.5-54,28,108,72),list[i])
@@ -296,7 +322,15 @@ func _dress():
 	info.kit = app.club_kit()
 	info.name = name_field.text if is_instance_valid(name_field) and app.page=="profile" else name_draft
 	info.position = options("position")[value.position]
+	if tab in [4,5]: preview.movement = value.movement
 	preview.show_kit(Look.SHADE_TONES[value.shade],value.cut,value.boot_tone%6,info)
+	if tab == 0 and value.sample > 0:
+		var sample = SAMPLES[value.sample]
+		var m = preview.model
+		m.response.sample = sample[1]
+		m.response.wear = sample[2]
+		m.response.exertion = sample[2].x
+		m.response.apply(m.face.material_override,m.limb_surface.material_override,m.outfit.material_override)
 
 # ---- changing values ----
 
@@ -326,7 +360,7 @@ func _roll():
 func randomise():
 	var ids = ["shade","look","eyes","brows","cut","hair_colour","beard","recede"] if tab in [0,1,2] else TABS[tab][1]
 	for id in ids:
-		if _locked(id): continue
+		if _locked(id) or id == "movement": continue
 		value[id] = randi()%options(id).size()
 	if tab in [0,1,2]:
 		if value.beard==1 or randf()<.4: value.beard = 0
@@ -338,7 +372,7 @@ func randomise():
 		value.neck_ink = 0 if randf()<.8 else randi()%5
 		value.beard_colour = 0
 		for i in pulls.size(): pulls[i] = snappedf(clampf(randfn(0,.34),-.8,.8),.1)
-	if tab==5 and fresh: _roll()
+	if tab == BIOGRAPHY and fresh: _roll()
 	if tab==4 and is_instance_valid(number_field): number_field.text = str(value.shirt+1)
 	refresh()
 
@@ -382,7 +416,7 @@ func draw(open_tab: int, focus_id := ""):
 	number_field.focus_entered.connect(func(): preview.shot = "back")
 	var x = 94
 	for i in TABS.size():
-		var wide = [128,134,128,128,112,213][i]
+		var wide = [108,113,102,108,87,119,205][i]
 		var b = a.home.tile(a,x,316,wide+15,54,draw.bind(i))
 		b.caption = TABS[i][0]
 		b.tab = true
@@ -393,8 +427,8 @@ func draw(open_tab: int, focus_id := ""):
 	var ids = TABS[tab][1].duplicate()
 	if tab==1:
 		for n in AREAS[value.area][1]: ids.append("pull%d"%n)
-	var spacing = 64 if tab==3 else 73
-	var row_height = 60 if tab==3 else 65
+	var spacing = 56 if tab in [3,4] else (64 if tab == 0 else 73)
+	var row_height = 53 if tab in [3,4] else (60 if tab == 0 else 65)
 	for i in ids.size():
 		var id = ids[i]
 		var b = a.button("",386+i*spacing,press.bind(id),94,866,row_height)
@@ -437,7 +471,13 @@ func _first():
 	return rows.values()[0]
 
 func _look_at(id: String):
+	if tab == 3:
+		preview.movement = Preview.SPRINT if id == "run_style" else 0
+		if id == "run_style" and is_zero_approx(preview.yaw): preview.yaw = -.73
+		if is_instance_valid(hint): _body_hint()
 	preview.shot = SHOTS.get(id,"head")
+func _body_hint():
+	hint.text = "Rotate to compare the arm swing and lean. Pace stays the same." if preview.movement else (HANDS if _in_goal() else ABILITIES)[value.style]
 
 func shown(id: String) -> String:
 	if id.begins_with("pull"): return "%+d"%roundi(pulls[int(id.trim_prefix("pull"))]*10)
@@ -451,7 +491,12 @@ func refresh():
 		# Kept as text for screen readers; the row draws itself.
 		rows[id].text = _label(id)+"   /   "+shown(id)
 		rows[id].queue_redraw()
-	hint.text = ["Click a row to see every choice. The arrows go one step back or forward.","Pick a part, then shape it from −10 to +10.","","%s"%(HANDS if _in_goal() else ABILITIES)[value.style],"Type any number from 1 to 99 above.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
+	hint.text = ["Click a row to see every choice. The arrows go one step back or forward.","Pick a part, then shape it from −10 to +10.","","","Rotate to see the fit, or zoom out to view the full kit.","Choose the boots, colours and ankle tape for your player.","Footballers aged %d are usually rated %d to %d. Under 18 you start in the academy."%([age()]+Development.AGES[clampi(age()-Development.YOUNGEST,0,Development.AGES.size()-1)]) if fresh else ""][tab]
+	if tab == 3: _body_hint()
+	if tab in [4,5] and value.movement > 0:
+		hint.text = "Movement preview is on. Choose Stand to return to the resting pose."
+	if tab == 0 and value.sample > 0:
+		hint.text = "Preview only. Zoom out for the kit or choose At rest to reset."
 	_dress()
 	card.queue_redraw()
 
@@ -460,10 +505,12 @@ func _label(id: String) -> String:
 
 func _row(s,ink,active,id):
 	var wide = s.size.x
-	Style.text(s,_label(id),Rect2(28,0,300,67),29,ink)
+	var row = s.size.y
+	var compact = row <= 60
+	Style.text(s,_label(id),Rect2(28,0,300,row),27 if compact else 29,ink)
 	var dark = active and not s.disabled
 	if not s.disabled:
-		s.stepper(382,wide-30,33,ink if active else LIME)
+		s.stepper(382,wide-30,row*.5,ink if active else LIME)
 	if id.begins_with("pull"):
 		var v = pulls[int(id.trim_prefix("pull"))]
 		var bar = Rect2(420,28,300,12)
@@ -478,7 +525,7 @@ func _row(s,ink,active,id):
 	var at = value[id]
 	var few = list.size()<=18
 	var words = shown(id)+(" cm" if id=="height_cm" else " kg" if id=="weight_kg" else "")
-	Style.text(s,words,Rect2(410,-5,wide-470,67),32,ink if active or s.disabled else WHITE,true,Style.CENTRE)
+	Style.text(s,words,Rect2(410,-5,wide-470,row),30 if compact else 32,ink if active or s.disabled else WHITE,true,Style.CENTRE)
 	var swatch = null
 	match id:
 		"shade": swatch = SHADE_SWATCHES[at]
@@ -487,17 +534,17 @@ func _row(s,ink,active,id):
 		"eyes": swatch = [Color("6b4527"),Color("8aa5b8"),Color("8f9b74"),Color("8c6334")][at]
 		"boot_tone","boot_accent": swatch = Color(Look.BOOT_COLOURS[at])
 		"nation": Flag.paint(s,Rect2(wide-116,17,52,34),list[at])
-	if swatch: Style.rounded(s,Rect2(wide-98,17,34,34),swatch,6,Color("ffffff80"),2)
+	if swatch: Style.rounded(s,Rect2(wide-98,(row-34)*.5,34,34),swatch,6,Color("ffffff80"),2)
 	if s.disabled: return
 	var on = Style.NAVY if dark else LIME
 	if few:
 		var gap = minf(18,270.0/list.size())
 		var x = 410+(wide-470-list.size()*gap)*.5
-		for k in list.size(): s.draw_rect(Rect2(x+k*gap,54,gap-4,4),on if k==at else Color(ink,.25))
+		for k in list.size(): s.draw_rect(Rect2(x+k*gap,44 if compact else 54,gap-4,4),on if k == at else Color(ink,.25))
 	else:
-		var bar = Rect2(530,54,wide-710,4)
+		var bar = Rect2(530,44 if compact else 54,wide-710,4)
 		s.draw_rect(bar,Color(ink,.25))
-		s.draw_rect(Rect2(bar.position.x+(bar.size.x-22)*at/(list.size()-1.0),51,22,10),on)
+		s.draw_rect(Rect2(bar.position.x+(bar.size.x-22)*at/(list.size()-1.0),bar.position.y-3,22,10),on)
 
 const SHADE_SWATCHES = [Color("f6d3bf"),Color("eebf9f"),Color("dfae8a"),Color("c68e63"),Color("ad764d"),Color("9b6641"),Color("8a5735"),Color("6b4229"),Color("523322"),Color("3b251a")]
 

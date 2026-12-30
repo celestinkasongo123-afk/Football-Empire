@@ -45,32 +45,37 @@ static func has(style: String) -> bool:
 	return parts.has(style)
 
 ## Empty strips: x is the number of the strip, y the way from root to tip, z the side.
-static func sheet(count: int, rows: int, sides: int) -> ArrayMesh:
-	var key := count*1000+rows*10+sides
+const FIBRES := 5
+
+static func sheet(count: int,rows: int,sides: int,fringe := false) -> ArrayMesh:
+	var key := Vector3i(count,rows,-sides if fringe else sides)
 	if sheets.has(key): return sheets[key]
 	var verts := PackedVector3Array()
 	var index := PackedInt32Array()
-	verts.resize(count*rows*sides)
-	var loop := sides > 2	# ropes are closed around
-	index.resize(count*(rows-1)*(sides if loop else 1)*6)
+	var extras := count*FIBRES if fringe else 0
+	var quads := sides if sides > 2 else 1
+	verts.resize(rows*(count*(sides+int(fringe))+extras*2))
+	index.resize((rows-1)*(count*quads+extras)*6)
 	var v := 0
 	var i := 0
-	for strip in count:
+	for strip in count+extras:
 		var first := v
+		var width := sides+int(fringe) if strip < count else 2
+		var spans := quads if strip < count else 1
 		for r in rows:
-			for s in sides:
-				verts[v] = Vector3(strip,r/float(rows-1),s/float(sides) if loop else s)
+			for s in width:
+				verts[v] = Vector3(strip,r/float(rows-1),s/float(spans))
 				v += 1
 		for r in rows-1:
-			for s in (sides if loop else 1):
-				var a := first+r*sides+s
-				var b := first+r*sides+(s+1)%sides
+			for s in spans:
+				var a := first+r*width+s
+				var b := first+r*width+(s+1)%width
 				index[i] = a
 				index[i+1] = b
-				index[i+2] = a+sides
+				index[i+2] = a+width
 				index[i+3] = b
-				index[i+4] = b+sides
-				index[i+5] = a+sides
+				index[i+4] = b+width
+				index[i+5] = a+width
 				i += 6
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -136,10 +141,15 @@ static func dress(host: Node3D, style: String, close: bool, prepare: Callable) -
 		var rope: bool = part.kind == 3
 		var share: float = 1.0 if close or rope else SHARE[quality]
 		var count := ceili(part.count*share)
-		var rows: int = part.steps if close else clampi(ceili(part.steps*.55),3,5) if not rope else maxi(4,part.steps/2)
+		var rows: int = maxi(4,part.steps/2) if rope else clampi(ceili(part.steps*.55),3,5)
+
+		var total := count
+		if close:
+			rows = 2*part.steps-1
+			if not rope: total += count/2
 		var node := MeshInstance3D.new()
 		node.name = "Strands"
-		node.mesh = sheet(count if rope else _round(count),rows,(7 if close else 4) if rope else 2)
+		node.mesh = sheet(total if rope else _round(total),rows,(7 if close else 4) if rope else 2,close and rope)
 		var look := ShaderMaterial.new()
 		look.shader = preload("res://world/shaders/groom_close.gdshader") if close and not rope else preload("res://world/shaders/groom.gdshader")
 		look.set_shader_parameter("points",part.points)

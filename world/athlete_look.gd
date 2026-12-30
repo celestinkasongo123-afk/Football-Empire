@@ -129,6 +129,8 @@ const BOOTS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0"]
 # Sixteen colours for boots and their details. The first six are the original pairs.
 const BOOT_COLOURS := ["15161f","f4f1e6","c8f03c","ff4a38","2ad4ff","ff5fb0","ffd21f","ff8a1f","1d4ed8","0b1a3a","2fbf71","7c3aed","8b1e2d","9aa3b2","d4af37","5eead4"]
 const BOOT_NAMES := ["Black","White","Lime","Coral","Sky","Pink","Yellow","Orange","Blue","Navy","Green","Purple","Burgundy","Silver","Gold","Mint"]
+const ANKLE_TAPE := ["None","White wrap","Black wrap","Club trim","Grip socks"]
+const BOOT_STYLES := ["Velocity","Heritage","Facet","Orbit"]
 const BOOT_TONES := [[0,1],[1,0],[2,0],[3,1],[4,9],[5,1]]
 const ACCENTS := ["e9edf5","15161f","15161f","f7f4ea","0b1a3a","ffffff"]
 # In the order the kit shader numbers them.
@@ -269,6 +271,14 @@ static func shader(key: String) -> ShaderMaterial:
 
 static func pick(pool: Array, seed_id: int):
 	return pool[posmod(seed_id,pool.size())]
+static func ankle_tape(profile: Dictionary,fallback: int) -> int:
+
+	var slot := posmod(floori(identity(profile,fallback)/4.0),12)
+	return clampi(int(profile.get("ankle_tape",maxi(0,slot-7))),0,ANKLE_TAPE.size()-1)
+
+static func boot_style(profile: Dictionary,fallback: int) -> int:
+	var preferred := posmod(identity(profile,fallback),BOOT_STYLES.size())
+	return clampi(int(profile.get("boot_style",preferred)),0,BOOT_STYLES.size()-1)
 
 static func region(nation: String) -> Dictionary:
 	for key in NATIONS:
@@ -405,6 +415,9 @@ static func grain() -> Texture2D:
 	pixels.generate_mipmaps()
 	cache.grain = ImageTexture.create_from_image(pixels)
 	return cache.grain
+static func brow_tone(look: Dictionary) -> Color:
+	var natural: Color = look.get("beard_colour",look.colour) if look.age < .5 else look.colour
+	return natural.lerp(Color("171110"),lerpf(.36,.1,minf(1,natural.get_luminance()*1.5)))
 
 static func head_material(look: Dictionary, feature: int, sweat: float) -> ShaderMaterial:
 	var material := shader("head")
@@ -422,8 +435,7 @@ static func head_material(look: Dictionary, feature: int, sweat: float) -> Shade
 	material.set_shader_parameter("line_up",style.get("line_up",0.0))
 	material.set_shader_parameter("recede",maxf(style.get("recede",0.0),look.recede))
 	material.set_shader_parameter("brows",look.brows)
-	var natural: Color = look.get("beard_colour",look.colour) if look.age < .5 else look.colour
-	material.set_shader_parameter("brow_tone",natural.lerp(Color("171110"),lerpf(.36,.10,minf(1,natural.get_luminance()*1.5))))
+	material.set_shader_parameter("brow_tone",brow_tone(look))
 	material.set_shader_parameter("dense",1.0 if style.has("groom") and style.scalp > .7 else 0.0)
 	material.set_shader_parameter("wrinkles",maxf(0,look.age))
 	material.set_shader_parameter("burn_fade",_burns(style,kind))
@@ -503,6 +515,7 @@ static var tables := {}
 static var sculptures := {}
 
 const SurfaceDetail := preload("res://world/surface_detail.gd")
+const Neck := preload("res://world/neck.gd")
 const Planes := preload("res://world/facial_planes.gd")
 
 ## Apply the skull field and the saved editor offsets to every expression.
@@ -532,6 +545,9 @@ static func sculpt(prefix: String, index: int, pulls: Array, taper := false, uid
 			rows.append([at,by])
 		tables[prefix] = rows
 	var from: Array = plain.surface_get_arrays(0)
+	if prefix == "head":
+		if not Neck.bindings.has(prefix): Neck.bind(mesh("head0").surface_get_arrays(0),prefix)
+		Neck.bind(from,prefix)
 	var count: int = from[Mesh.ARRAY_VERTEX].size()
 	var planes := Planes.field(field_key,plain,frame(4).origin,amounts)
 	var shift: PackedVector3Array = planes[0].duplicate()
@@ -569,13 +585,21 @@ static func sculpt(prefix: String, index: int, pulls: Array, taper := false, uid
 		count = from[Mesh.ARRAY_VERTEX].size()
 	# The face atlas clips the top of the forehead at 74 mm. Keep the true
 	# rest coordinates for close cuts so the hairline meets the strands.
-	if taper:
+	if taper or prefix == "face":
 		var origin := frame(4).origin
+		var colours: PackedColorArray = from[Mesh.ARRAY_COLOR].duplicate()
 		var skull := PackedVector2Array()
 		skull.resize(count)
+		var open: PackedVector3Array = moves[3][Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = from[Mesh.ARRAY_TEX_UV]
 		for i in count:
 			var local: Vector3 = from[Mesh.ARRAY_VERTEX][i]-origin
 			skull[i] = Vector2(local.x,local.y)
+			colours[i].g = smoothstep(.065,.092,-local.z)
+
+			if uv[i].x > .7155 and uv[i].y > .906:
+				colours[i].b = float(open[i].y < from[Mesh.ARRAY_VERTEX][i].y-.008)
+		from[Mesh.ARRAY_COLOR] = colours
 		from[Mesh.ARRAY_TEX_UV2] = skull
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,from,moves)
 	if sculptures.size() > 60: sculptures.erase(sculptures.keys()[0])

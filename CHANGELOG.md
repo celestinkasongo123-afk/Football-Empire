@@ -33,6 +33,50 @@ And
 - Storylines about people run beside those about football, and at most five at a time. The page shows them all.
 - The download stays under the limit of GitHub although so much is new: faces, badges, skin, the commentary and the geometry of rooms are packed more tightly.
 
+Merged: ChatGPT's versions 0.42 to 0.46
+
+ChatGPT and this branch both went on from 0.41.0, and both used the numbers 0.42 to 0.44 for different things. From here on there is one game again with everything in it.
+
+Running and the ball (their 0.46.0)
+
+- Five running styles change shoulder rotation, forward lean, arm drive and elbow carriage. The same styles work across squads and in Player Career. The Body tab starts a sprint as you highlight Running style. Save or change it at any point in your career.
+- Players follow high balls with their eyes and head, glance down for touches and look up between them. Players away from the ball can scan over a shoulder when play is farther away.
+- Dribblers choose the swinging foot and guide the boot toward the near surface of the ball. The ball still rolls freely between touches. Sprint contacts are closer to the player.
+- Dribble and Strike show the match ball and contact shadows in the kit and boot previews. You can turn the player during the action. Stand stops the loop.
+
+Kit fit (their 0.45.0)
+
+- Regular, fitted and relaxed shirts work with tucked or untucked hems. A tucked shirt gathers at a ribbed waistband. Short sleeves, long sleeves and a close base layer work with wrist tape. A captain wears a stitched C on the left sleeve.
+- Low, standard and high sock cuts follow the shins. Legs have a reshaped calf, knee and thigh, with a shin guard contour under the sock.
+- The kit choices travel with the player in a career. Players without specific preferences use stable combinations based on their identity. Existing appearance choices take precedence.
+- The Kit and Boots tabs share an in-place movement preview with standing, walking, jogging, sprinting, calling for a pass and striking. The preview leaves player ratings and match statistics alone. Footwear, colours and ankle tape are now on the Boots tab.
+
+Faces, effort and weather (their 0.44.0)
+
+- The Face tab has nine preview settings, including the resting pose. Change expressions or weather, rotate the player and zoom out to check the kit. Only the player's actual appearance choices go into a career.
+- Close faces respond to play with raised and drawn brows, lip shapes, cheek tension and a wince on impact. Brows, lashes and facial hair follow the head. Teeth have separate upper and lower shading. Braids, twists and locs have tapered ends and fine loose strands.
+- Players breathe faster after a run. Effort warms the face and darkens the shirt in patches. Rain soaks skin and kit, then dries gradually. Selected challenges, dives and knee slides leave grass marks on shorts, socks and boots according to which knee lands.
+- Match replays include brow and mouth movement, exertion, rain and turf marks. Players return to their live appearance at the end of a replay. Substitutes start clean.
+
+Boots (their 0.43.0)
+
+- Velocity, Heritage, Facet and Orbit boots share the match kit. All four work with the existing 16 base and accent colours. The number on each heel follows the shirt. Ankle options include plain team socks, white or black tape, a team trim wrap and grip socks.
+- Player Career saves the selected design and wrap. Older players and generated lineups receive a repeatable combination from player identity. Changes appear in the Kit tab, choice tiles and matches.
+- Close camera views show raised cross-lacing, eyelets and a bevelled sole plate. The kit can switch detail independently when the head is out of shot. Foot shadows follow the heel and forefoot in the editor and on the pitch.
+- Match locomotion accounts for stud height, sideways tilt and toe bend. An overextended stride releases the plant before the supporting leg drags behind the body.
+
+Heads and hair (their 0.42.0)
+
+- All 12 shared head bases have revised cheek, jaw, nose and lip contours. The neck follows the head, neck and chest joints through turns. The studio key light casts shadows.
+- The editor and close cameras show individual brow and lash hairs that follow expressions. The eyelids and irises have softer shading. Smiles and effort change creases around the eyes, brow and mouth.
+- Curved hair guides, tapered ends and extra close fibres give cuts a finer outline. Long hair responds to head turns and acceleration. Replays preserve its movement.
+- Shirts follow the chest and shoulders with folds under the arms, a ribbed collar and an inner lining. In close views, elbow bend and grip affect each arm.
+
+How they fit together
+
+- The people in the scenes have the new faces, brows, lashes, necks and boots. T-shirts and everyday clothes stay as they are, a tucked shirt belongs to the kit.
+- Everything your player can choose for shirt, socks and boots also shows in the dressing room and in the tunnel of a scene.
+
 ## 0.43.0
 
 Your career tells a story now. What you do on the pitch starts storylines with chapters, scenes and endings, and what happens once in a lifetime gets a film of its own.

@@ -1,4 +1,5 @@
 #include "whiskers.gdshaderinc"
+#include "reaction.gdshaderinc"
 #include "groom.gdshaderinc"
 // Whiskers: all beards share the strips of groom.bin. A style decides where they grow
 // and how much of each one is left. See world/groom.gd.
@@ -45,6 +46,7 @@ void sprout(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, ou
 	}
 	vec3 first = spot(strip, 0);
 	vec3 root = texelFetch(roots, ivec2(strip, 0), 0).rgb;
+	root += expression_shift(root.xy)*smoothstep(.065,.092,-root.z);
 	for (int k = 0; k < 3; k++) root += shift_of(strip, 2 * steps + 2 + 2 * k) * mood[k];
 	// The stored points lie closer together near the skin.
 	float s = pow(clamp(t * size / REACH, 0., 1.), 1. / 1.5) * float(steps - 1);

@@ -9,7 +9,7 @@ const LIMIT := 320
 # Closer or wider pictures: lens position, aim, field of view and turn.
 const SHOTS := {"head":[Vector3(0,1.70,-1.62),Vector3(0,1.655,0),14.5,.20],"face":[Vector3(0,1.655,-1.62),Vector3(0,1.632,0),12.5,.16],"eyes":[Vector3(0,1.672,-1.62),Vector3(0,1.668,0),6.2,.10],
 	"neck":[Vector3(0,1.56,-1.62),Vector3(0,1.555,0),10.5,.62],"arms":[Vector3(.1,1.2,-2.7),Vector3(0,1.12,0),25.0,.30],
-	"boots":[Vector3(.75,.62,-1.9),Vector3(0,.115,-.02),19.0,.25],"cheer":[Vector3(0,1.12,-4.4),Vector3(0,1.02,0),30.0,.25]}
+	"boots":[Vector3(.63,.58,-1.63),Vector3(0,.115,-.05),18.6,.25],"cheer":[Vector3(0,1.12,-4.4),Vector3(0,1.02,0),30.0,.25]}
 var stage := SubViewport.new()
 var model
 var camera := Camera3D.new()
@@ -43,26 +43,33 @@ static func light(stage_node: Node, view: Camera3D) -> void:
 	var env := Environment.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("ccd5eb")
-	env.ambient_light_energy = .31
+	env.ambient_light_energy = .38
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = .92
 	view.environment = env
-	for item in [[Vector3(-34,148,0),.96,"fff2e6"],[Vector3(-22,-54,0),1.65,"abcaff"],[Vector3(-9,208,0),.34,"cedcf7"]]:
+	for item in [[Vector3(-37,136,0),.36,"fffbf7"],[Vector3(-22,-54,0),1.38,"abcaff"],[Vector3(-9,208,0),.25,"cedcf7"]]:
 		var lamp := DirectionalLight3D.new()
 		lamp.rotation_degrees = item[0]
 		lamp.light_energy = item[1]
 		lamp.light_color = Color(item[2])
+		if item[0].y == 136:
+			lamp.shadow_enabled = true
+			lamp.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			lamp.directional_shadow_max_distance = 6.2
+			lamp.shadow_bias = .035
+			lamp.shadow_normal_bias = .65
+			lamp.shadow_opacity = .54
 		stage_node.add_child(lamp)
 
 static func key_for(player: Dictionary, kit: Dictionary) -> String:
 	var keeper: bool = player.get("position","") == "GK"
 	var strip: Color = kit.get("keeper",Color("ffde39")) if keeper else kit.get("shirt",Color.WHITE)
 	var person := ""
-	for field in ["nation","height_cm","weight_kg","physique","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink"]:
+	for field in ["nation","height_cm","weight_kg","physique","skin","hair","cut","beard","face","look","hair_colour","accessory","shade","eyes","brows","lines","freckles","tips","beard_colour","recede","pulls","headband","neck_ink","shirt_fit","tuck","sleeves","sock_height","wrist"]:
 		person += str(player.get(field,""))+","
 	if player.has("shot"):
 		# Pictures for the chooser show parts that a bust leaves out.
-		for field in ["shot","arm_ink","boot_tone","boot_accent","celebration","sleeves","wrist"]: person += str(player.get(field,""))+","
+		for field in ["shot","arm_ink","ankle_tape","boot_style","boot_tone","boot_accent","celebration"]: person += str(player.get(field,""))+","
 	return "%s|%s%s|%s|%s|%s"%[player.get("uid",player.get("id",player.get("number",0))),person,int(player.get("age",26)) < 20,strip.to_html(),kit.get("pattern",""),"%s.%s"%[kit.get("club",-1),kit.get("season",0)]]
 
 ## Returns the finished portrait, or null while it is being prepared.
@@ -118,7 +125,8 @@ func _pose(player: Dictionary, kit: Dictionary) -> void:
 		model.rotation.y = view[3]
 		if shot == "cheer":
 			model.action("celebrate")
-			model.animate(0,model.length("celebrate")*{4:.54,5:.80}.get(model.celebration,.42),false)
+			var span: float = model.length("celebrate")*{4:.54,5:.8}.get(model.celebration,.42)
+			for tick in 24: model.animate(0,span/24.0,false)
 		camera.position = view[0]*Vector3(1,tall,1)
 		camera.look_at(view[1]*Vector3(1,tall,1))
 		camera.fov = view[2]

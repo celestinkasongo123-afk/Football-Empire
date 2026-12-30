@@ -240,6 +240,7 @@ func stand(kit,x,y,w,h,caption=0.0,player=null,yaw=.30):
 	if player!=null: plate.ghost = str(player.get("shirt",player.number))
 	put(plate,x,y,w,h)
 	var figure = preload("res://ui/player_preview.gd").new()
+	figure.backdrop = plate
 	figure.caption = caption
 	put(figure,x,y,w,h)
 	if player!=null: figure.studio(player,kit,yaw)

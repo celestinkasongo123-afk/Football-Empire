@@ -9,6 +9,7 @@ const SHAPE = [
 	Vector3(-7,0,-9), Vector3(-12,0,11), Vector3(-3,0,-22),
 	Vector3(-1,0,0), Vector3(-3,0,22)
 ]
+var raining := false
 var STAR := 9	# where the created player is in the line-up: 0 for a goalkeeper
 const CENTRE = 9	# pitch spot of the centre forward
 const Development = preload("res://career/development.gd")
@@ -122,6 +123,8 @@ var target := -1
 var flight := Vector3.ZERO
 const AIR_DRAG := 0.16
 const ROLL_DECEL := 5.5
+const SPRINT_TOUCH := .72
+const RUN_TOUCH := .64
 const PASS_RANGE := 64.0
 var rolling_pass := false
 var lofted := false
@@ -365,7 +368,8 @@ func show_ball(dt: float) -> void:
 func senses(i: int) -> void:
 	var p = players[i]
 	if not "gaze" in p: return
-	p.gaze = Vector3.INF if i == possession else ball.position
+	p.gaze = Vector3.INF if i == possession and (throw_in or cradled == i) else ball.position
+	if "response" in p: p.response.rain = raining
 	p.tired = clampf((.55-energy[i])*1.5+(minute-60)*.008,0,1)
 	if i != possession: p.overhead = false
 
@@ -561,6 +565,8 @@ func team_can_switch() -> bool: return mode != "player" or stats[STAR].reds > 0
 var opened := false
 ## Who wears the armband on each side. The created player only if the manager says so.
 func lead_out(star := false) -> void:
+	for p in players:
+		if p.has_method("release_band"): p.release_band()
 	for side in 2:
 		var pick := -1
 		var most := -INF
@@ -2181,14 +2187,18 @@ func carry_ball(dt: float):
 		touch_timer = 0.15 if shielding else 0.22 if speed < 1.0 or astray else 0.50 if sprint else 0.36
 		touch_timer *= 1.0 + (70-attributes[i].control)*0.004
 		touch_span = touch_timer
-		var stride := 0.46 if shielding else 0.58 if astray else (0.98 if sprint else 0.64)
-		var foot := spot(i) + facing[i]*stride
+		var stride := .46 if shielding else .58 if astray else (SPRINT_TOUCH if sprint else RUN_TOUCH)
+
+		var foot := spot(i)-velocity[i]*dt+facing[i]*stride
 		var pace := velocity[i] + (foot-ground()) / touch_timer
 		touch_velocity = pace.limit_length(12.5)
 		if speed > 1:
 			touch_velocity += pace.normalized()*ROLL_DECEL*touch_timer*0.5
 	elif touch_timer < 0.13 and speed > 0.8 and not shielding:
-		footwork.guide(i,ball.position+touch_velocity*touch_timer,touch_timer,velocity[i])
+		var roll_time := touch_timer+dt
+		var arrival := touch_velocity.move_toward(Vector3.ZERO,ROLL_DECEL*roll_time)
+		var meet := ball.position+(touch_velocity+arrival)*(.5*roll_time)
+		footwork.guide(i,meet,touch_timer,velocity[i])
 	var next := touch_velocity.move_toward(Vector3.ZERO,ROLL_DECEL*dt)
 	ball.position += (touch_velocity+next)*(0.5*dt)
 	touch_velocity = next

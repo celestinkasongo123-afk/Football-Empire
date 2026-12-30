@@ -56,7 +56,7 @@ vec3 woven(vec3 tone, vec2 p) {
 void vertex() {
 	state = COLOR.rgb;
 	// Under a T-shirt the waistband lies closer to the body than under a jacket.
-	if (legs_only && int(state.r * 20. + .5) == 1) VERTEX -= NORMAL * .024 * smoothstep(1.34, 1.42, UV2.y);
+	if (legs_only && int(state.r * 20. + .5) == 1) VERTEX -= NORMAL * .032 * smoothstep(1.26, 1.41, UV.y);
 }
 
 void fragment() {

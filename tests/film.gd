@@ -81,7 +81,7 @@ func _people(c) -> void:
 		for id in stage.people:
 			var p = stage.people[id]
 			assert(p.head.global_position.is_finite() and p.head.global_position.y>.55 and p.head.global_position.y<2.1,mood+" "+id+" "+str(p.head.global_position))
-			assert(absf(p.head_yaw)<1.3 and absf(p.head_pitch)<.8,mood)
+			assert(absf(p.head_yaw)<1.3 and absf(p.nod)<.8,mood)
 	# The lips follow the voice, and only of whoever speaks.
 	stage.line({"who":"milo","do":"calm","line":"x"},3.0)
 	stage.level = .9

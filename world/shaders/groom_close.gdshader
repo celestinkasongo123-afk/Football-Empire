@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, depth_prepass_alpha;
+#define DETAIL_GROOM
 #include "groom.gdshaderinc"
 // For portraits: single hairs fade out softly.
 varying float shift;
@@ -20,21 +21,14 @@ void vertex() {
 	tone = kept.y;
 	shade = kept.z;
 	risen = kept.w;
-	woven = kind == 3 && kept.x > .5 ? 1. : 0.;
 }
 
 void fragment() {
 	float light;
 	float cover = 1.;
-	if (kind == 3) {
-		light = texture(strands, vec2((fract(place.x) * .8 + .1 + 1.) / 8., fract(place.y * .22) * .5 + .05)).r;
-		light = mix(.35, 1., light) * mix(.75, 1., abs(sin(place.y * 5. + place.x * 6.28)));
-		if (woven > .5) {
-			// The bundles lean to the left and to the right of the middle.
-			float half_ = place.x < .5 ? place.x * 2. : 2. - place.x * 2.;
-			float bundle = fract(place.y / 3.1416 + (place.x < .5 ? 0. : .5) + half_ * .9);
-			light = mix(.12, .78, smoothstep(0., .28, bundle) * smoothstep(1., .62, bundle)) + .16 * (texture(strands, vec2((fract(bundle * .5) + 1.) / 8., half_)).r - .5);
-		}
+	if (column > 8.5) {
+		light = .48 + .32 * tone;
+		cover = (.68 + .16 * tone) * (1. - smoothstep(.36,1.,abs(place.x * 2. - 1.))) * smoothstep(.0,.18,place.y);
 	} else {
 		vec4 map = texture(strands, vec2((min(column,7.) + clamp(place.x, .02, .98)) / 8., place.y * .97 + .01));
 		light = map.r;
@@ -45,7 +39,7 @@ void fragment() {
 			cover = 1. - smoothstep(.42, .80 + .20 * map.g, length(place * 2. - 1.));
 		}
 	}
-	light = clamp(.5 + (light - .5) * 1.25 + (tone - .5) * .20, 0., 1.);
+	light = clamp(.5 + (light - .5) * 1.04 + (tone - .5) * .19, 0., 1.);
 	ALBEDO = dyed(light) * mix(.42, 1., shade);
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 	shift = (light - .5) * .30 + (tone - .5) * .16;
@@ -59,5 +53,5 @@ void fragment() {
 void light() {
 	float nl = dot(NORMAL, LIGHT);
 	DIFFUSE_LIGHT += clamp((nl + .30) / 1.30, 0., 1.) * ATTENUATION * LIGHT_COLOR / PI;
-	SPECULAR_LIGHT += sheen(normalize(run), NORMAL, VIEW, LIGHT, shift) * (kind == 0 || kind == 1 ? 1. : .30) * shade * clamp(nl * 1.4 + .25, 0., 1.) * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += sheen(normalize(run), NORMAL, VIEW, LIGHT, shift) * (kind < 2 ? .55 : .24) * shade * clamp(nl * 1.4 + .25, 0., 1.) * ATTENUATION * LIGHT_COLOR;
 }

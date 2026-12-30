@@ -1,3 +1,34 @@
+# Verification for 0.47.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. The version with the new scenes was tested on its own first: 104 suites passed headless. Then ChatGPT's changes were merged and all 107 suites were run again. 104 of the 105 headless ones passed at once. `air` counted one header on goal in twenty tries where it wants more than two. Measured over some 180 tries on both sides it was 21 percent before and 18 percent after the merge, so twenty tries were too few. It now makes sixty and passes. `kit_render` and `close_replay` need a display and passed with one on the merged version (Mesa llvmpipe, Compatibility). After that the camera for wide shots, the bus, the museum and the packing of some pictures were changed, and `film`, `film_days`, `picker` and `air` passed again.
+
+New suites:
+
+- `scenes`: every sign, flag, person, mood, place and answer in `data/story.json` exists, every spoken line has a recording inside the bank, another answer leads to another chapter and another ending, the four promises to the coach, pauses between scenes of ordinary weeks, scenes for finals, hat-tricks, red cards and heavy defeats, the four settings, Manager Career with its store in the save, the film of a season with and without pictures, and a real match with scenes before it and at half-time.
+- `film`: all 36 places with their seats, 26 characters in every mood, lips that follow the voice, pairs, and the camera: 288 shots in 24 rooms, 13 of them with a hidden face when it was first measured. Then all scenes of the 37 storylines from the first shot to the last, with answers.
+- `film_days`: the same for all 183 single scenes.
+- `fittings`: what came from ChatGPT's versions. 54 combinations of fit, hem, sleeves and socks in two levels of detail, boots and tape, five running styles that differ, feet above the ground, sweat, rain and drying, faces, the armband, everyday clothes without tailoring, saved choices, damaged values and the seven tabs of the creator.
+
+Changed: `air` makes more tries, `saga` checks the storylines of 0.43.0 and the three rows, `creator` knows the new tab.
+
+Measured:
+
+- Simulated careers with random answers over two and three seasons: 33 to 38 scenes per season in a league with 38 rounds, about 25 chapters, 10 scenes of ordinary weeks and up to 2 great moments, without those around matches. In the first academy season 20. Most are shown in the round they belong to, none waited longer than three.
+- Building a place takes 70 to 250 ms here, the first one of a session 0.8 s.
+- 808 recordings, 2,786 seconds. Speech recognition got back at least 88 percent of the words in all but 11 of them, and those differ in how numbers are written.
+- Eleven whole matches with a computer that plays like a keen person: 3.0 goals and 13 shots a match, against 2.2 and 11 in 0.43.0. The highest score was 2–4.
+- A step of the match takes about 3.2 ms here instead of 2.7 ms because of the new feet, gaze and reactions of ChatGPT's versions.
+- The commentary was encoded with a little less data. The distance between the spectra of original and stored sound rose from 4.1 to 5.0 dB.
+
+Other checks:
+
+- Careers of 0.43.0 and of ChatGPT's 0.46.0 (started from its published build) were opened and played on in this version, for players at 16 and 22 and for a manager, and careers of this version in both of them.
+- ChatGPT's scripts were read back from the build. The method was checked on 0.41.0, where build and source both exist: all 177 scripts could be read, and line numbers, names and values match.
+- A robot pressed more than 2,200 random buttons in a player and a manager career with scenes switched on, 249 times inside scenes. No script errors.
+- Rendered and looked at: about 150 shots in all 24 rooms and all 12 places outside, with four clubs, by day and at night, questions and answers, the page with five storylines, the settings, the film of a season, the creator with kit, boots, face and body, and the match from the normal camera and from close up.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer (Ryzen 5 2600, GTX 1650).
+
 # Verification for 0.43.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 103 suites were run on this version. 101 passed headless, `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility). After that the scenes, the storylines, the portraits and the pose of goalkeepers were corrected, and `saga`, `likeness`, `model_detail`, `hand_motion`, `motion`, `presentation`, `suits`, `creator`, `athlete_test`, `wardrobe`, `settings6`, `navigation`, `national`, `news`, `keeper_drills`, `keeper`, `keeper_career`, `youthcups`, `story` and `life` passed again.

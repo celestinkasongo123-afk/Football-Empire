@@ -25,6 +25,25 @@
 - National teams decide themselves which position it is. In youth national teams and in the farewell match the player keeps the main position.
 - The commentators and the reporter do not talk about the second position.
 
+- Running styles are simulated. The editor loops an isolated animation with a short ball path. It has no defenders and cannot predict match outcomes. A shot can leave the studio frame quickly.
+- The boot follows a contact target. The mesh and ball can still intersect or separate during rapid turns, abrupt stops, shielding and unusual strides. A deliberate knock-on can travel beyond the usual sprint distance.
+- Automated movement checks use straight runs and a point on the toe. They do not verify every angle or physique. Native Windows, physical gamepad and target GPU testing are outstanding.
+
+- Sleeve, shirt, shorts and sock folds use skinning and procedural movement. At extreme poses or body sizes, a cuff, waist or wrist can intersect another surface. Shirt cuts share the same team design.
+- Shirt fit, sleeves and socks are cosmetic.
+- Players without recorded kit preferences get generated choices. These do not document real footballers’ clothing preferences.
+
+- Facial reactions use shared shapes. Individual faces, facial hair and extreme slider settings can still show clipping, especially around the mouth. Close shots show finer movement than the broadcast camera.
+- Match preview holds representative expressions and surface conditions on a standing player. It does not simulate the tackle or change the match weather.
+- Turf marks use fixed regions on the kit and estimated knee contact. The effect lasts for the match and does not model individual blades, exact soil distribution or laundry. Facial warmth and moisture are visual effects only.
+
+- The foot solver uses a flat playing surface. Contact with individual grass blades, another boot or the ball is approximate. Extreme turns, falls and transitions between steps may still show small gaps or sliding. The new measurements cover steady movement on a flat pitch.
+- Close boots share one shape across designs. Tape and grip socks are surface effects. The boot collar, sock or plate can intersect at extreme bends. Distant players and Low detail use a printed lace pattern. Default equipment is generated and does not document what a player wore in a real fixture.
+
+- Hair uses simulated clumps and guide curves. Strands can intersect faces and shoulders during quick turns. Fine brow and lash geometry is limited to close shots. Hairstyles and edited faces can show small differences when changing detail level.
+- The shirt lining closes the opening beneath the neck. Extreme head or arm poses can still clip the rim. Arm and chest effects use the existing skeleton without changing ball contact or player reach.
+- The Windows export is unsigned. The rendered checks cover Linux Compatibility on Mesa software rendering. Windows drivers and target hardware performance remain unverified.
+
 - Finger articulation applies to close bare hands. Goalkeeper gloves and distant players use grouped fingers. Hand poses approximate the contact with a ball or trophy. Fingers can still overlap on tight grips.
 - Fabric deformation follows the pose without a collision solver. Very high kicks and extreme shoulder poses can still expose seams or clipping. Changes in camera distance can reveal the switch between detailed and simpler hands.
 

@@ -107,7 +107,7 @@ func run():
 	# Editing later keeps what was chosen and locks the career facts.
 	a.profile()
 	assert(make.value.cut==15 and make.value.physique==4 and make.value.shirt==57 and make.shown("beard")=="Long beard")
-	make.draw(5)
+	make.draw(6)
 	assert(make.rows.position.disabled and make.rows.nation.disabled)
 	make.draw(0)
 	make.randomise()

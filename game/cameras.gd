@@ -244,8 +244,9 @@ func _show_detail(game, a: PackedVector4Array, b: PackedVector4Array, blend: flo
 	var offset := 0
 	for athlete in game.players+game.officials.people:
 		athlete.show_detail(a[offset].lerp(b[offset],blend),a[offset+1].lerp(b[offset+1],blend),
-			a[offset+2].lerp(b[offset+2],blend))
-		offset += 3
+			a[offset+2].lerp(b[offset+2],blend),a[offset+3].lerp(b[offset+3],blend),
+			a[offset+4].lerp(b[offset+4],blend),a[offset+5].lerp(b[offset+5],blend))
+		offset += 6
 
 func _visible_mask(game) -> int:
 	var mask := 0

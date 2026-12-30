@@ -18,6 +18,7 @@ void vertex() {
 	place = at;
 	column = kept.x;
 	tone = kept.y;
+	risen = kept.w;
 	shade = kept.z;
 	woven = kind == 3 && kept.x > .5 ? 1. : 0.;
 }
@@ -26,13 +27,19 @@ void fragment() {
 	float light;
 	float cover = 1.;
 	if (kind == 3) {
-		light = texture(strands, vec2((fract(place.x) * .8 + .1 + 1.) / 8., fract(place.y * .22) * .5 + .05)).r;
-		light = mix(.35, 1., light) * mix(.75, 1., abs(sin(place.y * 5. + place.x * 6.28)));
+		// Filter the fine helical ridges once they become subpixel.
+		float turn = fract(place.x);
+		float thread = 12.*place.x + place.y*.48 + .11*sin(place.y*4.);
+		float relief = 1.-smoothstep(.2,.65,fwidth(thread));
+		float fibre = cos(thread*TAU)*relief;
+		float grain = texture(strands,vec2((turn*.8+1.1)/8.,fract(place.y*.22)*.5+.05)).r;
+		light = .32 + .48*grain + .14*fibre;
 		if (woven > .5) {
-			// The bundles lean to the left and to the right of the middle.
-			float half_ = place.x < .5 ? place.x * 2. : 2. - place.x * 2.;
-			float bundle = fract(place.y / 3.1416 + (place.x < .5 ? 0. : .5) + half_ * .9);
-			light = mix(.12, .78, smoothstep(0., .28, bundle) * smoothstep(1., .62, bundle)) + .16 * (texture(strands, vec2((fract(bundle * .5) + 1.) / 8., half_)).r - .5);
+			// Alternating bundles cross the middle of the braid.
+			float half_ = 1.-abs(turn*2.-1.);
+			float bundle = fract(place.y / 3.1416 + (turn < .5 ? 0. : .5) + half_ * .9);
+			float peak = smoothstep(0.,.32,bundle)*(1.-smoothstep(.56,1.,bundle));
+			light = .12+.56*peak+.20*grain+.10*fibre;
 		}
 	} else {
 		vec4 map = texture(strands, vec2((min(column,7.) + clamp(place.x, .02, .98)) / 8., place.y * .97 + .01));

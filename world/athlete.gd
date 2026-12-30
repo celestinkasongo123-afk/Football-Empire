@@ -1,4 +1,5 @@
 extends Node3D
+const EyeHair := preload("res://world/eye_hair.gd")
 
 # Joint origins and limb lengths in metres. Local forward is -Z.
 # Visual scale and stunt offsets never affect match heading or collision tests.
@@ -9,12 +10,14 @@ const Contours := preload("res://world/body_contours.gd")
 const Look := preload("res://world/athlete_look.gd")
 const Kits := preload("res://game/kits.gd")
 const Motion := preload("res://world/motion.gd")
+const Contact := preload("res://world/boot_contact.gd")
+const RunningForm := preload("res://world/running_form.gd")
 const Stride := preload("res://world/stride.gd")
 const Suit := preload("res://world/suit.gd")
 const HIP := .978
 const THIGH := .4406
 const SHIN := .4685
-const ANKLE := .081
+const ANKLE := Contact.STUD
 const REACH := .9035
 const CLAVICLE := Vector3(.024,.4172,-.0314)
 const ARM := Vector3(.1985,.3850,-.0263)
@@ -88,7 +91,11 @@ var cinematic := false
 var at_ease := false
 var face: MeshInstance3D
 var beard: MeshInstance3D
+var eye_hair: ShaderMaterial
 var whiskers := Vector3.ZERO	# the expression the beard follows
+const Tailoring := preload("res://world/tailoring.gd")
+var tailoring := Vector4i.ZERO
+var extensions: MeshInstance3D
 var outfit: MeshInstance3D
 var limb_surface: MeshInstance3D
 var worn_build := -1
@@ -99,18 +106,22 @@ const Groom = preload("res://world/groom.gd")
 var base_head := {}
 var close_head := {}
 var close_up := false
+var close_kit := false
 var face_pulls := []
 var face_uid := ""
 var beard_style := 0
 var strands := []	# strips of hair, see groom.gd
 var mane := 0.0	# how much of the hair swings
 var trail := Vector3.ZERO	# where its ends are, away from rest, in the world
+var hair_sway := Vector3.ZERO
 var trail_speed := Vector3.ZERO
 var crown_at := Vector3.INF	# where the head was, and how fast it moved
 var crown_speed := Vector3.ZERO
 var look := {}
 var strip := {}
 var number_text := ""
+const Response := preload("res://world/player_response.gd")
+var response := Response.new()
 var mood := Vector2.ZERO
 static var eye_library: AnimationLibrary
 static var rests: Array[Transform3D] = []
@@ -144,37 +155,51 @@ func _blink_clip() -> void:
 		var track := clip.add_track(Animation.TYPE_BLEND_SHAPE)
 		clip.track_set_path(track,"Face:Blink")
 		for time in [0.0,2.61,2.68,2.78,6.78,6.85,6.97,8.6]:
-			clip.blend_shape_track_insert_key(track,time,1.0 if time in [2.68,6.85] else .055)
+			clip.blend_shape_track_insert_key(track,time,1.0 if time in [2.68,6.85] else .132)
 		eye_library = AnimationLibrary.new()
 		eye_library.add_animation("blink",clip)
 	var animation := AnimationPlayer.new()
 	body.add_child(animation)
 	animation.add_animation_library("",eye_library)
+	animation.mixer_applied.connect(_eye_detail)
 	animation.play("blink")
 	# A still photo may use the very first frame. Start between blinks.
 	animation.seek(fposmod(own_clock,1.75),true)
 
 func _expression(delta: float, run: float) -> void:
 	# x: pleasure, y: effort, plus how far the mouth opens.
-	var target := Vector2(.36 if cinematic else .26*(1-run),.30*run+.24*guard_weight)
-	var open := .07*run
-	match event:
+	var air := response.inhale(breath_clock)
+	var preview := cinematic and not response.sample.is_empty()
+	var feeling := response.sample if preview else event
+	var beat := .21+.12*sin(own_clock*5.0) if preview else elapsed
+	response.react(feeling,beat,talking,own_clock,air,delta)
+	if not cinematic and worn_build >= 0:
+		if not event.is_empty() and is_inside_tree():
+			response.ground(event,elapsed,knees,global_position.y,event == "celebrate" and celebration == KNEES)
+		response.apply(face.material_override,limb_surface.material_override,outfit.material_override)
+
+	var target := Vector2(.25 if cinematic else .08*(1-run),.3*run+.24*guard_weight+.16*response.exertion)
+	var open := .055*run+.135*air+.075*response.exertion
+	match feeling:
 		"celebrate":
 			# A grin that shows the upper teeth. Wider looks like a mask.
-			target = Vector2(.92,-.4)
-			open = .20
+			target = Vector2(.76,-.4)
+			open = .11+.2*(1.0-smoothstep(.32,.89,beat))
+		"call","direct","innocent":
+			target = Vector2(.03,.39)
+			open = .09+.22*absf(sin(beat*10.0))
 		"relief","catch","claim","leap","scoop":
 			target = Vector2(.6,-.3)
 			open = .06
 		"argue":
 			target = Vector2(-.3,1)
-			open = .24
+			open = .135+.19*absf(sin(beat*12.0))
 		"fall","tumble","slide","hurt":
 			target = Vector2(-.3,1)
-			open = .14
-		"disappointed","beaten":
+			open = .16+.12*(1.0-smoothstep(.15,.85,beat))
+		"disappointed","beaten","sorry":
 			target = Vector2(-.6,-.5)
-			open = .04
+			open = 0.0
 		"instep","strike","finesse","volley","scissor","header","dive","stretch","fly","block","smother","cross","punt","throw","stumble","stumble2","lunge","reach","poke","hook","hurdle":
 			target = Vector2(-.1,1)
 			open = .10
@@ -199,7 +224,10 @@ func _expression(delta: float, run: float) -> void:
 		var t := fposmod(own_clock,8.6)
 		var blink := smoothstep(2.4,2.47,t)*(1.0-smoothstep(2.49,2.62,t))
 		blink += smoothstep(6.70,6.77,t)*(1.0-smoothstep(6.79,6.94,t))
-		var squint := .05+.12*maxf(0.,mood.y)+.08*maxf(0.,mood.x)+.11*maxf(0.,eye_target.y)
+		var squint := .115+.12*maxf(0.0,mood.y)+.08*maxf(0.0,mood.x)+.11*maxf(0.0,eye_target.y)
+		squint += .08*response.exertion+.1*response.reaction.x+.11*response.reaction.w
+		if event in ["fall","hurt","tumble"]:
+			blink = maxf(blink,smoothstep(.12,.27,elapsed)*(1.0-smoothstep(.38,.68,elapsed)))
 		face.set_blend_shape_value(0,lerpf(squint,1.,blink))
 
 func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, boots_index: int = -1,
@@ -235,6 +263,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	mirth = 0.0
 	talking = 0.0
 	head_turn = 0.0
+	head_pitch = 0.0
 	eye_target = Vector2.ZERO
 	gaze = Vector3.INF
 	tired = 0.0
@@ -242,6 +271,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	aim_yaw = 0.0
 	forward_weight = 1.0
 	flutter = 0.0
+	response = Response.new()
 	mood = Vector2.ZERO
 	shout = 0.0
 	direction = Vector2.UP
@@ -250,12 +280,17 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	wish = Vector3.INF
 	wish_yaw = INF
 	row = -1
+	beat = 0.0
+	pace_match = 1.0
+	think = 0.0
+	asked = Vector2.ZERO
+	asked_yaw = 0.0
+	yaw_speed = 0.0
 	moving = false
 	jolt = false
 	shown = []
 	ease_time = 9.0
-	pinned = [false,false]
-	slip = [Vector3.ZERO,Vector3.ZERO]
+	_reset_contact()
 	sway_lean = Vector2.ZERO
 	last_pace = Vector2.ZERO
 	knock = Vector2.ZERO
@@ -309,6 +344,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	celebration = int(profile.get("celebration",[0,1,2,3,1,2,3,4,1,5][Look.identity(profile,0)%10] if profile.has("uid") or profile.has("id") else 0))
 	kicking_leg = 0 if str(profile.get("foot","Right")).to_lower() == "left" else 1
 	var seed_id := number*7+team*13
+	run_style = RunningForm.resolve(profile,seed_id)
 	_character(Look.identity(profile,seed_id),height,weight,float(profile.get("pace",profile.get("attributes",{}).get("pace",70))))
 	phase = seed_id*1.4
 	breath_clock = phase
@@ -330,8 +366,19 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	match int(profile.get("print_name",0)):
 		1: surname = surname.strip_edges().get_slice(" ",0)
 		2: surname = ""
+	band = null
+	tailoring = Tailoring.settings(profile,keeper) if worn_build >= 0 and not profile.has("civil") else Vector4i.ZERO
+	extensions = null
+	var wrist := clampi(int(profile.get("wrist",accessory if accessory < 3 else 0)),0,2)
 	var fabric := Look.kit_material(strip,boots_index,number_text,surname)
 	fabric.set_shader_parameter("waist_ease",build.w)
+	fabric.set_shader_parameter("shirt_fit",tailoring.x)
+	fabric.set_shader_parameter("tucked",tailoring.z == 1)
+	fabric.set_shader_parameter("sleeve_length",tailoring.w)
+	fabric.set_shader_parameter("wrist_tape",wrist)
+	fabric.set_shader_parameter("ankle_tape",Look.ankle_tape(profile,seed_id))
+	fabric.set_shader_parameter("raised_laces",cinematic and worn_build >= 0)
+	fabric.set_shader_parameter("boot_style",Look.boot_style(profile,seed_id))
 	if profile.has("boot_tone"):
 		fabric.set_shader_parameter("boot",Color(Look.BOOT_COLOURS[int(profile.boot_tone)%16]))
 		fabric.set_shader_parameter("boot_accent",Color(Look.BOOT_COLOURS[int(profile.get("boot_accent",1))%16]))
@@ -348,7 +395,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 			wool.set_shader_parameter("legs_only",true)
 			wool.set_shader_parameter("trousers",Color(profile.civil.legs))
 			for key in ["suit","suit_shoes"]: _dress("Civil_"+key,Look.mesh(key),wool)
-		outfit = _dress("Kit",Contours.mesh(Look.mesh("kit"),true,shape,cinematic and worn_build>=0),fabric)
+		outfit = _dress("Kit",Tailoring.outfit(shape,cinematic and worn_build >= 0,tailoring),fabric)
+		if tailoring.w > 0:
+			extensions = _dress("Sleeves",Tailoring.sleeves(tailoring.w == 2,cinematic),fabric)
 	var shine := .26 if cinematic else .55
 	var style: Dictionary = Look.STYLES[look.hair]
 	face_uid = str(profile.get("uid",""))
@@ -356,21 +405,24 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	beard_style = feature
 	whiskers = Vector3.ZERO
 	close_up = false
+	close_kit = cinematic and worn_build >= 0
 	close_head = {}
 	base_head = {}
 	base_head = _make_head(cinematic)
 	face = _dress("Face",base_head.skull,Look.head_material(look,feature,shine))
+	eye_hair = base_head.eyes
 	hair = base_head.hair
 	beard = base_head.beard
 	strands = base_head.strands
 	set_process(not cinematic and not profile.get("spectator",false) and DisplayServer.get_name()!="headless")
 	var sleeve: Color = strip.get("arms",strip.shirt if strip.pattern not in Look.CONTRAST_SLEEVES else strip.trim)
-	var limbs := Look.limb_material(look,accessory,sleeve,shine)
+	var limbs := Look.limb_material(look,3 if tailoring.w > 0 else wrist,sleeve,shine)
 	if not cinematic:
 		for material: ShaderMaterial in [face.material_override,limbs,fabric]:
 			material.set_shader_parameter("field_bounce",.115)
 	limbs.set_shader_parameter("hands_only",strip.has("suit"))
 	limbs.set_shader_parameter("definition",build.z)
+	limbs.set_shader_parameter("high_socks",tailoring.y == 2)
 	if profile.has("civil"):
 		limbs.set_shader_parameter("legs_off",true)
 	if profile.get("spectator",false) or profile.get("trousers",false):
@@ -383,6 +435,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	if keeper:
 		_dress("Gloves",Look.mesh("gloves"),fabric)
 	mane = style.get("loose",0.0)
+	hair_sway = Vector3.ZERO
 	trail = Vector3.ZERO
 	trail_speed = Vector3.ZERO
 	crown_at = Vector3.INF
@@ -427,8 +480,11 @@ func _make_head(detailed: bool) -> Dictionary:
 	var strips := []
 	if style.has("groom"):
 		strips = Groom.dress(cut,style.groom,detailed,func(material,_kind): Look.groom_look(material,look))
+	var eyes: ShaderMaterial
+	if detailed:
+		eyes = EyeHair.fit(cut,skull,Look.mesh("face0"),Look.image("head_masks.png"),Look.brow_tone(look),look.brows)
 	head.add_child(cut)
-	return {"skull":skull,"beard":facial_hair,"hair":cut,"strands":strips}
+	return {"eyes":eyes,"skull":skull,"beard":facial_hair,"hair":cut,"strands":strips}
 
 func _process(_delta: float) -> void:
 	if not head or not is_visible_in_tree(): return
@@ -440,16 +496,30 @@ func _process(_delta: float) -> void:
 func frame_detail(camera: Camera3D) -> void:
 	if cinematic: return
 	var near := false
+	var footwear := false
 	if Groom.quality>0:
 		var extent := camera.size
-		if camera.projection!=Camera3D.PROJECTION_ORTHOGONAL:
-			extent = 2.0*camera.global_position.distance_to(head.global_position)*tan(deg_to_rad(camera.fov)*.5)
+		var perspective := camera.projection != Camera3D.PROJECTION_ORTHOGONAL
+		var cone := 2.0*tan(deg_to_rad(camera.fov)*.5)
+		if perspective: extent = camera.global_position.distance_to(head.global_position)*cone
 		near = extent < (5.0 if close_up else 3.7) and camera.is_position_in_frustum(head.global_position)
+		if not near and worn_build >= 0 and extent < 5.0:
+			for foot in feet:
+				var at: Vector3 = foot.global_transform*Vector3(0,-.03,-.065)
+				var span := camera.global_position.distance_to(at)*cone if perspective else camera.size
+				if span < (2.8 if close_kit else 2.1) and camera.is_position_in_frustum(at):
+					footwear = true
+					break
+	if worn_build >= 0 and close_kit != (near or footwear):
+		close_kit = near or footwear
+		outfit.material_override.set_shader_parameter("raised_laces",close_kit)
+		outfit.mesh = Tailoring.outfit(worn_build,close_kit,tailoring)
+		if extensions: extensions.mesh = Tailoring.sleeves(tailoring.w == 2,close_kit)
 	if near==close_up: return
 	face.material_override.set_shader_parameter("glance",eye_target if near else Vector2.ZERO)
 	close_up = near
+	if not near: limb_surface.material_override.set_shader_parameter("flex",Vector3.ZERO)
 	if worn_build>=0:
-		outfit.mesh = Contours.mesh(Look.mesh("kit"),true,worn_build,near)
 		limb_surface.mesh = Contours.mesh(Look.mesh("limbs"),false,worn_build,near)
 	if not keeper:
 		if worn_build<0: limb_surface.mesh = Look.mesh("limbs")
@@ -458,14 +528,16 @@ func frame_detail(camera: Camera3D) -> void:
 		else:
 			limb_surface.skin = Look.binds()
 		# Restore the matching thumb on the frame the camera changes.
-		follow()
+	follow()
 	if near and close_head.is_empty(): close_head = _make_head(true)
 	var chosen := close_head if near else base_head
 	hair.hide()
 	if beard: beard.hide()
+	eye_hair = chosen.eyes
 	hair = chosen.hair
 	hair.show()
 	strands = chosen.strands
+	if mane > 0.0: _swing(hair_sway)
 	beard = chosen.beard
 	if beard:
 		beard.show()
@@ -475,6 +547,22 @@ func frame_detail(camera: Camera3D) -> void:
 	for i in Look.EXPRESSIONS.size(): expression.append(face.get_blend_shape_value(i))
 	face.mesh = chosen.skull
 	for i in expression.size(): face.set_blend_shape_value(i,expression[i])
+	_eye_detail()
+
+func _eye_detail() -> void:
+	if not eye_hair:
+		face.material_override.set_shader_parameter("reaction",Vector4.ZERO)
+		face.material_override.set_shader_parameter("expression",Vector4.ZERO)
+		return
+	var pose := Vector4(face.get_blend_shape_value(0),face.get_blend_shape_value(1),
+		face.get_blend_shape_value(2),face.get_blend_shape_value(3))
+
+	face.material_override.set_shader_parameter("skull_frame",pelvis.basis*torso.basis*head.basis)
+	face.material_override.set_shader_parameter("reaction",response.reaction)
+	eye_hair.set_shader_parameter("reaction",response.reaction)
+	if beard: beard.material_override.set_shader_parameter("reaction",response.reaction)
+	eye_hair.set_shader_parameter("expression",pose)
+	face.material_override.set_shader_parameter("expression",pose)
 
 func kit_neck() -> int:
 	return int(strip.get("neck",0))
@@ -530,28 +618,18 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 	return out
 
 # Direction denotes local X. Positive dives go to the model's right.
-var band: MeshInstance3D
+var band: ShaderMaterial
 
 ## The captain's armband on the left sleeve.
 func armband(tint := Color("ffd23c")) -> void:
-	if not is_instance_valid(band):
-		band = MeshInstance3D.new()
-		var ring := CylinderMesh.new()
-		ring.top_radius = .0615
-		ring.bottom_radius = .0585
-		ring.height = .055
-		ring.cap_top = false
-		ring.cap_bottom = false
-		ring.radial_segments = 20
-		ring.rings = 1
-		band.mesh = ring
-		var m := StandardMaterial3D.new()
-		m.roughness = .7
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		band.material_override = m
-		band.position = Vector3(0,-.150,0)
-	if band.get_parent() == null: shoulders[0].add_child(band)
-	band.material_override.albedo_color = tint
+	if worn_build < 0: return
+	band = outfit.material_override
+	band.set_shader_parameter("captain",true)
+	band.set_shader_parameter("band_color",tint)
+
+func release_band() -> void:
+	if band: band.set_shader_parameter("captain",false)
+	band = null
 
 ## Seconds an action takes for this player.
 func length(kind: String) -> float:
@@ -559,6 +637,7 @@ func length(kind: String) -> float:
 		if DANCES.has(celebration): return DANCES[celebration][1]
 		if celebration == KNEES: return 2.6
 	return DURATIONS[kind]
+var run_style := 0
 
 # ---- personal style ----
 # Nobody runs like the next player. The numbers below come from the person, their
@@ -588,6 +667,7 @@ var own_clock := 0.0
 var gaze := Vector3.INF
 var tired := 0.0
 var head_turn := 0.0
+var head_pitch := 0.0
 var eye_target := Vector2.ZERO
 
 func _character(who: int, height: float, weight: float, pace: float) -> void:
@@ -623,6 +703,7 @@ func action(kind: String, side := 1.0) -> void:
 	if event != "":
 		jolt = not shown.is_empty()
 	event = kind
+	response.landed = false
 	# Without notice a kick starts where the ball is met. prepare() gives it a backswing.
 	elapsed = HITS.get(kind,0.0) if kind != "punt" else 0.0
 	if elapsed > 0: jolt = not shown.is_empty()
@@ -734,6 +815,7 @@ var slip: Array[Vector3] = [Vector3.ZERO,Vector3.ZERO]
 var planted := 0	# 1 left, 2 right: feet that carry weight
 const STEP := .26	# seconds of a small step while standing
 var shuffle: Array[float] = [-1.0,-1.0]	# what is left of one
+var stance_drop := 0.0
 var still := 0.0	# seconds without going anywhere
 # The body leans against its own acceleration and gives way when it is hit.
 var sway_lean := Vector2.ZERO
@@ -752,13 +834,28 @@ var stay_down := false	# hurt: does not get up again for now
 # Shoulder to shoulder with somebody: on the left below zero, on the right above.
 var duel := 0.0
 var duel_weight := 0.0
+func scroll_floor(yaw: float,distance: float) -> void:
+	var change := Basis(Vector3.UP,yaw)
+	for i in 2:
+		if pinned[i]: pins[i] = change*pins[i]+basis.z*distance
+		slip[i] = change*slip[i]
+	if touch_at.is_finite():
+		touch_at = change*touch_at
+		touch_way = change*touch_way
+
+func _reset_contact() -> void:
+	pinned = [false,false]
+	slip = [Vector3.ZERO,Vector3.ZERO]
+	shuffle = [-1.0,-1.0]
+	roll = [0.0,0.0]
+	stance_drop = 0.0
+	still = 0.0
 
 func animate(speed: float, delta: float, kicking: bool) -> void:
 	var local := basis.inverse()*(position-last_position)
 	if local.length_squared() > 2.0:
 		# Put somewhere else, not walked there.
-		pinned = [false,false]
-		slip = [Vector3.ZERO,Vector3.ZERO]
+		_reset_contact()
 		local = Vector3.ZERO
 	if local.length_squared() > .000001 and speed > .1:
 		direction = direction.lerp(Vector2(local.x,local.z).normalized(),1-exp(-18*delta))
@@ -802,7 +899,8 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 		length *= maxf(.35,stride)*body.scale.y*reach
 		cadence = lerpf(cadence,clampf(gait_speed/length,.45,2.6),natural)
 	phase = fposmod(phase+delta*cadence*stride*TAU,TAU)
-	breath_clock += delta*(2+run*3)
+	response.advance(delta,run,tired,cinematic or worn_build < 0)
+	breath_clock += delta*(2.0+response.exertion*3.85)
 	if kicking and not striking and event == "":
 		action("instep")
 	striking = kicking
@@ -841,8 +939,9 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 		planted = _stands(Motion.clip(TAKES[event][0] if event != "celebrate" else DANCES[celebration][0]))
 	_settle(delta)
 	var upright := event not in LYING and not (event == "celebrate" and celebration == KNEES)
-	if free: _ground(delta,upright)
-	if upright:
+	if free:
+		_ground(delta,upright)
+	elif upright:
 		var lowest := INF
 		for i in 2:
 			lowest = minf(lowest,(pelvis.transform*thighs[i].transform*knees[i].transform*feet[i].position).y)
@@ -932,8 +1031,10 @@ func _matched(run: float, delta: float) -> void:
 			row = next
 		_play(kind & 1 == 1)
 		_own_style(run)
+		RunningForm.pose(self,run)
 	_look_around(delta)
-	head.basis = Basis.from_euler(Vector3(-.16*dribble*run-posture*.35*run+chin-.10*tired*run,.22*turn*(1-absf(head_turn))+head_turn*.78,0))*head.basis
+	var dip := head_pitch-.08*dribble*run-posture*.35*run+chin-.1*tired*run
+	head.basis = Basis.from_euler(Vector3(dip,.22*turn*(1-absf(head_turn))+head_turn*.78,0))*head.basis
 	torso.basis = torso.basis*Basis(Vector3.UP,head_turn*.22)
 
 func _play(mirrored: bool) -> void:
@@ -1046,7 +1147,7 @@ func _settle(delta: float) -> void:
 
 func _spin_of(q: Quaternion) -> Quaternion: return (q if q.w >= 0 else -q).log()
 
-const BALL_OF_FOOT := Vector3(0,-.052,-.128)
+const BALL_OF_FOOT := Vector3(0,-ANKLE,-.128)
 
 # Weight and contact with the ground. The pose says where the feet belong. The body then
 # leans, and the legs reach for the places where the feet really are.
@@ -1062,8 +1163,7 @@ func _ground(delta: float, upright: bool) -> void:
 	knock_speed += (-knock*150-knock_speed*15)*delta
 	knock += knock_speed*delta
 	if not upright:
-		pinned = [false,false]
-		slip = [Vector3.ZERO,Vector3.ZERO]
+		_reset_contact()
 		return
 	var hips := pelvis.quaternion
 	var soles: Array[Quaternion] = []
@@ -1090,6 +1190,7 @@ func _ground(delta: float, upright: bool) -> void:
 	var play := -1
 	var share := 0.0
 	var play_at := Vector3.ZERO
+	var guiding := carrying and event == "" and gait_speed > .8 and not shielding
 	if touch_at.is_finite():
 		touch_in -= delta
 		if touch_in < -.11: touch_at = Vector3.INF
@@ -1097,19 +1198,37 @@ func _ground(delta: float, upright: bool) -> void:
 			# The nearer foot goes to the ball, and leaves it again.
 			var there := basis.inverse()*(touch_at-position)/size
 			var way := (basis.inverse()*touch_way).normalized()
-			if touch_foot < 0:
+			if guiding and (touch_foot < 0 or touch_in > .065):
+				var right := ankles[1]-ankles[0]
+				var drive := hips*(thighs[1].basis.y-thighs[0].basis.y)
+				touch_foot = int(way.dot(right-drive*clampf(touch_in*5.0,0.0,.44)) > 0.0)
+			elif touch_foot < 0:
 				touch_foot = leg_used if event in KICKS or event in CHALLENGES else 0 if planted == 2 else 1 if planted == 1 else int(there.x > (ankles[0].x+ankles[1].x)*.5)
 			play = touch_foot
 			# A kick keeps its backswing and only finds the ball at the end.
 			share = smoothstep(.055 if event in KICKS else .10 if event in CHALLENGES else .13,.0,touch_in) if touch_in > 0 else smoothstep(.09,0,-touch_in)
 			play_at = there-way*(.165 if event != "heel" else -.15)+Vector3(0,.015,0)
 			play_at.y = maxf(play_at.y,.085)
+			if guiding:
+
+				var through := clampf(touch_in,-.06,.1)*gait_speed if not cinematic else 0.0
+				play_at = there-way*((.106+through)/size.z+.15)
+				play_at.y = maxf(.105,there.y+.018)
+				share = smoothstep(.105,0.0,touch_in) if touch_in > 0.0 else smoothstep(.09,0.0,-touch_in)
 	var circle := _feint_foot()
+	var targets: Array[Vector3] = []
+	var floors := Vector2.ZERO
+	var drop := 0.0
 	still = still+delta if not moving and not TAKES.has(event) and event != "celebrate" else 0.0
 	for i in 2:
+		if event == "" and i != play and ankles[i].y < .19:
+			var load := 1.0-smoothstep(.085,.19,ankles[i].y)
+			var level := Quaternion(soles[i]*Vector3.UP,Vector3.UP)
+			soles[i] = (Quaternion.IDENTITY.slerp(level,.68*load)*soles[i]).normalized()
 		var ball := ankles[i]+soles[i]*BALL_OF_FOOT
 		var here := transform*(ball*size)
-		var down := planted & (1 << i) != 0 and ankles[i].y < .24
+		var down := planted&(1<<i) != 0 and ball.y < .092 and ankles[i].y < .24
+		if (i == play and share > .01) or (circle.w > 0.0 and i == leg_used): down = false
 		shuffle[i] -= delta
 		if shuffle[i] > 0: down = false
 		if pinned[i]:
@@ -1119,10 +1238,15 @@ func _ground(delta: float, upright: bool) -> void:
 			if still > .16 and shuffle[1-i] < 0 and gap.length() > .11:
 				shuffle[i] = STEP
 				down = false
-			if not down or gap.length() > .34:
+			var support := ankles[i]+(basis.inverse()*gap)/size
+			support.y = maxf(ANKLE,ankles[i].y-ball.y)
+			var leg := pelvis.position+hips*thighs[i].position-support
+			leg.y -= .055
+			var overstride := moving and (gap.length() > .27 or leg.length() > REACH+.012)
+			if not down or overstride or gap.length() > .34:
 				pinned[i] = false
 				slip[i] = gap.limit_length(.34)
-		elif down:
+		elif down and slip[i].length_squared() < .055*.055:
 			pinned[i] = true
 			pins[i] = here+slip[i]
 		var shift := Vector3.ZERO
@@ -1135,10 +1259,34 @@ func _ground(delta: float, upright: bool) -> void:
 		var to := ankles[i]+(basis.inverse()*shift)/size
 		if shuffle[i] > 0: to.y += .055*sin(PI*clampf(shuffle[i]/STEP,0,1))
 		if i == play and share > .01:
-			var gap := (play_at-to).limit_length(.52)
-			to += gap*share*(.92 if event in KICKS or event in CHALLENGES else .80)
+			if guiding:
+				var level := Quaternion(soles[i]*Vector3.UP,Vector3.UP)
+				soles[i] = (Quaternion.IDENTITY.slerp(level,share*.94)*soles[i]).normalized()
+				to += (play_at-to).limit_length(.84)*share*.975
+			else:
+				var gap := (play_at-to).limit_length(.52)
+				to += gap*share*(.92 if event in KICKS or event in CHALLENGES else .8)
 		if circle.w > 0 and i == leg_used: to = to.lerp(Vector3(circle.x,circle.y,circle.z),circle.w)
-		_reach(i,to,soles[i],hips)
+		roll[i] = Contact.roll(soles[i],to.y)
+		floors[i] = Contact.clearance(soles[i],roll[i],i)
+		if pinned[i]:
+
+			var gap := to.y-floors[i]
+			to.y -= maxf(0.0,gap)*(1.0-smoothstep(.075,.145,gap))
+		to.y = maxf(to.y,floors[i])
+		targets.append(to)
+		if pinned[i]:
+			var reach := pelvis.position+hips*thighs[i].position-to
+			var span := reach.x*reach.x+reach.z*reach.z
+			drop = maxf(drop,reach.y-sqrt(maxf(.01,REACH*REACH-span)))
+
+	stance_drop = move_toward(stance_drop,minf(drop,.055),delta*(.88 if drop > stance_drop else .48))
+	pelvis.position.y -= stance_drop
+	var lift := 0.0
+	for i in 2:
+		_reach(i,targets[i],soles[i],hips)
+		lift = maxf(lift,floors[i]-_ankle(i))
+	pelvis.position.y += lift
 
 # The way of the foot in a trick, around, over or on the ball, and how much it counts.
 func _feint_foot() -> Vector4:
@@ -1174,8 +1322,6 @@ func _reach(i: int, to: Vector3, sole: Quaternion, hips: Quaternion) -> void:
 	knees[i].quaternion = knee.normalized()
 	feet[i].quaternion = ((thigh*knee).inverse()*sole).normalized()
 	# Toes bend while the heel rolls off.
-	var lifted := maxf(0,asin(clampf((sole*Vector3.BACK).y,-1,1)))
-	roll[i] = clampf(lifted*1.2,0,1)*(1-smoothstep(.17,.32,to.y))
 
 # Joint angles worked out from speed and phase alone.
 func _solved(run: float, stride: float, cadence: float) -> void:
@@ -1293,7 +1439,7 @@ func _recorded(w: float, stride: float, run: float, gait: Array, off: float, del
 	pelvis.transform = tilt*pelvis.transform
 	torso.basis = torso.basis*Basis.from_euler(Vector3(-.05*dribble*run+posture*(.12+.88*run)-.12*worn,.20*turn,.05*turn*run)*w)
 	_look_around(delta)
-	head.basis = Basis.from_euler(Vector3(-.20*dribble*stride-posture*(.10+.62*run)+chin-.12*worn,.30*turn*(1-absf(head_turn))+head_turn*.78,0)*w)*head.basis
+	head.basis = Basis.from_euler(Vector3(head_pitch-.2*dribble*stride-posture*(.1+.62*run)+chin-.12*worn,.3*turn*(1-absf(head_turn))+head_turn*.78,0)*w)*head.basis
 	torso.basis = torso.basis*Basis(Vector3.UP,head_turn*.22*w)
 	for i in 2:
 		var sole := pelvis.basis*thighs[i].basis*knees[i].basis*feet[i].basis
@@ -1307,17 +1453,35 @@ func _around(sector: int) -> Dictionary:
 # Eyes follow play. Now and then they check over a shoulder.
 func _look_around(delta: float) -> void:
 	var goal := 0.0
+	var elevation := 0.0
 	own_clock += delta
 	if gaze.is_finite():
 		var to := global_transform.basis.inverse()*(gaze-global_position)
-		goal = clampf(atan2(-to.x,-to.z),-1.15,1.15)
-		if absf(atan2(-to.x,-to.z)) > 2.3: goal *= .55
-		var beat := fposmod(own_clock*.13,1.0)
-		if beat > .90 and dribble < .3: goal = clampf(goal+(.9 if int(own_clock*.13)%2 else -.9),-1.2,1.2)
+		var distance := Vector2(to.x,to.z).length()
+		var angle := atan2(-to.x,-to.z)
+		elevation = atan2(gaze.y-head.global_position.y,maxf(.45,distance))
+		if carrying:
+
+			var touch := 0.0
+			if touch_at.is_finite():
+				touch = smoothstep(.16,.045,touch_in)*smoothstep(-.085,.01,touch_in)
+			var beat := fposmod(own_clock,3.4)
+			var scan := smoothstep(0.0,.19,beat)*(1.0-smoothstep(.51,.76,beat))
+			goal = clampf(angle,-.65,.65)*touch+.44*scan*(1.0-touch)*(-1 if int(own_clock/3.4)%2 else 1)
+			elevation *= .085+.52*touch
+		else:
+
+			goal = clampf(angle,-1.15,1.15)*(1.0-smoothstep(2.15,PI,absf(angle)))
+			var beat := fposmod(own_clock*.13,1.0)
+			var check := smoothstep(.9,.93,beat)*(1.0-smoothstep(.97,1.0,beat))
+			check *= smoothstep(4.0,11.0,distance)*(1.0-smoothstep(.12,.42,elevation))
+			goal = clampf(goal+check*(.9 if int(own_clock*.13)%2 else -.9),-1.2,1.2)
 	else: goal = .16*sin(breath_clock*.5)*(1-smoothstep(.1,1.5,gait_speed))
 	# Eyes acquire the target before the head catches up. Only the close
 	# lens needs a material update. Far models keep the same animation clock.
-	if cinematic:
+	head_pitch = lerpf(head_pitch,clampf(elevation*.58,-.32,.42),1.0-exp(-9.0*delta))
+
+	if cinematic and not gaze.is_finite():
 		# Brief eye movements at rest. The player editor can turn the model
 		# without moving the pupils to the far edge of the lids.
 		var pause := fposmod(own_clock,5.7)
@@ -1326,13 +1490,10 @@ func _look_around(delta: float) -> void:
 		eye_target = eye_target.lerp(glance,1.-exp(-19.*delta))
 		face.material_override.set_shader_parameter("glance",eye_target)
 	else:
-		var down := 0.0
-		if gaze.is_finite():
-			var relative := gaze-head.global_position
-			down = clampf(-relative.y/maxf(1.0,Vector2(relative.x,relative.z).length()),-.34,.32)
+		var down := clampf(head_pitch-elevation,-.34,.32)
 		var aim := Vector2(clampf((goal-head_turn)*1.45+.12*goal,-.46,.46),down)
 		eye_target = eye_target.lerp(aim,1.0-exp(-26.0*delta))
-		if close_up: face.material_override.set_shader_parameter("glance",eye_target)
+		if cinematic or close_up: face.material_override.set_shader_parameter("glance",eye_target)
 	head_turn = lerpf(head_turn,goal,1-exp(-6*delta))
 
 # Arms close around a ball that a goalkeeper has caught.
@@ -1651,21 +1812,33 @@ func sit(up := 0.0, clap := 0.0) -> void:
 ## Long hair lags behind the head and swings back, like a weight on a spring.
 func _trail_hair(delta: float) -> void:
 	if delta <= 0 or strands.is_empty() or not is_inside_tree(): return
-	var at := head.global_position
-	if not crown_at.is_finite() or at.distance_squared_to(crown_at) > 1.0:
+	var at := head.to_global(Vector3(0.0,.075,.063))
+	if delta > .18 or not crown_at.is_finite() or at.distance_squared_to(crown_at) > 1.0:
 		crown_at = at
 		crown_speed = Vector3.ZERO
+		trail_speed = Vector3.ZERO
+		trail = Vector3.ZERO
+		_swing(Vector3.ZERO)
 		return
 	var speed := (at-crown_at)/delta
-	var push := ((speed-crown_speed)/delta).limit_length(60)
+	var filtered := crown_speed.lerp(speed,1.0-exp(-20.0*delta))
+	var push := ((filtered-crown_speed)/delta).limit_length(60.0)
 	crown_at = at
-	crown_speed = crown_speed.lerp(speed,1-exp(-20*delta))
-	trail_speed += (-push*.55-speed*1.1-trail*170.0-trail_speed*13.0)*delta
-	trail = (trail+trail_speed*delta).limit_length(.085)
+	crown_speed = filtered
+
+	var steps := ceili(delta*120.0)
+	var dt := delta/steps
+	for step in steps:
+		trail_speed += (-push*.45-filtered*.82-trail*184.0-trail_speed*16.0)*dt
+		trail = (trail+trail_speed*dt).limit_length(.067)
 	var here := head.global_basis.inverse()*trail*mane
 	# Not into the neck.
-	if here.z < 0: here.z *= .35
-	for node: MeshInstance3D in strands: (node.material_override as ShaderMaterial).set_shader_parameter("sway",here)
+	if here.z < 0.0: here.z *= .24
+	_swing(here)
+
+func _swing(offset: Vector3) -> void:
+	hair_sway = offset
+	for node: MeshInstance3D in strands: node.material_override.set_shader_parameter("sway",offset)
 
 func _finish(run: float) -> void:
 	flutter = clampf(run*1.1+(.5 if event != "" else 0.0),0,1)
@@ -1679,7 +1852,16 @@ func record_detail(frame: PackedVector4Array) -> void:
 		face.get_blend_shape_value(2),face.get_blend_shape_value(3)))
 	frame.append(Vector4(eye_target.x,eye_target.y,flutter,cloth_phase))
 
-func show_detail(hands_feet: Vector4, expression: Vector4, gaze_cloth: Vector4) -> void:
+	frame.append(Vector4(hair_sway.x,hair_sway.y,hair_sway.z,0.0))
+	frame.append(response.reaction)
+	frame.append(response.wear)
+
+func show_detail(hands_feet: Vector4,expression: Vector4,gaze_cloth: Vector4,sway: Vector4,
+		reaction: Vector4,wear: Vector4) -> void:
+	response.reaction = reaction
+	response.wear = wear
+	if worn_build >= 0: response.apply(face.material_override,limb_surface.material_override,outfit.material_override)
+	if mane > 0.0: _swing(Vector3(sway.x,sway.y,sway.z))
 	fist = hands_feet.x
 	pointing = hands_feet.y
 	roll[0] = hands_feet.z
@@ -1688,7 +1870,7 @@ func show_detail(hands_feet: Vector4, expression: Vector4, gaze_cloth: Vector4) 
 	whiskers = Vector3(expression.y,expression.z,expression.w)
 	if beard: beard.material_override.set_shader_parameter("mood",whiskers)
 	eye_target = Vector2(gaze_cloth.x,gaze_cloth.y)
-	if close_up: face.material_override.set_shader_parameter("glance",eye_target)
+	if cinematic or close_up: face.material_override.set_shader_parameter("glance",eye_target)
 	flutter = gaze_cloth.z
 	cloth_phase = gaze_cloth.w
 	follow()
@@ -1702,10 +1884,13 @@ func _tailor(chest: Basis) -> void:
 	var fabric := outfit.material_override as ShaderMaterial
 	fabric.set_shader_parameter("pull",pull)
 	fabric.set_shader_parameter("motion",motion)
+	if extensions:
+		fabric.set_shader_parameter("elbows",Vector2(1.0-elbows[0].basis.y.y,1.0-elbows[1].basis.y.y))
 
 # Secondary joints follow from the posed pivots, then everything is skinned.
 # Replays restore the pivots themselves and call this to move the body.
 func follow() -> void:
+	if eye_hair: _eye_detail()
 	# The neck carries part of every head turn.
 	var nod := head.basis.orthonormalized()
 	var neck := Basis.IDENTITY.slerp(nod,.45)
@@ -1714,6 +1899,10 @@ func follow() -> void:
 	# The lower back bends half as far as the chest.
 	var chest := torso.basis.orthonormalized()
 	if worn_build>=0: _tailor(chest)
+	if cinematic or close_up:
+
+		var flex := Vector3(1.0-elbows[0].basis.y.y,1.0-elbows[1].basis.y.y,fist)
+		limb_surface.material_override.set_shader_parameter("flex",flex)
 	body.set_bone_pose(1,Transform3D(Basis.IDENTITY.slerp(chest,.42),torso.position))
 	for i in 2:
 		var side := i*2-1
@@ -1734,7 +1923,7 @@ func follow() -> void:
 		_pose(first+5,Vector3(-1.30*fist,0,0))
 		_pose(first+6,Vector3(-.42*fist,0,0))
 		# Toes stay flat while the heel rolls off the ground.
-		_pose(19+i*4+3,Vector3(roll[i]*.55,0,0))
+		_pose(19+i*4+3,Vector3(roll[i]*Contact.FLEX,0,0))
 	if (cinematic or close_up) and not keeper: Hands.pose(body,fist,pointing)
 	for index in pivots.size():
 		body.set_bone_pose(drives[index],pivots[index].transform)

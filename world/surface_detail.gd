@@ -16,6 +16,7 @@ static func plan(kind: String, reference: Mesh):
 	return plans[kind]
 
 func _build(kind: String, source: Array) -> void:
+	if kind == "face": preload("res://world/neck.gd").bind(source,kind)
 	var pos: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = source[Mesh.ARRAY_TEX_UV]
 	var faces: PackedInt32Array = source[Mesh.ARRAY_INDEX]
@@ -32,7 +33,7 @@ func _build(kind: String, source: Array) -> void:
 			if kind == "limbs" and maxf(absf(pos[a].x),absf(pos[b].x))>.51: threshold = .007
 			if kind == "face":
 				if maxf(uv[a].x,uv[b].x) > .715: continue
-				threshold = .0045 if pos[a].z < -.124 and pos[b].z < -.124 else .010
+				threshold = .004 if pos[a].z < -.12 and pos[b].z < -.12 else .008
 			if pos[a].distance_squared_to(pos[b]) < threshold*threshold: continue
 			mid[key] = original+edges.size()
 			edges.append(Vector2(key))
