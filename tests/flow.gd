@@ -18,7 +18,7 @@ func run():
 	await process_frame
 	await capture("menu")
 	assert(app.first.has_focus())
-	assert(app.first.find_valid_focus_neighbor(SIDE_RIGHT).photo==1)
+	assert(app.first.find_valid_focus_neighbor(SIDE_RIGHT).photo==2)
 	assert(app.first.find_valid_focus_neighbor(SIDE_TOP).tab)
 	app.options.panel(app)
 	app.options.change(app,"quality")

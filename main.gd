@@ -270,12 +270,12 @@ func follow_faces(node):
 
 # Pages during which the commentators keep talking.
 const MATCH_PAGES = ["match","replay","preview","drill","goodbye","walkout","ceremony","lineups","wardrobe","kick","shootout","result","report"]
-const HOUSE_PAGES = ["title","select","saves","leagues","registered","guide","settings"]
+const HOUSE_PAGES = ["buttons","contest","classics","title","select","saves","leagues","registered","guide","settings"]
 
 ## Recolours the interface for a league, a tournament or, when empty, the house.
 ## Tells the kit room which season and which sponsor signings to show.
 func _kit_room():
-	var exhibition = is_instance_valid(game) and game.mode=="quick" or page in HOUSE_PAGES
+	var exhibition = is_instance_valid(game) and (game.mode=="quick" or cup_fixture.has("open")) or page in HOUSE_PAGES
 	Kits.season = 1 if exhibition or career.mode=="" else maxi(1,career.season)
 	Kits.signings = {} if exhibition else career.legacy.get("sponsors",{})
 
@@ -372,7 +372,8 @@ func _combo(s,value,at,plain=false):
 		var keys = choice.split(" + ") if "+" in choice else choice.split(" ") if choice.length()==7 and choice[1]==" " else PackedStringArray([choice])
 		for i in keys.size():
 			if i>0 and "+" in choice: at.x += Style.text(s,"+",Rect2(at.x+3,at.y,20,36),26,DIM)+9
-			at.x += Style.glyph(s,glyphs.get(keys[i],keys[i]),at,36,plain)+4
+			var word = preload("res://game/controls.gd").renamed(keys[i],not plain)
+			at.x += Style.glyph(s,glyphs.get(word,word),at,36,plain)+4
 
 func open_career(kind,index=0):
 	career.slot = index
@@ -685,6 +686,10 @@ var cinema = preload("res://ui/cinema.gd").new()
 var drills_ui = preload("res://ui/drills.gd").new()
 var farewell_ui = preload("res://ui/farewell.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
+var open_match = preload("res://ui/open_match.gd").new()
+var contest_ui = preload("res://ui/contest.gd").new()
+var classics_ui = preload("res://ui/classics.gd").new()
+var buttons_ui = preload("res://ui/buttons.gd").new()
 var match_angle := 0
 var tour_time := 0.0
 var tour_button: Button
@@ -768,7 +773,7 @@ func _process(delta):
 			var rest = func():
 				pause()
 				game.box.interval()
-			if not cinema.half(self,rest): rest.call()
+			if cup_fixture.has("open") or not cinema.half(self,rest): rest.call()
 			return
 		matchday.tick(self,delta)
 		# The board goes up in the farewell match, when the ball is at somebody's feet.
@@ -778,6 +783,9 @@ func _process(delta):
 
 func _input(event):
 	Prompts.watch(event,get_tree())
+	if page=="buttons" and buttons_ui.take(self,event):
+		get_viewport().set_input_as_handled()
+		return
 	if step_tab(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -842,6 +850,9 @@ func _input(event):
 			"bench": pause()
 			"duties": duties_ui.way_back.call()
 			"training","drills": drills_ui.back(self)
+			"contest": contest_ui.back(self)
+			"buttons": buttons_ui.back(self)
+			"classics": classics_ui.back(self)
 			"replay": stop_replay()
 			"settings":
 				if game: pause()
@@ -892,6 +903,7 @@ func change_style(back=pause,label="Style"):
 
 ## How a club plays this season. A manager's own choice comes first.
 func style_of(id) -> String:
+	if id<0: return "balanced"
 	if career.mode=="manager" and Kits.season==career.season and id==career.kit_id(career.club_id) and Styles.ALL.has(career.legacy.get("style")):
 		return career.legacy.style
 	return Styles.of(career.Universe.keys[id],Kits.season,Kits.fame(id))
@@ -927,6 +939,7 @@ var talk = []	# questions that wait after this match
 func leave():
 	talk = []
 	var summer = cup_fixture.get("summer",false)
+	var back = cup_fixture.get("back") if cup_fixture.has("open") else null
 	cup_fixture = {}
 	var quick = game.mode=="quick"
 	game.queue_free()
@@ -935,7 +948,8 @@ func leave():
 		drill = false
 		drills_ui.leave(self)
 		return
-	if quick: title()
+	if back is Callable: back.call(self)
+	elif quick: title()
 	elif summer: summer_ui.open(self)
 	elif new_offer(): academy_ui.contract(self)
 	else: hub()
@@ -959,6 +973,15 @@ func _penalties():
 var growth := 0.0	# overall gained in the last match
 
 func result(home,away,goals,assists):
+	if cup_fixture.has("open"):
+		if not open_match.settle(self,home,away): return
+		growth = 0.0
+		talk = []
+		match_round = []
+		var cup = ceremony.earned(self,0)
+		if cup.is_empty() or OS.has_environment("FE_TEST") and not OS.has_environment("FE_CEREMONY"): result_screen()
+		else: ceremony.open(self,cup)
+		return
 	var before = career.skill if game.mode=="player" else 0.0
 	var season = career.season
 	match_round = [career.season,career.week]

@@ -1,4 +1,15 @@
-# Known limitations in 0.47.0
+# Known limitations in 0.48.0
+
+- Great matches: line-ups, scores, minutes and scorers come from sources, see DATA_SOURCES.md. Ratings, places on the pitch, looks and shades of the shirts are estimates. Every side plays 4–3–3 in the game, whatever it really played, so some players stand in unusual places. Some shirt numbers of four European finals and of club matches before 1993 are from general knowledge.
+- Great matches have no benches, and the stadiums, boards and balls are those of today. Commentators call only names they have recordings of.
+- Extra time in great matches is shorter in real minutes than the time before it.
+- In 1967, 2009, 2010, 2017 and 2019 goals away from home counted double. Those matches ask for the result that was needed then.
+- Tournaments: the strongest teams of each region take part, there is no qualifying. The Asian Cup has 16 and the Gold Cup 12 teams, because the game does not know enough countries for more. Leagues that are not in the game send nobody.
+- Suspensions, injuries and tired legs do not carry over from one match of a tournament to the next.
+- Tables are decided by points, goal difference and goals. Matches against each other do not count.
+- One player can control every match, there is no second person at the same computer.
+- The five levels of difficulty were measured with a robot, not with people. Legend may still be easy for somebody very good.
+- Changed buttons apply to matches. Menus keep Enter, Escape, the arrows, A and B.
 
 - Manager Career has single scenes but no storylines with chapters.
 - Your own player speaks in subtitles only. Lines with a name in them, such as that of your club, are not spoken by anybody.

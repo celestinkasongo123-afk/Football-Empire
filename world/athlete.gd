@@ -573,7 +573,7 @@ func _strip(team: int, kit: Dictionary) -> Dictionary:
 		"shorts":kit.get("shorts",Color("edf3ff" if team == 0 else "182239")),
 		"trim":kit.get("trim",Color.WHITE if team == 0 else Color("10172b")),
 		"pattern":kit.get("pattern","chevron"),"club":int(kit.get("club",team if kit.is_empty() else -1)),
-		"names":bool(kit.get("names",true)),"plain":bool(kit.get("plain",false)),"cut":int(kit.get("cut",-1))}
+		"names":bool(kit.get("names",true)),"bare":bool(kit.get("bare",false)),"chest":bool(kit.get("chest",true)),"plain":bool(kit.get("plain",false)),"cut":int(kit.get("cut",-1))}
 	# National shirts wear the flag, clubs their own badge when there is one.
 	out.mark = Kits.flag(kit.country) if kit.has("country") else Kits.crest(int(kit.get("badge_id",-1)))
 	out.socks = kit.get("socks",out.shirt)

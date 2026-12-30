@@ -41,7 +41,7 @@ func _process(delta):
 		elif waiting: keys.items = [["LS","Find space"],["A","Ask for the ball"]]
 		keys.visible = mine or waiting
 		var wide := 30.0
-		for item in keys.items: wide += Style.glyph_width(item[0] if Prompts.pad else KEYS.get(item[0],item[0]),34)+Style.measure(item[1],26)+46
+		for item in keys.items: wide += Style.glyph_width(keys.word(item[0]),34)+Style.measure(item[1],26)+46
 		keys.size = Vector2(wide,52)
 		keys.position = Vector2((1920-wide)*.5,1012 if mine else 760)
 	visible = shown>0

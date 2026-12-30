@@ -1,0 +1,340 @@
+# How the players of the great matches looked, written from general knowledge. No photograph,
+# scan or other likeness data was used. Players of today keep the look of tools/looks.txt.
+#
+# shade cut hair beard extras | names      (numbers as in tools/looks.txt)
+#   e eye colour   h height in cm   p build 0 balanced, 1 lean, 2 compact, 3 athletic, 4 powerful
+
+# 1950 to 1970
+2 20 1 0 | Roque Máspoli; Matías González; Eusebio Tejera; Julio Pérez; Óscar Míguez; Rubén Morán; Danilo; Friaça; Jair; Augusto
+2 20 0 2 | Alcides Ghiggia; Ademir
+2 18 1 0 | Obdulio Varela; Schubert Gambetta
+1 20 2 0 | Juan Alberto Schiaffino; Chico; Josef Posipal; Max Morlock; Jenő Buzánszky; Mihály Lantos; Gyula Lóránt; József Zakariás; Mihály Tóth
+8 0 0 0 | Víctor Rodríguez Andrade; Moacir Barbosa; Didi; Djalma Santos; Bigode; Juvenal
+6 20 0 0 | Zizinho; José Carlos Bauer; Zito
+1 21 2 0 | Toni Turek; Werner Kohlmeyer; Horst Eckel; Karl Mai; Hans Schäfer; Sándor Kocsis; Zoltán Czibor; Friedel Lutz; Hermann Höfer; Dieter Stinka; Hans Weilbächer; Dieter Lindner; Erich Meier; Bernd Patzke
+1 21 4 0 e1 | Werner Liebrich; Helmut Rahn; Kalle Svensson; Orvar Bergmark; Reino Börjesson; Agne Simonsson; Lennart Skoglund; Sigge Parling; Bengt Gustavsson; Hans-Walter Eigenbrodt; Erwin Stein
+1 18 2 0 | Ottmar Walter; Fritz Walter; Nándor Hidegkuti; József Bozsik; Nils Liedholm; Gunnar Gren; Sven Axbom; Alfred Pfaff; Richard Kress; Egon Loy
+1 20 0 0 h172 p2 | Ferenc Puskás
+1 20 1 0 | Gyula Grosics; Kurt Hamrin; Hilderaldo Bellini; Nílton Santos; Gilmar; Vavá; Orlando
+3 18 1 0 h172 | Mário Zagallo
+6 0 0 0 h169 p2 | Garrincha
+9 0 0 0 h173 p3 | Pelé
+1 18 2 0 e1 | Bobby Charlton; Gordon Banks; Jack Charlton
+1 0 2 0 | George Cohen; Ray Wilson; Roger Hunt; Hans Tilkowski; Horst-Dieter Höttges; Willi Schulz; Wolfgang Weber
+1 21 4 0 e1 | Bobby Moore; Martin Peters; Karl-Heinz Schnellinger; Helmut Haller; Sigfried Held
+1 18 1 0 h168 | Nobby Stiles
+1 21 9 0 h168 | Alan Ball
+1 21 2 0 h183 | Geoff Hurst
+1 26 1 0 | Franz Beckenbauer; Wolfgang Overath; Lothar Emmerich
+1 18 1 0 h169 p2 | Uwe Seeler
+1 26 0 0 h176 p2 | Gerd Müller
+1 26 2 0 | Sepp Maier; Reinhard Libuda; Pierluigi Cera; Roberto Rosato
+1 21 4 0 h168 | Berti Vogts
+1 28 2 0 | Jürgen Grabowski; Bernd Hölzenbein
+2 26 1 0 | Enrico Albertosi; Mario Bertini; Angelo Domenghini; Giancarlo De Sisti; Roberto Boninsegna; Tarcisio Burgnich
+2 21 1 0 | Giacinto Facchetti; Gigi Riva; Aristide Guarneri; Armando Picchi; Gianfranco Bedin; Mauro Bicicli; Renato Cappellini; Giuliano Sarti
+2 26 2 0 | Gianni Rivera
+2 21 0 2 | Sandro Mazzola
+2 18 1 0 | Mario Corso; Félix
+6 24 0 0 | Carlos Alberto; Everaldo; Clodoaldo; Piazza
+4 26 1 0 | Brito
+9 7 0 0 | Jairzinho
+2 18 8 0 | Gérson; Tostão
+2 26 1 2 | Rivellino
+2 20 0 0 | Rogelio Domínguez; Marquitos; Pachín; José Santamaría; José María Zárraga; José María Vidal; Luis del Sol; Francisco Gento
+6 20 0 0 | Canário
+1 18 4 0 h178 | Alfredo Di Stéfano
+1 21 2 0 | Jim Craig; Billy McNeill; Bobby Murdoch; Willie Wallace; Bertie Auld; John Clark
+1 18 2 0 | Ronnie Simpson; Stevie Chalmers
+1 26 9 0 e1 | Tommy Gemmell; Bobby Lennox
+1 2 9 0 h157 p2 | Jimmy Johnstone
+
+# 1974 to 1992
+1 26 2 0 | Jan Jongbloed; Wim Jansen; Wim Rijsbergen
+1 28 4 0 | Arie Haan; Johnny Rep; René van de Kerkhof; Wim Suurbier
+1 28 2 0 | Ruud Krol; Johan Neeskens; Willem van Hanegem
+1 28 1 0 h178 p1 | Johan Cruyff
+1 2 1 3 | Paul Breitner
+1 26 1 0 | Hans-Georg Schwarzenbeck; Rainer Bonhof; Manfred Kaltz; Klaus Fischer; Wolfgang Dremmler
+1 28 4 0 e1 | Uli Hoeneß; Uli Stielike; Bernd Förster; Hans-Peter Briegel; Horst Hrubesch
+1 26 2 0 | Karlheinz Förster; Pierre Littbarski; Ditmar Jakobs; Norbert Eder
+1 2 4 0 | Harald Schumacher
+1 21 8 0 | Karl-Heinz Rummenigge
+4 2 0 0 | Waldir Peres; Leandro
+4 7 1 2 | Júnior
+6 7 0 0 | Toninho Cerezo; Paulo Isidoro; Luizinho; Oscar
+2 30 4 0 | Falcão
+4 2 0 3 h192 p1 | Sócrates
+2 26 8 0 h172 | Zico
+4 28 1 0 | Éder
+2 21 7 0 | Dino Zoff
+4 2 0 2 | Claudio Gentile
+2 28 2 0 | Antonio Cabrini; Giancarlo Antognoni
+2 26 2 0 | Gaetano Scirea; Marco Tardelli; Bruno Conti; Francesco Graziani; Gabriele Oriali
+2 26 0 2 | Giuseppe Bergomi
+2 26 1 0 p1 | Paolo Rossi
+2 21 1 0 | Jean-Luc Ettori; Manuel Amoros; Christian Lopez
+1 28 1 0 | Maxime Bossis; Didier Six
+9 7 0 0 | Marius Trésor
+8 24 0 0 | Gérard Janvion
+1 26 1 0 h163 p2 | Alain Giresse
+8 24 0 0 p1 | Jean Tigana
+1 30 1 0 | Dominique Rocheteau
+1 2 1 0 h179 | Michel Platini
+3 28 1 0 | Nery Pumpido; José Luis Cuciuffo; Julio Olarticoechea; Ricardo Giusti; José Luis Brown
+3 26 1 0 | Oscar Ruggeri; Héctor Enrique; Jorge Burruchaga; José Basualdo; Néstor Lorenzo; Juan Simón; Néstor Fabbri; Roberto Néstor Sensini
+3 28 1 3 | Sergio Batista
+2 26 8 0 h188 | Jorge Valdano
+4 2 0 0 h165 p2 | Diego Maradona
+3 21 1 0 | Abel Balbo
+1 28 4 0 e1 | Claudio Caniggia
+1 2 2 0 | Peter Shilton
+1 21 2 0 | Gary Stevens; Kenny Sansom; Terry Fenwick; Trevor Steven; Steve Hodge; Terry Butcher; Peter Beardsley; Gary Lineker
+1 21 7 0 | Peter Reid
+1 28 2 0 | Glenn Hoddle
+1 28 4 0 | Thomas Berthold; Andreas Brehme; Dieter Hoeneß
+1 2 7 2 | Rudi Völler
+1 21 1 0 | Lothar Matthäus
+9 24 0 0 | Thomas N'Kono; Bertin Ebwellé; Emmanuel Kundé; Victor N'Dip; Benjamin Massing; Émile Mbouh; André Kana-Biyik; Stephen Tataw
+9 0 0 0 | François Omam-Biyik; Louis-Paul M'Fédé
+9 15 0 0 | Cyrille Makanaky
+1 21 4 0 | Hans van Breukelen; Ronald Koeman; Erwin Koeman; Berry van Aerle; Arnold Mühren
+1 26 2 0 | Adri van Tiggelen; Jan Wouters
+6 24 0 0 h190 | Frank Rijkaard
+6 15 0 2 h191 p4 | Ruud Gullit
+2 2 0 0 | Gerald Vanenburg
+1 21 2 0 h188 | Marco van Basten
+2 21 1 0 | Rinat Dasayev; Vasiliy Rats; Vagiz Khidiyatullin; Hennadiy Lytovchenko; Aleksandr Zavarov; Oleh Protasov
+1 21 4 0 | Anatoliy Demyanenko; Sergei Aleinikov; Oleksiy Mykhaylychenko; Ihor Belanov; Sergey Gotsmanov
+1 21 4 0 h193 p4 e1 | Peter Schmeichel
+1 21 4 0 e1 | John Sivebæk; Lars Olsen; Torben Piechnik; Flemming Povlsen; Henrik Larsen; Brian Laudrup
+1 26 2 2 | Kim Christofte
+1 21 2 0 | Kent Nielsen; John Jensen; Kim Vilfort
+1 21 4 0 e1 | Bodo Illgner; Stefan Reuter; Thomas Helmer; Karl-Heinz Riedle; Jürgen Klinsmann; Stefan Effenberg
+1 26 1 2 | Jürgen Kohler
+1 21 1 0 | Guido Buchwald
+1 28 1 0 h166 p2 | Thomas Häßler
+1 21 9 0 | Matthias Sammer
+1 21 2 0 | John Lukic; Lee Dixon; Nigel Winterburn; Kevin Richardson; Perry Groves; Martin Hayes; Alan Smith
+2 21 1 0 | David O'Leary; Tony Adams
+8 24 0 0 | David Rocastle; Michael Thomas
+1 18 1 2 | Bruce Grobbelaar
+1 21 2 0 | Steve Nicol; Steve Staunton; Gary Ablett; Ronnie Whelan; Ray Houghton; Steve McMahon; Alan Hansen
+1 21 1 2 | John Aldridge
+8 24 0 0 p4 | John Barnes
+
+# 1994 to 2006
+2 21 1 0 | Luca Marchegiani; Alessandro Costacurta; Antonio Benarrivo; Demetrio Albertini; Dino Baggio; Christian Panucci; Francesco Coco
+2 18 1 0 | Roberto Mussi; Angelo Di Livio
+2 26 1 0 e1 h186 | Paolo Maldini
+2 2 1 0 | Roberto Donadoni
+2 21 1 0 h181 | Daniele Massaro
+2 8 1 4 h174 | Roberto Baggio
+2 26 1 0 h168 | Gianfranco Zola
+9 0 0 0 | Peter Rufai; Uche Okechukwu; Chidi Nwanu; Sunday Oliseh; Mutiu Adepoju; Rashidi Yekini; Thompson Oliha; Finidi George; Augustine Eguavoen; Michael Emenalo
+9 9 0 0 | Jay-Jay Okocha; Samuel Kuffour; Salif Diao; Lamine Diatta; Pape Malick Diop; Moussa N'Diaye; Omar Daf; Tony Sylva
+1 0 2 0 h197 p1 | Edwin van der Sar
+7 9 0 0 | Michael Reiziger
+1 0 2 0 | Phillip Cocu; Arthur Numan; Wim Jonk
+1 3 2 0 h191 p4 | Jaap Stam
+1 21 2 0 | Frank de Boer
+1 9 4 0 e1 h173 | Marc Overmars
+8 15 0 0 h169 | Edgar Davids
+7 9 0 0 h188 | Patrick Kluivert; Clarence Seedorf
+1 21 4 0 e1 h183 | Dennis Bergkamp
+3 21 1 0 | Carlos Roa; Mauricio Pineda; Diego Simeone; Roberto Ayala; Claudio López; Walter Samuel
+2 21 1 0 | Javier Zanetti
+3 28 1 0 | José Chamot; Hernán Crespo
+3 3 1 5 h186 | Juan Sebastián Verón
+3 28 2 4 h185 | Gabriel Batistuta
+4 26 0 0 h170 | Ariel Ortega
+2 19 1 0 h180 | Fabien Barthez
+8 9 0 0 | Lilian Thuram; Sylvain Wiltord; Sol Campbell; Ashley Cole
+2 21 1 0 h169 | Bixente Lizarazu
+9 3 0 0 h185 p4 | Marcel Desailly
+2 18 2 0 | Frank Leboeuf
+2 0 1 0 | Didier Deschamps; Laurent Blanc
+6 15 1 0 | Christian Karembeu
+1 8 4 0 | Emmanuel Petit
+2 21 1 0 h180 | Stéphane Guivarc'h
+2 18 1 0 h185 | Zinedine Zidane
+2 0 1 0 h179 | Youri Djorkaeff
+2 21 4 0 | Cláudio Taffarel
+6 24 0 0 h176 | Cafu
+6 19 0 0 h168 p4 | Roberto Carlos
+6 9 0 0 | Aldair; Edmílson; Kléberson; Gilberto Silva; Lauren
+5 21 0 0 | Júnior Baiano; César Sampaio; Leonardo
+1 21 8 0 | Dunga; Bebeto
+6 3 0 0 h183 p4 | Ronaldo
+6 9 0 0 h186 p1 | Rivaldo
+7 9 0 0 | Roque Júnior
+3 19 1 0 h193 | Marcos
+2 21 1 0 h188 | Lúcio
+7 8 0 0 h181 | Ronaldinho
+9 15 0 0 | Ferdinand Coly
+9 13 0 0 | Aliou Cissé
+9 9 4 0 | El Hadji Diouf
+9 3 0 0 h194 p1 | Papa Bouba Diop
+8 9 0 5 | Khalilou Fadiga
+9 9 0 0 h193 | Patrick Vieira
+3 26 1 0 h187 | David Trezeguet
+8 3 0 0 h188 p3 | Thierry Henry
+2 21 0 0 | Lee Woon-jae; Lee Young-pyo; Choi Jin-cheul; Yoo Sang-chul; Hwang Sun-hong; Hong Myung-bo; Seol Ki-hyeon
+2 29 0 0 | Park Ji-sung; Lee Chun-soo
+2 21 5 0 | Song Chong-gug
+2 28 0 0 | Ahn Jung-hwan
+2 21 1 4 h192 | Gianluigi Buffon
+2 19 1 0 | Mark Iuliano
+2 21 1 3 h177 | Gennaro Gattuso
+2 18 1 4 | Damiano Tommasi
+2 21 2 4 h185 p4 | Christian Vieri
+2 29 8 0 h180 | Francesco Totti
+2 0 1 0 | Cristiano Zanetti; Gianluca Pessotto; Francesco Toldo; Massimo Ambrosini; Vincenzo Montella
+1 21 4 0 e1 h188 p4 | Oliver Kahn
+1 28 4 0 | Torsten Frings
+1 0 2 0 | Christoph Metzelder; Thomas Linke; Carsten Ramelow; Jens Jeremies; Dietmar Hamann; Markus Babbel; Michael Tarnat; Thorsten Fink; Steffen Freund
+1 21 2 0 | Bernd Schneider; Oliver Neuville; Miroslav Klose; Marco Bode; Mario Basler
+1 19 2 0 h193 p4 | Carsten Jancker
+1 21 1 0 | Mehmet Scholl
+2 28 1 0 | Robert Pires; Alessandro Nesta; Andrea Pirlo
+1 21 2 0 | Gary Neville; Denis Irwin; Ronny Johnsen; Jamie Carragher; Ian Walker; Matt Heath; James Scowcroft; Paul Dickov
+1 0 9 0 | Nicky Butt
+1 29 4 0 e1 h183 | David Beckham
+1 2 1 0 h179 | Ryan Giggs
+8 9 0 0 h177 | Dwight Yorke
+1 21 2 0 h185 | Teddy Sheringham
+1 21 4 0 e1 h178 | Ole Gunnar Solskjær
+9 9 0 0 | Kolo Touré; Emmanuel Eboué; Djimi Traoré; Frank Sinclair; Marcus Bent; Jordan Stewart
+1 3 9 0 | Freddie Ljungberg; Billy McKinlay
+2 0 1 0 | Lilian Nalis; Nikos Dabizas
+1 21 1 0 | Jerzy Dudek; Vladimír Šmicer
+1 21 4 0 h193 | Sami Hyypiä
+2 26 1 0 | Luis García
+1 28 1 0 | Milan Baroš
+1 0 2 0 h183 | Steven Gerrard
+1 0 9 0 e1 | John Arne Riise
+6 19 0 0 h195 | Dida
+2 29 1 0 h186 | Kaká
+1 21 4 0 h183 | Andriy Shevchenko
+3 26 1 4 | Manuel Almunia; Oleguer
+1 21 2 0 | Aleksandr Hleb
+2 0 1 0 | Víctor Valdés; Ludovic Giuly
+1 21 1 0 | Giovanni van Bronckhorst
+4 28 0 0 | Rafael Márquez
+9 9 0 0 h180 p3 | Samuel Eto'o
+3 21 0 0 | Antonis Nikopolidis
+2 21 0 4 | Giourkas Seitaridis; Takis Fyssas; Michalis Kapsis; Angelos Basinas; Stelios Giannakopoulos; Kostas Katsouranis; Zissis Vryzas
+2 26 1 4 h197 | Traianos Dellas
+2 28 0 4 | Theo Zagorakis
+2 21 1 0 h191 | Angelos Charisteas
+3 21 0 4 | Ricardo; Nuno Valente; Paulo Ferreira; Maniche; Pauleta
+7 3 0 0 | Jorge Andrade
+3 21 1 0 | Ricardo Carvalho; Luís Figo
+5 21 0 4 | Deco
+
+# 2006 to 2022
+2 21 1 0 | Gianluca Zambrotta; Vincenzo Iaquinta; Alberto Gilardino; Alessandro Del Piero
+2 26 1 0 | Fabio Grosso
+3 3 1 0 h176 p3 | Fabio Cannavaro
+2 21 1 4 h193 | Marco Materazzi
+1 21 4 0 h190 | Jens Lehmann
+1 0 2 0 | Arne Friedrich; Sebastian Kehl; Philipp Lahm; Lukas Podolski; Benedikt Höwedes
+1 0 4 0 h198 | Per Mertesacker
+7 9 0 0 | David Odonkor; Jérôme Boateng
+1 21 1 0 h189 | Michael Ballack
+1 21 4 0 e1 h183 | Bastian Schweinsteiger; Toni Kroos; André Schürrle
+2 21 1 4 | Iker Casillas; Joan Capdevila; Jesús Navas; Álvaro Morata; Juanfran; Gabi; Adrián; Pablo Marí; Fernando Llorente
+2 26 1 3 | Gerard Piqué
+2 30 1 0 h178 p4 | Carles Puyol
+3 21 1 4 h189 p1 | Sergio Busquets
+2 21 0 0 h170 | Xavi
+1 21 4 0 h185 | Fernando Torres
+1 18 1 0 h171 | Andrés Iniesta
+2 26 1 4 | Cesc Fàbregas
+2 0 1 0 h197 | Maarten Stekelenburg
+2 21 1 0 | Gregory van der Wiel; Rafael van der Vaart; Robin van Persie
+7 9 0 0 | Edson Braafheid; Eljero Elia; Bruno Martins Indi
+1 0 2 0 | Joris Mathijsen; John Heitinga; Mark van Bommel
+1 19 2 0 h180 | Arjen Robben
+2 9 2 0 h170 | Wesley Sneijder
+1 21 4 0 e1 | Jasper Cillessen; Daryl Janmaat; Ron Vlaar; Stefan de Vrij; Daley Blind
+4 9 0 4 | Nigel de Jong
+2 9 1 0 | Jonathan de Guzmán
+2 21 1 4 | César Azpilicueta; Jordi Alba; David Silva; Pedro; Sergi Roberto; Nacho; Juan Mata; Dani Carvajal
+3 21 1 4 h188 p4 | Diego Costa
+2 21 9 4 | Xabi Alonso
+2 21 1 4 h191 | Mats Hummels
+1 21 2 0 | Thomas Müller; Mario Götze
+3 21 0 0 | Mesut Özil; İlkay Gündoğan
+2 21 1 4 | Sergio Romero; Pablo Zabaleta; Marcos Rojo; Ezequiel Garay; Fernando Gago; Lucas Biglia; Lucas Pratto; Enzo Pérez; José Sosa; Franco Armani; Javier Pinola; Lucas Martínez Quarta; Matías Suárez
+2 8 4 4 | Martín Demichelis
+3 3 1 4 h174 | Javier Mascherano
+2 3 1 4 | Rodrigo Palacio; Esteban Cambiasso
+2 21 4 4 h173 p2 | Sergio Agüero
+1 21 4 4 h189 | Jan Vertonghen; Toby Alderweireld
+5 3 0 4 h193 p4 | Vincent Kompany
+5 7 0 4 | Axel Witsel
+2 21 8 0 h169 | Dries Mertens
+2 0 1 4 h175 p2 | Eden Hazard
+4 10 0 4 | Yannick Carrasco
+2 21 0 0 | Eiji Kawashima; Hiroki Sakai; Gen Shoji; Makoto Hasebe; Genki Haraguchi; Gaku Shibasaki; Shinji Kagawa; Takashi Inui
+2 9 0 0 | Yuto Nagatomo; Maya Yoshida
+2 21 0 4 | Yuya Osako
+5 0 0 3 | Mohammed Al-Owais; Ali Al-Bulaihi; Abdulellah Al-Malki; Saleh Al-Shehri; Yasser Al-Shahrani
+7 9 0 4 | Saud Abdulhamid; Hassan Al-Tambakti; Firas Al-Buraikan; Mohamed Kanno; Nawaf Al-Abed
+2 26 1 3 h167 | Papu Gómez
+5 21 0 3 | Yahia Attiyat Allah; Romain Saïss; Jawad El Yamiq; Hakim Ziyech; Sofiane Boufal
+5 2 0 4 | Azzedine Ounahi; Selim Amallah
+5 0 0 4 h189 | Youssef En-Nesyri
+2 21 1 4 | Raphaël Guerreiro; Rui Patrício; Cédric; José Fonte; João Mário; João Moutinho; Otávio; Tiago
+4 3 0 0 h188 | Pepe
+2 26 1 0 | João Félix
+2 21 1 4 h188 | Hugo Lloris
+7 10 0 4 h191 | Raphaël Varane
+8 10 0 4 | Kingsley Coman; Randal Kolo Muani; Samuel Umtiti; Blaise Matuidi; Moussa Sissoko; Layvin Kurzawa
+2 21 1 3 | Marcos Acuña; Leonardo Bonucci; Lorenzo Insigne; Diego Godín; Matías Suárez
+9 15 0 4 | William Carvalho; Bacary Sagna; Armand Traoré
+5 16 0 0 | Nani
+4 10 0 4 | Ricardo Quaresma
+8 3 0 0 | Patrice Evra; Serge Aurier; Danny Rose; Eric Abidal; Florent Malouda; Nicolas Anelka
+1 0 2 4 | Laurent Koscielny; Gary Cahill; Joe Hart; Joleon Lescott; Clint Hill; Shaun Derry; Paddy Kenny; Jamie Mackie
+2 21 1 3 h187 p4 | André-Pierre Gignac
+4 21 1 4 | Emerson; Renan Lodi; Everton; Rodrigo Caio; Rafinha; Willian Arão; Filipe Luís; Nicolás de la Cruz
+2 3 1 3 h187 p4 | Giorgio Chiellini
+2 21 1 0 | Jorginho; Marco Verratti
+8 13 0 4 h172 | Raheem Sterling
+3 21 1 4 h188 | Ederson; Alisson Becker
+4 8 0 3 | Roberto Firmino
+9 9 0 4 | Yahia Fofana; Ghislain Konan; Max Gradel; Stanley Nwabali; Zaidu Sanusi; William Troost-Ekong; Samuel Chukwueze; Taye Taiwo; Nedum Onuoha; Anton Ferdinand; Shaun Wright-Phillips; Jay Bothroyd
+7 14 0 4 h190 | Sébastien Haller
+5 10 0 4 | Dani Alves; Maicon; Alex; Fernandinho; Marcelo
+9 9 0 4 h189 p4 | Yaya Touré; John Obi Mikel
+9 9 0 0 | Seydou Keita; Michael Essien
+1 21 2 0 h196 | Petr Čech
+3 21 0 4 | José Bosingwa; Thiago Motta; Maxwell; Juliano Belletti
+1 0 2 0 h187 | John Terry; Cristian Chivu
+1 21 1 0 h184 | Frank Lampard
+4 9 0 0 h187 | Júlio César
+3 21 1 4 h183 | Diego Milito; Mario Gómez; Miranda; David Villa
+3 8 0 4 h195 p4 | Zlatan Ibrahimović
+4 7 1 3 | David Luiz
+9 6 0 4 h189 p4 | Didier Drogba
+2 0 1 0 | Diego Contento; Kevin Trapp
+1 28 4 0 | Anatoliy Tymoshchuk
+2 9 1 4 | Franck Ribéry; Joey Barton; Samir Nasri; Arda Turan
+4 9 0 4 | Gaël Clichy
+9 16 0 0 h189 p4 | Mario Balotelli
+1 17 1 3 h183 p3 | Gareth Bale
+1 21 4 0 | Ivan Rakitić; Oleksandr Zinchenko; Christian Eriksen; Kasper Dolberg; Donny van de Beek
+1 21 2 4 | James Milner; Clément Lenglet; Lasse Schöne; Dušan Tadić
+8 0 0 3 h195 | Joël Matip
+6 9 0 4 | Fabinho; Philippe Coutinho; Bruno Henrique; Éverton Ribeiro
+2 21 1 4 h169 p4 | Xherdan Shaqiri
+8 14 0 4 | Divock Origi
+7 14 0 0 | Georginio Wijnaldum
+4 16 0 3 | Arturo Vidal
+6 9 0 0 | Lucas Moura
+5 10 0 0 | Dele Alli
+4 21 0 4 | Diego Alves; Diego; Paulo Díaz
+5 9 6 4 | Gabriel Barbosa
+4 3 0 3 h185 | Karim Benzema

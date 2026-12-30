@@ -28,6 +28,7 @@ func earned(a, season: int) -> Dictionary:
 	var g = a.game
 	var c = a.career
 	var f: Dictionary = a.cup_fixture
+	if f.has("open"): return f.get("prize",{})
 	if g.mode=="quick" or a.drill: return {}
 	if f.is_empty():
 		if c.season==season or c.season_log.is_empty() or c.season_log.back().rank!=1: return {}

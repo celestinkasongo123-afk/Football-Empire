@@ -70,6 +70,7 @@ uniform sampler2D mark : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform vec4 mark_rect = vec4(0.);
 uniform vec2 mark_size = vec2(1.);
 uniform vec4 sponsor;
+uniform bool chest_number = true;
 uniform vec4 badge;
 uniform vec4 emblem;
 uniform vec4 maker;
@@ -508,7 +509,7 @@ void fragment() {
 				if (shoulder_brand.z > 0.) print = max(print, stamp(brands, shoulder_brand, vec2(abs(p.x) * (p.x < 0. ? -1. : 1.), p.y), vec2(p.x < 0. ? -.112 : .112, 1.408), shoulder_size));
 				print = max(print, stamp(brands, maker, p, vec2(.002 - badge_x, 1.352), vec2(.034)));
 				// Club shirts carry a sponsor, national shirts a chest number.
-				if (sponsor.z <= 0.) print = max(print, stamp(letters, vec4(.765, .01, .225, .30), p, vec2(0., 1.262), vec2(.094, .100)));
+				if (sponsor.z <= 0. && chest_number) print = max(print, stamp(letters, vec4(.765, .01, .225, .30), p, vec2(0., 1.262), vec2(.094, .100)));
 				vec2 at = vec2(badge_x, 1.352);
 				float drawn = mark_rect.z > 0. ? 0. : 1.;
 				float rim = stamp(prints, badge, p, at, vec2(.064, .076)) * drawn;

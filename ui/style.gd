@@ -405,6 +405,9 @@ static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := W
 			line.call([13,18,28,18])
 			line.call([13,25,28,25])
 			line.call([13,32,22,32])
+		"cross":
+			line.call([12,12,36,36])
+			line.call([36,12,12,36])
 		"target":
 			ring.call(24,24,18)
 			ring.call(24,24,10)

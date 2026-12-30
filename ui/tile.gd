@@ -12,8 +12,14 @@ var tab := false
 var current := false
 var caption := ""
 var anchor := 0.5
-var title := ""
-var note := ""
+var title := "":
+	set(value):
+		title = value
+		_call_it()
+var note := "":
+	set(value):
+		note = value
+		_call_it()
 var badge := ""
 var mark := ""
 var px := 34
@@ -37,9 +43,12 @@ func _init():
 	focus_entered.connect(_focused)
 	focus_exited.connect(queue_redraw)
 
-func _ready():
-	# Drawn text is invisible to screen readers, so name the control for them.
-	accessibility_name = (caption if tab else title.replace("\n"," ")+". "+note).strip_edges()
+func _ready(): _call_it()
+
+# Drawn text is invisible to screen readers, so name the control for them.
+func _call_it():
+	if tab: accessibility_name = caption
+	elif title!="": accessibility_name = title.replace("\n"," ")+("" if note=="" else ". "+note)
 
 func _focused():
 	if OS.has_environment("FE_TEST") or tab:

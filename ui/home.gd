@@ -18,6 +18,8 @@ const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const NAVY = Style.NAVY
 const PRACTICE = preload("res://art/menu_practice.webp")
+const CUP = preload("res://art/menu_cup.webp")
+const GREAT = preload("res://art/menu_great.webp")
 static var logos := {}
 static var recent := {}
 static var faint := []
@@ -189,20 +191,23 @@ func title(a):
 	a.clear("title")
 	base(a)
 	var hero = tile(a,94,214,856,716,a.selection.choose.bind(a,"player"),0)
-	var quick = tile(a,970,214,856,348,a.selection.choose.bind(a,"quick"),1,.56)
-	var manager = tile(a,970,582,418,348,a.selection.choose.bind(a,"manager"),2,.19)
-	var practice = tile(a,1408,582,418,348,training.bind(a))
+	var manager = tile(a,970,214,856,226,a.selection.choose.bind(a,"manager"),2,.19)
+	var quick = tile(a,970,459,418,226,a.selection.choose.bind(a,"quick"),1,.56)
+	var cup = tile(a,1408,459,418,226,a.contest_ui.open.bind(a))
+	var great = tile(a,970,704,418,226,a.classics_ui.open.bind(a))
+	var practice = tile(a,1408,704,418,226,training.bind(a))
+	cup.picture = CUP
+	great.picture = GREAT
 	practice.picture = PRACTICE
 	var tabs = nav(a,[["HOME",190,hero.grab_focus],["CONTROLS",240,a.guide.bind(a.title)],["SETTINGS",226,a.options.panel.bind(a)],["EXIT",160,a.get_tree().quit]])
 	var resume = not a.career.slots("player").is_empty()
 	for part in [[hero,"PLAYER\nCAREER","Take control of your pro" if resume else "Create your pro and earn your place",128,"CAREERS" if resume else "NEW CAREER"],
-		[quick,"KICK OFF","Exhibition match  •  11 v 11",92,"11 V 11"],
-		[manager,"MANAGER\nCAREER","Lead the club",62,""],[practice,"TRAINING\nGROUND","Seventeen drills, three medals",62,""]]:
+		[manager,"MANAGER CAREER","Lead the club",84,""],[quick,"KICK OFF","One match, any two clubs",62,""],
+		[cup,"TOURNAMENT","World Cup, Champions League or your own",62,""],[great,"GREAT MATCHES","Fifty-two famous games from both sides",54,""],[practice,"TRAINING\nGROUND","Seventeen drills, three medals",54,""]]:
 		part[0].title = part[1]
 		part[0].note = part[2]
 		part[0].px = part[3]
 		part[0].badge = part[4]
-	quick.badge = ""
 	var last = latest(a)
 	if last.is_empty():
 		type(a,"SINGLE PLAYER",1366,53,33,460,WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT)
@@ -211,11 +216,14 @@ func title(a):
 	footer(a,"VERSION "+ProjectSettings.get_setting("application/config/version"))
 	a.first = hero
 	hero.grab_focus()
-	hero.focus_neighbor_right = hero.get_path_to(quick)
-	hero.focus_neighbor_bottom = hero.get_path_to(manager)
-	quick.focus_neighbor_left = quick.get_path_to(hero)
-	quick.focus_neighbor_bottom = quick.get_path_to(manager)
-	manager.focus_neighbor_top = manager.get_path_to(quick)
+	hero.focus_neighbor_right = hero.get_path_to(manager)
+	for pair in [[manager,quick],[quick,great],[cup,practice]]:
+		pair[0].focus_neighbor_bottom = pair[0].get_path_to(pair[1])
+		pair[1].focus_neighbor_top = pair[1].get_path_to(pair[0])
+	cup.focus_neighbor_top = cup.get_path_to(manager)
+	a.chain([quick,cup])
+	a.chain([great,practice])
+	for left in [manager,quick,great]: left.focus_neighbor_left = left.get_path_to(hero)
 
 ## One press back into the career played last.
 func _resume_chip(a,last,tabs,hero):

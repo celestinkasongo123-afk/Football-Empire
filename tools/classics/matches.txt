@@ -1,0 +1,562 @@
+# Great matches. One block each, see build.py for the format.
+# Line-ups are in the order GK; RB; LB; CB; CB; DM; RW; CM; ST; AM; LW. "!" was sent off before.
+
+= maracana | The day the Maracanã fell silent | World Cup | 1950 World Cup, deciding match | 1950-07-16 | Maracanã | 47 | 0-1 | league
+Uruguay | nation | 6fb7e6 101218 101218 101218 | base 80 | star Alcides Ghiggia
+1 Roque Máspoli=84; 4 Schubert Gambetta; 6 Víctor Rodríguez Andrade=84; 2 Matías González; 3 Eusebio Tejera; 5 Obdulio Varela=88; 7 Alcides Ghiggia=87; 8 Julio Pérez; 9 Óscar Míguez=84; 10 Juan Alberto Schiaffino=90; 11 Rubén Morán
+Brazil | nation | f4f5f0 2456a8 f4f5f0 f4f5f0 | base 84 | star Ademir
+1 Moacir Barbosa; 2 Augusto; 6 Bigode; 3 Juvenal; 5 Danilo; 4 José Carlos Bauer; 7 Friaça; 8 Zizinho=91; 9 Ademir=91; 10 Jair=88; 11 Chico
+* -47 Friaça
+: Brazil only need a draw to be world champions, and they have just scored. The papers with the winners' picture are already printed. Nearly two hundred thousand people sing.
+: Uruguay won 2–1. Schiaffino equalised in the 66th minute, Ghiggia scored in the 79th. The stadium went quiet.
+> win | star 1 | level 66
+< draw | clean | star 1
+
+= bern | The Miracle of Bern | World Cup | 1954 World Cup final | 1954-07-04 | Wankdorf Stadium, Bern | 8 | 0-2 | cup
+West Germany | nation Germany | f5f5f0 111318 111318 111318 | base 80 | star Helmut Rahn
+1 Toni Turek=84; 7 Josef Posipal; 3 Werner Kohlmeyer; 10 Werner Liebrich; 6 Horst Eckel; 8 Karl Mai; 12 Helmut Rahn=88; 13 Max Morlock=85; 15 Ottmar Walter=83; 16 Fritz Walter=90; 20 Hans Schäfer=84
+Hungary | nation | c8202c f4f5f0 f4f5f0 2f7a4a | base 85 | star Ferenc Puskás
+1 Gyula Grosics=87; 2 Jenő Buzánszky; 4 Mihály Lantos; 3 Gyula Lóránt; 6 József Zakariás; 5 József Bozsik=90; 11 Zoltán Czibor=88; 9 Nándor Hidegkuti=90; 8 Sándor Kocsis=92; 10 Ferenc Puskás=95; 20 Mihály Tóth
+* -6 Puskás; -8 Czibor
+: Hungary have not lost for four years, and two weeks ago they beat you 8–3. After eight minutes it is 2–0 to them. At least it is raining.
+: West Germany were level after 18 minutes and won 3–2. Helmut Rahn hit the winner six minutes before the end.
+> win | star 2 | level 20
+< win | star 2 | margin 3
+
+= pele58 | Seventeen | World Cup | 1958 World Cup final | 1958-06-29 | Råsunda Stadium, Solna | 4 | 0-1 | cup
+Brazil | nation | 1f5fb4 f4f5f0 f4f5f0 f4f5f0 | base 85 | star Pelé
+3 Gilmar=87; 4 Djalma Santos=90; 12 Nílton Santos=91; 2 Hilderaldo Bellini=86; 15 Orlando; 19 Zito=87; 11 Garrincha=94; 6 Didi=92; 20 Vavá=88; 10 Pelé=92; 7 Mário Zagallo=87
+Sweden | nation | f2cc2a 1f4d9e 1f4d9e f2cc2a | base 80 | star Nils Liedholm
+1 Kalle Svensson; 2 Orvar Bergmark; 3 Sven Axbom; 14 Bengt Gustavsson; 6 Sigge Parling; 15 Reino Börjesson; 7 Kurt Hamrin=88; 8 Gunnar Gren=86; 9 Agne Simonsson=83; 4 Nils Liedholm=89; 11 Lennart Skoglund=85
+* -4 Liedholm
+: The hosts have scored after four minutes, the first time in this tournament that Brazil are behind. Your number ten is seventeen years old.
+: Brazil won 5–2 and were world champions for the first time. Pelé scored twice.
+> win | star 2 | margin 3
+< win | star 1 | clean
+
+= wembley66 | They think it is all over | World Cup | 1966 World Cup final | 1966-07-30 | Wembley Stadium | 90 | 2-2 | cup
+England | nation | c8202c f4f5f0 f4f5f0 c8202c | base 83 | star Geoff Hurst
+1 Gordon Banks=91; 2 George Cohen=85; 3 Ray Wilson=85; 5 Jack Charlton=86; 6 Bobby Moore=93; 4 Nobby Stiles=83; 7 Alan Ball=86; 16 Martin Peters=86; 10 Geoff Hurst=87; 9 Bobby Charlton=93; 21 Roger Hunt=85
+West Germany | nation Germany | f5f5f0 111318 111318 f5f5f0 | base 83 | star Helmut Haller
+1 Hans Tilkowski=84; 2 Horst-Dieter Höttges; 3 Karl-Heinz Schnellinger=87; 5 Willi Schulz=85; 6 Wolfgang Weber=84; 4 Franz Beckenbauer=89; 8 Helmut Haller=88; 12 Wolfgang Overath=88; 9 Uwe Seeler=90; 10 Sigfried Held=83; 11 Lothar Emmerich=83
+* -12 Haller; +18 Hurst; +78 Peters; -89 Weber
+: You were seconds away from the cup when the Germans equalised. The players sit on the grass. There are thirty more minutes.
+: England won 4–2 after extra time. Geoff Hurst scored three. Whether the ball was over the line at 3–2 is still argued about.
+> win | star 2 | nopens
+< win | nopens | star 1
+
+= azteca70 | The game of the century | World Cup | 1970 World Cup semi-final | 1970-06-17 | Estadio Azteca | 78 | 0-1 | cup
+West Germany | nation Germany | f5f5f0 111318 111318 f5f5f0 | base 83 | star Gerd Müller
+1 Sepp Maier=88; 7 Berti Vogts=87; 15 Bernd Patzke; 5 Willi Schulz=84; 4 Franz Beckenbauer=94; 12 Wolfgang Overath=90; 20 Jürgen Grabowski=86; 9 Uwe Seeler=88; 13 Gerd Müller=94; 14 Reinhard Libuda=84; 10 Sigfried Held=83
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 84 | star Gigi Riva
+1 Enrico Albertosi=86; 2 Tarcisio Burgnich=87; 3 Giacinto Facchetti=91; 5 Pierluigi Cera; 8 Roberto Rosato=85; 10 Mario Bertini; 13 Angelo Domenghini=84; 16 Giancarlo De Sisti=84; 20 Roberto Boninsegna=87; 14 Gianni Rivera=91; 11 Gigi Riva=91
+* -8 Boninsegna
+: Italy have defended a goal from the eighth minute for seventy minutes. Beckenbauer plays on with his arm in a sling.
+: Schnellinger equalised in the 90th minute. In extra time five more goals fell, and Italy won 4–3.
+> win | star 2 | level 90
+< win | clean | star 1
+
+= carlosalberto | The most beautiful team | World Cup | 1970 World Cup final | 1970-06-21 | Estadio Azteca | 46 | 1-1 | cup
+Brazil | nation | f7d42b 1b7a3c 2456b8 f4f5f0 | base 86 | star Pelé
+1 Félix=82; 4 Carlos Alberto=92; 16 Everaldo=83; 2 Brito=83; 3 Piazza=84; 5 Clodoaldo=87; 7 Jairzinho=92; 8 Gérson=91; 9 Tostão=91; 10 Pelé=97; 11 Rivellino=92
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 84 | star Sandro Mazzola
+1 Enrico Albertosi=86; 2 Tarcisio Burgnich=87; 3 Giacinto Facchetti=91; 5 Pierluigi Cera; 8 Roberto Rosato=85; 10 Mario Bertini; 13 Angelo Domenghini=84; 16 Giancarlo De Sisti=84; 20 Roberto Boninsegna=87; 15 Sandro Mazzola=89; 11 Gigi Riva=91
+* +18 Pelé; -37 Boninsegna
+: One each at half-time. The winner may keep the Jules Rimet cup for good, because both have won it twice.
+: Brazil won 4–1. Nearly the whole team touched the ball before Carlos Alberto scored the last one.
+> win | margin 3 | back
+< win | clean | star 1
+
+= total74 | Total football | World Cup | 1974 World Cup final | 1974-07-07 | Olympiastadion, Munich | 46 | 1-2 | cup
+Netherlands | nation | f36c21 f4f5f0 f4f5f0 f36c21 | base 86 | star Johan Cruyff
+8 Jan Jongbloed=81; 20 Wim Suurbier=87; 12 Ruud Krol=90; 17 Wim Rijsbergen; 2 Arie Haan=87; 6 Wim Jansen=86; 16 Johnny Rep=87; 13 Johan Neeskens=91; 10 René van de Kerkhof=85; 14 Johan Cruyff=96; 3 Willem van Hanegem=89
+West Germany | nation Germany | f5f5f0 111318 111318 f5f5f0 | base 85 | star Gerd Müller
+1 Sepp Maier=91; 2 Berti Vogts=89; 3 Paul Breitner=90; 4 Hans-Georg Schwarzenbeck=85; 5 Franz Beckenbauer=95; 16 Rainer Bonhof=86; 9 Jürgen Grabowski=87; 12 Wolfgang Overath=90; 13 Gerd Müller=94; 14 Uli Hoeneß=88; 17 Bernd Hölzenbein=86
+* +2 Neeskens (pen); -25 Breitner (pen); -43 Müller
+: You scored before a German had touched the ball. Then the hosts turned it round. The whole world has fallen in love with this orange team, but only cups are written down.
+: It stayed 2–1 for West Germany. The Netherlands lost the final, and are remembered for how they played.
+> win | star 1 | level 70
+< win | clean | margin 2
+
+= sarria82 | A draw would do | World Cup | 1982 World Cup, second group stage | 1982-07-05 | Sarrià, Barcelona | 74 | 2-3 | league
+Brazil | nation | f7d42b 1b7a3c 2456b8 f4f5f0 | base 86 | star Zico
+1 Waldir Peres=78; 2 Leandro=87; 6 Júnior=89; 3 Oscar=86; 4 Luizinho=84; 5 Toninho Cerezo=88; 7 Paulo Isidoro=84; 15 Falcão=91; 8 Sócrates=91; 10 Zico=94; 11 Éder=88
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 85 | star Paolo Rossi
+1 Dino Zoff=91; 6 Claudio Gentile=89; 4 Antonio Cabrini=89; 7 Gaetano Scirea=92; 3 Giuseppe Bergomi=85; 13 Gabriele Oriali=84; 16 Bruno Conti=88; 14 Marco Tardelli=89; 20 Paolo Rossi=89; 9 Giancarlo Antognoni=88; 19 Francesco Graziani=85
+* -5 Rossi; +12 Sócrates; -25 Rossi; +68 Falcão; -74 Rossi
+: A draw is enough for the semi-final. Nobody plays like you, but Paolo Rossi has just scored his third.
+: Italy held on, went through and became world champions. Many still call that Brazil side the best that never won.
+> draw | win | star 1
+< win | clean | star 1
+
+= seville82 | The night in Seville | World Cup | 1982 World Cup semi-final | 1982-07-08 | Ramón Sánchez Pizjuán | 99 | 1-3 | cup
+West Germany | nation Germany | f5f5f0 111318 111318 f5f5f0 | base 84 | star Karl-Heinz Rummenigge
+1 Harald Schumacher=87; 20 Manfred Kaltz=87; 5 Bernd Förster=83; 4 Karlheinz Förster=87; 15 Uli Stielike=86; 6 Wolfgang Dremmler; 7 Pierre Littbarski=86; 3 Paul Breitner=88; 9 Horst Hrubesch=85; 11 Karl-Heinz Rummenigge=92; 8 Klaus Fischer=87
+France | nation | 2452b0 f4f5f0 f4f5f0 c8202c | base 84 | star Michel Platini
+22 Jean-Luc Ettori=81; 2 Manuel Amoros=87; 4 Maxime Bossis=87; 8 Marius Trésor=87; 5 Gérard Janvion=83; 6 Christian Lopez; 12 Alain Giresse=90; 14 Jean Tigana=89; 18 Dominique Rocheteau=86; 10 Michel Platini=94; 19 Didier Six=84
+* +17 Littbarski; -26 Platini (pen); -92 Trésor; -98 Giresse
+: France lead by two goals in extra time. Your captain has only just come on with a bad leg.
+: Rummenigge and Fischer made it 3–3. It became the first World Cup match decided on penalties, and West Germany won.
+> win | star 1 | nopens
+< win | clean | nopens
+
+= handofgod | Eleven touches | World Cup | 1986 World Cup quarter-final | 1986-06-22 | Estadio Azteca | 50 | 0-0 | cup
+Argentina | nation | 22448f f4f5f0 101218 22448f | base 83 | star Diego Maradona
+18 Nery Pumpido=84; 9 José Luis Cuciuffo; 16 Julio Olarticoechea; 19 Oscar Ruggeri=87; 5 José Luis Brown=83; 2 Sergio Batista=84; 14 Ricardo Giusti; 12 Héctor Enrique=83; 11 Jorge Valdano=88; 10 Diego Maradona=98; 7 Jorge Burruchaga=87
+England | nation | f5f5f0 1a2c5e f5f5f0 f5f5f0 | base 83 | star Gary Lineker
+1 Peter Shilton=90; 2 Gary Stevens=84; 3 Kenny Sansom=86; 6 Terry Butcher=86; 14 Terry Fenwick; 16 Peter Reid=84; 17 Trevor Steven=84; 4 Glenn Hoddle=88; 10 Gary Lineker=90; 20 Peter Beardsley=87; 18 Steve Hodge=83
+: Noon in Mexico City, more than a hundred thousand people, and nothing has happened yet. Your captain has started to run at people.
+: Maradona scored twice in four minutes, first with his hand, then past half the England team. Argentina won 2–1.
+> win | star 2 | dribbles 4
+< win | star 1 | clean
+
+= azteca86 | Eight minutes left | World Cup | 1986 World Cup final | 1986-06-29 | Estadio Azteca | 82 | 2-2 | cup
+Argentina | nation | 7cc4ee f4f5f0 101218 f4f5f0 rails | base 84 | star Diego Maradona
+18 Nery Pumpido=84; 9 José Luis Cuciuffo; 16 Julio Olarticoechea; 19 Oscar Ruggeri=87; 5 José Luis Brown=84; 2 Sergio Batista=84; 14 Ricardo Giusti; 12 Héctor Enrique=84; 11 Jorge Valdano=88; 10 Diego Maradona=98; 7 Jorge Burruchaga=88
+West Germany | nation Germany | 2c8a57 f4f5f0 f4f5f0 2c8a57 | base 84 | star Karl-Heinz Rummenigge
+1 Harald Schumacher=88; 14 Thomas Berthold=85; 2 Hans-Peter Briegel=87; 4 Karlheinz Förster=88; 17 Ditmar Jakobs; 6 Norbert Eder; 9 Rudi Völler=89; 8 Lothar Matthäus=91; 20 Dieter Hoeneß=84; 11 Karl-Heinz Rummenigge=90; 3 Andreas Brehme=89
+* +23 Brown; +56 Valdano; -74 Rummenigge; -81 Völler
+: You were two goals up. Two corners later it is 2–2, and everybody in white shirts believes in extra time.
+: Three minutes after the equaliser Maradona found Burruchaga with one touch, and Argentina won 3–2.
+> win | nopens | assist 1
+< win | nopens | star 1
+
+= cameroon90 | Ten Lions | World Cup | 1990 World Cup, opening match | 1990-06-08 | San Siro | 62 | 0-0 | league
+Cameroon | nation | 1c7f45 e8c22c c8202c e8c22c | base 79 | star François Omam-Biyik
+16 Thomas N'Kono=87; 14 Stephen Tataw=80; 5 Bertin Ebwellé; 6 Emmanuel Kundé=81; 17 Victor N'Dip; 4 Benjamin Massing; 10 Louis-Paul M'Fédé; 8 Émile Mbouh; 7 François Omam-Biyik=85; 20 Cyrille Makanaky=82; 2 André Kana-Biyik!
+Argentina | nation | 7cc4ee f4f5f0 101218 f4f5f0 rails | base 84 | star Diego Maradona
+1 Nery Pumpido=84; 13 Néstor Lorenzo; 17 Roberto Néstor Sensini=86; 20 Juan Simón; 11 Néstor Fabbri; 2 Sergio Batista=84; 4 José Basualdo; 7 Jorge Burruchaga=87; 3 Abel Balbo=85; 10 Diego Maradona=96; 8 Claudio Caniggia=89
+: The world champions expected an easy evening. You have just gone down to ten men, and still you do not sit back.
+: Omam-Biyik headed the winner in the 67th minute. Cameroon finished with nine men and won 1–0.
+> win | clean | header
+< win | clean | star 1
+
+= foxboro94 | The divine ponytail | World Cup | 1994 World Cup, round of 16 | 1994-07-05 | Foxboro Stadium | 76 | 0-1 | cup
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 85 | star Roberto Baggio
+12 Luca Marchegiani=84; 8 Roberto Mussi; 3 Antonio Benarrivo=85; 4 Alessandro Costacurta=88; 5 Paolo Maldini=94; 11 Demetrio Albertini=87; 16 Roberto Donadoni=87; 13 Dino Baggio=86; 19 Daniele Massaro=85; 10 Roberto Baggio=94; 21 Gianfranco Zola!
+Nigeria | nation | 168a4a f4f5f0 168a4a 168a4a | base 83 | star Jay-Jay Okocha
+1 Peter Rufai=83; 2 Augustine Eguavoen; 19 Michael Emenalo; 5 Uche Okechukwu; 6 Chidi Nwanu; 15 Sunday Oliseh=86; 7 Finidi George=87; 21 Mutiu Adepoju=82; 9 Rashidi Yekini=87; 10 Jay-Jay Okocha=89; 8 Thompson Oliha
+* -25 Amunike
+: Zola had only just come on and is already walking off again. Ten men, a goal down, and the heat of Boston.
+: Roberto Baggio equalised in the 88th minute and scored the winner from the spot in extra time.
+> win | star 2 | level 90
+< win | clean | star 1
+
+= bergkamp98 | One touch, two touches, three | World Cup | 1998 World Cup quarter-final | 1998-07-04 | Stade Vélodrome | 87 | 1-1 | cup
+Netherlands | nation | f36c21 f4f5f0 f4f5f0 f36c21 | base 87 | star Dennis Bergkamp
+1 Edwin van der Sar=90; 2 Michael Reiziger=85; 11 Phillip Cocu=88; 3 Jaap Stam=91; 4 Frank de Boer=91; 6 Wim Jonk=85; 14 Marc Overmars=90; 16 Edgar Davids=91; 9 Patrick Kluivert=90; 8 Dennis Bergkamp=94; 5 Arthur Numan!
+Argentina | nation | 1c2c5c f4f5f0 101218 1c2c5c | base 86 | star Gabriel Batistuta
+1 Carlos Roa=86; 22 Javier Zanetti=90; 3 José Chamot; 2 Roberto Ayala=89; 6 Roberto Néstor Sensini=87; 8 Diego Simeone=88; 4 Mauricio Pineda; 11 Juan Sebastián Verón=91; 9 Gabriel Batistuta=93; 7 Claudio López=87; 10 Ariel Ortega!
+* +12 Kluivert; -17 López
+: Both teams are down to ten. Three minutes are left, and Frank de Boer looks up with the ball at his feet.
+: A pass over sixty metres, three touches, and Bergkamp had won it 2–1 in the 90th minute.
+> win | nopens | star 1
+< win | nopens | star 1
+
+= france98 | Zinedine's evening | World Cup | 1998 World Cup final | 1998-07-12 | Stade de France | 0 | 0-0 | cup
+France | nation | 23408e f4f5f0 f4f5f0 c8202c | base 87 | star Zinedine Zidane
+16 Fabien Barthez=89; 15 Lilian Thuram=92; 3 Bixente Lizarazu=90; 8 Marcel Desailly=93; 18 Frank Leboeuf=85; 7 Didier Deschamps=89; 19 Christian Karembeu=85; 17 Emmanuel Petit=89; 9 Stéphane Guivarc'h=80; 10 Zinedine Zidane=96; 6 Youri Djorkaeff=89
+Brazil | nation | f7d42b 1b7a3c 2456b8 f4f5f0 | base 87 | star Ronaldo
+1 Cláudio Taffarel=88; 2 Cafu=92; 6 Roberto Carlos=93; 3 Aldair=88; 4 Júnior Baiano=84; 5 César Sampaio=86; 18 Leonardo=88; 8 Dunga=88; 9 Ronaldo=96; 20 Bebeto=88; 10 Rivaldo=93
+: The hosts have never won it, and the holders have the best striker in the world. For an hour before the match nobody knew whether he would play.
+: Zidane headed in two corners before half-time, Petit added a third. France won 3–0.
+> win | star 2 | clean
+< win | star 1 | margin 2
+
+= dakar02 | The champions fall in Seoul | World Cup | 2002 World Cup, opening match | 2002-05-31 | Seoul World Cup Stadium | 0 | 0-0 | league
+Senegal | nation | f4f5f0 168a4a f4f5f0 f4f5f0 | base 80 | star El Hadji Diouf
+1 Tony Sylva=80; 17 Ferdinand Coly=81; 2 Omar Daf; 4 Pape Malick Diop; 13 Lamine Diatta; 6 Aliou Cissé=80; 14 Moussa N'Diaye; 15 Salif Diao=82; 11 El Hadji Diouf=87; 19 Papa Bouba Diop=84; 10 Khalilou Fadiga=85
+France | nation | 23408e f4f5f0 f4f5f0 c8202c | base 88 | star Thierry Henry
+16 Fabien Barthez=89; 15 Lilian Thuram=91; 3 Bixente Lizarazu=88; 8 Marcel Desailly=90; 18 Frank Leboeuf=83; 17 Emmanuel Petit=87; 11 Sylvain Wiltord=86; 4 Patrick Vieira=94; 20 David Trezeguet=91; 6 Youri Djorkaeff=87; 12 Thierry Henry=94
+: Your first match ever at a World Cup, and the opponents are world and European champions.
+: Papa Bouba Diop scored after half an hour. Senegal won 1–0 and reached the quarter-final. France went home without a goal.
+> win | clean | early 45
+< win | margin 3 | star 2
+
+= daejeon02 | Red sea in Daejeon | World Cup | 2002 World Cup, round of 16 | 2002-06-18 | Daejeon World Cup Stadium | 80 | 0-1 | cup
+South Korea | nation | d8213b f4f5f0 1f3f8c d8213b | base 80 | star Ahn Jung-hwan
+1 Lee Woon-jae=83; 22 Song Chong-gug=82; 10 Lee Young-pyo=84; 20 Hong Myung-bo=86; 4 Choi Jin-cheul; 6 Yoo Sang-chul=82; 21 Park Ji-sung=85; 14 Lee Chun-soo=81; 18 Hwang Sun-hong=81; 19 Ahn Jung-hwan=84; 9 Seol Ki-hyeon=82
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 87 | star Francesco Totti
+1 Gianluigi Buffon=94; 2 Christian Panucci=86; 4 Francesco Coco=84; 3 Paolo Maldini=93; 15 Mark Iuliano=85; 8 Gennaro Gattuso=87; 16 Angelo Di Livio=83; 17 Damiano Tommasi=85; 21 Christian Vieri=92; 10 Francesco Totti=93; 6 Cristiano Zanetti=85
+* -18 Vieri
+: Ten minutes to go. Italy lead and take off their forwards. The whole stadium is red and will not sit down.
+: Seol equalised in the 88th minute, and Ahn headed the golden goal in extra time.
+> win | level 90 | star 1
+< win | clean | nopens
+
+= yokohama02 | The other Ronaldo | World Cup | 2002 World Cup final | 2002-06-30 | International Stadium Yokohama | 58 | 0-0 | cup
+Brazil | nation | f7d42b 1b7a3c 2456b8 f4f5f0 | base 87 | star Ronaldo
+1 Marcos=87; 2 Cafu=92; 6 Roberto Carlos=94; 3 Lúcio=90; 4 Roque Júnior=85; 5 Edmílson=86; 15 Kléberson=85; 8 Gilberto Silva=87; 9 Ronaldo=95; 11 Ronaldinho=93; 10 Rivaldo=94
+Germany | nation | f5f5f0 111318 111318 f5f5f0 | base 83 | star Miroslav Klose
+1 Oliver Kahn=95; 22 Torsten Frings=86; 21 Christoph Metzelder=84; 2 Thomas Linke=84; 5 Carsten Ramelow=84; 16 Jens Jeremies=85; 19 Bernd Schneider=87; 8 Dietmar Hamann=86; 11 Miroslav Klose=87; 7 Oliver Neuville=84; 17 Marco Bode=83
+: Two bad knees, two lost years, and now a final. Only one man in goal has been in the way until now.
+: Ronaldo scored in the 67th and 79th minute. Brazil won 2–0 and were champions for the fifth time.
+> win | star 2 | clean
+< win | clean | star 1
+
+= dortmund06 | A minute before penalties | World Cup | 2006 World Cup semi-final | 2006-07-04 | Westfalenstadion | 105 | 0-0 | cup
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 88 | star Alessandro Del Piero
+1 Gianluigi Buffon=95; 19 Gianluca Zambrotta=91; 3 Fabio Grosso=87; 5 Fabio Cannavaro=95; 23 Marco Materazzi=87; 8 Gennaro Gattuso=90; 15 Vincenzo Iaquinta=85; 21 Andrea Pirlo=93; 11 Alberto Gilardino=87; 7 Alessandro Del Piero=91; 10 Francesco Totti=92
+Germany | nation | f5f5f0 111318 111318 f5f5f0 | base 85 | star Lukas Podolski
+1 Jens Lehmann=89; 3 Arne Friedrich=84; 16 Philipp Lahm=90; 17 Per Mertesacker=86; 21 Christoph Metzelder=84; 5 Sebastian Kehl=83; 22 David Odonkor=80; 13 Michael Ballack=92; 11 Miroslav Klose=90; 7 Bastian Schweinsteiger=87; 20 Lukas Podolski=87
+: Germany have never lost in this stadium, and never on penalties at a World Cup. Fifteen minutes to stop it from getting that far.
+: Grosso scored in the 119th minute and Del Piero in the 121st. Italy went on to win the cup.
+> win | nopens | margin 2
+< win | nopens | clean
+
+= soccercity10 | The first star | World Cup | 2010 World Cup final | 2010-07-11 | Soccer City | 109 | 0-0 | cup
+Spain | nation | 1b2850 d8b24a 1b2850 1b2850 | base 89 | star Andrés Iniesta
+1 Iker Casillas=94; 15 Sergio Ramos=91; 11 Joan Capdevila=86; 3 Gerard Piqué=91; 5 Carles Puyol=92; 16 Sergio Busquets=90; 22 Jesús Navas=86; 8 Xavi=95; 9 Fernando Torres=89; 6 Andrés Iniesta=95; 10 Cesc Fàbregas=90
+Netherlands | nation | f36c21 101218 f4f5f0 f36c21 | base 86 | star Arjen Robben
+1 Maarten Stekelenburg=87; 2 Gregory van der Wiel=83; 15 Edson Braafheid=79; 4 Joris Mathijsen=84; 6 Mark van Bommel=88; 23 Rafael van der Vaart=88; 11 Arjen Robben=94; 10 Wesley Sneijder=93; 9 Robin van Persie=91; 17 Eljero Elia=82; 3 John Heitinga!
+: The Dutch are down to ten. Spain have passed them dizzy and still not scored. Nobody wants penalties.
+: Iniesta scored in the 116th minute. Spain were world champions for the first time.
+> win | nopens | star 1
+< win | clean | star 1
+
+= salvador14 | The flying Dutchman | World Cup | 2014 World Cup, group stage | 2014-06-13 | Arena Fonte Nova | 43 | 0-1 | league
+Netherlands | nation | 1d4ea0 f36c21 1d4ea0 1d4ea0 | base 84 | star Robin van Persie
+1 Jasper Cillessen=83; 7 Daryl Janmaat=83; 4 Bruno Martins Indi=82; 2 Ron Vlaar=83; 3 Stefan de Vrij=84; 6 Nigel de Jong=85; 11 Arjen Robben=94; 8 Jonathan de Guzmán=81; 9 Robin van Persie=91; 10 Wesley Sneijder=90; 5 Daley Blind=85
+Spain | nation | f4f5f0 b0b6c0 f4f5f0 f4f5f0 | base 89 | star Andrés Iniesta
+1 Iker Casillas=89; 22 César Azpilicueta=87; 18 Jordi Alba=88; 3 Gerard Piqué=88; 15 Sergio Ramos=91; 16 Sergio Busquets=90; 21 David Silva=91; 8 Xavi=91; 19 Diego Costa=88; 6 Andrés Iniesta=93; 14 Xabi Alonso=89
+* -27 Alonso (pen)
+: The world champions lead and pass as they always do. Somewhere behind them Daley Blind looks up.
+: Van Persie headed the equaliser from sixteen metres in full flight. The Netherlands won 5–1.
+> win | margin 4 | header
+< win | clean | margin 3
+
+= maracana14 | Fresh legs | World Cup | 2014 World Cup final | 2014-07-13 | Maracanã | 105 | 0-0 | cup
+Germany | nation | f5f5f0 d8213b f5f5f0 f5f5f0 | base 89 | star Mario Götze
+1 Manuel Neuer=95; 16 Philipp Lahm=94; 4 Benedikt Höwedes=84; 5 Mats Hummels=90; 20 Jérôme Boateng=91; 7 Bastian Schweinsteiger=91; 13 Thomas Müller=92; 18 Toni Kroos=91; 9 André Schürrle=86; 19 Mario Götze=88; 8 Mesut Özil=91
+Argentina | nation | 1c3c86 f4f5f0 1c3c86 1c3c86 | base 86 | star Lionel Messi
+1 Sergio Romero=85; 4 Pablo Zabaleta=87; 16 Marcos Rojo=83; 2 Ezequiel Garay=86; 15 Martín Demichelis=84; 14 Javier Mascherano=90; 5 Fernando Gago=82; 6 Lucas Biglia=85; 18 Rodrigo Palacio=85; 10 Lionel Messi=97; 20 Sergio Agüero=91
+: Fifteen minutes until penalties. A substitute with fresh legs waits in the middle of the box.
+: Götze took a cross on his chest in the 113th minute and volleyed it in. Germany won 1–0.
+> win | nopens | star 1
+< win | nopens | star 1
+
+= rostov18 | Two down against Japan | World Cup | 2018 World Cup, round of 16 | 2018-07-02 | Rostov Arena | 53 | 0-2 | cup
+Belgium | nation | c8202c 111318 c8202c c8202c | base 87 | star Romelu Lukaku
+1 Thibaut Courtois=92; 15 Thomas Meunier=84; 5 Jan Vertonghen=89; 2 Toby Alderweireld=90; 4 Vincent Kompany=88; 6 Axel Witsel=86; 14 Dries Mertens=89; 7 Kevin De Bruyne=94; 9 Romelu Lukaku=90; 10 Eden Hazard=94; 11 Yannick Carrasco=85
+Japan | nation | 1b2f6e f4f5f0 1b2f6e 1b2f6e | base 80 | star Takashi Inui
+1 Eiji Kawashima=79; 19 Hiroki Sakai=81; 5 Yuto Nagatomo=81; 22 Maya Yoshida=81; 3 Gen Shoji; 17 Makoto Hasebe=82; 8 Genki Haraguchi=81; 7 Gaku Shibasaki=81; 15 Yuya Osako=81; 10 Shinji Kagawa=84; 14 Takashi Inui=83
+* -48 Haraguchi; -52 Inui
+: Nobody has turned a two-goal deficit in a knockout match of a World Cup since 1970. You have a bit more than half an hour.
+: Belgium won 3–2. The last goal came from a counter-attack in the 94th minute, straight after a Japanese corner.
+> win | level 75 | nopens
+< win | clean | margin 3
+
+= lusail22 | The green shirts | World Cup | 2022 World Cup, group stage | 2022-11-22 | Lusail Stadium | 46 | 0-1 | league
+Saudi Arabia | nation | 137a48 f4f5f0 137a48 137a48 | base 74 | star Salem Al-Dawsari
+21 Mohammed Al-Owais=79; 12 Saud Abdulhamid=77; 13 Yasser Al-Shahrani=76; 17 Hassan Al-Tambakti=76; 5 Ali Al-Bulaihi=75; 8 Abdulellah Al-Malki; 9 Firas Al-Buraikan=76; 23 Mohamed Kanno=76; 11 Saleh Al-Shehri=76; 18 Nawaf Al-Abed; 10 Salem Al-Dawsari=81
+Argentina | nation | 8ccaf0 f4f5f0 f4f5f0 f4f5f0 rails | base 85 | star Lionel Messi
+23 Emiliano Martínez=88; 26 Nahuel Molina=84; 3 Nicolás Tagliafico=84; 13 Cristian Romero=88; 19 Nicolás Otamendi=84; 5 Leandro Paredes=84; 11 Ángel Di María=87; 7 Rodrigo De Paul=86; 22 Lautaro Martínez=88; 10 Lionel Messi=93; 17 Papu Gómez=83
+* -10 Messi (pen)
+: Argentina have not lost for 36 matches and have put the ball in your net four times. Three of them were offside.
+: Al-Shehri and Al-Dawsari scored within five minutes of the restart. Saudi Arabia won 2–1.
+> win | star 1 | level 55
+< win | clean | star 1
+
+= doha22 | The gate of Africa | World Cup | 2022 World Cup quarter-final | 2022-12-10 | Al Thumama Stadium | 42 | 1-0 | cup
+Morocco | nation | b81c30 13703f b81c30 b81c30 | base 82 | star Youssef En-Nesyri
+1 Yassine Bounou=88; 2 Achraf Hakimi=89; 25 Yahia Attiyat Allah=78; 6 Romain Saïss=83; 18 Jawad El Yamiq=78; 4 Sofyan Amrabat=86; 7 Hakim Ziyech=85; 8 Azzedine Ounahi=82; 19 Youssef En-Nesyri=83; 15 Selim Amallah=79; 17 Sofiane Boufal=82
+Portugal | nation | f4f5f0 b81c30 f4f5f0 f4f5f0 | base 87 | star Bruno Fernandes
+22 Diogo Costa=86; 2 Diogo Dalot=83; 5 Raphaël Guerreiro=84; 3 Pepe=86; 4 Rúben Dias=90; 18 Rúben Neves=86; 10 Bernardo Silva=90; 25 Otávio=84; 26 Gonçalo Ramos=84; 8 Bruno Fernandes=89; 11 João Félix=86
+* +42 En-Nesyri
+: En-Nesyri has just jumped higher than a goalkeeper with his arms up. No African team has ever reached a semi-final. Fifty minutes to defend.
+: Morocco held out, with ten men at the end, and won 1–0.
+> win | clean | margin 2
+< win | nopens | star 1
+
+= final22 | Ninety-seven seconds | World Cup | 2022 World Cup final | 2022-12-18 | Lusail Stadium | 78 | 0-2 | cup
+France | nation | 1c2c5c f4f5f0 f4f5f0 c8202c | base 85 | star Kylian Mbappé
+1 Hugo Lloris=87; 5 Jules Koundé=86; 25 Eduardo Camavinga=84; 4 Raphaël Varane=87; 18 Dayot Upamecano=84; 8 Aurélien Tchouaméni=85; 20 Kingsley Coman=86; 14 Adrien Rabiot=85; 10 Kylian Mbappé=95; 12 Randal Kolo Muani=82; 26 Marcus Thuram=83
+Argentina | nation | 8ccaf0 f4f5f0 f4f5f0 f4f5f0 rails | base 86 | star Lionel Messi
+23 Emiliano Martínez=89; 26 Nahuel Molina=84; 3 Nicolás Tagliafico=84; 13 Cristian Romero=88; 19 Nicolás Otamendi=86; 24 Enzo Fernández=86; 8 Marcos Acuña=85; 7 Rodrigo De Paul=87; 9 Julián Álvarez=87; 10 Lionel Messi=96; 20 Alexis Mac Allister=86
+* -23 Messi (pen); -36 Di María
+: Argentina have been better for 78 minutes. You have not had a single good chance. One of you is the fastest player in the world.
+: Mbappé scored twice in 97 seconds and a third in extra time. It ended 3–3, and Argentina won on penalties.
+> win | star 3 | level 85
+< win | clean | star 1
+
+= vanbasten88 | From an impossible angle | Europe | 1988 European Championship final | 1988-06-25 | Olympiastadion, Munich | 46 | 1-0 | cup
+Netherlands | nation | f36c21 f4f5f0 f4f5f0 f36c21 | base 86 | star Marco van Basten
+1 Hans van Breukelen=87; 6 Berry van Aerle; 2 Adri van Tiggelen=85; 17 Frank Rijkaard=92; 4 Ronald Koeman=91; 20 Jan Wouters=87; 7 Gerald Vanenburg=86; 13 Erwin Koeman=84; 12 Marco van Basten=94; 10 Ruud Gullit=94; 8 Arnold Mühren=86
+Soviet Union | nation Russia | f4f5f0 c8202c f4f5f0 f4f5f0 | base 85 | star Oleh Protasov
+1 Rinat Dasayev=91; 6 Vasiliy Rats=86; 5 Anatoliy Demyanenko=86; 3 Vagiz Khidiyatullin=85; 7 Sergei Aleinikov=85; 8 Hennadiy Lytovchenko=85; 9 Aleksandr Zavarov=87; 15 Oleksiy Mykhaylychenko=88; 11 Ihor Belanov=88; 10 Oleh Protasov=87; 18 Sergey Gotsmanov=83
+* +33 Gullit
+: Gullit has headed you in front. The Soviet Union beat you in the first match of this tournament.
+: Van Basten volleyed a high cross into the far corner from almost no angle. The Netherlands won 2–0, their first title.
+> win | star 1 | clean
+< win | star 1 | level 65
+
+= denmark92 | Straight from the beach | Europe | 1992 European Championship final | 1992-06-26 | Ullevi, Gothenburg | 0 | 0-0 | cup
+Denmark | nation | c8202c f4f5f0 f4f5f0 c8202c | base 81 | star Brian Laudrup
+1 Peter Schmeichel=92; 2 John Sivebæk; 6 Kim Christofte=81; 3 Kent Nielsen; 4 Lars Olsen=83; 12 Torben Piechnik; 11 Brian Laudrup=90; 7 John Jensen=82; 9 Flemming Povlsen=84; 18 Kim Vilfort=83; 13 Henrik Larsen=84
+Germany | nation | f5f5f0 111318 111318 f5f5f0 | base 87 | star Jürgen Klinsmann
+1 Bodo Illgner=87; 2 Stefan Reuter=86; 3 Andreas Brehme=90; 4 Jürgen Kohler=91; 14 Thomas Helmer=88; 6 Guido Buchwald=88; 8 Thomas Häßler=90; 17 Stefan Effenberg=88; 18 Jürgen Klinsmann=92; 11 Karl-Heinz Riedle=88; 16 Matthias Sammer=89
+: You had not even qualified. Shortly before the start Yugoslavia were excluded and Denmark were called. Now it is the final, against the world champions.
+: John Jensen, who almost never scored, hit the first from the edge of the box. Vilfort added the second. Denmark won 2–0.
+> win | clean | long 17
+< win | clean | margin 3
+
+= rotterdam00 | Seconds from the cup | Europe | 2000 European Championship final | 2000-07-02 | De Kuip | 86 | 0-1 | cup
+France | nation | 23408e f4f5f0 f4f5f0 c8202c | base 89 | star David Trezeguet
+16 Fabien Barthez=90; 15 Lilian Thuram=93; 11 Robert Pires=89; 5 Laurent Blanc=91; 8 Marcel Desailly=92; 7 Didier Deschamps=88; 13 Sylvain Wiltord=86; 4 Patrick Vieira=92; 20 David Trezeguet=88; 10 Zinedine Zidane=97; 12 Thierry Henry=92
+Italy | nation | f4f5f0 2456b8 2456b8 f4f5f0 | base 87 | star Alessandro Del Piero
+12 Francesco Toldo=91; 11 Gianluca Pessotto=84; 15 Mark Iuliano=86; 5 Fabio Cannavaro=92; 13 Alessandro Nesta=94; 4 Demetrio Albertini=88; 10 Alessandro Del Piero=92; 16 Massimo Ambrosini=85; 9 Vincenzo Montella=87; 20 Francesco Totti=92; 3 Paolo Maldini=94
+* -55 Delvecchio
+: The Italian bench stands arm in arm at the touchline. Three substitutes are on. There are four minutes and whatever the referee adds.
+: Wiltord equalised in the fourth minute of added time. Trezeguet volleyed the golden goal.
+> win | level 90 | star 1
+< win | clean | nopens
+
+= greece04 | A hundred and fifty to one | Europe | 2004 European Championship final | 2004-07-04 | Estádio da Luz | 46 | 0-0 | cup
+Greece | nation | f4f5f0 2f6fc4 f4f5f0 f4f5f0 | base 80 | star Angelos Charisteas
+1 Antonis Nikopolidis=85; 2 Giourkas Seitaridis=86; 14 Takis Fyssas=81; 5 Traianos Dellas=86; 19 Michalis Kapsis=82; 6 Angelos Basinas=82; 8 Stelios Giannakopoulos=82; 7 Theo Zagorakis=86; 9 Angelos Charisteas=84; 21 Kostas Katsouranis=83; 15 Zissis Vryzas=80
+Portugal | nation | 9c1c30 13703f 13703f 9c1c30 | base 86 | star Cristiano Ronaldo
+1 Ricardo=85; 2 Paulo Ferreira=87; 14 Nuno Valente=85; 4 Jorge Andrade=87; 16 Ricardo Carvalho=91; 6 Costinha=86; 7 Luís Figo=93; 18 Maniche=88; 9 Pauleta=87; 20 Deco=92; 17 Cristiano Ronaldo=87
+: Greece had never won a match at a tournament before this summer. The hosts have the ball, and you have a plan: one corner is enough.
+: Charisteas headed in Greece's only corner in the 57th minute. Greece won 1–0.
+> win | clean | header
+< win | clean | star 1
+
+= paris16 | Without the captain | Europe | 2016 European Championship final | 2016-07-10 | Stade de France | 79 | 0-0 | cup
+Portugal | nation | 9c1c30 13703f 9c1c30 13703f | base 84 | star Éder
+1 Rui Patrício=87; 21 Cédric=82; 5 Raphaël Guerreiro=84; 3 Pepe=90; 4 José Fonte=83; 14 William Carvalho=84; 10 João Mário=84; 8 João Moutinho=86; 9 Éder=80; 17 Nani=86; 20 Ricardo Quaresma=86
+France | nation | 1c3c86 f4f5f0 1c3c86 c8202c | base 86 | star Antoine Griezmann
+1 Hugo Lloris=90; 19 Bacary Sagna=85; 3 Patrice Evra=85; 21 Laurent Koscielny=87; 22 Samuel Umtiti=85; 14 Blaise Matuidi=87; 18 Moussa Sissoko=84; 15 Paul Pogba=90; 10 André-Pierre Gignac=85; 7 Antoine Griezmann=92; 20 Kingsley Coman=85
+: Your captain was carried off in tears after twenty-five minutes. A striker nobody talks about has just come on.
+: Éder scored from 25 metres in the 109th minute. Portugal won their first title 1–0.
+> win | star 1 | long 18
+< win | nopens | star 1
+
+= wembley21 | It is coming to Rome | Europe | 2020 European Championship final | 2021-07-11 | Wembley Stadium | 46 | 0-1 | cup
+Italy | nation | 2456b8 f4f5f0 f4f5f0 2456b8 | base 86 | star Federico Chiesa
+21 Gianluigi Donnarumma=91; 2 Giovanni Di Lorenzo=84; 13 Emerson=82; 19 Leonardo Bonucci=89; 3 Giorgio Chiellini=90; 8 Jorginho=89; 14 Federico Chiesa=88; 18 Nicolò Barella=88; 17 Ciro Immobile=87; 10 Lorenzo Insigne=88; 6 Marco Verratti=89
+England | nation | f5f5f0 1a2c5e 1a2c5e f5f5f0 | base 86 | star Harry Kane
+1 Jordan Pickford=86; 12 Kieran Trippier=86; 3 Luke Shaw=87; 5 John Stones=88; 6 Harry Maguire=87; 14 Kalvin Phillips=84; 2 Kyle Walker=88; 4 Declan Rice=86; 9 Harry Kane=92; 19 Mason Mount=86; 10 Raheem Sterling=90
+* -2 Shaw
+: Wembley has been singing since the second minute. Two old men in the middle of your defence have started to smile.
+: Bonucci equalised in the 67th minute, and Italy won on penalties.
+> win | level 70 | nopens
+< win | clean | star 1
+
+= berlin24 | Sixteen, then seventeen | Europe | 2024 European Championship final | 2024-07-14 | Olympiastadion, Berlin | 74 | 1-1 | cup
+Spain | nation | c8202c f2cc2a 1c2c5c 1c2c5c | base 87 | star Lamine Yamal
+23 Unai Simón=87; 2 Dani Carvajal=89; 24 Marc Cucurella=86; 3 Robin Le Normand=84; 14 Aymeric Laporte=86; 18 Martín Zubimendi=86; 19 Lamine Yamal=88; 8 Fabián Ruiz=89; 21 Mikel Oyarzabal=85; 10 Dani Olmo=89; 17 Nico Williams=88
+England | nation | f5f5f0 1a2c5e 1a2c5e f5f5f0 | base 86 | star Jude Bellingham
+1 Jordan Pickford=86; 2 Kyle Walker=86; 3 Luke Shaw=85; 5 John Stones=87; 6 Marc Guéhi=85; 4 Declan Rice=89; 7 Bukayo Saka=89; 24 Cole Palmer=87; 19 Ollie Watkins=86; 11 Phil Foden=90; 10 Jude Bellingham=92
+* +47 Williams; -73 Palmer
+: Palmer has levelled with his first shot. Your winger turned seventeen yesterday and is not in the least impressed.
+: Oyarzabal slid in the winner in the 86th minute. Spain won 2–1.
+> win | nopens | star 1
+< win | nopens | star 1
+
+= rio21 | Twenty-eight years | World | 2021 Copa América final | 2021-07-10 | Maracanã | 46 | 1-0 | cup
+Argentina | nation | 8ccaf0 f4f5f0 101a30 f4f5f0 rails | base 85 | star Lionel Messi
+23 Emiliano Martínez=88; 4 Gonzalo Montiel=82; 8 Marcos Acuña=84; 13 Cristian Romero=87; 19 Nicolás Otamendi=86; 5 Leandro Paredes=85; 11 Ángel Di María=88; 7 Rodrigo De Paul=87; 22 Lautaro Martínez=88; 10 Lionel Messi=95; 20 Giovani Lo Celso=85
+Brazil | nation | f7d42b 1b7a3c 2456b8 f4f5f0 | base 87 | star Neymar
+23 Ederson=90; 2 Danilo=85; 16 Renan Lodi=83; 4 Marquinhos=90; 3 Thiago Silva=89; 5 Casemiro=91; 7 Richarlison=85; 17 Lucas Paquetá=86; 20 Roberto Firmino=86; 10 Neymar=93; 19 Everton=82
+* +22 Di María
+: Argentina have won nothing for twenty-eight years, and your number ten has lost four finals in this shirt. Di María has lobbed the goalkeeper. Now hold on.
+: It stayed 1–0. At the whistle everybody ran to Messi.
+> win | clean | star 1
+< win | level 75 | star 1
+
+= abidjan24 | Back from the dead | World | 2023 Africa Cup of Nations final | 2024-02-11 | Alassane Ouattara Stadium | 46 | 0-1 | cup
+Côte d'Ivoire | nation | f28a1c f4f5f0 f28a1c f28a1c | base 82 | star Sébastien Haller
+1 Yahia Fofana=80; 17 Serge Aurier=83; 3 Ghislain Konan=80; 7 Odilon Kossounou=83; 21 Evan Ndicka=84; 4 Jean Michaël Seri=82; 15 Max Gradel=80; 8 Franck Kessié=85; 22 Sébastien Haller=83; 6 Seko Fofana=84; 24 Simon Adingra=83
+Nigeria | nation | 168a4a f4f5f0 168a4a 168a4a | base 82 | star Victor Osimhen
+23 Stanley Nwabali=81; 2 Ola Aina=83; 3 Zaidu Sanusi=81; 5 William Troost-Ekong=82; 21 Calvin Bassey=82; 8 Frank Onyeka=81; 11 Samuel Chukwueze=84; 17 Alex Iwobi=84; 9 Victor Osimhen=89; 18 Ademola Lookman=86; 6 Semi Ajayi=80
+* -38 Troost-Ekong
+: The hosts lost 4–0 in the group, changed their coach in the middle of the tournament and are still here.
+: Kessié equalised, and Haller turned in the winner nine minutes before the end. Côte d'Ivoire won 2–1.
+> win | level 65 | star 1
+< win | clean | star 1
+
+= glasgow60 | Seven in Glasgow | Clubs | 1960 European Cup final | 1960-05-18 | Hampden Park | 18 | 0-1 | cup
+Real Madrid | es.real-madrid-cf Spain | f7f8fa c9ccd6 f7f8fa f7f8fa | base 85 | star Alfredo Di Stéfano
+1 Rogelio Domínguez~Argentina=85; 2 Marquitos; 3 Pachín; 5 José Santamaría~Uruguay=90; 6 José María Zárraga=85; 4 José María Vidal; 7 Canário~Brazil=84; 8 Luis del Sol=88; 9 Alfredo Di Stéfano~Argentina=97; 10 Ferenc Puskás~Hungary=95; 11 Francisco Gento=93
+Eintracht Frankfurt | de.eintracht-frankfurt Germany | c8202c 111318 111318 111318 | base 78 | star Alfred Pfaff
+1 Egon Loy=82; 2 Friedel Lutz=81; 3 Hermann Höfer; 5 Hans-Walter Eigenbrodt; 6 Dieter Stinka; 4 Hans Weilbächer; 7 Richard Kress=82; 8 Dieter Lindner=80; 9 Erwin Stein=82; 10 Alfred Pfaff=84; 11 Erich Meier
+* -18 Kress
+: The Germans have scored first and hit the bar. Real Madrid have won this cup every single time it has been played.
+: Real Madrid won 7–3. Di Stéfano scored three and Puskás four, in front of 127,000 people.
+> win | score 5 | star 3
+< win | star 1 | clean
+
+= lisbon67 | Born within thirty miles | Clubs | 1967 European Cup final | 1967-05-25 | Estádio Nacional, Lisbon | 46 | 0-1 | cup
+Celtic | sco.celtic-fc Scotland | f4f5f0 1a8a4a f4f5f0 f4f5f0 hooped | base 82 | star Jimmy Johnstone
+1 Ronnie Simpson=84; 2 Jim Craig; 3 Tommy Gemmell=86; 5 Billy McNeill=88; 6 John Clark; 4 Bobby Murdoch=88; 7 Jimmy Johnstone=91; 8 Willie Wallace=84; 9 Stevie Chalmers=84; 10 Bertie Auld=86; 11 Bobby Lennox=87
+Inter Milan | it.fc-internazionale-milano Italy | 1f4fae 111318 111318 111318 rails | base 86 | star Sandro Mazzola
+1 Giuliano Sarti=87; 2 Tarcisio Burgnich=89; 3 Giacinto Facchetti=93; 5 Aristide Guarneri=87; 6 Armando Picchi=88; 4 Gianfranco Bedin=85; 7 Angelo Domenghini=86; 8 Mauro Bicicli=81; 9 Renato Cappellini=82; 10 Sandro Mazzola=91; 11 Mario Corso=88
+* -7 Mazzola (pen)
+: Inter scored from the spot and have locked the door, as they always do. All eleven of you grew up within thirty miles of Celtic Park.
+: Gemmell and Chalmers scored, and Celtic were the first British team to win the cup.
+> win | long 18 | level 65
+< win | clean | margin 2
+
+= anfield89 | It is up for grabs now | Clubs | English First Division, last match | 1989-05-26 | Anfield | 76 | 1-0 | margin
+Arsenal | en.arsenal-fc England | f2cc2a 1c2c5c 1c2c5c f2cc2a | base 84 | star Michael Thomas
+1 John Lukic=85; 2 Lee Dixon=85; 3 Nigel Winterburn=84; 5 David O'Leary~Ireland=85; 6 Tony Adams=89; 8 Kevin Richardson=83; 7 David Rocastle=87; 4 Michael Thomas=85; 9 Alan Smith=87; 10 Perry Groves=80; 11 Martin Hayes=80
+Liverpool | en.liverpool-fc England | c8202c f4f5f0 c8202c c8202c | base 87 | star John Barnes
+1 Bruce Grobbelaar~Zimbabwe=86; 4 Steve Nicol~Scotland=88; 3 Steve Staunton~Ireland=83; 6 Alan Hansen~Scotland=90; 2 Gary Ablett=82; 5 Ronnie Whelan~Ireland=88; 9 Ray Houghton~Ireland=87; 11 Steve McMahon=88; 8 John Aldridge~Ireland=89; 7 Peter Beardsley=90; 10 John Barnes=92
+* +52 Smith
+: The last match of the season, first against second. You must win at Anfield by two goals. You have one.
+: Michael Thomas ran through in the 91st minute. Arsenal won 2–0 and were champions on goals scored.
+> margin 2 | star 1 | clean
+< margin -1 | clean | star 1
+
+= campnou99 | The treble | Clubs | 1999 Champions League final | 1999-05-26 | Camp Nou | 81 | 0-1 | cup
+Manchester United | en.manchester-united-fc England | c8202c f4f5f0 f4f5f0 111318 | base 87 | star Ole Gunnar Solskjær
+1 Peter Schmeichel~Denmark=93; 2 Gary Neville=88; 3 Denis Irwin~Ireland=88; 6 Jaap Stam~Netherlands=92; 5 Ronny Johnsen~Norway=86; 8 Nicky Butt=86; 7 David Beckham=92; 11 Ryan Giggs~Wales=92; 20 Ole Gunnar Solskjær~Norway=87; 10 Teddy Sheringham=88; 19 Dwight Yorke~Trinidad and Tobago=90
+Bayern Munich | de.fc-bayern-munchen Germany | 8f97a3 7a1530 8f97a3 8f97a3 | base 87 | star Mehmet Scholl
+1 Oliver Kahn=94; 2 Markus Babbel=88; 18 Michael Tarnat=84; 25 Thomas Linke=86; 4 Samuel Kuffour~Ghana=88; 16 Jens Jeremies=88; 14 Mario Basler=87; 17 Thorsten Fink=84; 19 Carsten Jancker=86; 7 Mehmet Scholl=90; 11 Stefan Effenberg=92
+* -6 Basler
+: Bayern have led since the sixth minute and have hit the post. Your league title and your cup are already won. Ten minutes and two substitutes are left for the third trophy.
+: Sheringham equalised in added time, and Solskjær won it two minutes later.
+> win | nopens | star 1
+< win | clean | margin 2
+
+= highbury04 | The Invincibles | Clubs | Premier League, last match | 2004-05-15 | Highbury | 46 | 0-1 | league
+Arsenal | en.arsenal-fc England | c8202c f4f5f0 f4f5f0 f4f5f0 | base 89 | star Thierry Henry
+1 Jens Lehmann~Germany=89; 12 Lauren~Cameroon=87; 3 Ashley Cole=91; 23 Sol Campbell=92; 28 Kolo Touré~Côte d'Ivoire=88; 19 Gilberto Silva~Brazil=89; 8 Freddie Ljungberg~Sweden=89; 4 Patrick Vieira~France=94; 10 Dennis Bergkamp~Netherlands=91; 14 Thierry Henry~France=96; 7 Robert Pires~France=92
+Leicester City | en.leicester-city-fc England | 2d55c0 f4f5f0 2d55c0 2d55c0 | base 75 | star Paul Dickov
+1 Ian Walker=78; 3 Frank Sinclair~Jamaica; 11 Jordan Stewart; 25 Matt Heath; 44 Nikos Dabizas~Greece=78; 13 Steffen Freund~Germany=77; 10 James Scowcroft; 32 Billy McKinlay~Scotland; 22 Paul Dickov~Scotland=77; 8 Lilian Nalis~France; 38 Marcus Bent=77
+* -26 Dickov
+: Thirty-seven matches without defeat, and you are losing the last one to a team that is already relegated. Forty-five minutes are left of a whole season.
+: Henry and Vieira turned the match. Arsenal finished the season with 26 wins, 12 draws and no defeat.
+> draw | win | star 1
+< win | clean | star 1
+
+= istanbul05 | Istanbul | Clubs | 2005 Champions League final | 2005-05-25 | Atatürk Olympic Stadium | 46 | 0-3 | cup
+Liverpool | en.liverpool-fc England | c8202c f2cc2a c8202c c8202c | base 84 | star Steven Gerrard
+1 Jerzy Dudek~Poland=85; 23 Jamie Carragher=88; 21 Djimi Traoré~Mali=79; 4 Sami Hyypiä~Finland=88; 16 Dietmar Hamann~Germany=86; 14 Xabi Alonso~Spain=89; 10 Luis García~Spain=86; 11 Vladimír Šmicer~Czech Republic=83; 5 Milan Baroš~Czech Republic=85; 8 Steven Gerrard=94; 6 John Arne Riise~Norway=86
+AC Milan | it.ac-milan Italy | f7f8fa c8202c f7f8fa f7f8fa | base 91 | star Andriy Shevchenko
+1 Dida~Brazil=91; 2 Cafu~Brazil=90; 3 Paolo Maldini=93; 13 Alessandro Nesta=94; 31 Jaap Stam~Netherlands=91; 21 Andrea Pirlo=93; 8 Gennaro Gattuso=90; 20 Clarence Seedorf~Netherlands=91; 7 Andriy Shevchenko~Ukraine=95; 22 Kaká~Brazil=94; 11 Hernán Crespo~Argentina=90
+* -1 Maldini; -39 Crespo; -44 Crespo
+: Three goals down at half-time against the best defence in the world. In the dressing room you can hear your own supporters singing outside.
+: Gerrard, Šmicer and Alonso scored within six minutes. Liverpool won on penalties.
+> win | level 75 | star 1
+< win | clean | margin 4
+
+= paris06 | Ten men in Paris | Clubs | 2006 Champions League final | 2006-05-17 | Stade de France | 46 | 1-0 | cup
+Arsenal | en.arsenal-fc England | f2cc2a 3a4048 3a4048 f2cc2a | base 87 | star Thierry Henry
+24 Manuel Almunia~Spain=83; 27 Emmanuel Eboué~Côte d'Ivoire=85; 3 Ashley Cole=91; 23 Sol Campbell=89; 28 Kolo Touré~Côte d'Ivoire=89; 19 Gilberto Silva~Brazil=88; 8 Freddie Ljungberg~Sweden=88; 15 Cesc Fàbregas~Spain=89; 14 Thierry Henry~France=95; 13 Aleksandr Hleb~Belarus=87; 1 Jens Lehmann!~Germany
+Barcelona | es.fc-barcelona Spain | 1f4b9c a51d3c 1f4b9c 1f4b9c rails | base 88 | star Ronaldinho
+1 Víctor Valdés=86; 23 Oleguer=83; 12 Giovanni van Bronckhorst~Netherlands=86; 5 Carles Puyol=92; 4 Rafael Márquez~Mexico=90; 17 Mark van Bommel~Netherlands=87; 8 Ludovic Giuly~France=87; 20 Deco~Portugal=92; 9 Samuel Eto'o~Cameroon=94; 24 Andrés Iniesta=89; 10 Ronaldinho~Brazil=96
+* +37 Campbell
+: Your goalkeeper was sent off after eighteen minutes, and still you lead. Barcelona have brought on another small one who can pass.
+: Eto'o and Belletti scored in the last quarter of an hour. Barcelona won 2–1.
+> win | clean | star 1
+< win | margin 2 | level 65
+
+= stamford09 | One shot on target | Clubs | 2009 Champions League semi-final | 2009-05-06 | Stamford Bridge | 80 | 0-1 | margin 0-0
+Barcelona | es.fc-barcelona Spain | f2d23a 1f3f8c 1f3f8c f2d23a | base 89 | star Andrés Iniesta
+1 Víctor Valdés=88; 20 Dani Alves~Brazil=91; 15 Seydou Keita~Mali=86; 3 Gerard Piqué=88; 24 Yaya Touré~Côte d'Ivoire=88; 28 Sergio Busquets=86; 10 Lionel Messi~Argentina=96; 6 Xavi=94; 9 Samuel Eto'o~Cameroon=92; 8 Andrés Iniesta=93; 22 Eric Abidal!~France
+Chelsea | en.chelsea-fc England | 1f4fc0 f4f5f0 1f4fc0 f4f5f0 | base 89 | star Frank Lampard
+1 Petr Čech~Czech Republic=92; 17 José Bosingwa~Portugal=86; 3 Ashley Cole=90; 26 John Terry=92; 33 Alex~Brazil=87; 5 Michael Essien~Ghana=91; 39 Nicolas Anelka~France=89; 13 Michael Ballack~Germany=90; 35 Juliano Belletti~Brazil=83; 8 Frank Lampard=92; 15 Florent Malouda~France=88
+* -9 Essien
+: The first leg ended without goals, so a single one is enough. You are down to ten men and have not had one shot on target.
+: Iniesta hit the top corner in the 93rd minute. Barcelona won the final too.
+> draw | star 1 | long 16
+< win | clean | margin 2
+
+= campnou10 | Eighty minutes of defending | Clubs | 2010 Champions League semi-final | 2010-04-28 | Camp Nou | 46 | 0-0 | margin 3-1
+Inter Milan | it.fc-internazionale-milano Italy | f7f8fa 1f4fae f7f8fa f7f8fa | base 88 | star Samuel Eto'o
+12 Júlio César~Brazil=92; 13 Maicon~Brazil=91; 4 Javier Zanetti~Argentina=91; 6 Lúcio~Brazil=91; 25 Walter Samuel~Argentina=91; 19 Esteban Cambiasso~Argentina=90; 9 Samuel Eto'o~Cameroon=91; 10 Wesley Sneijder~Netherlands=92; 22 Diego Milito~Argentina=91; 26 Cristian Chivu~Romania=86; 8 Thiago Motta!
+Barcelona | es.fc-barcelona Spain | 1f4b9c a51d3c 1f4b9c 1f4b9c rails | base 91 | star Lionel Messi
+1 Víctor Valdés=89; 2 Dani Alves~Brazil=91; 19 Maxwell~Brazil=84; 3 Gerard Piqué=91; 24 Yaya Touré~Côte d'Ivoire=88; 16 Sergio Busquets=88; 17 Pedro=88; 6 Xavi=95; 9 Zlatan Ibrahimović~Sweden=92; 10 Lionel Messi~Argentina=97; 15 Seydou Keita~Mali=86
+: You won the first leg 3–1. Then your midfielder was sent off after half an hour. A defeat by one goal is good enough. A defeat by two is not.
+: Barcelona scored once, in the 84th minute. Inter went through and won the cup.
+> margin -1 | clean | win
+< margin 2 | star 1 | clean
+
+= munich12 | At home to the wrong team | Clubs | 2012 Champions League final | 2012-05-19 | Allianz Arena | 84 | 0-1 | cup
+Chelsea | en.chelsea-fc England | 1f4fc0 f4f5f0 1f4fc0 f4f5f0 | base 86 | star Didier Drogba
+1 Petr Čech~Czech Republic=92; 17 José Bosingwa~Portugal=83; 3 Ashley Cole=90; 24 Gary Cahill=86; 4 David Luiz~Brazil=86; 12 John Obi Mikel~Nigeria=85; 9 Fernando Torres~Spain=86; 8 Frank Lampard=90; 11 Didier Drogba~Côte d'Ivoire=91; 10 Juan Mata~Spain=89; 15 Florent Malouda~France=85
+Bayern Munich | de.fc-bayern-munchen Germany | c8202c f4f5f0 c8202c c8202c | base 89 | star Arjen Robben
+1 Manuel Neuer=92; 21 Philipp Lahm=93; 26 Diego Contento=81; 17 Jérôme Boateng=87; 44 Anatoliy Tymoshchuk~Ukraine=84; 31 Bastian Schweinsteiger=92; 10 Arjen Robben~Netherlands=93; 39 Toni Kroos=89; 33 Mario Gómez=89; 25 Thomas Müller=90; 7 Franck Ribéry~France=93
+* -83 Müller
+: The final is in their stadium, and they have taken one corner after another. You have not had any. Now Müller has scored. Your first corner is coming.
+: Drogba headed in that corner in the 88th minute and took the last penalty. Chelsea won.
+> win | header | star 1
+< win | clean | margin 2
+
+= etihad12 | Ninety-three twenty | Clubs | Premier League, last match | 2012-05-13 | Etihad Stadium | 80 | 1-2 | league
+Manchester City | en.manchester-city-fc England | 7cc4ee f4f5f0 f4f5f0 7cc4ee | base 87 | star Sergio Agüero
+25 Joe Hart=88; 5 Pablo Zabaleta~Argentina=86; 22 Gaël Clichy~France=85; 4 Vincent Kompany~Belgium=91; 6 Joleon Lescott=86; 34 Nigel de Jong~Netherlands=85; 19 Samir Nasri~France=87; 21 David Silva~Spain=91; 16 Sergio Agüero~Argentina=92; 10 Edin Džeko~Bosnia and Herzegovina=87; 45 Mario Balotelli~Italy=86
+Queens Park Rangers | en.queens-park-rangers-fc England | c8202c 111318 c8202c c8202c | base 77 | star Jamie Mackie
+1 Paddy Kenny~Ireland=81; 42 Nedum Onuoha=79; 34 Taye Taiwo~Nigeria=78; 35 Anton Ferdinand=78; 3 Clint Hill=77; 4 Shaun Derry=76; 32 Shaun Wright-Phillips=80; 17 Joey Barton!; 10 Jay Bothroyd=76; 12 Jamie Mackie~Scotland=78; 13 Armand Traoré~Senegal=77
+* +39 Zabaleta; -48 Cissé; -66 Mackie
+: No title for 44 years. Your neighbours are winning, and you are losing at home to ten men who fight against relegation.
+: Džeko equalised in the 92nd minute, and Agüero won the league 3–2 with almost the last kick.
+> win | star 1 | level 88
+< draw | win | clean
+
+= lisbon14 | The tenth | Clubs | 2014 Champions League final | 2014-05-24 | Estádio da Luz | 84 | 0-1 | cup
+Real Madrid | es.real-madrid-cf Spain | f7f8fa b9bfd0 f7f8fa f7f8fa | base 89 | star Sergio Ramos
+1 Iker Casillas=89; 15 Dani Carvajal=86; 12 Marcelo~Brazil=89; 4 Sergio Ramos=93; 2 Raphaël Varane~France=87; 23 Isco=88; 11 Gareth Bale~Wales=92; 19 Luka Modrić~Croatia=92; 21 Álvaro Morata=84; 7 Cristiano Ronaldo~Portugal=97; 22 Ángel Di María~Argentina=91
+Atlético Madrid | es.club-atletico-de-madrid Spain | c8202c f4f5f0 1f3f8c c8202c rails | base 87 | star David Villa
+13 Thibaut Courtois~Belgium=91; 20 Juanfran=86; 12 Toby Alderweireld~Belgium=85; 2 Diego Godín~Uruguay=92; 23 Miranda~Brazil=90; 5 Tiago~Portugal=85; 14 Gabi=88; 6 Koke=88; 9 David Villa=88; 7 Adrián=83; 24 José Sosa~Argentina=82
+* -36 Godín
+: Twelve years of waiting for the tenth European Cup, and your neighbours are a few minutes away from their first.
+: Ramos headed the equaliser in the 93rd minute. Real Madrid won 4–1 after extra time.
+> win | header | margin 3
+< win | clean | nopens
+
+= remontada17 | Three goals in seven minutes | Clubs | 2017 Champions League, round of 16 | 2017-03-08 | Camp Nou | 82 | 3-1 | margin 0-4
+Barcelona | es.fc-barcelona Spain | 1f4b9c a51d3c 1f4b9c 1f4b9c rails | base 90 | star Neymar
+1 Marc-André ter Stegen~Germany=90; 20 Sergi Roberto=85; 23 Samuel Umtiti~France=88; 3 Gerard Piqué=91; 14 Javier Mascherano~Argentina=89; 5 Sergio Busquets=91; 10 Lionel Messi~Argentina=98; 4 Ivan Rakitić~Croatia=88; 9 Luis Suárez~Uruguay=94; 7 Arda Turan~Turkey=86; 11 Neymar~Brazil=94
+Paris Saint-Germain | fr.paris-saint-germain-fc France | f7f8fa 1c2c5c f7f8fa f7f8fa | base 87 | star Edinson Cavani
+1 Kevin Trapp~Germany=85; 12 Thomas Meunier~Belgium=84; 20 Layvin Kurzawa=83; 2 Thiago Silva~Brazil=91; 5 Marquinhos~Brazil=88; 6 Marco Verratti~Italy=90; 11 Ángel Di María~Argentina=88; 14 Blaise Matuidi=87; 9 Edinson Cavani~Uruguay=91; 25 Adrien Rabiot=86; 19 Serge Aurier~Côte d'Ivoire=84
+* +3 Suárez; +40 Kurzawa (og); +50 Messi (pen); -62 Cavani
+: You lost 4–0 in Paris. You lead 3–1, and because of the goal you let in you need three more. People have started to leave.
+: Neymar scored in the 88th and 91st minute, Sergi Roberto in the 95th. It ended 6–1, enough for the next round.
+> margin 5 | star 2 | clean
+< margin -4 | clean | score 1
+
+= anfield19 | Corner taken quickly | Clubs | 2019 Champions League semi-final | 2019-05-07 | Anfield | 46 | 1-0 | aggregate 0-3
+Liverpool | en.liverpool-fc England | c8202c f4f5f0 c8202c c8202c | base 88 | star Divock Origi
+13 Alisson Becker~Brazil=92; 66 Trent Alexander-Arnold=89; 7 James Milner=85; 4 Virgil van Dijk~Netherlands=94; 32 Joël Matip~Cameroon=87; 3 Fabinho~Brazil=89; 23 Xherdan Shaqiri~Switzerland=84; 14 Jordan Henderson=86; 27 Divock Origi~Belgium=82; 5 Georginio Wijnaldum~Netherlands=87; 10 Sadio Mané~Senegal=92
+Barcelona | es.fc-barcelona Spain | f2e23a 1f2f5c f2e23a f2e23a | base 90 | star Lionel Messi
+1 Marc-André ter Stegen~Germany=93; 20 Sergi Roberto=85; 18 Jordi Alba=90; 3 Gerard Piqué=90; 15 Clément Lenglet~France=86; 5 Sergio Busquets=90; 22 Arturo Vidal~Chile=86; 4 Ivan Rakitić~Croatia=88; 9 Luis Suárez~Uruguay=92; 10 Lionel Messi~Argentina=98; 7 Philippe Coutinho~Brazil=87
+* +7 Origi
+: You lost 3–0 in Barcelona, and two of your three famous forwards are injured. One goal is there. The next one may not fall on the wrong side.
+: Wijnaldum came on and scored twice in two minutes. A quick corner to Origi made it 4–0.
+> win | margin 4 | star 1
+< win | score 1 | clean
+
+= amsterdam19 | Lucas Moura | Clubs | 2019 Champions League semi-final | 2019-05-08 | Johan Cruijff Arena | 46 | 0-2 | margin 0-1
+Tottenham Hotspur | en.tottenham-hotspur-fc England | 5fc4cf 1b2850 5fc4cf 5fc4cf | base 86 | star Lucas Moura
+1 Hugo Lloris~France=88; 2 Kieran Trippier=84; 3 Danny Rose=84; 4 Toby Alderweireld~Belgium=89; 5 Jan Vertonghen~Belgium=88; 17 Moussa Sissoko~France=86; 7 Son Heung-min~South Korea=91; 23 Christian Eriksen~Denmark=90; 27 Lucas Moura~Brazil=87; 18 Fernando Llorente~Spain=81; 20 Dele Alli=87
+Ajax | nl.afc-ajax Netherlands | f7f8fa c8202c f7f8fa f7f8fa centre | base 85 | star Hakim Ziyech
+24 André Onana~Cameroon=86; 12 Noussair Mazraoui~Morocco=84; 31 Nicolás Tagliafico~Argentina=85; 4 Matthijs de Ligt=90; 17 Daley Blind=85; 20 Lasse Schöne~Denmark=84; 22 Hakim Ziyech~Morocco=88; 21 Frenkie de Jong=90; 25 Kasper Dolberg~Denmark=82; 6 Donny van de Beek=86; 10 Dušan Tadić~Serbia=89
+* -5 de Ligt; -35 Ziyech
+: They won the first leg 1–0 and lead 2–0 here. You need three goals, away from home, without your best striker. Nobody would blame you.
+: Lucas Moura scored all three, the last of them in the 96th minute.
+> margin 1 | star 3 | clean
+< draw | clean | win
+
+= lima19 | Three minutes in Lima | World | 2019 Copa Libertadores final | 2019-11-23 | Estadio Monumental, Lima | 82 | 0-1 | cup
+Flamengo | br.cr-flamengo Brazil | b51c2c 111318 f4f5f0 b51c2c hooped | base 82 | star Gabriel Barbosa
+1 Diego Alves=84; 18 Rafinha=83; 21 Filipe Luís=85; 3 Rodrigo Caio=82; 24 Pablo Marí~Spain=81; 5 Willian Arão=80; 7 Éverton Ribeiro=85; 10 Diego=81; 9 Gabriel Barbosa=86; 14 Giorgian de Arrascaeta~Uruguay=85; 27 Bruno Henrique=86
+River Plate | ar.river-plate Argentina | f7f8fa c8202c 111318 f7f8fa sash | base 81 | star Julián Álvarez
+1 Franco Armani=84; 29 Gonzalo Montiel=81; 6 Paulo Díaz~Chile=80; 28 Lucas Martínez Quarta=82; 22 Javier Pinola=80; 24 Enzo Pérez=83; 9 Julián Álvarez=80; 15 Exequiel Palacios=83; 27 Lucas Pratto=81; 11 Nicolás de la Cruz~Uruguay=82; 7 Matías Suárez=82
+* -14 Borré
+: River have led since the fourteenth minute, and Flamengo have waited thirty-eight years for this cup. Your striker has not had a chance all night.
+: Gabriel Barbosa scored in the 89th and 92nd minute. Flamengo won 2–1.
+> win | star 2 | nopens
+< win | clean | star 1
+
+= bernabeu22 | Ninety seconds in Madrid | Clubs | 2022 Champions League semi-final | 2022-05-04 | Santiago Bernabéu | 85 | 0-1 | aggregate 3-4
+Real Madrid | es.real-madrid-cf Spain | f7f8fa 2b3a78 f7f8fa f7f8fa | base 88 | star Rodrygo
+1 Thibaut Courtois~Belgium=95; 2 Dani Carvajal=86; 23 Ferland Mendy~France=85; 3 Éder Militão~Brazil=88; 6 Nacho=84; 25 Eduardo Camavinga~France=82; 21 Rodrygo~Brazil=84; 15 Federico Valverde~Uruguay=88; 9 Karim Benzema~France=95; 11 Marco Asensio=84; 20 Vinícius Júnior~Brazil=92
+Manchester City | en.manchester-city-fc England | 7cc4ee f4f5f0 f4f5f0 7cc4ee | base 90 | star Phil Foden
+31 Ederson~Brazil=91; 27 João Cancelo~Portugal=90; 11 Oleksandr Zinchenko~Ukraine=83; 3 Rúben Dias~Portugal=91; 14 Aymeric Laporte~Spain=89; 16 Rodri~Spain=91; 20 Bernardo Silva~Portugal=91; 8 İlkay Gündoğan~Germany=89; 10 Jack Grealish=87; 47 Phil Foden=90; 25 Fernandinho~Brazil=84
+* -73 Mahrez
+: Five minutes left, and City lead by two goals over both matches. The screen says that your chance is one per cent. The people here have seen things.
+: Rodrygo scored twice within ninety seconds, Benzema decided it from the spot in extra time.
+> win | star 2 | level 90
+< win | clean | score 1

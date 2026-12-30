@@ -515,3 +515,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `world/athlete.gd` carries them for everybody, so also for `world/actor.gd`. An actor has its own head movement (`nod`) next to `head_pitch` of the footballer. Clothes marked `civil` have no tailoring.
 - A recorded frame of a replay has six rows per player: sway of the hair, reaction and wear came to hands, expression and gaze.
 - The creator has a tab for boots, the biography moved from the sixth to the seventh.
+
+## Version 0.48.0
+
+- `ui/open_match.gd` runs matches without a career. It gets one Dictionary with names, badges, line-ups, shirts, ground, clock and score, keeps it as `main.cup_fixture` with the key `open`, and calls `over` with the result and `back` to leave. The rest of the game asks for `cup_fixture.has("open")` where a career would be needed. `game.mode` is "quick" for a whole team and "player" for one player, who is always number 9 of the line-up. Their position says where they stand.
+- `career/contest.gd` holds the rules of Tournament Mode. A tournament is a Dictionary in `user://tournaments/NN.save`, written with `career/storage.gd` and a copy of the state before. Teams are keys, "n:Brazil" for countries. Squads come from `here()`, a career that is started for this purpose and never saved, and from the opening squads of `ui/selection.gd`. Matchdays use the same rows as `career/tournaments.gd`, so `Tour.table`, `Tour._league_phase` and `Tour._goals` are shared.
+- `career/classics.gd` reads `data/classics.json`, builds the players and judges the goals. `state()` gives 1, 0 or -1 for reached, open and lost, during the match and after it. Results are kept in `user://great_matches.save`. The data is written by `tools/classics/build.py` from `matches.txt` and `people.txt`. With `--worldcup` and `--reports` the tool compares every line-up with who was on the pitch in that minute.
+- `game/controls.gd` has one list of actions with standard keys, buttons and the letters used by prompts. `shown()` and `renamed()` turn a standard letter into the one that is in use. Only differences are stored, in the section `controls` of `user://options.cfg`.
+- Difficulty is `match.hardness`. It shifts the abilities of slots 11 to 21 when a match is prepared, their pace, and `rigor(i)` for shots. Drills and simulated results do not use it.
+

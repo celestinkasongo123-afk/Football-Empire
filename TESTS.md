@@ -1,3 +1,29 @@
+# Verification for 0.48.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 110 suites were run. 105 of the 108 headless ones passed at once. `pad` and `flow` expected the old arrangement of the title screen and were changed, `play_styles` ran out of time while something else was using the computer and passed the next time. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility). After that a few words in the scenarios and the drawing of stars were changed, and `classics`, `contest` and `flow` passed again.
+
+New suites:
+
+- `contest`: all eleven real formats with the strongest and the weakest team that can take part, every size and form of own tournaments, who meets whom in the groups, no early second meeting, goals against scorers, two legs seen from both sides with penalties, damaged and full files, the way back from every page. Then a cup of four that is won on the pitch from the first page to the roll of honour, a guest from a career who plays alone, and a match that is left in the middle.
+- `classics`: the facts of all 52 matches from both sides, shirts that can be told apart, every kind of goal reached, open and missed, starts in extra time, with ten men, in a second leg and at the first whistle, Istanbul to the last penalty, stars that stay, the file, and matches of one's own making.
+- `controls`: standard buttons, changing places, keys that cannot be taken, triggers, nonsense in the file, hints, the dead zone, and five levels that get harder one after the other while drills stay the same.
+
+Changed: `pad` knows the new title screen.
+
+Compared: 86 of 104 line-ups with the sources by `tools/classics/build.py`, by name, number, score and dismissals. That found nothing after the corrections except two minutes that are wrong in the source. The other 18 were read by eye.
+
+Measured with a robot that plays like a keen person, six matches per level, own goals against others: Beginner 3.3–0.7, Professional 1.0–1.5, Legend 0.7–1.8. In the scenarios the same robot turned 0–3 in Istanbul into 5–4 once in three tries.
+
+Other checks:
+
+- A robot pressed about 2,900 random buttons in the new modes and 1,300 in the settings, with and without a career. No script errors.
+- Careers of 0.47.0 were opened and played on in this version and the other way round, for a player and a manager.
+- Two matches with commentary and the ceremony after a final, without the shortcuts of the tests. That showed the error that kept the commentators from calling the lift of a trophy.
+- The finished package was started with Godot on Linux: six starts of great matches, a Champions League with a match played in it, both menu pictures and the page for the buttons are in it.
+- Rendered and looked at: all pages of both modes with several competitions, nine historic pairs of teams on the pitch, the title screen, settings, buttons and the page with the controls.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer (Ryzen 5 2600, GTX 1650).
+
 # Verification for 0.47.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. The version with the new scenes was tested on its own first: 104 suites passed headless. Then ChatGPT's changes were merged and all 107 suites were run again. 104 of the 105 headless ones passed at once. `air` counted one header on goal in twenty tries where it wants more than two. Measured over some 180 tries on both sides it was 21 percent before and 18 percent after the merge, so twenty tries were too few. It now makes sixty and passes. `kit_render` and `close_replay` need a display and passed with one on the merged version (Mesa llvmpipe, Compatibility). After that the camera for wide shots, the bus, the museum and the packing of some pictures were changed, and `film`, `film_days`, `picker` and `air` passed again.

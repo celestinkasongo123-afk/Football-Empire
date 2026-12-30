@@ -1,5 +1,18 @@
 # Sources and provenance
 
+## Great matches
+
+`data/classics.json` holds 52 real matches: line-ups of the minute in which they begin, numbers, scores, scorers before that minute and dismissals. `tools/classics/matches.txt` is the readable source, and the texts in it were written for this game. They contain no quotations. 86 of the 104 line-ups were compared by `tools/classics/build.py` with the sources, the others by eye.
+
+- World Cups: [Fjelstul World Cup Database](https://www.github.com/jfjelstul/worldcup), © 2023 Joshua C. Fjelstul, Ph.D., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode). Used: who was on the pitch, shirt numbers, goals, dismissals and stadiums of 26 matches, shortened and put into the order of this game. The World Cup part of `data/classics.json` and `tools/classics/matches.txt` is therefore available under the same licence. Two minutes of dismissals in it are typing errors (Massing 1990, Totti 2002). The scenarios use the real ones.
+- World Cups before 1970, the finals of 1960, 1967, 1988, 1992 and 2000: [RSSSF](https://www.rsssf.org/), Karel Stokkermans, John Beuker and others, who allow copying if they are named.
+- Club matches and finals of continents since 2004: public match data of [ESPN](https://www.espn.com/soccer/), read once on 30 December 2026.
+- Manchester United against Bayern 1999 and Liverpool against Arsenal 1989: [11v11.com](https://www.11v11.com/), Association of Football Statisticians. The minute of the penalty of 1967: [UEFA](https://www.uefa.com/uefachampionsleague/history/season=1966/).
+
+Not from these sources: ratings, positions, the red card of Abidal in 2009, some shirt numbers (1960, 1967, 1989, 1999 and the European Championship finals of 1988, 1992 and 2000), colours of shirts and how people look. They are estimates from general knowledge. No photograph was used.
+
+Formats and places of Tournament Mode follow the real competitions as far as the leagues and countries of the game allow. All results in it are simulated or played.
+
 ## OpenFootball snapshot
 
 Football Empire 0.6.0 ships `data/world.json` from [OpenFootball contributors, football.json revision 2545208](https://github.com/openfootball/football.json/tree/254520874b77d916d77ce64888e7889963b4efc6), dated 15 December 2026. The [CC0 1.0 dedication](https://github.com/openfootball/football.json/blob/254520874b77d916d77ce64888e7889963b4efc6/LICENSE.md) permits reuse, modification and redistribution without mandatory attribution. Club names identify teams. No official endorsement or rights to team marks are implied.

@@ -694,6 +694,8 @@ static func kit_material(kit: Dictionary, boots: int, number: String, surname: S
 	else:
 		material.set_shader_parameter("sponsor",Vector4.ZERO)
 	material.set_shader_parameter("letters",lettering(number,surname))
+	if not kit.get("chest",true): material.set_shader_parameter("chest_number",false)
+	if kit.get("bare",false): material.set_shader_parameter("maker",Vector4.ZERO)	# shirts of long ago
 	if kit.get("plain",false):
 		# Everyday clothes for supporters: no crest, maker, sponsor or number.
 		for mark in ["maker","badge","emblem","sponsor","arm_brand"]:

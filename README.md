@@ -1,4 +1,10 @@
-# Football Empire 0.47.0
+# Football Empire 0.48.0
+
+**New in 0.48.0: Tournament** — Play the World Cup with 48 countries, the European Championship, the Champions League and eight other real competitions, or make your own with 4 to 32 clubs and countries. Watch the draw, play every match you like for either side, let the rest run, and lift the cup. You can bring the player of one of your careers and control the whole team or only them. Eight tournaments can wait for you at the same time.
+
+**New in 0.48.0: Great matches** — 52 famous games from 1950 to 2024, from the minute that decided them, with the players who were on the pitch, their numbers and shirts of the time. Three down in Istanbul, ten men against Argentina, seventeen years old in a World Cup final. Every match can be played from both sides and has three goals for each. **Make your own** lets you choose the teams, the minute, the score and who has been sent off.
+
+**New in 0.48.0: Difficulty and buttons** — Settings → Matchday → Difficulty has five levels, and Professional is the game as it was. Settings → Controls → Buttons gives every action the key and the controller button you like. The hints on the pitch follow.
 
 **New in 0.47.0** — 315 new scenes and 37 new storylines, like a series about your career. Old friends, agents, team mates, family and reporters with faces and voices of their own, in 24 furnished rooms and 12 places outside. What you answer decides how it goes on. Before a match, at half-time and afterwards there are scenes too, Manager Career has its own, and every season ends with a film of your best pictures. **My story → Storyline** shows what is going on and lets you watch everything again. Settings → Career has **Story scenes** and **Match day scenes** if you want more or fewer of them.
 

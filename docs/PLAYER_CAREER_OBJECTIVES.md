@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Beside Player Career, delivered in 0.48.0
+
+The master directive names further modes. Tournament Mode and Historical Scenarios exist now, covered by tests/contest.gd and tests/classics.gd. Matches of one's own making are a first piece of the sandbox. Difficulty and buttons are covered by tests/controls.gd. Database Editor and Career Sandbox are open.
+
 ## Delivered in 0.8.4
 
 - [x] Position-specific match objectives with scaled minutes and trust rewards. Covered by tests/challenge.gd and tests/flow.gd.
@@ -45,6 +49,6 @@ Covered by tests/inbox.gd and tests/navigation.gd.
 
 ## Open objectives
 
-- [ ] Learning a second position.
+- [x] Learning a second position. Delivered in 0.42.0, covered by tests/positions.gd.
 
 - [x] Replace forced renewals with an expiry decision and a playable unsigned state. Preserve the player's ID and keep other leagues advancing between offers.

@@ -588,12 +588,12 @@ func _take_turn(dt: float) -> void:
 	var story: bool = str(next.event).begins_with("chat:")
 	if busy():
 		if closing or story or not _goes_first(next.rank): return
-		var rest_of_it := _wind_up(PATIENCE[next.rank])
+		var rest_of_it := _wind_up(PATIENCE[mini(5,next.rank)])
 		if rest_of_it > 0:
 			next.keep = maxf(next.keep,rest_of_it-next.wait+.15)
 			return
 	elif chat.size() and next.rank <= 1 and holding <= 0: return
-	elif quiet < next.data.get("room",ROOM[next.rank]) and log.size(): return
+	elif quiet < next.data.get("room",ROOM[mini(5,next.rank)]) and log.size(): return
 	waiting.erase(next)
 	if story:
 		talk(str(next.event).trim_prefix("chat:"),next.data,next.rank)

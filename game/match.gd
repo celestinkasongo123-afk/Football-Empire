@@ -135,6 +135,7 @@ var notice := 0.0
 var restart := -1
 var knockout := false
 var friendly := false	# no cards, and defenders who do not mind
+var ease := 0.0	# great matches ask for goals in a short time
 var fresh := 1.0	# how much energy the created player can have today
 var perks := {}	# abilities of the created player, each 0 to 1
 var friend := -1	# slot of the closest team mate
@@ -204,7 +205,7 @@ func prepare_player(i: int, profile: Dictionary):
 	var base := float(profile.get("rating", rating if i == STAR else 70))
 	var attrs := {}
 	for key in ["pace","passing","finishing","defending","control","stamina"]:
-		attrs[key] = clampf(float(profile.get(key,base)),1.0,99.0)
+		attrs[key] = clampf(float(profile.get(key,base))+(LEVELS[hardness][0] if i >= 11 and staffed() else 0),1.0,99.0)
 	attrs.left = profile.get("foot","Right") == "Left"
 	if i == 0 and STAR == 0 and mode == "player":
 		# The six abilities of a goalkeeper, see keeper.gd. They do not shoot with their dives.
@@ -979,7 +980,7 @@ func decide():
 		return
 	var distance := spot(i).distance_to(forward(i) * 52.5)
 	# With more time on the clock teams work for a better chance.
-	var picky := rigor()-1.0
+	var picky := rigor(i)-1.0
 	var early := 4.0 if i >= 11 and gloves.active() else 0.0	# somebody in goal wants to be busy
 	if distance < 18.5+early*.5-3.5*picky or (distance < 24.5+early-4.5*picky + mentality(i/11) * 2 + plan.shoot and hold > 1.3-early*.2+0.7*picky):
 		var keeper := (1 - i/11) * 11
@@ -1479,12 +1480,17 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 # so that a 12 minute match does not end with four times the goals of a short one.
 # The Goals setting shifts it: below zero for more goals, above for fewer.
 static var strictness := 0.0
+## Difficulty, 2 is what the abilities say. For the other side: points on every ability,
+## pace, and how much harder its shots are. A part of the last goes to your own side.
+static var hardness := 2
+const LEVELS := [[-15,.93,.60],[-7,.965,.28],[0,1.0,0.0],[4,1.015,-.12],[8,1.03,-.24]]
 var gamble := 0
 const WAITS := 7.0	# seconds a team sits off before it loses patience
 var sat := [0.0,0.0]
 
-func rigor() -> float:
-	return clampf(sqrt(duration_seconds/180.0),0.8,2.0)+strictness-(.35 if friendly else 0.0)
+func rigor(i := -1) -> float:
+	var tilt: float = 0.0 if i < 0 or not staffed() else LEVELS[hardness][2] if i >= 11 else -.6*LEVELS[hardness][2]
+	return clampf(sqrt(duration_seconds/180.0),0.8,2.0)+strictness-ease-(.35 if friendly else 0.0)+tilt
 
 # How far a goalkeeper gets to a shot. Right in front of them only the body is in
 # the way. With time to react the whole dive counts.
@@ -1540,7 +1546,7 @@ func shoot(i: int, kind := "standard", push := 0.0):
 	count_shot(i,range_m,chance,"penalty" if penalty_kick else "header" if header else "volley" if volley else "rebound" if parried < 3.0 else kind)
 	var side := randf_range(-3.4, 3.4)
 	if i == controlled:
-		var error := (0.06+range_m*0.072)*difficulty*(0.62 if style == 1 and i == STAR else 1.0)*(1.0+0.30*(rigor()-1.0))
+		var error := (0.06+range_m*0.072)*difficulty*(0.62 if style == 1 and i == STAR else 1.0)*(1.0+0.30*(rigor(i)-1.0))
 		var keeper_z := spot(11).z
 		if absf(aim.z) < 0.1:
 			side = (-2.1 if keeper_z >= 0 else 2.1) + randf_range(-error, error)
@@ -1550,7 +1556,7 @@ func shoot(i: int, kind := "standard", push := 0.0):
 		side = -signf(spot((1 - i/11) * 11).z) * randf_range(1.7, 3.7)
 	if i != controlled:
 		# The computer misses too: distance, pressure and finishing spread the shot.
-		side += randf_range(-1,1)*difficulty*(0.62+range_m*0.092)*(1.0+0.42*(rigor()-1.0))
+		side += randf_range(-1,1)*difficulty*(0.62+range_m*0.092)*(1.0+0.42*(rigor(i)-1.0))
 	if kind == "power":
 		side += randf_range(-1.15,1.15)*difficulty
 	elif kind == "low":
@@ -1794,6 +1800,7 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 	var speed := 8.4 if sprint else 6.0
 	speed += (attributes[i].pace-70)*0.031
 	speed *= 0.81 + 0.19*minf(1,energy[i]*1.8)
+	if hardness != 2 and i >= 11 and staffed(): speed *= LEVELS[hardness][1]
 	if minute > 50: speed *= 1.0-(1.0-changes.legs(i))*.5	# heavy legs towards the end
 	if cautious:
 		speed *= 0.58

@@ -9,7 +9,7 @@ BADGES = ["*.svg", "flags/*.png"]
 DATA = ["backdrop_soft", "turf", "leaves", "cloth", "prints", "crowd", "boards", "athlete/kit", "athlete/head_masks", "athlete/head_detail", "athlete/head_fields", "athlete/head_ink", "athlete/arm_ink", "athlete/groom"]
 COLOUR = ["ground/turf_photo", "ground/earth"]
 # Large sheets of small drawings. Block formats blur their lettering and take twice the room in the download.
-SHEETS = {"club_marks": 0.74, "menu_*": 0.93, "sponsors_*": 0.82, "sets/tile_*": 0.8, "sets/props": 0.74,
+SHEETS = {"club_marks": 0.74, "menu_cup": 0.76, "menu_great": 0.76, "menu_practice": 0.93, "sponsors_*": 0.82, "sets/tile_*": 0.8, "sets/props": 0.74,
           "athlete/head_light": 0.88, "athlete/head_mature": 0.88, "athlete/head_olive": 0.88, "athlete/head_dark": 0.88, "athlete/head_deep": 0.88, "athlete/limbs_*": 0.88, "ground/building": 0.85}
 # Large pictures of which only one is in memory at a time. Small on disk, full quality there.
 # The turf relief is lossy at the source already, a second careful pass costs nothing visible.

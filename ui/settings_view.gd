@@ -4,7 +4,8 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail","player_detail"]],
-	["MATCHDAY",["length","scoring","replays","walkout","ends","hands","venue","weather","zoom","rumble"]],
+	["MATCHDAY",["difficulty","length","scoring","replays","walkout","ends","hands","venue","weather"]],
+	["CONTROLS",["buttons","deadzone","rumble","zoom"]],
 	["CAREER",["growth","injuries","scenes","matchscenes","interviews"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
@@ -23,11 +24,14 @@ const HELP = {
 	"player_detail":["Player detail","Medium and High use detailed faces for close shots. Low keeps the lighter match model. Hair density updates next match."],
 	"length":["Match length","Real minutes for a full 90-minute match."],
 	"replays":["Replays","Shows goals, big saves and near misses again. Press Pass to skip one."],
+	"difficulty":["Difficulty","How good the other team is in the matches you play. Professional takes the abilities of its players as they are. Career results you do not play yourself stay the same."],
 	"scoring":["Goals","How easily goals are scored in the matches you play, by both teams."],
 	"growth":["Player growth","How fast your player improves through matches and training in Player Career."],
 	"injuries":["Injuries","How often players get hurt in career matches. Bookings and bans always count."],
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],
 	"weather":["Conditions","Time of day and weather for the next match."],
+	"buttons":["Buttons","Give every action the key and the controller button you like. The hints on the pitch follow."],
+	"deadzone":["Stick dead zone","How far the left stick moves before your player runs. Raise it if they move by themselves."],
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],
 	"rumble":["Vibration","A controller shakes with tackles, fouls and shots."],
 	"interviews":["Interviews","A reporter waits after some of your matches in Player Career. Big moments leaves only debuts, hat-tricks, derbies, finals and the like. Off also keeps the newspapers of the next morning away."],

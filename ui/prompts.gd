@@ -3,6 +3,7 @@ extends Control
 ## device was used last.
 
 const Style = preload("res://ui/style.gd")
+const Controls = preload("res://game/controls.gd")
 const KEYS = {"A":"ENTER","B":"ESC","LB":"Q","RB":"E","DPAD":"ARROWS","START":"ESC","VIEW":"C","X":"L","Y":"SPACE"}
 static var pad := false
 ## Other names for the keys, for prompts of the match instead of the menus.
@@ -50,6 +51,11 @@ static func watch(event: InputEvent, tree: SceneTree):
 		pad = now
 		tree.call_group("prompts","queue_redraw")
 
+## Prompts of a match follow the buttons that were chosen, those of the menus do not change.
+func word(key: String) -> String:
+	if key=="VIEW" or not names.is_empty(): return Controls.shown(key,pad)
+	return key if pad else KEYS.get(key,key)
+
 func _draw():
 	var x = 0.0
 	var h = 34.0
@@ -61,7 +67,7 @@ func _draw():
 		var start = x
 		var back = item[0] in ["B","START"]
 		for key in item[0].split("+"):
-			x += Style.glyph(self,key if pad else names.get(key,KEYS.get(key,key)),Vector2(x,(size.y-h)*.5),h,not pad)+6
+			x += Style.glyph(self,word(key),Vector2(x,(size.y-h)*.5),h,not pad)+6
 		x += 6
 		x += Style.text(self,item[1],Rect2(x,0,420,size.y),26,Style.LIME if back and near else Style.WHITE)+34
 		if back: way = Rect2(start-10,0,x-start-4,size.y)

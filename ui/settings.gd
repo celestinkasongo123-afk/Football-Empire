@@ -8,16 +8,21 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,"player_detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"difficulty":5,"deadzone":4,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3
 }
 const LENGTHS = [3,6,9,12]
+const Controls = preload("res://game/controls.gd")
+const DEAD = [.1,.2,.3,.4]
+const DIFFICULTY = ["Beginner","Amateur","Professional","World class","Legend"]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","walkout","ends","hands","interviews","scenes","matchscenes","captions","stands","voice","banter","rumble"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
+var deadzone = 1
+var difficulty = 2	# 2 is what the abilities say
 var injuries = 0
 var quality = 1
 var zoom = 1.0
@@ -63,6 +68,7 @@ func restore(a):
 				set(key,0)
 		# Earlier releases used stadium detail for both the venue and hair.
 		if not config.has_section_key("game","player_detail"): player_detail = detail
+		Controls.restore(config.get_value("controls","keys",{}),config.get_value("controls","buttons",{}))
 		var kept = config.get_value("training","marks",{})
 		if kept is Dictionary: marks = kept
 		zoom = clampf(zoom,0.75,1.30) if is_finite(zoom) else 1.0
@@ -97,6 +103,10 @@ func apply(a):
 	preload("res://career/development.gd").pace = [1.3,2.1,.75][growth]
 	preload("res://game/commentary.gd").chattiness = [1.0,.4,0.0][banter]
 	preload("res://game/match.gd").strictness = [0.0,-.55,.55][scoring]
+	preload("res://game/match.gd").hardness = difficulty
+	if Controls.dead!=DEAD[deadzone]:
+		Controls.dead = DEAD[deadzone]
+		Controls.install()
 	preload("res://game/match.gd").changes_ends = ends == 0
 	preload("res://career/saga.gd").level = scenes
 	preload("res://career/scenes.gd").often = matchscenes
@@ -128,11 +138,16 @@ func keep():
 	for k in KEYS:
 		config.set_value("game",k,get(k))
 	config.set_value("training","marks",marks)
+	config.set_value("controls","keys",Controls.keys)
+	config.set_value("controls","buttons",Controls.buttons)
 	warning = "Settings could not be saved." if config.save(PATH)!=OK else ""
 
 const VOLUMES = ["volume","stands","voice"]
 const LIMITS = [30,60,120,0]
 func change(a,key,show=true,by=1):
+	if key=="buttons":
+		a.buttons_ui.open(a,0)
+		return
 	if CYCLES.has(key):
 		set(key,posmod(get(key)+by,CYCLES[key]))
 	match key:
@@ -161,10 +176,12 @@ func values() -> Dictionary:
 		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
 		"replays":["All chances","Goals only","Off"][replays],"injuries":["Normal","Rare","Off"][injuries],
-		"growth":["Normal","Fast","Slow"][growth],"scoring":["Normal","More","Fewer"][scoring]}
+		"growth":["Normal","Fast","Slow"][growth],"scoring":["Normal","More","Fewer"][scoring],"difficulty":DIFFICULTY[difficulty],"deadzone":"%d%%"%roundi(DEAD[deadzone]*100),
+		"buttons":"Standard" if Controls.keys.is_empty() and Controls.buttons.is_empty() else "Your own"}
 
 ## Number of steps shown as pips, and the current one.
 func count(key) -> int:
+	if key=="buttons": return 0
 	return CYCLES[key] if CYCLES.has(key) else {"limit":4,"volume":6,"stands":6,"voice":6,"zoom":12}.get(key,2)
 
 func index(key) -> int:

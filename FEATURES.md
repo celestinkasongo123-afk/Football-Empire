@@ -1,4 +1,8 @@
-# Football Empire 0.47.0
+# Football Empire 0.48.0
+
+- Tournament Mode: World Cup with 48 or 32 teams, European Championship, Copa América, Africa Cup of Nations, Asian Cup, Gold Cup, Champions League and Europa League with a league phase of 36, Copa Libertadores and a Club World Cup, with the number of places each region or league has here. Own tournaments with 4 to 32 clubs, countries or both, as knockout, groups or a league, with one match or two. A draw with pots, tables with places that go on, a ladder, scorers, prizes and a roll of honour. Every match can be played for either side or simulated. Eight saves, a guest from a career, the whole team or one player.
+- Great Matches: 52 real games between 1950 and 2024 from the decisive minute, each from both sides, with 904 footballers, real shirt numbers, players who had been sent off, earlier scorers, results of first legs, kits of the time and three goals each. 312 stars and nine ranks. Matches of one's own making with teams, minute, score, players on the pitch and a goal.
+- Five levels of difficulty for the other side. Buttons for 13 actions on keyboard and controller can be changed, with hints that follow, and the dead zone of the stick can be set.
 
 - 315 more scenes: 37 storylines about people and football whose answers choose the next chapter, 93 scenes of ordinary weeks, 65 on the way to a match, before kick-off, at half-time and after it, 25 in Manager Career, and a film of every season made of its own photographs.
 - Scenes are acted: 25 invented characters with faces, everyday clothes, recorded movement, eye contact, lips that follow the voice and 46 minutes of speech. 24 furnished rooms with computed light in the colours of the club and 12 places from 360-degree photographs. A camera with its own rules, depth of field, colour grading and four pieces of music.

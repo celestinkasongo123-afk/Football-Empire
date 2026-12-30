@@ -53,6 +53,7 @@ class Caption extends Control:
 
 func competition(a) -> String:
 	if a.drill: return a.drills_ui.Drills.LIST[a.drill_kind][0]
+	if a.cup_fixture.has("open"): return a.cup_fixture.comp.to_upper()
 	if not a.cup_fixture.is_empty():
 		return "NATIONAL CUP" if a.cup_fixture.key==a.career.competition_key else a.cup_fixture.key.to_upper()
 	if a.game.mode=="quick": return "EXHIBITION"
@@ -76,7 +77,8 @@ func round_label(a,mode="") -> String:
 ## Club badge, or the flag in a national fixture.
 func emblem(a,s,side,area):
 	var guests: String = a.cup_fixture.get("kind","") if a.cup_fixture.get("farewell",false) and side==1 else ""
-	if guests=="world": Style.icon(s,"globe",area.get_center(),minf(area.size.x,area.size.y)*.86,Style.GOLD)
+	if a.cup_fixture.has("open"): a.open_match.emblem(a,s,a.cup_fixture.badges[side],area)
+	elif guests=="world": Style.icon(s,"globe",area.get_center(),minf(area.size.x,area.size.y)*.86,Style.GOLD)
 	elif a.cup_fixture.has("country") or guests=="nation":
 		var high = minf(area.size.y*.66,area.size.x/1.5)
 		Flag.paint(s,Rect2(area.position.x+(area.size.x-high*1.5)*.5,area.position.y+(area.size.y-high)*.5,high*1.5,high),[a.home_name,a.rival][side])
@@ -165,6 +167,13 @@ func story(a) -> Dictionary:
 		"sky":["sun","","rain","","night"][clampi(a.options.weather,0,4)],"clubs":["",""]}
 	var kinds = g.get_child(0).WEATHER
 	out.sky = {"Night":"night","Rain":"rain","Sunny":"sun"}.get(kinds[a.options.weather],"night" if "ight" in kinds[a.options.weather] else "rain" if "ain" in kinds[a.options.weather] else "")
+	if a.cup_fixture.has("open"):
+		out.host = maxi(0,out.host)
+		out.clubs = a.cup_fixture.get("clubs",["",""])
+		out.merge(a.cup_fixture.get("story",{}),true)
+		var known = Rivals.between(out.clubs[0],out.clubs[1])
+		if not known.is_empty(): out.merge({"derby":known.id,"derby_name":known.name,"heat":known.heat})
+		return out
 	if a.cup_fixture.has("country"): out.clubs = [a.home_name,a.rival]
 	elif not a.drill and not a.cup_fixture.get("trial",false):
 		out.clubs = [c.Universe.keys[a.match_ids[0]],c.Universe.keys[a.match_ids[1]]]
@@ -268,7 +277,7 @@ func preview(a):
 		Style.text(s,a.Styles.title(g.plan_keys[1]).to_upper(),Rect2(977,24,420,36),26,LIME,true,Style.RIGHT)
 		Style.slab(s,Rect2(776,0,182,206),Style.HOT,Style.WARM,0,lean)
 		Style.text(s,"V" if g.minute<=0 else "%d – %d"%[g.home,g.away],Rect2(790,44,154,118),104 if g.minute<=0 else 60,NAVY,true,Style.CENTRE)
-		if g.mode!="quick" and not a.cup_fixture.has("country"):
+		if g.mode!="quick" and not a.cup_fixture.has("country") and not a.cup_fixture.has("open"):
 			var c = a.career
 			var ids = [c.club_id,c.opponent_id()] if a.cup_fixture.is_empty() else []
 			for side in ids.size():
@@ -285,7 +294,7 @@ func preview(a):
 		if derby!="": Style.chip(s,Rect2(58+wide,0,Style.measure(derby,28,true)+58,46),derby,Style.GOLD,NAVY,28,true)
 		var past = meetings(a)
 		if past!="": Style.text(s,past,Rect2(80+wide+(Style.measure(derby,28,true)+72 if derby!="" else 0.0),2,900,44),24,SOFT))
-	var now: Dictionary = a.career.Saga.strap(a.career) if g.mode=="player" and not a.cup_fixture.has("country") else {}
+	var now: Dictionary = a.career.Saga.strap(a.career) if g.mode=="player" and not a.cup_fixture.has("country") and not a.cup_fixture.has("open") else {}
 	if not now.is_empty():
 		# What this match means for the story of the player.
 		a.paint(94,596,1732,52,func(s):
@@ -297,7 +306,7 @@ func preview(a):
 			if now.has("stake"): line += ("   •   " if line!="" else "")+now.stake.text+"   %d / %d"%[now.stake.now,now.stake.of]
 			Style.text(s,line,Rect2(66+wide,2,1200,46),25,WHITE))
 	if g.minute>0:
-		var words = "COMING ON IN MINUTE %d"%g.minute
+		var words = ("COMING ON IN MINUTE %d" if not a.cup_fixture.has("open") else "FROM MINUTE %d")%g.minute
 		var wide = Style.measure(words,28,true)+58
 		a.paint(1782-wide,656,wide,50,func(s): Style.chip(s,Rect2(0,0,wide,46),words,Style.GOLD,NAVY,28,true))
 	var start = a.button("Enter match    →" if g.minute else "Kick off    →",944,a.hud,1386,440,76)
@@ -307,7 +316,8 @@ func preview(a):
 	a.tour_button = a.button("View    /    "+ANGLES[a.match_angle],140,a.next_angle,94,300,64)
 	a.tour_button.mark = "camera"
 	var row = [a.tour_button]
-	if not a.cup_fixture.get("farewell",false) and (a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36)):
+	if a.cup_fixture.has("open"): pass
+	elif not a.cup_fixture.get("farewell",false) and (a.cup_fixture.has("country") or (a.match_ids[0]>=36 and a.match_ids[1]>=36)):
 		row.append(a.button("Choose kits",140,a.wardrobe.open.bind(a),408,300,64))
 		row[-1].mark = "shirt"
 	if g.mode!="player":
@@ -319,8 +329,8 @@ func preview(a):
 
 ## Record against this opponent: ours in this career, or the last real results.
 func meetings(a) -> String:
-	if a.story.get("clubs",["",""])[1]=="" or a.cup_fixture.has("country") or a.cup_fixture.get("academy",false): return ""
-	if a.game.mode!="quick":
+	if a.story.get("clubs",["",""])[1]=="" or a.cup_fixture.get("old",false) or a.cup_fixture.has("country") or a.cup_fixture.get("academy",false): return ""
+	if a.game.mode!="quick" and not a.cup_fixture.has("open"):
 		var row = Rivals.record(a.career,a.story.clubs[1])
 		if row[0]+row[1]+row[2]: return "Your league record   •   W%d  D%d  L%d"%row.slice(0,3)
 	var past = Rivals.history(a.career,a.story.clubs[0],a.story.clubs[1])
@@ -398,7 +408,7 @@ func hud(a):
 	var strap = preload("res://ui/change_strap.gd").new()
 	strap.app = a
 	a.put(strap,0,0,1920,1080)
-	a.objectives = a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() and not a.drill else null
+	a.objectives = a.cup_fixture.live.call(a) if a.cup_fixture.has("live") else a.ChallengeUI.live(a) if g.mode=="player" and a.cup_fixture.is_empty() and not a.drill else null
 	a.lesson = null
 	if g.STAR==0 and g.mode=="player" and not a.drill and a.career.Keeper.book(a.career).all.apps<3 and not a.told_hands:
 		# The first matches between the posts.
@@ -430,6 +440,7 @@ func _score_bug(a):
 	var g = a.game
 	var codes = a.score_codes(a.home_name,a.rival)
 	if a.cup_fixture.has("country"): codes = [a.Kits.NATIONAL[a.home_name].left(3),a.Kits.NATIONAL[a.rival].left(3)]
+	elif a.cup_fixture.has("open"): codes = a.cup_fixture.codes
 	elif a.cup_fixture.get("trial",false): codes = ["TRI" if a.cup_fixture.has("free") else "U18","1ST"]
 	var label = competition(a)
 	if round_label(a)!="": label += "   •   "+round_label(a)
@@ -519,6 +530,7 @@ func _goal(s,a):
 static func _meaning(a, g, item: Dictionary) -> String:
 	if item.has("means"): return item.means
 	item.means = ""
+	if a.cup_fixture.has("open"): return ""
 	if g.mode=="player" and item.kind=="goal" and item.player==g.STAR and not a.drill and not g.friendly: item.means = a.career.Saga.goal(a.career,g.stats[g.STAR].goals,g.minute,a.rival)
 	return item.means
 
@@ -553,7 +565,8 @@ func tick(a,delta):
 		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
 		if is_instance_valid(a.tally): a.tally.text = "AGG  %d – %d"%[g.home+g.carry[0],g.away+g.carry[1]]
-	if a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[g.STAR])
+	if a.objectives and a.cup_fixture.has("live"): a.objectives.queue_redraw()
+	elif a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[g.STAR])
 	if not a.drill: a.hint_time = maxf(0,a.hint_time-delta)
 	a.direction.modulate.a = clampf(a.hint_time,0,1)
 	a.rival_time -= delta
@@ -752,7 +765,10 @@ func result(a):
 	# The league is already in the header of its own pages.
 	var note = "   •   ".join([competition(a),round_label(a)].filter(func(part): return part!="" and part!=a.brand.get("title","")))
 	var fixture = a.cup_fixture
-	if fixture.get("farewell",false):
+	if fixture.has("open"):
+		title = fixture.get("title",title)
+		note = fixture.get("note",note)
+	elif fixture.get("farewell",false):
 		var end = a.career.Farewell.done(a.career)
 		title = "THANK YOU"
 		note = "%s people   •   %s for %s"%[a.club_ui.thousands(end.crowd),a.career.Story.money(end.raised),a.career.Farewell.CAUSES[end.cause][0].to_lower()] if not end.is_empty() else "Farewell match"
@@ -835,6 +851,9 @@ func _outcomes(a):
 	var row = a.game.stats[a.game.STAR]
 	var facts = []
 	var reward = ""
+	if a.cup_fixture.has("open"):
+		if a.cup_fixture.has("tally"): a.cup_fixture.tally.call(a)
+		return
 	if a.cup_fixture.has("free"):
 		var said = a.career.squad()[9].trial_report
 		facts = [["Rating x 10",roundi(said.rating*10),68],["Goals, assists",said.involved,1]]

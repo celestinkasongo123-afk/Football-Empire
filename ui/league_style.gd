@@ -59,6 +59,7 @@ static func tournament(key):
 	return palette(key,key.to_upper(),CUPS[key])
 
 static func resolve(a):
+	if is_instance_valid(a.game) and a.cup_fixture.has("open"): return a.cup_fixture.brand
 	if is_instance_valid(a.game) and a.cup_fixture.get("young","") in CUPS:
 		var look = tournament(a.cup_fixture.young)
 		look.title = a.cup_fixture.key.to_upper()

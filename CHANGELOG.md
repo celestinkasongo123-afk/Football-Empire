@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.48.0
+
+Two new modes on the title screen, five levels of difficulty and buttons you can choose.
+
+Tournament
+
+- Eleven real competitions: World Cup with 48 teams as it is today or with 32 as it was, European Championship, Copa América, Africa Cup of Nations, Asian Cup, Gold Cup, Champions League, Europa League, Copa Libertadores and Club World Cup. The strongest of each region or league take part, and your team always does.
+- Your own: 4 to 32 clubs, countries or both, knockout, groups or a league, once or home and away. Fill it with the strongest, a colourful mix or teams as good as yours, and put anybody you like in any place.
+- The draw appears team by team. Teams of one country or continent are kept apart as far as possible.
+- Match days with all games, tables with the places that go on, the way to the final, scorers. Press any match to see both line-ups and play it for either side, or let it run. A match of your own is waiting on the right.
+- The first leg counts in the second, finals are played on neutral ground, and countries play in the stadiums of the hosts. Whoever wins the final on the pitch lifts the cup.
+- Bring the player of a career as a guest, and control the whole team or only one player.
+- Prizes for the best player, the best scorer and the goalkeeper, and a roll of honour for everything that has been won. Eight tournaments are kept at the same time.
+
+Great matches
+
+- 52 games: 26 from World Cups, 16 of European clubs, 7 finals of European Championships and 3 finals from South America and Africa. Maracanã 1950, Bern, Pelé at 17, Wembley 1966, the game of the century, Seville, Maradona against England, Cameroon with ten men, Istanbul, ninety-three twenty, the comeback of Barcelona, Lusail and more.
+- They begin in the minute that mattered, with the score, the earlier goals and the eleven of that minute, their numbers and simple shirts in the colours of the day. Players of long ago wear black boots and no names on their backs.
+- Both sides can be played, each with three goals. The first one has to be reached. What really happened is told after you have played.
+- Play the whole team or only the star of the match.
+- Make your own: any two teams, any minute up to extra time, the score, players who are missing, and what it is for.
+
+Settings
+
+- Difficulty: Beginner, Amateur, Professional, World class and Legend change how good the other side is in all matches you play, in careers too. Professional is the game as before.
+- Buttons: every action can have another key and another controller button. If it is taken the two change places. The page with the controls and the hints during a match show the new ones. Stick dead zone is new as well. Both are on the new tab Controls.
+
+And
+
+- The title screen has six tiles, two of them with new pictures from the game.
+- When a trophy was lifted while the commentators were still talking, an error in the log kept them from calling it. They do now.
+- The large tiles of the title screen had no name for screen readers.
+
 ## 0.47.0
 
 This update is about scenes and the stories that come with them. 315 new ones, played by people with faces, voices and clothes, in furnished rooms and real places. (0.44 to 0.46 are versions of ChatGPT with other changes, so this one continues after them.)
