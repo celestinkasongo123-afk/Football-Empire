@@ -314,3 +314,9 @@ The surface refinement, contours, generated slider distributions and rig changes
 ## 0.41.0 player movement and surfaces
 
 The joint placements, skin weights, shader adjustments and generated pore texture are original work for the shared player model. They use the existing limb meshes and face maps. No new player data, photos, external textures, animations or licensed assets were added.
+
+## 0.42.0 second positions
+
+- `data/positions.json`: the column `player_positions` of `data/players.csv` in github.com/ismailoksuz/EAFC26-DataHub, the table that 0.13.0 already used for potential. The positions originate from EA SPORTS FC 26. The repository states no licence. Players were matched by birth date and a shared word of the name: 6,149 of 8,919 outfield players in the squads, 4,300 of them with other positions. The source file is not included.
+- The figures for how close two positions are, what counts in each one and how fast somebody learns were made for this game.
+- The sentences of the week, the moments and the articles about positions were written for this game. The drill uses the existing equipment and animations.

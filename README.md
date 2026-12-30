@@ -1,4 +1,6 @@
-# Football Empire 0.41.0
+# Football Empire 0.42.0
+
+**New in 0.42.0** — Learn a second position. In a Player Career open Development, My career, Positions, and pick one on the pitch. Sessions in your week, the new drill Shadow play and matches teach it. When you know it well enough, the coach can use you there, you can ask for it, and in the pause menu of a match you can change places.
 
 **New in 0.41.0** — Watch an outfield player call for a pass, then replay it up close. Fingers open and close independently, eyes follow the play and the kit moves with each stride. For close match detail choose **Settings → Graphics → Player detail → Medium or High**. The editor also shows the new skin and eyes. Existing saves keep their player settings.
 
@@ -22,7 +24,7 @@
 
 **Farewell match** — From the age of 28 you can announce your last season under My story, Farewell. When it is over, the club invites everybody to a match for you. Choose opponents, ground, shirt and guests, play 85 minutes, and say goodbye.
 
-**Training ground** — Seventeen drills, five of them for goalkeepers, with bronze, silver and gold. Open it from the main menu, or in a Player Career from This week or from the training page. In a career the sessions of the week can be played: choose Play on the page of the week. The buttons are those of a match and are shown before every drill.
+**Training ground** — Eighteen drills, five of them for goalkeepers, with bronze, silver and gold. Open it from the main menu, or in a Player Career from This week or from the training page. In a career the sessions of the week can be played: choose Play on the page of the week. The buttons are those of a match and are shown before every drill.
 
 **This week** — The tile This week on the hub of a Player Career shows the days until the next match. Pick an afternoon, choose what to do, and live the days one by one or go on to match day. Every week holds a plan for all weeks: Fresh legs, Balanced, Hard work, People first, Match winner, or your own. The club decides switches it off.
 

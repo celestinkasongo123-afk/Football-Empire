@@ -7,7 +7,7 @@ extends RefCounted
 
 const Tour = preload("res://career/tournaments.gd")
 const GAMES := {"finishing":preload("res://game/drills/finishing.gd"),"passing":preload("res://game/drills/passing.gd"),"control":preload("res://game/drills/control.gd"),
-	"pace":preload("res://game/drills/pace.gd"),"defending":preload("res://game/drills/defending.gd"),"stamina":preload("res://game/drills/stamina.gd"),"attack":preload("res://game/drills/attack.gd"),"stops":preload("res://game/drills/stops.gd"),"claims":preload("res://game/drills/claims.gd"),"duels":preload("res://game/drills/duels.gd"),"spot":preload("res://game/drills/spot.gd"),"throws":preload("res://game/drills/throws.gd"),"heading":preload("res://game/drills/heading.gd")}
+	"pace":preload("res://game/drills/pace.gd"),"defending":preload("res://game/drills/defending.gd"),"stamina":preload("res://game/drills/stamina.gd"),"attack":preload("res://game/drills/attack.gd"),"shape":preload("res://game/drills/shape.gd"),"stops":preload("res://game/drills/stops.gd"),"claims":preload("res://game/drills/claims.gd"),"duels":preload("res://game/drills/duels.gd"),"spot":preload("res://game/drills/spot.gd"),"throws":preload("res://game/drills/throws.gd"),"heading":preload("res://game/drills/heading.gd")}
 # Title, icon, what it is about, the attribute behind it, marks for bronze, silver and
 # gold, unit, and what to do in three lines. A lower mark is better when it is a time.
 const LIST := {
@@ -25,6 +25,8 @@ const LIST := {
 		["Reach the lit line before the whistle.","There is less time with every run.","Twice too late and it is over. Save your sprints."]],
 	"attack":["FOUR AGAINST THREE","people","Six attacks with your team mates","passing",[28,50,72],"points",
 		["A goal is 10 points, whoever scores it.","Your own goal or assist brings 5 more.","Fifteen seconds for every attack."]],
+	"shape":["SHADOW PLAY","tactics","Ten scenes, one right place","passing",[45,68,92],"points",
+		["The ball moves, and the team moves with it.","Run to where your position belongs: 7 points.","Be there before the ring shows it: 12 points."]],
 	"heading":["HEADERS","person","Eight crosses, up you go","finishing",[30,50,70],"points",
 		["Get to where the ball comes down.","Hold shoot and aim while it is in the air.","In the air 10 points, along the grass 3, lit side 5 more."]],
 	"free":["FREE KICKS","whistle","Bend it over the wall","finishing",[1,2,4],"goals",
@@ -48,7 +50,7 @@ const LIST := {
 ## The ones between the posts, and what a goalkeeper trains altogether.
 const HANDS := ["stops","claims","duels","spot","throws"]
 const ORDER_HANDS := ["stops","claims","duels","spot","throws","pace","stamina"]
-const ORDER := ["finishing","passing","control","pace","defending","stamina","attack","heading","free","penalty","corner","crossing"]
+const ORDER := ["finishing","passing","control","pace","defending","stamina","attack","shape","heading","free","penalty","corner","crossing"]
 const MEDALS := ["No medal","Bronze","Silver","Gold"]
 const TONES := [Color("8fa0b8"),Color("d08a52"),Color("cfd8e4"),Color("ffd23c")]
 const GOES := 3	# tries for one session of a week

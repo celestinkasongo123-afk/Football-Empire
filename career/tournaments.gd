@@ -624,7 +624,7 @@ static func _share(c, t: Dictionary, key: String, other: String, scored: int, co
 	var minutes: int = 90 if c.Keeper.cup_night(c,PLANS.has(t.key)) else c.match_plan().minutes
 	var line := {"played":false,"appeared":minutes > 0,"goals":0,"assists":0}
 	if minutes > 0:
-		var part: float = c.Development.goal_share(p.position)*.36*minutes/90.0
+		var part: float = c.Development.goal_share(c.Roles.today(c))*.36*minutes/90.0
 		for i in scored:
 			var roll := rng.randf()
 			if roll < part: line.goals += 1

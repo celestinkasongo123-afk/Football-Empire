@@ -214,6 +214,8 @@ static func side(c, t: Dictionary, key: String, with_player: bool) -> Array:
 		if i == 9 and with_player:
 			var me: Dictionary = c.squad()[9].duplicate(true)
 			me.erase("academy")
+			var spot: String = _nations().standing(c).position if t.nations and t.get("senior",false) and region(me.nation) != "" else me.position
+			if spot != me.position: me.merge(c.Roles.on_pitch(me,spot),true)
 			out.append(me)
 		else:
 			var p: Dictionary = list[9 if i == 0 and with_player and c.Keeper.mine(c) else i].duplicate(true)

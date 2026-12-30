@@ -59,7 +59,10 @@ static func suited(p: Dictionary) -> Array:
 		return own+["vision","leader","rocket"]
 	var ids: Array = LIST.keys().filter(func(id): return LIST[id][3] != ["GK"])
 	var strong := {"finisher":p.finishing,"long":p.finishing-3,"header":p.get("height_cm",180)-108,"dead":(p.finishing+p.passing)/2-4,"vision":p.passing,"cross":p.passing-1,"glue":p.control,"trick":p.control-2,"rocket":p.pace,"engine":p.stamina,"thief":p.defending,"reader":p.defending-1,"cool":60,"clutch":64,"leader":55+p.age/2}
-	ids.sort_custom(func(a,b): return strong[a]+(12 if p.position in LIST[a][3] else 0) > strong[b]+(12 if p.position in LIST[b][3] else 0))
+	# The second position counts as well, a little less.
+	var also: Array = preload("res://career/roles.gd").list(p).slice(1) if p.get("id",0) == 10 else []
+	for id in ids: strong[id] += 12 if p.position in LIST[id][3] else 6 if also.any(func(r): return r in LIST[id][3]) else 0
+	ids.sort_custom(func(a,b): return strong[a] > strong[b])
 	return ids
 
 static func points(c) -> int:
@@ -104,6 +107,7 @@ static func gain(c, amount: float) -> void:
 static func learn(c, line: Dictionary) -> void:
 	var minutes: int = line.get("minutes",90)
 	if minutes <= 0: return
+	c.Roles.played(c,line)
 	gain(c,minutes/90.0*12+minf(4,line.get("goals",0))*20+minf(4,line.get("assists",0))*15+(c.Keeper.deeds(line) if c.Keeper.mine(c) else 0.0)+maxf(0,line.get("rating",6.5)-6.5)*14)
 
 ## For the match engine: every level as a third.

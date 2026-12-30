@@ -254,6 +254,9 @@ static func signs(c) -> Dictionary:
 		"new":p.get("joined",0) == c.season or _years(c) == 1 and c.season_log.size() > 0,"capped":p.get("caps",0) > 0,"loved":c.Life.of(c).fans >= 72,"unloved":c.Life.of(c).fans < 38,"friend":s.has("friend"),"mentor":s.has("mentor"),"kid":s.has("kid"),"rival":s.has("rival"),
 		"goodbye":s.get("last",0) == c.season,"loan":p.has("loan")})
 	out.gk = c.Keeper.mine(c)
+	out.outfield = not out.gk
+	out.learner = not out.gk and c.Roles.learning(c) != ""
+	out.twojobs = not out.gk and c.Roles.list(p).size() > 1
 	out.clean = there and f.get("clean",false)
 	out.pensaved = there and f.get("pen_saves",0) > 0
 	var gap := duel(c)
@@ -270,7 +273,7 @@ static func scene(id: String) -> Dictionary:
 static func fill(c, words: String) -> String:
 	for who in ["friend","mentor","kid","rival","reserve","agent","family"]: if "{%s}"%who in words: words = words.replace("{%s}"%who,name_of(c,who))
 	var s := of(c)
-	return words.replace("{relative}",s.relative).replace("{her}",s.relative.to_lower()).replace("{club}",c.club).replace("{next}",c.opponent() if not c.Contract.unattached(c) else "").replace("{theirs}",s.rival.club if s.has("rival") else "")
+	return words.replace("{relative}",s.relative).replace("{her}",s.relative.to_lower()).replace("{club}",c.club).replace("{next}",c.opponent() if not c.Contract.unattached(c) else "").replace("{theirs}",s.rival.club if s.has("rival") else "").replace("{spot}",c.Roles.words((c.Roles.worth_it(c.squad()[9])+[c.squad()[9].position])[0]))
 
 static func _due(c, s: Dictionary) -> void:
 	_load()
@@ -332,6 +335,10 @@ static func apply(c, by: Dictionary, why := "") -> Dictionary:
 		var before: float = s.bonds[who]
 		s.bonds[who] = clampf(before+float(by[who]),0,100)
 		done[who] = s.bonds[who]-before
+	if by.has("learn") and c.Roles.active(c):
+		c.Roles.learn(c,c.Roles.worth_it(c.squad()[9])[0],false)
+		done.role = c.Roles.add(c,c.Roles.learning(c),1.5)
+	if by.has("role") and c.Roles.learning(c) != "": done.role = c.Roles.add(c,c.Roles.learning(c),float(by.role))
 	if by.has("form"):
 		var before: float = c.form
 		c.form = clampf(c.form+float(by.form),1,10)

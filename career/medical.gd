@@ -37,24 +37,36 @@ static func _pro(c, team: int, slot: int) -> bool:
 
 ## Absent starters and the bench places that stand in, as slot to index. The
 ## created player is left out: selection decides about him.
-static func covers(c, team: int) -> Dictionary:
+##
+## In a second position the created player takes the place of one of the eleven, who moves to
+## the middle. If somebody on the bench is better there, the bench gets the place. `plain`
+## leaves that out, for selection itself.
+static func covers(c, team: int, plain := false) -> Dictionary:
 	var swaps := {}
 	if c.background: return swaps
 	var roster: Array = c.rosters[team]
+	var home := -1 if plain else _guest(c,team)
 	for slot in 11:
-		if not out(roster[slot]) or _pro(c,team,slot): continue
+		if slot!=home and not out(roster[slot]) or _pro(c,team,slot): continue
 		var best := -INF
 		var pick := -1
 		for i in range(11,18):
 			var p: Dictionary = roster[i]
 			if out(p) or i in swaps.values() or (roster[slot].position=="GK")!=(p.position=="GK"): continue
-			var need: String = roster[slot].position
-			var value: float = p.rating-(0 if p.position==need else 6 if p.position in Selection.COVER.get(need,[]) else 14)
+			var need: String = "AM" if slot==home else roster[slot].position
+			var value: float = p.rating-(0 if p.position==need else 2 if need in c.Roles.others(p) else 6 if p.position in Selection.COVER.get(need,[]) else 14)
 			if value>best:
 				best = value
 				pick = i
+		if slot==home and not out(roster[slot]) and roster[slot].rating-(0 if roster[slot].position=="AM" else 6 if roster[slot].position in Selection.COVER["AM"] else 10)+1>=best: continue
 		if pick>=0: swaps[slot] = pick
 	return swaps
+
+## The squad place the created player borrows today, or -1.
+static func _guest(c, team: int) -> int:
+	if team!=c.club_id or not c.Roles.active(c) or c.Contract.unattached(c): return -1
+	var day: Dictionary = c.match_plan()
+	return c.Roles.home(c,day.position) if day.role=="Starter" and day.position!=c.squad()[9].position else -1
 
 static func arranged(c, team: int) -> Array:
 	var roster: Array = c.rosters[team].duplicate()
@@ -63,6 +75,11 @@ static func arranged(c, team: int) -> Array:
 		var starter = roster[slot]
 		roster[slot] = roster[swaps[slot]]
 		roster[swaps[slot]] = starter
+	if _guest(c,team)==3:
+		# On the pitch the second centre-back makes room, see Development.place.
+		var spare = roster[3]
+		roster[3] = roster[4]
+		roster[4] = spare
 	return roster
 
 static func absent(c, team: int) -> Array:

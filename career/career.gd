@@ -14,6 +14,7 @@ const Skills = preload("res://career/skills.gd")
 const Week = preload("res://career/week.gd")
 const Farewell = preload("res://career/farewell.gd")
 const Keeper = preload("res://career/keeper.gd")
+const Roles = preload("res://career/roles.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -53,7 +54,7 @@ func rounds() -> int:
 	return (CLUBS.size()-1)*2
 
 func match_plan():
-	return Selection.plan(self) if mode=="player" else {"role":"Starter","minutes":90}
+	return Selection.plan(self) if mode=="player" else {"role":"Starter","minutes":90,"position":""}
 
 func kit_id(local):
 	return Universe.offsets[league_id]+local
@@ -309,7 +310,7 @@ func _reset_objective() -> void:
 func objective() -> int:
 	if Keeper.mine(self): return maxi(2,roundi(mini(7+season,14)*rounds()/38.0))
 	if mode == "player":
-		return roundi(mini(8 + season * 2, 20)*Development.goal_share(squad()[9].position))
+		return roundi(mini(8 + season * 2, 20)*Development.goal_share(Roles.aim(self)))
 	return mini(26 + season * 2, 42)
 
 func progress() -> int:
@@ -425,9 +426,10 @@ func simulate(academy_score:Array=[]) -> void:
 		# Playmakers create more goals, finishers score more, sprinters split the two.
 		var involvement := skill * clampf((trust + 150) / 205.0, 0.75, 1.18) / 200.0
 		involvement *= 1.0+Skills.total(self)*.004
-		involvement *= Development.goal_share(squad()[9].position)*match_plan().minutes/90.0
+		var day: Dictionary = match_plan()
+		involvement *= Development.goal_share(day.position)*day.minutes/90.0
 		# Strikers finish, midfielders set up, and a style of play moves it a little.
-		var scoring_share: float = {"ST":.68,"LW":.56,"RW":.56,"AM":.46}.get(squad()[9].position,.42) + [-.14,.12,0.0][squad()[9].style]
+		var scoring_share: float = {"ST":.68,"LW":.56,"RW":.56,"AM":.46}.get(day.position,.42) + [-.14,.12,0.0][squad()[9].style]
 		for i in scored:
 			var roll := rng.randf()
 			if roll < scoring_share * involvement:
@@ -437,7 +439,10 @@ func simulate(academy_score:Array=[]) -> void:
 	advance(scored, conceded, personal, created, [], academy_score)
 
 func advance(home: int, away: int, personal: int, created: int, stats: Array = [], academy_score:Array=[]) -> void:
-	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else match_plan().minutes
+	var day: Dictionary = match_plan()
+	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else day.minutes
+	var places: Dictionary = stats[9].get("places",{}) if stats.size()==22 else {}
+	if places.is_empty(): places = {day.position:minutes}
 	var played_rating := 6.0
 	var hands := {}	# the figures of a goalkeeper
 	if Keeper.mine(self) and minutes>0: hands = stats[9] if stats.size()==22 else Keeper.guess(Keeper.seed_of(self),home,away,squad()[9].rating,minutes)
@@ -482,7 +487,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		if minutes>0:
 			Pathway.appearance(self,personal,created)
 			if not hands.is_empty(): Keeper.enter(self,hands,true)
-			Skills.learn(self,{"minutes":minutes,"goals":personal,"assists":created,"rating":performance}.merged(hands))
+			Skills.learn(self,{"minutes":minutes,"goals":personal,"assists":created,"rating":performance,"places":places}.merged(hands))
 			# Quiet at home, and people who say what they think, get over a bad day sooner.
 			var soft: float = (.8 if performance < form and Story.close(self,"family") else 1.0) * (.5 if Life.has(self,"house") and performance < form else 1.0) * (.75 if performance < form and Life.active(self) and Life.nature(Life.of(self)) == "sharp" else 1.0)
 			form = lerpf(form, performance, 0.3 * soft)
@@ -537,6 +542,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Office.dawn(self)
 	Story.dawn(self)
 	_routine()
+	Roles.round_over(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
 	_save()
@@ -860,7 +866,7 @@ func select_starter(slot:int, reserve:int) -> bool:
 	return true
 
 func match_squads() -> Array:
-	return Medical.arranged(self,club_id).slice(0,11)+Medical.arranged(self,opponent_id()).slice(0,11)
+	return Roles.eleven(self)+Medical.arranged(self,opponent_id()).slice(0,11)
 
 func rename_player(value:String):
 	var clean = value.strip_edges().left(18)

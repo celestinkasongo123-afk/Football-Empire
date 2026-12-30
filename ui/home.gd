@@ -374,6 +374,8 @@ func dashboard(a,tab="Central"):
 			Style.text(s,"%.1f"%c.skill,Rect2(26,26,200,78),84,ink if active else LIME,true)
 			Style.text(s,"OVERALL",Rect2(30,106,150,28),24,ink if active else SOFT)
 			Style.text(s,pro.position,Rect2(30,140,120,40),38,ink,true)
+			var also: Array = c.Roles.list(pro).slice(1,3) if c.Roles.active(c) else []
+			if also.size(): Style.text(s,"  ".join(also),Rect2(32,180,120,30),25,ink if active else SOFT,true)
 		var portrait = a.put(preload("res://ui/player_preview.gd").new(),1010,222,312,268)
 		portrait.bust(pro,a.club_kit())
 		a.paint(884,484,440,134,func(s):
@@ -622,6 +624,7 @@ func _fixture(s,_ink,active,a,c,decision,youth):
 		Style.chevron(s,Vector2(730,356),13,ink,4.5)
 		return
 	var verb = "SIMULATE ROUND" if not decision.minutes else "COME ON AS SUB" if decision.role=="Substitute" else "PLAY MATCH"
+	if c.mode=="player" and decision.minutes and decision.position!=c.squad()[9].position: verb = "PLAY AS "+decision.position if decision.role=="Starter" else "SUB AS "+decision.position
 	Style.text(s,verb,Rect2(34,322,430,76),54,ink,true)
 	if c.mode=="player":
 		var pro = c.squad()[9]

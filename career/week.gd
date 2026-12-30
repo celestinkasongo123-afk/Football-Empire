@@ -38,10 +38,11 @@ const ACTS := {
 	"sponsor":["Appointment of a sponsor","file","Money, −3 fitness","Outside",1],
 	"community":["Visit a school or a clinic","people","Supporters like it","Outside",1],
 	"language":["Language lesson","globe","Twelve lessons, then the team understands you","Future",3],
+	"role":["New position","tactics","Closer to the position you are learning, −5 fitness","Future",3],
 	"course":["Coaching course","cap","Sixteen evenings to a licence, from the age of 27","Future",2]}
 # Fitness: a night's sleep and what the club does, then the afternoon.
 const CLUB := {"train":0,"recovery":5,"tactics":1,"final":1,"off":4,"rehab":3,"alone":1,"school":1,"cup":0}
-const OWN := {"free":2,"rest":6,"physio":10,"sponsor":-3,"night":-9,"setpieces":-3,"finishing":-8,"passing":-8,"control":-8,"defending":-8,"pace":-9,"stamina":-9}
+const OWN := {"free":2,"rest":6,"physio":10,"sponsor":-3,"night":-9,"setpieces":-3,"finishing":-8,"passing":-8,"control":-8,"defending":-8,"pace":-9,"stamina":-9,"role":-5}
 const MATCH := 14	# what 90 minutes cost somebody who plans
 const GROUPS := ["Rest","Work","Match","People","Outside","Future"]
 const LESSONS := 12
@@ -51,7 +52,7 @@ const GIFTS := {"setpieces":"Wins crosses and reads penalties in the next match,
 const PLAYED := {"finishing":"duels","passing":"throws","control":"claims","pace":"pace","defending":"stops","stamina":"spot"}
 const EVENINGS := 16
 # Plans to start from: 1 to 6 days before the match.
-const PRESETS := [["Fresh legs",["rest","physio","hobby","rest","video","rest"]],["Balanced",["rest","video","physio","*","family","*"]],["Hard work",["rest","*","*","+","physio","+"]],["People first",["rest","family","friend","mentor","community","friend"]],["Match winner",["rest","video","setpieces","physio","*","rest"]]]
+const PRESETS := [["Fresh legs",["rest","physio","hobby","rest","video","rest"]],["Balanced",["rest","video","physio","*","family","*"]],["Hard work",["rest","*","*","+","physio","+"]],["People first",["rest","family","friend","mentor","community","friend"]],["Match winner",["rest","video","setpieces","physio","*","rest"]],["New position",["rest","role","physio","rest","role","rest"]]]
 const SPEAKS := {"English":["England","Scotland","Wales","Republic of Ireland","Ireland","Northern Ireland","USA","United States","Canada","Australia","New Zealand","Nigeria","Ghana","Jamaica","Trinidad and Tobago","South Africa","Zambia","Zimbabwe","Kenya","Uganda","Sierra Leone","Liberia","Gambia","Malta","Guyana"],
 	"Spanish":["Spain","Argentina","Mexico","Colombia","Uruguay","Paraguay","Chile","Peru","Ecuador","Venezuela","Bolivia","Costa Rica","Honduras","Panama","Guatemala","El Salvador","Nicaragua","Cuba","Dominican Republic","Equatorial Guinea"],
 	"German":["Germany","Austria","Switzerland","Liechtenstein"],"Italian":["Italy","San Marino"],"French":["France","Belgium","Senegal","Ivory Coast","Côte d'Ivoire","Cameroon","Mali","Guinea","Burkina Faso","Benin","Togo","Gabon","Congo","DR Congo","Haiti","Madagascar","Niger","Chad","Luxembourg","Monaco"],
@@ -120,9 +121,13 @@ static func slots(c) -> Array:
 
 static func planned(c) -> bool: return c.squad()[9].get("plan") is Array and c.squad()[9].plan.size() == LONG
 
-static func title(c, id: String) -> String: return HANDS.get(id,ACTS[id][0]) if c.Keeper.mine(c) else ACTS[id][0]
+static func title(c, id: String) -> String:
+	if id == "role" and c.Roles.learning(c) != "": return "New position: "+c.Roles.learning(c)
+	return HANDS.get(id,ACTS[id][0]) if c.Keeper.mine(c) else ACTS[id][0]
 
-static func gift(c, id: String) -> String: return GIFTS.get(id,ACTS[id][2]) if c.Keeper.mine(c) else ACTS[id][2]
+static func gift(c, id: String) -> String:
+	if id == "role" and c.Roles.learning(c) != "": return "You know %d %% of the position of %s, −5 fitness"%[roundi(c.Roles.know(c.squad()[9],c.Roles.learning(c))),c.Roles.a_word(c.Roles.learning(c))]
+	return GIFTS.get(id,ACTS[id][2]) if c.Keeper.mine(c) else ACTS[id][2]
 
 ## The drill that belongs to an afternoon of work.
 static func game_of(c, id: String) -> String: return PLAYED.get(id,id) if c.Keeper.mine(c) else id
@@ -190,12 +195,16 @@ static func why(c, before: int, id: String) -> String:
 		"coach","night","video","setpieces": if free: return "No club"
 		"sponsor": if c.Life.of(c).deals.is_empty(): return "No sponsor"
 		"language": if not foreign(c): return "Not needed"
+		"role":
+			if not c.Roles.active(c): return "Not for goalkeepers"
+			if c.Roles.learning(c) == "": return "Choose one under My career, Positions"
+			if c.Roles.know(p,c.Roles.learning(c)) >= c.Roles.TOP: return "Only matches help now"
 		"course":
 			if p.age < 27: return "From 27"
 			if Story.of(c).get("licence",0) >= EVENINGS: return "Done"
-	if hurt and (item[3] == "Work" or id in ["setpieces","night"]): return "Injured"
+	if hurt and (item[3] == "Work" or id in ["setpieces","night","role"]): return "Injured"
 	if item[3] == "Work" and p[id] >= mini(99,p.potential+4): return "At its limit"
-	if before == 1 and (item[3] == "Work" or id in ["night","sponsor"]): return "Day before"
+	if before == 1 and (item[3] == "Work" or id in ["night","sponsor","role"]): return "Day before"
 	if _academy(c) and id in ["night","media","sponsor","video"]: return "Later"
 	var count := 0
 	for other in slots(c): if other != before and act(c,other) == id: count += 1
@@ -241,6 +250,7 @@ static func sessions(c) -> Array:
 	var id := real(c,before) if club(c,before)[0] != "cup" else "free"
 	if ACTS[id][3] == "Work": out.append({"before":before,"when":"afternoon","kind":game_of(c,id),"act":id})
 	elif id == "setpieces": out.append({"before":before,"when":"afternoon","kind":["claims","spot"][(c.week+c.season)%2] if c.Keeper.mine(c) else ["free","penalty","corner"][(c.week+c.season)%3],"act":id})
+	elif id == "role": out.append({"before":before,"when":"afternoon","kind":c.Roles.drill(c,before),"act":id})
 	for plan in out: plan.goes = played(c,before,plan.when).get("goes",0)
 	return out
 
@@ -263,6 +273,7 @@ static func note(c, before: int, when: String, kind: String, mark: float) -> Dic
 	var words := ""
 	if when == "morning": words = ["The coach has seen better.   –1 trust","A normal session.","The coach is happy with that.   +1 trust","The others stop to watch.   +2 trust"][row.medal]
 	elif real(c,before) == "setpieces": words = ("Crosses and penalties are yours %d %% more often in the next match." if c.Keeper.mine(c) else "Dead balls are %d %% more exact in the next match.")%roundi(DEAD[row.medal]*100)
+	elif real(c,before) == "role": words = "The position of %s feels %s."%[c.Roles.a_word(c.Roles.learning(c)),["strange today","a little less strange","closer","like your own"][row.medal]]
 	else: words = "+%.2f of a point in %s"%[EARNED[row.medal],c.Keeper.label(c.squad()[9],real(c,before)).to_lower()]
 	var still: int = _drills().GOES-row.goes
 	return {"goes":row.goes,"medal":row.medal,"words":words,"left":"The best try counts. "+("%d more %s possible."%[still,"try is" if still == 1 else "tries are"] if still > 0 else "That is enough for today.")}
@@ -337,6 +348,12 @@ static func _own(c, p: Dictionary, day: Dictionary, rng: RandomNumberGenerator) 
 		"setpieces":
 			var much: float = DEAD[seen.get("medal",1)]
 			_ready(c,{"air":much,"mind":much} if c.Keeper.mine(c) else {"dead":much})
+		"role":
+			var role: String = c.Roles.learning(c)
+			var more: float = c.Roles.session(c,-1 if seen.is_empty() else seen.medal)
+			by = {"xp":3 if seen.is_empty() else [2,3,5,8][seen.medal]}
+			day.up = "%s %d %%"%[role,roundi(c.Roles.know(p,role))]
+			day.more = snappedf(more,.1)
 		"language":
 			s.lessons = int(s.get("lessons",0))+1 if s.get("tongue","") == tongue(c) else 1
 			s.tongue = tongue(c)

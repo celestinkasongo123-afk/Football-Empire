@@ -418,7 +418,7 @@ func _scene(a, c, m: Dictionary) -> void:
 	a.home.footer(a,"",false,[["A","Select"],["B","Decide later"]],1006)
 
 func _after(a, m: Dictionary) -> void:
-	const NAMES := {"fans":"Supporters","mates":"Team mates","press":"Media","trust":"Manager","friend":"Friend","mentor":"Mentor","kid":"Your student","agent":"Agent","family":"Family","form":"Form","fitness":"Fitness","money":"Bank account","xp":"Experience"}
+	const NAMES := {"fans":"Supporters","mates":"Team mates","press":"Media","trust":"Manager","friend":"Friend","mentor":"Mentor","kid":"Your student","agent":"Agent","family":"Family","form":"Form","fitness":"Fitness","money":"Bank account","xp":"Experience","role":"New position"}
 	var rows := []
 	for key in NAMES: if absf(float(answer.by.get(key,0.0))) > .04: rows.append([NAMES[key],float(answer.by[key]),key])
 	a.paint(1020,120,806,300,func(s):
@@ -433,7 +433,7 @@ func _after(a, m: Dictionary) -> void:
 			var up: bool = rows[n][1] > 0
 			Style.slab(s,Rect2(x,y,399,82),Style.blue("0f2f63e8"),Style.blue("07193af0"),16)
 			Style.text(s,rows[n][0],Rect2(x+24,y,220,82),29,WHITE)
-			var words: String = ("+" if up else "–")+(Story.money(int(absf(rows[n][1]))) if rows[n][2] == "money" else "%.1f"%absf(rows[n][1]) if rows[n][2] == "form" else str(maxi(1,roundi(absf(rows[n][1])))))
+			var words: String = ("+" if up else "–")+(Story.money(int(absf(rows[n][1]))) if rows[n][2] == "money" else "%.1f"%absf(rows[n][1]) if rows[n][2] in ["form","role"] else str(maxi(1,roundi(absf(rows[n][1])))))
 			Style.text(s,words,Rect2(x+230,y,148,82),38,Color("5ce08a") if up else Style.CORAL,true,Style.RIGHT))
 	var go = a.button("Continue",880,a.hub,1020,806,84)
 	go.strong = true

@@ -27,7 +27,7 @@ func run():
 	_events()
 	_week()
 	await _pages()
-	print("Drills: medals, squad table, bibs, eight drills played to the end, sessions of a week with three tries, results and pages passed")
+	print("Drills: medals, squad table, bibs, nine drills played to the end, sessions of a week with three tries, results and pages passed")
 	quit()
 
 func _rules():
@@ -125,6 +125,9 @@ func _play(g):
 		"stamina":
 			var way: float = g.line-g.spot(9).x
 			_steer(Vector3.ZERO if g.there else Vector3(way,0,0),(absf(way)-.4)/maxf(.05,g.left)>5.4)
+		"shape":
+			var to_place: Vector3 = g._place(9)-g.spot(9)
+			_steer(to_place if to_place.length()>1.0 else Vector3.ZERO,to_place.length()>5)
 		"attack":
 			_steer(Vector3(52,0,0)-g.spot(9) if mine else Vector3.ZERO)
 			if mine and g.spot(9).distance_to(Vector3(52.5,0,0))<16: g.shoot(9)

@@ -52,6 +52,15 @@ static func recruit(c) -> void:
 		var prospect: Dictionary = c.squad()[9]
 		var outlook: float = c.skill + (prospect.potential - c.skill) * 0.3 + (c.form - 6.5) * 2
 		var fit: float = outlook - incumbent.rating + 0.5 * (incumbent.age - prospect.age)
+		# Some clubs look for the other job that somebody can do.
+		var seen: String = prospect.position
+		if c.Roles.active(c):
+			for role in c.Roles.list(prospect).slice(1):
+				var owner: Dictionary = c.rosters[team][{"RB":1,"LB":2,"CB":4,"DM":5,"RW":6,"CM":7,"ST":8,"AM":9,"LW":10}[role]]
+				var there: float = outlook-(prospect.rating-c.Roles.rating(prospect,role))-owner.rating+.5*(owner.age-prospect.age)
+				if there > fit+1.5:
+					fit = there
+					seen = role
 		if tracked:
 			fit+=minf(14,reports*.28)
 		if prospect.get("listed",false): fit+=8
@@ -66,6 +75,7 @@ static func recruit(c) -> void:
 		candidates.append({"club":team, "wage":wage, "years":3 if prospect.age < 28 else 2,
 			"bonus":wage * 4, "fee":fee,
 			"fit":fit,"academy":tracked})
+		if seen != prospect.position: candidates[-1].role = seen
 	candidates.sort_custom(func(a,b): return a.fit > b.fit)
 	c.offers = candidates.slice(0, 1 if tracked and reports<28 else 2)
 	if tracked and not c.offers.is_empty() and not c.legacy.is_empty():
@@ -93,6 +103,11 @@ static func accept(c, index: int,years=0,incentive=false) -> bool:
 	c.Inbox.install(c,deal)
 	c.squad()[9].erase("coach_review")
 	c.squad()[9].erase("listed")
+	c.squad()[9].erase("wish")
+	if offer.has("role") and c.Roles.active(c):
+		# They bought a right winger, so that is where it starts.
+		c.squad()[9].wish = offer.role
+		c.Pathway.milestone(c,"Signed as "+c.Roles.a_word(offer.role))
 	c.wage = deal.wage
 	c.years = deal.years
 	c.earnings += deal.bonus

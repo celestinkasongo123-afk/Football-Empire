@@ -3,6 +3,7 @@ extends RefCounted
 ## a player panel that turns into a comparison once a card is pinned.
 
 const Keeper = preload("res://career/keeper.gd")
+const Roles = preload("res://career/roles.gd")
 const Style = preload("res://ui/style.gd")
 const Face = preload("res://ui/face.gd")
 const DEVELOPMENT = preload("res://career/development.gd")
@@ -65,6 +66,7 @@ class Card extends Button:
 	var faces
 	var tone: Color
 	var pinned := false
+	var today := ""	# another position for the next match
 	func _init():
 		for state in ["normal","hover","focus","pressed","hover_pressed"]:
 			add_theme_stylebox_override(state,StyleBoxEmpty.new())
@@ -91,7 +93,7 @@ class Card extends Button:
 		var edge := size.y-26.0
 		Face.paint(self,Rect2(size.x-edge-2,size.y-32-edge+2,edge,edge),faces,player,kit)
 		Style.text(self,player.rating,Rect2(11,6,58,40),42,ink if active or pinned else Style.grade(player.rating),true)
-		Style.text(self,player.position,Rect2(12,45,56,26),25,ink)
+		Style.text(self,today if today!="" else player.position,Rect2(12,45,56,26),25,ink if today in ["",player.position] else Style.GOLD if not active and not pinned else ink)
 		Style.text(self,"#%d"%player.get("shirt",player.number),Rect2(12,71,56,22),19,ink if active or pinned else Style.SOFT)
 		var foot := Rect2(0,size.y-32,size.x,32)
 		Style.slab(self,foot,Color("ffffff52") if active or pinned else Style.blue("061737f0"),null,16 if active or pinned else 16)
@@ -127,12 +129,13 @@ func show_panel(app):
 	hint = app.home.type(app,"",196,791,24,1056,Style.SOFT,false,HORIZONTAL_ALIGNMENT_RIGHT)
 	details = app.paint(SIDE.position.x,SIDE.position.y,SIDE.size.x,SIDE.size.y,_details.bind(app))
 	app.follow_faces(details)
-	var star_slot = DEVELOPMENT.PLACES[9] if manager else DEVELOPMENT.role_slot(lineup[9].position)
+	var star_slot = DEVELOPMENT.PLACES[9] if manager else DEVELOPMENT.role_slot(app.career.Roles.today(app.career))
 	var kit = app.club_kit()
 	var tone = app.home.tone_of(app)
 	for i in lineup.size():
 		var card = Card.new()
 		card.player = lineup[i]
+		if i==9 and not manager: card.today = app.career.Roles.today(app.career)
 		card.kit = kit
 		card.faces = app.faces
 		card.tone = tone
@@ -219,6 +222,8 @@ func _details(s,app):
 	Style.text(s,p.rating,Rect2(26,66,170,104),112,Style.grade(p.rating),true)
 	Style.text(s,"OVERALL",Rect2(29,166,160,28),23,Style.SOFT)
 	Style.text(s,p.position+"   •   "+p.nation,Rect2(28,204,270,40),29,Style.WHITE,true)
+	var also = Roles.list(p).slice(1,4)
+	if also.size(): Style.text(s,"Also  "+"  ".join(also),Rect2(28,236,250,28),22,Style.GOLD)
 	Style.text(s,p.name.to_upper(),Rect2(28,272,500,50),46,Style.WHITE,true)
 	var facts = ["Age %d"%p.age,p.foot+" foot"]
 	if p.has("height_cm"): facts.append("%d cm"%p.height_cm)

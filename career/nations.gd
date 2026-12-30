@@ -187,15 +187,27 @@ static func worth(c) -> float:
 	return c.skill+2.0*(c.form-6.5)+minf(2.0,p.get("caps",0)*.05)
 
 ## Where the player stands among those of the same kind: rank, places, need.
+## Somebody who is at home in a second position can be picked for that one as well.
 static func standing(c) -> Dictionary:
 	var p: Dictionary = c.squad()[9]
-	var kind: String = KIND.get(p.position,"MID")
+	var first := _place(c,p.position)
+	if first.starts or not c.Roles.active(c): return first
+	for role in c.Roles.list(p,c.Roles.HOME).slice(1):
+		if KIND[role] == first.kind: continue
+		var other := _place(c,role)
+		if other.starts and first.rank > START[first.kind] or other.rank <= other.places and first.rank > first.places:
+			if other.rank < first.rank or first.rank > first.places: first = other
+	return first
+
+static func _place(c, position: String) -> Dictionary:
+	var p: Dictionary = c.squad()[9]
+	var kind: String = KIND.get(position,"MID")
 	var rivals := squad(c,p.nation).filter(func(q): return KIND.get(q.position,"MID") == kind)
 	rivals.sort_custom(func(a,b): return a.rating > b.rating)
-	var mine := worth(c)
+	var mine: float = worth(c)-(p.rating-c.Roles.rating(p,position))
 	var rank := 1
 	for q in rivals: if q.rating > mine: rank += 1
-	return {"kind":kind,"rank":rank,"places":PLACES[kind],"need":int(rivals[-1].rating),"starts":rank <= START[kind],"ahead":rivals[clampi(rank-2,0,rivals.size()-1)].name if rank > 1 else ""}
+	return {"position":position,"kind":kind,"rank":rank,"places":PLACES[kind],"need":int(rivals[-1].rating),"starts":rank <= START[kind],"ahead":rivals[clampi(rank-2,0,rivals.size()-1)].name if rank > 1 else ""}
 
 static func role(c, t := {}) -> Dictionary:
 	var no := func(why: String) -> Dictionary: return {"in":false,"why":why}

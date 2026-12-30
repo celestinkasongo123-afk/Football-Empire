@@ -533,11 +533,11 @@ func start_game(mode,show_intro=false,fixture={}):
 			var youth = fixture.get("youth",false)
 			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
 		else:
-			game.lineup = (career.Medical.arranged(career,career.club_id).slice(0,11)+fixture.roster.slice(0,11)).duplicate(true)
+			game.lineup = (career.Roles.eleven(career)+fixture.roster.slice(0,11)).duplicate(true)
 	var resting = [[],[]]	# numbers a club has given away for good
 	if mode!="quick" and not national and not drill:
 		for side in 2: if side==0 or match_ids[1]!=match_ids[0]: resting[side] = career.Farewell.resting(career,match_ids[side])
-	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player",resting)
+	preload("res://career/registrations.gd").shirts(game.lineup,mode=="player" or drill and game.STAR==9,resting)
 	if not drill: career.Keeper.board(game)
 	if drill: pass	# the bibs are on
 	elif away:
@@ -600,7 +600,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		career.Selection.enter(career,game,career.match_plan())
 		if fixture.is_empty(): game.sets.assign(preload("res://career/duties.gd").order(career),career.squad()[9].id)
 		if fixture.is_empty():
-			ChallengeUI.Rules.start(game.stats[game.STAR],career.squad()[9].position)
+			ChallengeUI.Rules.start(game.stats[game.STAR],career.Roles.today(career))
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
 	desk.hurry()
@@ -628,6 +628,7 @@ func start_game(mode,show_intro=false,fixture={}):
 				var pro = career.squad()[9]
 				game.get_child(0).banner((("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
 	if mode=="player" and not drill:
+		if career.Roles.active(career): game.places.begin(career.squad()[9],game.lineup[game.STAR].position)
 		game.perks = career.Skills.perks(career)
 		# Tired legs are tired from the first minute.
 		game.fresh = clampf(.78+(career.fitness-45)*.0045,.78,1.0)
@@ -671,6 +672,7 @@ var life_ui = preload("res://ui/life.gd").new()
 var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
 var week_ui = preload("res://ui/week.gd").new()
+var positions_ui = preload("res://ui/positions.gd").new()
 var drills_ui = preload("res://ui/drills.gd").new()
 var farewell_ui = preload("res://ui/farewell.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()

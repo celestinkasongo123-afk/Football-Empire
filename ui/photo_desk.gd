@@ -55,6 +55,8 @@ func _ready() -> void:
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		add_child(view)
 	stage.own_world_3d = true
+	# Otherwise the camera of the very first picture is still on its way from the ground.
+	stage.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	stage.transparent_bg = true
 	stage.msaa_3d = Viewport.MSAA_4X
 	for node in [camera,people,lamps]: stage.add_child(node)

@@ -24,7 +24,7 @@ func run():
 	_lessons()
 	_others()
 	await _page()
-	print("Week: calendar with cup nights, no change without a plan, presets, 23 activities, fatigue, language and licence, academy, injuries, free agents and the page passed")
+	print("Week: calendar with cup nights, no change without a plan, presets, 24 activities, fatigue, language and licence, academy, injuries, free agents and the page passed")
 	quit()
 
 func _calendar():
@@ -97,6 +97,7 @@ func _acts():
 	Story.of(c).bonds.kid = 40.0
 	c.Life.of(c).deals = [{"kind":"Boots"}]
 	c.squad()[9].potential = 95
+	c.Roles.learn(c,"LW")
 	for id in Week.ACTS:
 		if id=="course" or id=="language" and not Week.foreign(c): continue
 		assert(Week.why(c,4,id)=="",id)

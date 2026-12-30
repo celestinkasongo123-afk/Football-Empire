@@ -2236,6 +2236,143 @@
 }
 }
 ]
+},
+{
+"id": "role_offer",
+"when": "senior outfield !learner !twojobs",
+"title": "Another circle on the board",
+"text": "The coach moves the magnet with your number to a different place on the board: {spot}. Then comes a look over the glasses, and silence.",
+"scene": "office half stare",
+"weight": 1.6,
+"options": [
+{
+"say": "Show me",
+"out": "You stay an hour longer and learn where to stand when nobody passes to you.",
+"by": {
+"trust": 4,
+"xp": 10,
+"learn": 1
+}
+},
+{
+"say": "I am best where I am",
+"out": "The magnet goes back to its old place. The coach writes something down.",
+"by": {
+"trust": -2,
+"form": 0.1
+}
+}
+]
+},
+{
+"id": "role_lost",
+"when": "senior learner",
+"title": "The old way home",
+"text": "The ball is lost, everybody runs back, and your legs carry you to the place where you have always stood. It is the wrong one now.",
+"scene": "train half low",
+"options": [
+{
+"say": "Laugh and do it again",
+"out": "By the tenth time your legs have understood it.",
+"by": {
+"role": 1.6,
+"mates": 2,
+"fitness": -3
+}
+},
+{
+"say": "Ask for the film of it",
+"out": "You watch yourself run the wrong way in slow motion. It helps more than it hurts.",
+"by": {
+"role": 2.2,
+"form": -0.05
+}
+},
+{
+"say": "Enough for today",
+"out": "Fresh legs tomorrow. The place will still be there.",
+"by": {
+"fitness": 4
+}
+}
+]
+},
+{
+"id": "role_friend",
+"when": "senior learner friend",
+"title": "Salt and pepper",
+"text": "At lunch {friend} builds a back four out of salt, pepper, mustard and a glass, and pushes your spoon to where it should have been on Saturday.",
+"scene": "dressing half smile",
+"options": [
+{
+"say": "Play it through until dessert",
+"out": "The waiter has to ask twice for the mustard.",
+"by": {
+"role": 1.8,
+"friend": 5
+}
+},
+{
+"say": "Eat",
+"out": "Some things can wait until training.",
+"by": {
+"fitness": 2,
+"friend": -1
+}
+}
+]
+},
+{
+"id": "role_two",
+"when": "senior twojobs",
+"title": "Which one are you?",
+"text": "A child at the fence holds up a drawing of the team. You are on it twice, in both of your positions, with the same hair.",
+"scene": "* half smile",
+"options": [
+{
+"say": "Sign both",
+"out": "The drawing gets a frame. You get a copy.",
+"by": {
+"fans": 4,
+"form": 0.1
+}
+},
+{
+"say": "Ask which one is better",
+"out": "The child thinks for a long time and points at the goal.",
+"by": {
+"fans": 3,
+"press": 1
+}
+}
+]
+},
+{
+"id": "role_bench",
+"when": "bench senior learner outfield",
+"title": "One more way in",
+"text": "The team sheet hangs on the wall, and in your usual place there is another name. In the place you are learning there is only a pencil mark.",
+"scene": "tunnel half fold",
+"weight": 1.4,
+"options": [
+{
+"say": "Ask the coach about the pencil mark",
+"out": "You get a nod. It is not a promise, but it is a nod.",
+"by": {
+"trust": 4,
+"role": 0.8
+}
+},
+{
+"say": "Train twice today",
+"out": "You are the last to leave, and somebody notices.",
+"by": {
+"role": 2.4,
+"trust": 2,
+"fitness": -8
+}
+}
+]
 }
 ]
 }

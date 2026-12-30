@@ -1,4 +1,6 @@
-# Football Empire 0.41.0
+# Football Empire 0.42.0
+
+- A second position in Player Career: ratings for all nine outfield positions, learning by training, sessions, a drill and matches, a coach who moves you where you are needed, wishes, changing places during a match, a guide on the map while you learn, offers and call-ups for either position, and a change of the main position once a season.
 
 - In the editor, portraits and close match shots, outfield players have separate knuckle, middle and end joints on each finger and a thumb that folds over the fist. A raised index signals for a pass. Pointing poses use the same movement.
 - Blinks have their own timing. Eyelids narrow with effort and expression. The iris, pupil and corneal reflection move separately, and the head and limbs share a seamless skin texture.
@@ -25,9 +27,9 @@
 - Tackles in four kinds on two legs and slides along the grass, won only when the foot gets there, with jumps, stumbles and falls of the other one, and a living pitch after a foul.
 - Hair and beards made of strands for every style, long hair that swings, and looser kits.
 - A farewell match after the last season, with chosen opponents and guests, a guard of honour, a speech, a flight into the air, a lap and lights that go out, and a number or a stand that stays with your name.
-- A training ground with seventeen drills to play, five of them for goalkeepers, with medals, personal bests, a season list of the squad, and results that count in the week of a Player Career.
-- A week between matches with real dates, a club programme and 23 ways to spend the afternoons, with fatigue that is felt on the pitch, preparation for the next opponent, language lessons, a coaching licence and plans that run by themselves.
-- A story for every player: 15 abilities that change how you play, a friend, a mentor and a rival, 66 moments with decisions, ambitions, a dream club, a market value with its curve, a hall of fame since 1948 and a farewell season.
+- A training ground with eighteen drills to play, five of them for goalkeepers, with medals, personal bests, a season list of the squad, and results that count in the week of a Player Career.
+- A week between matches with real dates, a club programme and 24 ways to spend the afternoons, with fatigue that is felt on the pitch, preparation for the next opponent, language lessons, a coaching licence and plans that run by themselves.
+- A story for every player: 15 abilities that change how you play, a friend, a mentor and a rival, 81 moments with decisions, ambitions, a dream club, a market value with its curve, a hall of fame since 1948 and a farewell season.
 - An office for managers: a board with aims, the sack and new jobs in every league, staff, training plans, scouts, price negotiations, bids for your players, an academy and a press room.
 - 142 awards, most of them real, of 24 leagues, UEFA, FIFA, France Football and four continents with their rules, nominees, 1,211 real past winners and 20 trophies of their own design.
 - Four award nights a year on four 3D stages with a spoken host, finalists in the front row, one winner who walks up, a speech and a photo wall with five poses.

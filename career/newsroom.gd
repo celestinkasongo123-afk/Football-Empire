@@ -126,13 +126,13 @@ static func big(c, season: int, week: int) -> Dictionary:
 	var most := 0
 	for item in c.legacy.get("news",[]):
 		if item.season < season or item.season == season and item.week < week: break
-		if item.season != season or item.week != week or item.get("kind","") not in ["","derby_win","youth_title","nation_title","nation_out","nation_next","nation_debut","nation_record","nation_ball","farewell_match"] or item.get("read",false): continue
+		if item.season != season or item.week != week or item.get("kind","") not in ["","derby_win","youth_title","nation_title","nation_out","nation_next","nation_debut","nation_record","nation_ball","farewell_match","position_change"] or item.get("read",false): continue
 		var facts := read(c,item)
 		var ours: bool = facts.c == c.club and (c.mode == "manager" or facts.get("p",c.squad()[9].name) == c.squad()[9].name)
 		# Stories of the country count when the player was there.
 		var ours_too := func(x: Dictionary) -> bool: return x.get("p","") == c.squad()[9].name
 		if facts.kind in ["nation_out","nation_title"] and not c.legacy.get("nations",{}).values().any(func(year): return year.values().any(func(t): return t.name == facts.get("t","") and t.lines.any(func(l): return l.appeared))): continue
-		var worth: int = {"farewell_match":120,"champion":100 if facts.c == c.club else 0,"cupwin":96,"cuplost":60,"youth_title":84,"hattrick":80 if ours else 0,"nation_title":98,"nation_record":95,"nation_ball":88,"nation_debut":70 if ours_too.call(facts) else 0,"nation_out":54,"nation_next":0,"derby_win":56,"derby_goal":64,"debut":50 if ours else 0,"milestone":48 if ours else 0,"opener":44}.get(facts.kind,0)
+		var worth: int = {"farewell_match":120,"champion":100 if facts.c == c.club else 0,"cupwin":96,"cuplost":60,"youth_title":84,"hattrick":80 if ours else 0,"nation_title":98,"nation_record":95,"nation_ball":88,"new_position":46 if ours else 0,"position_change":66 if ours else 0,"nation_debut":70 if ours_too.call(facts) else 0,"nation_out":54,"nation_next":0,"derby_win":56,"derby_goal":64,"debut":50 if ours else 0,"milestone":48 if ours else 0,"opener":44}.get(facts.kind,0)
 		if facts.kind == "streak" and ours and int(facts.n) >= 6: worth = 46
 		if facts.kind == "report_win" and int(facts.gf)-int(facts.ga) >= 5: worth = 40
 		if worth > most:

@@ -1,3 +1,27 @@
+# Verification for 0.42.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. This version starts from 0.41.0, whose 99 headless suites all passed here before anything was changed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+All 102 suites were run on this version. 98 passed, the two that need a display passed with one, and two needed a new expectation: `national` compares a player before and after a match and did not know the figures per position, `youthcups` allows only letters that belong to the academy, and the hint about positions is one of them. Both pass. After that the plan New position, one letter and the first picture were corrected, and `week`, `drills`, `positions`, `national`, `youthcups` and `keeper_career` were repeated.
+
+New suite `positions`: ratings of every position against every other, neighbours, the outside foot, real second positions, learning by training, sessions, drills and matches, limits, the coach with and without a wish, a missing starter, two centre-backs, the line-up as a copy, a season, saving, the change of the main position and back, offers, call-ups, the academy, the page with all its focus ways, a match with a change of places and the figures from it, and shadow play from start to end.
+
+Measured with simulated seasons of a player of 22 to 28 years:
+
+- Attacking midfielder who learns the right wing: 50 % after 24 rounds with team training alone. With three sessions a week and matches there after 4, natural after 17.
+- Striker who learns centre-back: 35 % after 17 rounds with two sessions a week, 50 % after 27, still the starting striker in all 30 matches.
+- The first version of the plan New position had three sessions of 7 fitness. It left the striker on the bench in 12 of 20 rounds. It now has two of 5.
+
+Shadow play with a robot: 102 to 120 points if it knows the place, 77 to 100 if it is 4 metres wrong until the ring appears, 66 to 81 with 7 metres, nothing if it stands still. Medals at 45, 68 and 92.
+
+Other checks:
+
+- Careers from 0.37.0 and 0.41.0 were opened and played on, for players, the academy and managers. A career of this version with a second position opens in 0.41.0.
+- A robot pressed random buttons on all pages in four careers, about 6,000 steps, and 2,700 more around the page Positions. Another one played parts of 8 matches with random keys and 13 changes of position. No script errors, and overall and rating of the player always agreed.
+- Rendered and looked at: the page, the week and its diary, the training ground, the drill, the hub, the squad page, an offer, a moment, the news, the pause menu, the map in a match and the first picture after starting.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer. Second positions add no work to a frame except the ring on the map.
+
 # Verification for 0.41.0
 
 Godot 4.7.2 on Linux passed 25 isolated headless suites with no script errors. The tested suites were `model_detail`, `hand_motion`, `athlete_test`, `likeness`, `motion`, `creator`, `cameras_test`, `replays`, `keeper`, `keeper_drills`, `keeper_career`, `footwork`, `presentation`, `wardrobe`, `suits`, `settings6`, `match_test`, `season_kits`, `club_kits`, `kits`, `air`, `scoring`, `calls`, `changes`, `tackles`. The full suite was not rerun.

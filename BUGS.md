@@ -1,4 +1,11 @@
-# Known limitations in 0.41.0
+# Known limitations in 0.42.0
+
+- Goalkeepers cannot learn another position, and nobody else can become a goalkeeper.
+- How good somebody is in another position is worked out from the six abilities and the usual profile of the position. It is an estimate and not a published figure.
+- The second positions of real players come from FC 26. Players without a safe match have none, and other players never learn new ones.
+- Whoever stands in the place that the player takes moves to the middle of the pitch, even if that does not suit them. If somebody on the bench is clearly better there, the bench plays.
+- National teams decide themselves which position it is. In youth national teams and in the farewell match the player keeps the main position.
+- The commentators and the reporter do not talk about the second position.
 
 - Finger articulation applies to close bare hands. Goalkeeper gloves and distant players use grouped fingers. Hand poses approximate the contact with a ball or trophy. Fingers can still overlap on tight grips.
 - Fabric deformation follows the pose without a collision solver. Very high kicks and extreme shoulder poses can still expose seams or clipping. Changes in camera distance can reveal the switch between detailed and simpler hands.

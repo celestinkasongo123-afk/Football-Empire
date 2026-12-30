@@ -172,7 +172,7 @@ func development(a):
 				row.grab_focus()
 	if not c.Medical.injured(p): _routine(a,c,p)
 	var mail = c.Inbox.unread(c)
-	# Seven ways on, as wide as their words.
+	# Eight ways on, as wide as their words.
 	var x = 94
 	for item in [["Back",a.hub,150,""],["Inbox"+("    /    %d"%mail if mail else ""),inbox.bind(a),236,"mail"],["My story",a.story_ui.open.bind(a),232,"star"],["My career",pathway.bind(a),240,"person"],["Coach review",coach_review.bind(a),272,"whistle"],["Medical room",a.medical_ui.open.bind(a,development.bind(a)),276,"heart"],["Training ground",a.drills_ui.open.bind(a,"career"),0,"cone"]]:
 		if item[0]=="Coach review" and a.Academy.active(c): continue
@@ -382,6 +382,8 @@ func reject_offer(a,index):
 
 ## Shared page for a move at home or abroad: the player in the new strip beside
 ## a comparison of terms.
+func p_of(a): return a.career.squad()[9]
+
 func _move_page(a,c,p,id,club_name,offer,note):
 	var kit = a.Kits.pair(id,id+1)[0]
 	a.stand(kit,94,214,648,788,0.0,p)
@@ -409,9 +411,11 @@ func _terms(a,c,id,club_name,offer,x,w,note):
 		var here = table.find(c.club)+1
 		var there = table.find(club_name)+1 if offer.has("club") else offer.place
 		rows.append(["League position",a.home.ordinal(here),a.home.ordinal(there),signi(here-there)])
+		if offer.has("role"): rows.append(["They see you as",p_of(a).position,offer.role,1])
+		var step = 78 if rows.size()<7 else 67
 		for i in rows.size():
-			var y = 144+i*78
-			if i%2==0: s.draw_rect(Rect2(18,y,w-36,74),Color("ffffff0c"))
+			var y = 144+i*step
+			if i%2==0: s.draw_rect(Rect2(18,y,w-36,step-4),Color("ffffff0c"))
 			Style.text(s,rows[i][0],Rect2(34,y,330*k-34,74),29 if k>.9 else 25,SOFT)
 			Style.text(s,rows[i][1],Rect2(330*k,y,294*k,74),38 if k>.9 else 34,WHITE,true,Style.CENTRE)
 			Style.text(s,rows[i][2],Rect2(690*k,y,320*k,74),44 if k>.9 else 38,LIME if rows[i][3]>0 else Style.CORAL if rows[i][3]<0 else WHITE,true,Style.CENTRE,.5)
@@ -706,7 +710,7 @@ func coach_review(a):
 
 # ---- my career ----
 
-const SECTIONS = ["Training","Manager","Agent","Country","Milestones"]
+const SECTIONS = ["Training","Manager","Agent","Country","Milestones","Positions"]
 
 func act(a,callback,tab):
 	callback.call()
@@ -715,12 +719,13 @@ func act(a,callback,tab):
 func pathway(a,tab=0,page=0):
 	var c = a.career
 	var p = c.squad()[9]
+	if tab==5 and not c.Roles.active(c): tab = 0
 	# There is no manager to see without a club.
 	if tab==1 and c.Contract.unattached(c): tab = 2
 	a.clear("club")
 	a.home.base(a,true)
 	var strip = []
-	for i in SECTIONS.size(): strip.append([SECTIONS[i].to_upper(),260,pathway.bind(a,i)])
+	for i in SECTIONS.size(): if i<5 or c.Roles.active(c): strip.append([SECTIONS[i].to_upper(),260,pathway.bind(a,i)])
 	var tabs = a.home.nav(a,strip,SECTIONS[tab].to_upper())
 	a.home.footer(a,"",false,a.home.SUBTABS,1022)
 	a.first = tabs[tab]
@@ -730,6 +735,9 @@ func pathway(a,tab=0,page=0):
 		2: _agent(a,c,p)
 		3: _country(a,c,p)
 		4: _milestones(a,c,p,page)
+		5:
+			a.positions_ui.show(a)
+			return
 	a.button("Development",930,development.bind(a),94,330,72)
 	a.button("Career hub",930,a.hub,442,330,72)
 	if tab==1: a.button("Team tactics",930,a.tactics,790,330,72).mark = "tactics"
@@ -785,7 +793,7 @@ func _manager(a,c,p):
 			Style.text(s,"YOU" if i==0 else "RIVAL",Rect2(x+18,10,150,32),25,LIME if i==0 else Style.GOLD)
 			Style.rating(s,Rect2(x+252,14,76,44),who.rating)
 			Style.text(s,who.name.to_upper(),Rect2(x+10,308,326,42),33,WHITE,true,Style.CENTRE)
-		Style.text(s,plan.role.to_upper(),Rect2(28,372,700,58),54,LIME,true)
+		Style.text(s,plan.role.to_upper()+("   •   "+plan.position if plan.position!=p.position else ""),Rect2(28,372,700,58),54,LIME,true)
 		Style.prose(s,plan.reason,Rect2(29,430,700,70),27,WHITE,2)
 		for i in 3:
 			var fact = [["Trust",c.trust,c.trust/100.0],["Form","%.1f"%c.form,c.form/10.0],["Fitness",c.fitness,c.fitness/100.0]][i]
@@ -1019,6 +1027,7 @@ func open_mail(a,m):
 		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Evenings" if "place" in m.id else "Race")
 	elif m.link=="Story": a.story_ui.open(a,"Abilities" if m.id.contains("ability") else "Ambitions" if m.id.contains("ambition") else "People")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
+	elif m.link=="Position": pathway(a,5)
 	elif m.link=="Loan report" and a.career.squad()[9].has("loan"): loan_report(a)
 	elif m.link=="Loan report": pathway(a,2)
 	else: pathway(a,2 if m.link=="Agent" else 1)

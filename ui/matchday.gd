@@ -212,7 +212,7 @@ func story(a) -> Dictionary:
 		if c.Life.captain(c): out.fame = "captain"
 		elif known.fans>=78 and out.host==0: out.fame = "loved"
 		elif known.fans<24: out.fame = "doubted"
-	var facts = [p.position]
+	var facts = [p.position if a.game.STAR==0 else a.game.lineup[a.game.STAR].position]
 	if hands and int(season.get("clean",0)): facts.append("%d clean sheet%s this season"%[season.clean,"" if season.clean==1 else "s"])
 	elif int(season.get("goals",0)): facts.append("%d goal%s this season"%[season.goals,"" if season.goals==1 else "s"])
 	elif int(season.get("apps",0)): facts.append("%d appearance%s this season"%[season.apps,"" if season.apps==1 else "s"])
@@ -405,7 +405,8 @@ func hud(a):
 		a.skip_hint.names = preload("res://ui/dead_ball.gd").KEYS.merged({"Y":"SPACE"})
 		a.put(a.skip_hint,1140,1000,240,52)
 		a.skip_hint.visible = false
-	a.radar.visible = not a.drill
+	a.radar.visible = not a.drill or a.drill_kind=="shape"
+	if a.drill: a.radar.position = Vector2(1608,850)	# nobody else has a plate there, and the player often runs in the middle
 	a.direction = a.home.Prompts.new()
 	a.direction.items = [["START","Pause"],["VIEW","Camera"]]
 	a.direction.plate = true
@@ -597,7 +598,7 @@ func tick(a,delta):
 	if words=="" and a.toast_time>0: words = "Camera   •   "+a.shown_camera
 	a.notice.text = words
 	var busy = a.dead_ball.busy()
-	a.radar.visible = not (scored or busy or a.drill)
+	a.radar.visible = not (scored or busy or a.drill and a.drill_kind!="shape")
 	a.plates.visible = not busy
 	a.bar.visible = not busy
 	a.radar.queue_redraw()
@@ -621,6 +622,7 @@ func pause(a):
 	var items = [["Resume",a.hud,"forward"],["Controls",a.guide.bind(a.pause),"pad"]]
 	if a.drill: items.append(["Start again",a.retry_drill,"swap"])
 	else: items.append(["Tactics    /    "+a.TACTICS[g.strategy+1],a.change_plan,"tactics"])
+	if not a.drill and g.places.choices().size()>1: items.append(["Position    /    "+g.places.role,_place.bind(a),"swap"])
 	if not a.drill and g.mode!="player": items.append(["Style    /    "+a.Styles.title(g.plan_keys[0]),a.change_style,"tactics"])
 	if g.mode=="manager": items.append(["Substitutions    /    %d of 5"%g.used_reserves.size(),a.club_ui.bench.bind(a),"swap"])
 	if not a.drill: items.append(["Match report",a.show_stats,"chart"])
@@ -638,6 +640,18 @@ func pause(a):
 		Style.chip(s,Rect2(284,150,128,34),"%d′"%int(g.minute),LIME,NAVY,25)
 		stat_rows(s,g,Rect2(34,222,628,520),59,0,9))
 	a.home.footer(a,"",false,[["A","Select"],["B","Resume"]],1006)
+
+## The next position the player knows. The others make room.
+func _place(a):
+	var p = a.game.places
+	var all: Array = p.choices()
+	var why: String = p.why_not()
+	if why=="": p.move(all[(all.find(p.role)+1)%all.size()])
+	pause(a)
+	for item in a.canvas.get_children():
+		if item is Button and item.text.begins_with("Position") and not item.is_queued_for_deletion():
+			if why!="": item.text = "Position    /    "+why
+			item.grab_focus()
 
 const SCENES = {"goal":"GOAL","save":"BIG SAVE","miss":"SO CLOSE","post":"OFF THE WOODWORK"}
 

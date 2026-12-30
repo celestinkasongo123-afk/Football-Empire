@@ -75,6 +75,7 @@ var craft = preload("res://game/craft.gd").new(self)
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
 var changes = preload("res://game/changes.gd").new(self)	# who goes off and who comes on
+var places = preload("res://game/places.gd").new(self)	# the position of the created player
 var gloves = preload("res://game/gloves.gd").new(self)	# the goalkeeper when that is the user
 var ricochet = preload("res://game/ricochet.gd").new(self)
 var grass: Node3D	# blades that fly up and tracks of slides
@@ -235,6 +236,7 @@ func performance(i: int):
 		value += minf(2.7,row.saves*.13+row.worth*.80+row.claims*.05+row.punches*.05+row.smothers*.12)-row.fumbles*.2
 		value += .55*clampf((minute-30.0)/60.0,0,1) if against == 0 else -against*.24
 	row.rating = snappedf(clampf(value,1,10),0.1)
+	if i == STAR and places.active(): row.places = places.book()
 
 ## Player of the match. A win counts for something, so does staying on.
 func best() -> int:
@@ -1745,6 +1747,14 @@ func destination(i: int) -> Vector3:
 		var path := velocity[possession]
 		var apart := spot(i).distance_to(p)
 		return p + path*clampf(0.10+(apart-1.2)/13.0,0.10,0.75)
+	return station(i)
+
+## Where the position of a player is at the moment, whatever else there is to do.
+func station(i: int) -> Vector3:
+	var team := i / 11
+	var attack := forward(i)
+	var p := ground()
+	var plan: Dictionary = plans[team]
 	var shape: Vector3 = SHAPE[slot_for(i)] * attack.x
 	var push := mentality(team) * 4.0
 	var attacking := last_touch >= 0 and last_touch / 11 == team

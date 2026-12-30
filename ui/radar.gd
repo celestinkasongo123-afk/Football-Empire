@@ -24,6 +24,12 @@ func _draw():
 	var way = -1 if game.turned and not game.upfield() else 1
 	for i in 3:
 		Style.chevron(self,Vector2(126+(i*14-14)*way,178),5*way,Color(Style.LIME,.45+.27*i),2.6)
+	if game.places.guide():
+		# Still learning the position: a dashed ring shows where it belongs right now.
+		var there = point_of(game.places.spot())
+		var me = point(game.players[game.STAR])
+		for k in 8: draw_arc(there,11,k*TAU/8,k*TAU/8+.5,5,Color(Style.GOLD,.95),2.2,true)
+		if me.distance_to(there)>20: draw_line(me.move_toward(there,10),there.move_toward(me,12),Color(Style.GOLD,.45),1.8,true)
 	for i in game.players.size():
 		if not game.players[i].visible: continue
 		var loc = point(game.players[i])
@@ -35,5 +41,7 @@ func _draw():
 	draw_circle(point(game.ball),4.6,Style.NAVY,true,-1,true)
 	draw_circle(point(game.ball),3.4,Color.WHITE,true,-1,true)
 
-func point(body):
-	return Vector2(126,81.5)+Vector2(body.position.x,body.position.z)*2.4*(-1 if game.turned and not game.upfield() else 1)
+func point(body): return point_of(body.position)
+
+func point_of(at: Vector3) -> Vector2:
+	return Vector2(126,81.5)+Vector2(at.x,at.z)*2.4*(-1 if game.turned and not game.upfield() else 1)

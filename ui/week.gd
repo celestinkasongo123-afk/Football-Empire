@@ -53,6 +53,7 @@ func open(a, keep := false) -> void:
 		var now := Week.which(c)
 		var step := func(by):
 			var next := posmod(now+by,Week.PRESETS.size()+1) if now >= 0 else 0 if by > 0 else Week.PRESETS.size()
+			if next < Week.PRESETS.size() and Week.PRESETS[next][0] == "New position" and c.Roles.learning(c) == "": next = posmod(next+by,Week.PRESETS.size()+1)
 			if next < Week.PRESETS.size(): Week.preset(c,next)
 			else: Week.forget(c)
 			told = -1
@@ -268,7 +269,7 @@ func _diary(a, c) -> void:
 			if seen.size():
 				preload("res://ui/drills.gd").medal(s,Vector2(122,72+i*100),10,seen[1])
 				Style.text(s,seen[0],Rect2(146,56+i*100,800,34),24,GOLD)
-		if d.has("up"): Style.text(s,d.up+"  +1",Rect2(108,206,600,40),30,LIME,true)
+		if d.has("up"): Style.text(s,d.up+("  +%.1f"%d.more if d.has("more") else "  +1"),Rect2(108,206,600,40),30,LIME,true)
 		for n in mini(8,rows.size()):
 			var x := 1010+(n%2)*354
 			var y := 4+(n/2)*60

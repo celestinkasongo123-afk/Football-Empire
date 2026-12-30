@@ -20,6 +20,7 @@ const PROMPTS := {
 	"pace":[["LS","Run"],["RB","Sprint"]],
 	"defending":[["LS","Move"],["Y","Tackle"],["X","Slide"],["RB","Sprint"]],
 	"stamina":[["LS","Run"],["RB","Sprint"]],
+	"shape":[["LS","Run"],["RB","Sprint"]],
 	"heading":[["LS","Run and aim"],["B","Hold to head"],["A","Call for it"]],
 	"attack":[["A","Pass"],["Y","Through"],["B","Shoot"],["RT","Trick"]],
 	"free":[["LS","Aim"],["B","Hold for power"],["LB+RT","Bend"]],
@@ -91,18 +92,21 @@ func open(a, where := "") -> void:
 	if focus not in order: focus = order[0]
 	a.header("Training ground"+("" if not _career(a) else "    /    Gold in %d of %d"%[Drills.golds(a.career),order.size()]))
 	var tiles := []
+	# Four rows are roomy, five are a little closer together.
+	var step := 178 if order.size() <= 12 else 142
+	var low := step-178
 	for i in order.size():
 		var kind: String = order[i]
 		var row: Array = Drills.LIST[kind]
 		var best := _best(a,kind)
 		var got: int = best.get("medal",0)
 		var note: String = Drills.words(kind,best.best) if best.has("best") else row[2]
-		var b = a.row("%s. %s"%[row[0].capitalize(),note],94+(i%3)*384,206+(i/3)*178,372,166,start.bind(a,kind),func(s,ink,active):
-			Style.icon(s,row[1],Vector2(46,50),44,ink if active else LIME)
-			Style.text(s,row[0],Rect2(82,20,s.size.x-140,60),38 if row[0].length() < 16 else 31,ink,true)
-			medal(s,Vector2(s.size.x-38,42),17,got)
-			Style.text(s,note,Rect2(22,92,s.size.x-40,34),24,ink if active else WHITE if best.has("best") else SOFT)
-			ladder(s,Rect2(24,134,s.size.x-52,9),kind,best.get("best",0.0) if best.has("best") else 999.0 if Drills.quick(kind) else 0.0,ink if active else Drills.TONES[got] if got else SOFT,false))
+		var b = a.row("%s. %s"%[row[0].capitalize(),note],94+(i%3)*384,206+(i/3)*step,372,step-12,start.bind(a,kind),func(s,ink,active):
+			Style.icon(s,row[1],Vector2(46,50+low*.4),44,ink if active else LIME)
+			Style.text(s,row[0],Rect2(82,20+low*.4,s.size.x-140,60),38 if row[0].length() < 16 else 31,ink,true)
+			medal(s,Vector2(s.size.x-38,42+low*.3),17,got)
+			Style.text(s,note,Rect2(22,92+low*.8,s.size.x-40,34),24,ink if active else WHITE if best.has("best") else SOFT)
+			ladder(s,Rect2(24,134+low*.9,s.size.x-52,9),kind,best.get("best",0.0) if best.has("best") else 999.0 if Drills.quick(kind) else 0.0,ink if active else Drills.TONES[got] if got else SOFT,false))
 		b.set_meta("kind",kind)
 		b.focus_entered.connect(func():
 			focus = kind
@@ -113,6 +117,22 @@ func open(a, where := "") -> void:
 		if i+3 < tiles.size():
 			tiles[i].focus_neighbor_bottom = tiles[i].get_path_to(tiles[i+3])
 			tiles[i+3].focus_neighbor_top = tiles[i+3].get_path_to(tiles[i])
+	if _career(a) and order.size() == 13 and a.career.Roles.active(a.career):
+		# Room for the way to the positions.
+		var R = a.career.Roles
+		var now: String = R.learning(a.career)
+		var b = a.row("Your positions",478,206+4*step,756,step-12,a.club_ui.pathway.bind(a,5),func(s,ink,active):
+			Style.icon(s,"tactics",Vector2(52,s.size.y*.5),54,ink if active else GOLD)
+			Style.text(s,"YOUR POSITIONS",Rect2(104,14,400,50),36,ink,true)
+			Style.text(s,"You are learning the position of %s: %d %%"%[R.words(now),roundi(R.know(a.career.squad()[9],now))] if now != "" else "Learn a second one, and shadow play shows you where to stand",Rect2(105,66,620,36),24,ink if active else SOFT))
+		tiles.append(b)
+		b.focus_entered.connect(func():
+			focus = "shape"
+			if is_instance_valid(detail): detail.queue_redraw())
+		a.chain([tiles[12],b])
+		tiles[10].focus_neighbor_bottom = tiles[10].get_path_to(b)
+		tiles[11].focus_neighbor_bottom = tiles[11].get_path_to(b)
+		b.focus_neighbor_top = b.get_path_to(tiles[10])
 	# What has been won so far.
 	a.paint(440,930,794,72,func(s):
 		for k in 3:
@@ -219,6 +239,9 @@ func cast(a, game, kind: String) -> void:
 		if list[9].position == "GK": list[9] = list[0]
 		list[0] = pro
 	else: list[9] = pro
+	if kind == "shape":
+		# The position that is being learned, or the one that somebody has.
+		game.role = c.Roles.learning(c) if _career(a) and c.Roles.learning(c) != "" else pro.position if pro.position != "GK" else "CB"
 	var crew: Array = game.crew if "crew" in game else range(22)
 	game.lineup = Drills.people(list,crew)
 	if kind == "crossing":

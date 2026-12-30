@@ -314,7 +314,8 @@ static func club_result(c,key,cup,row,score):
 	elif minutes>0:
 		var rng = RandomNumberGenerator.new()
 		rng.seed = hash([key,c.season,c.week,player.id,line.opponent])
-		var share = 0.33 if player.position=="ST" else 0.18 if player.position in ["LW","RW","AM"] else 0.07
+		var role = c.Roles.today(c)
+		var share = 0.33 if role=="ST" else 0.18 if role in ["LW","RW","AM"] else 0.07
 		for i in line.gf:
 			var roll = rng.randf()*90.0/minutes
 			if roll<share: line.goals+=1

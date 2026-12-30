@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.42.0
+
+A second position. In Player Career you can learn any outfield position, play there, and even make it your main one.
+
+Learning
+
+- My career has a new tab, Positions: a pitch with all nine positions, how good you would be in each one, how well you know it, what counts there and who has the place now.
+- Pick one to learn. Training with the team brings a little every round, sessions in your week bring more, and matches in the position bring most. Neighbours come easier than strangers, the young learn faster, and a friend or mentor who plays there helps.
+- At 50 % the coach can use you there. From 90 % on only matches help. At 100 % you are a natural.
+- This week has a new activity, New position, and a plan for every week with the same name. The session can be played.
+- A new drill, Shadow play: the whole team moves with the ball, and you have to be where your position belongs before a ring shows it. Medals like in the other drills.
+
+Playing
+
+- The coach moves you when a starter in your other position is missing, or when that is your way into the team. You can also ask for a position, or say that you want to stay where you are.
+- During a match, Position in the pause menu lets you change places. The others make room.
+- While you are still learning, a dashed ring on the small map shows where you should be.
+- Matches, goals, assists and ratings are counted for each position.
+
+Around it
+
+- Clubs may want you for your second position. The offer says so, and you start there.
+- The national team looks at both positions, and academy coaches let you try things earlier.
+- From 90 % on you can change your main position once a season. The page shows your overall before and after.
+- Five new moments, news about it, and abilities that suit both jobs come up earlier.
+- 4,300 real players bring the other positions they are known for. You see them on the squad page, and the bench fills gaps with them first.
+
+Repaired
+
+- The first picture after starting the game showed boots instead of a player. It now shows the whole scene.
+- In drills you wear your own number, also when a team mate has the same one.
+
 ## 0.41.0
 
 - Added 24 finger joints to close bare hands, adjusted thumb motion and animated the pass signal, posed photos and trophy gestures. Preserved the original glove bindings.
