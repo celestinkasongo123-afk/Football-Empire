@@ -24,7 +24,8 @@ Other checks:
 
 - Careers of 0.43.0 and of ChatGPT's 0.46.0 (started from its published build) were opened and played on in this version, for players at 16 and 22 and for a manager, and careers of this version in both of them.
 - ChatGPT's scripts were read back from the build. The method was checked on 0.41.0, where build and source both exist: all 177 scripts could be read, and line numbers, names and values match.
-- A robot pressed more than 2,200 random buttons in a player and a manager career with scenes switched on, 249 times inside scenes. No script errors.
+- A robot pressed about 7,900 random buttons in five careers (players, a boy in the academy, managers, four countries) with scenes switched on, more than 1,000 of them inside scenes. No script errors.
+- The finished package was started with Godot on Linux: all 36 places, voices, music, five whole scenes and the boots tab are in it.
 - Rendered and looked at: about 150 shots in all 24 rooms and all 12 places outside, with four clubs, by day and at night, questions and answers, the page with five storylines, the settings, the film of a season, the creator with kit, boots, face and body, and the match from the normal camera and from close up.
 
 Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer (Ryzen 5 2600, GTX 1650).
