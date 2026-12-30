@@ -1113,3 +1113,104 @@
 0 {p}. Not seen much of the ball yet.
 [star.bright]
 1 {p}. Having a wonderful game.
+[tv.open]
+0 Good evening. We begin tonight with one name. {p}.
+0 Good evening. Everybody is talking about one player tonight. {p}.
+0 Good evening. Our top story tonight is a footballer.
+[tv.ballon]
+0 The Ballon d'Or has a new owner tonight.
+[tv.ballon.teen]
+0 There has never been a younger winner of the Ballon d'Or. Never.
+0 The youngest winner ever was twenty-one. That record is gone.
+[tv.ballon.teen.co]
+0 At that age I was late for training and proud of it. This one has the golden ball.
+0 I've watched football for fifty years. I've never seen this, and I won't see it again.
+[tv.ballon.keeper]
+0 A goalkeeper has won the Ballon d'Or. The first since nineteen sixty-three.
+[tv.ballon.keeper.co]
+0 About time. They only ever get a mention when it goes wrong.
+[tv.ballon.defender]
+0 A defender has won the Ballon d'Or. That almost never happens.
+[tv.ballon.old]
+0 Everybody said the best years were over. Everybody was wrong.
+[tv.ballon.again]
+0 Another one. The shelf at home must be very strong.
+[tv.ballon.nine]
+0 Nobody has ever won it more often. Nobody.
+[tv.teen]
+0 Still a teenager, and already on every front page.
+0 Old enough to play for the first team. Not old enough to rent a car.
+[tv.teen.co]
+0 Let the kid breathe. That's all I ask. Let the kid breathe.
+0 You can't teach that. You can only ruin it.
+[tv.treble]
+0 The league, the cup, and the greatest prize in Europe. All in one season.
+[tv.treble.co]
+0 Most clubs don't win three trophies in thirty years.
+[tv.fairy]
+0 In August nobody gave them a chance. Tonight they are champions.
+[tv.fairy.co]
+0 I said they'd go down. I'd like that tape destroyed, please.
+[tv.invincible]
+0 A whole season, and not one defeat.
+[tv.world]
+0 The whole country is awake tonight. They are champions of the world.
+[tv.world.co]
+0 There are grown men crying in my street. One of them is me.
+[tv.drought]
+0 The question is getting louder. Where have the goals gone?
+[tv.drought.co]
+0 They come in bunches. You just have to wait at the right stop.
+[tv.fire]
+0 Another match, another goal. Somebody should check the water.
+[tv.fire.co]
+0 Ah, this is getting silly now.
+[tv.record]
+0 A number that stood for years has fallen tonight.
+[tv.record.co]
+0 Records are like umbrellas. Sooner or later, somebody else takes them.
+[tv.five]
+0 Five goals. In one match. By one player.
+[tv.perfect]
+0 A perfect ten. Our experts don't give that away lightly.
+[tv.perfect.co]
+0 I gave it. I'd have given eleven if they'd let me.
+[tv.injury]
+0 Bad news tonight. It is a long injury.
+[tv.back]
+0 Months in the gym, alone. Tonight, back on the pitch.
+[tv.race]
+0 It will go down to the final weekend. Of course it will.
+[tv.race.co]
+0 I've no nails left. I'm starting on the furniture.
+[tv.cold]
+0 Fit, ready, and on the bench. What is going on?
+[tv.villain]
+0 The whistles were loud tonight. And they were meant for one player.
+[tv.hero]
+0 Not long ago they whistled. Tonight they sang.
+[tv.price]
+0 A lot of money changed hands. Now everybody is counting.
+[tv.old]
+0 At that age most of us only play in the garden.
+[tv.hundred]
+0 A hundred goals. And it feels as if it started yesterday.
+[tv.many]
+0 Five hundred goals. I'll say it again. Five hundred.
+[tv.thousand]
+0 One thousand goals. There is nothing to add.
+[tv.debut]
+0 Write down the date. One day people will say that they were there.
+[tv.final]
+0 Finals need somebody. Tonight they found one.
+[tv.saved]
+0 They stay up. Do not ask us how.
+[tv.title]
+0 Champions. After all those months, champions.
+[tv.academy]
+0 A name from the youth team. You will hear it again.
+[tv.wall]
+0 It has been weeks since anybody scored past this goalkeeper.
+[tv.close]
+0 We'll show it again. And again. Good night.
+0 That is all from us. Sleep well, if you can.

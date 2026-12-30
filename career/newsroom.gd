@@ -35,6 +35,14 @@ static func _load() -> void:
 	var file_book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/newsroom.json"))
 	book = file_book.kinds
 	splash = file_book.paper
+	# Storylines and great moments bring their own articles.
+	var Saga = load("res://career/saga.gd")
+	Saga._load()
+	for key in Saga.plans:
+		var sheet: Dictionary = Saga.plans[key].get("news",{})
+		if sheet.is_empty(): continue
+		book["saga "+key] = sheet
+		if sheet.shout.size(): splash["saga "+key] = sheet.shout
 	for row in SHAPES: shapes.append([row[0],RegEx.create_from_string(row[1])])
 
 static func _dice(item: Dictionary, extra := 0) -> RandomNumberGenerator:
@@ -88,8 +96,8 @@ static func surname(name: String) -> String: return preload("res://career/feed.g
 
 static func _fill(text: String, facts: Dictionary) -> String:
 	var who := str(facts.get("p",""))
-	text = text.replace("{P}",who).replace("{p}",surname(who))
-	for key in ["c","o","s","n","r","t","d","w","gf","u"]: text = text.replace("{%s}"%key,str(facts.get(key,"")))
+	text = text.replace("{P}",who).replace("{p}",surname(who)).replace("{S}",surname(who).to_upper())
+	for key in ["c","o","s","n","r","t","d","w","gf","u","a","m","x","xc","land","fee","shirt","left","count","years"]: text = text.replace("{%s}"%key,str(facts.get(key,"")))
 	return text
 
 ## Everything an article page needs.
@@ -98,7 +106,7 @@ static func article(c, item: Dictionary) -> Dictionary:
 	var plan: Dictionary = book[facts.kind]
 	var rng := _dice(item)
 	var usable := func(line: String) -> bool:
-		for key in ["P","p","c","o","s","n","r","t","u","d"]: if "{%s}"%key in line and str(facts.get(key.to_lower() if key == "P" else key,"")) == "": return false
+		for key in ["P","p","c","o","s","n","r","t","u","d","a","m","x","xc","land","fee","shirt","left","count","years"]: if "{%s}"%key in line and str(facts.get(key.to_lower() if key == "P" else key,"")) == "": return false
 		return true
 	var pick := func(rows: Array) -> String:
 		var good := rows.filter(usable)

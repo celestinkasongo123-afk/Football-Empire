@@ -480,3 +480,16 @@ Close models upload a two-dimensional glance to the iris shader. The pupil follo
 - `Skills.learn()` is the one door for every match that was played or simulated. `Roles.played()` hangs on it and reads `line.places`, minutes per position, which `game/places.gd::book()` writes into the figures of the match.
 - `game/places.gd` belongs to a match and changes `role_slot`. `match.gd::station()` was cut out of `destination()`: where a position belongs at the moment, without pressing, passes or runs. The map uses it for the ring and `game/drills/shape.gd` for all players, so the drill teaches exactly what the match does.
 - `ui/positions.gd` draws the page, a tab of `club.gd::pathway()`.
+
+## Version 0.43.0
+
+- `data/sagas.json` holds every word of the storylines: `arcs` with `start`, `steps` and `ends`, and `feats` for great moments. A chapter has a title, a text (or several, chosen by season), a `size` (0 book only, 1 news or a letter, 2 a scene, 3 a great one), what it moves (`by`), a `stake`, a news story and the shots of its scene (`show`).
+- `career/saga.gd` is the engine. `signs()` turns the career into numbers and yes or no, and `holds()` reads conditions such as `senior forward dry>=5 !hurt` against them. New storylines need no code unless they need a new sign. State lives on the player as `saga` (`arcs`, `book`, `done`, `queue`, `rest` and a few counters), so older versions ignore it and older saves get it on first use, with the past marked as done.
+- Doors into the engine: `Life.after` for every match, `Career.advance` at dawn, `Market.accept` for a move, `Awards` for a broken record, `season_over` before the table is cleared, `trophies()` and `prizes()` whenever the hub or the gala asks. Nothing else in the career knows about storylines.
+- `due()` hands out one smaller scene per round and great ones at once. `scene()` fills in the words, `answer()` applies an answer through `Story.apply` and remembers it on the storyline as `pick`, which endings may ask for.
+- `ui/cinema.gd` plays shots on the page `cinema`, `world/scenery.gd` builds the places. The stage is a `SubViewport` with its own world and without physics interpolation, because the first frame of a new camera would otherwise come from the origin. Screens, front pages, the painted wall, the shirt and the bus board are small 2D viewports that are drawn again every half second until portraits and photos are ready.
+- People in the scenes are `world/athlete.gd` with `sit()`, `talking`, `gaze`, `hoist` and `joy`. Crowds are the supporters of the stadium (`world/crowd.gd`), people seen from behind are the guests of the gala.
+- `game/commentary.gd::recite()` can hand back the words it has chosen, for subtitles.
+- `career/newsroom.gd` adds the stories of the chapters to its own as the kinds `saga <key>`.
+- `ui/chapters.gd` draws the tab Storyline of `ui/story.gd`.
+- With `FE_TEST` set the hub does not open scenes by itself. `FE_SAGA` switches that on again for tests.

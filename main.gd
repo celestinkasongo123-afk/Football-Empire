@@ -408,6 +408,8 @@ func hub(tab="Central"):
 		career.legacy.gala_seen = "%d %s"%[career.season,show]
 		gala_ui.open(self,show)
 		return
+	# What the season has to tell, before anything else is decided.
+	if tab=="Central" and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_SAGA")) and career.mode=="player" and cinema.due(self,hub): return
 	# After the last season of a player comes the farewell.
 	if tab=="Central" and career.Story.active(career) and career.Story.of(career).has("goodbye"):
 		if career.Farewell.due(career): farewell_ui.plan(self)
@@ -624,9 +626,10 @@ func start_game(mode,show_intro=false,fixture={}):
 			if career.Story.close(career,"friend"): game.friend = game.lineup.slice(0,11).find_custom(func(q): return q.id==career.Story.of(career).friend)
 			var bye = career.Story.leaving(career) or goodbye
 			if goodbye: game.bond = 1.0
-			if (life.fans>=75 or bye) and not away and (goodbye or fixture.get("ground","")==""):
+			var cloth = career.Saga.cloth(career) if not bye else ""
+			if (life.fans>=75 or bye or life.fans>=45 and cloth!="") and not away and (goodbye or fixture.get("ground","")==""):
 				var pro = career.squad()[9]
-				game.get_child(0).banner((("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
+				game.get_child(0).banner(cloth if cloth!="" else (("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
 	if mode=="player" and not drill:
 		if career.Roles.active(career): game.places.begin(career.squad()[9],game.lineup[game.STAR].position)
 		game.perks = career.Skills.perks(career)
@@ -673,6 +676,7 @@ var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
 var week_ui = preload("res://ui/week.gd").new()
 var positions_ui = preload("res://ui/positions.gd").new()
+var cinema = preload("res://ui/cinema.gd").new()
 var drills_ui = preload("res://ui/drills.gd").new()
 var farewell_ui = preload("res://ui/farewell.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
@@ -730,6 +734,7 @@ func _process(delta):
 		return
 	if page=="interview": interview.tick(self,delta)
 	if page=="gala": gala_ui.tick(self,delta)
+	if page=="cinema": cinema.tick(self,delta)
 	if page=="paper": paper.tick(self,delta)
 	if page in ["article","photo"]: news_ui.tick(self,delta)
 	if page=="life": life_ui.tick(self,delta)
@@ -823,6 +828,7 @@ func _input(event):
 				if career.Office.idle(career): title()
 				else: hub()
 			"gala": gala_ui.finish(self)
+			"cinema": cinema.skip(self)
 			"academy","club","legacy","formation","tables","global","tactics": hub()
 			"offer": club_ui.transfers(self)
 			"report": return_from_stats()

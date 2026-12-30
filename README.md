@@ -1,4 +1,6 @@
-# Football Empire 0.42.0
+# Football Empire 0.43.0
+
+**New in 0.43.0** — Your career tells a story. Storylines begin with what you do: a run of goals, a long silence, the bench, a derby, a title race, a letter from a fan. They have chapters, scenes, decisions and different endings. What happens once in a lifetime, such as a Ballon d'Or at 17, gets a film with television reports, front pages from six countries and a square full of people. Find it all under **My story → Storyline**. Settings → Career → Story scenes shows all of them, only the great moments, or none.
 
 **New in 0.42.0** — Learn a second position. In a Player Career open Development, My career, Positions, and pick one on the pitch. Sessions in your week, the new drill Shadow play and matches teach it. When you know it well enough, the coach can use you there, you can ask for it, and in the pause menu of a match you can change places.
 

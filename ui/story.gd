@@ -7,7 +7,7 @@ const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
 const Hall = preload("res://career/hall.gd")
 const Pictures = preload("res://ui/pictures.gd")
-const TABS = ["Abilities","People","Ambitions","Worth","Hall of fame","Farewell"]
+const TABS = ["Storyline","Abilities","People","Ambitions","Worth","Hall of fame","Farewell"]
 const TIERS := [Color("5d6a86"),Color("d08a55"),Color("cfd8e6"),Color("ffd35c")]
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
@@ -30,11 +30,12 @@ func open(a, tab := "Abilities") -> void:
 	a.clear("story")
 	a.desk.hurry()
 	a.home.base(a,true)
-	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),262,_tab.bind(a,t)]),tab.to_upper())
+	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),244,_tab.bind(a,t)]),tab.to_upper())
 	a.home.footer(a,note,false,a.home.SUBTABS,1022)
 	note = ""
 	a.first = strip[TABS.find(tab)]
 	match tab:
+		"Storyline": preload("res://ui/chapters.gd").page(self,a,c)
 		"Abilities": _abilities(a,c)
 		"People": _people(a,c)
 		"Ambitions": _ambitions(a,c)

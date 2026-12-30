@@ -1,5 +1,6 @@
-# Football Empire 0.42.0
+# Football Empire 0.43.0
 
+- Storylines in Player Career: 29 of them with 112 chapters, started, continued and ended by results, goals, form, injuries, transfers, the table and answers. 37 great moments, each with its own scene. Fifteen kinds of shots in 3D and 2D with spoken television reports, subtitles and decisions. A page with running storylines, their stakes, a book to watch again and the collection of moments. Hints on the hub, before a match, on the goal card and on the banner of the supporters.
 - A second position in Player Career: ratings for all nine outfield positions, learning by training, sessions, a drill and matches, a coach who moves you where you are needed, wishes, changing places during a match, a guide on the map while you learn, offers and call-ups for either position, and a change of the main position once a season.
 
 - In the editor, portraits and close match shots, outfield players have separate knuckle, middle and end joints on each finger and a thumb that folds over the fist. A raised index signals for a pass. Pointing poses use the same movement.

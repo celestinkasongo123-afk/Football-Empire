@@ -28,6 +28,8 @@ func _ready() -> void:
 		return
 	stage.size = Vector2i(EDGE,EDGE)
 	stage.own_world_3d = true
+	# The camera has to stand still at once, or the first portrait of all is empty.
+	stage.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	stage.transparent_bg = true
 	stage.msaa_3d = Viewport.MSAA_4X
 	stage.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -103,6 +105,7 @@ func _pose(player: Dictionary, kit: Dictionary) -> void:
 		int(player.get("boots",0)) if custom else -1,player.merged({"kit":kit},true),keeper)
 	# Squad photos: a settled look that differs a little between people.
 	model.mood = Vector2(.18+.09*(int(player.get("number",10))%5),0)
+	model.watch = 0.0	# goalkeepers stand upright for a picture too
 	model.animate(0,.016,false)
 	model.rotation.y = .20
 	var tall: float = model.body.scale.y

@@ -1175,7 +1175,7 @@ func _solved(run: float, stride: float, cadence: float) -> void:
 	# Portraits settle their weight onto alternate legs. In a match the hips
 	# stay centred so that every completed action returns to the same stance.
 	var settle := sin(breath_clock*.21)*idle if cinematic and not keeper else 0.0
-	var crouch := idle*.095 if keeper else 0.0
+	var crouch := idle*.095 if keeper and (watch > .5 or not cinematic) else 0.0
 	crouch += guard_weight*.10
 	# Compress on contact, extend into the flight phase.
 	var rise := (.020+.044*run)*sin(phase)*sin(phase)

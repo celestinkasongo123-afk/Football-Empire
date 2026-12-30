@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.43.0
+
+Your career tells a story now. What you do on the pitch starts storylines with chapters, scenes and endings, and what happens once in a lifetime gets a film of its own.
+
+Storylines
+
+- 29 storylines with 112 chapters. A run of goals or a long silence, the bench, an injury, a big transfer, a title race, a fight at the bottom, whistles from your own supporters, a derby, a match against an old club, a duel for the Golden Boot, one more year at 33, the room under the roof of the academy, a bet with the kit man, a letter from a child in hospital and more.
+- They begin and end with what you do. A goal ends the silence the same evening, a third place with a small club becomes a fairy tale or falls apart.
+- In some of them you have to decide, in front of the cameras or in the dressing room. Answers move supporters, team mates, the coach and the media, and some decide how the story ends.
+- Two great storylines and one small one can run at the same time.
+
+Great moments
+
+- 37 moments that happen once, or very rarely: a Ballon d'Or at 20 or younger, as a goalkeeper, as a defender or for the ninth time, a World Cup as a teenager, three trophies in one season, a title without a defeat, five goals in a match, the first goal, the armband, the first cap, 1,000 goals.
+- A teenager with the Ballon d'Or is news everywhere: the television breaks into its programme, papers in six languages print the age, the presses run all night, your phone does not stop, somebody paints a wall, and at home nobody knows where to put the golden ball.
+- The scene follows straight after the gala.
+
+Scenes
+
+- Fifteen kinds of shots: television studio with a newsreader and an expert, press conference, printing hall, front pages from abroad, a square full of people, a painted wall, a living room, a small pitch between houses, the tunnel, the dressing room, an open bus with the cup, a training ground at dawn and your phone. Your face, number, club colours and trophy are in all of them.
+- 47 new reports for television, spoken by two voices, with subtitles.
+- A new career begins with a scene: day one, with a club or in the academy.
+
+Around it
+
+- My story has a new first tab, Storyline: what is happening, what is at stake and how far you are, a book of everything that has happened in which you can watch each scene again, and the collection of great moments with what is still possible.
+- The hub shows the chapter you are in. Before a match you see what it means for your story, and the card after a goal says it too: the first of a career, number 100, the end of a silence, a goal against an old club.
+- Supporters write it on the banner in the stand.
+- News, front pages and letters about all of it.
+- Settings have a new tab, Career, with player growth, injuries, interviews and Story scenes: all, great moments only, or off. Nothing is lost when they are off, it all goes into the book.
+
+Repaired
+
+- The first portrait after starting the game was empty until something else was drawn.
+- Portraits of goalkeepers showed them low in the picture, because they crouched as if a shot was coming.
+
 ## 0.42.0
 
 A second position. In Player Career you can learn any outfield position, play there, and even make it your main one.

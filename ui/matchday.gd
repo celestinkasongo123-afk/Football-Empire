@@ -285,6 +285,17 @@ func preview(a):
 		if derby!="": Style.chip(s,Rect2(58+wide,0,Style.measure(derby,28,true)+58,46),derby,Style.GOLD,NAVY,28,true)
 		var past = meetings(a)
 		if past!="": Style.text(s,past,Rect2(80+wide+(Style.measure(derby,28,true)+72 if derby!="" else 0.0),2,900,44),24,SOFT))
+	var now: Dictionary = a.career.Saga.strap(a.career) if g.mode=="player" and not a.cup_fixture.has("country") else {}
+	if not now.is_empty():
+		# What this match means for the story of the player.
+		a.paint(94,596,1732,52,func(s):
+			var wide = Style.measure(now.name.to_upper(),26,true)+98
+			Style.slab(s,Rect2(44,2,wide,46),Style.blue("0f2f63f2"),Style.blue("0b2552f2"),12)
+			Style.icon(s,now.icon,Vector2(80,25),28,Style.GOLD)
+			Style.text(s,now.name.to_upper(),Rect2(108,2,wide,46),26,Style.GOLD,true)
+			var line: String = now.title if now.title.to_lower()!=now.name.to_lower() else ""
+			if now.has("stake"): line += ("   •   " if line!="" else "")+now.stake.text+"   %d / %d"%[now.stake.now,now.stake.of]
+			Style.text(s,line,Rect2(66+wide,2,1200,46),25,WHITE))
 	if g.minute>0:
 		var words = "COMING ON IN MINUTE %d"%g.minute
 		var wide = Style.measure(words,28,true)+58
@@ -498,6 +509,18 @@ func _goal(s,a):
 		left = 500
 	Style.text(s,item.get("name","No. %d"%(item.player%11+1)).to_upper(),Rect2(left,64,440,60),52,WHITE,true)
 	Style.text(s,("Own goal   •   " if item.kind=="own_goal" else "")+"%d′   •   %s %d – %d %s"%[item.minute,a.home_name,g.home,g.away,a.rival],Rect2(left,128,430,36),26,SOFT)
+	var line: String = _meaning(a,g,item)
+	if line!="":
+		var wide = Style.measure(line,28,true)+64
+		Style.slab(s,Rect2(958-wide,196,wide,40),Style.GOLD,Style.GOLD.darkened(.12),0,40*Style.SLANT)
+		Style.text(s,line,Rect2(958-wide,196,wide,40),28,NAVY,true,Style.CENTRE)
+
+## What a goal of the player means for the storyline. Worked out once.
+static func _meaning(a, g, item: Dictionary) -> String:
+	if item.has("means"): return item.means
+	item.means = ""
+	if g.mode=="player" and item.kind=="goal" and item.player==g.STAR and not a.drill and not g.friendly: item.means = a.career.Saga.goal(a.career,g.stats[g.STAR].goals,g.minute,a.rival)
+	return item.means
 
 ## What the hands can do, in the first matches of a goalkeeper.
 static func _lesson(s: Control) -> void:

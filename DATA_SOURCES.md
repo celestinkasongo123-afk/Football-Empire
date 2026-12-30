@@ -278,6 +278,14 @@ Voices of 0.17.0, replaced in 0.18.0:
 
 - No new pictures, sounds or recordings. The wipe is drawn in code with the crests that were there already.
 
+## 0.43.0 storylines and scenes
+
+- All storylines, chapters, answers and television reports in `data/sagas.json` and `tools/voice/lines.txt` were written for this game. The people in them (Ida, Milo, the kit man, the baker, the newsreader and the expert) are invented. Real players appear only as the rival in a duel or in the race for the Golden Boot, or as holders of a record, and nobody real is quoted.
+- 54 new recordings with the same synthetic voices and checks as in 0.18.0.
+- The foreign papers (El Domingo Deportivo, Calcio Mattina, Le Ballon du Matin, Der Anstoß, Gol da Manhã, De Middenstip) are invented.
+- The scenes use only models, textures and sounds that were already in the game. No new files from outside.
+- Facts in the texts, checked on 30 December 2026: the youngest winner of the Ballon d'Or was Ronaldo at 21 in 1997 and the oldest Stanley Matthews at 41 in 1956 (Sports Illustrated), Lev Yashin is the only goalkeeper who has won it, in 1963, and Fabio Cannavaro in 2006 the last defender (topendsports.com), Pelé won the World Cup at 17 in 1958 (Guinness World Records, Fox Sports). The eight awards of Lionel Messi come from `data/awards.json`.
+
 ## 0.34.0 commentary
 
 - 130 new lines written for this game and spoken by the two synthetic voices of 0.18.0, with the same models and checks (`tools/voice`). Rupert and Cormac are invented. No line is taken from a broadcast or another game.

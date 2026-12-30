@@ -1,0 +1,6232 @@
+{
+ "note": "Storylines and great moments of Player Career. Written for this game. `when` lists the signs of career/saga.gd that must be true. {P} name, {p} surname, {S} surname in capitals, {a} age, {c} club, {o} opponent, {s} score, {n} the number of the chapter, {m} the best of the storyline, {x} and {xc} the rival and the club, {land} country, {fee} price, {t} competition, {r} rating. Real people are named only as rivals or holders of records and are never quoted.",
+ "arcs": [
+  {
+   "id": "prodigy",
+   "name": "The wonderkid",
+   "icon": "star",
+   "start": "senior age<=19 shine apps>=3 avg>=6.8",
+   "rest": 99,
+   "steps": [
+    {
+     "title": "A name on everybody's lips",
+     "text": "You are {a}, and people on trains turn round. A month ago they asked who you were. Now they ask how far this can go.",
+     "size": 2,
+     "stake": {
+      "text": "Ten goals and assists this season",
+      "now": "points",
+      "of": 10
+     },
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.open"
+      },
+      {
+       "at": "screen",
+       "tv": "tv.teen"
+      },
+      {
+       "at": "expert",
+       "tv": "tv.teen.co"
+      },
+      {
+       "at": "kids",
+       "line": "On the small pitches they all want to be number {shirt} now."
+      }
+     ],
+     "news": {
+      "kicker": "Wonderkid",
+      "title": [
+       "Who is {P}?",
+       "Only {a}: the kid from {c}",
+       "{p}, {a}, and already the talk of the league"
+      ],
+      "lead": [
+       "{P} is {a} years old and plays for {c} as if there had never been anything else."
+      ],
+      "body": [
+       [
+        "At that age most people look for their first job. {p} has found one, in front of full stands."
+       ],
+       [
+        "Coaches ask for patience. Supporters have already ordered the shirt with number {shirt}.",
+        "The club has turned down three requests for interviews today alone."
+       ]
+      ],
+      "scene": [
+       "* half smile",
+       "train full dribble",
+       "* full run"
+      ],
+      "extra": [
+       "fans_flags",
+       "train"
+      ],
+      "shout": [
+       "ONLY {a}!"
+      ]
+     },
+     "by": {
+      "fans": 3,
+      "press": 4,
+      "xp": 15
+     }
+    },
+    {
+     "title": "They compare you",
+     "text": "Every paper has found somebody you remind them of. It is meant kindly. It weighs something all the same.",
+     "size": 2,
+     "when": "great",
+     "stake": {
+      "text": "Eighteen goals and assists this season",
+      "now": "points",
+      "of": 18
+     },
+     "show": [
+      {
+       "at": "presses",
+       "line": "Tomorrow's headline has your name in it."
+      },
+      {
+       "at": "press",
+       "ask": "The papers compare you with the greats of the game. What do you say to that?",
+       "options": [
+        {
+         "say": "I have not done anything yet.",
+         "out": "The older ones in the dressing room nod when you come in the next morning.",
+         "by": {
+          "mates": 4,
+          "trust": 3
+         }
+        },
+        {
+         "say": "I am not the next anybody. I am the first of me.",
+         "out": "It is on scarves by Saturday.",
+         "by": {
+          "fans": 5,
+          "press": 4,
+          "mates": -1
+         }
+        },
+        {
+         "say": "Ask me again in ten years.",
+         "out": "The room laughs. The coach does too, and he hardly ever does.",
+         "by": {
+          "press": 2,
+          "form": 0.12
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Wonderkid",
+      "title": [
+       "The next great one? {p} divides the experts",
+       "How good can {P} become?"
+      ],
+      "lead": [
+       "There is hardly a great name of the past that {P} has not been compared with this week."
+      ],
+      "body": [
+       [
+        "The figures help: goals, assists and marks that nobody expects at {a}."
+       ],
+       [
+        "The only one who does not seem to read any of it is {p}."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "* half point",
+       "tunnel half stare"
+      ],
+      "extra": [
+       "fans_joy",
+       "ground"
+      ],
+      "shout": [
+       "THE NEXT?"
+      ]
+     },
+     "by": {
+      "press": 4,
+      "xp": 20
+     }
+    },
+    {
+     "title": "The whole country",
+     "text": "You are on lunch boxes. Your old school has put up a photograph, and in it you look terribly serious.",
+     "size": 3,
+     "when": "huge",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.open"
+      },
+      {
+       "at": "screen",
+       "tv": "tv.teen"
+      },
+      {
+       "at": "mural",
+       "line": "It took two nights and forty cans of paint."
+      },
+      {
+       "at": "square",
+       "line": "They sing a song with your name in it. You do not know who wrote it."
+      }
+     ],
+     "news": {
+      "kicker": "Phenomenon",
+      "title": [
+       "A whole country has one favourite: {P}",
+       "{p} is {a}. Remember that when you read the figures"
+      ],
+      "lead": [
+       "In the shops of the city the shirt with number {shirt} is sold out for the third time."
+      ],
+      "body": [
+       [
+        "There is a wall near the station with a portrait of {p} on it, four metres high. Nobody has painted over it. Nobody would dare."
+       ],
+       [
+        "What comes next is the hard part, everybody says. They said that last year as well."
+       ]
+      ],
+      "scene": [
+       "* half up",
+       "* full wide"
+      ],
+      "extra": [
+       "fans_flags",
+       "fans_joy"
+      ],
+      "shout": [
+       "{S}MANIA"
+      ]
+     },
+     "by": {
+      "fans": 6,
+      "press": 6,
+      "xp": 35
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Second winter",
+     "text": "It was never going to go up for ever. The papers have found somebody younger to worry about. You have found out who still calls.",
+     "size": 1,
+     "when": "dry>=8 forward",
+     "news": {
+      "kicker": "Growing pains",
+      "title": [
+       "What has happened to {P}?",
+       "The quiet months of {p}"
+      ],
+      "lead": [
+       "A few months ago everything {P} touched went in. Now nothing does."
+      ],
+      "body": [
+       [
+        "Every great career has a chapter like this one. The good ones turn the page."
+       ]
+      ],
+      "scene": [
+       "* half low",
+       "* half relief"
+      ],
+      "extra": [
+       "wet",
+       "dressing"
+      ],
+      "shout": [
+       "LOST?"
+      ]
+     },
+     "by": {
+      "xp": 10
+     },
+     "id": "dip"
+    },
+    {
+     "title": "No longer a kid",
+     "text": "Nobody writes wonderkid any more. They just write your name, and everybody knows.",
+     "size": 2,
+     "when": "age>=20 step>=1",
+     "show": [
+      {
+       "at": "mural",
+       "line": "Somebody has painted the wall again. You look older on it. So are you."
+      },
+      {
+       "at": "tunnel",
+       "line": "It is louder than it used to be. Or you hear it better now."
+      }
+     ],
+     "news": {
+      "kicker": "Star",
+      "title": [
+       "The kid is gone. {P} has arrived",
+       "{p}: from promise to player"
+      ],
+      "lead": [
+       "They called {P} a wonderkid for as long as they could. Now it is simply one of the best players of {c}."
+      ],
+      "body": [
+       [
+        "Promises are easy. {p} has kept this one."
+       ]
+      ],
+      "scene": [
+       "* half fold",
+       "tunnel half stare"
+      ],
+      "extra": [
+       "fans_scarves",
+       "ground"
+      ],
+      "shout": []
+     },
+     "by": {
+      "fans": 4,
+      "press": 3,
+      "xp": 40
+     },
+     "id": "star"
+    },
+    {
+     "title": "Grown up",
+     "text": "The headlines have moved on to somebody younger. You have a locker, a place in the team and a favourite chair in the canteen.",
+     "size": 0,
+     "when": "age>=20",
+     "by": {
+      "mates": 3
+     },
+     "id": "quiet"
+    }
+   ],
+   "cloth": "{S} IS ONE OF US"
+  },
+  {
+   "id": "drought",
+   "name": "The silence",
+   "icon": "clock",
+   "start": "senior forward dry>=5 !hurt",
+   "rest": 14,
+   "steps": [
+    {
+     "title": "The silence",
+     "text": "{n} matches without a goal. Nobody says it in front of you. That is how you know that all of them are thinking it.",
+     "size": 2,
+     "stake": {
+      "text": "Score, and it is over",
+      "now": "goal_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "The others have gone. You are still sitting there."
+      },
+      {
+       "at": "studio",
+       "tv": "tv.drought"
+      },
+      {
+       "at": "expert",
+       "tv": "tv.drought.co"
+      }
+     ],
+     "news": {
+      "kicker": "Drought",
+      "title": [
+       "{n} matches without a goal: what is wrong with {P}?",
+       "Where have the goals of {p} gone?"
+      ],
+      "lead": [
+       "{P} has not scored for {n} matches, and at {c} people have started to count."
+      ],
+      "body": [
+       [
+        "The chances are there. The ball goes to the left of the post, to the right of it, and once into the car park."
+       ],
+       [
+        "A single goal can end a story like this. Until then it gets a new chapter every week.",
+        "Nobody at the club says it out loud. Everybody has an opinion."
+       ]
+      ],
+      "scene": [
+       "* half relief",
+       "* half low"
+      ],
+      "extra": [
+       "fans_worry",
+       "wet"
+      ],
+      "shout": [
+       "WHERE ARE THE GOALS?"
+      ]
+     },
+     "by": {
+      "form": -0.05
+     },
+     "n": "dry"
+    },
+    {
+     "title": "They are counting",
+     "text": "There is a small number in the corner of the screen now, whenever you get the ball. It goes up every week.",
+     "size": 2,
+     "when": "dry>=8",
+     "stake": {
+      "text": "Score, and it is over",
+      "now": "goal_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "presses",
+       "line": "Your name again. They used to write other words next to it."
+      },
+      {
+       "at": "press",
+       "ask": "{n} matches without a goal. How do you explain it?",
+       "options": [
+        {
+         "say": "The chances are there. The next one goes in.",
+         "out": "You say it so calmly that you nearly believe it yourself.",
+         "by": {
+          "form": 0.18
+         }
+        },
+        {
+         "say": "I have scored all my life. I will not stop now.",
+         "out": "The supporters like that. They have been waiting for somebody to be angry with them together.",
+         "by": {
+          "fans": 4,
+          "press": 2
+         }
+        },
+        {
+         "say": "Nobody is angrier about it than I am.",
+         "out": "In the dressing room somebody puts a hand on your shoulder and says nothing.",
+         "by": {
+          "mates": 4,
+          "trust": 2
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Drought",
+      "title": [
+       "{n} and counting: {P} against the net",
+       "The longest wait of {p}"
+      ],
+      "lead": [
+       "It is {n} matches now. {P} hits the post, the goalkeeper and the advertising boards, but not the net."
+      ],
+      "body": [
+       [
+        "At {c} they stay patient, at least in public."
+       ]
+      ],
+      "scene": [
+       "* half low",
+       "dressing half low"
+      ],
+      "extra": [
+       "fans_worry",
+       "fans_sad"
+      ],
+      "shout": [
+       "{n}"
+      ]
+     },
+     "n": "dry"
+    },
+    {
+     "title": "A stranger to the net",
+     "text": "The kit man has started to pat you on the back. That is when you know that it is serious.",
+     "size": 1,
+     "when": "dry>=12",
+     "stake": {
+      "text": "Score, and it is over",
+      "now": "goal_now",
+      "of": 1
+     },
+     "news": {
+      "kicker": "Drought",
+      "title": [
+       "Can {P} still score?",
+       "{n} matches: patience runs out"
+      ],
+      "lead": [
+       "There are goalkeepers in this league who have scored more recently than {P}."
+      ],
+      "body": [
+       [
+        "The coach still picks {p} for what else there is: the running, the passes, the space for others."
+       ]
+      ],
+      "scene": [
+       "* half low"
+      ],
+      "extra": [
+       "fans_sad",
+       "wet"
+      ],
+      "shout": []
+     },
+     "n": "dry"
+    }
+   ],
+   "ends": [
+    {
+     "title": "The net moves again",
+     "text": "It does not matter how it looked. It went in, and a whole stand breathed out together with you.",
+     "size": 2,
+     "when": "dry==0",
+     "show": [
+      {
+       "at": "square",
+       "line": "They were not celebrating a goal. They were celebrating you."
+      },
+      {
+       "at": "tunnel",
+       "line": "On the way out you touch the wall, as you did when you were small. Just in case."
+      }
+     ],
+     "news": {
+      "kicker": "Released",
+      "title": [
+       "It is over! {P} scores again",
+       "The wait of {p} has an end"
+      ],
+      "lead": [
+       "One touch, one goal, and a face that said everything. After {m} matches {P} has scored again."
+      ],
+      "body": [
+       [
+        "The team ran to {p} as if it were a cup final. In a way it was."
+       ]
+      ],
+      "scene": [
+       "* full knees",
+       "* half fists"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_scarves"
+      ],
+      "shout": [
+       "FINALLY!"
+      ]
+     },
+     "by": {
+      "form": 0.35,
+      "fans": 4,
+      "mates": 3,
+      "xp": 30
+     },
+     "id": "goal"
+    },
+    {
+     "title": "Something else to do",
+     "text": "The goals have not come back, but nobody asks about them any more. You help in other ways.",
+     "size": 0,
+     "when": "since>=16",
+     "by": {
+      "mates": 2
+     },
+     "id": "fade"
+    }
+   ],
+   "cloth": "WE BELIEVE IN {S}"
+  },
+  {
+   "id": "fire",
+   "name": "On fire",
+   "icon": "speed",
+   "start": "senior outfield streak>=4",
+   "rest": 10,
+   "steps": [
+    {
+     "title": "On fire",
+     "text": "{n} matches in a row with a goal. Defenders look at your feet before the match as if they were a weather forecast.",
+     "size": 1,
+     "stake": {
+      "text": "Score in six matches in a row",
+      "now": "streak",
+      "of": 6
+     },
+     "news": {
+      "kicker": "In form",
+      "title": [
+       "{P} cannot stop: {n} in a row",
+       "Another match, another goal: {p}"
+      ],
+      "lead": [
+       "It has become a habit. {P} has scored in {n} matches in a row for {c}."
+      ],
+      "body": [
+       [
+        "Nobody at {c} talks about it, because that would bring bad luck. Everybody knows the number."
+       ]
+      ],
+      "scene": [
+       "* full wide",
+       "* half point"
+      ],
+      "extra": [
+       "fans_joy",
+       "net"
+      ],
+      "shout": [
+       "AGAIN!"
+      ]
+     },
+     "by": {
+      "press": 2
+     },
+     "n": "streak"
+    },
+    {
+     "title": "It does not stop",
+     "text": "The groundsman has asked whether he should reinforce the net. He was not joking.",
+     "size": 2,
+     "when": "streak>=6",
+     "stake": {
+      "text": "Nine matches in a row",
+      "now": "streak",
+      "of": 9
+     },
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.open"
+      },
+      {
+       "at": "screen",
+       "tv": "tv.fire"
+      },
+      {
+       "at": "expert",
+       "tv": "tv.fire.co"
+      },
+      {
+       "at": "phone",
+       "line": "Four hundred new messages. One is from your dentist."
+      }
+     ],
+     "news": {
+      "kicker": "In form",
+      "title": [
+       "{n} in a row: {P} is unstoppable",
+       "How do you defend against {p}? Nobody knows"
+      ],
+      "lead": [
+       "{n} matches, {n} times on the scoresheet, and {P} still looks hungry."
+      ],
+      "body": [
+       [
+        "Next week the next defence tries. They have watched the videos. So had the others."
+       ]
+      ],
+      "scene": [
+       "* full wide",
+       "* half up"
+      ],
+      "extra": [
+       "fans_flags",
+       "net"
+      ],
+      "shout": [
+       "UNSTOPPABLE"
+      ]
+     },
+     "by": {
+      "fans": 4,
+      "press": 4,
+      "xp": 20
+     },
+     "n": "streak"
+    },
+    {
+     "title": "Out of reach",
+     "text": "People who do not care about football know the number. The baker writes it on the bread.",
+     "size": 3,
+     "when": "streak>=9",
+     "show": [
+      {
+       "at": "presses",
+       "line": "The printers do not even change the headline any more. Only the number."
+      },
+      {
+       "at": "papers",
+       "tone": "history"
+      },
+      {
+       "at": "square",
+       "line": "{n}! {n}! {n}!"
+      }
+     ],
+     "news": {
+      "kicker": "Phenomenon",
+      "title": [
+       "{n} matches in a row. {P} has left the others behind",
+       "The world looks at {p}"
+      ],
+      "lead": [
+       "There is no good comparison left for what {P} is doing at the moment."
+      ],
+      "body": [
+       [
+        "{n} matches in a row with a goal. In other countries they lead the evening news with it."
+       ]
+      ],
+      "scene": [
+       "* half up",
+       "* full knees"
+      ],
+      "extra": [
+       "fans_smoke",
+       "fans_flags"
+      ],
+      "shout": [
+       "{n}!"
+      ]
+     },
+     "by": {
+      "fans": 7,
+      "press": 7,
+      "xp": 45
+     },
+     "n": "streak"
+    }
+   ],
+   "ends": [
+    {
+     "title": "Even fires go out",
+     "text": "Today it did not want to go in. {m} matches in a row, and nobody can take them away from you.",
+     "size": 1,
+     "when": "streak==0",
+     "news": {
+      "kicker": "The end of a run",
+      "title": [
+       "The run of {P} is over",
+       "After {m} matches: no goal for {p}"
+      ],
+      "lead": [
+       "It had to happen one day. {P} leaves the pitch without a goal, for the first time after {m} matches."
+      ],
+      "body": [
+       [
+        "The applause at the end was louder than after some victories."
+       ]
+      ],
+      "scene": [
+       "* half clap",
+       "* half relief"
+      ],
+      "extra": [
+       "ground",
+       "fans_scarves"
+      ],
+      "shout": []
+     },
+     "by": {
+      "xp": 10
+     },
+     "id": "over"
+    }
+   ],
+   "cloth": "DO NOT WAKE {S}"
+  },
+  {
+   "id": "comeback",
+   "name": "The long way back",
+   "icon": "heart",
+   "start": "hurt_total>=8 !academy",
+   "rest": 6,
+   "steps": [
+    {
+     "title": "A long way",
+     "text": "{d}, says the report. {n} rounds, says the doctor, and does not look at you while saying it.",
+     "size": 2,
+     "stake": {
+      "text": "Rounds until you may train again",
+      "now": "healed",
+      "of": "hurt_total"
+     },
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.injury"
+      },
+      {
+       "at": "dressing",
+       "line": "Your shirt hangs where it always hangs. Nobody touches it."
+      }
+     ],
+     "news": {
+      "kicker": "Injury",
+      "title": [
+       "Long break for {P}",
+       "{c} without {p} for {n} rounds"
+      ],
+      "lead": [
+       "The diagnosis is {d}. {P} will miss about {n} rounds."
+      ],
+      "body": [
+       [
+        "The team wore shirts with the number {shirt} before the next session. Nobody had asked them to."
+       ],
+       [
+        "The way back begins with ten minutes on a bicycle that does not go anywhere."
+       ]
+      ],
+      "scene": [
+       "medical half low",
+       "medical half hip"
+      ],
+      "extra": [
+       "fans_sad",
+       "dressing"
+      ],
+      "shout": [
+       "OUT"
+      ]
+     },
+     "by": {
+      "fans": 3,
+      "mates": 3
+     },
+     "n": "hurt_total"
+    },
+    {
+     "title": "Alone before breakfast",
+     "text": "It is six o'clock, the grass is wet, and there is nobody here but you and a man with a stopwatch.",
+     "size": 2,
+     "when": "hurt_half hurt",
+     "stake": {
+      "text": "Rounds until you may train again",
+      "now": "healed",
+      "of": "hurt_total"
+     },
+     "show": [
+      {
+       "at": "dawn",
+       "line": "One more. And after that, one more."
+      },
+      {
+       "at": "home",
+       "line": "They ask how it was. You say: fine. They know."
+      }
+     ],
+     "by": {
+      "xp": 20,
+      "family": 4
+     },
+     "quiet": true
+    },
+    {
+     "title": "One bag, one door",
+     "text": "The doctor has signed the paper. Your boots feel a size smaller, and your heart a size larger.",
+     "size": 1,
+     "when": "!hurt",
+     "stake": {
+      "text": "Play, and leave a mark",
+      "now": "back_now",
+      "of": 1
+     },
+     "news": {
+      "kicker": "Comeback",
+      "title": [
+       "{P} is back in training",
+       "{p} returns"
+      ],
+      "lead": [
+       "After {n} rounds {P} has trained with the team again."
+      ],
+      "body": [
+       [
+        "There was applause. Then somebody played the ball between {p}'s legs, and everything was as it always had been."
+       ]
+      ],
+      "scene": [
+       "train full run",
+       "train half smile"
+      ],
+      "extra": [
+       "train",
+       "dressing"
+      ],
+      "shout": []
+     },
+     "by": {
+      "mates": 2
+     },
+     "n": "hurt_total"
+    }
+   ],
+   "ends": [
+    {
+     "title": "As if you had never been away",
+     "text": "All those mornings, and then it takes a second. You look for the man with the stopwatch. He is crying.",
+     "size": 3,
+     "when": "!hurt step>=2 mark>=6 scored outfield",
+     "show": [
+      {
+       "at": "tunnel",
+       "line": "You know every stone here. Today you count them."
+      },
+      {
+       "at": "studio",
+       "tv": "tv.back"
+      },
+      {
+       "at": "square",
+       "line": "The song was still there. They had kept it for you."
+      }
+     ],
+     "news": {
+      "kicker": "Comeback",
+      "title": [
+       "What a return! {P} scores",
+       "{p} is back, and how"
+      ],
+      "lead": [
+       "First the long months, then this: {P} scores in the shirt of {c} again."
+      ],
+      "body": [
+       [
+        "The whole bench ran onto the pitch. The referee looked at his watch and let them."
+       ]
+      ],
+      "scene": [
+       "* full knees",
+       "* half up"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_flags"
+      ],
+      "shout": [
+       "BACK!"
+      ]
+     },
+     "by": {
+      "fans": 7,
+      "press": 5,
+      "form": 0.3,
+      "xp": 50
+     },
+     "id": "goal"
+    },
+    {
+     "title": "As if you had never been away",
+     "text": "Your first clean sheet since that day. The physio asks for one of your gloves.",
+     "size": 3,
+     "when": "!hurt step>=2 gk clean",
+     "show": [
+      {
+       "at": "tunnel",
+       "line": "You know every stone here. Today you count them."
+      },
+      {
+       "at": "studio",
+       "tv": "tv.back"
+      },
+      {
+       "at": "square",
+       "line": "The song was still there. They had kept it for you."
+      }
+     ],
+     "news": {
+      "kicker": "Comeback",
+      "title": [
+       "What a return! {P} lets nothing through",
+       "{p} is back, and how"
+      ],
+      "lead": [
+       "First the long months, then this: {P} keeps a clean sheet for {c} again."
+      ],
+      "body": [
+       [
+        "At the final whistle the whole team ran to the goal."
+       ]
+      ],
+      "scene": [
+       "* half up"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_flags"
+      ],
+      "shout": [
+       "BACK!"
+      ]
+     },
+     "by": {
+      "fans": 7,
+      "press": 5,
+      "form": 0.3,
+      "xp": 50
+     },
+     "id": "clean"
+    },
+    {
+     "title": "Back to normal",
+     "text": "Nobody asks about the knee any more. They ask about Saturday. It is the nicest thing they could do.",
+     "size": 1,
+     "when": "!hurt step>=2 starts>=4",
+     "by": {
+      "trust": 3,
+      "xp": 15
+     },
+     "id": "normal"
+    }
+   ],
+   "cloth": "WE WAITED FOR YOU  {S}"
+  },
+  {
+   "id": "cold",
+   "name": "Out in the cold",
+   "icon": "shirt",
+   "start": "senior cold>=5 !hurt !free",
+   "rest": 20,
+   "steps": [
+    {
+     "title": "Out in the cold",
+     "text": "{n} rounds, and you know the bench better than the pitch. It has a loose board on the left.",
+     "size": 2,
+     "stake": {
+      "text": "Start a match and play well",
+      "now": "start_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.cold"
+      },
+      {
+       "at": "dressing",
+       "line": "The list hangs on the door. You read it twice."
+      },
+      {
+       "at": "press",
+       "ask": "You are fit, and you do not play. What are you going to do?",
+       "options": [
+        {
+         "say": "Knock on the coach's door.",
+         "out": "It takes four minutes. You come out with a sentence that you can work with.",
+         "by": {
+          "trust": 5
+         }
+        },
+        {
+         "say": "Tell the cameras that I deserve better.",
+         "out": "It is on every phone within an hour. So is the coach's face.",
+         "by": {
+          "press": 5,
+          "fans": 3,
+          "trust": -5
+         }
+        },
+        {
+         "say": "Say nothing and train harder.",
+         "out": "The last light on the training ground is yours, every evening.",
+         "by": {
+          "xp": 30,
+          "form": 0.12
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Bench",
+      "title": [
+       "Why does {P} not play?",
+       "{p} waits for a chance at {c}"
+      ],
+      "lead": [
+       "{P} is fit, trains with the team and watches the matches from the side."
+      ],
+      "body": [
+       [
+        "The coach talks about competition. The supporters talk about {p}."
+       ]
+      ],
+      "scene": [
+       "dressing half low",
+       "tunnel half fold"
+      ],
+      "extra": [
+       "fans_worry",
+       "ground"
+      ],
+      "shout": [
+       "ON THE BENCH"
+      ]
+     },
+     "n": "cold"
+    },
+    {
+     "title": "The bag by the door",
+     "text": "You have not packed it. But you know where it is.",
+     "size": 1,
+     "when": "cold>=10",
+     "stake": {
+      "text": "Start a match and play well",
+      "now": "start_now",
+      "of": 1
+     },
+     "news": {
+      "kicker": "Rumours",
+      "title": [
+       "Is it time to go for {P}?",
+       "{p} and {c}: how long will this last?"
+      ],
+      "lead": [
+       "{n} rounds without a real chance. Other clubs have noticed."
+      ],
+      "body": [
+       [
+        "The agent answers the phone again. For weeks there was no reason to."
+       ]
+      ],
+      "scene": [
+       "* half fold"
+      ],
+      "extra": [
+       "ground",
+       "fans_worry"
+      ],
+      "shout": []
+     },
+     "n": "cold"
+    }
+   ],
+   "ends": [
+    {
+     "title": "The door was never locked",
+     "text": "Ninety minutes, and nobody will ask next week whether you should play.",
+     "size": 2,
+     "when": "starts>=1 mark>=7",
+     "show": [
+      {
+       "at": "tunnel",
+       "line": "You have waited {m} rounds for these twenty steps."
+      },
+      {
+       "at": "square",
+       "line": "They had not forgotten the song."
+      }
+     ],
+     "news": {
+      "kicker": "The answer",
+      "title": [
+       "{P} takes the chance",
+       "From the bench to the headlines: {p}"
+      ],
+      "lead": [
+       "The coach gave {P} a chance, and {p} did not give it back."
+      ],
+      "body": [
+       [
+        "A rating of {r} says a lot. The faces on the bench said more."
+       ]
+      ],
+      "scene": [
+       "* half fists",
+       "* half stare"
+      ],
+      "extra": [
+       "fans_joy",
+       "ground"
+      ],
+      "shout": [
+       "THERE YOU ARE!"
+      ]
+     },
+     "by": {
+      "trust": 6,
+      "fans": 4,
+      "xp": 35
+     },
+     "id": "back"
+    },
+    {
+     "title": "Back in the team",
+     "text": "It came without a headline. One day your name was on the list again, and then it stayed.",
+     "size": 0,
+     "when": "starts>=3",
+     "by": {
+      "trust": 2
+     },
+     "id": "slow"
+    },
+    {
+     "title": "Another door",
+     "text": "New shirts, new faces, a new bench. This one you do not plan to get to know.",
+     "size": 1,
+     "when": "moved",
+     "by": {
+      "xp": 10
+     },
+     "id": "moved"
+    }
+   ],
+   "cloth": "LET {S} PLAY"
+  },
+  {
+   "id": "fairy",
+   "name": "Nobody believed it",
+   "icon": "trophy",
+   "start": "senior hope>=8 place<=3 week>=9 !free",
+   "rest": 30,
+   "steps": [
+    {
+     "title": "Nobody believed it",
+     "text": "Before the season they wrote that {c} would finish in the lower half. The page hangs in the dressing room, next to the table.",
+     "size": 2,
+     "stake": {
+      "text": "Stay in the first three",
+      "now": "place",
+      "of": 3,
+      "down": true
+     },
+     "show": [
+      {
+       "at": "presses",
+       "line": "In August this page looked different."
+      },
+      {
+       "at": "square",
+       "line": "People who have not spoken for years stand next to each other and look at the table."
+      }
+     ],
+     "news": {
+      "kicker": "Surprise",
+      "title": [
+       "What is going on at {c}?",
+       "{c}: the team that nobody had on the list"
+      ],
+      "lead": [
+       "Before the season nobody would have bet on {c}. Now they are among the first three."
+      ],
+      "body": [
+       [
+        "Every week the experts explain why it cannot last. Every week they have to come back."
+       ],
+       [
+        "{P} is a part of it that nobody can explain away.",
+        "In the city the scarves are sold out."
+       ]
+      ],
+      "scene": [
+       "* half fists",
+       "* full run+"
+      ],
+      "extra": [
+       "fans_flags",
+       "fans_scarves"
+      ],
+      "shout": [
+       "WHAT?"
+      ]
+     },
+     "by": {
+      "fans": 3,
+      "mates": 4
+     }
+    },
+    {
+     "title": "{left} finals",
+     "text": "Nobody in the team says the word. The cook has written it into the soup with noodles.",
+     "size": 2,
+     "when": "place<=3 left<=9",
+     "stake": {
+      "text": "Points behind the first",
+      "now": "gap",
+      "of": 0,
+      "down": true
+     },
+     "show": [
+      {
+       "at": "papers",
+       "tone": "history"
+      },
+      {
+       "at": "dressing",
+       "line": "{left} matches. Somebody has written it on the board and drawn a circle around it."
+      }
+     ],
+     "news": {
+      "kicker": "Surprise",
+      "title": [
+       "They are still there: {c}",
+       "{left} matches from a miracle"
+      ],
+      "lead": [
+       "The spring has come, and {c} are still among the first."
+      ],
+      "body": [
+       [
+        "In other countries there are programmes about this team now. Most of them mention {p}."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "* full run+"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_flags"
+      ],
+      "shout": []
+     },
+     "by": {
+      "press": 4,
+      "mates": 3
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "The greatest story of all",
+     "text": "Grandchildren will ask you about this. They will not believe you, so keep the papers.",
+     "size": 3,
+     "when": "champion",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.fairy"
+      },
+      {
+       "at": "expert",
+       "tv": "tv.fairy.co"
+      },
+      {
+       "at": "parade",
+       "line": "The bus needs four hours for two kilometres."
+      },
+      {
+       "at": "papers",
+       "tone": "champion"
+      },
+      {
+       "at": "home",
+       "line": "The shirt from that night is never washed."
+      }
+     ],
+     "news": {
+      "kicker": "Miracle",
+      "title": [
+       "{c} ARE CHAMPIONS. Read that again",
+       "The greatest surprise in the history of the league"
+      ],
+      "lead": [
+       "Nobody had them on the list. Nobody will ever forget them. {c} are champions."
+      ],
+      "body": [
+       [
+        "{P} stood on the bus and tried to see where the crowd ended. It did not."
+       ],
+       [
+        "There are babies in this city who will be called {p}."
+       ]
+      ],
+      "scene": [
+       "night half hoist",
+       "* full wide+"
+      ],
+      "extra": [
+       "fans_smoke",
+       "fans_flags"
+      ],
+      "shout": [
+       "MIRACLE!"
+      ]
+     },
+     "by": {
+      "fans": 14,
+      "press": 14,
+      "mates": 8,
+      "xp": 120
+     },
+     "id": "champion"
+    },
+    {
+     "title": "So close that it hurts",
+     "text": "In the end it was not enough. In ten years nobody will ask who won. They will ask where you were when {c} nearly did it.",
+     "size": 2,
+     "when": "new_season",
+     "show": [
+      {
+       "at": "square",
+       "line": "They stayed for an hour after the whistle, and sang."
+      }
+     ],
+     "news": {
+      "kicker": "The end of a dream",
+      "title": [
+       "{c} have lost nothing, only the title",
+       "Nearly the greatest story of all"
+      ],
+      "lead": [
+       "It was not enough for {c}. It was still the season of their lives."
+      ],
+      "body": [
+       [
+        "The applause for {p} and the others lasted longer than the lap of the winners."
+       ]
+      ],
+      "scene": [
+       "* half clap",
+       "* half low"
+      ],
+      "extra": [
+       "fans_scarves",
+       "fans_sad"
+      ],
+      "shout": []
+     },
+     "by": {
+      "fans": 6,
+      "mates": 4,
+      "xp": 40
+     },
+     "id": "close"
+    },
+    {
+     "title": "Back on the ground",
+     "text": "The air up there is thin. It was a view, though.",
+     "size": 0,
+     "when": "place>=8",
+     "id": "earth"
+    }
+   ],
+   "cloth": "BELIEVE"
+  },
+  {
+   "id": "race",
+   "name": "The race",
+   "icon": "chart",
+   "start": "senior place<=2 left<=8 left>=2 tight !fairy_on !free",
+   "rest": 20,
+   "steps": [
+    {
+     "title": "The race",
+     "text": "Two teams, a few points, and a calendar that suddenly looks very short.",
+     "size": 1,
+     "stake": {
+      "text": "Matches to go",
+      "now": "left",
+      "of": 0,
+      "down": true
+     },
+     "news": {
+      "kicker": "Title race",
+      "title": [
+       "Who blinks first? {c} in the race for the title",
+       "{left} matches, one trophy"
+      ],
+      "lead": [
+       "It will go down to the last matches. {c} are in the middle of it."
+      ],
+      "body": [
+       [
+        "{P} says little these days. Nobody at {c} does."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "* full run+"
+      ],
+      "extra": [
+       "fans_flags",
+       "ground"
+      ],
+      "shout": [
+       "THE RACE"
+      ]
+     }
+    },
+    {
+     "title": "The last weekend",
+     "text": "You count the ceiling tiles. There are two hundred and twelve. There were as many yesterday.",
+     "size": 3,
+     "when": "left<=1 tight",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.race"
+      },
+      {
+       "at": "expert",
+       "tv": "tv.race.co"
+      },
+      {
+       "at": "home",
+       "line": "Nobody in the house sleeps tonight. Everybody pretends to."
+      },
+      {
+       "at": "square",
+       "line": "They have been here since the morning, so that they are not late."
+      }
+     ],
+     "news": {
+      "kicker": "Title race",
+      "title": [
+       "Ninety minutes for a whole year",
+       "It all comes down to this: {c}"
+      ],
+      "lead": [
+       "One match is left. After it there will be a champion."
+      ],
+      "body": [
+       [
+        "{P} and {c} have it in their own hands, or at least in their feet."
+       ]
+      ],
+      "scene": [
+       "tunnel half stare",
+       "* half fold"
+      ],
+      "extra": [
+       "fans_scarves",
+       "ground"
+      ],
+      "shout": [
+       "ONE MATCH"
+      ]
+     },
+     "by": {
+      "press": 4,
+      "mates": 3
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Champions",
+     "text": "For a moment it is quiet in your head, in the middle of all that noise. So that is how it feels.",
+     "size": 3,
+     "when": "champion",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.title"
+      },
+      {
+       "at": "parade",
+       "line": "You see your old teacher in the crowd, and she waves with a shoe."
+      },
+      {
+       "at": "square",
+       "line": "Nobody goes home tonight. Where would they go?"
+      }
+     ],
+     "news": {
+      "kicker": "Champions",
+      "title": [
+       "{c} win the race",
+       "After all those months: {c} are champions"
+      ],
+      "lead": [
+       "It could not have been closer. {c} are champions, and {P} is in the middle of the picture."
+      ],
+      "body": [
+       [
+        "The last whistle was not heard by anybody. It was much too loud for that."
+       ]
+      ],
+      "scene": [
+       "night half hoist",
+       "* full wide+"
+      ],
+      "extra": [
+       "fans_smoke",
+       "fans_flags"
+      ],
+      "shout": [
+       "CHAMPIONS!"
+      ]
+     },
+     "by": {
+      "fans": 8,
+      "press": 6,
+      "mates": 6,
+      "xp": 70
+     },
+     "id": "won"
+    },
+    {
+     "title": "Second is a long word",
+     "text": "You were there until the end. That is what makes it worse, and one day it will make it better.",
+     "size": 2,
+     "when": "new_season",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Somebody switches the light off, sees you and switches it on again."
+      }
+     ],
+     "news": {
+      "kicker": "Title race",
+      "title": [
+       "So close: {c} come second",
+       "A few points, a whole summer"
+      ],
+      "lead": [
+       "In the end a little was missing. {c} finish behind the champions."
+      ],
+      "body": [
+       [
+        "{P} was one of the last to leave the pitch."
+       ]
+      ],
+      "scene": [
+       "* half low",
+       "dressing half low"
+      ],
+      "extra": [
+       "fans_sad",
+       "fans_scarves"
+      ],
+      "shout": []
+     },
+     "by": {
+      "mates": 3,
+      "xp": 25
+     },
+     "id": "lost"
+    }
+   ],
+   "cloth": "THIS IS OUR YEAR"
+  },
+  {
+   "id": "drop",
+   "name": "The water is rising",
+   "icon": "warning",
+   "start": "senior bottom left<=10 left>=2 !free",
+   "rest": 20,
+   "steps": [
+    {
+     "title": "The water is rising",
+     "text": "The table hangs in the corridor. Somebody has turned it round, with the face to the wall.",
+     "size": 1,
+     "stake": {
+      "text": "Matches to get out of there",
+      "now": "left",
+      "of": 0,
+      "down": true
+     },
+     "news": {
+      "kicker": "In danger",
+      "title": [
+       "{c} are running out of time",
+       "The last three: {c} in trouble"
+      ],
+      "lead": [
+       "{left} matches are left, and {c} are among the last three."
+      ],
+      "body": [
+       [
+        "Training is short, loud and full of tackles. {P} is one of those who still talk."
+       ]
+      ],
+      "scene": [
+       "* half argue",
+       "wet"
+      ],
+      "extra": [
+       "fans_worry",
+       "fans_sad"
+      ],
+      "shout": [
+       "HELP!"
+      ]
+     }
+    },
+    {
+     "title": "Ninety minutes",
+     "text": "The people in the ticket office have worked here for thirty years. It is about them as well. You know their names.",
+     "size": 3,
+     "when": "left<=1 bottom",
+     "show": [
+      {
+       "at": "home",
+       "line": "They have moved the sofa. For luck."
+      },
+      {
+       "at": "dressing",
+       "line": "Nobody needs a speech today."
+      },
+      {
+       "at": "square",
+       "line": "They sing louder than in the good years."
+      }
+     ],
+     "news": {
+      "kicker": "In danger",
+      "title": [
+       "One match for everything",
+       "{c}: the longest afternoon"
+      ],
+      "lead": [
+       "It comes down to the last round for {c}."
+      ],
+      "body": [
+       [
+        "{P} walked once around the empty stadium the evening before."
+       ]
+      ],
+      "scene": [
+       "tunnel half stare",
+       "* half fold"
+      ],
+      "extra": [
+       "fans_scarves",
+       "fans_worry"
+      ],
+      "shout": [
+       "ALL OR NOTHING"
+      ]
+     },
+     "by": {
+      "mates": 4
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Dry land",
+     "text": "Grown people kiss the grass. It tastes awful. You try it too.",
+     "size": 3,
+     "when": "new_season safe_last",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.saved"
+      },
+      {
+       "at": "square",
+       "line": "No trophy has ever been celebrated like this."
+      },
+      {
+       "at": "home",
+       "line": "The sofa stays where it is."
+      }
+     ],
+     "news": {
+      "kicker": "Saved",
+      "title": [
+       "They have done it! {c} stay up",
+       "{c} climb out at the last moment"
+      ],
+      "lead": [
+       "There is no cup for it, and yet it felt like one: {c} have saved themselves."
+      ],
+      "body": [
+       [
+        "{P} was carried off on shoulders and lost a shoe."
+       ]
+      ],
+      "scene": [
+       "* full knees",
+       "* half up"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_smoke"
+      ],
+      "shout": [
+       "SAVED!"
+      ]
+     },
+     "by": {
+      "fans": 8,
+      "mates": 6,
+      "xp": 60
+     },
+     "id": "saved"
+    },
+    {
+     "title": "The lights go out",
+     "text": "You turn round once more in the door. There will be another season. It does not feel like it tonight.",
+     "size": 2,
+     "when": "new_season",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "There are things that a team has to go through together."
+      }
+     ],
+     "news": {
+      "kicker": "The end",
+      "title": [
+       "{c} finish among the last three",
+       "A season to forget for {c}"
+      ],
+      "lead": [
+       "It was not enough for {c}."
+      ],
+      "body": [
+       [
+        "Some supporters stayed in their seats until the lights went out. {P} went to them."
+       ]
+      ],
+      "scene": [
+       "* half low",
+       "wet"
+      ],
+      "extra": [
+       "fans_sad",
+       "ground"
+      ],
+      "shout": []
+     },
+     "by": {
+      "mates": 2,
+      "xp": 15
+     },
+     "id": "down"
+    },
+    {
+     "title": "Out of the water",
+     "text": "Three points, and three more. Somebody has turned the table round again.",
+     "size": 0,
+     "when": "clear left>=2",
+     "by": {
+      "mates": 3
+     },
+     "id": "early"
+    }
+   ],
+   "cloth": "NEVER WITHOUT A FIGHT"
+  },
+  {
+   "id": "boot",
+   "name": "One boot, two names",
+   "icon": "target",
+   "start": "senior outfield boot_rank<=3 boot_gap>=-3 boot_gap<=3 left<=10 left>=3 goals>=8",
+   "rest": 20,
+   "steps": [
+    {
+     "title": "One boot, two names",
+     "text": "You and {x} of {xc}. Whoever scores more takes the boot home. The other one gets a handshake.",
+     "size": 1,
+     "stake": {
+      "text": "Your lead in goals",
+      "now": "boot_gap",
+      "of": 1
+     },
+     "news": {
+      "kicker": "Top scorers",
+      "title": [
+       "{P} or {x}: who gets the boot?",
+       "The duel for the most goals"
+      ],
+      "lead": [
+       "{left} matches are left, and {P} and {x} are almost level at the top of the scorers."
+      ],
+      "body": [
+       [
+        "{x} plays for {xc}, {p} for {c}. They will both be looking at their phones after every match."
+       ]
+      ],
+      "scene": [
+       "* full strike",
+       "* half point"
+      ],
+      "extra": [
+       "net",
+       "fans_joy"
+      ],
+      "shout": [
+       "THE DUEL"
+      ]
+     }
+    },
+    {
+     "title": "A goal is a goal",
+     "text": "Off the knee, off the back, off the referee. You would take any of them now.",
+     "size": 2,
+     "when": "left<=2 boot_gap>=-3 boot_gap<=3",
+     "show": [
+      {
+       "at": "papers",
+       "tone": "history"
+      },
+      {
+       "at": "dressing",
+       "line": "The kit man has polished your left boot twice."
+      }
+     ],
+     "news": {
+      "kicker": "Top scorers",
+      "title": [
+       "The boot will be decided at the very end",
+       "{P} and {x}: down to the last matches"
+      ],
+      "lead": [
+       "There is hardly anything between {P} and {x}."
+      ],
+      "body": [
+       [
+        "Both say that the team comes first. Both have asked who takes the penalties."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "* full strike"
+      ],
+      "extra": [
+       "net",
+       "ground"
+      ],
+      "shout": []
+     },
+     "by": {
+      "press": 3
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Yours",
+     "text": "It is lighter than you thought. You put it on the shelf, then you take it down again.",
+     "size": 2,
+     "when": "new_season boot_won",
+     "show": [
+      {
+       "at": "home",
+       "line": "It stands next to the first pair you ever had. They are this big."
+      },
+      {
+       "at": "kids",
+       "line": "They all want to take the penalty now."
+      }
+     ],
+     "news": {
+      "kicker": "Top scorer",
+      "title": [
+       "{P} is the top scorer of the league",
+       "The boot goes to {p}"
+      ],
+      "lead": [
+       "Nobody in the league has scored more goals than {P}."
+      ],
+      "body": [
+       [
+        "{n} times the net moved. The last ones were the heaviest."
+       ]
+      ],
+      "scene": [
+       "* full wide",
+       "* half hug"
+      ],
+      "extra": [
+       "net",
+       "fans_flags"
+      ],
+      "shout": [
+       "NUMBER ONE"
+      ]
+     },
+     "by": {
+      "fans": 5,
+      "press": 5,
+      "xp": 50
+     },
+     "n": "last_goals",
+     "id": "won"
+    },
+    {
+     "title": "A handshake",
+     "text": "You write {x} a message. It takes you three attempts. The answer comes in a minute.",
+     "size": 1,
+     "when": "new_season",
+     "news": {
+      "kicker": "Top scorers",
+      "title": [
+       "The boot goes to somebody else",
+       "{p} just misses the boot"
+      ],
+      "lead": [
+       "It was close, and in the end {P} was not the one with the most goals."
+      ],
+      "body": [
+       [
+        "There will be another season. There always is."
+       ]
+      ],
+      "scene": [
+       "* half clap"
+      ],
+      "extra": [
+       "ground",
+       "net"
+      ],
+      "shout": []
+     },
+     "by": {
+      "xp": 20
+     },
+     "id": "lost"
+    }
+   ],
+   "cloth": "{S}  TOP OF THE LIST"
+  },
+  {
+   "id": "villain",
+   "name": "The whistles",
+   "icon": "talk",
+   "start": "senior disgrace fans<=46",
+   "rest": 18,
+   "steps": [
+    {
+     "title": "The whistles",
+     "text": "They start behind the goal and go round the whole ground. You can hear where the people sit who used to sing your name.",
+     "size": 2,
+     "stake": {
+      "text": "Score or shine, and win",
+      "now": "hero_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.villain"
+      },
+      {
+       "at": "tunnel",
+       "line": "Twenty steps can be a long way."
+      },
+      {
+       "at": "press",
+       "ask": "The supporters whistled at you tonight. What do you tell them?",
+       "options": [
+        {
+         "say": "I am sorry. I let you down.",
+         "out": "A boy at the fence holds up your shirt the next morning. The right way round.",
+         "by": {
+          "fans": 7,
+          "press": 1
+         }
+        },
+        {
+         "say": "Nothing. I will answer on the pitch.",
+         "out": "The coach likes it. The others move a little closer together.",
+         "by": {
+          "trust": 3,
+          "mates": 3
+         }
+        },
+        {
+         "say": "Whistle louder. It keeps me awake.",
+         "out": "Half of them hate it. The other half order a scarf with it.",
+         "by": {
+          "press": 6,
+          "fans": -3,
+          "form": 0.2
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Trouble",
+      "title": [
+       "Whistles for {P}",
+       "The supporters of {c} lose patience with {p}"
+      ],
+      "lead": [
+       "The evening ended with whistles, and they were meant for {P}."
+      ],
+      "body": [
+       [
+        "In football a week is a long time. {p} will hope so."
+       ]
+      ],
+      "scene": [
+       "* half argue",
+       "* half low"
+      ],
+      "extra": [
+       "fans_sad",
+       "fans_worry"
+      ],
+      "shout": [
+       "WHISTLES"
+      ]
+     },
+     "by": {
+      "fans": -2
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "From whistles to songs",
+     "text": "The same people, the same seats, the same throats. You do not wave. Then you do.",
+     "size": 3,
+     "when": "won shone",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.hero"
+      },
+      {
+       "at": "square",
+       "line": "Somebody has already changed the words of the song."
+      },
+      {
+       "at": "mural",
+       "line": "Last week there was something else on this wall."
+      }
+     ],
+     "news": {
+      "kicker": "Redemption",
+      "title": [
+       "{P} turns whistles into songs",
+       "What a week for {p}"
+      ],
+      "lead": [
+       "Not long ago they whistled at {P}. Now they carry the name through the streets."
+      ],
+      "body": [
+       [
+        "Football forgives nobody as quickly as somebody who wins matches."
+       ]
+      ],
+      "scene": [
+       "* full knees",
+       "* half fists"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_flags"
+      ],
+      "shout": [
+       "FORGIVEN!"
+      ]
+     },
+     "by": {
+      "fans": 10,
+      "press": 5,
+      "form": 0.25,
+      "xp": 40
+     },
+     "id": "hero"
+    },
+    {
+     "title": "Nobody talks about it",
+     "text": "There is always somebody else. This week it is a goalkeeper in the north.",
+     "size": 0,
+     "when": "since>=9",
+     "by": {
+      "fans": 2
+     },
+     "id": "faded"
+    }
+   ],
+   "cloth": "PROVE IT  {S}"
+  },
+  {
+   "id": "lion",
+   "name": "One more year",
+   "icon": "clock",
+   "start": "senior age>=33 avg>=7.1 apps>=12",
+   "rest": 30,
+   "steps": [
+    {
+     "title": "One more year",
+     "text": "Somebody in the dressing room was not born when you played your first match. He calls you sir, once.",
+     "size": 2,
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.old"
+      },
+      {
+       "at": "dawn",
+       "line": "You need twenty minutes longer to warm up. Nobody has to know."
+      },
+      {
+       "at": "kids",
+       "line": "Their fathers have your shirt in the wardrobe."
+      }
+     ],
+     "news": {
+      "kicker": "Evergreen",
+      "title": [
+       "{a} and still there: {P}",
+       "The second spring of {p}"
+      ],
+      "lead": [
+       "Others of that age sit in television studios. {P} plays, and plays well."
+      ],
+      "body": [
+       [
+        "An average mark of {r} this season. There are many at half that age who would like to have it."
+       ],
+       [
+        "Somebody asked about the end. {p} asked back: which end?"
+       ]
+      ],
+      "scene": [
+       "* half smile",
+       "* full dribble"
+      ],
+      "extra": [
+       "fans_scarves",
+       "ground"
+      ],
+      "shout": [
+       "{a}!"
+      ]
+     },
+     "by": {
+      "fans": 5,
+      "mates": 4,
+      "press": 3
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "The clock can wait",
+     "text": "The season is over, and you are not. You have written next year into the calendar, in pencil.",
+     "size": 1,
+     "when": "new_season",
+     "by": {
+      "xp": 25,
+      "fans": 3
+     },
+     "id": "on"
+    }
+   ],
+   "cloth": "ONE MORE YEAR  {S}"
+  },
+  {
+   "id": "price",
+   "name": "The price tag",
+   "icon": "transfer",
+   "start": "fresh_fee>=12",
+   "rest": 10,
+   "steps": [
+    {
+     "title": "The price tag",
+     "text": "{fee}. Your grandfather asked whether that was the whole team. It was only you.",
+     "size": 2,
+     "stake": {
+      "text": "Five goals or assists for the new club",
+      "now": "club_points",
+      "of": 5
+     },
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.price"
+      },
+      {
+       "at": "press",
+       "ask": "They paid {fee} for you. Is anybody worth that?",
+       "options": [
+        {
+         "say": "No. But I will work as if I were.",
+         "out": "They like that here. They all work for a living.",
+         "by": {
+          "fans": 5,
+          "mates": 2
+         }
+        },
+        {
+         "say": "Ask me again in May.",
+         "out": "Somebody writes it down. Somebody always writes it down.",
+         "by": {
+          "press": 4
+         }
+        },
+        {
+         "say": "I was a bargain.",
+         "out": "The bench roars with laughter. The accountant does not.",
+         "by": {
+          "press": 5,
+          "fans": 2,
+          "mates": -1
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Transfer",
+      "title": [
+       "{fee} for {P}: is that too much?",
+       "The most expensive step of {p}"
+      ],
+      "lead": [
+       "{c} have paid {fee} for {P}. Now everybody wants to see what that looks like."
+      ],
+      "body": [
+       [
+        "Every touch will be weighed. The first bad pass will have a price per metre."
+       ]
+      ],
+      "scene": [
+       "wall half thumb",
+       "office half sign"
+      ],
+      "extra": [
+       "ground",
+       "fans_flags"
+      ],
+      "shout": [
+       "{fee}!"
+      ]
+     },
+     "by": {
+      "press": 4
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Cheap at the price",
+     "text": "Nobody has mentioned the number for weeks. You asked a journalist, and he had to look it up.",
+     "size": 2,
+     "when": "club_points>=5 outfield",
+     "show": [
+      {
+       "at": "square",
+       "line": "There is a new song. The number is in it, and it rhymes."
+      },
+      {
+       "at": "mural",
+       "line": "Somebody has painted a price tag on the wall and crossed it out."
+      }
+     ],
+     "news": {
+      "kicker": "Transfer",
+      "title": [
+       "{P} was a bargain",
+       "Nobody at {c} talks about the {fee} any more"
+      ],
+      "lead": [
+       "It has taken {P} only a few weeks to make {c} forget the bill."
+      ],
+      "body": [
+       [
+        "The shirts alone would have paid for half of it, they say in the office."
+       ]
+      ],
+      "scene": [
+       "* full wide",
+       "* half point"
+      ],
+      "extra": [
+       "fans_flags",
+       "fans_joy"
+      ],
+      "shout": [
+       "BARGAIN!"
+      ]
+     },
+     "by": {
+      "fans": 6,
+      "trust": 4,
+      "xp": 35
+     },
+     "id": "worth"
+    },
+    {
+     "title": "Cheap at the price",
+     "text": "Nobody has mentioned the number for weeks. You asked a journalist, and he had to look it up.",
+     "size": 2,
+     "when": "club_clean>=4 gk",
+     "show": [
+      {
+       "at": "square",
+       "line": "There is a new song. The number is in it, and it rhymes."
+      }
+     ],
+     "by": {
+      "fans": 6,
+      "trust": 4,
+      "xp": 35
+     },
+     "id": "worth_gk"
+    },
+    {
+     "title": "A lot of money",
+     "text": "The number is still there. It stands next to your name like a second surname.",
+     "size": 1,
+     "when": "since>=13 club_points<=1 outfield",
+     "news": {
+      "kicker": "Transfer",
+      "title": [
+       "{fee}, and what for?",
+       "{p} still looks for a place at {c}"
+      ],
+      "lead": [
+       "{c} had hoped for more from {P}."
+      ],
+      "body": [
+       [
+        "Not every flower opens in the first spring. But not every flower costs {fee}."
+       ]
+      ],
+      "scene": [
+       "* half low",
+       "* half fold"
+      ],
+      "extra": [
+       "fans_worry",
+       "wet"
+      ],
+      "shout": []
+     },
+     "by": {
+      "fans": -3
+     },
+     "id": "flop"
+    },
+    {
+     "title": "The number fades",
+     "text": "Money is a thing of the first months. After that there are only players.",
+     "size": 0,
+     "when": "since>=18",
+     "by": {
+      "mates": 2
+     },
+     "id": "fade"
+    }
+   ],
+   "cloth": "WORTH EVERY PENNY"
+  },
+  {
+   "id": "former",
+   "name": "The old address",
+   "icon": "stadium",
+   "start": "senior former_next",
+   "rest": 8,
+   "steps": [
+    {
+     "title": "The old address",
+     "text": "Next is {o}. You still know the code for the car park. They have changed it, you will find out.",
+     "size": 2,
+     "stake": {
+      "text": "One match against {o}",
+      "now": "former_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "tunnel",
+       "line": "You turn to the left. The guests go to the right."
+      },
+      {
+       "at": "home",
+       "line": "There is a photograph from those years. You all look as if nothing could ever end."
+      }
+     ],
+     "news": {
+      "kicker": "Reunion",
+      "title": [
+       "{P} meets old friends",
+       "Back to {o}: a special match for {p}"
+      ],
+      "lead": [
+       "{P} once wore the shirt of {o}. Now it goes against them."
+      ],
+      "body": [
+       [
+        "Will there be applause or whistles? {p} says that both would be all right."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "tunnel half stare"
+      ],
+      "extra": [
+       "ground",
+       "fans_scarves"
+      ],
+      "shout": []
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "No celebration",
+     "text": "You scored, and you lifted both hands. The whole stadium understood.",
+     "size": 1,
+     "when": "against_former scored",
+     "news": {
+      "kicker": "Reunion",
+      "title": [
+       "{P} scores against the old club and does not celebrate",
+       "A quiet goal of {p}"
+      ],
+      "lead": [
+       "It had to be {P}. After the goal against {o} both hands went up, and nobody whistled."
+      ],
+      "body": [
+       [
+        "Later {p} was the last one to leave the pitch, with two scarves around the neck."
+       ]
+      ],
+      "scene": [
+       "* half clap",
+       "* half relief"
+      ],
+      "extra": [
+       "fans_scarves",
+       "ground"
+      ],
+      "shout": []
+     },
+     "by": {
+      "fans": 4,
+      "press": 3,
+      "xp": 20
+     },
+     "id": "scored"
+    },
+    {
+     "title": "Old friends",
+     "text": "Handshakes, a shirt, a joke that only the kit man understands. Then the bus leaves.",
+     "size": 0,
+     "when": "against_former",
+     "by": {
+      "mates": 1
+     },
+     "id": "played"
+    },
+    {
+     "title": "Another time",
+     "text": "You watched it from outside. They sent you a scarf.",
+     "size": 0,
+     "when": "since>=2",
+     "id": "missed"
+    }
+   ]
+  },
+  {
+   "id": "duel",
+   "name": "Two names in one sentence",
+   "icon": "people",
+   "start": "senior has_rival duel_close week>=16 left>=6",
+   "rest": 30,
+   "steps": [
+    {
+     "title": "Two names in one sentence",
+     "text": "Whenever they say your name they say {x} as well. You have never spoken much. You know each other's figures by heart.",
+     "size": 1,
+     "stake": {
+      "text": "Your lead in the duel",
+      "now": "duel_gap",
+      "of": 1
+     },
+     "news": {
+      "kicker": "The duel",
+      "title": [
+       "{P} or {x}?",
+       "Two players, one question"
+      ],
+      "lead": [
+       "One plays for {c}, the other for {xc}, and the whole league argues about them."
+      ],
+      "body": [
+       [
+        "The figures of this season are almost the same. The arguments are not."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "* full dribble"
+      ],
+      "extra": [
+       "fans_flags",
+       "ground"
+      ],
+      "shout": [
+       "WHO?"
+      ]
+     }
+    },
+    {
+     "title": "Tonight",
+     "text": "{xc} next. In the pubs they have forgotten that there are twenty others on the pitch.",
+     "size": 2,
+     "when": "rival_next",
+     "show": [
+      {
+       "at": "papers",
+       "tone": "history"
+      },
+      {
+       "at": "tunnel",
+       "line": "A short nod. That is all. That is a lot."
+      }
+     ],
+     "news": {
+      "kicker": "The duel",
+      "title": [
+       "The night of {P} and {x}",
+       "{c} against {xc}, and two names above everything"
+      ],
+      "lead": [
+       "When {c} meet {xc}, everybody will look at two players."
+      ],
+      "body": [
+       [
+        "They have sold more tickets than there are seats, a man at the station says. He sells them."
+       ]
+      ],
+      "scene": [
+       "* half fold",
+       "tunnel half stare"
+      ],
+      "extra": [
+       "ground",
+       "fans_scarves"
+      ],
+      "shout": [
+       "TONIGHT!"
+      ]
+     },
+     "by": {
+      "press": 3
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Your name comes first now",
+     "text": "They still say both. But they say them in another order.",
+     "size": 1,
+     "when": "new_season duel_won",
+     "news": {
+      "kicker": "The duel",
+      "title": [
+       "{P} wins the duel of the season",
+       "{p} ahead of {x}"
+      ],
+      "lead": [
+       "At the end of the season {P} has the better figures."
+      ],
+      "body": [
+       [
+        "Next year it starts again. Both know it."
+       ]
+      ],
+      "scene": [
+       "* half point",
+       "* half smile"
+      ],
+      "extra": [
+       "fans_joy",
+       "ground"
+      ],
+      "shout": []
+     },
+     "by": {
+      "press": 4,
+      "fans": 3,
+      "xp": 35
+     },
+     "id": "won"
+    },
+    {
+     "title": "Next year, then",
+     "text": "{x} was better this season. You write it down, because you want to be annoyed about it in the summer.",
+     "size": 1,
+     "when": "new_season",
+     "by": {
+      "xp": 25
+     },
+     "id": "lost"
+    }
+   ],
+   "cloth": "THERE IS ONLY ONE {S}"
+  },
+  {
+   "id": "fence",
+   "name": "The man at the fence",
+   "icon": "cap",
+   "start": "academy academy_apps>=3 academy_shine",
+   "rest": 99,
+   "steps": [
+    {
+     "title": "The man at the fence",
+     "text": "There is a man at the fence with a notebook. He was there last week as well. He writes when you have the ball.",
+     "size": 2,
+     "stake": {
+      "text": "Six academy matches, twelve points of merit and trust of 45",
+      "now": "merit",
+      "of": 12
+     },
+     "show": [
+      {
+       "at": "kids",
+       "line": "You used to be one of them. It is not long ago."
+      },
+      {
+       "at": "studio",
+       "tv": "tv.academy"
+      },
+      {
+       "at": "home",
+       "line": "You mention the man at dinner. Everybody stops eating."
+      }
+     ],
+     "by": {
+      "xp": 15,
+      "family": 4
+     }
+    },
+    {
+     "title": "The other door",
+     "text": "There are two doors at the training ground. Today somebody holds the other one open for you.",
+     "size": 2,
+     "when": "academy_ready",
+     "show": [
+      {
+       "at": "tunnel",
+       "line": "It smells the same. It sounds different."
+      },
+      {
+       "at": "phone",
+       "line": "You have written it six times and deleted it five times."
+      }
+     ],
+     "by": {
+      "xp": 25,
+      "form": 0.1
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Upstairs",
+     "text": "Your name is on a hook, next to names that used to hang on your wall at home.",
+     "size": 3,
+     "when": "senior",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Nobody has told you where to sit. So you stand, for a while."
+      },
+      {
+       "at": "tunnel",
+       "line": "You have played this match in your head a thousand times. It was quieter there."
+      },
+      {
+       "at": "home",
+       "line": "They have put the poster away. They do not need it now."
+      }
+     ],
+     "news": {
+      "kicker": "Promotion",
+      "title": [
+       "{P} moves up to the first team of {c}",
+       "From the academy to the big stage: {p}"
+      ],
+      "lead": [
+       "{P} is {a} and belongs to the first team of {c} now."
+      ],
+      "body": [
+       [
+        "The first thing {p} did was to carry the balls. The second was to nutmeg somebody who has played a hundred matches."
+       ]
+      ],
+      "scene": [
+       "train half smile",
+       "tunnel half stare"
+      ],
+      "extra": [
+       "train",
+       "dressing"
+      ],
+      "shout": [
+       "WELCOME!"
+      ]
+     },
+     "by": {
+      "fans": 4,
+      "family": 6,
+      "xp": 40
+     },
+     "id": "up"
+    }
+   ]
+  },
+  {
+   "id": "wall",
+   "name": "The wall",
+   "icon": "shield",
+   "start": "senior gk clean_run>=3",
+   "rest": 10,
+   "steps": [
+    {
+     "title": "The wall",
+     "text": "{n} matches without a goal against you. The defenders thank you. You thank the posts.",
+     "size": 1,
+     "stake": {
+      "text": "Five clean sheets in a row",
+      "now": "clean_run",
+      "of": 5
+     },
+     "news": {
+      "kicker": "Clean sheet",
+      "title": [
+       "Nobody gets past {P}",
+       "{n} in a row without conceding: {p}"
+      ],
+      "lead": [
+       "{P} has not let in a goal for {n} matches."
+      ],
+      "body": [
+       [
+        "Strikers have started to shoot from further away. It has not helped."
+       ]
+      ],
+      "scene": [
+       "* half ball",
+       "* full catch"
+      ],
+      "extra": [
+       "net",
+       "fans_scarves"
+      ],
+      "shout": [
+       "ZERO"
+      ]
+     },
+     "by": {
+      "press": 2
+     },
+     "n": "clean_run"
+    },
+    {
+     "title": "A locked house",
+     "text": "They have stopped asking who will score. They ask who will be the first.",
+     "size": 2,
+     "when": "clean_run>=5",
+     "show": [
+      {
+       "at": "studio",
+       "tv": "tv.open"
+      },
+      {
+       "at": "screen",
+       "tv": "tv.wall"
+      },
+      {
+       "at": "square",
+       "line": "They sing a song without words. It fits."
+      }
+     ],
+     "news": {
+      "kicker": "Clean sheet",
+      "title": [
+       "{n} matches, no goal: {P}",
+       "The goal of {c} is locked"
+      ],
+      "lead": [
+       "{n} matches in a row, and the net behind {P} has not moved."
+      ],
+      "body": [
+       [
+        "Somewhere a statistician is looking for older books."
+       ]
+      ],
+      "scene": [
+       "* full dive",
+       "* half point"
+      ],
+      "extra": [
+       "net",
+       "fans_flags"
+      ],
+      "shout": [
+       "LOCKED"
+      ]
+     },
+     "by": {
+      "fans": 5,
+      "press": 5,
+      "xp": 30
+     },
+     "n": "clean_run"
+    }
+   ],
+   "ends": [
+    {
+     "title": "Human after all",
+     "text": "It was a deflection. It had to be a deflection. {m} matches, and the whole stadium stood up and clapped.",
+     "size": 1,
+     "when": "clean_run==0",
+     "by": {
+      "xp": 15,
+      "fans": 2
+     },
+     "id": "over"
+    }
+   ],
+   "cloth": "NOTHING GETS PAST {S}"
+  },
+  {
+   "id": "storm",
+   "name": "Everybody looks at you",
+   "icon": "shield",
+   "start": "senior gk leaky>=2",
+   "rest": 14,
+   "steps": [
+    {
+     "title": "Everybody looks at you",
+     "text": "When a striker misses, he gets another chance. When you miss, there is a number on the board.",
+     "size": 2,
+     "stake": {
+      "text": "Keep a clean sheet",
+      "now": "clean_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "You wash your gloves yourself today."
+      },
+      {
+       "at": "press",
+       "ask": "Too many goals in the last matches. Is it you?",
+       "options": [
+        {
+         "say": "Yes. And I will put it right.",
+         "out": "The defenders look at the floor. The next morning they are all early.",
+         "by": {
+          "mates": 5,
+          "trust": 2
+         }
+        },
+        {
+         "say": "We win together and we concede together.",
+         "out": "It is the right answer. Everybody knows that it is.",
+         "by": {
+          "mates": 2,
+          "press": 1
+         }
+        },
+        {
+         "say": "Come and stand in there yourself.",
+         "out": "They do. For charity, the week after. You save eleven of twelve.",
+         "by": {
+          "press": 5,
+          "fans": 4
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Under pressure",
+      "title": [
+       "Too many goals: {P} under pressure",
+       "A hard month for {p}"
+      ],
+      "lead": [
+       "The last matches were not kind to {P}."
+      ],
+      "body": [
+       [
+        "Goalkeepers live alone, and never more than in weeks like this."
+       ]
+      ],
+      "scene": [
+       "* half low",
+       "wet"
+      ],
+      "extra": [
+       "fans_worry",
+       "net"
+      ],
+      "shout": [
+       "AGAIN?"
+      ]
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Zero is a beautiful number",
+     "text": "You keep the match ball. Nobody else had asked for it.",
+     "size": 2,
+     "when": "clean",
+     "show": [
+      {
+       "at": "tunnel",
+       "line": "The gloves are still clean. Almost."
+      },
+      {
+       "at": "square",
+       "line": "They clap for a save now as if it were a goal."
+      }
+     ],
+     "news": {
+      "kicker": "The answer",
+      "title": [
+       "{P} gives the answer",
+       "Nothing gets past {p}"
+      ],
+      "lead": [
+       "After weeks of questions there was one answer from {P}: zero."
+      ],
+      "body": [
+       [
+        "At the whistle {p} hugged both posts."
+       ]
+      ],
+      "scene": [
+       "* half up",
+       "* half fists"
+      ],
+      "extra": [
+       "fans_joy",
+       "net"
+      ],
+      "shout": [
+       "ZERO!"
+      ]
+     },
+     "by": {
+      "form": 0.3,
+      "fans": 5,
+      "mates": 3,
+      "xp": 35
+     },
+     "id": "clean"
+    },
+    {
+     "title": "Nobody counts any more",
+     "text": "The goals against you are ordinary ones again.",
+     "size": 0,
+     "when": "since>=10",
+     "id": "faded"
+    }
+   ],
+   "cloth": "KEEP YOUR HEAD UP  {S}"
+  },
+  {
+   "id": "loyal",
+   "name": "Part of the building",
+   "icon": "heart",
+   "start": "senior years>=8",
+   "rest": 99,
+   "steps": [
+    {
+     "title": "Part of the building",
+     "text": "{years} years. You have seen five coaches, three kinds of grass and one very old cat. She sits in your place in the car park.",
+     "size": 2,
+     "show": [
+      {
+       "at": "mural",
+       "line": "They asked whether you mind. You said that the nose was too big."
+      },
+      {
+       "at": "square",
+       "line": "There are people here who have never seen this club without you."
+      },
+      {
+       "at": "kids",
+       "line": "He wants an autograph for his father. His father had one from you, too."
+      }
+     ],
+     "news": {
+      "kicker": "One club",
+      "title": [
+       "{years} years at {c}: {P}",
+       "{p} and {c}: a love story"
+      ],
+      "lead": [
+       "Others change clubs like shoes. {P} has been at {c} for {years} years."
+      ],
+      "body": [
+       [
+        "The man at the gate no longer asks for the pass. He asks about the family."
+       ]
+      ],
+      "scene": [
+       "* half smile",
+       "* half clap"
+      ],
+      "extra": [
+       "ground",
+       "fans_scarves"
+      ],
+      "shout": [
+       "{years} YEARS"
+      ]
+     },
+     "by": {
+      "fans": 10,
+      "mates": 5,
+      "xp": 30
+     }
+    }
+   ],
+   "ends": [
+    {
+     "title": "Home",
+     "text": "It is only a word, until one day it is a place.",
+     "size": 0,
+     "when": "since>=4",
+     "id": "home"
+    }
+   ],
+   "cloth": "{S}  ONE OF OUR OWN"
+  },
+  {
+   "id": "derby",
+   "name": "Derby week",
+   "icon": "shield",
+   "start": "senior derby_next !hurt",
+   "rest": 26,
+   "side": true,
+   "cloth": "THIS ONE IS OURS",
+   "steps": [
+    {
+     "title": "Derby week",
+     "text": [
+      "The baker gives you no change, only advice. The man at the petrol station knows your running paths. It is {d}, and nobody talks about anything else.",
+      "Your neighbour has not said hello since Monday. He wears the other colours. It is {d} this week, and you like him anyway.",
+      "The bus driver has hung a scarf over the seat of the coach. The coach leaves it there. It is {d}, and that is not the week for small arguments."
+     ],
+     "size": 2,
+     "stake": {
+      "text": "One match against {o}",
+      "now": "derby_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "square",
+       "line": "They start singing on Tuesday."
+      },
+      {
+       "at": "press",
+       "ask": "What does the match against {o} mean to you?",
+       "options": [
+        {
+         "say": "Everything. Ask the people in the street.",
+         "out": "The supporters print it on a scarf. {o} print it on the wall of their dressing room.",
+         "by": {
+          "fans": 5,
+          "press": 2,
+          "mates": -1
+         }
+        },
+        {
+         "say": "Three points, like every week.",
+         "out": "Nobody believes you. The coach likes it all the same.",
+         "by": {
+          "trust": 3
+         }
+        },
+        {
+         "say": "They should worry about us.",
+         "out": "It is the headline everywhere before you have left the room.",
+         "by": {
+          "press": 6,
+          "fans": 2,
+          "trust": -1
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Derby",
+      "title": [
+       "{c} against {o}: the week of weeks",
+       "Everybody waits for {d}"
+      ],
+      "lead": [
+       "{P} and {c} play {o}, and there are no tickets left."
+      ],
+      "body": [
+       [
+        "Families that have shared a table for years sit in different corners this week."
+       ]
+      ],
+      "scene": [
+       "* half stare",
+       "* half fold"
+      ],
+      "extra": [
+       "fans_flags",
+       "fans_smoke"
+      ],
+      "shout": [
+       "DERBY WEEK"
+      ]
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "won",
+     "title": "Yours until the next one",
+     "text": [
+      "The baker does not want any money today.",
+      "Your neighbour says hello again. Through his teeth.",
+      "The scarf stays on the bus for the rest of the season."
+     ],
+     "size": 2,
+     "when": "derby_over won",
+     "show": [
+      {
+       "at": "square",
+       "line": "Until the next one, this belongs to you."
+      },
+      {
+       "at": "mural",
+       "line": "Somebody was in a hurry, and in a very good mood."
+      }
+     ],
+     "by": {
+      "fans": 6,
+      "mates": 3,
+      "form": 0.15
+     }
+    },
+    {
+     "id": "drew",
+     "title": "Nothing is settled",
+     "text": "Both sides say they were the better one. Both will still say so in ten years.",
+     "size": 0,
+     "when": "derby_over drew"
+    },
+    {
+     "id": "lost",
+     "title": "A long Monday",
+     "text": [
+      "You buy your bread in another part of town.",
+      "Your neighbour is suddenly very friendly.",
+      "The scarf is gone. Nobody asks where."
+     ],
+     "size": 1,
+     "when": "derby_over",
+     "by": {
+      "fans": -2
+     }
+    },
+    {
+     "id": "missed",
+     "title": "Without you",
+     "text": "The derby is over. You watched it sitting down.",
+     "size": 0,
+     "when": "since>=2"
+    }
+   ]
+  },
+  {
+   "id": "abroad",
+   "name": "Two suitcases",
+   "icon": "transfer",
+   "start": "senior abroad",
+   "rest": 8,
+   "side": true,
+   "steps": [
+    {
+     "title": "Two suitcases",
+     "text": "You can say hello, thank you and offside. The flat is empty, the fridge is loud, and outside somebody shouts something that might be friendly.",
+     "size": 2,
+     "stake": {
+      "text": "Rounds in the new country",
+      "now": "since",
+      "of": 16
+     },
+     "show": [
+      {
+       "at": "home",
+       "line": "At home they have put a second clock on the wall. It shows your time.",
+       "joy": false
+      },
+      {
+       "at": "tunnel",
+       "line": "The game needs no translation. That is the good thing about it."
+      }
+     ],
+     "by": {
+      "family": 3
+     }
+    },
+    {
+     "title": "The first joke",
+     "text": "Somebody makes a joke in the dressing room, and you laugh before the others do. It goes quiet for a second. Then they cheer.",
+     "size": 1,
+     "when": "since>=6",
+     "stake": {
+      "text": "Rounds in the new country",
+      "now": "since",
+      "of": 16
+     },
+     "by": {
+      "mates": 6
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "home",
+     "title": "A second home",
+     "text": "You dream in the wrong language and only notice at breakfast.",
+     "size": 2,
+     "when": "since>=16",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Your corner. Your hook. Your terrible music."
+      },
+      {
+       "at": "square",
+       "line": "They have found a rhyme for your name. It is not a good one. Everybody knows it."
+      }
+     ],
+     "by": {
+      "fans": 4,
+      "mates": 4,
+      "form": 0.15
+     }
+    },
+    {
+     "id": "moved",
+     "title": "The suitcases again",
+     "text": "You had only just found the good bakery.",
+     "size": 0,
+     "when": "moved"
+    }
+   ]
+  },
+  {
+   "id": "room",
+   "name": "The quiet room",
+   "icon": "people",
+   "start": "senior team_low !free",
+   "rest": 76,
+   "side": true,
+   "steps": [
+    {
+     "title": "Nobody turns the music on",
+     "text": "You were supposed to be somewhere else in the table by now. In the dressing room everybody looks at a telephone, and nobody looks at anybody.",
+     "size": 2,
+     "stake": {
+      "text": "Climb three places in the table",
+      "now": "climbed",
+      "of": 3
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "You were supposed to be somewhere else in the table by now. Nobody turns the music on."
+      },
+      {
+       "at": "dressing",
+       "ask": "Somebody should say something. What do you do?",
+       "options": [
+        {
+         "say": "Stand up and say it.",
+         "out": "Two nod. One throws a boot. Then they all talk at once, for the first time in weeks.",
+         "by": {
+          "mates": 5,
+          "trust": 1
+         }
+        },
+        {
+         "say": "Say nothing, and be the first on the grass tomorrow.",
+         "out": "The next morning there are four of you. The morning after that there are eleven.",
+         "by": {
+          "trust": 3,
+          "mates": 3,
+          "fitness": -2
+         }
+        },
+        {
+         "say": "Turn the music on. Loudly.",
+         "out": "It is a terrible song. It helps.",
+         "by": {
+          "mates": 7,
+          "trust": -1
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ends": [
+    {
+     "id": "up",
+     "title": "The music is back",
+     "text": "Three places up. The song is still terrible, and now everybody knows the words.",
+     "size": 2,
+     "when": "climbed>=3",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Somebody has hidden the captain's shoes. Things are looking up."
+      }
+     ],
+     "by": {
+      "mates": 5,
+      "fans": 3,
+      "form": 0.15
+     }
+    },
+    {
+     "id": "stay",
+     "title": "You get used to it",
+     "text": "That is the dangerous thing about it.",
+     "size": 0,
+     "when": "since>=14"
+    },
+    {
+     "id": "over",
+     "title": "A summer to forget it",
+     "text": "New season, new table, new song.",
+     "size": 0,
+     "when": "new_season"
+    }
+   ]
+  },
+  {
+   "id": "letter",
+   "name": "The letter",
+   "icon": "heart",
+   "start": "senior fans>=48 week>=4 left>=9 lucky",
+   "rest": 999,
+   "side": true,
+   "steps": [
+    {
+     "title": "A letter with a drawing",
+     "text": "Ida is eight and has to stay in hospital until spring. She has drawn you with arms that are far too long. On the back it says: can you do one for me?",
+     "size": 2,
+     "stake": {
+      "text": "A goal, a clean sheet or a great match for Ida",
+      "now": "gift_now",
+      "of": 1
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Between two bills there is an envelope with stickers on it."
+      },
+      {
+       "at": "dressing",
+       "line": "Ida is eight, and in hospital until spring. She has drawn you. On the back it says: can you do one for me?"
+      },
+      {
+       "at": "dressing",
+       "ask": "What do you write back?",
+       "options": [
+        {
+         "say": "The next one is for you. I promise.",
+         "out": "The nurse has to read it out four times. Then it hangs above the bed.",
+         "by": {
+          "fans": 3,
+          "family": 3
+         }
+        },
+        {
+         "say": "I am coming to see you on Thursday.",
+         "out": "You stay for three hours. You lose at cards. You are not told why everybody is laughing.",
+         "by": {
+          "fans": 5,
+          "family": 4,
+          "fitness": -1
+         }
+        },
+        {
+         "say": "Your drawing hangs in my locker now.",
+         "out": "It does. Next to the mirror, where you have to look at it.",
+         "by": {
+          "form": 0.15,
+          "family": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ends": [
+    {
+     "id": "gift",
+     "title": "One for Ida",
+     "text": "You point to the camera and draw two very long arms in the air. One person in the whole country knows what it means.",
+     "size": 3,
+     "when": "played shone",
+     "show": [
+      {
+       "at": "home",
+       "line": "On the ward they have pushed three chairs in front of one television."
+      },
+      {
+       "at": "dressing",
+       "line": "The next drawing shows you with normal arms. She has been practising."
+      }
+     ],
+     "news": {
+      "kicker": "With heart",
+      "title": [
+       "Who were the long arms for, {p}?",
+       "A gesture that needs no words: {P}"
+      ],
+      "lead": [
+       "{P} drew two long arms in the air, and a whole country asked why."
+      ],
+      "body": [
+       [
+        "The answer comes from a hospital, where an eight-year-old has been the proudest person of the town since the weekend."
+       ]
+      ],
+      "scene": [
+       "* half point",
+       "* half up"
+      ],
+      "extra": [
+       "fans_joy",
+       "fans_scarves"
+      ],
+      "shout": [
+       "FOR IDA"
+      ]
+     },
+     "by": {
+      "fans": 7,
+      "press": 5,
+      "family": 6,
+      "form": 0.2,
+      "xp": 30
+     }
+    },
+    {
+     "id": "visit",
+     "title": "You take the bus",
+     "text": "It did not work out on the pitch, so you go there yourself. She says it was offside anyway, all of it.",
+     "size": 1,
+     "when": "since>=8",
+     "by": {
+      "fans": 3,
+      "family": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "cage",
+   "name": "The small pitch",
+   "icon": "stadium",
+   "start": "senior fans>=50 week>=5 left>=10 lucky",
+   "rest": 999,
+   "side": true,
+   "steps": [
+    {
+     "title": "Room for sixty cars",
+     "text": "They want to build a car park on the pitch where you learned to play. The council has a plan with arrows on it. The children have a list with forty names.",
+     "size": 2,
+     "stake": {
+      "text": "The council decides in six rounds",
+      "now": "since",
+      "of": 6
+     },
+     "show": [
+      {
+       "at": "kids",
+       "line": "They want to build a car park on the pitch where you learned to play. Forty children have signed a list."
+      },
+      {
+       "at": "kids",
+       "ask": "They ask for your help. What do you do?",
+       "options": [
+        {
+         "say": "I pay for a new pitch. £60,000.",
+         "if": "rich",
+         "out": "The man from the council puts his plan away. He needs a chair.",
+         "by": {
+          "money": -60000,
+          "fans": 7,
+          "press": 5,
+          "family": 5
+         }
+        },
+        {
+         "say": "Put my name on the list, at the top.",
+         "out": "By the evening there are four thousand names underneath it.",
+         "by": {
+          "fans": 4,
+          "press": 4
+         }
+        },
+        {
+         "say": "I stay out of politics.",
+         "out": "They say they understand. They take the ball and go home.",
+         "by": {
+          "trust": 1,
+          "fans": -3
+         }
+        }
+       ]
+      }
+     ],
+     "news": {
+      "kicker": "Your town",
+      "title": [
+       "{P} and the fight for a small pitch",
+       "Forty children, sixty cars and {p}"
+      ],
+      "lead": [
+       "Where {P} learned to play, there is to be a car park."
+      ],
+      "body": [
+       [
+        "It has two goals without nets and a fence full of holes. Generations have worn out their shoes on it."
+       ]
+      ],
+      "scene": [
+       "* half fold",
+       "* half smile"
+      ],
+      "extra": [
+       "ground"
+      ],
+      "shout": [
+       "SAVE THE PITCH"
+      ]
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "paid",
+     "title": "New nets",
+     "text": "Two goals, a real fence and lamps for the winter. There is a sign with your name on it. Somebody has already shot it down.",
+     "size": 2,
+     "when": "since>=6 pick==0",
+     "show": [
+      {
+       "at": "kids",
+       "line": "The baker has bought thicker glass. He remembers you."
+      },
+      {
+       "at": "mural",
+       "line": "They wanted to say thank you. It has become rather large."
+      }
+     ],
+     "by": {
+      "fans": 6,
+      "family": 6,
+      "press": 3,
+      "xp": 25
+     }
+    },
+    {
+     "id": "saved",
+     "title": "The list was longer",
+     "text": "The council counts for two days. Then the cars have to park somewhere else.",
+     "size": 2,
+     "when": "since>=6 pick<=1",
+     "show": [
+      {
+       "at": "kids",
+       "line": "Everything is as it was. That was the whole idea."
+      }
+     ],
+     "by": {
+      "fans": 4,
+      "family": 4
+     }
+    },
+    {
+     "id": "gone",
+     "title": "A good car park",
+     "text": "It has sixty spaces and a machine for tickets. You drive past it once. Not twice.",
+     "size": 1,
+     "when": "since>=6",
+     "by": {
+      "family": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "bet",
+   "name": "The moustache",
+   "icon": "people",
+   "start": "senior starts>=2 week>=3 left>=14 !hurt lucky",
+   "rest": 999,
+   "side": true,
+   "steps": [
+    {
+     "title": "The moustache",
+     "text": "The kit man has worn the same moustache for twenty-six years. He bets it that you will not manage {goal} within ten rounds. The whole team has heard it.",
+     "size": 2,
+     "stake": {
+      "text": "{Goal} within ten rounds",
+      "now": "gained",
+      "of": "target"
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "{Goal} within ten rounds, or you pay for dinner. The kit man bets his moustache against it."
+      },
+      {
+       "at": "dressing",
+       "line": "He has worn it for twenty-six years. Somebody has hung a razor on your hook."
+      }
+     ],
+     "by": {
+      "mates": 3
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "won",
+     "title": "A face that nobody knows",
+     "text": "It takes four minutes and the whole team watches. Then a stranger hands you your shirt.",
+     "size": 2,
+     "when": "gained>=target",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "The security man does not let him in the next morning."
+      }
+     ],
+     "by": {
+      "mates": 9,
+      "form": 0.2,
+      "fans": 2
+     }
+    },
+    {
+     "id": "lost",
+     "title": "You pay for dinner",
+     "text": "Twenty-nine people, and the kit man orders first. There is cream in his moustache. He leaves it there.",
+     "size": 1,
+     "when": "since>=10",
+     "by": {
+      "money": -900,
+      "mates": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "sock",
+   "name": "The blue sock",
+   "icon": "shirt",
+   "start": "senior outfield streak>=2",
+   "rest": 999,
+   "side": true,
+   "steps": [
+    {
+     "title": "The blue sock",
+     "text": "Twice you have scored with one blue sock, because the other white one was missing. Now the kit man lays it out for you. He does not touch it with his bare hands.",
+     "size": 2,
+     "stake": {
+      "text": "Score in five matches in a row",
+      "now": "streak",
+      "of": 5
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Two matches, two times a goal, one blue sock. It has not been washed. It must not be washed."
+      }
+     ]
+    }
+   ],
+   "ends": [
+    {
+     "id": "five",
+     "title": "A hook of its own",
+     "text": "Five matches. The sock has a hook, a label and, since Tuesday, a guard.",
+     "size": 2,
+     "when": "streak>=5",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "New players are shown the trophies first, then the sock."
+      }
+     ],
+     "by": {
+      "mates": 4,
+      "fans": 3,
+      "form": 0.1
+     }
+    },
+    {
+     "id": "washed",
+     "title": "Somebody has washed it",
+     "text": "Nobody wants to have been the one. It smells of lavender, and it is over.",
+     "size": 1,
+     "when": "streak==0",
+     "by": {
+      "mates": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "rock",
+   "name": "The one at the back",
+   "icon": "shield",
+   "start": "senior defender starts>=5 avg>=6.9",
+   "rest": 999,
+   "side": true,
+   "cloth": "{S}  OUR WALL",
+   "steps": [
+    {
+     "title": "Nobody sings about tackles",
+     "text": "No goal, no picture, no headline. But the others sleep better when your name is on the sheet, and one of them has told you so.",
+     "size": 2,
+     "stake": {
+      "text": "Ten starts in a row",
+      "now": "starts",
+      "of": 10
+     },
+     "show": [
+      {
+       "at": "dressing",
+       "line": "The goalkeeping coach brings you a coffee. That has never happened to anybody."
+      }
+     ],
+     "by": {
+      "mates": 4
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "song",
+     "title": "Now they do",
+     "text": "It has four lines, and one of them rhymes. They sing it after a tackle on the halfway line.",
+     "size": 2,
+     "when": "starts>=10",
+     "show": [
+      {
+       "at": "square",
+       "line": "A song for somebody who prevents things. That is rare."
+      }
+     ],
+     "by": {
+      "fans": 7,
+      "trust": 3
+     }
+    },
+    {
+     "id": "fade",
+     "title": "A week off",
+     "text": "The coffee comes back when you do.",
+     "size": 0,
+     "when": "starts==0"
+    }
+   ]
+  },
+  {
+   "id": "hands",
+   "name": "Safe hands",
+   "icon": "shield",
+   "start": "senior gk starts>=5 left>=6",
+   "rest": 999,
+   "side": true,
+   "cloth": "IN {S} WE TRUST",
+   "steps": [
+    {
+     "title": "The loneliest shirt",
+     "text": "Ten others may make a mistake in every match. You have counted: you get one in a season. The one before you sends a message. It says only: breathe.",
+     "size": 2,
+     "stake": {
+      "text": "Three more clean sheets this season",
+      "now": "gained",
+      "of": 3
+     },
+     "show": [
+      {
+       "at": "dawn",
+       "line": "An hour before the others. Goalkeepers know each other by their shadows."
+      },
+      {
+       "at": "dressing",
+       "line": "New gloves on the hook. You talk to them. It stays between the two of you."
+      }
+     ],
+     "by": {
+      "family": 2
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "three",
+     "title": "They stop holding their breath",
+     "text": "There is a cross into the box, and behind your goal somebody goes on eating a sandwich. It is the greatest compliment there is.",
+     "size": 2,
+     "when": "gained>=3",
+     "show": [
+      {
+       "at": "square",
+       "line": "They have a song for you now. It is mostly one long note."
+      }
+     ],
+     "by": {
+      "fans": 6,
+      "trust": 3,
+      "xp": 20
+     }
+    },
+    {
+     "id": "over",
+     "title": "Next year",
+     "text": "Breathe.",
+     "size": 0,
+     "when": "new_season"
+    }
+   ]
+  },
+  {
+   "id": "provider",
+   "name": "The one before the goal",
+   "icon": "swap",
+   "start": "senior outfield assists>=5",
+   "rest": 120,
+   "side": true,
+   "steps": [
+    {
+     "title": "The one before the goal",
+     "text": "In the pictures somebody else is always running to the corner. If you look closely, the finger is pointing at you.",
+     "size": 2,
+     "stake": {
+      "text": "Ten assists this season",
+      "now": "assists",
+      "of": 10
+     },
+     "show": [
+      {
+       "at": "press",
+       "ask": "You could shoot more often. Why do you pass?",
+       "options": [
+        {
+         "say": "Because somebody was standing better.",
+         "out": "In the dressing room somebody claps. It becomes louder.",
+         "by": {
+          "mates": 6
+         }
+        },
+        {
+         "say": "Wait for the second half of the season.",
+         "out": "The strikers of the team read it twice.",
+         "by": {
+          "press": 4,
+          "mates": -2,
+          "fans": 2
+         }
+        },
+        {
+         "say": "I count both. So does the coach.",
+         "out": "The coach nods into his coffee.",
+         "by": {
+          "trust": 3
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ends": [
+    {
+     "id": "ten",
+     "title": "Ten times the other one",
+     "text": "Ten strikers' arms around your neck. One of them has bought you a watch, and it is too large.",
+     "size": 2,
+     "when": "assists>=10",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "There is a list on the wall of who owes you a dinner."
+      }
+     ],
+     "by": {
+      "mates": 8,
+      "press": 3,
+      "xp": 20
+     }
+    },
+    {
+     "id": "over",
+     "title": "Dinner is served",
+     "text": "They pay their debts in the summer. It takes a while.",
+     "size": 0,
+     "when": "new_season"
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "The room under the roof",
+   "icon": "people",
+   "start": "academy academy_apps>=1",
+   "rest": 999,
+   "side": true,
+   "steps": [
+    {
+     "title": "The room under the roof",
+     "text": "Two beds, one window, one socket. The other one is called Milo, comes from the coast and snores. You are both here for the same thing, and there is not enough of it.",
+     "size": 2,
+     "stake": {
+      "text": "Six academy matches until the list",
+      "now": "academy_apps",
+      "of": 6
+     },
+     "show": [
+      {
+       "at": "home",
+       "line": "At home they still set the table for you. Out of habit.",
+       "joy": false
+      },
+      {
+       "at": "dressing",
+       "ask": "Two beds under the roof. It is ten in the evening, and Milo cannot sleep. What do you do?",
+       "options": [
+        {
+         "say": "Take a ball. The yard has a lamp.",
+         "out": "The caretaker watches from the window and turns the lamp off twenty minutes later than he should.",
+         "by": {
+          "xp": 12,
+          "fitness": -1
+         }
+        },
+        {
+         "say": "Call home, and pass him the telephone.",
+         "out": "{relative} talks to him for half an hour. Then he snores again.",
+         "by": {
+          "family": 6
+         }
+        },
+        {
+         "say": "Talk until one in the morning.",
+         "out": "You know now why he runs like that. It is a good story.",
+         "by": {
+          "form": 0.15,
+          "fitness": -1
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "The list on the wall",
+     "text": "It hangs next to the canteen, one sheet, no signature. Your name is on it. You read it again, and then you look for his.",
+     "size": 2,
+     "when": "academy_apps>=6",
+     "show": [
+      {
+       "at": "dressing",
+       "line": "Your name is on the list. Milo's is not. One of the two beds has no sheets on it any more."
+      },
+      {
+       "at": "dawn",
+       "line": "This morning you run for two."
+      }
+     ],
+     "by": {
+      "form": 0.1,
+      "xp": 15
+     }
+    }
+   ],
+   "ends": [
+    {
+     "id": "up",
+     "title": "Two numbers in a phone",
+     "text": "Milo plays in the fourth division now and writes after every match. He was the first one to know that you had made it. You called him before you called home.",
+     "size": 1,
+     "when": "senior",
+     "by": {
+      "family": 3,
+      "form": 0.1
+     }
+    },
+    {
+     "id": "fade",
+     "title": "A new neighbour",
+     "text": "This one talks in his sleep.",
+     "size": 0,
+     "when": "since>=30"
+    }
+   ]
+  }
+ ],
+ "feats": [
+  {
+   "id": "ballon_teen",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "age<=20",
+   "name": "The youngest of all time",
+   "title": "{a}",
+   "text": "The youngest winner of the Ballon d'Or was 21, in 1997. You are {a}. There is no page in the books for this. They will have to print one.",
+   "size": 3,
+   "tone": "age",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.ballon.teen"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.ballon.teen.co"
+    },
+    {
+     "at": "papers",
+     "tone": "age"
+    },
+    {
+     "at": "presses",
+     "line": "They print through the night. In the morning there is none left."
+    },
+    {
+     "at": "phone",
+     "line": "It has not stopped since midnight. Your battery has."
+    },
+    {
+     "at": "mural",
+     "line": "By sunrise it is finished. Nobody has seen who painted it."
+    },
+    {
+     "at": "kids",
+     "line": "Somewhere the next one has just decided to start."
+    },
+    {
+     "at": "square",
+     "line": "{land} does not sleep tonight."
+    },
+    {
+     "at": "home",
+     "line": "The golden ball stands on the kitchen table, between the milk and the bread. Nobody knows where else to put it."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "The best player in the world is {a}",
+     "{P}, {a}: the youngest winner of the Ballon d'Or of all time",
+     "A teenager on the throne of football"
+    ],
+    "lead": [
+     "It has never happened before. {P} wins the Ballon d'Or at the age of {a}."
+    ],
+    "body": [
+     [
+      "The youngest winner until tonight was Ronaldo of Brazil, 21 years old, in 1997. That record had stood for a generation."
+     ],
+     [
+      "{p} thanked the family, the team and a teacher who had once allowed an early end of a lesson."
+     ],
+     [
+      "In {land} they danced in the fountains. In the archive of the award they looked twice at the date of birth."
+     ]
+    ],
+    "scene": [
+     "night half hug prize",
+     "dressing half hug prize"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "{a}!"
+    ]
+   },
+   "by": {
+    "fans": 25,
+    "press": 25,
+    "mates": 8,
+    "family": 15,
+    "xp": 200
+   },
+   "follow": 2.2,
+   "known": "The youngest of all time",
+   "how": "Win the Ballon d'Or at 20 or younger"
+  },
+  {
+   "id": "ballon_keeper",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "gk count<=1",
+   "name": "The second goalkeeper",
+   "text": "Only one goalkeeper had ever won it: Lev Yashin, in 1963. Now there are two.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.ballon.keeper"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.ballon.keeper.co"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "kids",
+     "line": "For once they fight about who has to go in goal. Everybody wants to."
+    },
+    {
+     "at": "home",
+     "line": "It stands next to your first gloves. They are held together by tape."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "A goalkeeper wins the Ballon d'Or",
+     "The first since Yashin: {P}"
+    ],
+    "lead": [
+     "Goalkeepers do not win this award. {P} just did."
+    ],
+    "body": [
+     [
+      "Lev Yashin was the only one, in 1963. For generations the best of them had to clap politely."
+     ],
+     [
+      "Every child who is sent into goal because nobody else wants to has a new hero tonight."
+     ]
+    ],
+    "scene": [
+     "night half hug prize"
+    ],
+    "extra": [
+     "fans_smoke",
+     "net"
+    ],
+    "shout": [
+     "AT LAST!"
+    ]
+   },
+   "by": {
+    "fans": 18,
+    "press": 20,
+    "xp": 160
+   },
+   "follow": 1.7,
+   "known": "The second goalkeeper",
+   "how": "Win the Ballon d'Or in goal"
+  },
+  {
+   "id": "ballon_defender",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "defender count<=1",
+   "name": "A prize for tackles",
+   "text": "The last defender who won it was Fabio Cannavaro, in 2006. They usually give it to those you stop.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.ballon.defender"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "home",
+     "line": "Your first coach calls. He says only: I told you to stay at the back."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "A defender on the throne: {P}",
+     "The Ballon d'Or goes to the back line"
+    ],
+    "lead": [
+     "It is the prize of the goalscorers, except tonight. {P} wins the Ballon d'Or as a defender."
+    ],
+    "body": [
+     [
+      "The last one who managed that was Fabio Cannavaro in 2006."
+     ]
+    ],
+    "scene": [
+     "night half hug prize"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "DEFENDER!"
+    ]
+   },
+   "by": {
+    "fans": 15,
+    "press": 18,
+    "xp": 150
+   },
+   "follow": 1.6,
+   "known": "A prize for tackles",
+   "how": "Win the Ballon d'Or as a defender"
+  },
+  {
+   "id": "ballon_nine",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "count>=9",
+   "name": "Nobody has more",
+   "text": "Lionel Messi has eight. You have {count}. There is nobody left to look up to.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.ballon.nine"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "square",
+     "line": "{count}! {count}! {count}!"
+    },
+    {
+     "at": "mural",
+     "line": "They have added one more ball. The wall is getting full."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "Number {count}: {P} stands alone",
+     "Nobody has ever won it more often than {p}"
+    ],
+    "lead": [
+     "{P} wins the Ballon d'Or for the {count}th time. Nobody in the history of the award has more."
+    ],
+    "body": [
+     [
+      "Lionel Messi's eight had been the mark for years."
+     ]
+    ],
+    "scene": [
+     "night half hug prize"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "{count}!"
+    ]
+   },
+   "by": {
+    "fans": 20,
+    "press": 25,
+    "xp": 200
+   },
+   "follow": 1.6,
+   "known": "Nobody has more",
+   "how": "Win nine Ballons d'Or"
+  },
+  {
+   "id": "ballon_old",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "age>=34",
+   "name": "Better late",
+   "text": "You are {a}. They had already written the article about your last season. It was a good article.",
+   "size": 3,
+   "tone": "age",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.ballon.old"
+    },
+    {
+     "at": "papers",
+     "tone": "age"
+    },
+    {
+     "at": "dawn",
+     "line": "The next morning, six o'clock. Of course."
+    },
+    {
+     "at": "home",
+     "line": "The knees hurt. It is worth it."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "{a}, and the best in the world",
+     "{P} laughs at the calendar"
+    ],
+    "lead": [
+     "Everybody said that the great years of {P} were over. At {a} comes the Ballon d'Or."
+    ],
+    "body": [
+     [
+      "Only a few winners were older. Stanley Matthews was 41, in 1956."
+     ]
+    ],
+    "scene": [
+     "night half hug prize"
+    ],
+    "extra": [
+     "fans_scarves",
+     "fans_flags"
+    ],
+    "shout": [
+     "{a}!"
+    ]
+   },
+   "by": {
+    "fans": 18,
+    "press": 18,
+    "mates": 6,
+    "xp": 150
+   },
+   "follow": 1.4,
+   "known": "Better late",
+   "how": "Win the Ballon d'Or at 34 or older"
+  },
+  {
+   "id": "ballon_again",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "count>=2",
+   "name": "Again",
+   "text": "The {count}. golden ball. You know the way to the stage by now, and which step creaks.",
+   "size": 2,
+   "tone": "history",
+   "each": true,
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.ballon.again"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "home",
+     "line": "The shelf had to be moved."
+    }
+   ],
+   "news": {
+    "kicker": "Ballon d'Or",
+    "title": [
+     "{P} does it again",
+     "Number {count} for {p}"
+    ],
+    "lead": [
+     "{P} wins the Ballon d'Or for the {count}. time."
+    ],
+    "body": [
+     [
+      "The others wrote down the date of next year's evening. {p} did so too."
+     ]
+    ],
+    "scene": [
+     "night half hug prize"
+    ],
+    "extra": [
+     "fans_flags",
+     "fans_smoke"
+    ],
+    "shout": [
+     "AGAIN!"
+    ]
+   },
+   "by": {
+    "fans": 8,
+    "press": 10,
+    "xp": 80
+   },
+   "known": "Again",
+   "how": "Win a second Ballon d'Or"
+  },
+  {
+   "id": "ballon_first",
+   "group": "ballon",
+   "on": "prize",
+   "of": "ballon",
+   "when": "",
+   "name": "The best in the world",
+   "text": "You drew it once, on the back of an exercise book, with a yellow pencil. It looked almost the same.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.ballon"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "phone",
+     "line": "People whose names you had forgotten have always known it."
+    },
+    {
+     "at": "kids",
+     "line": "Nobody wants to be anybody else today."
+    },
+    {
+     "at": "home",
+     "line": "The telephone rings until two. Then somebody pulls out the plug, and you sit there and look at it."
+    }
+   ],
+   "news": {
+    "kicker": "Ballon d'Or",
+    "title": [
+     "{P} is the best player in the world",
+     "The golden ball belongs to {p}"
+    ],
+    "lead": [
+     "A hundred journalists voted, and the name in the envelope was {P}."
+    ],
+    "body": [
+     [
+      "From the first pitch, with one goal and a fence, it has been a long way."
+     ],
+     [
+      "{c} have the best player in the world in their team. They have known for a while."
+     ]
+    ],
+    "scene": [
+     "night half hug prize"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "THE BEST!"
+    ]
+   },
+   "by": {
+    "fans": 18,
+    "press": 20,
+    "mates": 5,
+    "family": 10,
+    "xp": 150
+   },
+   "follow": 1.8,
+   "known": "The best in the world",
+   "how": "Win the Ballon d'Or"
+  },
+  {
+   "id": "world_teen",
+   "group": "world",
+   "on": "honour",
+   "of": "World Cup",
+   "when": "age<=19",
+   "name": "World champion at {a}",
+   "text": "Pelé was 17, in 1958. Hardly anybody has done it as a teenager since. Now there is you.",
+   "size": 3,
+   "tone": "age",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.world"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.world.co"
+    },
+    {
+     "at": "papers",
+     "tone": "age"
+    },
+    {
+     "at": "parade",
+     "line": "The whole of {land} is on the street. All of it."
+    },
+    {
+     "at": "mural",
+     "line": "Your village has one wall that is large enough. They have used it."
+    },
+    {
+     "at": "home",
+     "line": "Somebody has to explain to you what a tax return is. Not today."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "World champion at {a}: {P}",
+     "{land} rules the world, and a teenager leads the way"
+    ],
+    "lead": [
+     "{P} is {a} years old and champion of the world."
+    ],
+    "body": [
+     [
+      "Pelé was the youngest ever, 17 years old, in 1958. Very few teenagers have followed."
+     ],
+     [
+      "The flight home had to circle for an hour, because there were people on the runway."
+     ]
+    ],
+    "scene": [
+     "night half hoist",
+     "* full wide+"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "{a} AND CHAMPION!"
+    ]
+   },
+   "by": {
+    "fans": 25,
+    "press": 25,
+    "family": 12,
+    "xp": 200
+   },
+   "follow": 2.0,
+   "known": "World champion as a teenager",
+   "how": "Win the World Cup at 19 or younger"
+  },
+  {
+   "id": "world",
+   "group": "world",
+   "on": "honour",
+   "of": "World Cup",
+   "when": "",
+   "name": "Champions of the world",
+   "text": "It is smaller than on television and heavier than anything you have ever carried.",
+   "size": 3,
+   "tone": "champion",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.world"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.world.co"
+    },
+    {
+     "at": "papers",
+     "tone": "champion"
+    },
+    {
+     "at": "parade",
+     "line": "Six hours, one bus, and a whole country."
+    },
+    {
+     "at": "square",
+     "line": "They will tell each other where they were. For fifty years."
+    },
+    {
+     "at": "home",
+     "line": "For once nobody says a word."
+    }
+   ],
+   "news": {
+    "kicker": "World champions",
+    "title": [
+     "{land} are champions of the world",
+     "The cup comes home to {land}"
+    ],
+    "lead": [
+     "{land} have won the World Cup, and {P} was there."
+    ],
+    "body": [
+     [
+      "In every town the cars drove in circles until the petrol ran out."
+     ]
+    ],
+    "scene": [
+     "night half hoist",
+     "* full wide+"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "WORLD CHAMPIONS!"
+    ]
+   },
+   "by": {
+    "fans": 20,
+    "press": 20,
+    "family": 8,
+    "xp": 160
+   },
+   "follow": 1.7,
+   "known": "Champions of the world",
+   "how": "Win the World Cup"
+  },
+  {
+   "id": "nations",
+   "on": "honour",
+   "of": "nations",
+   "when": "",
+   "name": "A summer for a country",
+   "text": "You sang the anthem louder than ever. You did not hit a single note.",
+   "size": 3,
+   "tone": "champion",
+   "each": true,
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.title"
+    },
+    {
+     "at": "parade",
+     "line": "{land} has the day off. Nobody has asked for it. Nobody has gone to work."
+    },
+    {
+     "at": "square",
+     "line": "All of them have the same colours on."
+    }
+   ],
+   "news": {
+    "kicker": "Champions",
+    "title": [
+     "{land} win the {t}",
+     "A country celebrates: {land}"
+    ],
+    "lead": [
+     "{land} are champions of the {t}, with {P} in the team."
+    ],
+    "body": [
+     [
+      "The trophy slept between two players on the plane. It had its own blanket."
+     ]
+    ],
+    "scene": [
+     "night half hoist"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "CHAMPIONS!"
+    ]
+   },
+   "by": {
+    "fans": 14,
+    "press": 12,
+    "family": 6,
+    "xp": 100
+   },
+   "known": "A summer for a country",
+   "how": "Win the championship of your continent"
+  },
+  {
+   "id": "treble",
+   "group": "year",
+   "on": "honour",
+   "of": "treble",
+   "when": "",
+   "name": "All three",
+   "text": "League, cup and the greatest cup of the continent, in one season. Most clubs do not win that in a century.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.treble"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.treble.co"
+    },
+    {
+     "at": "papers",
+     "tone": "champion"
+    },
+    {
+     "at": "parade",
+     "line": "There are three trophies on the bus and only two railings."
+    },
+    {
+     "at": "dressing",
+     "line": "Somebody drinks out of the smallest one. It is the cleaner. She has earned it."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "All three! {c} write history",
+     "League, cup, continent: the season of {c}"
+    ],
+    "lead": [
+     "{c} have won everything there was to win."
+    ],
+    "body": [
+     [
+      "Only a handful of clubs have ever done that. {P} has three medals for one year."
+     ]
+    ],
+    "scene": [
+     "night half hoist",
+     "* full wide+"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "ALL THREE!"
+    ]
+   },
+   "by": {
+    "fans": 18,
+    "press": 18,
+    "mates": 10,
+    "xp": 180
+   },
+   "follow": 1.4,
+   "known": "All three",
+   "how": "League, cup and continent in one season"
+  },
+  {
+   "id": "invincible",
+   "group": "year",
+   "on": "honour",
+   "of": "invincible",
+   "when": "",
+   "name": "Never beaten",
+   "text": "A whole season, and nobody has beaten you. Some of them did not even believe it while it was happening.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.invincible"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "parade",
+     "line": "A child holds up a sign with a zero on it."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "Not one defeat: {c}",
+     "The invincible season"
+    ],
+    "lead": [
+     "{c} are champions, and nobody has beaten them. Not once."
+    ],
+    "body": [
+     [
+      "There are wins and there are draws in the book. The third column stayed empty."
+     ]
+    ],
+    "scene": [
+     "night half hoist"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "UNBEATEN!"
+    ]
+   },
+   "by": {
+    "fans": 15,
+    "press": 15,
+    "mates": 8,
+    "xp": 130
+   },
+   "follow": 1.3,
+   "known": "Never beaten",
+   "how": "Win the league without a defeat"
+  },
+  {
+   "id": "title_first",
+   "group": "year",
+   "on": "honour",
+   "of": "league",
+   "when": "titles<=1 !arc_title",
+   "name": "The first title",
+   "text": "You had always thought that you would shout. You sat down on the grass and looked at your shoes.",
+   "size": 3,
+   "tone": "champion",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.title"
+    },
+    {
+     "at": "parade",
+     "line": "From up here you can see how far back they stand."
+    },
+    {
+     "at": "home",
+     "line": "The medal goes around the table. Everybody bites it once."
+    }
+   ],
+   "news": {
+    "kicker": "Champions",
+    "title": [
+     "{c} are champions",
+     "The first title for {P}"
+    ],
+    "lead": [
+     "{c} have won the league, and for {P} it is the first title."
+    ],
+    "body": [
+     [
+      "You only win the first one once. {p} slept with the medal under the pillow, a team mate reports."
+     ]
+    ],
+    "scene": [
+     "night half hoist"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "CHAMPIONS!"
+    ]
+   },
+   "by": {
+    "fans": 10,
+    "press": 8,
+    "mates": 5,
+    "family": 5,
+    "xp": 90
+   },
+   "known": "The first title",
+   "how": "Win a league"
+  },
+  {
+   "id": "europe_first",
+   "on": "honour",
+   "of": "continent",
+   "when": "",
+   "name": "The greatest night",
+   "text": "There is a hymn before the match. You had practised looking serious during it. It did not work.",
+   "size": 3,
+   "tone": "champion",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.final"
+    },
+    {
+     "at": "papers",
+     "tone": "champion"
+    },
+    {
+     "at": "parade",
+     "line": "The cup has large ears. Everybody wants to hold one."
+    },
+    {
+     "at": "square",
+     "line": "They come from every village around {c}."
+    }
+   ],
+   "news": {
+    "kicker": "Champions",
+    "title": [
+     "{c} win the {t}",
+     "The greatest night in the career of {P}"
+    ],
+    "lead": [
+     "{c} are the best team of the continent."
+    ],
+    "body": [
+     [
+      "{P} carried the cup into the dressing room, dropped it, looked around and picked it up again."
+     ]
+    ],
+    "scene": [
+     "night half hoist"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "KINGS!"
+    ]
+   },
+   "by": {
+    "fans": 14,
+    "press": 14,
+    "mates": 6,
+    "xp": 130
+   },
+   "follow": 1.4,
+   "known": "The greatest night",
+   "how": "Win the biggest cup of your continent"
+  },
+  {
+   "id": "boot_teen",
+   "on": "prize",
+   "of": "goals",
+   "when": "age<=19",
+   "name": "The youngest at the top",
+   "text": "The best goalscorer of the league is {a}. The trophy is nearly as large as you were when you started.",
+   "size": 3,
+   "tone": "age",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.teen"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.teen.co"
+    },
+    {
+     "at": "papers",
+     "tone": "age"
+    },
+    {
+     "at": "kids",
+     "line": "They have stopped counting. They just shout your name."
+    }
+   ],
+   "news": {
+    "kicker": "Top scorer",
+    "title": [
+     "{a} years old, and nobody scored more",
+     "{P}: top scorer as a teenager"
+    ],
+    "lead": [
+     "The top scorer of the season is a teenager: {P}."
+    ],
+    "body": [
+     [
+      "Defenders with three hundred matches behind them shook their heads and then {p}'s hand."
+     ]
+    ],
+    "scene": [
+     "* half hug prize",
+     "* full wide"
+    ],
+    "extra": [
+     "net",
+     "fans_flags"
+    ],
+    "shout": [
+     "{a}!"
+    ]
+   },
+   "by": {
+    "fans": 12,
+    "press": 14,
+    "xp": 100
+   },
+   "follow": 1.4,
+   "known": "The youngest at the top",
+   "how": "Golden Boot at 19 or younger"
+  },
+  {
+   "id": "debut",
+   "on": "match",
+   "when": "senior age<=17 career_apps==1",
+   "name": "The first time",
+   "text": "You are {a}. Somebody had to sign for your boots, because you are not allowed to.",
+   "size": 3,
+   "show": [
+    {
+     "at": "home",
+     "line": "The shirt is ironed. The shirt has never been ironed before."
+    },
+    {
+     "at": "tunnel",
+     "line": "The others look at you, and somebody winks."
+    },
+    {
+     "at": "studio",
+     "tv": "tv.debut"
+    }
+   ],
+   "news": {
+    "kicker": "Debut",
+    "title": [
+     "{a} years old: the debut of {P}",
+     "A teenager in the first team of {c}"
+    ],
+    "lead": [
+     "With {a} years {P} has played for the first team of {c}."
+    ],
+    "body": [
+     [
+      "After the match {p} had to go home early. There was school the next day, or at least that is how they tell it."
+     ]
+    ],
+    "scene": [
+     "tunnel half stare",
+     "* full run"
+    ],
+    "extra": [
+     "ground",
+     "fans_flags"
+    ],
+    "shout": [
+     "ONLY {a}!"
+    ]
+   },
+   "by": {
+    "fans": 4,
+    "press": 6,
+    "family": 8,
+    "xp": 30
+   },
+   "known": "The first time",
+   "how": "Play for the first team at 17 or younger",
+   "group": "debut"
+  },
+  {
+   "id": "first_goal",
+   "on": "match",
+   "when": "senior age<=18 career_goals>=1 scored",
+   "name": "The first one",
+   "text": "You did not know what to do with your arms. There is a photograph of it. It will follow you for the rest of your life.",
+   "size": 2,
+   "tone": "age",
+   "show": [
+    {
+     "at": "presses",
+     "line": "Page one. The left corner. It is enough."
+    },
+    {
+     "at": "kids",
+     "line": "The youngest of them runs like you, with the arms like this."
+    }
+   ],
+   "news": {
+    "kicker": "First goal",
+    "title": [
+     "{P}, {a}, scores the first goal",
+     "A teenager makes {c} dance"
+    ],
+    "lead": [
+     "At {a} {P} has scored the first goal for {c}."
+    ],
+    "body": [
+     [
+      "{p} ran to the corner, then back, then in a circle. Nobody had explained that part."
+     ]
+    ],
+    "scene": [
+     "* full wide",
+     "* half up"
+    ],
+    "extra": [
+     "fans_joy",
+     "net"
+    ],
+    "shout": [
+     "{a}!"
+    ]
+   },
+   "by": {
+    "fans": 5,
+    "press": 5,
+    "family": 5,
+    "xp": 30
+   },
+   "known": "The first one",
+   "how": "Score your first goal at 18 or younger",
+   "group": "first"
+  },
+  {
+   "id": "hattrick_teen",
+   "on": "match",
+   "when": "senior age<=19 goals_now>=3",
+   "name": "Three at {a}",
+   "text": "You take the ball home on the bus. An old man asks whether you play. A little, you say.",
+   "size": 3,
+   "tone": "age",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.teen"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.teen.co"
+    },
+    {
+     "at": "presses",
+     "line": "They need larger letters."
+    }
+   ],
+   "news": {
+    "kicker": "Three goals",
+    "title": [
+     "{a} years, three goals: {P}",
+     "The night of a teenager"
+    ],
+    "lead": [
+     "{P} is {a} and has scored {n} goals against {o}."
+    ],
+    "body": [
+     [
+      "All of the team signed the ball. The youngest one there was {p}."
+     ]
+    ],
+    "scene": [
+     "* half point",
+     "* full knees"
+    ],
+    "extra": [
+     "fans_joy",
+     "fans_flags"
+    ],
+    "shout": [
+     "THREE AT {a}!"
+    ]
+   },
+   "n": "goals_now",
+   "by": {
+    "fans": 8,
+    "press": 9,
+    "xp": 60
+   },
+   "follow": 1.2,
+   "known": "Three as a teenager",
+   "how": "A hat-trick at 19 or younger"
+  },
+  {
+   "id": "five",
+   "on": "match",
+   "when": "senior goals_now>=5",
+   "name": "Five",
+   "text": "After the fourth the goalkeeper asked how you were. After the fifth he asked for your shirt.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.five"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "phone",
+     "line": "Somebody has counted. Somebody always counts."
+    }
+   ],
+   "news": {
+    "kicker": "Five goals",
+    "title": [
+     "{n} goals in one match: {P}",
+     "{p} takes {o} apart"
+    ],
+    "lead": [
+     "{n} goals in one match. {P} has done something that most professionals never do."
+    ],
+    "body": [
+     [
+      "{s} it said at the end. {o} were not even bad."
+     ]
+    ],
+    "scene": [
+     "* half up",
+     "* full wide"
+    ],
+    "extra": [
+     "net",
+     "fans_smoke"
+    ],
+    "shout": [
+     "{n}!"
+    ]
+   },
+   "n": "goals_now",
+   "by": {
+    "fans": 10,
+    "press": 12,
+    "xp": 80
+   },
+   "follow": 1.3,
+   "known": "Five",
+   "how": "Five goals in one match"
+  },
+  {
+   "id": "perfect",
+   "on": "match",
+   "when": "senior mark>=10",
+   "name": "A perfect ten",
+   "text": "They have given it only a few times. The man who writes the marks says that his hand was shaking.",
+   "size": 2,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.perfect"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.perfect.co"
+    },
+    {
+     "at": "presses",
+     "line": "One digit and a zero. More does not fit."
+    }
+   ],
+   "news": {
+    "kicker": "Perfect",
+    "title": [
+     "10 out of 10 for {P}",
+     "The perfect match of {p}"
+    ],
+    "lead": [
+     "There was nothing left to improve. {P} gets a ten against {o}."
+    ],
+    "body": [
+     [
+      "Our reporters argued about it until midnight. They argued about whether eleven is possible."
+     ]
+    ],
+    "scene": [
+     "* half point",
+     "* full wide"
+    ],
+    "extra": [
+     "fans_joy",
+     "ground"
+    ],
+    "shout": [
+     "TEN!"
+    ]
+   },
+   "by": {
+    "fans": 6,
+    "press": 9,
+    "xp": 50
+   },
+   "known": "A perfect ten",
+   "how": "A match rating of 10"
+  },
+  {
+   "id": "final_hero",
+   "on": "match",
+   "when": "final won goals_now>=2",
+   "name": "Somebody had to do it",
+   "text": "There are players who hide in finals. Tonight you could not have hidden anywhere.",
+   "size": 3,
+   "tone": "champion",
+   "each": true,
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.final"
+    },
+    {
+     "at": "presses",
+     "line": "The whole front page is one photograph."
+    },
+    {
+     "at": "square",
+     "line": "They shout your name at a statue."
+    }
+   ],
+   "news": {
+    "kicker": "Hero of the final",
+    "title": [
+     "{P} wins the final",
+     "{n} goals on the greatest stage: {p}"
+    ],
+    "lead": [
+     "Finals need heroes. This one had {P}."
+    ],
+    "body": [
+     [
+      "{n} goals, {s}, and a trophy. {o} had no answer."
+     ]
+    ],
+    "scene": [
+     "night half hoist",
+     "* full knees"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "HERO!"
+    ]
+   },
+   "n": "goals_now",
+   "by": {
+    "fans": 12,
+    "press": 12,
+    "xp": 80
+   },
+   "follow": 1.2,
+   "known": "Somebody had to do it",
+   "how": "Two goals in a final you win"
+  },
+  {
+   "id": "derby_hero",
+   "on": "match",
+   "when": "senior derby won goals_now>=2",
+   "name": "King of the city",
+   "text": "You will not pay for a coffee for a year. In one half of the city you will not get one either.",
+   "size": 2,
+   "each": true,
+   "rest": 30,
+   "show": [
+    {
+     "at": "square",
+     "line": "{d}. They will sing about it for years."
+    },
+    {
+     "at": "mural",
+     "line": "The other side has already painted over it. Twice."
+    }
+   ],
+   "news": {
+    "kicker": "Derby",
+    "title": [
+     "{P} decides {d}",
+     "The derby belongs to {p}"
+    ],
+    "lead": [
+     "{n} goals in {d}. {P} has made one half of the city very happy."
+    ],
+    "body": [
+     [
+      "The other half went home early and did not switch the television on."
+     ]
+    ],
+    "scene": [
+     "* full knees",
+     "* half point"
+    ],
+    "extra": [
+     "fans_smoke",
+     "fans_flags"
+    ],
+    "shout": [
+     "OURS!"
+    ]
+   },
+   "n": "goals_now",
+   "by": {
+    "fans": 9,
+    "press": 4,
+    "xp": 40
+   },
+   "known": "King of the city",
+   "how": "Two goals in a derby you win"
+  },
+  {
+   "id": "record",
+   "on": "record",
+   "when": "",
+   "name": "A number falls",
+   "text": "Somebody had to write the old number on a board for all those years. Today somebody wiped it off.",
+   "size": 3,
+   "tone": "history",
+   "each": true,
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.record"
+    },
+    {
+     "at": "expert",
+     "tv": "tv.record.co"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    }
+   ],
+   "by": {
+    "fans": 10,
+    "press": 12,
+    "xp": 90
+   },
+   "follow": 1.3,
+   "known": "A number falls",
+   "how": "Break a real record"
+  },
+  {
+   "id": "captain_young",
+   "on": "round",
+   "when": "captain age<=20",
+   "name": "The youngest voice",
+   "text": "The armband slips. They have to fold it over once. Then it fits.",
+   "size": 2,
+   "tone": "age",
+   "show": [
+    {
+     "at": "dressing",
+     "line": "It goes quiet when you stand up. You had not expected that."
+    },
+    {
+     "at": "tunnel",
+     "line": "This time nobody walks in front of you."
+    }
+   ],
+   "news": {
+    "kicker": "Captain",
+    "title": [
+     "Captain at {a}: {P}",
+     "{c} follow a {a}-year-old"
+    ],
+    "lead": [
+     "{P} is {a} and captain of {c}."
+    ],
+    "body": [
+     [
+      "There are players in the team who could be the parents. They voted for {p}."
+     ]
+    ],
+    "scene": [
+     "tunnel half stare captain",
+     "* half stare captain"
+    ],
+    "extra": [
+     "dressing",
+     "fans_scarves"
+    ],
+    "shout": [
+     "CAPTAIN AT {a}"
+    ]
+   },
+   "by": {
+    "mates": 6,
+    "press": 5,
+    "xp": 40
+   },
+   "known": "The youngest voice",
+   "how": "Captain at 20 or younger",
+   "group": "captain"
+  },
+  {
+   "id": "cap_young",
+   "on": "round",
+   "when": "caps==1 age<=18",
+   "name": "The anthem",
+   "text": "You know the words. Of course you know the words. You only sang the vowels.",
+   "size": 3,
+   "tone": "age",
+   "show": [
+    {
+     "at": "home",
+     "line": "They stand up in front of the television. All of them, for the whole anthem."
+    },
+    {
+     "at": "papers",
+     "tone": "age"
+    },
+    {
+     "at": "kids",
+     "line": "They play {land} against the rest of the world. {land} is winning."
+    }
+   ],
+   "news": {
+    "kicker": "National team",
+    "title": [
+     "{land} count on a {a}-year-old: {P}",
+     "The country has a new child"
+    ],
+    "lead": [
+     "At {a} {P} has played for {land} for the first time."
+    ],
+    "body": [
+     [
+      "The shirt was too long. Nobody in {land} minded."
+     ]
+    ],
+    "scene": [
+     "tunnel half stare",
+     "* full run"
+    ],
+    "extra": [
+     "fans_flags",
+     "ground"
+    ],
+    "shout": [
+     "{a} FOR {land}"
+    ]
+   },
+   "by": {
+    "fans": 6,
+    "press": 7,
+    "family": 8,
+    "xp": 45
+   },
+   "known": "The anthem",
+   "how": "First cap at 18 or younger",
+   "group": "cap"
+  },
+  {
+   "id": "hundred",
+   "group": "goals",
+   "on": "match",
+   "when": "senior career_goals>=100 scored",
+   "name": "One hundred",
+   "text": "The first one was off your knee. You remember all the others as well.",
+   "size": 2,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.hundred"
+    },
+    {
+     "at": "mural",
+     "line": "A hundred small lines, in groups of five."
+    }
+   ],
+   "news": {
+    "kicker": "Milestone",
+    "title": [
+     "100 goals: {P}",
+     "A hundred times {p}"
+    ],
+    "lead": [
+     "{P} has scored the hundredth goal of the career."
+    ],
+    "body": [
+     [
+      "If you put the nets next to each other, you could cover a street."
+     ]
+    ],
+    "scene": [
+     "* half point",
+     "* full wide"
+    ],
+    "extra": [
+     "net",
+     "fans_joy"
+    ],
+    "shout": [
+     "100!"
+    ]
+   },
+   "by": {
+    "fans": 7,
+    "press": 6,
+    "xp": 60
+   },
+   "known": "One hundred",
+   "how": "100 goals in your career"
+  },
+  {
+   "id": "many",
+   "group": "goals",
+   "on": "match",
+   "when": "senior career_goals>=500 scored",
+   "name": "Five hundred",
+   "text": "There are strikers who have not had five hundred chances.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.many"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "kids",
+     "line": "They have to write it with a calculator."
+    }
+   ],
+   "news": {
+    "kicker": "Milestone",
+    "title": [
+     "500 goals: {P} joins the greatest",
+     "Five hundred times {p}"
+    ],
+    "lead": [
+     "Only very few people have ever scored five hundred goals. {P} is one of them."
+    ],
+    "body": [
+     [
+      "The first hundred took the longest, says {p}'s oldest coach."
+     ]
+    ],
+    "scene": [
+     "* half up"
+    ],
+    "extra": [
+     "net",
+     "fans_smoke"
+    ],
+    "shout": [
+     "500!"
+    ]
+   },
+   "by": {
+    "fans": 15,
+    "press": 15,
+    "xp": 130
+   },
+   "follow": 1.3,
+   "known": "Five hundred",
+   "how": "500 goals in your career"
+  },
+  {
+   "id": "thousand",
+   "group": "goals",
+   "on": "match",
+   "when": "senior career_goals>=1000 scored",
+   "name": "One thousand",
+   "text": "The match stopped for eleven minutes. Nobody minded, not even the goalkeeper.",
+   "size": 3,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.open"
+    },
+    {
+     "at": "screen",
+     "tv": "tv.thousand"
+    },
+    {
+     "at": "papers",
+     "tone": "history"
+    },
+    {
+     "at": "mural",
+     "line": "They have needed the wall of the next house as well."
+    },
+    {
+     "at": "square",
+     "line": "It is only a number. It is the only number tonight."
+    }
+   ],
+   "news": {
+    "kicker": "History",
+    "title": [
+     "1000: {P}",
+     "A thousand goals. There is nothing to add"
+    ],
+    "lead": [
+     "{P} has scored goal number one thousand."
+    ],
+    "body": [
+     [
+      "The ball has been taken to a museum. {p} asked whether it would be all right to visit it."
+     ]
+    ],
+    "scene": [
+     "* half up"
+    ],
+    "extra": [
+     "net",
+     "fans_smoke"
+    ],
+    "shout": [
+     "1000!"
+    ]
+   },
+   "by": {
+    "fans": 25,
+    "press": 25,
+    "xp": 200
+   },
+   "follow": 1.6,
+   "known": "One thousand",
+   "how": "1,000 goals in your career"
+  },
+  {
+   "id": "clean_hundred",
+   "on": "match",
+   "when": "senior gk career_clean>=100 clean",
+   "name": "A hundred times nothing",
+   "text": "Other people collect goals. You collect the opposite.",
+   "size": 2,
+   "tone": "history",
+   "show": [
+    {
+     "at": "studio",
+     "tv": "tv.wall"
+    },
+    {
+     "at": "mural",
+     "line": "A hundred zeros. From far away it looks like you."
+    }
+   ],
+   "news": {
+    "kicker": "Milestone",
+    "title": [
+     "100 clean sheets: {P}",
+     "A hundred times zero"
+    ],
+    "lead": [
+     "For the hundredth time {P} has not let in a goal."
+    ],
+    "body": [
+     [
+      "It is the only number in football that is nice when it is a zero."
+     ]
+    ],
+    "scene": [
+     "* half ball",
+     "* half up"
+    ],
+    "extra": [
+     "net",
+     "fans_joy"
+    ],
+    "shout": [
+     "100 x 0"
+    ]
+   },
+   "by": {
+    "fans": 7,
+    "press": 6,
+    "xp": 60
+   },
+   "known": "A hundred times nothing",
+   "how": "100 clean sheets"
+  },
+  {
+   "id": "captain",
+   "on": "round",
+   "when": "senior captain",
+   "group": "captain",
+   "name": "The armband",
+   "known": "The armband",
+   "how": "Become captain of your club",
+   "size": 2,
+   "tone": "history",
+   "text": "It is a piece of cloth with a bit of rubber in it. {relative} has asked whether it can be washed at sixty degrees.",
+   "show": [
+    {
+     "at": "dressing",
+     "line": "The old captain ties it round your arm and takes plenty of time over it."
+    },
+    {
+     "at": "tunnel",
+     "line": "From today on you go first."
+    }
+   ],
+   "news": {
+    "kicker": "Captain",
+    "title": [
+     "{P} is captain of {c}",
+     "The armband goes to {p}"
+    ],
+    "lead": [
+     "{c} have a new captain: {P}."
+    ],
+    "body": [
+     [
+      "In the dressing room nobody was surprised. Only one person was, and that person now wears the armband."
+     ]
+    ],
+    "scene": [
+     "tunnel half stare captain",
+     "* half stare captain"
+    ],
+    "extra": [
+     "dressing",
+     "fans_scarves"
+    ],
+    "shout": [
+     "CAPTAIN {S}"
+    ]
+   },
+   "by": {
+    "mates": 5,
+    "fans": 3,
+    "xp": 25
+   }
+  },
+  {
+   "id": "cap_first",
+   "on": "round",
+   "when": "caps>=1",
+   "group": "cap",
+   "name": "The anthem",
+   "known": "For your country",
+   "how": "Win your first cap",
+   "size": 2,
+   "tone": "history",
+   "text": "You know the words. Of course you know the words. For eleven seconds you do not know a single one.",
+   "show": [
+    {
+     "at": "home",
+     "line": "They stand up in front of the television. All three of them."
+    },
+    {
+     "at": "tunnel",
+     "line": "The shirt is lighter than you had thought."
+    }
+   ],
+   "by": {
+    "family": 8,
+    "fans": 3,
+    "xp": 25
+   }
+  },
+  {
+   "id": "debut_late",
+   "on": "match",
+   "when": "senior age>=18 age<=23 career_apps==1",
+   "group": "debut",
+   "name": "The first match",
+   "known": "The first match",
+   "how": "Play for the first team of a club",
+   "size": 2,
+   "text": "{c} against {o}, {s}. In fifty years you will still know the result, and that it was a little too cold.",
+   "show": [
+    {
+     "at": "tunnel",
+     "line": "There are only a few steps, and you have waited years for them."
+    },
+    {
+     "at": "home",
+     "line": "They have recorded it. Twice, to be sure."
+    }
+   ],
+   "by": {
+    "family": 6,
+    "fans": 2,
+    "xp": 20
+   },
+   "hide": true
+  },
+  {
+   "id": "goal_late",
+   "on": "match",
+   "when": "senior age>=19 age<=23 career_goals>=1 scored",
+   "group": "first",
+   "name": "The first one",
+   "known": "Off the mark",
+   "how": "Score your first goal",
+   "size": 2,
+   "text": "It was not a beautiful goal. By tomorrow it will be, and in ten years it will have been from thirty metres.",
+   "show": [
+    {
+     "at": "square",
+     "line": "They need a moment to find out how your name is pronounced. Then they shout it."
+    },
+    {
+     "at": "dressing",
+     "line": "The ball has eleven signatures on it, and one drawing that nobody admits to."
+    }
+   ],
+   "by": {
+    "fans": 3,
+    "mates": 3,
+    "xp": 20
+   },
+   "hide": true
+  },
+  {
+   "id": "assists_four",
+   "on": "match",
+   "when": "senior assists_now>=4",
+   "name": "Four times the last pass",
+   "known": "Four times the last pass",
+   "how": "Four assists in one match",
+   "size": 2,
+   "tone": "history",
+   "text": "Four people want to thank you at the same time. It hurts a little.",
+   "show": [
+    {
+     "at": "dressing",
+     "line": "They have put the ball on your chair. Nobody has ever done that for an assist."
+    }
+   ],
+   "by": {
+    "mates": 8,
+    "press": 4,
+    "xp": 25
+   }
+  },
+  {
+   "id": "apps_100",
+   "on": "match",
+   "when": "senior career_apps>=100",
+   "group": "apps",
+   "name": "One hundred matches",
+   "known": "One hundred matches",
+   "how": "100 matches in your career",
+   "size": 2,
+   "tone": "history",
+   "text": "You remember the first one, the worst one and the one in the rain. The others have become one long evening.",
+   "show": [
+    {
+     "at": "tunnel",
+     "line": "One hundred times these steps. You still count them."
+    },
+    {
+     "at": "dressing",
+     "line": "There is a cake. The nutritionist looks the other way."
+    }
+   ],
+   "by": {
+    "mates": 4,
+    "fans": 3,
+    "xp": 25
+   }
+  },
+  {
+   "id": "apps_500",
+   "on": "match",
+   "when": "senior career_apps>=500",
+   "group": "apps",
+   "name": "Five hundred matches",
+   "known": "Five hundred matches",
+   "how": "500 matches in your career",
+   "size": 3,
+   "tone": "history",
+   "text": "Somebody in the team was not born yet when you played the first of them. You have asked them to stop mentioning it.",
+   "show": [
+    {
+     "at": "tunnel",
+     "line": "Both teams stand in two rows. This time they are waiting for you."
+    },
+    {
+     "at": "square",
+     "line": "Five hundred. Some of these people have seen every one of them."
+    },
+    {
+     "at": "mural",
+     "line": "It takes three nights to paint. They bring ladders and sandwiches."
+    }
+   ],
+   "news": {
+    "kicker": "500",
+    "title": [
+     "Five hundred matches: {P}",
+     "{p} joins the very few"
+    ],
+    "lead": [
+     "{P} has played five hundred matches as a professional."
+    ],
+    "body": [
+     [
+      "That is more than thirty-one full days on the grass, without the breaks and without the arguments."
+     ]
+    ],
+    "scene": [
+     "* full wide",
+     "* half clap"
+    ],
+    "extra": [
+     "fans_scarves",
+     "fans_joy"
+    ],
+    "shout": [
+     "500!"
+    ]
+   },
+   "by": {
+    "fans": 7,
+    "press": 5,
+    "mates": 5,
+    "xp": 50
+   }
+  },
+  {
+   "id": "fifty",
+   "on": "match",
+   "when": "senior career_goals>=50 scored",
+   "group": "hundred",
+   "name": "Fifty",
+   "known": "Fifty goals",
+   "how": "50 goals in your career",
+   "size": 2,
+   "tone": "history",
+   "text": "Fifty. {relative} has a notebook with all of them, and with the weather.",
+   "show": [
+    {
+     "at": "home",
+     "line": "Number fifty goes into the book. Clear sky, light wind."
+    }
+   ],
+   "by": {
+    "fans": 3,
+    "family": 4,
+    "xp": 25
+   }
+  },
+  {
+   "id": "opening",
+   "name": "Day one",
+   "known": "Day one",
+   "how": "Begin a career",
+   "on": "start",
+   "when": "senior",
+   "size": 3,
+   "quiet": true,
+   "kicker": "DAY ONE",
+   "title": "Day one",
+   "text": "A shirt with a number, a locker with a name and {left} matches in front of you. Nobody here knows how this story ends. That is the good thing about it.",
+   "show": [
+    {
+     "at": "dawn",
+     "line": "Every story begins before anybody is watching."
+    },
+    {
+     "at": "home",
+     "line": "At home they have kept every medal, every shirt and every pair of boots that no longer fits."
+    },
+    {
+     "at": "dressing",
+     "line": "{c}. Number {shirt}. It fits."
+    },
+    {
+     "at": "tunnel",
+     "line": "What happens out there is up to you."
+    }
+   ]
+  },
+  {
+   "id": "opening_young",
+   "name": "Day one",
+   "known": "Day one",
+   "how": "Begin a career",
+   "on": "start",
+   "when": "academy",
+   "size": 3,
+   "quiet": true,
+   "kicker": "DAY ONE",
+   "title": "Day one",
+   "text": "You are {a} and you play for the academy of {c}. A few hundred have stood where you are standing. A handful have come through the door at the end of the corridor.",
+   "show": [
+    {
+     "at": "dawn",
+     "line": "Every story begins before anybody is watching."
+    },
+    {
+     "at": "kids",
+     "line": "This is where they saw you first. Somebody wrote down your name."
+    },
+    {
+     "at": "home",
+     "line": "At home they have cleared a shelf. It is still empty."
+    },
+    {
+     "at": "dressing",
+     "line": "The shirt is a size too large. You will grow."
+    }
+   ]
+  }
+ ]
+}

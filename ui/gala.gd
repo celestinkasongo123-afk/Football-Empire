@@ -298,8 +298,12 @@ func finish(a) -> void:
 	if not solo:
 		Prizes.close(c,season,show_id)
 		c._save()
-	if solo: a.awards_ui.show(a,"Awards",acts[0][0])
-	else: a.awards_ui.show(a,"Evenings",season)
+	var on := func():
+		if solo: a.awards_ui.show(a,"Awards",acts[0][0])
+		else: a.awards_ui.show(a,"Evenings",season)
+	# The world hears about the winner while the hall is still being swept.
+	if not solo and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_SAGA")) and a.cinema.due(a,on): return
+	on.call()
 
 func tick(a, dt: float) -> void:
 	clock += dt

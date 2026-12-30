@@ -1,5 +1,13 @@
-# Known limitations in 0.42.0
+# Known limitations in 0.43.0
 
+- Storylines belong to Player Career. Manager Career has none yet.
+- Nobody speaks except the newsreader and the expert on television. Everything else is written as a line under the picture.
+- The newsreader says the name of your player only if it is among the recorded names. Otherwise the line is spoken without it.
+- Chapters of academy players do not appear in the news, only in the book, in scenes and in letters.
+- A scene that waits for more than four rounds is not shown by itself any more. It stays in the book. In a career that is simulated quickly this happens often.
+- Scenes from the book use the face, hair and age that the player has today. The colours are those of the club of that time.
+- The derby storyline comes about once a season and has three versions of its words. Most other storylines have one version and come back after a long time or never.
+- Careers from older versions start with an empty book. First goals, titles and marks that they already have count as done and are not told again.
 - Goalkeepers cannot learn another position, and nobody else can become a goalkeeper.
 - How good somebody is in another position is worked out from the six abilities and the usual profile of the position. It is an estimate and not a published figure.
 - The second positions of real players come from FC 26. Players without a safe match have none, and other players never learn new ones.

@@ -15,6 +15,7 @@ const Week = preload("res://career/week.gd")
 const Farewell = preload("res://career/farewell.gd")
 const Keeper = preload("res://career/keeper.gd")
 const Roles = preload("res://career/roles.gd")
+const Saga = preload("res://career/saga.gd")
 
 const Development = preload("res://career/development.gd")
 const Market = preload("res://career/market.gd")
@@ -541,6 +542,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Prizes.dawn(self)
 	Office.dawn(self)
 	Story.dawn(self)
+	Saga.dawn(self)
 	_routine()
 	Roles.round_over(self)
 	preload("res://career/rivals.gd").preview(self)
@@ -574,6 +576,7 @@ func _record(index: int, scored: int, conceded: int) -> void:
 func _rollover() -> void:
 	Office.season_over(self)
 	Story.season_over(self)
+	Saga.season_over(self)
 	Legacy.finish(self)
 	if mode=="player": Pathway.honours(self)
 	var rows := standings()

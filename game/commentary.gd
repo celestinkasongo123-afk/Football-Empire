@@ -156,10 +156,11 @@ static func ask(host: Node, words: String) -> float:
 
 ## A line outside of a match, with a name in it if there is one. Returns how long
 ## it takes, or 0 when the name has never been recorded.
-static func recite(host: Node, event: String, who := "") -> float:
+static func recite(host: Node, event: String, who := "", told := []) -> float:
 	_load()
 	var word := key(who)
 	var fit := []
+	var words := []
 	for row in index.get("lines",{}).get(event,[]):
 		var clips := []
 		for part in row.parts:
@@ -169,9 +170,13 @@ static func recite(host: Node, event: String, who := "") -> float:
 			else:
 				clips.clear()
 				break
-		if not clips.is_empty(): fit.append(clips)
+		if clips.is_empty(): continue
+		fit.append(clips)
+		words.append(row.text)
 	if fit.is_empty(): return 0.0
-	var clips: Array = fit[randi()%fit.size()]
+	var pick := randi()%fit.size()
+	var clips: Array = fit[pick]
+	told.append(words[pick].replace("{p!}",who).replace("{p}",who))	# for subtitles
 	var at := 0.0
 	var quiet := Sound.silent()
 	if not quiet: Sound.buses()

@@ -1,3 +1,23 @@
+# Verification for 0.43.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 103 suites were run on this version. 101 passed headless, `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility). After that the scenes, the storylines, the portraits and the pose of goalkeepers were corrected, and `saga`, `likeness`, `model_detail`, `hand_motion`, `motion`, `presentation`, `suits`, `creator`, `athlete_test`, `wardrobe`, `settings6`, `navigation`, `national`, `news`, `keeper_drills`, `keeper`, `keeper_career`, `youthcups`, `story` and `life` passed again.
+
+New suite `saga`: every sign, voice, place and token in `data/sagas.json` exists and more than 600 texts are complete, every storyline starts with its signs and not without them, a silence from its beginning to the goal that ends it, limits and pauses, letters and scenes for the three settings, answers that decide an ending, the Ballon d'Or at 17, hat-tricks, firsts, a title without a defeat, an older career without a book, the lines on the goal card, every scene of every chapter from the first shot to the last, skipping, the hub, the pages with none to three storylines and the collection.
+
+Measured with simulated careers:
+
+- 5 to 13 scenes per season with a club, 4 in the first academy season, after pauses between the small storylines were added. Before that it was up to 19.
+- A 17-year-old striker won the award with 64 goals, the gala ran, and the scene `ballon_teen` with its ten shots and the last card followed at once.
+- Building a scene takes 2 to 50 ms here without a graphics card. The open bus is the slowest.
+
+Other checks:
+
+- Careers from 0.37.0 and 0.42.0 were opened and played on, for players, the academy and managers. A career of this version opens in 0.42.0.
+- A robot pressed about 4,300 random buttons in three careers with scenes switched on, more than 400 of them inside scenes. No script errors.
+- Rendered and looked at: all fifteen kinds of shots with several clubs, a goalkeeper and a national team, the page with none, one and three storylines, the collection, the settings, the hub, the preview of a match with the banner in the stand, the goal card, and portraits of a striker and a goalkeeper.
+
+Not tested: Windows itself, a physical controller, sound by ear, and the speed on the target computer.
+
 # Verification for 0.42.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. This version starts from 0.41.0, whose 99 headless suites all passed here before anything was changed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).

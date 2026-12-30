@@ -141,6 +141,7 @@ static func after(c, facts: Dictionary) -> void:
 	var old: Dictionary = life.get("last",{})
 	if facts.get("played",false) or not old.get("played",false) or old.get("round","") != facts.round: life.last = facts
 	Feed.after(c,life,facts)
+	c.Saga.after(c,facts)
 
 ## How many people follow the player, from ability, honours and what the media say.
 static func _crowd(c, life: Dictionary) -> int:

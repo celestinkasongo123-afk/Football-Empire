@@ -305,6 +305,7 @@ static func _chase(c, goals: int, assists: int, clean := 0) -> void:
 		if before <= row.mark and row.own > row.mark:
 			x.d = "%s held it with %d. The new mark is %d."%[row.holder,row.mark,row.own]
 			News.file(c,"mark_broken","%s breaks the record of %s."%[p.name,row.holder],x)
+			c.Saga.record(c,x)
 			c.Pathway.milestone(c,"Record   •   %s   •   %d"%[row.title,row.own])
 			c.Inbox.send(c,"record "+row.field+str(c.season),"A record has fallen","%s: %d. %s had %d."%[row.title,row.own,row.holder,row.mark],"Awards")
 			Life.shift(c,{"fans":4,"press":6},"Record: "+row.title)

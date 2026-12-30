@@ -98,7 +98,9 @@ static func accept(c, index: int,years=0,incentive=false) -> bool:
 		var r = c.rosters[deal.club][9].academy
 		r.erase("session")
 		r.moved = c.week
+	var before: String = c.club if not free else ""
 	c.club_id = deal.club
+	c.Saga.signed(c,before,int(deal.get("fee",0)))
 	c.Terms.install(c,deal)
 	c.Inbox.install(c,deal)
 	c.squad()[9].erase("coach_review")
