@@ -23,6 +23,8 @@ uniform bool vested = false;	// a waistcoat over the shirt
 uniform bool crossed = false;	// double-breasted: its own buttons instead
 uniform bool single = false;	// one button
 uniform float flutter = 0.;
+uniform bool legs_only = false;	// trousers and shoes below another top
+uniform bool everyday = false;	// a plain jacket without buttons
 varying vec3 state;
 varying float gloss;
 varying float fuzz;
@@ -53,11 +55,15 @@ vec3 woven(vec3 tone, vec2 p) {
 
 void vertex() {
 	state = COLOR.rgb;
+	// Under a T-shirt the waistband lies closer to the body than under a jacket.
+	if (legs_only && int(state.r * 20. + .5) == 1) VERTEX -= NORMAL * .024 * smoothstep(1.34, 1.42, UV2.y);
 }
 
 void fragment() {
 	int part = int(state.r * 20. + .5);
+	if (everyday && part == 4) discard;
 	vec2 p = UV;
+	if (legs_only && (part != 1 && part != 7 && part != 8 || part == 1 && p.y > 1.49)) discard;
 	vec3 tone = jacket;
 	float rough = .86;
 	float grain = .30;

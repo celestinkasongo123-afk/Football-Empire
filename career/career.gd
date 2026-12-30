@@ -517,6 +517,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	else:
 		_improve(0.26 if home > away else 0.08)
 		Office.after(self,home,away)
+		Saga.Scenes.office_after(self,home,away)
 	_check_objective()
 	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
 	if stats.size()==22: preload("res://career/duties.gd").settle(self,stats)
@@ -541,6 +542,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	preload("res://career/nations.gd").letters(self)
 	Prizes.dawn(self)
 	Office.dawn(self)
+	if Saga.level == 0: Saga.Scenes.office_dawn(self)
 	Story.dawn(self)
 	Saga.dawn(self)
 	_routine()

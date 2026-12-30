@@ -1,4 +1,6 @@
-# Football Empire 0.43.0
+# Football Empire 0.47.0
+
+**New in 0.47.0** — 315 new scenes and 37 new storylines, like a series about your career. Old friends, agents, team mates, family and reporters with faces and voices of their own, in 24 furnished rooms and 12 places outside. What you answer decides how it goes on. Before a match, at half-time and afterwards there are scenes too, Manager Career has its own, and every season ends with a film of your best pictures. **My story → Storyline** shows what is going on and lets you watch everything again. Settings → Career has **Story scenes** and **Match day scenes** if you want more or fewer of them.
 
 **New in 0.43.0** — Your career tells a story. Storylines begin with what you do: a run of goals, a long silence, the bench, a derby, a title race, a letter from a fan. They have chapters, scenes, decisions and different endings. What happens once in a lifetime, such as a Ballon d'Or at 17, gets a film with television reports, front pages from six countries and a square full of people. Find it all under **My story → Storyline**. Settings → Career → Story scenes shows all of them, only the great moments, or none.
 

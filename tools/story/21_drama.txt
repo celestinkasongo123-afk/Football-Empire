@@ -1,0 +1,276 @@
+# Storylines with a secret, a fight or a goodbye in them.
+
+=== mole | Somebody is talking | lock | start: senior apps>=10 week>=6 left>=9 season>=1 lucky press>=0 | rest: 999 | weight: 3
+--- The team, on the front page
+On Friday at noon the line-up is in the paper. The assistant coach only hung it on the wall at three.
+@video you coach mate@b mate2@c media@d | music: tension
+coach(cold,wide): Three weeks running. Our corners, our line-up, and what I said about the sausage.
+mate(worry): What did you say about the sausage?
+coach(angry,close): That's not the POINT!
+mate2(whisper,over): Somebody in this room is talking.
+? Everybody looks at everybody else.
+- "It's one of us. I'll find out who." => The room goes even quieter. Now they are looking at you. [trust 2, mates -2, +sleuth]
+- "It's nobody in here." => Your team mates breathe out. The coach does not. [mates 4, trust -1, +sleuth]
+--- Four suspects | when: since>=2
+You have drawn up a list. That alone feels wrong. There are four names on it, and you like all of them.
+@flat you milo@a | dark | music: tension
+milo(chin,wide): The one with the vineyard. He needs money.
+you(calm): He'd have told us about it.
+milo(open): The press officer. She'd be the last person anybody would suspect. That's exactly why.
+milo(whisper,close): Or the kit man. He knows everything. He never says a word. That's suspicious.
+? Tomorrow is Friday. If you want to know, it has to be tomorrow.
+- Tell each of the four a different, wrong line-up. => Four sentences, four people. You sleep badly. [xp 15, +trap]
+- Ask the reporter who prints it. => "You know that I can't tell you," says Imogen Hale. "But I can tell you that you're looking in the wrong place." [press 3, +hint]
+- Leave it. It's not your job. => You tear up the list. You burn the snippets in the sink. Milo is disappointed. [mates 2, +drop]
+--- Friday, noon | when: since>=3 is_trap
+In the paper there is a line-up. It is none of the four. It is the right one.
+@kitroom you kit
+kit(calm,wide): You told me on Wednesday that you're going to play in goal.
+you(worry): Yes.
+kit(sad,close): I've washed for this club for forty-one years. You could just have asked me.
+? He goes on folding. He does not look at you.
+- "I'm sorry. That was shabby." => He folds two more shirts. "Yes," he says. "It was. Pass me that one." [mates 2, xp 10]
+- "I had to be sure." => "And now?" he asks. You have no answer. You help him fold until the pile is gone. [mates -1, xp 10]
+--- The one who told everything | id: truth | when: since>=5 !is_drop
+In the corner of the video room there stands a coffee machine. It is new, and it does what you tell it to. It has been listening for six weeks. It ordered sausages as well.
+@video you coach media@b mate@c | music: hope
+media(worry,wide): It's connected to the internet. "To improve the service."
+mate(whisper,over): It heard everything? Also that with the trumpet?
+coach(calm,close): I've been apologising to it every morning. For the noise.
+? The machine blinks. "How can I help you?" it asks.
+- Pull out the plug. => Applause. The kit man brings his old filter machine from nineteen ninety-one. It tells nobody anything. [mates 5, trust 2]
+- Dictate a line-up to it, with the dog in goal. => On Friday at noon it is in the paper. With the dog in goal. The reporter sends flowers. [mates 6, press 3, fans 3]
+> Club | The dog in goal // Our source was a coffee machine | A line-up of {c} with a dog in goal has kept the whole league busy. | "We should have noticed," says the paper that printed it. // The club confirms only that the coffee is better now. | dressing | train | OFFSIDE IN GOAL
+--- It stopped | id: stopped | when: since>=9
+The line-ups are no longer in the paper. In the video room there is a new coffee machine. Nobody knows who brought the old one to the scrapyard, or why it was in two pieces.
+
+=== takeover | The new owner | building | start: senior season>=2 week>=3 left>=12 years>=1 lucky | rest: 999 | weight: 3
+--- A helicopter on the training ground
+The helicopter has landed on the good pitch. The groundsman is standing next to it. He is measuring something with his foot.
+@lounge you owner@a voss@b mate@c | music: tension
+owner(worry,wide): This is Mister Voss. He represents people who would like to buy the club.
+voss(open): I love tradition! We're only going to change three things. The colours, the badge and the name.
+owner(whisper,close): I'm seventy next year. The roof leaks. I didn't know who else.
+? Mister Voss shakes everybody's hand, one after the other. His hands are very soft.
+- "What will be left, then?" => "The spirit!" says Mister Voss. He says it as one says "the garnish". [fans 4, press 2, +club]
+- "Will the roof get mended?" => "The roof, a gym, a hotel." It does sound good. That is the problem. [trust 1, +roof]
+- Say nothing and look at the pitch. => There are three deep holes in it. The groundsman has put little flags next to them. [mates 1]
+--- Forty thousand scarves | when: since>=3
+On Saturday nobody sings. Forty thousand people hold up their scarves and say nothing at all. It is the loudest thing you have ever heard.
+@street you fan@a fan2@b | dark
+fan(sad,wide): My father's under that badge. I mean, on his stone. It's carved on his stone.
+fan2(calm): They say you've got a say in it. The players.
+fan(warm,close): Do you?
+? There is a paper with names. At the top there is a line that is still empty.
+- Sign. As number one. => By the evening the whole team is on it. By the morning the whole town. [fans 8, trust -2, press 4, +signed]
+- "I only play here." => "Yes," says the man. "Of course." He folds the paper very small. [fans -6]
+- "Come in with me. Tell the old man yourself." => Six of them sit in the office with their caps in their hands. The chairman makes tea for all of them. [fans 6, press 2, +signed]
+--- The roof | when: since>=6
+At night the light is on in the chairman's office. He has got a bucket on his desk. Every four seconds there is a drip.
+@board you owner boss@b | dark | music: calm
+owner(tired,wide): Do you know what a roof costs? I could show you. I've got four quotes here. They're all wet.
+boss(calm): If we sell, we're rich. If we don't, we've got this bucket.
+owner(sad,face): My wife laid the foundation stone. With a silly hat on.
+? Drip.
+- "How much of it could the town raise?" => The sporting director begins to calculate. She takes the bucket off the desk and goes on calculating on it. [xp 20, fans 3, +town]
+- "Give up part of my wages. Ask the others, too." => He takes his glasses off. "All of them have already been here," he says. "One after the other. Rosa as well." [money -5000, mates 5, fans 4, +town]
+- "Sell. But the badge stays." => Mister Voss reads the sentence out twice. "The badge?" he says. "It's only a drawing." [trust 2, +sold]
+--- A brick with a name on it | id: ours | when: since>=10 is_town
+Thirty-one thousand people have bought a tile. On each one there is a name. The roof is a bit crooked. It is the most beautiful roof in the country.
+@arena you owner@a fan@b | music: triumph
+owner(proud,wide): Row seven, the fourth from the left. That's my wife's. She'd have hated the fuss.
+fan(warm): My dad's is next to it. So she's got somebody to talk to.
+owner(warm,face): I'd have done it, you know. I had the pen in my hand.
+> Club | Thirty-one thousand tiles // The roof belongs to everybody | {c} has not been sold. The supporters have paid for the new roof themselves. | On each tile there is a name. // Mister Voss's helicopter has left three holes. There are flowers in them. | * half clap;fans_flags | fans_flags | IT STAYS OURS
+--- The badge has stayed | id: sold | when: since>=10 is_sold
+The new owners have put on a roof. It has a colour that nobody can name. The badge is where it always was. In the contract there is one paragraph about it, and it is yours.
+@museum you owner@a | music: calm
+owner(calm,wide): I come to the matches as a guest now. In row nineteen. One hears more there.
+owner(warm,close): Paragraph eleven. Our lawyer's never seen anything like it. "The badge is not a drawing."
+--- The helicopter does not come back | id: gone | when: since>=14
+Mister Voss's people have bought another club, one without a leaking roof. The bucket is still standing on the desk. Now there is a plant in it.
+
+=== expert | The expert | mic | start: senior apps>=7 avg<=6.7 press>=0 | rest: 999 | weight: 4
+--- Ninety seconds
+He was a great player. He knows how to say a thing so that it stays with you. Today he took ninety seconds, and they were about you.
+@studio anchor@a pundit@b | music: tension
+anchor(calm,wide): You're not convinced.
+pundit(calm,close): Good feet. Nice hair. I've watched all the matches. Do you know what I've written down?
+* He holds up a sheet of paper. It is empty.
+@flat you family | dark
+family(angry,over): I'll write to him. I'll write him a letter.
+? The picture with the sheet of paper is everywhere.
+- Print out the empty sheet and hang it in your locker. => It hangs there white and says nothing. You look at it every day. [form .25, +sheet]
+- "He's not wrong." => Your family does not speak to you for an hour. Then somebody says: "All right. And now?" [xp 20, form .1, +sheet]
+- Answer him online. => It feels good for four minutes. The answer to it lasts for a week. [press -3, fans 2, form -.1]
+--- Face to face | when: since>=4
+Somebody had the idea of inviting both of you. It must have been somebody who does not have to sit between you.
+@studio you@a pundit@b | music: tension
+pundit(calm,wide): So you came. I wouldn't have.
+you(calm): I've got a question. The sheet. Did you really watch all the matches?
+pundit(worry,close): Four.
+you(fold): There were nine.
+? It is quiet. The red light is on.
+- "Then watch the next one with me." => He has not sat next to a player for eleven years. He writes four pages. [press 6, fans 3, xp 15, +friend_exp]
+- "Then write what you like." => He turns the sheet over. He has already written something on the back. He does not show it. [press 4, form .15]
+- "I was bad in all nine." => He laughs. It is the first time that anybody has seen him laugh on television. [press 7, fans 4, +friend_exp]
+--- The other side of the paper | id: right | when: since>=7 mark>=7.4
+He is holding up a sheet again. This time it is full. He has run out of space at the bottom.
+@studio anchor@a pundit@b | music: hope
+pundit(warm,wide): I said something in the autumn. In front of four million people.
+pundit(calm,close): One should take that back in front of four million people. So. I hadn't looked properly. I have now.
+anchor(smile): Is that an apology?
+pundit(shrug,face): It's four pages long.
+--- He goes on talking | id: goeson | when: since>=14
+He talks about others now. Some days he says your name. Then you turn it up a bit. You would never admit it.
+
+=== bestmate | The locker next to yours | people | start: senior season>=2 years>=1 week>=2 left>=6 | rest: 999 | weight: 4
+--- Two pegs, one shelf
+You have sat next to each other for two years. He has your shampoo, and you have his left shin pad. Neither of you remembers how that happened.
+@dressing you mate@a | music: calm
+mate(calm,wide): I've got to tell you something, and you're not allowed to say anything until I've finished.
+mate(sad,close): They're selling me. It's a good club. It's a really good club. I should be happy.
+you(sad): When?
+mate(tired,face): Tomorrow.
+? He has already packed. His name is still above the peg.
+- "Give me back my shampoo, then." => You both laugh until it is not funny any more, and then a bit longer. [mates 5, form -.1]
+- Help him carry it. => Eleven bags. In the last one there is a hedge clipper. You do not ask. [mates 5]
+- "Don't go." => "Say that to the one who has the calculator," he says. He holds on to you for a very long time. [mates 6, form -.15]
+--- An empty peg | when: since>=3
+Nobody hangs anything on the peg. The new boy tried it once. Everybody looked at him, and he took his jacket down again.
+@hotel you mate@a | dark
+* The telephone lies on the pillow, and out of it comes his voice.
+mate(tired,over): The food's great. The pitch is like a carpet. Nobody here hides anybody's shoes.
+you(calm): Sounds awful.
+mate(sad,face): It's terrible.
+? It is half past eleven at night.
+- Post him his own shoes. One at a time. => The left one arrives on Tuesday. It takes him until Friday to get it. He rings up, screaming. [mates 5, form .2]
+- Watch the same film at the same time. => You both fall asleep. The telephones talk to each other until the battery is flat. [form .15, mates 2]
+--- He is on the other side | id: again | when: since>=12
+Today he is standing opposite you, in the wrong colours. When you shook hands, he put something into yours. It was the shin pad.
+@tunnel you mate:rival@a | music: hope
+mate(smile,wide): I'm going to kick you. Just so that you know.
+you(laugh): You've never hit anything yet.
+mate(warm,face): My daughter's wearing your shirt up there. I couldn't talk her out of it.
+
+=== ninety | Close to a round number | chart | start: senior outfield to_round<=3 career_goals>=40 | rest: 60 | weight: 6
+--- They are counting along
+The number is so close that it is standing on a board at the ground. Somebody changes it by hand. He has got the next one under his arm already.
+@arena you kit@a scout@b | music: tension
+scout(calm,wide): I was stuck for six weeks. On ninety-nine. Six weeks! My wife baked the cake three times.
+kit(whisper,close): I've put the board out. I'm not saying anything. I've only put it out.
+? The next number is leaning against the wall, with its face to it.
+- Turn it round and look at it. => "Now it knows you," says the old man. [form .2, fans 1]
+- "Don't count. Just give me the ball." => He puts it down in front of you, almost solemnly. [form .15, trust 1]
+--- Three cakes | when: since>=4 to_round<=3
+The first cake has gone to the academy. The second one has gone to the fire brigade. Rosa is getting out the flour once more.
+@restaurant you mate@a mate2@b
+mate(open,wide): Take your time! I like the one with the cherries!
+mate2(calm,close): Look, everybody plays the ball to you now. Even if it's stupid. The others have noticed.
+? They mean well. That is what makes it so difficult.
+- "Forget the number. Play the way we always do." => On Saturday somebody else scores. You are the first to be with him. [mates 6, form .1]
+- "One more week. Then I'll buy the cherries." => Everybody holds you to it. [mates 3, money -150]
+--- The board turns over | id: there | when: to_round>=5
+The man with the board had waited so long that he hung it upside down. Nobody minded. You got the ball, the board and a cake with cherries.
+@dressing you kit@a scout@b mate@c | music: triumph
+kit(proud,wide): Upside down! In front of the whole world! I could sink into the ground!
+scout(warm,close): Mine hung crooked. It's hanging in the kitchen. Still crooked.
+! shake scout you
+--- The number waits | id: waits | when: since>=14
+The board is back in the shed, with its face to the wall. The number is not in a hurry.
+
+=== laststand | The last summer but one | clock | start: senior age>=35 apps>=2 | rest: 999 | weight: 6
+--- Your knee has an opinion
+In the morning you go down the stairs sideways. It is quicker. Your family has seen it. Nobody has said anything, and that is how you know.
+@kitchen you family | music: calm
+family(calm,wide): I'm not asking.
+you(tired): I know that you're not asking.
+family(warm,close): I'm only saying that I'm not asking.
+? The tea is too hot to hide behind.
+- "One more season. A whole one." => "Then have your eggs," says your family, and puts down three. [family 5, form .2, +onemore]
+- "I don't know what I'd be, otherwise." => For a long time it is quiet. "Here," says your family. "You'd be here." [family 7, xp 15]
+--- They stand up | when: since>=4
+It began at one away ground. An old man in row three stood up when you went off, and he was wearing the other team's scarf. Now they do it everywhere.
+@arena you scout@a
+scout(calm,wide): Do you know why they stand up?
+you(shrug): Because they're polite.
+scout(smile,close): Because they were young, too, when you started.
+? The last ones are just leaving the stand.
+- Wave. Just once. => In row three somebody waves back. [fans 5, press 2]
+- "I'm not finished yet." => "No," he says. "That's why they're standing up now, and not later." [form .25, fans 2]
+--- Things you do for the last time | when: since>=9
+You have begun to notice them. The last snow at the training ground. The last bus to the north. Nobody tells you which one is the last. You only notice afterwards.
+@bus you kit@a rookie@b | dark | music: calm
+rookie(calm,wide): Can I ask you something? How do you know when it's time?
+kit(smile,over): When one asks somebody else.
+? The boy is really waiting for an answer.
+- "When you don't get nervous any more." => He thinks about it. "And are you?" "Terribly," you say. [mates 4, xp 20]
+- "When somebody like you comes along." => He goes red up to his ears. He plays like somebody possessed on Saturday. [mates 6]
+--- One more light goes on | id: still | when: new_season
+A new season. Your bag is standing by the door. Your knee has given its opinion. You have noted it.
+@tunnel you kit@a | music: hope
+kit(calm,wide): Shirt, shorts, socks. Left one inside out.
+you(warm): You didn't think I'd come.
+kit(proud,face): I washed it all the same.
+
+=== champs | The morning after | trophy | start: champion | rest: 30 | weight: 9
+--- The cup in the fridge
+You wake up and do not know where you are. Then you remember. Then you open the fridge, and there is a cup in it.
+@kitchen you family milo@a | music: triumph
+milo(tired,wide): It didn't fit in with the milk. I drank the milk.
+family(laugh): He's been singing since six o'clock. The neighbours have joined in.
+you(smile,close): Who said I could take it home?
+milo(worry,face): Nobody. I thought you had asked.
+? Outside a car is hooting your club's song.
+- Drink the coffee out of it. => Forty people have drunk out of it. The coffee tastes of all of them. It is the best of your life. [family 6, form .1]
+- Take it back. By bus. => The driver does not charge the cup a fare. He does charge you. [fans 5, family 2]
+--- The cup goes to the small pitch | when: since>=1
+The club has given it to you for one afternoon. With insurance. With a man in gloves. The man in gloves has never seen anything like it.
+@pitch you milo@a ida@b | music: hope
+ida(calm,wide): It's got a scratch.
+milo(worry,close): That was there before! That was there before, wasn't it?
+? Twenty-two children stand in a row and wipe their hands on their trousers.
+- Everybody lifts it once. => Twenty-two times there is cheering. The man in gloves has taken off his gloves. He is twenty-third. [fans 6, family 3]
+- "First to five. The winners get the cup until six o'clock." => It is the hardest match of the year. [fans 5, form .15]
+--- It stands behind glass | id: glass | when: since>=5
+It stands behind glass now, with a light on it. In the scratch, if you look very closely, there is still a bit of grass from the small pitch.
+@museum you kit@a
+kit(calm,wide): I'm supposed to polish that out.
+kit(smile,face): I must've overlooked it.
+
+=== upstairs | A week with the grown-ups | star | start: academy merit>=4 academy_apps>=4 | rest: 999 | weight: 6
+--- Bring your own towel
+The note is on the door of room eleven. "Tomorrow, nine o'clock, first team. Bring your own towel." You have read it so often that you know the handwriting by heart.
+@flat you rookie@a | dark | music: hope
+rookie(open,wide): Which towel?
+you(worry): I've only got the one with the dinosaurs.
+rookie(whisper,close): Take it. Nobody'll dare to say anything. Nobody!
+? It is half past ten. The match against sleep is lost already.
+- Take the dinosaurs. => They say plenty. By Wednesday three of them want one as well. [mates 5, form .1]
+- Borrow one from the caretaker. => It says "Grand Hotel 1987" on it. That is almost worse. [mates 3]
+--- Faster | when: since>=1
+It is the same game. The ball is the same, the pitch is the same. It is only that everything has already happened when you look.
+@pitch you skip@a coach@b | music: tension
+skip(calm,wide): You're looking at the ball. Up there you still have time for that.
+you(tired): And here?
+skip(point,close): Here you look before. The ball comes anyway.
+? In the next round the old captain stands opposite you.
+- Try the trick. Against him. => It works. For half a second nobody says anything. In the next one you are lying in the grass. He helps you up. "Again," he says. [xp 25, trust 3]
+- Play it simply. Ten times running. => After the tenth he nods, once. In the canteen he keeps a place for you. [trust 4, mates 3]
+--- Somebody calls your name | when: since>=3
+In the corridor they know your name now. The kit man has a peg for you. It is a nail. But there is a name on it, written in pencil.
+@kitroom you kit
+kit(calm,wide): I write everybody in pencil at first. The skipper was in pencil for two years.
+you(calm): And then?
+kit(warm,face): Then one day you forget to rub it out.
+? He holds the pencil out to you.
+- "Leave it like that. I'll earn the ink." => He puts the pencil behind his ear. You have never seen him so satisfied. [trust 4, form .15]
+- "What do I have to do for ink?" => "Come back tomorrow," he says. "That's it. Nobody believes me." [trust 2, xp 15]
+--- In ink | id: ink | when: senior
+Next to the nail there is a proper hook. On it hangs your shirt. Your name is in ink, and it is still wet.
+@kitroom you kit rookie@a | music: triumph
+rookie(open,wide): Can I touch it?
+kit(scold,close): No. It's still drying!
+kit(warm,face): So. Now you belong to the laundry.
+--- Back in room eleven | id: back | when: since>=16
+The week with the grown-ups is long over. The nail is still there. When you walk past it, you look to see whether your name is on it. It is.

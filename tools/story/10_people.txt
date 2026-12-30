@@ -1,0 +1,519 @@
+# The long stories: people who stay with a career for years.
+
+=== milo | Milo | heart | start: senior week>=3 | rest: 999 | weight: 5
+--- The one who stayed behind
+There were two of you on the small pitch every evening. One of you got the letter. The other one bought you new laces with his last money. His name is Milo.
+@pitch you milo | music: calm
+* The goalposts are the same. So is the hole in the fence.
+milo(smile,wide): They still haven't fixed it. I like that. Means it was us.
+milo(calm): I watch every match, you know. I shout at the telly. Mum has banned me from the good chair.
+you(warm): You were better than me at eleven.
+milo(laugh): I was better than you at fifteen! Then I got a job, and you got a letter.
+milo(sad,face): It's fine. It is. Most days.
+? He looks at the goal, not at you.
+- Come and watch from the good seats on Saturday. => He puts on a shirt with a collar. You have never seen him in a collar. [family 3, form .1]
+- You could still play somewhere. => He kicks a stone against the post. It goes in off the bar. He pretends not to notice. [family 1, +milo_play]
+- Let's play. First to five. => He wins five to three and will never, ever let you forget it. [family 4, fitness -1, form .15]
+--- A small favour | when: since>=5
+Milo has an idea, and the idea costs money. He has never asked you for anything, and it shows.
+@kitchen you milo
+milo(worry,close): You can say no. I'd actually feel better if you said no.
+you(calm): Milo. What is it?
+milo(open): The small pitch. The council wants to lock it at six. Six! Nobody has even finished their homework at six.
+milo(calm): But if somebody runs it, somebody with a paper and a whistle, it stays open. I want to be somebody.
+milo(worry): The course costs money. I've counted it four times. It gets bigger every time.
+? What do you do?
+- Pay for the course. No talking about it. => He writes "I owe you" on a napkin and sticks it to your fridge. [money -4000, family 4, +milo_coach]
+- Half from me, half from you. => He nods at once. Later you hear that he sold his bike for his half. [money -2000, family 3, fans 1, +milo_coach]
+- Not now, Milo. I have a match to think about. => "Course. Course, no, course." He washes his own cup before he goes. [family -5, +milo_no]
+--- Somebody with a whistle | when: since>=12 is_milo_coach
+Twenty-two children, eleven bibs and one whistle. The small pitch is open until nine.
+@pitch you milo ida | music: hope
+milo(lively,wide): No, no, no! You don't ALL run after it! It's a ball, not an ice cream van!
+ida(point): Are you the one he always talks about?
+you(smile): What does he say?
+ida(shrug): That you never pass.
+milo(laugh): I say it with love.
+milo(proud,close): I get up in the morning and I know why. Do you know how good that is?
+? The children want a match. You have boots in the car.
+- Play in goal for the smallest team. => You let in nine and save the last one with your face. They carry you off. [fans 3, form .15, family 2]
+- Teach them the one trick you know best. => By the evening it is being tried in every street of the quarter. [fans 4, xp 15]
+--- The empty seat | when: since>=12 is_milo_no
+The seat that was always Milo's is empty tonight. Your phone says he read the message three days ago.
+@flat you | dark | music: calm
+* Your phone lies on the table. It has not made a sound since Tuesday.
+@street you milo
+milo(cold,over): I'm not angry. I just stopped waiting for you to ask.
+you(sad): I should have asked.
+milo(fold): You had a match. You always have a match.
+? He has his work shoes on. He is late already.
+- I was wrong. Let me put it right. => It takes him a long time to nod. When he does, it is a small one. But it is a nod. [family 4, money -4000, +milo_coach]
+- You could have rung as well. => "I did," he says. "Twice." And he goes to work. [family -3, form -.1]
+--- What the small pitch gave back | id: gave | when: since>=26 is_milo_coach
+A boy from Milo's small pitch has signed for the academy. The first name in the paper after his own is Milo's. The second is yours.
+@pitch you milo rookie
+milo(proud,two): Tell them. Go on. Tell them what you got.
+rookie(smile): A letter.
+milo(face): I read it three times. Same paper. Same stupid stamp. And you know what I thought?
+milo(laugh): I thought, I hope he's got a friend who buys him laces.
+* You look down. New laces, white ones. They were in your bag this morning.
+> People | From the small pitch to the big door // The other name on the letter | A boy from the small pitch where {P} once started has joined an academy. | A friend from those days runs the place now, with a whistle and eleven bibs. // Opening hours: until the last one goes home. | train half smile;fans_flags | fans_flags | UNTIL NINE
+--- Two roads | id: apart | when: since>=30
+You and Milo still write on birthdays. Sometimes that is what is left of a small pitch, and it is not nothing.
+@pitch you | alone | music: calm
+* The hole in the fence is still there. Somebody has hung a new net.
+* You kick one ball at the bar, for old times. Then you go.
+
+=== fence_man | The man who said no | star | start: senior age<=27 apps>=6 avg>=6.7 | rest: 999 | weight: 4
+--- The man at the fence
+At twelve you stood in a row with thirty other children. A man with a notebook went along the row and shook his head at you. Tonight he stands outside the ground, in the same coat.
+@carpark you scout | music: calm
+scout(calm,wide): You won't remember me.
+you(cold): Page forty-one. "Too small. Too slow. Next." You read it out loud.
+scout(sad,face): I did. I did read it out loud.
+scout(calm): I've carried that notebook for thirty years. I came to show you something.
+* He opens it. On page forty-one there is a line through his own words. The ink is old.
+? He holds the notebook out to you.
+- You were right, that day. I was small. => "No," he says. "I was lazy. It rained and I wanted to go home." [xp 20, form .1]
+- You nearly made me stop. => He nods as if he had been waiting years for somebody to say it. [form .15, xp 10]
+- Keep it. I don't need it any more. => He puts it back in his coat. He looks lighter and older. [fans 2, xp 10]
+--- One more name | when: since>=8
+He is retired, he says. He says it standing at a fence in the rain with a pencil behind his ear.
+@pitch you scout
+scout(whisper,over): Number six. The little one. Look at the feet, not at the body. Took me thirty years to learn that.
+you(calm): What do you see?
+scout(smile): Somebody everybody else is going to shake their head at.
+scout(worry): Nobody opens my letters now. They have computers. Yours, they'd open.
+? He wants you to put your name under his.
+- Write the letter with him. => It has four sentences. He crosses out three. [mates 1, xp 15, fans 2, +letter]
+- Watch the boy play first. => You watch for ten minutes. Then you ask for a pen. [xp 25, +letter]
+- I can't promise a child something like that. => "No," he says. "You're right. That's how I got into this." [xp 5]
+--- Page forty-two | id: page | when: since>=18 is_letter
+The little number six has been taken. At the ground an envelope is waiting for you. In it there is a page torn from an old notebook.
+@kitroom you kit
+kit(calm,two): Old fella in a brown coat. Wouldn't come in. Said to give you this.
+* Page forty-one. Under the crossed-out words, in fresh ink: "Look again."
+kit(shrug): Is it valuable?
+you(warm,face): Yes.
+> People | "Look again" // The scout who changed his mind | A scout who once sent {P} home has found his last talent, and this time he looked twice. | "Thirty years I looked at bodies," he says. "I should have looked at feet." // He is retired now. He says that every week, from the fence. | train half smile | train | LOOK AGAIN
+--- The coat | id: gone | when: since>=22
+You look for the brown coat at the fence now and then. Some days it is there. He lifts two fingers. You lift two back. Nobody else notices.
+@pitch you | alone
+* At the far end somebody in a brown coat lifts two fingers.
+* You lift two back.
+
+=== voss | The man in the blue suit | bag | start: senior avg>=6.9 apps>=10 fans>=50 | rest: 160 | weight: 4
+--- A table by the window
+A card came with flowers, and a car came with the card. Sterling Voss looks after eleven of the thirty dearest players in the world. He would like it to be twelve.
+@restaurant you voss | music: tension
+voss(smile,wide): You came on foot! I love it. Nobody I look after has walked anywhere since two thousand and nineteen.
+voss(calm): I won't say a bad word about your agent. A lovely person. Truly. Returns calls. Remembers birthdays.
+voss(back,close): And that is what you'll have at thirty-five. A great many birthday cards.
+you(cold): What do you want, Mister Voss?
+voss(open): Ten percent. And I'd like you to stop being surprised by what you're worth.
+? He slides a pen across the table. It is very heavy.
+- I have an agent. Thank you for the soup. => "It was a bisque," he says, still smiling. You hear about the evening from your agent, who heard it from the waiter. [agent 8]
+- Tell me what you would do for me. => He talks for an hour and never looks at a note. You tell nobody. Somebody took a picture. [agent -8, press 2, +voss_open]
+- I need time to think. => "Of course. Take all the time in the world. The window closes in January." [agent -3]
+--- A picture in the paper | when: since>=3
+Somebody at the next table had a telephone. Your agent has bought the paper and laid it on your kitchen table, very straight.
+@kitchen you agent
+agent(cold,two): Nice light in there. You both look very well.
+you(worry): I was going to tell you.
+agent(calm): I know. That's the sentence people say.
+agent(sad,face): I drove you to a trial in my mother's car. It had no heating. I'm not saying that so you owe me something. I just thought about it this morning.
+? What do you say?
+- Nothing was signed. Nothing will be. => Your agent folds the paper. "Good. Then can I have a coffee?" [agent 10, family 1]
+- I wanted to know what else there is. => "Fair," your agent says, and means it, and it still hurts. [agent -4, xp 10]
+- It's business. You taught me that. => "I did, didn't I." The coffee stays in the cup. [agent -10, press 1]
+--- Voss does not give up | when: since>=10
+He sends no flowers this time. He sends a number, on a napkin, folded once.
+@lounge you voss
+voss(whisper,over): I've spoken to nobody. That's the beauty of it. I only listened, and three clubs talked.
+voss(open): I tell you what your friend can't. You are not a promise any more. You're a product. Products need a shelf.
+you(hip): You practise these in the mirror, don't you?
+voss(laugh): In the car. The mirror is for the suit.
+? The napkin lies between you.
+- Tear it in two. => He picks up both halves and puts them in his breast pocket. "I admire that. Truly." [agent 6, fans 3, form .1, +voss_shut]
+- Keep the napkin. => You put it in a drawer. You know exactly which drawer. [money 3000, agent -6, +voss_open]
+--- The other half of the napkin | id: loyal | when: since>=18 is_voss_shut
+Sterling Voss has found his number twelve. It is somebody else. Your agent sends you a picture of an old car without heating, for sale.
+@quay you agent | music: hope
+agent(smile,two): I bought it back.
+you(laugh): You did not.
+agent(proud): Still no heating. I checked.
+agent(warm,face): Whatever comes now, we argue about it first and sign it second. That's all I ever wanted.
+> Business | No to Sterling Voss // Loyalty, in an old car | {P} has turned down the most powerful agent in football. | "We argue first and sign second," says the agent {p} started with. // Sterling Voss wishes everybody "nothing but success". | fans_flags | ground | NOTHING SIGNED
+--- What the napkin cost | id: open | when: since>=18 is_voss_open
+Nothing was ever signed. But your agent reads every message twice now, and you both know why.
+@office you agent
+agent(desk,over): Two offers for boots, one for yoghurt. I've written down all the figures. Every one. So you can check.
+you(sad): You never used to do that.
+agent(calm): No. I didn't.
+? The figures are correct. They always were.
+- Close the folder without reading it. => It is the first time in months that your agent leans back. [agent 9]
+- Read them all, line by line. => They are correct to the penny. Your agent watches you turn the pages. [agent -3, money 2000]
+--- Mister Voss moves on | id: end | when: since>=24
+Sterling Voss sends a card at Christmas. It is printed. Somebody has spelled your name right, and that must have cost him something.
+
+=== noor | The film | camera | start: senior fans>=48 apps>=8 week>=5 left>=8 | rest: 200 | weight: 4
+--- She wants the boring parts
+Her name is Noor. She made a film about a lighthouse keeper, and it won something in Berlin. Now she would like to make one about you.
+@lounge you noor media | music: calm
+media(calm,wide): She has a contract, an insurance and one small camera. I have read all of it. Twice.
+noor(smile): Everybody films the goals. I'd like to film you waiting for the bus.
+you(shrug): I don't wait for the bus.
+noor(open,close): You do. You just call it something else.
+? She will be there for a whole season.
+- All right. But my family stays out of it. => "Good," she says and writes it down. "Then I know where to look." [press 3, +film]
+- Come everywhere. I have nothing to hide. => "Everybody says that," says Noor. "It's my favourite line." [press 5, family -2, +film, +film_all]
+- No, thank you. I play football. => She gives you a card. On the back she has drawn a small bus. [press -2, mates 1]
+--- The camera does not sleep | when: since>=4 is_film
+After two weeks the others forget the camera. After three you do. Then you lose a match, and there it is, in the corner, with its little red light.
+@dressing you noor | dark | music: calm
+* Everybody has gone. The shower drips. The red light is on.
+noor(whisper,over): I can switch it off.
+you(tired,face): Would you?
+noor(calm): If you say so. But nobody has ever seen this part. They think you go home and it's over.
+? The light is still red.
+- Leave it on. => You sit there for eleven minutes and say one sentence. It will be the poster of the film. [press 4, form .1, +true]
+- Switch it off, please. => She does. She sits down on the other bench and says nothing either. [form .15, mates 1]
+--- A question on the roof | when: since>=10 is_film
+She has filmed for four months. She has never asked you a question. Tonight she has one.
+@roof you noor
+noor(calm,two): If nobody ever wrote a word about you again. No goals on the telly, no pictures. Would you still get up at seven?
+you(chin,face): Is the camera on?
+noor(smile): Does that change the answer?
+? The city makes its evening noise.
+- Yes. I'd get up at six, there would be less traffic. => She laughs so much that the picture shakes. She keeps it in. [press 3, fans 3, +true]
+- I don't know. I have never tried. => She lowers the camera. "Thank you," she says. "That's the film." [press 4, xp 20, +true]
+- Nobody gets up at seven for nothing. => "No," she says. "I suppose not." It will be the loneliest line in the film. [press 2, fans -1]
+--- The first night | id: premiere | when: since>=20 is_true is_film
+The film is called "The Part After". It has almost no football in it. When the lights go on, nobody gets up for a while.
+@square you noor family | dark | music: triumph
+noor(warm,wide): Eleven minutes in the dressing room. My producer wanted to cut it to two.
+family(proud,close): I didn't know. All these years, and I did not know how it is, afterwards.
+you(warm): It's quiet, mostly.
+family(sad,face): Then ring me. Next time it's quiet, you ring me.
+> Culture | "The Part After": a film about a footballer, almost without football // Eleven minutes of silence | {P} sits in a dressing room and says nothing for eleven minutes, and nobody in the cinema coughs. | The film by Noor follows {p} through a season, to buses, kitchens and one roof. // The goals can be heard, but not seen. | fans_flags | ground | THE PART AFTER
+--- It was a nice film | id: nice | when: since>=20 is_film
+The film is friendly. The papers call it friendly. Noor shakes your hand and says it was a pleasure, and you both know that something is missing in it.
+@square you noor
+noor(calm,over): People like it. They really do.
+you(shrug): But?
+noor(smile): But you waited for the bus and told me you don't.
+--- No film | id: none | when: since>=6 !is_film
+A film about a cyclist has won something in Berlin. The card with the small bus on the back is still in your wallet.
+
+=== oldcap | The last season of the old captain | flag | start: senior age<=31 week>=6 left>=9 trust>=25 apps>=5 | rest: 999 | weight: 4
+--- He tells you first
+The old captain has the place next to the door. He has had it for longer than some of the others have been able to read. After training he asks you to stay a moment.
+@dressing you skip@a | dark | music: calm
+skip(lean,wide): Shut the door, will you.
+skip(calm): I went up the stairs this morning, and my knee said good morning before I did.
+skip(sad,face): It's the last one. This season. I've told my wife and the dog, and now you.
+you(worry): Why me?
+skip(warm): Because you didn't ask how much longer. The others keep asking.
+? What do you say?
+- Then let's win something for you. => "Careful," he says. "I'll hold you to that." He is smiling though. [mates 3, trust 2]
+- Your secret is safe with me. => He nods. From that day he saves you the last piece of the orange. [mates 5]
+- Who is going to shout at us now? => "That," he says, "is a very good question," and looks at you for a long time. [mates 3, xp 10]
+--- The list on his locker | when: since>=5
+Inside the door of his locker there is a list. Nobody has ever been allowed to read it. Today he leaves the door open.
+@dressing you skip@a
+skip(point,close): Go on. Read it. It's short.
+* "Know the name of the cook. Be early. Say it to his face. Carry the balls in."
+you(calm): Carry the balls in?
+skip(calm): Nobody's too big to carry the balls in. Everything else follows from that.
+skip(smile): Write your own line under it. I've left room.
+? There is a pencil on a string.
+- "Never sulk in front of the young ones." => He reads it and grunts. It is the best grunt you have ever heard from him. [mates 4, trust 2]
+- "Run back." => "Two words," he says. "You'll go far." [trust 4, form .1]
+- "Take the blame, share the cake." => It is on the wall of the canteen by Monday. [mates 5, fans 1]
+--- Everybody knows | when: since>=10
+It is in the papers now. He reads it out in the dressing room himself, with a silly voice, so that nobody can be sad.
+@dressing you skip@a mate@b
+skip(lively,group): "The veteran, whose best years." Whose best years! I've had one good year, and it was on loan!
+mate(laugh): You were good in training once. I've got it on film.
+skip(warm,close): Listen. No statues and no speeches. I want a loud room and wet boots. That's what I'll miss.
+? Everybody looks at you.
+- Turn the music on, as loud as it goes. => The coach comes in to complain and stays for two songs. [mates 5, form .15]
+- Collect for a present. => It gets out of hand. It is a rowing boat. He lives nowhere near water. [mates 4, money -1000]
+--- The armband on the bench | id: over | when: new_season
+He carried the balls in on the last day. All of them, in two nets, by himself. Nobody was allowed to help.
+@arena you skip@a | music: triumph
+skip(calm,wide): Funny. It's smaller, empty.
+you(warm): What will you do on Monday?
+skip(shrug): Sleep until eight. Then I'll probably drive here by accident.
+skip(proud,face): I left something in your locker. Don't open it when I'm watching. I've got a reputation.
+* In your locker there is a pencil on a string.
+> People | He carried the balls in // Goodbye to a captain | The old captain of {c} has said goodbye, and he took the balls in himself. | "Know the name of the cook," he answers when asked for advice. // {p} has got his pencil. | * half clap | fans_flags | THANK YOU, SKIPPER
+
+=== rookie | The new boy | seed | start: senior age>=23 career_apps>=40 week>=4 left>=8 | rest: 120 | weight: 3
+--- Somebody in your seat
+He is seventeen, he has a bag that is too big, and he is sitting in your place on the bus.
+@bus you rookie
+rookie(worry,close): Is this. Sorry. Is this somebody's?
+* The whole bus has stopped talking. They would love to see this.
+? You were seventeen once. You sat in the wrong place too.
+- Sit. I like the window anyway. => He does not move for three hours. He is afraid of doing it wrong. [mates 3, +kind]
+- It's mine. But there's one next to it. => He tells you about his whole school. You learn the names of two cats. [mates 4, +kind]
+- Up. Everybody has a place here. => He gets up so fast that he hits his head. The bus laughs. He does not. [mates -2, trust 1]
+--- Extra balls | when: since>=4
+Every evening, when you leave, somebody is still out there with a bag of balls. Tonight you go back.
+@pitch you rookie | music: hope
+rookie(lively,wide): Did I wake you? I mean, not wake. You weren't asleep. You were driving.
+you(laugh): What are you doing?
+rookie(worry,face): Everything I did wrong today. It takes about an hour.
+? It is getting dark.
+- Show me. => He does it wrong eleven times. The twelfth one makes you both shout. [mates 4, xp 20, +taught]
+- Go home. Sleep is training too. => He writes it down. He actually has a small book for it. [mates 2, trust 3, +taught]
+- Good. Turn the lights off when you go. => He does. At ten. [mates 1]
+--- The list on Friday | when: since>=9
+On Friday the team hangs on the wall. His name is on it. It stands where yours usually stands, or just next to it. Everybody pretends to tie their boots.
+@dressing you rookie@a mate@b
+rookie(worry,close): I didn't. I never asked for.
+you(calm): I know.
+mate(whisper,over): Here we go.
+? Everyone hears what you say next.
+- Shake his hand: "Play as if nobody is watching." => He plays as if everybody was, and he is wonderful anyway. [mates 6, trust 4, +gave]
+- "Make sure you're good. I want it back." => "Yes," he says. And then, very quietly: "Try." The room loves him for it. [mates 4, form .2]
+- Say nothing and go to the gym. => The bar bends. Nobody says a word to you until Monday. [form .15, mates -3]
+--- What he says on television | id: thanks | when: since>=16 is_taught
+He has been asked who helped him most. He should have said the coach. Everybody says the coach.
+@studio anchor@a pundit@b | music: hope
+anchor(calm,wide): And then he said something we don't hear every day.
+pundit(warm,close): He said a senior player went back on to the pitch at night, for him, and stood there in the cold.
+pundit(calm): That's how a club works. Not the money. That.
+@dressing you rookie@a
+rookie(smile,over): I didn't say your name. I didn't know if I was allowed.
+you(warm): Same time tonight?
+--- He finds his own way | id: own | when: since>=20
+The new boy is not new any more. He has his own seat on the bus and his own friends in it. When you walk past, he moves his bag. Just a little.
+
+=== doctorline | The telephone at night | heart | start: senior age>=17 season>=1 week>=8 left>=6 !hurt lucky | rest: 999 | weight: 4
+--- Ten past two
+The telephone rings at ten past two. Nobody rings at ten past two to say something nice.
+@flat you | dark | music: tension
+* "Don't be frightened," says the voice, and so you are.
+@hospital you gran@a doctor@b
+doctor(calm,wide): It was her heart. It is a stubborn one. It has decided to go on.
+gran(cold,close): They've taken my slippers. I want that written down.
+you(sad): Gran.
+gran(warm,face): Don't you make that face. Have you eaten?
+? The match is in two days. The hospital is a long way from it.
+- Stay here. The team will understand. => You sleep in a chair for two nights. The coach rings and says: "Stay another." [family 10, trust 2, fitness -4, +stayed]
+- Go and play, and come straight back. => She watches it with the whole ward. The nurses have to take her pulse again. [family 5, form .2]
+- Ask her what she wants. => "Score," she says. "And bring decent biscuits." [family 7, form .15, fans 1]
+--- Biscuits | when: since>=2
+She is allowed to sit up. She has already changed the television channel for four other patients.
+@hospital you gran@a family@b
+gran(laugh,two): The young doctor knows nothing about football! I had to explain it to her. Twice.
+family(warm): She has drawn the offside rule on her chart.
+gran(whisper,face): Your grandfather would have been unbearable, you know. He'd have told the postman every single day.
+? She holds your hand and does not let go of it.
+- Tell her about the first time he took you to a match. => You both tell it. The two stories do not fit together at all. Neither of you minds. [family 6, form .1]
+- Promise her a shirt with all the names on it. => It hangs over the bed. The nurses take turns to be photographed with it. [family 5, mates 2]
+--- Row A | id: back | when: since>=8
+She has a new pair of slippers, a small box of pills and a seat in row A. She has told the club that it is too cold there, and somebody has brought a blanket.
+@arena you gran@a | music: triumph
+gran(proud,wide): So this is where you work.
+you(laugh): This is where I work.
+gran(point): That grass is better kept than my whole street. Who does that?
+gran(warm,face): I'd like to thank him. And then I would like to sit down. And then I would like you to win.
+
+=== ida | Ida, aged ten | flower | start: senior fans>=50 week>=4 left>=10 !letter_on | rest: 999 | weight: 4
+--- Dear number {shirt}
+The letter has three spelling mistakes and one complaint. The complaint is the reason why it was put on your desk.
+@office you media | music: calm
+media(smile,close): I get four hundred a week. I only bring you the ones I can't stop thinking about.
+* "Dear number {shirt}. At my school only boys are aloud to play at break. They say it is becose of the space. I mesured it. There is space."
+media(warm,face): She measured it. There's a drawing with the metres.
+? What do you do?
+- Write back by hand. Three pages. => On the last page you draw your own pitch, with the metres. [fans 3, press 1, +ida]
+- Ring the school. => The headmaster drops the telephone. Then he looks for a tape measure. [fans 3, press 3, +ida]
+- Send a signed picture. => It is a nice picture. It does not answer the question. [fans 1]
+--- There is space | when: since>=4 is_ida
+The school has invited you. The boys expect tricks. Ida expects an answer.
+@classroom you ida teacher@x | music: hope
+teacher(calm,wide): Ida has prepared a few questions. I tried to make it fewer.
+ida(point,close): Question one. Who said it first, that girls don't play?
+you(shrug): I don't know. Nobody who had ever watched them.
+ida(fold): That's what I thought. Question two. Do you want to be in goal or shall I?
+? The whole class turns to the window. Outside there is a yard, and there is space.
+- You go in goal. => She puts the first one between your legs and does not even smile. She just nods. [fans 5, form .15, press 2]
+- She picks the teams. All of them. => Eleven boys, twelve girls, one ball and a teacher who can not stop laughing. [fans 5, press 3, xp 10]
+--- The girl who measures things | when: since>=14 is_ida
+There is a team now. It has fourteen girls, one coach and no goal nets. Ida has written to you again. She wrote the price next to it, twice.
+@pitch you ida
+ida(calm,over): I'm not asking for money. I'm telling you what it costs. That's different.
+you(smile): What's the difference?
+ida(hip,face): If I ask, you're nice. If I tell you, you know.
+? She has a point. She usually does.
+- Pay for the nets. And for boots. => The boots come in fourteen sizes. She has measured those as well. [money -2500, fans 5, press 2, +nets]
+- Ask your team mates to chip in. => Everybody does. The goalkeeper sends gloves, new ones, for her. [mates 3, money -400, fans 4, +nets]
+- Give them tickets for Saturday. => Fourteen girls sing for ninety minutes. It is quite hard to concentrate. [fans 4, form .1]
+--- Fourteen girls | id: team | when: since>=26 is_ida
+They came second last. They have the best nets in the league. Ida has kept all the figures, and the figures say that next year they come fourth.
+@pitch you ida milo@b | music: triumph
+ida(proud,wide): We let in fewer every month. I made a curve.
+you(warm): That's a good curve.
+ida(point,close): Yours goes up and down. You should drink more water.
+you(laugh): I'll tell the coach.
+> People | "There is space" // Fourteen girls and a tape measure | A letter to {P} about a school yard has turned into a team. | The captain is ten and keeps statistics. // "Next year we come fourth," she says. It is not a wish, it is a forecast. | train half smile | fans_flags | THERE IS SPACE
+--- A picture on a wall | id: picture | when: since>=16 !is_ida
+Somewhere in a child's room hangs a signed picture of you. In the yard outside the boys are playing. She has measured it again.
+
+=== delshow | Off The Bar | mic | start: senior apps>=8 fans>=45 press>=40 | rest: 120 | weight: 3
+--- Big Del wants to know everything
+Two microphones, one neon sign and Big Del, who has never in his life asked a short question. Half the league listens to him on the bus.
+@podcast you host
+host(lively,wide): Ladies and gentlemen, in the chair today, somebody who has run more this season than I have in my entire life. And I include running late!
+host(open,close): Right. First question. Everybody asks about goals. I want to know about socks.
+you(laugh): Socks?
+host(lean): You wear one inside out. I've got eleven photographs. Explain yourself.
+? The red light is on.
+- It started by accident. Then we won. => By Saturday half the youth team wears one sock inside out. [fans 4, press 2]
+- That's between me and the sock. => It becomes the most shared sentence of the week. [fans 3, press 3]
+- Eleven photographs? Del, are you all right? => He laughs so hard that he has to leave the room. The microphone records all of it. [press 4, mates 2]
+--- The clip | when: since>=3
+Forty seconds of the conversation have started a life of their own. They are the forty seconds without the beginning and without the end.
+@video you media mate@b
+media(worry,close): It's been seen nine million times. In it you say, "The coach has no idea." And then it stops.
+mate(laugh): What came after it?
+you(tired): "The coach has no idea how much we like him."
+media(cold): Yes. That part is missing.
+? What now?
+- Put the whole conversation online. => Two hours long. Four hundred people hear all of it. They are the right four hundred. [press 2, trust 1]
+- Tell the coach yourself, before anybody else does. => He has seen it already. He wanted to know whether you would come. [trust 5]
+- Laugh about it and let it pass. => It passes. It takes a week, and in the canteen a little longer. [mates 2, trust -2]
+--- Del says sorry | id: sorry | when: since>=8
+He did not cut it. But it was his show, and Big Del is a man who brings a cake.
+@podcast you host | music: calm
+host(sad,two): I've been doing this for nine years. I've never had somebody cut a guest in half before.
+host(warm,close): So today I don't ask anything. You ask me.
+? Two microphones, and yours is on.
+- Why did you stop playing? => He is quiet for so long that people check their headphones. Then he tells it. It is the best episode he ever makes. [press 5, fans 3, xp 15]
+- What's in the cake? => "Regret," says Big Del, "and quite a lot of butter." [press 3, mates 2]
+
+=== bookie | A message from nobody | lock | start: senior apps>=12 age<=30 week>=6 left>=7 lucky | rest: 999 | weight: 2
+--- Just a yellow card
+The message has no name. It is friendly. It knows your family's street and what you earn, and it only wants one small thing.
+@hotel you | dark | music: tension
+* "A yellow card. First half. Nobody gets hurt. Forty thousand." A smiling face at the end.
+* You read it standing up. Then you read it sitting down.
+? The telephone lies in your hand.
+- Take it to the club tonight. => You wake the press officer. She wakes a lawyer. Nobody is angry with you. [trust 4, press 1, +told]
+- Show it to your agent first. => "Don't answer. Don't delete it. I'm already in the car." [agent 6, +told]
+- Delete it and go to bed. => You do not sleep. In the morning there is another one, and it is less friendly. [form -.2, +alone]
+--- The second message | when: since>=1 is_alone
+"We noticed that you read it." It is only seven words. You count them several times.
+@carpark you agent@a | dark
+agent(worry,wide): How long have you carried this around?
+you(sad): Since Tuesday.
+agent(calm,close): All right. Listen. This isn't a mistake. Not telling would be one. So now we tell.
+? A light is still on in the office of the club.
+- Go in now. => Your agent holds the door open for you. It takes ten minutes, and it is over. [agent 5, trust 2, +told]
+- Tomorrow. First I want to call my family. => You call. Then you go in after all, because they tell you to. [family 5, trust 1, +told]
+--- In the paper, without your name | id: clean | when: since>=5 is_told
+Four people have been arrested in three countries. A player had come forward, the paper says. It does not say who. The kit man puts an extra towel on your place and says nothing.
+@board you boss media@b | music: hope
+boss(calm,wide): I'm not allowed to thank you officially, because officially I don't know anything.
+boss(warm,face): So I'm just standing here. Being pleased to see you.
+? Outside the lawn is being cut.
+- Would the others have done it too? => "Now they will," she says. [trust 4, mates 3, xp 20]
+- Can I go to training? => "Please," she says. "Nothing would make me happier." [trust 5, form .1]
+--- It stops | id: stops | when: since>=9
+One day the messages stop. You never learn why. You still look twice when a car drives slowly past the training ground.
+
+=== homehouse | The house with the green door | house | start: senior money>=80000 | rest: 999 | weight: 3
+--- For sale
+Your family has rented for as long as you can remember. On the way to training there is a house with a green door and a sign in the garden.
+@garden you family | music: hope
+family(shrug,wide): What are we doing here? Whose garden is this?
+you(smile): Nobody's yet.
+family(worry,close): No. Oh no. No, you don't. That's your money. You break a leg and it's gone.
+? The door is not even locked.
+- Buy it. They can be cross with you in there. => There is shouting. There is crying. Then somebody asks where the kettle goes. [money -40000, family 14, form .2, +bought]
+- Rent it for them first, for a year. => "A year," they say. By the second week there are tomatoes. [money -9000, family 9, +bought]
+- You're right. It was only an idea. => They look back at the green door twice. You see it both times. [family 2]
+--- The first evening | when: since>=2 is_bought
+There is no furniture yet, but there is a kettle, a lamp and eleven people who came to help and have not gone home.
+@living you family gran@a milo@c | dark
+gran(lively,wide): In my day a house like this had four families in it. And one goat.
+milo(laugh): Which room was the goat's?
+family(warm,face): I lay awake last night and I couldn't think why. There was no noise through the wall. That was it.
+? Somebody hands you a pencil. On the door frame there is room for heights.
+- Measure everybody, gran too. => She has shrunk. She demands a second measurement. [family 6, form .1]
+- Write only the date. => One date and one line. It will be there longer than all your trophies. [family 5, xp 10]
+--- The key on the hook | id: home | when: since>=10 is_bought
+There is a hook next to the green door, and on the hook there is a key with your shirt number on it. It has never been moved, even when you play at the other end of the world.
+@kitchen you family | music: calm
+family(warm,two): You don't live here. I know that. It just has to hang there.
+you(calm): I know.
+family(smile,face): Your room's the one with the ironing in it.
+--- The sign is gone | id: sold | when: since>=8 !is_bought
+Other people live behind the green door now. They have painted it white. You take the other road to training for a while.
+
+=== school | One more exam | book | start: academy academy_apps>=2 age<=18 | rest: 999 | weight: 5
+--- The other list
+There are two lists on the wall of the academy. One has the team on it. The other one has marks from school. You are looking at the first. Somebody else is looking at the second.
+@classroom you teacher | music: calm
+teacher(calm,wide): You counted wrong in question three. And in question four. In five you drew a goal.
+you(shrug): It's a good goal.
+teacher(warm,close): It is a very good goal. The angle is even right. You did that in your head, and you tell me that you can't do angles.
+teacher(calm,face): Of the boys and girls in this room, one will play up there. I teach all of you. I sleep better that way.
+? The exam is on the day before the cup match.
+- I'll study. Will you help me? => He brings his own chalk. It turns out that he has a system for everything, also for corners. [trust 2, xp 15, +study]
+- I'm going to be a professional. I won't need it. => "I hope so," he says. He means it. That makes it worse. [form .1, trust -1]
+- Can I do it in football? => "Everything is football," he sighs, and writes a new question three. [xp 20, trust 1, +study]
+--- Under the lamp | when: since>=4 is_study
+Eleven at night in the room under the roof. Your room mate throws a pillow at the light. You throw it back and do one more.
+@flat you rookie | dark
+rookie(tired,over): If I go to a shop with four apples. No. I don't want to go to that shop any more.
+you(laugh): It's not about the apples.
+rookie(sad): I know. I'm scared of both, you know. The exam and the list.
+? He looks very young. So do you, probably.
+- Let's do it together. You ask, I answer. => You both fall asleep on question nineteen. It comes up. [mates 4, xp 15]
+- Sleep. We're good enough. => In the morning it is true. [mates 2, fitness 2]
+--- The paper with the stamp | id: passed | when: since>=9 is_study
+You have passed. Not brilliantly. But there is a stamp on it, and he has framed your drawing of the goal.
+@classroom you teacher family@x | music: hope
+teacher(proud,close): Question three was right. I looked at it for quite a long time.
+family(warm): We have put it on the fridge. On top of the newspaper.
+teacher(smile,face): If ever you stop playing, come by. I'd like to have somebody who can do angles.
+--- The empty chair | id: empty | when: since>=9
+Your chair in the classroom has stayed empty. He has not given it to anybody else. "You never know," he says, and wipes the board.
+@classroom teacher@a | alone
+teacher(calm,wide): You never know.
+
+=== roommate | Room eleven | bed | start: academy academy_apps>=3 | rest: 999 | weight: 4
+--- Rules of the house
+Room eleven has two beds, one window and one rule: whoever comes in last turns off the light. Your room mate has been the last for three weeks.
+@flat you rookie | dark
+rookie(whisper,over): Are you awake?
+you(tired): No.
+rookie(calm): My dad drove six hours to see the match. I was on for four minutes. He said they were very good minutes.
+rookie(sad,face): That's what he said. Very good minutes.
+? The lamp hums.
+- They were. You won that throw-in. => "I did, didn't I?" he says into the dark. He sounds much taller. [mates 4]
+- Next time you get ten. => He counts it out on his fingers. Ten is two whole hands. [mates 3, form .1]
+- Turn the light off. => He does. In the morning he is up before you, and running. [mates 1, fitness 1]
+--- The envelope | when: since>=8
+The envelopes come at the end of the month. Yours is thick. His is thin. You both know what thin means before anybody has opened anything.
+@flat you rookie | music: calm
+* He packs his bag the way he does everything, neatly and too fast.
+rookie(calm,wide): It's all right. I've got an uncle with a garage. I like cars.
+rookie(sad,face): I really thought it would be both of us.
+? The bus goes at four.
+- Walk him to the bus and carry the bag. => You stand there until it has gone round the corner, and then a bit longer. [mates 4, form -.1, +friend]
+- Give him your first shirt. => He puts it at the very bottom of the bag, where nothing can happen to it. [mates 5, +friend]
+- Tell him that they are wrong. => "Maybe," he says. "You go and show them." [form .2, +friend]
+--- Six hours by car | id: visit | when: senior
+Your first week with the grown-ups. After training there is a car outside that has driven for six hours. It has been repaired by somebody who knows what he is doing.
+@carpark you rookie | music: hope
+rookie(smile,wide): I fixed it myself. The door on your side doesn't open. Everything else is perfect.
+you(laugh): You came six hours to show me a door?
+rookie(proud,face): I came to see very good minutes.
+--- The second bed | id: bed | when: since>=20
+Somebody new has the second bed in room eleven. He turns the light off without being asked. You leave him the side with the window.

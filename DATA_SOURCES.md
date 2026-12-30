@@ -278,6 +278,15 @@ Voices of 0.17.0, replaced in 0.18.0:
 
 - No new pictures, sounds or recordings. The wipe is drawn in code with the crests that were there already.
 
+## 0.47.0 scenes, sets, acting and voices
+
+- All scripts in `tools/story` were written for this game. Their structure (a career told in chapters, dialogue with answers, scenes around matches, challenges of the coach) follows sports games in general, as the project owner asked. No text, character, name, scene, picture or sound comes from another game. Everybody who speaks is invented. Real players appear only as silent team mates.
+- Furniture, materials and the 12 panoramas are from Poly Haven (polyhaven.com), licence CC0. Which ones stands in `tools/sets/sets.py` (`PANORAMAS`, `LOOSE` and the names in each room). They were reduced, packed into one sheet and lit anew. The panoramas are suburban_football_field, orlando_stadium, cobblestone_street_night, hansaplatz, hotel_rooftop_balcony, venice_sunset, durban_north_beach, alkantstrand_breakwater, canary_wharf, suburban_garden, rooftop_night and shanghai_bund. They show real places without people who could be recognised. In the game they stand for no particular place.
+- Acting: the Carnegie Mellon University Motion Capture Database (mocap.cs.cmu.edu, created with funding from NSF EIA-0196217, free for all uses), read from the copy at huggingface.co/datasets/codepawl/cmu-mocap-glb, and recordings of the Advanced Computing Center for the Arts and Design of The Ohio State University (ACCAD, CC BY 3.0, see `ACCAD-MOTION.txt`). `tools/bake_acting.py` names every recording and the seconds that are used.
+- Voices: 808 takes with ZONOS3-Mini (Zyphra, Apache-2.0) and its preset voices, which belong to nobody. `VOICES` in `world/cast.gd` says who has which. Checked with speech recognition as in 0.18.0. No real voice was copied.
+- Music: `tools/compose.py` computes the four pieces note by note without samples.
+- Tools: Blender as a Python module (bpy, GPL, not part of the game), xatlas (MIT), Intel Open Image Denoise (Apache-2.0).
+
 ## 0.43.0 storylines and scenes
 
 - All storylines, chapters, answers and television reports in `data/sagas.json` and `tools/voice/lines.txt` were written for this game. The people in them (Ida, Milo, the kit man, the baker, the newsreader and the expert) are invented. Real players appear only as the rival in a duel or in the race for the Golden Boot, or as holders of a record, and nobody real is quoted.

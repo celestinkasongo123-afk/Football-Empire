@@ -1,5 +1,5 @@
 extends SceneTree
-# Storylines: the words behind every chapter, their start and end, great moments, scenes, pages, letters, saves and settings.
+# Storylines (the scenes of tools/story have tests of their own, scenes.gd, film.gd and film_days.gd): the words behind every chapter, their start and end, great moments, scenes, pages, letters, saves and settings.
 const Career = preload("res://career/career.gd")
 const Saga = preload("res://career/saga.gd")
 const Newsroom = preload("res://career/newsroom.gd")
@@ -34,7 +34,8 @@ func run():
 func _chapters() -> Array:
 	Saga._load()
 	var out := []
-	for key in Saga.plans: out.append([key,Saga.plans[key]])
+	var own: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/sagas.json")).arcs.map(func(arc): return arc.id)
+	for key in Saga.plans: if key.get_slice(" ",0) in own or key.begins_with("feat "): out.append([key,Saga.plans[key]])
 	return out
 
 ## Everything the file says exists: signs, places, voices, pictures and icons.
@@ -48,6 +49,7 @@ func _book():
 	assert(Saga.arcs.size()>=28 and Saga.feats.size()>=36)
 	var rules := []
 	for arc in Saga.arcs:
+		if arc.has("weight") or arc.get("slow",false): continue	# see tests/scenes.gd
 		rules.append(arc.start)
 		assert(arc.ends.size()>0 and arc.steps.size()>0,arc.id)
 		for e in arc.ends: rules.append(e.when)
@@ -101,7 +103,7 @@ func _starts():
 		assert(not Saga.holds(arc.start,{}),arc.id+" must not start by itself")
 
 func _play(c, goals: int, more := {}) -> void:
-	Saga.after(c,{"goals":goals,"assists":0,"rating":7.0+goals*.8,"minutes":90,"gf":goals,"ga":1,"opponent":c.opponent()}.merged(more,true))
+	Saga.after(c,{"goals":goals,"assists":0,"rating":7.0+goals*.8,"minutes":90,"gf":goals,"ga":1,"opponent":c.opponent(),"played":false}.merged(more,true))	# scenes around matches: scenes.gd
 
 ## A silence of five matches, and the goal that ends it.
 func _course():
@@ -117,7 +119,7 @@ func _course():
 	var first := Saga.due(c)
 	assert(first.key=="drought 0")
 	Saga.seen(c,first.key)
-	assert(Saga.due(c).is_empty() or Saga.due(c).size>=3,"One smaller scene in a round")
+	assert(Saga.due(c).is_empty() or Saga.due(c).size>=3 or Saga.due(c).key.begins_with("match "),"One smaller scene in a round")
 	assert(Saga.goal(c,1,70.0)=="THE FIRST GOAL OF A CAREER")
 	_play(c,1)
 	assert(not s.arcs.any(func(a): return a.id=="drought") and s.book.any(func(b): return b.key=="drought goal"))
@@ -125,12 +127,12 @@ func _course():
 	s.dry = 9
 	Saga._begin(c,s)
 	assert(not s.arcs.any(func(a): return a.id=="drought"))
-	# Two great ones and one small one, never more.
+	# Two great ones, two about people and one small one, never more.
 	s.arcs = []
 	s.rest = {}
-	for id in ["prodigy","race","derby"]: s.arcs.append({"id":id,"step":0,"at":[c.season,c.week],"f_at":[],"best":0,"x":{"club":c.club}})
+	for id in ["prodigy","race","derby","milo","ida"]: s.arcs.append({"id":id,"step":0,"at":[c.season,c.week],"f_at":[],"best":0,"x":{"club":c.club}})
 	Saga._begin(c,s)
-	assert(s.arcs.size()==3)
+	assert(s.arcs.size()==5)
 	# Letters only when no scene is shown, and with a way to the page.
 	for level in 3:
 		Saga.level = level

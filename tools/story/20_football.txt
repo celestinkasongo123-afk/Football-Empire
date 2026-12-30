@@ -1,0 +1,476 @@
+# Storylines that football itself writes: challenges, places in the team, cups, the country, transfers.
+
+=== word | A word with the coach | target | start: senior apps>=2 week>=4 left>=8 !hurt trust>=20 | rest: 14 | weight: 5
+--- Pick a number
+The assistant coach has a small blackboard in his office, and on the board there is room for one line. He gives you the chalk.
+@office you coach | music: calm
+coach(desk,wide): Everybody tells me they want to improve. Improve what? By when? I've got a drawer full of improvement.
+coach(calm,close): So I do it differently. You write down one thing. I look at it in six matches. That's all.
+? The chalk is dusty and very short.
+- Three goals. => He underlines it twice. "The line's yours. The chalk's mine." [trust 1, +word_goals] {if: outfield}
+- Three goals that I set up for others. => "Now that," he says slowly, "nobody ever writes." [trust 2, mates 1, +word_assists] {if: outfield}
+- Two matches without a goal against us. => "I'll tell the defenders," he says. "They'll be delighted." [trust 1, +word_clean] {if: gk}
+- That you never have to look for me on the pitch. => He thinks about it. Then he writes: "Mark: seven." [trust 2, +word_mark]
+--- The line on the board | when: since>=3
+Three matches have gone and three are left. The line is still there. The cleaner has written under it: "do not wipe".
+@office you coach
+coach(back,over): I walk past it every morning. You as well. I've seen you.
+coach(smile): You walk faster when it's going badly.
+you(hip): And today?
+coach(calm,face): Today you walked past quite normally.
+--- He wipes the board himself | id: kept | when: since>=1 word_done
+He takes the sponge, and then he puts it down again. He writes a small tick next to the line and leaves it there until the summer.
+@office you coach | music: triumph
+coach(proud,two): I've got two pieces of chalk like this at home. From others. They played for a very long time.
+coach(point,close): Same time next month. New line. And don't get comfortable, the chalk's getting short.
+you(laugh): Buy new chalk, coach.
+--- An honest sponge | id: missed | when: since>=6
+Six matches are over, and the line did not come true. He does not shout. He asks you to wipe it off yourself.
+@office you coach | music: calm
+coach(calm,over): Do you know what I like about chalk? You wipe it, and the board's as good as new.
+coach(warm,close): You came every day. I've had some who changed corridors.
+? He holds out the chalk again.
+- The same line once more. => He nods. "Stubborn," he says. He makes it sound like a position. [trust 2, form .15]
+- A smaller one. => "Clever," he says. "Small ones come true. Then you write a bigger one." [trust 2, xp 10]
+
+=== role | What he sees in you | people | start: senior apps>=5 trust>=30 left>=9 week>=5 !hurt | rest: 60 | weight: 3
+--- Two magnets
+On the tactics board there are eleven magnets with numbers. Yours lies next to the board. "Two ways," says the assistant coach. "You choose."
+@video you coach mate@b | music: tension
+coach(lean,wide): Either I build it round you. Everything goes through you. Then everything's also your fault.
+coach(open): Or you're the one nobody writes about and nobody can do without.
+mate(whisper,over): Take the first one. The first one gets the car.
+? He holds the magnet over the board.
+- Round me. I can carry it. => He puts the magnet in the middle. It makes a loud click. [fans 2, trust 1, mates -1, +star_role]
+- The one nobody can do without. => He looks at you as if you had said a password. [trust 5, mates 4, +glue_role]
+- Whatever wins on Saturday. => "Diplomat," he mutters and puts you in twice. [trust 2, mates 1, +glue_role]
+--- Everything through you | when: since>=4 is_star_role
+Three of them hang on you as soon as the ball is on its way. There are pictures of it. On one of them you can only see your boots.
+@video you coach
+coach(point,over): There. And there. Three men on you, and look what's behind them. A car park. You could hold a wedding there.
+you(chin): Nobody ran into it.
+coach(calm,close): Because they were all watching you. That's the price.
+? The picture stands still on the wall.
+- Then they have to learn to run. I'll tell them. => You say it in training, loudly. Two of them do not like the tone. All of them run. [mates -2, form .2, trust 2]
+- Then I have to pass earlier. => In the next match you pass so early that the television misses it. [mates 4, trust 3]
+--- The work nobody sees | when: since>=4 is_glue_role
+There is a film of eleven minutes. In it you do not touch the ball once. The assistant coach has shown it to everybody.
+@video you coach mate@b mate2@c
+coach(lively,wide): Here! He runs forty metres for nothing. Nothing! And because of nothing, that one there is all alone.
+mate2(smile,close): I thought that was because of me.
+coach(laugh): Everybody thinks that. That's how good it was.
+? Somebody claps, first as a joke, then not as a joke.
+- Bow. => The room howls. You have to do it again. [mates 5, form .1]
+- Point to the one who saw the gap. => It goes round the whole room, until everybody is pointing at somebody. [mates 5, trust 2]
+--- The click of the magnet | id: fits | when: since>=9 mark>=7
+He does not take the magnets off in the evening any more. Yours has left a mark on the board. It fits exactly.
+@video you coach | dark
+coach(calm,two): If somebody asked me to describe it, I couldn't. I'd just show them the board.
+coach(warm,face): Off you go. Turn the light out.
+--- He moves it a little | id: moved | when: since>=13
+One morning your magnet hangs three fingers further to the left. Nobody explains it. You try it out, and it is better.
+
+=== waiting | The wooden seat | clock | start: senior cold>=3 cold<=6 !hurt trust<=60 | rest: 45 | weight: 6
+--- Warm up. Sit down. Warm up.
+You know the bench at every ground in the league now. At one of them there is heating. That is what it has come to: you are happy about the heating.
+@tunnel you mate@a | dark | music: calm
+mate(shrug,over): Row two's all right. You can see who's really injured.
+you(cold): I warmed up for forty minutes.
+mate(calm): You've got the best warm-up in the league. Everybody says so.
+? The assistant coach comes round the corner with his folder.
+- Ask him: what do I have to do? => He stops. "You're the first to ask that and not why." You get a list. It is long. It is fair. [trust 5, xp 15, +asked]
+- Ask him: why not me? => "Because of the other one," he says. "He was better. Not much. Every day." [trust 1, form .15, +asked]
+- Say nothing. Be the first in the gym tomorrow. => The gym smells of last night. The lights come on one after the other. [form .2, fitness 1, trust 2]
+--- Eleven minutes | when: since>=3 cold>=1
+Your agent has counted: in five matches you had eleven minutes. That is less than the interval.
+@office you coach agent@b
+agent(cold,wide): Eleven minutes. I had a dentist appointment that was longer.
+coach(fold,close): I don't discuss the team with agents.
+coach(calm): But I'll tell your player something. The door isn't shut. It's heavy. That's a difference.
+? Both of them look at you.
+- Then I'll push. => Your agent wants to say something and does not. The coach gives you his hand. [trust 4, agent 1]
+- If it stays like this, I want to go in the winter. => "Then we both know where we are," he says. He respects it. He does not like it. [trust -4, agent 4, press 2]
+- Give me one match. One whole one. => He opens the calendar. He puts his finger on a day and says nothing. You see the day. [trust 2, form .15]
+--- The board with your number | id: door | when: starts>=1 mark>=6.8
+The door was heavy. Afterwards nobody talks about a door. They only talk about the one who came through it.
+@dressing you coach@a mate@b | music: triumph
+coach(calm,wide): Did you hear that noise tonight, around the sixtieth minute?
+you(shrug): The crowd?
+coach(smile,face): No. That was me. Being wrong.
+mate(laugh): He's writing it down! Somebody frame it!
+--- One start, and another | id: slow | when: starts>=2
+Nobody carries you in on their shoulders. You are simply in the team again, and on the next Friday nobody is surprised.
+--- The same wood | id: stays | when: since>=9
+You have stopped counting the minutes. The physio says that is a good sign. You are not so sure.
+
+=== glory | A cup in the wind | cup | start: senior cup_next cup_left<=4 !hurt | rest: 40 | weight: 6
+--- Away in the cup
+The dressing room is as big as a kitchen. There is one shower, and on the door hangs a sign: "Hot water until 9". The cup does not care who you are.
+@dressing you kit@a mate@b | music: tension
+kit(calm,wide): I played here in nineteen eighty-four. Same shower. I think it's even the same soap.
+mate(cold): Where do we put our bags?
+kit(smile,close): On your knees, son. Like everybody.
+? Through the wall you can hear the other team. They are singing.
+- Sing back. Louder. => It is terrible. It goes through the wall. The other side laughs, and then it goes quiet over there. [mates 5, form .15]
+- Quiet. Listen to how much they want it. => Eleven people listen. Nobody is comfortable any more. That is good. [trust 3, mates 2]
+--- Two matches from the final | when: cup_left<=2 cup_on since>=1
+The cup is standing in the hall of the club, on loan, for photographs. The kit man has put a rope round it. "Nobody touches it," he says. "Not before."
+@museum you kit
+kit(whisper,wide): Every time somebody's touched it before the final, we've lost. I've got a list.
+you(laugh): How long's the list?
+kit(calm,face): One name. Mine.
+? The silver is very close.
+- Put your hands in your pockets. => He nods, deeply satisfied, and hangs a second rope. [trust 2, mates 2]
+- Breathe on it and polish the spot. => "That," he says, and thinks about it for a long time, "is allowed." [fans 2, form .1]
+--- The night with the handles | id: won | when: cup_won
+Now you may touch it. It is lighter than you thought, and it has a dent on the left. Everybody has a story about the dent. None of them is true.
+@bus you kit@a mate@b skip@c | dark | music: triumph
+mate(lively,wide): It's been drunk out of, danced with, and somebody has put a belt on it!
+kit(warm,close): Forty-one years. I've ironed for this club for forty-one years.
+kit(sad,face): Can I hold it? Only until the bridge.
+? The bus has another two hours to go.
+- Give it to him for the whole journey. => He falls asleep with it on his arm. Nobody lets anybody make a noise. [mates 6, fans 3]
+- Write his name on the ribbon. => He reads it, takes off his glasses and cleans them for a very long time. [mates 6, form .1]
+--- Out | id: out | when: since>=1 !cup_on
+The cup goes on without you. It always does that so quickly.
+@bus you kit@a | dark | music: calm
+kit(calm,over): I'll tell you what helps. Hot water, and somebody else's washing.
+you(tired): Does it?
+kit(shrug,face): No. But you've got clean shirts.
+--- The cup is over for this year | id: over | when: new_season
+Somebody has taken down the rope. Next year he will hang it up again.
+
+=== europe | The other music | star | start: senior euro_next euro_on !hurt | rest: 30 | weight: 6
+--- That song
+It begins with strings. You have known it since you were six years old. Until now it always came out of a television set.
+@arena you mate2@a | music: hope
+mate2(calm,wide): Come out for a moment. Now, while there's nobody here.
+mate2(warm,close): Tomorrow you'll stand on that line, and they'll play it, and you'll forget your own name. I did.
+you(warm): What do you do then?
+mate2(smile): Look at the shoes of the one in front of you. Works every time.
+? They are testing the loudspeakers. It begins, and breaks off.
+- Stand on the line now, for one minute. => One minute. Then a gardener asks whether you two are lost. [form .2]
+- Ring home and let them hear it. => Nobody says anything at the other end. Then somebody blows their nose. [family 6]
+- Go back in. Tomorrow's early enough. => You lie awake with your eyes shut and hum it. So does the whole corridor. [form .1, trust 1]
+--- A map with pins | when: since>=8 euro_on
+The kit man has a map of Europe with pins in it. A red one is for a win, a blue one is for a cold shower.
+@kitroom you kit
+kit(calm,wide): I've been in nineteen countries. I've seen nineteen laundries.
+kit(laugh,close): Ask me about the cathedral! I haven't seen a single cathedral.
+? He gives you a pin.
+- Take him to see a cathedral on the next trip. => He stands inside for an hour. "Who does the windows?" he whispers. [mates 5, form .1]
+- Stick a red pin in the next city. Already. => "That's not allowed," he says, and lets it stay. [form .2, fans 1]
+--- Still in | id: spring | when: since>=9 spring euro_on
+It is spring, and the song is still being played for you. That happens to very few.
+@arena you mate2@a | dark
+mate2(calm,over): Do you still look at the shoes?
+you(smile): No. I know my name now.
+--- The song for others | id: silent | when: !euro_on
+You hear it again in the evening. It comes out of a television set, in the next room.
+@living you family@a | dark | music: calm
+family(whisper,wide): Shall I turn it off?
+you(tired): No. Leave it on. It's a good song.
+
+=== call | The letter with the badge | cap | start: called caps<=2 !hurt | rest: 999 | weight: 9
+--- On the kitchen table
+The letter has a badge on it, and everybody has washed their hands before touching it. It lies on the table like a cake.
+@kitchen you family gran@x | music: hope
+family(whisper,wide): I haven't opened it. I held it up to the light. That doesn't count.
+gran(lively): Open it, or I shall do it with my teeth.
+* It is one sheet. Your name is on it, and under your name is the name of your country.
+family(sad,face): Read it again. Slowly. The bit with the name.
+? Somebody has started to cry. It might be you.
+- Read it aloud, standing. => Gran stands up as well. Then the neighbours in the doorway do. [family 8, form .15]
+- Ring the first coach you ever had. => He says: "I'm in the bath." Then he says nothing for a long time. [family 4, fans 2, form .15]
+- Put it on the fridge and go training. => When you come back it has a frame. [family 5, trust 2]
+--- On the chair | when: since>=1
+In the team hotel there is a rule that is older than the hotel. The new ones stand on a chair and sing. Real internationals sit there with napkins on their heads.
+@restaurant you mate@a mate2@b
+mate2(lively,wide): On the chair! On the chair! On the chair!
+mate(whisper,over): Not the anthem. The last one sang the anthem. He forgot the second verse.
+? Forty people look up at you. A waiter has put his tray down.
+- The song your gran always sings while cooking. => By the chorus the kitchen is singing. Nobody knows the words, and nobody needs them. [mates 6, form .15]
+- Something from the radio, very loud and very wrong. => They throw bread rolls. It is the greatest honour the table can give. [mates 5, fans 2]
+- A song about the captain, made up on the spot. => It rhymes only once. At that point the captain falls off his chair. [mates 6]
+--- Your own shirt | id: capped | when: caps>=1
+It is heavier than the other one. The kit people swear that it is exactly the same fabric.
+@dressing you family@a | music: triumph
+family(proud,wide): I'm not really allowed in here. I told the man that I'm your lawyer.
+you(laugh): You're not a lawyer.
+family(warm,face): No. But I'm sitting in the stand, and I'd like to have seen you before the others do.
+--- Not this time | id: later | when: since>=14
+You trained with them, you sat with them and you sang for them. You did not play. "Next time," said the man at the door. You have decided to believe him.
+
+=== armband | The armband | shield | start: senior captain | rest: 160 | weight: 7
+--- Elastic
+It is an elastic band with a letter on it. It costs less than a sandwich. You have held heavier things and found them lighter.
+@office you coach | music: hope
+coach(calm,wide): I'm not giving it to you because you're the best. I'm giving it to you because they look at you when it goes wrong.
+you(worry): And if I don't know what to do?
+coach(smile,face): Then look as if you did. That's three quarters of it. I've been doing it for thirty years.
+? The band lies on the desk between two coffee cups.
+- Put it on. => It slips. The kit man sews it tighter without being asked. [trust 3, mates 3]
+- Ask what the last captain did wrong. => "Everything himself," says the coach. You write it down. [trust 4, xp 15]
+--- The box for the fines | when: since>=3
+Late: twenty. Telephone at the table: thirty. Singing before nine: free. Being captain means that you hold the box. And today the one who is late is your best friend in the team.
+@dressing you mate@a mate2@b
+mate2(fold,wide): Eleven minutes. Eleven! Yesterday I paid for three.
+mate(worry,close): My daughter's ill. I didn't want to make a story out of it.
+? The room is quiet, and the box is open.
+- Rules are rules. Twenty. And then go home to her. => He pays. In the evening the team sends a cake to his daughter, for twenty exactly. [mates 5, trust 3]
+- Today I'll pay. => You put in twenty. Somebody else puts in another twenty. In the end there is enough for a week. [mates 6]
+- From now on somebody who has a sick child pays nothing. => It is the first new rule for nine years. They write it on the box. [mates 6, trust 2]
+--- Two who do not talk | when: since>=8
+They have not passed to each other for three matches. The figures show it. The whole stadium has seen it. Neither will begin.
+@bus you mate@a mate2@b | dark
+mate(cold,over): Tell him the window's open.
+mate2(cold,close): Tell him he's got hands.
+you(tired): You're sitting next to each other.
+? It is two hundred miles to home.
+- Swap your seat and sit between them. => Two hundred miles. After fifty they have a common enemy, and it is your music. [mates 5, form .1]
+- Leave them in the lay-by with one sandwich. => You wait round the corner. After ten minutes they come running, together. One has the sandwich. [mates 7, trust 1]
+- Tell the coach. => He sorts it out in four minutes. They talk to each other again. Not to you. [trust 3, mates -3]
+--- The letter on your arm | id: grown | when: since>=16
+You do not notice it any more. You only notice when you take it off at night, and there is a mark left on the skin.
+@dressing you coach@a | dark
+coach(calm,two): I've heard that you shouted at half-time. Before I got there.
+you(shrug): It was necessary.
+coach(proud,face): I know. I stood outside the door and had a biscuit.
+--- Somebody else's arm | id: given | when: since>=2 !captain
+Somebody else wears it now. You help them to put it on. It slips for them too.
+
+=== window | The last day of the window | transfer | start: senior offers>=1 !hurt age<=33 | rest: 45 | weight: 6
+--- A suitcase in the hall
+There is an offer. In the hall there is a suitcase, half packed. You do not know who began to pack it.
+@flat you agent@a | music: tension
+agent(phone,wide): They want an answer. No, not tonight. Yes, they want it tonight.
+agent(calm,close): I've made two lists. One with reasons to stay and one with reasons to go. They're exactly the same length. I'm really very sorry.
+? The telephone rings again.
+- Which one has the better coach? => "That's the first good question anybody has asked today," says your agent. [agent 3, xp 10]
+- Which one would you take? => Your agent puts the pen down. "The one where you'd smile at breakfast." [agent 5]
+- Switch the telephone off for one hour. => An hour is long. In it you find out what you want. [form .15, family 1]
+--- The departure hall | when: since>=1 offers>=1
+Every summer they stand here, under the big board, with one bag, and look at the names of cities as if they were reading a menu.
+@airport you family@a agent@b
+family(calm,wide): I looked it up. It rains there as well.
+agent(phone): Two hours. After that the list is closed until winter.
+family(warm,face): Don't do it for us. We've got a telephone. We've even got a warm coat.
+? Your flight is on the board. So is the bus home.
+- Look at the board for a long time. => A small boy asks whether you are who you are. You have to think about it for a moment. [family 3, xp 10]
+- Buy three coffees and sit down. => You sit for an hour. It is the best hour of the whole week. [family 5, agent 2]
+--- New door, new key | id: went | when: moved
+There is a new hook, a new number for the car park and a corridor in which you turn the wrong way twice.
+@kitroom you kit | music: hope
+kit(calm,wide): You're the new one. Left foot bigger than the right one. Don't look at me like that, I've read your boots.
+you(laugh): What else do they say?
+kit(smile,close): That you'll be all right. Boots don't lie. Socks do.
+--- You unpack | id: stayed | when: since>=2 !offers
+The window is shut. You carry the suitcase back into the hall and take out one shirt after the other. They have hardly any creases.
+@flat you | dark | music: calm
+* At the bottom of the suitcase there is a note in your family's handwriting. "Wherever you read this: eat something."
+
+=== badges | What comes after | cap | start: senior age>=32 apps>=5 | rest: 999 | weight: 5
+--- The first line of a second life
+The course for coaches begins on Monday at eight, in a room with small chairs. You are the oldest and the most famous. You have forgotten your pen.
+@classroom you coach@x mate@b | music: calm
+coach(calm,wide): I teach this course as well. Didn't you know? So. Who can tell me what a coach does?
+mate(laugh): Shouts!
+coach(shrug): Eleven percent. What else?
+? He is looking at you.
+- He picks the team. => "Ten percent. And ten more for the ones he doesn't pick." You write that down. [xp 20, trust 2, +badge]
+- He sees something before they see it themselves. => He turns round and writes your sentence on the board. He leaves it there all week. [xp 25, trust 3, +badge]
+- I don't know. That's why I'm here. => "Good," he says. "Then we can begin." [xp 25, +badge]
+--- Eleven children and one adult | when: since>=5
+For the course you have to take one training session. You are given the under-tens. After four minutes one is sitting in the goal net, and two are collecting worms.
+@pitch you ida rookie@b
+ida(point,wide): He's stuck, and he likes it. You shouldn't pull.
+you(tired): How does your coach do it?
+ida(calm,close): He doesn't explain. He gives us a ball and one rule. We find the rest.
+? You have thirty-six cards with exercises in your hand.
+- Put the cards away. One ball and one rule. => "Everybody has to touch it before we shoot." It is the most beautiful hour of your season. [xp 30, fans 2, form .15]
+- First get the one out of the net. => It takes the whole session. All of them help. The course leader calls it "excellent teamwork". [mates 3, xp 25]
+--- The paper in the drawer | id: licence | when: since>=14
+A second licence lies in the drawer next to your boots. Nobody has to use it yet. It is good to know that the drawer has something in it.
+@office you coach | music: hope
+coach(warm,two): Third best of the year. The two in front of you never played. They had time to read.
+coach(lean,close): When it's over, not before, come here first. I'll have a small chair for you.
+you(warm): And the chalk?
+coach(smile): The chalk's mine.
+
+=== spot | Eleven metres | ball | start: senior missed_pen !hurt | rest: 60 | weight: 7
+--- The same dream
+The ball lies on the spot. You run up, and it is always the same corner, and it always stays out.
+@flat you | dark | music: calm
+* Four in the morning. In the dream the goalkeeper has your face.
+@pitch you trainer
+trainer(calm,wide): You hit it well. You did. It just wasn't in.
+you(tired): That's the whole idea of it.
+trainer(open,close): Good. So you're not ill. You're only angry. I can work with angry.
+? She puts a ball on the spot, and then another twenty.
+- All twenty into the same corner. => Seventeen go in. By the end you know every blade of grass on the way. [form .2, fitness -1, xp 15]
+- With your eyes shut. => Eleven. Eleven with your eyes shut. After that everything looks a bit easier. [form .15, xp 20]
+- Not today. Let's just walk. => You walk round the pitch four times. On the fourth round you laugh. [form .1, fitness 2]
+--- Somebody asks for the ball | id: again | when: since>=1 scored
+The ball was in the net again, and it did not ask you where you had been.
+@dressing you trainer@a mate@b | music: triumph
+trainer(proud,wide): Same run-up. I counted your steps. Same run-up!
+mate(laugh): He's been counting your steps? I'm worried about both of you.
+trainer(warm,face): Tell the one with your face I said hello.
+--- You sleep through | id: sleep | when: since>=6
+One night the dream simply does not come. You notice it only when it is already light outside.
+
+=== crowdarc | One bad evening | flag | start: senior outfield poor_run>=2 fans<=60 !hurt | rest: 40 | weight: 4
+--- What is said in the bus
+They think you have your headphones on. You do have your headphones on. There is just nothing playing.
+@bus you mate@a mate2@b | dark | music: calm
+mate2(whisper,over): I'd leave him out. Just once. It's not against him.
+mate(worry,close): Shh.
+? You look out of the window.
+- Turn round: "Say it to me. It's all right." => He goes red. Then he says it, and it is not even stupid. [mates 4, form .15]
+- Put on some music now. => It is the wrong song. It is about a dog. You laugh anyway. [form .1]
+- Get off at the next stop and walk. => It is four miles. By the third mile you have a plan. [fitness -2, form .2]
+--- Somebody who knows it | when: since>=1 mark<=6.7
+The old man who waters the pitch has scored one hundred and eighty goals for this club. Nobody under forty knows that. He never mentions it.
+@arena you scout@a
+scout(calm,wide): I went for nineteen weeks once without one. In week eleven my own mother stopped asking.
+you(tired): What did you do?
+scout(shrug,close): Watered the pitch. I was in the way, so they gave me a hose.
+scout(smile,face): Water one corner, and look at nothing else. After that, one ball. Then the next one.
+? He holds the hose out to you.
+- Take it. => One corner. It takes twenty minutes. It is the first thing for weeks that has gone right. [form .3]
+- Ask him about the twentieth week. => "Two," he says. "And one off the bar." He still knows which bar. [form .2, xp 10]
+--- The next ball | id: up | when: since>=1 mark>=7.2
+One corner, one ball, and then the next one. It was as simple as that, and it took all this time.
+@dressing you mate2@a | music: hope
+mate2(warm,wide): I said something stupid on the bus.
+you(smile): You said I should be left out.
+mate2(laugh,face): I say a lot on the bus! Nobody's supposed to listen!
+--- It becomes ordinary again | id: fade | when: since>=9
+It was not one great evening that ended it. It was four ordinary ones, one after the other.
+
+=== glove | The union of the lonely | shield | start: senior gk apps>=3 | rest: 999 | weight: 7
+--- The one with the big hands
+The goalkeeping coach has two crooked fingers and one opinion. He was on the pitch in four hundred matches, and he remembers nine of them. He tells you about the nine.
+@pitch you scout@a | music: calm
+scout(calm,wide): Look at that lot over there. Ten of them. They've always got somebody to hug.
+scout(fold): We've got a post. I've hugged some very good posts.
+you(laugh): Did you ever give one a name?
+scout(warm,close): Left one was Margaret. Don't tell my wife. Her name's Ruth.
+? He throws you a ball, much too hard.
+- Name your posts. => Nobody knows the names. The right one is a good listener. [form .15, xp 10]
+- Ask him about the nine. => The worst one takes the longest. After that you will never drop your eyes again. [xp 25, form .1]
+--- The book | when: since>=5
+It is a school exercise book with squared paper. In it there are thirty years of penalties: who, where, which foot, and what he looked at.
+@kitroom you scout@a
+scout(whisper,over): Computers have got that too. But they don't know that this one blinks.
+scout(calm,face): Nobody gets it for keeps. You add to it. Then you hand it on.
+? There is room on the last pages.
+- Write down the last one you faced. => You do not write where he shot. You write what he did with his left hand. "Now you've got it," he says. [xp 25, trust 2, +book]
+- Read it from the beginning. => At page forty you meet his first mistake. He has drawn a small post next to it. [xp 20, form .1, +book]
+--- A page of your own | id: page | when: since>=12 clean
+There are nine matches he remembers, he says. Since yesterday there are ten, and he was not even playing.
+@dressing you scout@a | music: triumph
+scout(proud,wide): I shouted so loudly that a lady asked me whether I needed a doctor.
+scout(warm,face): I'm too old to hug a post for you. Come here.
+! comfort scout you
+--- He goes on throwing | id: on | when: since>=22
+Every morning at nine he throws you the first ball, much too hard. If one day it came softly, you would be worried.
+
+=== tongue | Seventeen words | globe | start: senior abroad_now season_here<=1 week>=4 | rest: 999 | weight: 6
+--- Lesson one
+Your teacher used to teach mathematics. Here he teaches you to order bread. He is strict about the bread.
+@classroom you teacher | alone | music: calm
+teacher(calm,wide): Again. "I would like that loaf there. No, the dark one."
+you(shrug): I only wanted to say thank you to the crowd.
+teacher(smile,close): Everybody can say thank you. When you can send back a wrong coffee, then you live here.
+? He pushes the book over to you.
+- Learn the bread sentence. => The baker's wife corrects one word and gives you two loaves. [fans 3, xp 15, +tongue]
+- Teach me what they sing in the stand. => He goes red. He translates the first verse. He refuses to do the second. [fans 4, mates 2, +tongue]
+- My team mates can translate for me. => They do. That is how you once order a horse. [mates 2]
+--- A joke | when: since>=5 is_tongue
+In the dressing room somebody tells a joke. Everybody laughs. You laugh as well, half a second later. And then you realise that you understood it.
+@dressing you mate@a mate2@b
+mate(laugh,wide): Wait. Wait! He laughed at the right place!
+mate2(point,close): Say something. Quick. Anything.
+? Everybody is quiet.
+- "I would like that loaf there. No, the dark one." => They are lying on the floor. From now on that is your name. [mates 7, form .15]
+- Tell a joke yourself. => You forget the ending. It is funnier without it. [mates 6]
+--- The wrong coffee | id: home | when: since>=11 is_tongue
+You sent back a coffee today, in whole sentences, and with a joke at the end. Then you called your teacher and told him about it.
+@street you teacher@a | dark | music: hope
+teacher(proud,over): And which article did you use?
+you(worry): Was it wrong?
+teacher(laugh,face): It was completely wrong! She understood every word. Congratulations. You live here.
+--- By sign language | id: hands | when: since>=14
+You can point at a great many things. It works. In the evening, when the others tell stories, you look at who laughs, and laugh too.
+
+=== shoe | The poster | star | start: senior fans>=55 apps>=8 age<=33 | rest: 130 | weight: 3
+--- Look dangerous
+A sports company wants you on a wall that is nine floors high. The photographer wants you to look dangerous. You have eaten very well.
+@shoot you agent@a media@b | music: calm
+media(calm,wide): They'd like you to think of something that makes you furious.
+you(chin): The car park at the training ground.
+agent(laugh,close): That works! Hold that. That's exactly the face!
+? There is a slogan as well. You may choose.
+- "Nobody asked me either." => It is on T-shirts in three weeks. Your gran wears one. [fans 5, money 6000, press 2]
+- "Run back." => The coach has bought the poster. He has hung it in the corridor to the canteen. [trust 4, money 5000, mates 2]
+- No slogan. Only the boots. => The company is unhappy for a week. Then they get a prize for it. [money 7000, press 3]
+--- Nine floors | when: since>=4
+You hang opposite the station. Your nose is as big as a car. Somebody has already painted a moustache on you.
+@square you family@a milo@b | dark
+milo(laugh,wide): You've got a pigeon! On your left ear! It lives there!
+family(worry,close): Couldn't they have ironed the shirt?
+? A train comes in. Three hundred people look up, and then at you.
+- Pose under it, exactly the same. => It becomes the more famous of the two pictures. The pigeon is in both of them. [fans 5, form .1]
+- Pull your cap down and go for chips. => Best chips of the year. The man behind the counter says: "You look like somebody." [family 4, form .1]
+--- The wall is painted over | id: over | when: since>=12
+There is a watch hanging there now. The pigeon has stayed. When you get off the train, you still look up.
+@square you | dark | alone
+* A watch, nine floors high. On the edge of it sits a pigeon.
+* You lift your cap to it.
+
+=== contractarc | Your name on a dotted line | pen | start: senior contract_short age<=34 apps>=4 | rest: 60 | weight: 4
+--- The good pen
+Your contract runs out in the summer. The sporting director has put the good pen on the table. That is how you can tell that it will take a while.
+@board you boss agent@b | music: tension
+boss(calm,wide): We'd very much like you to stay. I say that first, because afterwards we talk about numbers, and then nobody says it any more.
+agent(smile): That was nice. I'm writing it down.
+boss(lean,close): What do you need? Not what do you want. Your agent has sent me what you want. It's forty pages long.
+? Both pens are waiting.
+- To know that this team is going to win something. => She turns her screen round and shows you three names. She should not have done that. [trust 3, xp 10]
+- To play. Everything else can be settled. => "Then we are nearly finished," she says, and your agent has a coughing fit. [trust 4, agent -2]
+- Time. Until spring. => "You have it," she says. She does not put the pen away. [agent 3, trust -1]
+--- Signed | id: signed | when: !contract_short !moved
+It takes four seconds. In that time you think of the first piece of paper you ever signed. It was for a library card.
+@board you boss owner@b | music: hope
+owner(warm,wide): I was so worried that I got here before the heating did.
+boss(smile,close): He's been practising a speech. Please pretend that you're surprised.
+! shake boss you
+--- The empty line | id: gone | when: moved
+Next to your name there is an empty line. The sporting director has sent you the pen. "It didn't write for anybody else," says the note.
+--- The summer comes | id: open | when: new_season
+Nobody has signed anything, and nobody has said anything final. In football that is a whole conversation.
+
+=== nowhere | Without a club | bag | start: free | rest: 30 | weight: 9
+--- Monday, half past nine
+On Monday at half past nine you stand in your hall with your boots in your hand. It takes a moment until you remember that nobody is waiting for you.
+@flat you | music: calm
+* The telephone is charged. You have checked it twice.
+@pitch you milo
+milo(lively,wide): Right! I am your club now. Training starts at ten, and the fine for being late is a sausage roll.
+you(tired): Milo.
+milo(warm,close): What? You've got a better offer?
+? He has brought a whistle and eleven cones, of which four are cups.
+- Train as if there were a match on Saturday. => At eleven the children come. At twelve there is a match. It ends fourteen all. [fitness 5, form .15, family 4]
+- Sit down for a moment first. => You sit on the grass. He tells you nonsense, for a whole hour, on purpose. [family 5, form .1]
+--- It rings | id: rings | when: !free
+It rings while you are standing in the shower. It rings while you are looking for a towel. It goes on ringing.
+@flat you agent@a | music: hope
+agent(lively,wide): Where were you? I've rung nineteen times! I have a club! It has a pitch, and everything!
+you(laugh): What colour are the shirts?
+agent(warm,face): I don't know. I was so pleased that I forgot to ask.
+--- Another month | when: since>=4
+Milo has bought real cones. You did not know what to say, and so you ran twice as far.
+@pitch you milo
+milo(calm,over): I've got something to say to you, as your chairman.
+milo(warm,face): We're keeping you. Whatever happens. Contract for life, no salary.

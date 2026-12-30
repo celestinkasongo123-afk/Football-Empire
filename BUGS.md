@@ -1,7 +1,17 @@
-# Known limitations in 0.43.0
+# Known limitations in 0.47.0
 
-- Storylines belong to Player Career. Manager Career has none yet.
-- Nobody speaks except the newsreader and the expert on television. Everything else is written as a line under the picture.
+- Manager Career has single scenes but no storylines with chapters.
+- Your own player speaks in subtitles only. Lines with a name in them, such as that of your club, are not spoken by anybody.
+- The voices are synthetic. Nobody has listened to them here, only machines have checked that every word can be understood. A few characters have an accent.
+- The lips follow the loudness of the voice and not the single sounds.
+- People in the scenes sit, stand and talk. They do not walk through a room or pick things up. Hands can touch a table or a leg, and clothes do not fall in real folds.
+- Family members are one person per career. Three voices are shared by all relatives.
+- The team mates who speak are invented and are not in your squad list. Real team mates sit there without a word.
+- Rooms look the same at every club apart from colours, badge, shirts and staff. The village pitch is the same for every country.
+- Windows show a flat picture. If the camera moves a lot, it does not shift like a real view.
+- What an answer at half-time does is small on purpose: some energy for you and your team mates.
+- A storyline that waits for a chapter can pause for some weeks while others are told.
+- The film of a season needs photographs. Without them, for example after simulated matches only, it is a short one with figures.
 - The newsreader says the name of your player only if it is among the recorded names. Otherwise the line is spoken without it.
 - Chapters of academy players do not appear in the news, only in the book, in scenes and in letters.
 - A scene that waits for more than four rounds is not shown by itself any more. It stays in the book. In a career that is simulated quickly this happens often.

@@ -132,7 +132,10 @@ var toast_time := 0.0
 var shown_camera := ""
 var rival = ""
 
+func _exit_tree(): preload("res://world/athlete_look.gd").cool()
+
 func _ready():
+	preload("res://world/athlete_look.gd").warm()
 	preload("res://game/controls.gd").install()
 	# Only a match glides between its steps. Menus move with the picture anyway.
 	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -409,7 +412,7 @@ func hub(tab="Central"):
 		gala_ui.open(self,show)
 		return
 	# What the season has to tell, before anything else is decided.
-	if tab=="Central" and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_SAGA")) and career.mode=="player" and cinema.due(self,hub): return
+	if tab=="Central" and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_SAGA")) and career.mode in ["player","manager"] and cinema.due(self,hub): return
 	# After the last season of a player comes the farewell.
 	if tab=="Central" and career.Story.active(career) and career.Story.of(career).has("goodbye"):
 		if career.Farewell.due(career): farewell_ui.plan(self)
@@ -648,7 +651,8 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.audio.derby = story.get("heat",0)>=2 or story.get("stakes","") in ["final","title"]
 	game.audio.size = clampf(game.get_child(0).attendance/14000.0,.12,1.0)
 	if show_intro and drill: drills_ui.intro(self)
-	elif show_intro: matchday.arrive(self)
+	elif show_intro:
+		if not cinema.before(self,func(): matchday.arrive(self)): matchday.arrive(self)
 	else: hud()
 
 ## Who sits on the benches. Matches of youth and national teams are played by eleven.
@@ -760,8 +764,10 @@ func _process(delta):
 		if show_chance(delta): return
 		if game.second_half and game.message=="Half time" and not interval_seen:
 			interval_seen = true
-			pause()
-			game.box.interval()
+			var rest = func():
+				pause()
+				game.box.interval()
+			if not cinema.half(self,rest): rest.call()
 			return
 		matchday.tick(self,delta)
 		# The board goes up in the farewell match, when the ball is at somebody's feet.
@@ -955,6 +961,9 @@ func result(home,away,goals,assists):
 	var before = career.skill if game.mode=="player" else 0.0
 	var season = career.season
 	match_round = [career.season,career.week]
+	# A winner in the last minutes is something to talk about in the dressing room.
+	var late = game.incidents.filter(func(e): return e.kind=="goal" and e.player<11 and e.second_half and e.minute>=87)
+	if game.mode=="player" and home==away+1 and late.size()>0: career.set_meta("late",true)
 	if not _settle(home,away,goals,assists): return
 	if game.mode=="player" and not drill and not cup_fixture.get("farewell",false): Awards.goal(career,game.strikes,rival,season)
 	_print_pictures()

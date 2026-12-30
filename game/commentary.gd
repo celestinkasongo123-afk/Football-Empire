@@ -88,6 +88,9 @@ func _ready() -> void:
 		desk = preload("res://game/desk.gd").new(self,game)
 		game.moment.connect(desk.moment)
 
+static var tales := {}	# where the lines of the storylines are
+static var tale: AudioStream	# the recordings of the scene that is playing
+static var tale_id := -1
 static func _load() -> void:
 	if not index.is_empty(): return
 	var data = JSON.parse_string(FileAccess.get_file_as_string(INDEX)) if FileAccess.file_exists(INDEX) else null
@@ -193,6 +196,33 @@ static func recite(host: Node, event: String, who := "", told := []) -> float:
 			host.get_tree().create_timer(at+long+.03).timeout.connect(func(): if is_instance_valid(player): player.queue_free())
 		at += clip[2]*.001+.10
 	return at
+
+## A line of the storylines, spoken by one of the invented people. clip comes from
+## world/cast.gd, height is how high the voice is played. Returns how long it takes, 0 without a recording.
+static func say(host: Node, clip_id: String, height := 1.0) -> float:
+	if tales.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://data/story_voice.json")) if FileAccess.file_exists("res://data/story_voice.json") else null
+		tales = data if data is Dictionary else {"clips":{},"groups":[]}
+	var clip: Array = tales.clips.get(clip_id,[])
+	if clip.is_empty(): return 0.0
+	var long: float = clip[2]*.001/height
+	if not Sound.silent():
+		if tale == null or tale_id != int(clip[0]):
+			var file := FileAccess.open("res://art/voice/story.bank",FileAccess.READ)
+			if file == null: return 0.0
+			file.seek(tales.groups[clip[0]][0])
+			tale = AudioStreamOggVorbis.load_from_buffer(file.get_buffer(tales.groups[clip[0]][1]))
+			tale_id = int(clip[0])
+		Sound.buses()
+		var player := AudioStreamPlayer.new()
+		player.name = "Reporter"
+		player.bus = &"Voice"
+		player.pitch_scale = height
+		player.stream = tale
+		host.add_child(player)
+		player.play(clip[1]*.001)
+		host.get_tree().create_timer(long+.03).timeout.connect(func(): if is_instance_valid(player): player.queue_free())
+	return long
 
 static func hush(host: Node) -> void:
 	for node in host.get_children():

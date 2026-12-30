@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmn2tf2t7m346"
-path.s3tc="res://.godot/imported/head_olive.webp-3d084ea68ce0abb278585bf1df3289d9.s3tc.ctex"
+path="res://.godot/imported/head_olive.webp-3d084ea68ce0abb278585bf1df3289d9.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/athlete/head_olive.webp"
-dest_files=["res://.godot/imported/head_olive.webp-3d084ea68ce0abb278585bf1df3289d9.s3tc.ctex"]
+dest_files=["res://.godot/imported/head_olive.webp-3d084ea68ce0abb278585bf1df3289d9.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

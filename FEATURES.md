@@ -1,5 +1,7 @@
-# Football Empire 0.43.0
+# Football Empire 0.47.0
 
+- 315 more scenes: 37 storylines about people and football whose answers choose the next chapter, 93 scenes of ordinary weeks, 65 on the way to a match, before kick-off, at half-time and after it, 25 in Manager Career, and a film of every season made of its own photographs.
+- Scenes are acted: 25 invented characters with faces, everyday clothes, recorded movement, eye contact, lips that follow the voice and 46 minutes of speech. 24 furnished rooms with computed light in the colours of the club and 12 places from 360-degree photographs. A camera with its own rules, depth of field, colour grading and four pieces of music.
 - Storylines in Player Career: 29 of them with 112 chapters, started, continued and ended by results, goals, form, injuries, transfers, the table and answers. 37 great moments, each with its own scene. Fifteen kinds of shots in 3D and 2D with spoken television reports, subtitles and decisions. A page with running storylines, their stakes, a book to watch again and the collection of moments. Hints on the hub, before a match, on the goal card and on the banner of the supporters.
 - A second position in Player Career: ratings for all nine outfield positions, learning by training, sessions, a drill and matches, a coach who moves you where you are needed, wishes, changing places during a match, a guide on the map while you learn, offers and call-ups for either position, and a change of the main position once a season.
 

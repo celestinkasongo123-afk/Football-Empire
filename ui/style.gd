@@ -485,6 +485,64 @@ static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := W
 			line.call([7,9,41,9,41,33,24,33,15,41,15,33,7,33,7,9])
 			line.call([15,18,33,18])
 			line.call([15,25,27,25])
+		"cup":
+			line.call([12,10,36,10,33,30,30,33,18,33,15,30,12,10])
+			ring.call(37,19,6,-PI*.55,PI*.5)
+			line.call([13,41,35,41])
+		"bag":
+			line.call([7,17,41,17,41,39,7,39,7,17])
+			line.call([17,17,17,10,31,10,31,17])
+			line.call([7,26,41,26])
+		"bed":
+			line.call([6,12,6,39])
+			line.call([6,33,42,33,42,39])
+			line.call([42,33,42,25,20,25,20,33])
+			dot.call(13,25,3.6)
+		"book":
+			line.call([24,13,18,9,6,9,6,37,18,37,24,41,30,37,42,37,42,9,30,9,24,13])
+			line.call([24,13,24,41])
+		"building":
+			line.call([10,41,10,8,30,8,30,41])
+			line.call([30,20,39,20,39,41])
+			line.call([6,41,42,41])
+			for x in [16,24]: for y in [16,24,32]: dot.call(x,y,1.9)
+		"flag":
+			line.call([11,42,11,7])
+			line.call([11,9,22,6,30,12,40,9,40,26,30,29,22,23,11,26])
+		"flower":
+			dot.call(24,17,3.4)
+			for i in 6: ring.call(24+8.4*cos(i*TAU/6),17+8.4*sin(i*TAU/6),4.6)
+			line.call([24,30,24,43])
+			line.call([24,39,32,33])
+		"house":
+			line.call([5,24,24,7,43,24])
+			line.call([11,20,11,41,37,41,37,20])
+			line.call([20,41,20,29,28,29,28,41])
+		"lock":
+			line.call([10,21,38,21,38,41,10,41,10,21])
+			ring.call(24,17,9,PI,TAU)
+			line.call([15,17,15,21])
+			line.call([33,17,33,21])
+			dot.call(24,31,3)
+		"mic":
+			line.call([18,12,18,22])
+			line.call([30,12,30,22])
+			ring.call(24,12,6,PI,TAU)
+			ring.call(24,22,6,0,PI)
+			ring.call(24,22,13,0,PI)
+			line.call([24,35,24,42])
+			line.call([16,42,32,42])
+		"pen":
+			line.call([8,40,11,30,33,8,40,15,18,37,8,40])
+			line.call([28,13,35,20])
+		"seed":
+			line.call([24,42,24,20])
+			line.call([24,26,12,24,8,12,20,14,24,26])
+			line.call([24,20,30,9,41,7,38,18,24,22])
+		"warning":
+			line.call([24,7,43,40,5,40,24,7])
+			line.call([24,19,24,28])
+			dot.call(24,34,2.4)
 		"cap":
 			line.call([4,19,24,10,44,19,24,28,4,19])
 			line.call([13,24,13,34,24,39,35,34,35,24])

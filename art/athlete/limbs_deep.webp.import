@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h0wvjjmghwxx"
-path.s3tc="res://.godot/imported/limbs_deep.webp-747800cab908113ad3cb3df234a47893.s3tc.ctex"
+path="res://.godot/imported/limbs_deep.webp-747800cab908113ad3cb3df234a47893.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/athlete/limbs_deep.webp"
-dest_files=["res://.godot/imported/limbs_deep.webp-747800cab908113ad3cb3df234a47893.s3tc.ctex"]
+dest_files=["res://.godot/imported/limbs_deep.webp-747800cab908113ad3cb3df234a47893.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

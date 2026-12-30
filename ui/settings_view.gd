@@ -5,7 +5,7 @@ const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail","player_detail"]],
 	["MATCHDAY",["length","scoring","replays","walkout","ends","hands","venue","weather","zoom","rumble"]],
-	["CAREER",["growth","injuries","scenes","interviews"]],
+	["CAREER",["growth","injuries","scenes","matchscenes","interviews"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
@@ -31,7 +31,8 @@ const HELP = {
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],
 	"rumble":["Vibration","A controller shakes with tackles, fouls and shots."],
 	"interviews":["Interviews","A reporter waits after some of your matches in Player Career. Big moments leaves only debuts, hat-tricks, derbies, finals and the like. Off also keeps the newspapers of the next morning away."],
-	"scenes":["Story scenes","What happens to you is told in short films: storylines with chapters, and great moments such as a Ballon d'Or as a teenager. Off keeps everything in your book, where you can watch it at any time."],
+	"matchscenes":["Match day scenes","Short films on the way to a match, before kick-off, at half-time and after the whistle. What you say in them reaches your team mates' legs, a little. Finals and derbies always have some, unless this is off."],
+	"scenes":["Story scenes","What happens to you is told in short films: storylines, scenes of ordinary weeks, and great moments such as a Ballon d'Or as a teenager. Off keeps everything in your book, where you can watch it at any time."],
 	"ends":["Change ends","After half-time the teams attack the other goal, as in real matches. The camera stays on its side. Off keeps your team attacking to the right."],
 	"hands":["Goalkeeper help","Normal keeps your goalkeeper on the right line, slows time for a shot and shows where it goes. Full also comes out and dives when you do not. Off leaves everything to you."],
 	"walkout":["Walk-out","Both teams come out of the tunnel before the match. Press Pass to skip it."],

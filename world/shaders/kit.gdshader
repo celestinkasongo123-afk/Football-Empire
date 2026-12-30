@@ -13,6 +13,7 @@ uniform sampler2D letters : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 shirt : source_color = vec3(.1, .3, 1.);
 uniform vec3 trim : source_color = vec3(1.);
 uniform vec3 shorts : source_color = vec3(1.);
+uniform bool civil = false;	// only the shirt, worn over trousers
 uniform vec3 socks : source_color = vec3(.1, .3, 1.);
 uniform vec3 ring : source_color = vec3(1.);
 uniform vec3 leg_trim : source_color = vec3(1.);
@@ -388,6 +389,7 @@ void fragment() {
 	int packed = int(round(state.r * 50.));
 	int part = packed / 5;
 	int panel_id = packed - part * 5;
+	if (civil && part != 0 && !(part == 4 && UV2.y > 1.2)) discard;
 	float seam = (state.b - .5) * .2;
 	vec2 p = UV2;
 	vec4 folds = part == 4 ? vec4(.5,.5,1.,0.) : texture(bake, UV);

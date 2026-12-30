@@ -8,13 +8,13 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,"player_detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"captions":2,"banter":3
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3
 }
 const LENGTHS = [3,6,9,12]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","walkout","ends","hands","interviews","scenes","captions","stands","voice","banter","rumble"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","walkout","ends","hands","interviews","scenes","matchscenes","captions","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -39,6 +39,7 @@ var weather = 4 # Night: the floodlit bowl is the game at its best.
 var walkout = 0
 var interviews = 0
 var scenes = 0	# storylines
+var matchscenes = 0	# short films around a match
 var ends = 0
 var hands = 0	# help for goalkeepers
 var captions = 1	# 0 shows them
@@ -98,6 +99,7 @@ func apply(a):
 	preload("res://game/match.gd").strictness = [0.0,-.55,.55][scoring]
 	preload("res://game/match.gd").changes_ends = ends == 0
 	preload("res://career/saga.gd").level = scenes
+	preload("res://career/scenes.gd").often = matchscenes
 	preload("res://career/medical.gd").level = [1.0,.4,0.0][injuries]
 	preload("res://world/groom.gd").quality = level(player_detail)
 	preload("res://game/footwork.gd").shake = rumble
@@ -154,7 +156,7 @@ func values() -> Dictionary:
 		"borderless":"On" if borderless else "Off","render_scale":"%d%%"%SCALES[render_scale],
 		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off","rumble":"On" if rumble else "Off",
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
-		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"scenes":["All","Great moments","Off"][scenes],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
+		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"scenes":["All","Great moments","Off"][scenes],"matchscenes":["Now and then","Every match","Big matches","Off"][matchscenes],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
 		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],

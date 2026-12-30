@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qvogg8s7qgnk"
-path.s3tc="res://.godot/imported/head_dark.webp-b5f4b580dcc615074659200a0d53cfaf.s3tc.ctex"
+path="res://.godot/imported/head_dark.webp-b5f4b580dcc615074659200a0d53cfaf.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/athlete/head_dark.webp"
-dest_files=["res://.godot/imported/head_dark.webp-b5f4b580dcc615074659200a0d53cfaf.s3tc.ctex"]
+dest_files=["res://.godot/imported/head_dark.webp-b5f4b580dcc615074659200a0d53cfaf.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

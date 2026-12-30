@@ -1,0 +1,447 @@
+# More single scenes: the academy, the calendar, the bad days, the old days, the good life.
+
+=== day:ac_first | A bed, a cupboard, a rule | bed | when: academy
+The room under the roof is small, and it smells of the one before you. On the inside of the cupboard forty people have written their names.
+@flat you family
+family(worry,wide): Have you got enough socks?
+you(calm): I've got eleven pairs.
+family(sad,close): Eleven. Good. That's good. Eleven's plenty.
+? Nobody wants to be the first to say goodbye.
+- Write your name in the cupboard together. => It says there now, under the others, in two different handwritings. [family 6, form .1]
+- "I'll ring tomorrow." => You ring the same evening. [family 5]
+
+=== day:ac_ball | Who fetches the balls? | ball | when: academy academy_apps>=1
+The first team is training next door. A ball comes over the fence. All of you look at it as if it had fallen from the sky.
+@pitch you rookie@a
+rookie(whisper,wide): That's one of THEIRS.
+you(whisper): It's a ball.
+rookie(open,close): It's been touched by all of them!
+? On the other side somebody is waving.
+- Shoot it back. Properly. => Sixty metres, and it lands at the feet of the assistant coach. He looks across for a long time. [trust 3, form .15]
+- Carry it over. => You see how loud it is over there. Nobody ever tells you about that. [xp 15, trust 1]
+
+=== day:ac_wash | Saturday duty | shirt | when: academy academy_apps>=2
+Every week two from the academy wash the boots of the first team. You have the pair of the old captain.
+@kitroom you rookie@a kit@b
+kit(calm,wide): Not with hot water. Hot water kills them. Like you lot.
+rookie(whisper,over): There's a stone in here. From the pitch. From THE PITCH.
+? He holds the stone up to the light.
+- "Keep it." => It lies on his bedside table until the day he leaves. [mates 4]
+- Put it back in. => "Quite right," says the kit man. "Perhaps he needs it." [trust 2, xp 5]
+
+=== day:ac_letter | Post from home | heart | when: academy academy_apps>=3
+A parcel has arrived. It weighs four kilos. It contains three kilos of cake and one kilo of good advice.
+@flat you rookie@a | dark
+rookie(open,wide): Is that poppy seed? Tell me that's poppy seed.
+you(smile): "Share it," it says. It's underlined.
+rookie(warm,close): I love your family. I've never met them, and I love them.
+? Eleven heads are looking round the door.
+- Twelve pieces. => It is gone in four minutes. For four minutes nobody was homesick. [mates 6, family 2]
+- Half for today, half for Sunday. => On Sunday there are fourteen people in your room. [mates 4, family 2]
+
+=== day:ac_height | A line on the wall | chart | when: academy age<=17
+They measure all of you every month. The line has not moved. The fitness coach says nothing. That is the way she says it.
+@gym you trainer
+trainer(calm,wide): Same as in the autumn.
+you(sad): And if it stays like that?
+trainer(warm,close): Then you've got to be there earlier. That's all. Small people who are early are never small.
+? She hands you a skipping rope.
+- A hundred more. => At eighty you stop counting and start to be early. [fitness 2, trust 2, xp 10]
+- "How tall were you at my age?" => "Exactly that tall," she says. She is taller than your coach. [form .15]
+
+=== day:ac_scared | Before the first list | clock | when: academy academy_apps<=2
+Friday, five o'clock. In half an hour the list will hang there. Nobody is eating.
+@restaurant you rookie@a mate@b
+rookie(worry,wide): I counted. There are twenty-two of us and eighteen names.
+mate(cold): Everybody's counted.
+rookie(whisper,close): Has somebody ever looked and just gone home?
+? A door slams somewhere. Everybody jumps.
+- Go there together, all twenty-two. => It is quite crowded in front of a small sheet of paper. Four people get twenty-one hands on their shoulders. [mates 6]
+- Eat. Somebody has to begin. => After you, everybody begins to eat. The cook crosses herself. [mates 3, fitness 1]
+
+=== day:winter | Snow on the pitch | clock | when: senior winter
+At seven in the morning the groundsman rang everybody. At eight there are twenty-six millionaires and one dog with shovels.
+@pitch you kit@a mate@b | music: hope
+kit(lively,wide): The line's down there somewhere! Believe in the line!
+mate(tired,close): I've got an agent for this.
+kit(laugh): Then ring him! We've got another shovel!
+? Your fingers are stiff with cold.
+- Shovel until you see green. => The first green is greeted with a cheer that is normally reserved for goals. [mates 5, trust 2, fitness -1]
+- Snowball at the assistant coach. => It hits. Silence. Then he bends down, very slowly. [mates 6, form .15]
+
+=== day:christmas | The tree in the canteen | star | when: senior winter
+Every player brings something to hang on the tree. There is a shin pad on it, a parking ticket, and since today a flute.
+@restaurant you kit@a family@b | dark | music: hope
+kit(warm,wide): The parking ticket's been on there since two thousand and eleven. We never found out whose it is.
+family(smile): What are you hanging up?
+? You feel in your pockets.
+- The laces from your first match. => The kit man moves the parking ticket a little to the side. [mates 4, form .1]
+- The child's drawing from the letter. => It hangs right at the top, where usually there is a star. [fans 4, mates 2]
+- Nothing. You straighten the tree. => It has been crooked for years. Now everybody misses it. [mates 2]
+
+=== day:newyear | Midnight, training at ten | clock | when: senior winter
+Everybody out there is counting backwards. You have lemonade in your glass and training at ten.
+@roof you milo@a family@b | dark | music: hope
+milo(lively,wide): Three! Two! One! And, drink your lemonade!
+family(warm,close): What do you wish for?
+you(smile): If I say it, it won't come true.
+? Over the city it is bang after bang.
+- "That we'll be standing here again next year." => "That's allowed," says Milo. "That one you may say." [family 7, form .15]
+- "That nobody asks me about goals until tomorrow." => It holds for eleven minutes. [family 4, form .1]
+
+=== day:spring | The first warm day | star | when: senior spring
+Overnight somebody has turned the light on. The assistant coach is wearing short trousers. Nobody was prepared for that.
+@pitch you mate@a coach@b
+mate(whisper,wide): Don't look at his knees.
+coach(cold,over): I heard that.
+mate(laugh,close): They've got a face, coach! Your knees have got a face!
+? The coach blows his whistle.
+- Everybody without a jersey, on the grass, two minutes of sun. => He allows two minutes. It becomes ten. It is the best training of the year. [mates 4, form .2]
+- Two laps more, voluntarily. => He writes it down. His knees seem to be smiling. [trust 3, fitness 2]
+
+=== day:lasthome | The last lap | flag | when: senior left<=2 week>=20
+After the last home match all of you walk round the pitch once. Children sit on shoulders. Somebody is carrying a corner flag home.
+@arena you mate2@a family@b | music: hope
+mate2(warm,wide): Every year I think, look at every row. And every year I'm round far too quickly.
+family(proud,close): Row nine's crying again. They cry every year.
+? The floodlights are still on.
+- Go round a second time, by yourself. => In row nine a man stands up and takes off his cap. You take off yours, and you are not wearing one. [fans 6, form .1]
+- Fetch the ball boys and girls on to the pitch. => It becomes a match, forty against forty. It is still going on when the light goes out. [fans 5, press 2]
+
+=== day:preseason | The mountain | speed | when: senior week<=2
+The first week after the holidays is held on a mountain. That is all you need to know about it.
+@coast you trainer@a mate2@b
+trainer(calm,wide): Who's been running in the summer?
+mate2(open): I ran for the ice cream van once.
+trainer(cold,close): I can see that.
+? The path goes up. It goes only up.
+- Take the heavy rucksack. => At the top there are sandwiches in it. You are everybody's hero. [mates 5, fitness 3]
+- At your own pace. => You are up there fourth. Two of the first three are lying in the grass. [fitness 4]
+
+=== day:newseasonshirt | Smells of plastic | shirt | when: senior week<=2 season>=2
+The new shirts have arrived. The kit man opens the box the way other people open a bottle of wine.
+@kitroom you kit rookie@a
+kit(calm,wide): You're only allowed to smell them once. After that they belong to the season.
+rookie(whisper,close): He's really doing it.
+? Yours lies on top.
+- Smell it. => Plastic, and a little bit of summer. Everything is still possible in it. [form .15]
+- "How many of them will I need?" => "Depends," he says, "on how often you slide." [mates 2, xp 5]
+
+=== day:badfall | The next morning | heart | when: senior lost mark<=6.3
+The morning after. Everybody comes in, and nobody says good morning. You can hear the coffee machine thinking.
+@restaurant you mate@a mate2@b
+mate(sad,wide): My neighbour didn't say hello. He's always said hello. Even when I drove into his fence.
+mate2(tired,close): My daughter asked whether we could swap.
+you(tired): Swap what?
+mate2(sad): Dads.
+? Then somebody laughs. Nobody knows who it was.
+- Get up and shake everybody's hand. => "Good morning." Twenty-five times. By the end it nearly is one. [mates 5, form .15]
+- "Saturday." => One word. Everybody nods. It stands on the table like a bottle of water. [form .2, mates 2]
+
+=== day:goodmorning | The best coffee | star | when: senior won mark>=7.5
+The coffee tastes better today. It is the same coffee. Rosa swears that it is the same coffee.
+@restaurant you mate@a mate2@b coach@c
+mate(lively,wide): Show me again how you did it. With the sugar. The sugar is me.
+mate2(laugh): Why are you always the sugar?
+coach(calm,over): On the left there was a gap of eight metres. I'd like to talk about the gap.
+? The sugar bowl stands in the wrong place, just like yesterday.
+- Give the credit to the one who passed to you. => He was the salt. He has never been as proud to be salt. [mates 5]
+- Talk about the gap. => The coach pulls up a chair. It is a good breakfast. [trust 4, xp 10]
+
+=== day:rehab1 | Lane four | heart | when: senior hurt
+Three times a week you walk in the water. The others in the pool are over seventy, and all of them overtake you.
+@physio you physio gran@x
+gran(lively,wide): The young man's getting faster! Yesterday I had to wait for him at the turn!
+physio(smile,close): She's had two new hips. She's your new training partner.
+? The water is thirty-one degrees and smells of childhood.
+- Race her. => You lose by half a length. She demands an autograph from you, for the certificate. [fitness 3, form .15]
+- Ask her how she stayed so patient. => "I didn't," she says. "I was furious. Every day a little less." [form .2, xp 10]
+
+=== day:rehab2 | What you see from above | camera | when: senior hurt
+You have never watched your team from the stand before. From up here you can see everything. It is unbearable.
+@lounge you scout@a | music: calm
+scout(calm,wide): From up here it's an easy game, isn't it?
+you(angry): He's free! He's completely free! Why doesn't he see it?
+scout(smile,close): You never saw it either.
+? He passes you his pencil.
+- Write down everything you see. => Four pages. On page three it says something about you that you did not want to know. [xp 30]
+- Shout. => It does not help at all. You lose your voice and feel a lot better. [form .15, mates 2]
+
+=== day:rehab3 | The cast | star | when: senior hurt
+Everybody has signed the bandage. There is one empty space left. The boy from the next room has a pen.
+@hospital you ida@a doctor@b
+ida(calm,wide): I'm not writing my name. Everybody writes their name.
+you(smile): What are you writing, then?
+ida(smile,close): You'll see that when it comes off.
+? She holds her hand in front of it.
+- Do not look. => Three weeks later the doctor reads it to you: "Told you so." [form .2, fans 1]
+- Look. => It says "Don't look". [form .15, fans 1]
+
+=== day:money1 | The man with the vineyard | bag | when: senior money>=30000
+He is a friend of a friend of a team mate. He has a folder, a tan and a vineyard. The vineyard is for sale. In part.
+@lounge you mate@a agent@b
+mate(open,wide): Twelve percent! Every year! He says you can even drink it!
+agent(cold,close): Has anybody ever seen this vineyard?
+mate(worry): There's a photograph.
+? In the photograph it says "sample picture", very small.
+- "We're driving there. Now." => It is a car park. There is a vine on it, one. Your team mate takes it home. [mates 4, agent 5, xp 15]
+- Put in a little. => It was a very expensive bottle of wine. There was no bottle. [money -6000, agent -3, xp 20]
+- No. And neither will he. => You hide his cheque book for a week. He thanks you in February. [mates 5, agent 4]
+
+=== day:money2 | A round number | bag | when: senior money>=50000
+Your account shows a round number. When you were a child you wrote down once what you would buy with it. The note still exists.
+@living you family
+family(smile,wide): "One: a horse for gran. Two: a door for my room. Three: a pond with a goal in it."
+you(laugh): In it?
+family(warm,close): You'd thought it through. For the goalkeeper you'd planned a boat.
+? The list is quite reasonable, really.
+- Number two. A real door, with a lock. => Your family hangs it on the wall. It leads nowhere. It is the best door in the house. [family 7, money -400]
+- A pond with a goal in it, for the small pitch. => The town allows only the goal. It has got wet feet at least. [fans 4, money -3000]
+
+=== day:car | Very yellow | speed | when: senior money>=25000 age<=28
+Your team mate has bought a car. It is so low that he can not get out of it. It is very yellow.
+@carpark you mate@a kit@b
+mate(worry,wide): I've been sitting in here since half past eight.
+kit(calm,close): I've got a crowbar.
+mate(open): NO! No crowbar!
+? He looks up at you from below, the way a cat looks out of a box.
+- Pull. => It makes a noise. It was the trousers. [mates 5]
+- Bring him his breakfast. => He eats it in there, with dignity. By evening somebody has thought of the handle. [mates 6, form .1]
+
+=== day:dinnerdate | A table for two | heart | when: senior age>=18
+You have been standing in front of the wardrobe for an hour. You have four black pullovers. Tonight they all look different.
+@living you family milo@a
+milo(calm,wide): The black one.
+you(worry): They're all black!
+family(warm,close): Have you got a question ready? People always like it when you ask them something.
+? The taxi has arrived.
+- "What do they do when they lose?" => You talk for four hours. Nobody asked about football. You did not notice until you were home. [form .25, family 3]
+- Take the flowers from the kitchen table. => The card is still in them: "Happy birthday, gran." It is a great success. [form .2, family 3]
+
+=== day:quiz | Which year was it? | book | when: senior apps>=4
+Quiz night in the pub round the corner from the ground. The team "Offside" is one person short. The team is over seventy.
+@restaurant you scout@a gran@b fan@c | dark
+gran(calm,wide): Can you do capital cities?
+you(worry): A few.
+scout(cold,close): We don't need any football. We've got football.
+? Question nine: "Who scored the winning goal in last year's derby?" Everybody looks at you.
+- "I don't know." => It was you, or it could have been. They write down something else. It is wrong. They love you. [fans 5]
+- Write it down very small. => It is right. You win a ham. It is put to the vote who gets it. [fans 4, xp 5]
+
+=== day:storm | Power cut | clock | when: senior week>=6
+There is no light in the whole hotel. Twenty-six players sit in the hall round one single torch.
+@hotel you mate@a kit@b | dark
+kit(whisper,wide): In a hotel just like this one there once was a left back who looked for his boots at night.
+mate(worry): Why are you telling this?
+kit(whisper,face): He's still looking.
+? Something falls over in the corridor.
+- "Who's there?" => "The left back," says a voice. It is the coach. Two people have to be calmed down. [mates 6]
+- Tell the next one. => Yours is about a contract with a clause. Nobody sleeps. [mates 5, agent 2]
+
+=== day:mirror | Practising for the camera | camera | when: senior age<=22 apps>=3
+You are standing in front of the bathroom mirror. "It was a team effort," you say. You try it with another eyebrow.
+@flat you milo@a
+milo(laugh,wide): How long have you been doing that?
+you(worry): Doing what?
+milo(open,close): "We take it match by match." That's not you! You don't take your washing match by match!
+? He holds a hairbrush under your nose.
+- "Today I was bad, and the sausage was good." => Say it like that, says Milo. On Saturday you do. The country loves it. [press 5, fans 3]
+- "We take it match by match." => He falls into the bath laughing. [family 4]
+
+=== day:superstition | The left sock first | shirt | when: senior streak>=2 outfield
+Since you started scoring, nobody has been allowed to move the cone on the left of the door. Not even to clean there.
+@dressing you mate@a kit@b
+kit(calm,wide): I hoover round it. I've hoovered round odder things.
+mate(whisper,close): And if somebody moves it?
+kit(cold): Nobody moves it.
+? The new cleaner is standing in the doorway. In her hand she has the cone.
+- "It doesn't matter." => It is the hardest sentence you have ever said. On Saturday you sleep badly and play well. [form .2, xp 10]
+- Take it, very gently, and put it back. => All of them breathe out at the same time. [form .15, mates 3]
+
+=== day:drones | Science | chart | when: senior apps>=6
+The club has bought a machine that measures how you sleep. According to the machine you were awake last night, in Portugal.
+@physio you trainer@x physio@a
+trainer(calm,wide): It says you walked eleven thousand steps between two and three.
+you(tired): I was asleep!
+physio(cold,close): The dog's wearing it.
+? Offside is lying on the treatment table and is in outstanding condition.
+- Let him keep it. => The dog leads the table for sleep and running until spring. [mates 4, fitness 1]
+- Put it back on. => The machine says that you need rest. You have needed a machine for that. [fitness 3]
+
+=== day:mural | On the wall of the bakery | star | when: senior fans>=60
+Overnight somebody has painted you on the wall of the bakery. Eight metres high. The nose is not quite right.
+@mural
+* They have worked on it for three nights, with ladders and torches.
+@street you fan2@a
+fan2(proud,wide): My son did the hair. He's afraid of heights. He did it from below, with a broom.
+you(warm): It's the best hair I've ever had.
+? The paint is still wet. There is a brush in the bucket.
+- Sign it, right at the bottom, small. => At the bottom it says your name, and next to it theirs. All eleven. [fans 7, form .1]
+- "Could you paint in the others as well?" => By summer the whole team is up there, and the baker, too. [fans 5, mates 5]
+
+=== day:oldstar | The man in the picture | cup | when: senior apps>=10
+In the corridor there is a picture of a man with a moustache and a cup. He is standing next to it. He still has the moustache.
+@museum you scout@a
+scout(calm,wide): I come here once a month. I look whether they've still got me.
+you(warm): They'll always have you.
+scout(shrug,face): They moved me once. For a drinks machine.
+? On the wall there is a lighter patch, with a nail in it.
+- "What was the best thing about it?" => "The bus afterwards," he says at once. It is always the bus. [xp 20, form .1]
+- Carry the picture back to where it was. => The drinks machine stands outside now. In the rain. It serves it right. [fans 4, trust 1]
+
+=== day:sculpture | A gift from the town | cup | when: senior fans>=62 apps>=10
+The town has given you a statue. It is made of recycled cutlery. It has got your shoulders, and somebody else's face.
+@square you owner@a family@b
+owner(proud,wide): Four thousand spoons!
+family(whisper,close): Who is that supposed to be?
+you(smile): Me, I think.
+? The artist has tears in his eyes. He is waiting.
+- "The knees are perfect." => They are. He hugs you, and then he hugs the knees. [fans 4, press 2]
+- Ask why spoons. => "Because everybody needs one, every day," he says. You look at it differently after that. [press 4, xp 10]
+
+=== day:tvads | Yoghurt | star | when: senior fans>=52 money>=10000
+You are supposed to bite into a peach, smile and say: "Now that's what I call a second half." It is take forty-one.
+@shoot you agent@a media@b
+media(tired,wide): Maybe a little less as if somebody had died.
+you(tired): I've eaten forty peaches.
+agent(calm,close): Forty-one is paid for as well.
+? The peach has a small camera of its own.
+- Bite. Smile. Mean it. => It is the forty-second. They take the third one. [money 5000, fitness -1]
+- "Now that's what I call a peach." => The director weeps with joy. That is the slogan now. [money 5000, fans 3, press 2]
+
+=== day:parking | Space number one | speed | when: senior apps>=8
+The best parking space has belonged to the old captain for twelve years. Today a van is standing on it. From it steps the chairman's nephew.
+@carpark you mate2@a kit@b
+kit(whisper,wide): I don't want to miss this. Hold my basket.
+mate2(cold): That's skipper's space.
+? The nephew is wearing sunglasses. It is raining.
+- Explain it to him kindly. => He did not know. He parks elsewhere, and in the evening he brings the old captain a cake. [mates 4, trust 1]
+- Everybody parks round him. => He gets home at eleven at night, by bus. The chairman laughs louder than anybody. [mates 6, trust -1]
+
+=== day:librarian | Overdue | book | when: senior season>=2
+The library has written to you. You borrowed a book when you were nine. "How to Become a Goalkeeper". The fine is considerable.
+@classroom you gran@x
+gran(cold,wide): Four thousand and eleven days.
+you(worry): I wanted to know how they think.
+gran(smile,close): And? Did it help?
+? The book still has a stain of jam on page twelve.
+- Pay the fine and buy them the whole shelf new. => There is a shelf with your name on it. The first book on it has a jam stain. [fans 4, money -1500]
+- Read to the children on Saturday morning. => You read "How to Become a Goalkeeper". Half of them do. [fans 5, press 2]
+
+=== day:halfmoon | Everybody wants tickets | flag | when: senior derby_next
+Before a big match everybody is your cousin. You have four tickets and nineteen cousins.
+@kitchen you family milo@a
+family(tired,wide): The dentist rang. He says he's always been good to you.
+milo(laugh): I've had two offers for my sofa.
+family(open,close): And a man who says that he's your PE teacher. You never had a PE teacher!
+? The telephone rings again.
+- Raffle them at the small pitch. => A girl wins who has never been in a stadium. She brings her whole family: three people. [fans 5, family 2]
+- The four who came when nobody else did. => They always sit in the same place. They always will. [family 7]
+
+=== day:cards | Cards from a rival | shirt | when: senior apps>=6 mark>=7
+A parcel. In it is the shirt of the defender you drove mad on Saturday. And a card.
+@dressing you mate@a
+mate(calm,wide): Read it out.
+* "Never want to see you again. Good luck for the season. PS: how did you do that, the thing with the heel?"
+mate(laugh,close): He's asking! He's really asking!
+? There is a stamp enclosed.
+- Explain it to him. With a drawing. => On the way home it occurs to you that you will play them again. [press 3, form .1, xp 10]
+- "Practise." => He writes back: "I hate you." There is a smiling face next to it. You write to each other for years. [form .15, mates 2]
+
+=== day:garden | What grows | flower | when: senior age>=28
+You have planted something. You did not tell the team. Then you told one of them. So everybody knows.
+@garden you mate2@a rookie@b
+mate2(calm,wide): So. Those are carrots.
+rookie(open): Can you see how they feel?
+mate2(cold,close): They're carrots.
+? Something has eaten the third row.
+- Everybody digs. => There are eleven carrots. The cook makes them into a dish that has your name. [mates 5]
+- "Look, that one's got my legs." => It is true. It hangs in the dressing room for a week. [mates 5, form .1]
+
+=== day:thirty | A round one | clock | when: senior age>=30 age<=31
+Thirty candles. The physio has brought a fire extinguisher. It has a bow on it.
+@lounge you physio@a mate@b coach@c | music: hope
+physio(smile,wide): From today on you warm up before you sneeze.
+mate(laugh): He said "in my day" yesterday! I heard it!
+coach(calm,close): At thirty I only started to understand it. By thirty-four I could do it. By then my knee was gone.
+? Everybody is waiting for you to blow.
+- In one go. => All thirty. The new boy looks at you as if you had scored from the halfway line. [mates 4, form .1]
+- "What does one understand at thirty?" => The coach thinks. "When not to run," he says. [xp 25, trust 1]
+
+=== day:veteranbus | The seat at the front | clock | when: senior age>=33
+At some point in your career you move from the back of the bus to the front. Nobody decides it. One day your bag is simply there.
+@bus you kit@a coach@b | dark
+kit(warm,wide): It's quiet here. You can hear the engine.
+coach(calm): And nobody throws bananas.
+you(smile): I miss the bananas a bit.
+? Behind you they are singing. They have the wrong text.
+- Turn round and sing the right one. => For one verse it is completely quiet. Then the whole bus sings it the way it is meant to go. [mates 6]
+- Lean back and listen. => They have made up a new verse. You are in it. [mates 3, form .15]
+
+=== day:number | What the number means | shirt | when: senior apps>=2
+In the club shop a father and his daughter are standing in front of the shirts. She wants yours. He would like to know why.
+@museum you fan@a ida@b
+fan(calm,wide): That one's cheaper. And he's scored more.
+ida(fold,close): That one always looks round for the others when he cheers.
+? They have not seen you yet.
+- Buy it for her, secretly, at the till. => At the bottom of the bag is a note: "Thank you for looking so closely." [fans 4, form .15, money -80]
+- "Good choice." => The father turns round. The daughter does not. "I know," she says. [fans 4, form .1]
+
+=== day:silence | One minute | flag | when: senior week>=7
+The groundsman of thirty years has died. Today forty thousand people are quiet for him. He would have found it far too much fuss.
+@arena you kit@a coach@b | music: calm
+kit(sad,wide): He'd say, "Get off my grass."
+* One minute can be very long. You can hear the flags.
+coach(calm,close): He told me once that the grass is a little higher in the left corner. For the wingers. Nobody ever noticed.
+? After the match everybody goes in.
+- Stay and put the divots back in. => First it is you, then two, then the whole team, on their knees, until it is dark. [mates 6, fans 4]
+- Take the boots off and walk to the left corner. => It is higher there. Just a bit. [form .2]
+
+=== day:returnhome | The bus stop | house | when: senior season>=2
+You have an hour to spare in the town where you grew up. The bus stop has been painted. Somebody has scratched your name into it, years ago. It was you.
+@street you milo@a | music: calm
+milo(calm,wide): You did that with my key. It never fitted properly again.
+you(laugh): Nine years you've been telling me that!
+milo(warm,close): Nine years I've been going in through the window.
+? You have a pocket knife.
+- Scratch his name next to it. => Now there are two of them there. The bus comes. Neither of you gets on. [family 7]
+- Buy him a new lock. => He keeps the old one on. "It's broken in," he says. [family 5, money -60]
+
+=== day:translator | A question from Japan | globe | when: senior fans>=50 apps>=6
+A television crew has come nine thousand kilometres. They have only one question. It is about the way you tie your laces.
+@press you media@a
+media(calm,wide): They've seen that you tie them twice, and only on the left. There is a theory about it. It is very long.
+you(open): There's a theory?
+media(smile,close): There's a book.
+? Twelve people bow and hold up their microphones.
+- Show it, very slowly. => It is shown at dinner time. In four cities children go to school with two knots. [fans 6, press 3]
+- "My gran ties hers like that." => Two weeks later the crew is standing in her kitchen. She gives an interview of three hours. [family 5, press 4]
+
+=== day:weather | Fog | clock | when: senior week>=5
+You can see as far as your own feet. Somewhere in the fog the assistant coach is calling. From several directions.
+@pitch you coach@a mate@b
+coach(angry,wide): LEFT! NO, YOUR OTHER LEFT!
+mate(whisper,over): I've been marking a goalpost for ten minutes.
+? The ball rolls out of the white and lies down in front of your feet.
+- Shoot at where the goal ought to be. => You hear a clang and somebody saying "Ow". It counts. [form .15, mates 3]
+- Hold on to it, and wait. => One by one they come out of the fog towards the ball, like moths. [mates 3, xp 5]
+
+=== day:kitman60 | Forty-two years | shirt | when: senior apps>=12
+Today the kit man has been here for forty-two years. He told nobody. But there is a small tick on the calendar next to the washing machine.
+@kitroom you kit mate@a skip@b | music: hope
+kit(worry,wide): What are you all doing here? It's Tuesday.
+skip(warm): Sit down. For once you sit, and we fold.
+kit(scold,close): Not like that! You'll never get the crease out! Give it here!
+? He has lasted for eleven seconds.
+- Give him a shirt with number forty-two. => He folds it. Perfectly. Then he unfolds it again and puts it on. [mates 7]
+- Let him carry the ball out on Saturday. => Forty thousand stand up. He looks round to see who has come in. [fans 5, mates 5]
+
+=== day:lookalike | Your double | star | when: senior fans>=58
+There is somebody in this town who looks exactly like you. He opens supermarkets with it. Today you happen to be at the same one.
+@square you mate@a fan2@b
+fan2(point,wide): He's much better! He's got the walk!
+mate(laugh): He HAS got the walk.
+you(cold): That is not my walk.
+? He is standing at the cheese counter and is signing a melon.
+- Ask him for an autograph. => He turns pale. Then you both sign the melon. Nobody ever finds out which one was which. [fans 5, form .1]
+- Give him Tuesday. => On Tuesday he goes to training for you. It takes the coach nine minutes to notice. [mates 6, trust -1]

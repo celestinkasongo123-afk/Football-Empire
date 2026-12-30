@@ -1,0 +1,244 @@
+# Manager Career. The one in the suit is you. by: board, fans, rep.
+
+=== manager:first | Your name on the door | star | when: week<=2 here==0
+The name of the one before you is still on the door, under yours. If the light is right, you can read both.
+@office you coach@b | music: hope
+coach(calm,wide): I'm your assistant. I've had nine managers. The coffee machine's mine.
+you(smile): What did the other nine do wrong?
+coach(shrug,close): Nothing. They lost.
+? He hands you a key. It fits everything except the drinks cupboard.
+- "What does this team need?" => He looks at you for a long time. "You're the first who's asked." He talks for an hour. [board 1, rep .3]
+- "At nine tomorrow. On the pitch." => At ten to nine all of them are standing there. They want to see who you are. [board 1, fans 1]
+- "And the drinks cupboard?" => "After the first win," he says. "House rule." [fans 1]
+
+=== manager:firstwin | The drinks cupboard | trophy | when: won week<=8 here==0
+Behind the first door there is a second one, and behind it there is a bottle with nine signatures on it.
+@office you coach@b kit@c | dark | music: triumph
+kit(warm,wide): Every new one signs. Then we drink one each. Then it's put away again.
+coach(calm,close): Number four signed twice. He was a cheerful man.
+? The pen hardly writes any more.
+- Sign. => You are number ten. The bottle is still half full. You like that. [board 1, rep .3]
+- "After the twentieth win." => They look at each other. "He's going to stay," says the kit man. [fans 1, board 2]
+
+=== manager:drop | You are not playing | people | when: week>=5
+He has played every match for four years. On Saturday he will not. He is knocking at the door, and he already knows.
+@office you mate2@b | music: calm
+mate2(cold,wide): Say it.
+you(calm): You're not playing on Saturday.
+mate2(sad,face): My son's coming on Saturday. He's seven. It's his birthday.
+? The rain is knocking at the window.
+- "Then I'll explain it to him myself." => On Saturday you kneel down in front of a seven-year-old. It is the hardest talk of the season. He nods. [fans 2, rep .5]
+- "You're on the bench. And you'll come on." => He comes on, for the last twenty minutes. You would have done that anyway. [fans 1, board 1]
+- "I'm sorry. It stays as it is." => He shakes your hand. He is the first at training on Monday. [board 2]
+
+=== manager:notes | The lost notebook | book | when: week>=7
+Your notebook has disappeared. In it there is everything that you think about everybody.
+@video you coach@b mate@c | music: tension
+coach(whisper,wide): Everything?
+you(worry): Everything.
+mate(calm,close): By the way, "runs like a wardrobe". Is that about me?
+? He is holding it in his hand.
+- "Yes. But read on." => "A wardrobe that nobody gets past." He asks whether he may have the page. [fans 1, rep .3]
+- "That was about the goalkeeper." => It is the last thing that you ever write down by hand. [board 1]
+
+=== manager:oldplayer | He wants to stay | clock | when: week>=10
+He is thirty-seven. He does not need a contract, he says. He only needs a reason to get up at seven.
+@lounge you skip@a | music: calm
+skip(calm,wide): I'll carry the balls. I'll drive the bus. I can't drive a bus. I'd learn.
+skip(sad,face): I just don't want it to be quiet.
+? Outside the young ones are training. He is counting the mistakes under his breath.
+- "Take the under-tens. Tomorrow." => After a week the under-tens stand like a wall. He shouts less than he used to. [fans 2, rep .5]
+- "Sit next to me on the bench." => He sees things that you do not see. You see that he sees them. [board 1, rep .4]
+
+=== manager:transfer | Midnight | transfer | when: week>=2 week<=6
+Eleven minutes to go. On one line there is a club, on the other line there is a fax machine. Somebody still has a fax machine.
+@board you boss@a agent@b | dark | music: tension
+boss(tired,wide): They want another two hundred thousand. For the parking space.
+agent(phone): My client insists on the parking space.
+boss(whisper,close): We've only got nineteen. The nineteenth one's yours.
+? Nine minutes.
+- "He can have mine." => From tomorrow you come by bike. The supporters love it. The signature is dry two minutes before twelve. [fans 3, board 1]
+- "Then not." => It is quiet on the line. "All right," says the voice at last. "Without a parking space." [board 3]
+
+=== manager:rain | Football weather | clock | when: week>=6
+The pitch is a lake. The referee wants to know whether you want to play. A duck wants to know that as well.
+@arena you coach@a kit@b
+kit(calm,wide): I played on worse. In eighty-four a boat came past.
+coach(calm,close): The others have got four who play short passes. In this they'll drown.
+? The duck is not moving out of the way.
+- "We're playing." => It becomes a match of which people will say "I was there". Nobody was dry. [fans 3]
+- "Not with their legs." => The players had been hoping for that sentence. The duck has the whole pitch to itself. [board 1, rep .3]
+
+=== manager:youth | The boy with the plaster | seed | when: week>=4
+He is sixteen, he has a plaster on his chin and has played an international dizzy with a single turn, in training.
+@pitch you coach@a rookie@b | music: hope
+coach(whisper,wide): Look away. If the others notice that we're looking, he'll be gone tomorrow.
+rookie(worry,close): Did I do something wrong, sir?
+? The international is still sitting in the grass.
+- "How did you do that?" => He shows you. Slowly. You still do not understand it. [rep .4, fans 1]
+- "Tomorrow at nine. With the grown-ups." => He has to ring his mother. He gives you the telephone. She wants to know whether there will be lunch. [fans 2, board 1]
+
+=== manager:streak | Do not change anything | star | when: win_run>=4
+You have been wearing the same tie for five matches. Your family has asked you to sleep in another room. Not you. The tie.
+@living you family@b
+family(cold,wide): It's standing up by itself.
+you(calm): Until we lose.
+family(laugh,close): I love you. But I want you to lose.
+? In the corner hangs the tie.
+- Wear it. => Six. The sponsor asks what it costs. [fans 2, rep .3]
+- Wash it. => You win all the same. You feel almost cheated. [board 1]
+
+=== manager:slump | The light in the office | warning | when: lose_run>=3 | weight: 4
+You have been looking at the same corner kick for two hours. It keeps going in.
+@office you coach@b | dark | music: calm
+coach(calm,wide): I'm turning that off now.
+you(tired): One more time.
+coach(warm,close): You've got it by heart. It's not in there. It's outside. They need you to come in tomorrow and be somebody who's slept.
+? The picture is still. The ball hangs in the air.
+- Go home. => On the next morning you bring rolls for everybody. Nobody mentions the corner. [board 1, fans 1]
+- "Then we'll train that until it's boring." => Forty corners a day. On Saturday one comes in, and a head clears it. The bench dances. [board 2]
+
+=== manager:board1 | On the top floor | building | when: confidence<=42 | weight: 5
+The chairman has asked you to come up. There is cake. That is a bad sign.
+@board you owner@a boss@b | music: tension
+owner(worry,wide): We're all behind you.
+you(cold): That's what people say when they are.
+boss(calm,close): Give us something that I can tell the others. One sentence.
+? The cake has a small football on it. It is made of marzipan.
+- "In four matches you won't ask any more." => The chairman puts down his fork. He believes you. He would like to. [board 5, rep .2]
+- "I need patience, not cake." => For a moment nobody says anything. "Fair enough," says the sporting director. She takes the cake away with her. [board 3, fans 2]
+- "The team's behind me. Ask them." => He does. He comes back different. [board 4]
+
+=== manager:board2 | Marzipan | building | when: confidence>=72
+There is cake again. This time it has your face on it. The nose is made of an almond.
+@board you owner@a | music: hope
+owner(warm,wide): My wife made it. She says she's never seen me sleep as well as this.
+owner(whisper,close): Don't tell the others. But I sang in the car this morning.
+? He is waiting for you to cut it.
+- Start with the almond. => He cheers as if you had won something. [board 2]
+- "Could we talk about the youth pitch?" => He sighs, laughs and gets out his cheque book. [board 1, rep .4, fans 1]
+
+=== manager:derby | The street is painted | flag | when: derby_next
+At night somebody has painted the kerbstones in your colours, all the way from your house to the ground. Two miles.
+@street you kit@a fan@b | dark | music: tension
+fan(proud,wide): We ran out of paint at the chemist's. So the last hundred metres you've got to manage by yourself.
+kit(calm,close): I'm not involved. That on my trousers is something else.
+? The sun is not up yet.
+- Walk it. The whole way. => After one mile there are four people walking behind you. At the ground there are four hundred. [fans 5]
+- "Give me the brush." => The last hundred metres are a bit crooked. Everybody knows who did them. [fans 5, rep .2]
+
+=== manager:press1 | The same question | mic | when: week>=8
+She has asked the question four times already, each time in different words. You have to admit that she is good.
+@press you media@a
+media(whisper,wide): She'll come again. In a minute. With "in other words".
+@tunnel you press@a
+press(smile,over): In other words: do you still sleep at night?
+? The others have stopped writing.
+- "From eleven to six. Between them I dream of you." => It is the best press conference for years. She has to laugh herself. [fans 2, rep .5]
+- "Better than my players. They have to run." => The coach of the others uses the sentence a week later. [rep .4]
+- "Next question." => There is no next question. [board 1]
+
+=== manager:captain | Who wears it? | shield | when: week<=4
+On your desk there is an armband. Three people have already happened to pass by and look at it.
+@dressing you coach@a mate@b mate2@c
+mate(calm,wide): I don't need it. I'm only saying that it'd fit me.
+mate2(cold): I'm only sitting here.
+coach(whisper,close): The one who hasn't come is the right one.
+? The one who has not come is at the back, picking up the bibs.
+- Hang it round the arm of the one with the bibs. => "Me?" he asks. Everybody else had known. [board 1, rep .4]
+- Let them vote. => Twenty-five slips of paper. Twenty-three have the same name on them. One says "Rosa". [fans 1, board 1]
+
+=== manager:rosa | A day without Rosa | heart | when: week>=9
+The cook is ill. The assistant coach has said that he can cook. The assistant coach can not cook.
+@restaurant you coach@a mate@b
+mate(worry,wide): Is it supposed to move?
+coach(proud,close): That's pasta! With things!
+? Twenty-five professionals are looking at you.
+- Eat it. As the first one. => A leader has to go first. You are in bed for two days. They would run through fire for you. [fans 1, rep .5]
+- Ring the pizzeria. All of them. => The fitness coach does not look for one evening. [board -1, fans 2]
+
+=== manager:keeperdoubt | A goalkeeper's question | shield | when: lost week>=5
+He let one through his hands. He has not taken his gloves off since then. It is Tuesday.
+@physio you mate2@a physio@b | music: calm
+mate2(sad,wide): I hear it at night. It goes "plop".
+physio(calm,close): His hands are fine. It's not in the hands.
+? He is waiting for you to name the other one.
+- "You're playing on Saturday." => He looks at his gloves. Then he takes them off, for the first time. [rep .5, board 1]
+- "Take a week's rest. Then you'll play." => He sleeps for two days. In the week after that he holds everything. [board 1]
+
+=== manager:winter | Mid-season | clock | when: winter
+In winter all the plans that you made in summer are lying on the table. Most of them are quite funny.
+@office you coach@b | dark
+coach(laugh,wide): "The left side will be our strength." Who wrote that?
+you(tired): You did.
+coach(calm,close): In summer I was still young.
+? You have a clean sheet of paper.
+- Write down only what worked. => It is one page. It is a good page. [board 1, rep .2]
+- "One sentence for spring." => "Run back." He hangs it over the door. [board 2]
+
+=== manager:agentcall | Eleven missed calls | bag | when: week>=6
+A certain Sterling Voss would like to talk to you. He represents one of your players. He has just found that out himself.
+@restaurant you voss@a | music: tension
+voss(smile,wide): He's unhappy. He only doesn't know it yet.
+you(cold): He was singing in the shower this morning.
+voss(back,close): A cry for help.
+? He has ordered for you.
+- "Get up, please. I've got training." => You pay for your own water. By evening your player knows that you did. [board 1, fans 2]
+- "What does he want?" => "More," says Mister Voss. He says it as if it were a place. [board -1, rep .3]
+
+=== manager:family | Sunday | heart | when: week>=7
+It is the first Sunday for eleven weeks. You are sitting at the table. You have lined up the potatoes as a back four.
+@living you family@b gran@a
+gran(calm,wide): Your left potato's standing too high.
+family(tired,close): Mum. Please. We had said: one Sunday.
+? The gravy is coming down the wing.
+- Eat the back four. => "Thank you," says your family. It tastes of a day off. [rep .2]
+- "She's right about the left one." => On Saturday the left one stands lower. You win. She demands a percentage. [fans 1, board 1]
+
+=== manager:sacked_friend | The other bench | people | when: week>=10
+The one who sat on the other bench on Saturday was sacked this morning. Yesterday you had drunk a beer together.
+@hotel you scout@a | dark | music: calm
+scout(calm,wide): Fourteen times they've thrown me out. The first time I took the plants with me. After that I didn't buy any more plants.
+you(worry): When does one know?
+scout(shrug,close): When the caretaker says hello particularly nicely.
+? The telephone is lying next to you.
+- Ring him. => He picks up at once. He is planting tomatoes. He sounds good. [rep .5]
+- Buy a plant. For the office. => It is a very large one. The caretaker has to help you. He only says a normal hello. [board 1, fans 1]
+
+=== manager:title | Two matches to go | trophy | when: rank<=2 left<=3 | weight: 5
+Everybody is talking softly. The engraver has rung. He only wanted to ask how one writes your name.
+@office you coach@b kit@c | music: tension
+kit(whisper,wide): I told him that he's got the wrong number.
+coach(calm,close): What are you going to say to them?
+? On the board is still written: "The left side will be our strength."
+- "Nothing. They know it all." => On Saturday you stand in the dressing room and say nothing. It is the best speech of your life. [board 1, fans 1]
+- "I'll tell them about the duck." => Nobody expects the duck. They go out laughing. [fans 2, board 1]
+
+=== manager:bottom | The last page of the table | warning | when: rank>=16 week>=12 | weight: 5
+On the way to work you drive past the ground of a club that used to be big. There are sheep on it now.
+@carpark you coach@a boss@b | music: tension
+boss(worry,wide): I'm supposed to ask you whether there's a plan B.
+coach(calm): There isn't even a plan A any more.
+you(calm,close): There is. Eleven people who are more afraid of the sheep than of the other team.
+? Your team is getting off the bus.
+- Drive all of them past the sheep. => Nobody speaks on the way back. The training is the best for months. [board 2]
+- Tell nobody about it. => You dream of sheep. They are playing four-four-two, and they are good. [rep .2]
+
+=== manager:offer | Somebody else's chair | transfer | when: rep>=60 week>=10
+A bigger club has sent a car. The chauffeur opens the door for you. In it there is a telephone, and it is ringing.
+@night you boss@a | dark | music: tension
+boss(calm,wide): I saw the car. I'm not going to say anything.
+boss(sad,close): I'll only say that Rosa's making pancakes tomorrow.
+? Down there glows the city. One of the lights is the ground.
+- Send the car back. Empty. => On the next morning there is a pancake on your desk, with your name in jam. [fans 4, board 4]
+- "I'll only listen." => You listen. They know everything about you, apart from what you like. [rep 1, board -3]
+
+=== manager:years | Two thousand cups of coffee | clock | when: here>=2
+The assistant coach has worked it out. Since you came you have drunk two thousand cups of coffee together, and you have never once agreed about a throw-in.
+@office you coach@b | music: hope
+coach(proud,wide): Two thousand. The nine others together only managed eight hundred.
+you(warm): You counted?
+coach(shrug,face): I've got to do something when you're talking.
+? He holds up two cups.
+- "To the next two thousand." => They are chipped, and they clink out of tune. [board 1, fans 1]
+- "And who was right about the throw-ins?" => It takes until noon. It is still not settled. [rep .3]

@@ -12,8 +12,10 @@ extends RefCounted
 const Tour = preload("res://career/tournaments.gd")
 const Prizes = preload("res://career/prizes.gd")
 const Rivals = preload("res://career/rivals.gd")
+const Scenes = preload("res://career/scenes.gd")
 const MOST := 2		# great storylines at the same time, and one small one beside them
-const PAGES := 70	# of the book
+const LONG := 2		# storylines about people, which take their time, run beside those of football
+const PAGES := 110	# of the book
 const WAITING := 3	# scenes that wait to be seen
 const CONTINENT := ["Champions League","Copa Libertadores","CAF Champions League","AFC Champions League"]
 const LISTS := {"arc":"arcs","feat":"feats"}
@@ -27,7 +29,7 @@ static var plans := {}	# key such as "prodigy 0" to its chapter
 static func _load() -> void:
 	if not arcs.is_empty(): return
 	var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/sagas.json"))
-	arcs = file.arcs
+	arcs = file.arcs+Scenes.load_into(plans)
 	feats = file.feats
 	for arc in arcs:
 		for i in arc.steps.size(): plans["%s %d"%[arc.id,i]] = arc.steps[i].merged({"arc":arc.id,"name":arc.name,"icon":arc.icon})
@@ -96,6 +98,7 @@ static func signs(c, arc := {}) -> Dictionary:
 		"fairy_on":s.arcs.any(func(a): return a.id == "fairy"),"goal_now":0,"start_now":0,"hero_now":0,"clean_now":0,"back_now":0,"former_now":0,"derby_now":0,"gift_now":0,"count":0,
 		"lucky":hash([p.name,c.club,c.season,c.week])%6 == 0,"derby_next":false,"team_low":false,"abroad":false,
 		"academy_apps":0,"academy_shine":false,"academy_ready":false,"merit":0}
+	out.merge(Scenes.signs(c,s,out),true)
 	out.arc_title = out.champion and s.arcs.any(func(a): return a.id in ["fairy","race"])
 	if size > 1 and not academy and place > 0:
 		var ahead: int = table[0].pts-table[place-1].pts
@@ -130,6 +133,7 @@ static func signs(c, arc := {}) -> Dictionary:
 	var fresh: bool = f.get("at",[]) != arc.get("f_at",[]) and gone > 0
 	out.merge({"played":fresh and f.get("minutes",0) > 0,"derby_over":fresh and f.get("opponent","") == x.get("o","?"),"pick":int(x.get("pick",-1)),"climbed":int(x.get("place0",place))-place,
 		"gained":(clean if gk else points)-int(x.get("gained0",0)),"target":int(x.get("target",99))})
+	out.merge(Scenes.since(c,x,out,arc.id),true)
 	out.hurt_total = maxi(out.hurt_total,int(x.get("hurt_total",0)))
 	out.healed = out.hurt_total-int(p.get("hurt",{}).get("left",0))
 	out.hurt_half = out.healed*2 >= out.hurt_total
@@ -177,7 +181,7 @@ static func facts(c, now: Dictionary, arc := {}) -> Dictionary:
 	var p: Dictionary = c.squad()[9]
 	var f: Dictionary = of(c).get("f",{})
 	var story: Dictionary = c.Story.of(c)
-	var x := {"p":p.name,"who":p.id,"c":c.club,"o":c.opponent() if not c.Contract.unattached(c) else "","a":int(p.age),"shirt":int(p.get("shirt",p.number)),"land":p.nation,"left":now.left,"years":now.years,"r":"%.1f"%now.avg,
+	var x := {"p":p.name,"who":p.id,"c":c.club,"o":c.opponent() if not c.Contract.unattached(c) and c.week <= c.rounds() else "","a":int(p.age),"shirt":int(p.get("shirt",p.number)),"land":p.nation,"left":now.left,"years":now.years,"r":"%.1f"%now.avg,
 		"m":int(now.streak),"d":p.get("hurt",{}).get("name",""),"fee":"","x":"","xc":"","n":"","count":int(now.count),"t":"","v":c.season*2+int(c.week > c.rounds()/2)}
 	x.merge(arc.get("x",{}),true)
 	x.p = p.name
@@ -195,7 +199,7 @@ static func fill(c, words: String, x: Dictionary) -> String:
 
 ## Stories that come back every year have their words in several versions.
 static func _words(c, plan: Dictionary, x: Dictionary) -> String:
-	return fill(c,plan.text if plan.text is String else plan.text[int(x.get("v",0))%plan.text.size()],x)
+	return _quotes(fill(c,plan.text if plan.text is String else plan.text[int(x.get("v",0))%plan.text.size()],x))
 
 # ---- after a match ----
 
@@ -218,6 +222,7 @@ static func after(c, f: Dictionary) -> void:
 		s.starts = s.starts+1 if f.minutes >= 60 else 0
 	s.f = {"goals":int(f.get("goals",0)),"assists":int(f.get("assists",0)),"rating":float(f.get("rating",0.0)),"minutes":int(f.get("minutes",0)),"gf":int(f.gf),"ga":int(f.ga),"opponent":f.get("opponent",""),"red":f.get("red",false),"missed":f.get("missed",false),
 		"derby":f.get("derby",false),"derby_name":f.get("derby_name",""),"final":f.get("final",false),"won":f.get("won_cup",false),"clean":f.get("clean",false),"cup":f.get("cup_name",""),"at":[c.season,c.week,f.get("cup",false)]}
+	Scenes.after(c,s,f)
 	if not there: return
 	var now := signs(c)
 	for feat in feats: if feat.on == "match": _feat(c,s,feat,now,{"o":f.get("opponent",""),"d":str(f.get("derby_name","the derby")),"t":f.get("cup_name","")})
@@ -240,6 +245,7 @@ static func record(c, x: Dictionary) -> void:
 static func season_over(c) -> void:
 	if not active(c): return
 	var duel: Array = c.Story.duel(c)
+	Scenes.remember(c,of(c))
 	of(c).final = {"place":c.standings().find_custom(func(r): return r.name == c.club)+1,"boot_gap":int(c.season_goals)-int(_scorer(c).get("goals",0)),"duel_gap":int(duel[0]-duel[1]) if duel.size() == 2 else 0}
 
 # ---- a new round ----
@@ -254,10 +260,14 @@ static func dawn(c) -> void:
 		s.hope = 1+range(c.CLUBS.size()).filter(func(i): return i != c.club_id and c._strength(i) > own).size()
 		s.hope_of = [c.season,c.club]
 	if not preload("res://career/academy.gd").active(c) and not c.Contract.unattached(c): s.league = c.competition_key
+	if s.has("recap"):
+		s.queue.append(s.recap.merged({"at":[c.season,c.week],"size":2}))
+		s.erase("recap")
 	trophies(c)
 	prizes(c)
 	var now := signs(c)
 	for feat in feats: if feat.on == "round": _feat(c,s,feat,now)
+	if level == 0: Scenes.dawn(c,s,now)
 	_go_on(c,s,false)
 	_begin(c,s)
 
@@ -328,17 +338,31 @@ static func _feat(c, s: Dictionary, feat: Dictionary, now: Dictionary, more := {
 		if life.offers.size() < 3: c.Life._knock(c,life)
 
 static func _begin(c, s: Dictionary) -> void:
+	# Three rows of storylines run beside each other: great ones, those about people, and a small one.
 	var small: int = s.arcs.filter(func(a): return _arc(a.id).get("side",false)).size()
-	if small > 0 and s.arcs.size()-small >= MOST: return
+	var slow: int = s.arcs.filter(func(a): return _arc(a.id).get("slow",false)).size()
+	var great: int = s.arcs.size()-small-slow
+	if Scenes.waiting(s) >= 2: return
+	if small > 0 and slow >= LONG and great >= MOST: return
 	var now := signs(c)
 	var stamp: int = (c.season-1)*100+c.week
-	for arc in arcs:
-		if s.arcs.any(func(a): return a.id == arc.id) or stamp < int(s.rest.get(arc.id,0)) or not holds(arc.start,now): continue
-		if small > 0 if arc.get("side",false) else s.arcs.size()-small >= MOST: continue
+	var dice := Tour._dice(c,["begin",c.season,c.week,c.squad()[9].name])
+	# What grows out of matches begins at once. The others wait for a quiet week.
+	var order := arcs.map(func(arc): return [pow(dice.randf(),1.0/float(arc.get("weight",400.0 if not arc.get("side",false) else 30.0))),arc])
+	order.sort_custom(func(a,b): return a[0] > b[0])
+	for pair in order:
+		var arc: Dictionary = pair[1]
+		if s.arcs.any(func(a): return a.id == arc.id) or stamp < int(s.rest.get(arc.id,0)): continue
+		if small > 0 if arc.get("side",false) else slow >= LONG if arc.get("slow",false) else great >= MOST: continue
+		# Two storylines about people do not begin in the same weeks.
+		if arc.get("slow",false) and stamp-int(s.get("slow_at",-99)) < 8: continue
+		if not holds(arc.start,now): continue
 		# The small ones keep a distance, apart from those that belong to a certain day.
 		if arc.get("side",false) and arc.id not in ["derby","abroad","roof"] and stamp-int(s.get("aside",-99)) < 7: continue
 		if arc.get("side",false): s.aside = stamp
-		var run := {"id":arc.id,"step":0,"at":[c.season,c.week],"f_at":s.get("f",{}).get("at",[]),"best":int({"drought":now.dry,"cold":now.cold,"wall":now.clean_run}.get(arc.id,now.streak)),"x":{"club":c.club,"hurt_total":now.hurt_total}}
+		if arc.get("slow",false): s.slow_at = stamp
+		for flag in _flags(arc): s.get_or_add("flags",{}).erase(flag)
+		var run := {"id":arc.id,"step":0,"at":[c.season,c.week],"f_at":s.get("f",{}).get("at",[]),"best":int({"drought":now.dry,"cold":now.cold,"wall":now.clean_run}.get(arc.id,now.streak)),"x":{"club":c.club,"hurt_total":now.hurt_total}.merged(Scenes.start(c))}
 		match arc.id:
 			"boot":
 				var other := _scorer(c)
@@ -386,7 +410,11 @@ static func _go_on(c, s: Dictionary, tonight: bool) -> void:
 			over = true
 			break
 		if over or tonight: continue
+		# A chapter that hangs on another answer than the one given is left out.
 		var next: int = run.step+1
+		while next < arc.steps.size() and "is_" in arc.steps[next].get("when","") and not holds(arc.steps[next].when,now): next += 1
+		# Whoever has not seen the last chapters yet does not get another one on top.
+		if arc.get("slow",false) and Scenes.waiting(s) >= 2 and level < 2: continue
 		if next < arc.steps.size() and _rounds(c,run.at) > 0 and holds(arc.steps[next].get("when",""),now):
 			run.step = next
 			_chapter(c,s,run,arc.steps[next],"%s %d"%[run.id,next])
@@ -397,7 +425,7 @@ static func _tell(c, s: Dictionary, key: String, x: Dictionary) -> void:
 	var title := fill(c,plan.title,x)
 	var text := _words(c,plan,x)
 	s.book.push_front({"key":key,"season":c.season,"week":mini(c.week,c.rounds()),"title":title,"text":text,"club":c.club,"age":p.age,"x":x})
-	if s.book.size() > PAGES: s.book.pop_back()
+	_shorten(s)
 	var academy: bool = preload("res://career/academy.gd").active(c)
 	if plan.has("news") and not academy: preload("res://career/newsroom.gd").file(c,"saga "+key,fill(c,plan.news.title[0],x)+".",x)
 	if plan.size >= 1:
@@ -409,7 +437,7 @@ static func _tell(c, s: Dictionary, key: String, x: Dictionary) -> void:
 	if plan.has("show"):
 		s.queue.append({"key":key,"x":x,"at":[c.season,c.week],"size":int(plan.size)})
 		# The oldest small one gives way. All of them stay in the book.
-		while s.queue.size() > WAITING:
+		while s.queue.size() > WAITING+1:
 			var least := 0
 			for i in s.queue.size(): if s.queue[i].size < s.queue[least].size: least = i
 			s.queue.remove_at(least)
@@ -418,12 +446,17 @@ static func _tell(c, s: Dictionary, key: String, x: Dictionary) -> void:
 
 ## The next scene that wants to be seen, or {}. Old ones are left to the book.
 static func due(c) -> Dictionary:
-	if not active(c) or level >= 2: return {}
-	var s := of(c)
-	s.queue = s.queue.filter(func(q): return _rounds(c,q.at) <= 4 and (level == 0 or q.size >= 3) and plans.has(q.key))
+	_load()
+	if level >= 2 or c.background or not active(c) and not c.Office.active(c): return {}
+	var s := Scenes.store(c)
+	s.queue = s.queue.filter(func(q): return _rounds(c,q.at) <= 4 and (level == 0 or q.size >= 3) and (plans.has(q.key) or q.key == "recap"))
 	for q in s.queue: if q.size >= 3: return q
 	# Of the smaller ones there is one in a round, so that nobody has to sit through three.
-	if s.queue.is_empty() or s.get("shown",-1) == (c.season-1)*100+c.week: return {}
+	if s.queue.is_empty(): return {}
+	if s.queue[0].key.begins_with("match "): return s.queue[0]
+	if s.get("shown",-1) == Scenes.stamp(c): return {}
+	# Storylines before ordinary weeks, unless those have waited already.
+	for q in s.queue: if not q.key.begins_with("day ") or _rounds(c,q.at) >= 2: return q
 	return s.queue[0]
 
 ## A career that has not played a minute yet begins with a scene of its own.
@@ -435,38 +468,74 @@ static func opening(c) -> void:
 	for feat in feats: if feat.on == "start": _feat(c,s,feat,now)
 
 static func seen(c, key: String) -> void:
-	var s := of(c)
+	var s := Scenes.store(c)
 	s.queue = s.queue.filter(func(q): return q.key != key)
-	s.shown = (c.season-1)*100+c.week
+	if not key.begins_with("match "): s.shown = Scenes.stamp(c)
+	# Single scenes come into the book when they have been seen.
+	if key.begins_with("day ") or key.begins_with("manager "):
+		s.book.push_front({"key":key,"season":c.season,"week":mini(c.week,c.rounds()),"title":plans[key].title,"text":plans[key].text,"club":c.club,"age":c.squad()[9].age,"x":Scenes.facts(c)})
+		_shorten(s)
 	c._save()
 
 ## A chapter ready for the screen: shots with their words filled in.
 static func scene(c, entry: Dictionary) -> Dictionary:
 	_load()
+	if entry.key == "recap": return Scenes.recap(c,entry)
 	var plan: Dictionary = plans[entry.key]
 	var x: Dictionary = entry.x
 	var shots := []
 	for one in plan.get("show",[]):
 		var row: Dictionary = one.duplicate(true)
-		for field in ["line","ask"]: if row.has(field): row[field] = fill(c,row[field],x)
+		if row.has("line") and "{" not in row.line: row.raw = row.line	# as it was recorded
+		for field in ["line","ask"]: if row.has(field): row[field] = _quotes(fill(c,row[field],x))
 		if row.has("options"):
 			# Every answer keeps its number, also when one of them is not possible today.
-			var now := signs(c)
-			for i in row.options.size(): row.options[i].merge({"i":i,"say":fill(c,row.options[i].say,x)},true)
+			var now := signs(c) if active(c) else {}
+			for i in row.options.size(): row.options[i].merge({"i":i,"say":_quotes(fill(c,row.options[i].say,x))},true)
 			row.options = row.options.filter(func(o): return holds(o.get("if",""),now))
 		shots.append(row)
 	var sheet: Dictionary = plan.get("news",{})
 	var head: String = fill(c,sheet.title[0],x) if sheet.has("title") else fill(c,plan.title,x)
-	return {"key":entry.key,"kicker":plan.get("kicker","A GREAT MOMENT"),"name":plan.name if not plan.get("feat",false) else "","title":fill(c,plan.title,x),"text":_words(c,plan,x),"feat":plan.get("feat",false),"last":plan.get("last",false),"icon":plan.icon,"tone":plan.get("tone","history"),
+	return {"key":entry.key,"kicker":plan.get("kicker","A GREAT MOMENT"),"name":plan.name if not plan.get("feat",false) else "","title":fill(c,plan.title,x),"text":_words(c,plan,x),"feat":plan.get("feat",false),"last":plan.get("last",false),"loose":plan.get("loose",false),"icon":plan.icon,"tone":plan.get("tone","history"),
 		"chapter":int(entry.key.get_slice(" ",1))+1 if entry.key.get_slice(" ",1).is_valid_int() else 0,"head":head,"shout":fill(c,sheet.shout[0],x) if sheet.get("shout",[]).size() else head.to_upper(),"lead":fill(c,sheet.lead[0],x) if sheet.has("lead") else "","shots":shots,"x":x}
 
 ## An answer in front of the cameras. Returns the words that follow and what has changed.
 static func answer(c, key: String, shot: int, index: int) -> Dictionary:
 	var o: Dictionary = plans[key].show[shot].options[index]
 	# Some storylines end the way you have answered.
-	for run in of(c).arcs: if run.id == key.get_slice(" ",0): run.x.pick = index
-	var done: Dictionary = c.Story.apply(c,o.by,plans[key].title if "{" not in plans[key].title else plans[key].name)
-	return {"words":fill(c,o.out,of(c).book[0].x if of(c).book.size() else {"p":c.squad()[9].name}),"by":done}
+	var s := Scenes.store(c)
+	for run in s.arcs: if run.id == key.get_slice(" ",0): run.x.pick = index
+	for flag in o.by.get("flags",[]): s.get_or_add("flags",{})[flag] = Scenes.stamp(c)
+	var why: String = plans[key].title if "{" not in plans[key].title else plans[key].name
+	var done: Dictionary = c.Story.apply(c,o.by,why) if active(c) else Scenes.apply(c,o.by,why)
+	return {"words":_quotes(fill(c,o.out,s.book[0].x if s.book.size() else {"p":c.squad()[9].name})),"by":done}
+
+## Typed quotation marks become printed ones.
+static func _quotes(words: String) -> String:
+	if '"' not in words: return words
+	var out := ""
+	var open := true
+	for letter in words:
+		if letter == '"':
+			out += "“" if open else "”"
+			open = not open
+		else: out += letter
+	return out
+
+## What answers of a storyline leave behind for its later chapters.
+static func _flags(arc: Dictionary) -> Array:
+	var out := []
+	for plan in arc.steps+arc.ends: for shot in plan.get("show",[]): for o in shot.get("options",[]): out.append_array(o.by.get("flags",[]))
+	return out
+
+## The book is full: single scenes of long ago go first.
+static func _shorten(s: Dictionary) -> void:
+	while s.book.size() > PAGES:
+		var last: int = s.book.size()-1
+		for i in range(s.book.size()-1,20,-1): if s.book[i].key.begins_with("day "):
+			last = i
+			break
+		s.book.remove_at(last)
 
 ## Running storylines for the page: name, chapter, words and what is at stake.
 static func running(c) -> Array:

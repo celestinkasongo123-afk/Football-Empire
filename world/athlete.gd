@@ -340,7 +340,15 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 		for key in Suit.parts(strip.suit):
 			var part := _dress(key.capitalize().replace(" ",""),Look.mesh(key),wool)
 			if key == "suit": outfit = part
-	else: outfit = _dress("Kit",Contours.mesh(Look.mesh("kit"),true,shape,cinematic and worn_build>=0),fabric)
+	else:
+		if profile.has("civil"):
+			# Everyday clothes: a T-shirt, long trousers and shoes.
+			fabric.set_shader_parameter("civil",true)
+			var wool := Suit.material({"trousers":0,"cloth":0,"shoes":int(profile.civil.get("shoes",0))})
+			wool.set_shader_parameter("legs_only",true)
+			wool.set_shader_parameter("trousers",Color(profile.civil.legs))
+			for key in ["suit","suit_shoes"]: _dress("Civil_"+key,Look.mesh(key),wool)
+		outfit = _dress("Kit",Contours.mesh(Look.mesh("kit"),true,shape,cinematic and worn_build>=0),fabric)
 	var shine := .26 if cinematic else .55
 	var style: Dictionary = Look.STYLES[look.hair]
 	face_uid = str(profile.get("uid",""))
@@ -363,7 +371,9 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 			material.set_shader_parameter("field_bounce",.115)
 	limbs.set_shader_parameter("hands_only",strip.has("suit"))
 	limbs.set_shader_parameter("definition",build.z)
-	if profile.get("spectator",false):
+	if profile.has("civil"):
+		limbs.set_shader_parameter("legs_off",true)
+	if profile.get("spectator",false) or profile.get("trousers",false):
 		limbs.set_shader_parameter("trousers",true)
 		limbs.set_shader_parameter("trouser_color",strip.shorts)
 	var skin_mesh := Look.mesh("limbs")

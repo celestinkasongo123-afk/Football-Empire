@@ -67,6 +67,8 @@ static func material(raw: Dictionary, look := {}) -> ShaderMaterial:
 	m.set_shader_parameter("cloth",Look.image("res://art/cloth.png"))
 	var tones := colours(s)
 	for key in tones: m.set_shader_parameter(key,tones[key])
+	for key in raw.get("tones",{}): m.set_shader_parameter(key,Color(raw.tones[key]))
+	m.set_shader_parameter("everyday",s.cut == 4)
 	m.set_shader_parameter("weave",s.weave)
 	m.set_shader_parameter("tie_print",s.print)
 	m.set_shader_parameter("pleats",s.neck == 0)
@@ -82,6 +84,8 @@ static func material(raw: Dictionary, look := {}) -> ShaderMaterial:
 ## Which meshes make up a suit.
 static func parts(raw: Dictionary) -> Array:
 	var s := whole(raw)
+	# The fifth cut is no suit at all: a plain open jacket of everyday life.
+	if s.cut == 4: return ["suit","suit_shoes","suit_open","suit_throat"] if s.neck == 2 else ["suit","suit_shoes","suit_tee"]
 	var out := ["suit","suit_"+MESHES[s.cut],"suit_shoes",["suit_shirt","suit_shirt","suit_open","suit_tee","suit_shirt"][s.neck]]
 	if s.neck in [1,4]: out.append("suit_tie")
 	if s.neck == 2: out.append("suit_throat")

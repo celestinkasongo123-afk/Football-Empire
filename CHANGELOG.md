@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.47.0
+
+This update is about scenes and the stories that come with them. 315 new ones, played by people with faces, voices and clothes, in furnished rooms and real places. (0.44 to 0.46 are versions of ChatGPT with other changes, so this one continues after them.)
+
+Stories
+
+- 37 new storylines. Milo, who played with you as a child and got no letter. The scout who sent you home at twelve. Sterling Voss, an agent with a heavy pen. Noor, who wants to film you waiting for the bus. The last season of the old captain. The new boy in your seat. A message from nobody that offers money for a yellow card. A house with a green door. A coffee machine that knows the line-up. A helicopter on the training ground and a roof that leaks. The expert who holds up an empty sheet of paper.
+- Storylines from football itself: the coach gives you a piece of chalk and you promise three goals, three passes, two clean sheets or a good mark in six matches. A role in the team, the bench, a cup run, the first European night, the first call-up and a song on a chair, the armband with a box for fines, the last day of the transfer window, a contract, a missed penalty, a new language, a poster nine floors high, the first course as a coach, a time without a club.
+- Your answers count. They move people around you as before, and in the new storylines they also decide which chapter comes next and how it ends.
+- 93 single scenes for ordinary weeks: the barber, the kit man who reads boots, a wedding, a dog called Offside, snow on the pitch, the driving test, the room under the roof. Each of them comes once.
+- Manager Career has 25 scenes of its own, from the name on the door to the marzipan cake of the board. Answers move the board, the supporters and your name.
+
+Match days
+
+- 65 scenes around matches: on the way there, before kick-off, at half-time and after the whistle. What the coach says fits the score, the opponent, the table and how you have played. A derby, a final or an old club always has something to tell.
+- An answer at half-time reaches the legs, a little: yours and those of your team mates.
+- After the last match the season is shown in pictures, from photographs that were taken in your own matches.
+
+The look
+
+- 24 furnished rooms with real materials and light computed in advance: dressing room, office, kitchen, living room, flat, tunnel, bus, gym, physio, barber, podcast, television studio, press room, hotel, board room, hospital, restaurant, photo studio, kit room, museum, classroom, video room, lounge and airport. Walls, seats and lockers take the colours of your club.
+- 12 places outside from 360-degree photographs: a village pitch, an empty stadium, a street at night, a square, a roof, a quay at sunset, a beach, the coast, a plaza, a garden, a car park and the city at night.
+- 25 invented characters, women and men from 10 to 72, in everyday clothes. They move with motion capture for conversations, look at each other, blink, glance away and move their lips with the voice.
+- A camera that films like in a series: a wide shot, over the shoulder, close, a face. It stays on one side, avoids furniture and people, moves slowly and focuses on whoever speaks. Depth of field, glow, soft colours and a little grain. The scenes of 0.43.0 use the new places as well.
+- 808 recordings, 46 minutes, with a voice of its own for every character. Your player speaks in subtitles.
+- Four pieces of music, written for this.
+
+And
+
+- Settings → Career → Match day scenes: now and then, every match, big matches, off. Story scenes works as before.
+- Storylines about people run beside those about football, and at most five at a time. The page shows them all.
+- The download stays under the limit of GitHub although so much is new: faces, badges, skin, the commentary and the geometry of rooms are packed more tightly.
+
 ## 0.43.0
 
 Your career tells a story now. What you do on the pitch starts storylines with chapters, scenes and endings, and what happens once in a lifetime gets a film of its own.

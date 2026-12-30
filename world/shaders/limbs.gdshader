@@ -16,6 +16,8 @@ uniform float definition = 0.;
 uniform float sleeve_edge = .300;
 // Under a suit only the hands are seen.
 uniform bool hands_only = false;
+// Long trousers are a part of their own.
+uniform bool legs_off = false;
 uniform sampler2D ink : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 ink_arms = vec2(0.);	// left and right
 uniform vec3 trouser_color : source_color = vec3(.02);
@@ -40,6 +42,7 @@ void fragment() {
 	float shade = mix(.35, 1., state.r);
 	bool arm = state.b > .5;
 	if (hands_only && (!arm || state.g < .800)) discard;
+	if (legs_off && !arm) discard;
 	glass = 0.;
 	bool fabric = arm && ((cover == 2 && state.g < .828) || (cover == 1 && state.g > .725 && state.g < .806));
 	if (trousers && !arm) {

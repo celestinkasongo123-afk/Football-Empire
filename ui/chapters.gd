@@ -45,9 +45,9 @@ static func _now(o, a, c) -> void:
 				Style.text(s,"LAST CHAPTER",Rect2(135,470,740,30),23,LIME)
 				Style.text(s,last.title,Rect2(135,500,740,46),36,WHITE,true)
 				Style.prose(s,last.text,Rect2(135,548,740,76),24,SOFT,2))
-	for i in rows.size():
+	for i in mini(5,rows.size()):
 		var r: Dictionary = rows[i]
-		var step: float = [616.0,310.0,206.0][mini(rows.size(),3)-1]
+		var step: float = [616.0,310.0,206.0,154.0,123.0][mini(rows.size(),5)-1]
 		var card = a.paint(112,284+i*step,974,step-10,_card.bind(a,c,r,rows.size()))
 		if rows.size() == 1: a.desk.developed.connect(card.queue_redraw.unbind(1))
 	# The book.
@@ -63,7 +63,7 @@ static func _now(o, a, c) -> void:
 		var b = a.row(row.title,1138,274+i*63,672,58,_watch.bind(o,a,row),func(s,ink,active):
 			Style.icon(s,plan.icon,Vector2(36,29),32,ink if active else GOLD if plan.get("feat",false) else LIME)
 			Style.text(s,row.title,Rect2(72,2,520,32),26,ink)
-			Style.text(s,(plan.name if not plan.get("feat",false) else "Prologue" if plan.on == "start" else "Great moment")+"   •   "+_when(row)+"   •   "+str(row.get("club","")),Rect2(72,30,520,25),19,ink if active else SOFT)
+			Style.text(s,(plan.kicker.capitalize() if plan.get("loose",false) else plan.name if not plan.get("feat",false) else "Prologue" if plan.on == "start" else "Great moment")+"   •   "+_when(row)+"   •   "+str(row.get("club","")),Rect2(72,30,520,25),19,ink if active else SOFT)
 			Style.text(s,"WATCH" if film else "READ",Rect2(580,0,74,58),21,ink if active else LIME if film else Style.MUTE,true,Style.RIGHT))
 		if i == 0: a.first = b
 	if book.size() > ROWS: a.button("Older chapters" if (o.page+1)*ROWS < book.size() else "Newest chapters",846,func():
@@ -77,7 +77,8 @@ static func _card(s, a, c, r: Dictionary, many: int) -> void:
 	var area := Rect2(Vector2.ZERO,s.size)
 	var tone: Color = Pictures.colours(a,c.club).one
 	Style.slab(s,area,Color(tone.darkened(.35),.62),Color("ffffff08"),20)
-	var y := 10.0 if small else 26.0
+	var tight := many > 3	# only what it is called and what is at stake
+	var y := 4.0 if tight else 10.0 if small else 26.0
 	if large:
 		# The picture of the chapter, as the papers have it.
 		var specs := Pictures.of(a,{"text":r.title+".","kind":"saga %s %d"%[r.id,r.step] if a.Newsroom.book.has("saga %s %d"%[r.id,r.step]) else "other","x":{"p":c.squad()[9].name,"who":c.squad()[9].id,"c":c.club},"season":c.season,"week":mini(c.week,c.rounds())},1)
@@ -90,12 +91,12 @@ static func _card(s, a, c, r: Dictionary, many: int) -> void:
 	for k in r.steps: Style.slab(s,Rect2(area.size.x-30-(r.steps-k)*46,y+12,38,12),LIME if k <= r.step else Color("ffffff30"),null,0,12*Style.SLANT)
 	Style.text(s,"CHAPTER %d"%(r.step+1),Rect2(area.size.x-230-r.steps*46,y,190,36),23,SOFT,false,Style.RIGHT)
 	Style.text(s,r.title.to_upper(),Rect2(24,y+(32 if small else 36),area.size.x-48,60 if not small else 46),36 if small else 48,WHITE,true)
-	Style.prose(s,r.text,Rect2(26,y+(76 if small else 100),area.size.x-60,76),22 if small else 26,SOFT.lightened(.25),2)
+	if not tight: Style.prose(s,r.text,Rect2(26,y+(76 if small else 100),area.size.x-60,76),22 if small else 26,SOFT.lightened(.25),2)
 	if not r.has("stake"): return
-	var line := area.size.y-(46 if small else 58)
-	Style.text(s,r.stake.text,Rect2(26,line-10,640,34),25,WHITE)
+	var line := area.size.y-(32 if tight else 46 if small else 58)
+	Style.text(s,r.stake.text,Rect2(26,line-10,640,34),22 if tight else 25,WHITE)
 	Style.text(s,"%d / %d"%[r.stake.now,r.stake.of] if not r.stake.down else "now %d"%r.stake.now,Rect2(area.size.x-240,line-10,214,34),28,LIME,true,Style.RIGHT)
-	Style.meter(s,Rect2(26,line+(24 if small else 28),area.size.x-52,9 if small else 12),Saga.share(r.stake),LIME)
+	Style.meter(s,Rect2(26,line+(21 if tight else 24 if small else 28),area.size.x-52,9 if small else 12),Saga.share(r.stake),LIME)
 
 ## Great moments: what has happened and what still can.
 static func _shelf(o, a, c) -> void:

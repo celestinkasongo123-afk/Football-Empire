@@ -1,0 +1,453 @@
+# Scenes that belong to a match. on: arrival (on the way), talk (before kick-off), half (at half-time), after (after the whistle).
+
+=== match:ar_bus | On the way | clock | on: arrival | when: away
+@bus you mate@a mate2@b | music: tension
+* Nobody has said anything since the motorway.
+mate(whisper,over): Can you see them? On the bridge. With the flags.
+mate2(calm,close): That's not ours.
+
+=== match:ar_tunnel | The long corridor | clock | on: arrival | when: home
+@tunnel you | music: tension | walk: 1.35
+* Forty-one steps from the door to the light. You counted them once. You never told anybody.
+
+=== match:ar_kit | Everything lies ready | shirt | on: arrival
+@dressing you kit@a
+kit(calm,wide): Shirt, shorts, socks. The left one's inside out, the way you like it.
+kit(smile,close): I said good morning to it. One never knows.
+
+=== match:ar_derby | Behind the glass | flag | on: arrival | when: derby_next | weight: 6
+@bus you mate@a skip@b coach@c | music: tension
+* Somebody has thrown an egg. It runs down slowly, exactly in front of your face.
+skip(calm,wide): Nineteen years I've been driving along here. Always the same man. Always one egg.
+skip(smile,close): I'd be worried if one day he wasn't there.
+? The bus has stopped at a red light. He is standing there.
+- Wave to him. => He is so surprised that he waves back. His friends will never let him forget it. [mates 4, form .1]
+- Look straight ahead. => The light turns green. In the bus nobody has breathed. [form .15]
+
+=== match:ar_derby2 | A message on the mirror | flag | on: arrival | when: derby_next home | weight: 6
+@dressing you kit@a mate@b | music: tension
+kit(cold,wide): It was on the mirror when I came in this morning. I haven't wiped it off.
+* In red letters it says: "You'll be home by nine."
+mate(angry,close): Who's got a key to this place?
+kit(calm): I have. I thought it might help.
+
+=== match:ar_final | The empty stadium | cup | on: arrival | when: final_next | weight: 9
+@arena you skip@a | music: hope
+skip(whisper,wide): Hear that?
+you(calm): I can't hear anything.
+skip(warm,face): Exactly. That's the last time today. Take it with you.
+? In the middle of the pitch there is a small table. Nothing is standing on it yet.
+- Walk round it, in a wide circle. => Nobody touches the table. Twenty-five people walk round it like cats. [mates 3, form .15]
+- Write a name on the inside of your wrist. => Only you know which one. It has washed off by the time you cry. [form .25]
+
+=== match:ar_euro | A foreign city | globe | on: arrival | when: euro_next away | weight: 5
+@square you mate2@a | dark | music: tension
+mate2(calm,wide): Every bell sounds different, have you noticed? Ours is lower.
+you(smile): You're nervous.
+mate2(close): I've been counting bells since four o'clock. Of course I'm nervous.
+
+=== match:ar_euro2 | The song again | star | on: arrival | when: euro_next home | weight: 5
+@arena you kit@a | dark | music: hope
+kit(calm,wide): They've cut the grass twice today. Once for the ball, and once for the television.
+kit(warm,close): I polished yours three times. Once was for me.
+
+=== match:ar_former | The other door | swap | on: arrival | when: former_next | weight: 9
+@carpark you scout@a | music: calm
+scout(calm,wide): The guests go in over there now. On the left.
+* For years you went in on the right. The doorman is still the same.
+scout(warm,close): I'm not allowed to wish you luck. So: mind the step. It's still loose.
+
+=== match:ar_top | Best against best | trophy | on: arrival | when: top_next | weight: 4
+@hotel you mate@a | dark | music: tension
+mate(worry,over): I watched all of their matches. Every one. This year.
+you(calm): And?
+mate(face): I'd like to un-watch them.
+? The rain knocks against the window.
+- "Did you see how they stand at corners?" => He did. You talk until midnight. On the next day it is worth gold. [mates 3, xp 15]
+- "They're watching ours right now." => He grins. That thought had not occurred to him. [mates 3, form .15]
+
+=== match:ar_rain | Umbrellas | clock | on: arrival | when: away week>=6
+@carpark you coach@a
+coach(calm,wide): Do you like rain?
+you(shrug): No.
+coach(smile,close): Good. Neither do they. But they've got to defend in it.
+
+=== match:ar_debut | Your name on the list | star | on: arrival | when: career_apps==0 | weight: 9
+@tunnel you mate2@a | music: hope
+mate2(calm,wide): Breathe in through the nose. No, slowly. You sound like my dog.
+you(worry): What if I fall over?
+mate2(warm,close): Then get up. I fell over. Forty thousand people laughed. That was twelve years ago, and I'm still here.
+? On the other side of the door somebody is reading out your name.
+- "Again. From the beginning." => He shows you how to breathe. You both do it, eleven times. [form .2, mates 2]
+- Jump up and touch the beam. => Everybody has done that. The paint is quite gone at that spot. [form .25]
+
+=== match:ar_cold | Not on the sheet | clock | on: arrival | when: cold>=2 | weight: 4
+@lounge you physio@a
+physio(calm,wide): You've put your boots on, though.
+you(tired): One never knows.
+physio(warm,face): No. One never does.
+
+=== match:ar_school | A bus full of children | flag | on: arrival | when: home fans>=50
+@square you ida@a milo@b
+ida(lively,wide): We've got forty-two flags and one drum. I'm the drum.
+milo(tired,close): She's been the drum since seven o'clock this morning.
+? She holds out the drumsticks to you.
+- Play. => It is not good. But it is loud. The whole square claps along. [fans 4, form .1]
+- "Save it for the ninetieth minute." => She looks at her watch. She nods. [fans 3]
+
+=== match:ar_last | The last one | flag | on: arrival | when: left<=1 | weight: 5
+@tunnel you mate@a coach@b | music: hope
+coach(calm,wide): Everything I know I've said to you this season. Some of it twice.
+coach(smile,face): So I'm just standing here. Nice, isn't it?
+
+=== match:ta_standard | On the board | target | on: talk
+@dressing you coach@a
+coach(calm,wide): The first ten minutes belong to nobody. Go and get them.
+coach(point,close): You. If you think that it's too early for the long ball, then play it.
+
+=== match:ta_simple | Three words | target | on: talk
+@dressing you coach@a mate@b
+coach(calm,wide): I had a speech. I left it in the car.
+coach(scold,close): Win the ball. Give it to somebody in the same shirt. Then run.
+mate(whisper,over): That's the best one he's ever made.
+
+=== match:ta_derby | He does not need a board | flag | on: talk | when: derby_next | weight: 7
+@dressing you skip@a mate@b mate2@c | music: tension
+skip(calm,wide): There's a baker in our street. He's a red one. The other lot are blue. He sells to both.
+skip(cold): Tomorrow morning he'll ask me: "How was it?" That's all. "How was it?"
+skip(angry,face): I'd like to be able to answer!
+
+=== match:ta_final | Nobody sits | cup | on: talk | when: final_next | weight: 9
+@dressing you coach@a skip@b kit@c | music: tension
+coach(calm,wide): Look at the person next to you. A proper look.
+* Somebody has to laugh. It helps.
+coach(warm,close): In twenty years you won't remember a single pass. But you'll still know who sat there.
+? The coach looks round. "Somebody else say something. Not me."
+- "For the ones who carry our balls." => The kit man turns to face the wall. Everybody stands up. [mates 6, form .2]
+- "Ninety minutes. Then we sleep." => They shout so loudly that the plaster falls from the ceiling. [mates 4, form .25]
+- Hold your hand out into the middle. => Twenty-five hands. One of them is Rosa's. Nobody knows how she got in. [mates 6, form .2]
+
+=== match:ta_top | Small and early | trophy | on: talk | when: top_next | weight: 5
+@dressing you coach@a mate@b | music: tension
+coach(calm,wide): They're better than us. I've checked.
+mate(worry): Is that the speech?
+coach(smile,close): On paper. We're not playing on paper. It's far too wet for that.
+
+=== match:ta_weak | Careful | warning | on: talk | when: weak_next | weight: 4
+@dressing you coach@a mate2@b
+coach(cold,wide): Who's already thought about where he's eating tonight?
+* Three hands almost go up.
+coach(scold,close): Eleven people are sitting next door who'll tell their children about today. Make sure that it's a short story!
+
+=== match:ta_bottom | Against the water | warning | on: talk | when: bottom | weight: 6
+@dressing you coach@a skip@b | music: tension
+coach(calm,wide): I've spoken to the cook this morning. If we go down, there are eleven people here who lose their jobs. She's one.
+skip(calm,close): She made soup all the same.
+coach(face): So we're not playing for points today. We're playing for soup.
+
+=== match:ta_captain | They are looking at you | shield | on: talk | when: captain | weight: 5
+@dressing you mate@a mate2@b rookie@c | music: tension
+* The coach has gone outside. He has left the door open just a crack.
+mate(calm,wide): Go on. You always say something.
+? Everybody is waiting. The new boy has forgotten to tie his laces.
+- "I'm nervous too. Let's go out and be nervous together." => Somebody breathes out. Then everybody does. [mates 5, form .15]
+- "Run for the one next to you. He's running for you." => They bang on the bench with their fists until the referee knocks. [mates 5, trust 1]
+- Kneel down and tie his laces. => Nobody says a word. Nobody has to. [mates 7]
+
+=== match:ta_bench | Number twelve and up | clock | on: talk | when: bench_next | weight: 5
+@dressing you coach@a
+coach(calm,close): You're not starting. That's not what I want to say to you.
+coach(warm): Watch their right back. After sixty minutes he starts to walk. And then you come.
+
+=== match:ta_former | A word before | swap | on: talk | when: former_next | weight: 6
+@dressing you coach@a | music: calm
+coach(calm,wide): Do you want to be in the team today because you're good, or because you're angry?
+you(cold): Is there a difference?
+coach(smile,face): About twenty minutes. Then angry gets tired.
+
+=== match:ta_keeper | The two of you | shield | on: talk | when: gk | weight: 4
+@dressing you scout@a | music: calm
+scout(calm,wide): I'll throw you eleven. Hold ten of them. One you let slip, so that it's over and done with.
+scout(warm,close): That way it won't come later.
+
+=== match:ta_unbeaten | Do not say it | trophy | on: talk | when: win_run>=4 | weight: 4
+@dressing you mate@a kit@b
+mate(open,wide): If we win today as well, then that's.
+kit(scold,close): DON'T you say that number!
+mate(worry): I only wanted to.
+kit(face): Out. Go out and come in again. Backwards.
+
+=== match:ta_lost | Enough | warning | on: talk | when: lose_run>=3 | weight: 6
+@dressing you coach@a mate2@b | music: tension
+coach(tired,wide): I've tried shouting. I've tried cake.
+mate2(calm): The cake was good.
+coach(calm,close): Today I only ask you to look at each other when it goes wrong. Not at the floor. At each other. That's all.
+
+=== match:ta_family | Row four | heart | on: talk | when: home
+@tunnel you family@a
+family(whisper,wide): I'm not supposed to be here. The one with the headset thinks I'm the mayor.
+you(laugh): What do you want?
+family(warm,close): You forgot your sandwich.
+
+=== match:ha_lead | Do not sit down | target | on: half | when: leading
+@dressing you coach@a mate@b
+coach(calm,wide): Who feels good? Hands up.
+coach(scold,close): Exactly. That's what I'm afraid of.
+? There is tea. The coach drinks it standing up.
+- "We go on. Exactly like that." => He nods and wipes everything off the board. [form .1, trust 1]
+- "Let them come. We'll get space." => He draws one single arrow. It is a very long one. [trust 2, xp 5]
+
+=== match:ha_trail | Forty-five minutes | warning | on: half | when: trailing
+@dressing you coach@a mate@b mate2@c | music: tension
+* You can hear the other side singing through the wall.
+coach(calm,wide): I'm not going to shout. You can hear them yourselves.
+? He is holding out the chalk. To you.
+- "Give me the ball earlier." => Eleven heads nod. You have asked for it. Now you have to want it. [form .25, mates 1]
+- "Two of us have to go further forward." => He draws it. It looks frightening. Everybody likes it. [trust 3, form .1]
+- "Come on. One goal, and they'll stop singing." => The first one gets up, and then they all do. [mates 4, form .15]
+
+=== match:ha_level | A cup of tea | clock | on: half | when: level_now
+@dressing you coach@a mate2@b
+mate2(tired,wide): My number seven never stops talking. He's told me about his kitchen. The whole kitchen.
+coach(smile,close): Good. Then he's got no breath left for the second half.
+
+=== match:ha_level2 | The first to blink | target | on: half | when: level_now top_next | weight: 4
+@dressing you coach@a skip@b | music: tension
+skip(calm,wide): Did you see their hands? They were on their knees.
+coach(point,close): They're tired, and they think we don't know. Now we know.
+? Everybody is looking at the clock.
+- "Then faster. Straight away." => You are out there two minutes early. The other team comes out and sees you standing there. [form .2, fitness -2]
+- "Then wait. They'll make a mistake." => The coach gives you a long look. "You'll go into management," he says. [trust 3, xp 10]
+
+=== match:ha_big | Nearly quiet | star | on: half | when: big_lead
+@dressing you coach@a mate@b
+mate(smile,wide): Shall we have a cake?
+coach(cold,close): I once led by four goals at half-time. I'll tell you about it. We lost. End of the story.
+
+=== match:ha_bad | Hold on to something | warning | on: half | when: big_trail | weight: 4
+@dressing you coach@a skip@b mate@c | music: tension
+* Nobody is sitting in their own place.
+coach(sad,wide): I've got nothing on the board for this.
+skip(angry,close): Then I have! There are three thousand people out there who took a day off for this! So go out and win the second half. Just that one!
+? He is right. You all know it.
+- "Just that one." => You say it, and it goes round the room, from one to the next. [mates 5, form .2]
+- Be the first at the door. => The others come. One after the other. Then all of them. [form .25, trust 2]
+
+=== match:ha_goal | They saw it, too | star | on: half | when: goals_now>=1 | weight: 3
+@dressing you coach@a mate@b kit@c
+mate(lively,wide): How did you see that? With the back of your head? Did you see that with the back of your head?
+kit(calm,over): I'm not going to wash that shirt during the break. I'm going to leave everything as it is.
+coach(close): They'll put two on you now. So who's free? Think about it.
+
+=== match:ha_two | The ball is asking about you | star | on: half | when: goals_now>=2 | weight: 7
+@dressing you mate@a kit@b coach@c | music: hope
+kit(whisper,wide): I've put a ball aside. In case. I'm not saying in case of what.
+mate(laugh): He's hidden it in the washing machine.
+? Two. In the dressing room nobody pronounces the word that comes after two.
+- "Give me everything." => They would have done it anyway. Now they have it in writing. [form .2, mates -1]
+- "If one of you is better placed, he gets it." => The striker next to you gets quite emotional. [mates 5, form .1]
+
+=== match:ha_poor | Not your day | warning | on: half | when: poor | weight: 5
+@dressing you coach@a | music: calm
+coach(calm,over): Your first touch is somewhere else today.
+you(tired): I know.
+coach(warm,face): I don't mind bad. I mind hiding. Do you still want the ball?
+? He is not asking for fun.
+- "Yes." => "Good," he says and goes on to the next one. It was the shortest talk of the year, and the best. [form .3, trust 2]
+- "Give me ten minutes." => He looks at his watch. He means it exactly like that. So do you. [form .25]
+
+=== match:ha_red | One fewer | warning | on: half | when: red_team | weight: 8
+@dressing you coach@a mate2@b skip@c | music: tension
+coach(calm,wide): Ten. All right. Ten is quite a lot, if you think about it.
+mate2(open): Is it?
+skip(cold,close): It's one more than nine. So everybody runs one tenth more. I've worked it out.
+
+=== match:ha_keeper | Dry gloves | shield | on: half | when: gk
+@dressing you scout@a
+scout(calm,wide): New gloves. The right one's a bit stiff. Bite into it.
+scout(whisper,close): Their nine always looks at the corner that he doesn't want. I've written it down for you. On your glove.
+
+=== match:ha_rain | Socks | clock | on: half
+@dressing you kit@a
+kit(calm,wide): Feet up. New socks. Nobody's ever lost a match with dry feet.
+you(laugh): That can't be true.
+kit(face): I keep a list.
+
+=== match:ha_physio | Does it hurt? | heart | on: half | when: tired | weight: 5
+@dressing you physio@a coach@b
+physio(calm,wide): Look at me. How many fingers?
+you(tired): None. You're holding a banana.
+physio(close): Good. Eat it. Do you want to go on?
+? Your legs feel like somebody else's.
+- "I'll go on." => She tapes your calf, and says something to the tape. [form .15, trust 1]
+- "Tell me the truth. Can I?" => "Sixty percent," she says. "The rest is up to you." You save yourself for the right sprints. [fitness 4]
+
+=== match:af_win | Loud | star | on: after | when: won
+@dressing you mate@a mate2@b kit@c | music: triumph
+mate(lively,wide): Who took my towel? Never mind! It doesn't matter! Take it! Take everything!
+kit(calm,close): Muddy, torn, one sleeve missing. That's what I call a good shirt.
+
+=== match:af_win2 | The way home | clock | on: after | when: won away
+@bus you mate@a mate2@b rookie@c | dark | music: hope
+* Three points weigh nothing. All the same the bus sits a little lower.
+mate(laugh,wide): Again! From the beginning! And this time everybody sings, coach!
+mate2(whisper,over): He's singing. Look. In the mirror. He's moving his lips.
+
+=== match:af_loss | Wet | warning | on: after | when: lost
+@dressing you mate@a coach@b | dark | music: calm
+* For a long time you hear only the shower.
+coach(calm,wide): I'll say something about it on Monday. Today I wouldn't mean it.
+mate(tired,close): Anyone want an orange? No? All right.
+? One after the other is leaving.
+- Stay until the last one has gone. => It is the new boy. "You as well?" he asks. You drive him home. [mates 4]
+- Collect the shirts off the floor. => The kit man comes in and helps you. Neither of you speaks. [mates 3, trust 1]
+
+=== match:af_loss2 | Somebody has waited | flag | on: after | when: lost home
+@carpark you fan@a ida@b | dark | music: calm
+fan(sad,wide): She absolutely wanted to wait.
+ida(calm,close): I only wanted to say that you were bad today, and that I'm coming again on Saturday.
+? She holds out her autograph book, all the same.
+- "Me too." => She writes it down. "He's coming as well," it says there. [fans 4, form .2]
+- "What was the worst thing?" => She has prepared three points. All of them are right. [fans 3, xp 15]
+
+=== match:af_draw | One | clock | on: after | when: drew
+@tunnel you mate2@a
+mate2(shrug,wide): Is that a good one now, or a bad one?
+you(tired): Ask me tomorrow.
+mate2(smile,close): My wife will ask me tonight.
+
+=== match:af_hat | The ball | star | on: after | when: goals_now>=3 | weight: 9
+@dressing you kit@a mate@b skip@c | music: triumph
+kit(proud,wide): Here. I washed it. No. I didn't wash it. I'm not mad.
+skip(warm): Everybody signs. And nothing stupid.
+* Everybody writes something stupid.
+? There is one blank panel left on the ball.
+- For the one who gave you the first one. => He writes his name so small that you need glasses. He is trembling a bit. [mates 6, fans 2]
+- Leave it empty. => "What for?" asks the kit man. "For the next one." He likes that. [form .2, fans 3]
+
+=== match:af_goal | Once again, slowly | star | on: after | when: scored won | weight: 3
+@tunnel you press@a | music: hope
+press(smile,wide): Was it meant as a cross?
+? She has got the microphone very close.
+- "Of course not." => It was. Everybody knows it. It is on a T-shirt by Monday. [press 3, fans 2]
+- "Yes. Don't tell anybody." => She tells about four million. They love you for it. [press 4, fans 3]
+- "Ask the goalkeeper. He knew before I did." => The goalkeeper sends you a thumbs up. It is a very big thumb. [press 3, mates 1]
+
+=== match:af_clean | Nothing | shield | on: after | when: gk clean | weight: 5
+@dressing you scout@a mate2@b | music: hope
+scout(warm,wide): Do you know what's in the paper tomorrow? Nothing. They'll write about somebody who scored.
+scout(proud,close): I've cut out all the nothings. I've got four hundred of them.
+
+=== match:af_leaky | Four times | shield | on: after | when: gk leaky>=1 lost | weight: 6
+@dressing you scout@a | dark | music: calm
+scout(calm,wide): Which one was yours?
+you(sad): All of them.
+scout(warm,face): No. The second one. The others would've gone past me as well, and past the wall behind me. So. We talk about the second one.
+? You can still hear it hit the net.
+- "Show me." => On the empty pitch, at night, he throws you the second one. Thirty times. [xp 20, form .2]
+- "Tomorrow." => "Tomorrow," he says. "But then at nine." [form .15]
+
+=== match:af_red | The first in the shower | warning | on: after | when: red | weight: 9
+@dressing you coach@a skip@b | music: calm
+* You were in the shower when you heard the whistle. You did not know who it was for.
+coach(cold,wide): I'm not going to ask what he said to you.
+skip(calm,close): I'd like to know, though.
+? They have been playing for a long time with ten.
+- Get up and say sorry to every single one. => It takes seven minutes. Three of them hug you. One of them does not, and he is right. [mates 4, trust 1]
+- "It was a foul on me!" => "Yes," says the coach. "And then?" You have no answer to that. [mates -2, form -.1]
+- Pay for the box, double. => The old captain puts it in and locks it. "Then it's paid," he says. [mates 3, money -400]
+
+=== match:af_pen | From eleven metres | ball | on: after | when: missed_now | weight: 9
+@tunnel you mate@a
+mate(calm,wide): I'd have shot into the car park.
+you(sad): You didn't take it.
+mate(warm,face): Exactly. I looked at my boots, so that nobody asked me. You didn't.
+
+=== match:af_derbywin | The baker | flag | on: after | when: derby_now won | weight: 9
+@street you skip@a fan@b | dark | music: triumph
+fan(lively,wide): They're with us today! The whole street! The LIGHTS are red!
+skip(proud,close): Tomorrow morning at seven I'm going to fetch rolls. I'm going to queue. Very slowly.
+? From a window somebody throws you a scarf.
+- Put it on and go into the bakery with him. => "How was it?" asks the baker. The old captain has waited for a year for that. [mates 4, fans 4]
+- Stay in the street and sing. => You know all four verses. Nobody knows where you got them from. [fans 6]
+
+=== match:af_derbyloss | The other street | flag | on: after | when: derby_now lost | weight: 9
+@carpark you skip@a | dark | music: calm
+skip(tired,wide): I'm driving round the outside tonight. Eleven miles.
+you(sad): Because of the baker?
+skip(cold,close): He'll have put a flag out. He irons it before.
+
+=== match:af_finalwon | Until the light goes out | cup | on: after | when: final won_cup_now | weight: 12
+@arena you family@a gran@b milo@c | dark | music: triumph
+* There are little strips of paper lying everywhere. Somebody is asleep in the centre circle. It is the mascot.
+gran(warm,wide): So that's it. I imagined it bigger.
+milo(open): Gran, it's SOLID SILVER!
+family(proud,face): I wasn't looking at the cup at all.
+? The groundsman comes with the big key. "Five more minutes," he says. He says it for the third time.
+- Sit down in the grass, all of you. => Nobody says anything. It is the best conversation you have ever had. [family 8]
+- Take a strip of paper with you. => It has been in your wallet ever since, a small, golden one. [form .2, family 4]
+
+=== match:af_finallost | Second | cup | on: after | when: final lost | weight: 12
+@dressing you skip@a kit@b coach@c | dark | music: calm
+* There are medals. Nobody knows what to do with them.
+kit(sad,wide): I'd already put the champagne on ice. I'm sorry. I'll take it away.
+skip(calm,close): Leave it. Somebody'll need it one day. It won't go off.
+? Outside others are singing.
+- Go out and applaud them. => It is the longest way you have ever walked. Afterwards one of them comes up to you. He was second last year. [press 4, fans 3, form .1]
+- Hang your medal round the kit man's neck. => He wears it under his jersey, for weeks. He thinks that nobody notices. [mates 6]
+
+=== match:af_debut | The first one | star | on: after | when: career_apps==1 | weight: 10
+@tunnel you family@a mate2@b | music: hope
+family(sad,wide): I filmed everything. I only filmed my own shoes. I was so nervous.
+mate2(laugh,close): Welcome. Now you're one of us. Tomorrow you'll feel every single bone.
+? In your hand you are holding a small, crumpled piece of paper with the team on it.
+- Give it to your family. => It gets the best place in the house: next to the light switch. [family 7]
+- Keep it in your shoe. => Everybody has something like that. Nobody talks about it. [form .2]
+
+=== match:af_mark | Everything worked | star | on: after | when: mark>=8.5 | weight: 6
+@tunnel you coach@a trainer@b
+trainer(proud,wide): Eleven point four kilometres. And you were still smiling at the end. That's unnatural.
+coach(calm,close): Enjoy it until midnight. After that it's only a video.
+
+=== match:af_late | The last kick | clock | on: after | when: late_goal won | weight: 10
+@dressing you mate@a coach@b kit@c | music: triumph
+kit(open,wide): I was already at the washing machine! I heard it through the WALL!
+coach(tired,close): I aged seven years in four minutes. My wife's going to notice.
+mate(laugh): Your hair's gone grey, coach!
+coach(calm,face): It was grey before. That was Tuesday.
+
+=== match:af_bigwin | Too many to count | star | on: after | when: big_win | weight: 5
+@dressing you mate@a mate2@b
+mate(laugh,wide): Did you see their goalkeeper? He asked me what the time was.
+mate2(calm,close): I gave him my drink. He looked so thirsty.
+
+=== match:af_bigloss | The bus is very quiet | warning | on: after | when: big_loss | weight: 6
+@bus you kit@a coach@b | dark | music: calm
+* Nobody has sat down next to the window. In the window you can see yourself.
+coach(calm,wide): I once lost by nine. I was twenty-two. I've still got the shirt.
+you(tired): Why?
+coach(warm,close): So that I never think it can't happen. And because a week later we won.
+? A light goes on, and off again.
+- Stand up: "Saturday. All of us. An hour earlier." => On Saturday everybody is there. Nobody had to be reminded. [mates 5, trust 3]
+- Lean your head against the window. => The bus rocks you to sleep. It has done that with better ones than you. [fitness 2]
+
+=== match:af_mom | Number and name | trophy | on: after | when: mark>=8 won | weight: 4
+@arena you press@a | dark | music: hope
+press(warm,wide): They haven't stopped shouting your name. What do you hear from down here?
+? You take a step back and listen.
+- "My gran. She's got the second syllable wrong." => It is true. By spring everybody sings it like her. [family 4, fans 4]
+- "Somebody shouting that I should've passed." => He was shouting that, too. He gets a mention in the paper. [press 4, mates 2]
+
+=== match:af_subbed | A jacket over the shoulders | clock | on: after | when: subbed | weight: 3
+@tunnel you coach@a
+coach(calm,wide): You didn't look at me when you came off.
+you(cold): No.
+coach(smile,close): Good. If you'd been pleased, I'd have been worried.
+
+=== match:af_away_fans | Six hundred in the corner | flag | on: after | when: away lost
+@arena you fan@a mate@b | dark
+fan(calm,wide): Nine hours on the bus. Nine hours there, and nine hours back.
+mate(worry,over): I don't know where to look.
+? They are still singing. They have lost, and they are still singing.
+- Climb over the board and thank them. => You shake hands until yours hurts. On Monday one of them has not washed his. [fans 6]
+- Throw your shirt up to them. => Somebody catches it, and gives it to a child, without even thinking. [fans 5]

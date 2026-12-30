@@ -493,3 +493,16 @@ Close models upload a two-dimensional glance to the iris shader. The pupil follo
 - `career/newsroom.gd` adds the stories of the chapters to its own as the kinds `saga <key>`.
 - `ui/chapters.gd` draws the tab Storyline of `ui/story.gd`.
 - With `FE_TEST` set the hub does not open scenes by itself. `FE_SAGA` switches that on again for tests.
+
+## Version 0.47.0
+
+- The scripts are written in `tools/story/*.txt`, a small language explained at the top of `tools/story/build.py`, which checks and compiles them into `data/story.json`. Every line of dialogue is a shot of `show`, as before, with `who`, `line`, `do` (mood and camera), `cast` and `at`. Old and new storylines share the engine `career/saga.gd`.
+- `career/scenes.gd` holds what is not a storyline: scenes of ordinary weeks, of match days and of managers, the signs only these scripts ask for (`signs`, `since`, `office`), the choice between scenes that fit (`_pick`, more exact conditions weigh more) and the film of a season (`remember`, `recap`). A manager keeps the store in the office, a player on the player.
+- Answers can leave a flag (`+milo_coach`). `is_milo_coach` is then a sign. `_go_on` leaves out chapters that hang on another answer. Flags of a storyline are cleared when it begins again.
+- Storylines have three rows: great (2), about people (`slow`, 2) and small (1). `Scenes.waiting` holds everything back while scenes have not been seen.
+- `ui/cinema.gd` is the player. `before()` and `half()` are the doors from `main.gd` around a match: the match is hidden and stands still. The film is a `SubViewport` with its own world, a second one of half the size measures distances (`focus.gdshader`), and `develop.gdshader` puts both together. `MODERN` maps the shots of 0.43.0 to the new places, `world/scenery.gd` still draws those with a crowd.
+- `world/stage.gd` is one place with its people: seats, moods, pairs, who looks at whom. `world/director.gd` plans a shot from eye positions and tests with `TriangleMesh.intersect_segment` whether furniture or a head is in the way. `world/actor.gd` extends the footballer with recorded acting, seats, props, gaze and lips. `world/cast.gd` says who exists, what they look like, wear and sound like.
+- `world/film_set.gd` reads rooms from `art/sets/*.bin` (written by `tools/sets`, format in `tools/sets/pack.py`) with one light map each, stored as the square root of the light divided by six. `OUTDOORS` are panoramas: the lower half is projected on the ground from the height of the original camera, so that it stays in place when ours moves.
+- `tools/sets/builder.py` places boxes, tubes and Poly Haven models, unwraps them with xatlas, lights them with Cycles through `bpy` and cleans the result with Intel Open Image Denoise. `tools/bake_acting.py` turns motion capture into `art/athlete/acting.bin`. `tools/voice/story.py` records and packs voices into `art/voice/story.bank`, found by the MD5 of voice and line. `tools/compose.py` writes the music.
+- Head shapes are packed in `art/athlete/faces.bin` and unpacked on a background thread when the game starts. The game waits for it when it closes.
+- `FE_TEST` keeps scenes from opening by themselves, `FE_SAGA` switches them on, also around matches.

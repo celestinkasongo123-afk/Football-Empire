@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://h4xsued3knaa"
-path.bptc="res://.godot/imported/club_marks.png-3e02859cc8a8ce4614ccd4c1904f2adb.bptc.ctex"
+path="res://.godot/imported/club_marks.png-3e02859cc8a8ce4614ccd4c1904f2adb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://art/club_marks.png"
-dest_files=["res://.godot/imported/club_marks.png-3e02859cc8a8ce4614ccd4c1904f2adb.bptc.ctex"]
+dest_files=["res://.godot/imported/club_marks.png-3e02859cc8a8ce4614ccd4c1904f2adb.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
-compress/lossy_quality=0.7
+compress/mode=1
+compress/high_quality=false
+compress/lossy_quality=0.8
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

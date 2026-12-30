@@ -68,7 +68,7 @@ def close(files):
         sound += [x, GAP]; at += len(x) + len(GAP)
     with tempfile.TemporaryDirectory() as d:
         sf.write(f"{d}/in.wav", np.concatenate(sound), RATE)
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{d}/in.wav", "-ar", str(STORED), "-c:a", "libvorbis", "-q:a", "0", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", f"{d}/out.ogg"], check=True)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{d}/in.wav", "-ar", str(STORED), "-c:a", "libvorbis", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact+qscale", "-global_quality:a", "-59", f"{d}/out.ogg"], check=True)
         data = Path(f"{d}/out.ogg").read_bytes()
     streams.append([len(bank), len(data)]); bank.extend(data)
 

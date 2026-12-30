@@ -3420,10 +3420,10 @@
    "steps": [
     {
      "title": "A letter with a drawing",
-     "text": "Ida is eight and has to stay in hospital until spring. She has drawn you with arms that are far too long. On the back it says: can you do one for me?",
+     "text": "Mia is eight and has to stay in hospital until spring. She has drawn you with arms that are far too long. On the back it says: can you do one for me?",
      "size": 2,
      "stake": {
-      "text": "A goal, a clean sheet or a great match for Ida",
+      "text": "A goal, a clean sheet or a great match for Mia",
       "now": "gift_now",
       "of": 1
      },
@@ -3434,7 +3434,7 @@
       },
       {
        "at": "dressing",
-       "line": "Ida is eight, and in hospital until spring. She has drawn you. On the back it says: can you do one for me?"
+       "line": "Mia is eight, and in hospital until spring. She has drawn you. On the back it says: can you do one for me?"
       },
       {
        "at": "dressing",
@@ -3473,7 +3473,7 @@
    "ends": [
     {
      "id": "gift",
-     "title": "One for Ida",
+     "title": "One for Mia",
      "text": "You point to the camera and draw two very long arms in the air. One person in the whole country knows what it means.",
      "size": 3,
      "when": "played shone",
@@ -3510,7 +3510,7 @@
        "fans_scarves"
       ],
       "shout": [
-       "FOR IDA"
+       "FOR MIA"
       ]
      },
      "by": {
@@ -3995,7 +3995,7 @@
    "steps": [
     {
      "title": "The room under the roof",
-     "text": "Two beds, one window, one socket. The other one is called Milo, comes from the coast and snores. You are both here for the same thing, and there is not enough of it.",
+     "text": "Two beds, one window, one socket. The other one is called Jonah, comes from the coast and snores. You are both here for the same thing, and there is not enough of it.",
      "size": 2,
      "stake": {
       "text": "Six academy matches until the list",
@@ -4010,7 +4010,7 @@
       },
       {
        "at": "dressing",
-       "ask": "Two beds under the roof. It is ten in the evening, and Milo cannot sleep. What do you do?",
+       "ask": "Two beds under the roof. It is ten in the evening, and Jonah cannot sleep. What do you do?",
        "options": [
         {
          "say": "Take a ball. The yard has a lamp.",
@@ -4047,7 +4047,7 @@
      "show": [
       {
        "at": "dressing",
-       "line": "Your name is on the list. Milo's is not. One of the two beds has no sheets on it any more."
+       "line": "Your name is on the list. Jonah's is not. One of the two beds has no sheets on it any more."
       },
       {
        "at": "dawn",
@@ -4064,7 +4064,7 @@
     {
      "id": "up",
      "title": "Two numbers in a phone",
-     "text": "Milo plays in the fourth division now and writes after every match. He was the first one to know that you had made it. You called him before you called home.",
+     "text": "Jonah plays in the fourth division now and writes after every match. He was the first one to know that you had made it. You called him before you called home.",
      "size": 1,
      "when": "senior",
      "by": {

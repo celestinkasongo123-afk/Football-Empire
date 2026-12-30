@@ -145,8 +145,105 @@ static var sheet: Image
 
 static func mesh(key: String) -> Mesh:
 	if not cache.has(key):
-		cache[key] = load(ART+key+".res")
+		cache[key] = head(key) if key.left(4) in ["face","head"] and key.substr(4).is_valid_int() else load(ART+key+".res")
 	return cache[key]
+
+# ---- heads, see tools/pack_faces.gd ----
+
+static var packed := {}
+static var unpacked := {}	# name to arrays, filled by a thread at the start
+static var door := Mutex.new()
+
+## The heads are worked out while the title screen is up, so that no match waits for them.
+static var warming := -1
+static var enough := false
+static func warm() -> void:
+	if warming >= 0 or DisplayServer.get_name() == "headless": return
+	warming = WorkerThreadPool.add_task(func():
+		for kind in ["head","face"]: for i in FACES: if not enough: _head_arrays("%s%d"%[kind,i]))
+
+## The program must not end while the thread is at work.
+static func cool() -> void:
+	enough = true
+	if warming >= 0: WorkerThreadPool.wait_for_task_completion(warming)
+	warming = -1
+
+static func head(key: String) -> ArrayMesh:
+	var parts := _head_arrays(key)
+	var out := ArrayMesh.new()
+	out.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	for name in packed[key.left(4)].names: out.add_blend_shape(name)
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,parts[0],parts[1])
+	return out
+
+static func _head_arrays(key: String) -> Array:
+	door.lock()
+	if packed.is_empty():
+		var file := FileAccess.open(ART+"faces.bin",FileAccess.READ)
+		var size := file.get_32()
+		packed = bytes_to_var(file.get_buffer(file.get_length()-4).decompress(size,FileAccess.COMPRESSION_ZSTD))
+	if unpacked.has(key):
+		var ready: Array = unpacked[key]
+		door.unlock()
+		return ready
+	door.unlock()
+	var out := _unpack(packed[key.left(4)],key.substr(4).to_int())
+	door.lock()
+	unpacked[key] = out
+	door.unlock()
+	return out
+
+static func _unpack(kind: Dictionary, index: int) -> Array:
+	if index == 0: return [kind.arrays,kind.blends]
+	var planes: PackedByteArray = kind.others[index*2-2].decompress(kind.others[index*2-1],FileAccess.COMPRESSION_ZSTD)
+	var arrays: Array = kind.arrays.duplicate()
+	var blends := []
+	var count: int = arrays[Mesh.ARRAY_VERTEX].size()
+	var at := 0
+	var rest := [PackedVector3Array(),PackedVector3Array()]	# how far this head is from the first one
+	for shape in 5:
+		var base: Array = kind.arrays if shape == 0 else kind.blends[shape-1]
+		var made := []
+		for field in 2:
+			var from: PackedVector3Array = base[field]
+			var scale := 250000.0 if field == 0 else 8192.0
+			var step := 1.0/scale
+			var gap: PackedVector3Array = rest[field]
+			var moved := PackedVector3Array()
+			moved.resize(count)
+			if shape == 0: gap.resize(count)
+			var y := at+count*2
+			var z := at+count*4
+			for v in count:
+				var a := planes[at+v]|planes[at+count+v]<<8
+				var b := planes[y+v]|planes[y+count+v]<<8
+				var c := planes[z+v]|planes[z+count+v]<<8
+				var d := Vector3(a>>1 if a&1 == 0 else -(a+1>>1),b>>1 if b&1 == 0 else -(b+1>>1),c>>1 if c&1 == 0 else -(c+1>>1))*step
+				if shape == 0: gap[v] = d
+				else: d += gap[v]
+				moved[v] = from[v]+d
+			if shape == 0: rest[field] = gap
+			at += count*6
+			made.append(moved)
+		if shape == 0:
+			arrays[Mesh.ARRAY_VERTEX] = made[0]
+			arrays[Mesh.ARRAY_NORMAL] = made[1]
+		else: blends.append(made)
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT].duplicate()
+	for axis in 3:
+		for v in count:
+			var a := planes[at+v]|planes[at+count+v]<<8
+			tangents[v*4+axis] += (a>>1 if a&1 == 0 else -(a+1>>1))/1024.0
+		at += count*2
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	for i in 4:
+		var row := []
+		row.resize(blends[i].size()+1)
+		row[0] = blends[i][0]
+		row[1] = blends[i][1]
+		row[2] = tangents
+		blends[i] = row
+	return [arrays,blends]
 
 static func image(key: String) -> Texture2D:
 	if not cache.has(key):
