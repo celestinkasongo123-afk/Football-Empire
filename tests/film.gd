@@ -88,6 +88,7 @@ func _people(c) -> void:
 	for k in 10: stage.tick(.05,k*.05,3.0)
 	assert(stage.people.milo.shout>.2 and stage.people.family.shout<.05,str([stage.people.milo.shout,stage.people.family.shout]))
 	stage.free()
+	_calm(c)
 	# Two people do something together.
 	for act in Stage.PAIRS:
 		var two := Stage.new()
@@ -98,6 +99,37 @@ func _people(c) -> void:
 		assert(two.people.you.position.is_equal_approx(two.people.coach.position),act)
 		assert(two.eye("you").distance_to(two.eye("coach")) in [two.eye("you").distance_to(two.eye("coach"))] and two.eye("you").distance_to(two.eye("coach"))<1.6,act)
 		two.free()
+
+## Nobody trembles, slides across the floor or crosses their legs all the time.
+func _calm(c) -> void:
+	for place in ["office/up","kitchen","dressing"]:
+		var stage := Stage.new()
+		root.add_child(stage)
+		stage.open(c,{"at":place,"cast":"you coach mate","extras":false},KIT,[Color("c8102e"),Color.WHITE])
+		for mood in ["angry","lively","sad","","laugh"]:
+			stage.line({"who":"coach","do":mood,"line":"x"},4.0)
+			var feet := {}
+			var hands := {}
+			var facing := {}
+			for k in 120:
+				stage.level = absf(sin(k*.9))
+				stage.tick(1/30.0,k/30.0,4.0)
+				for id in stage.people:
+					var p = stage.people[id]
+					for i in 2:
+						var foot: Vector3 = p.feet[i].global_position
+						var hand: Vector3 = p.elbows[i].global_transform*Vector3(0,-.30,0)
+						if feet.has([id,i]):
+							assert(foot.distance_to(feet[[id,i]])*30 < (.02 if p.seat < 0 else .55),"%s %s: feet of %s move"%[place,mood,id])
+							assert(hand.distance_to(hands[[id,i]])*30 < 3.2,"%s %s: hands of %s race"%[place,mood,id])
+						feet[[id,i]] = foot
+						hands[[id,i]] = hand
+					if p.seat < 0:
+						# Whoever talks to somebody stays turned towards them.
+						assert(absf(p.pelvis.basis.get_euler().y) < .16 and absf(p.pelvis.position.x) < .08 and absf(p.pelvis.position.z) < .08,mood)
+		if place == "kitchen": assert(stage.people.you.table and stage.people.you.lower.clip not in Actor.HIGH_KNEES)
+		if place == "dressing": assert(not stage.people.you.table)
+		stage.free()
 
 ## The camera stays inside, sees the face it wants to see and does not jump over the line.
 func _camera(c) -> void:

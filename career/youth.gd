@@ -10,6 +10,7 @@ extends RefCounted
 ## `weeks` of its steps and the country it is played in.
 
 const Tour = preload("res://career/tournaments.gd")
+const Marks = preload("res://career/marks.gd")
 const KNOCK := {2:"Final",4:"Semi-finals",8:"Quarter-finals",16:"Round of 16",32:"Round of 32"}
 
 # ---- who plays for what ----
@@ -744,7 +745,12 @@ static func _play(c, t: Dictionary, a: String, b: String, i: int, decider: bool,
 				var roll := rng.randf()
 				if roll < .21*share: line.goals += 1
 				elif roll > (.92 if late else .80): line.assists += 1
-			line.rating = clampf(6.3+line.goals*.9+line.assists*.6+signi(leg[s]-leg[1-s])*.35+rng.randf_range(-.4,.4),4.5,10.0)
+			# The other ten are as good as a youth team is, about like the player.
+			var row := Marks.simulated(hash([c.season,c.week,t.key,t.done]),c.squad()[9].position,c.squad()[9].rating,c.squad()[9].rating,minutes,line.goals,line.assists,leg[s],leg[1-s])
+			line.rating = maxf(4.5,row.rating)
+			if not c.Keeper.mine(c):
+				line.craft = Marks.craft(row,c.squad()[9].position)
+				Marks.book(c,row)
 			if c.Keeper.mine(c):
 				var hands: Dictionary = c.Keeper.guess(hash([c.season,c.week,t.key,t.done]),leg[s],leg[1-s],c.skill,minutes)
 				line.merge(c.Keeper.words(hands))
@@ -806,6 +812,9 @@ static func book(c, f: Dictionary, score: Array, pens: Array, game = null) -> vo
 		var row: Dictionary = game.stats[game.STAR]
 		if c.Keeper.mine(c): line.merge(c.Keeper.words(row))
 		line.merge({"rating":float(row.rating),"red":row.reds > 0,"yellow":int(row.yellows),"best":row.get("motm",false),"minutes":int(row.get("minutes",90))},true)
+		if not c.Keeper.mine(c):
+			line.craft = Marks.craft(row,c.Roles.today(c))
+			Marks.book(c,row)
 	_result(c,t,me,other,score[0],score[1],tie,line)
 	if senior(t): _nations().rate(c,t,tie.a,tie.b,leg,tie)
 	if g is Array:
@@ -829,7 +838,7 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 	t.lines.append(line)
 	if last and won: line.title = line.appeared or t.lines.filter(func(l): return l.appeared).size() >= 3
 	if line.appeared:
-		var lesson: float = c.Keeper.lesson(line) if line.has("keeper") else c.Development.lesson(clampi(line.get("minutes",90),1,90),line.goals,line.assists,line.rating)
+		var lesson: float = c.Keeper.lesson(line) if line.has("keeper") else c.Development.lesson(clampi(line.get("minutes",90),1,90),line.goals,line.assists,line.rating,line.get("craft",0.0))
 		if line.has("keeper") and senior(t): c.Keeper.enter(c,line)
 		# Many small lessons. Together they are worth about a third of a season.
 		c._improve(lesson*(.45 if line.played else .16))

@@ -5,6 +5,7 @@ const Registry = preload("res://career/registrations.gd")
 const Kits = preload("res://game/kits.gd")
 const U = preload('res://career/universe.gd')
 const Career = preload("res://career/career.gd")
+const Bin = preload("res://career/bin.gd")
 const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
 static var LIME: Color:
@@ -38,10 +39,69 @@ func choose(a,mode,page=0):
 		var c = Career.new()
 		c.slot = n
 		var ok = c.resume(mode)
-		_save_row(a,c,ok,mode,n,Rect2(532,214+row*140,1294,128))
+		_save_row(a,c,ok,mode,n,Rect2(532,214+row*140,1182,128))
+		var gone = a.row("Delete save %02d"%(n+1),1726,214+row*140,100,128,_ask_delete.bind(a,mode,n,page,_about(c,ok,mode)),func(s,ink,active): Style.icon(s,"bin",Vector2(50,64),46,ink if active else SOFT))
+		gone.tint = Style.CORAL
 	a.button("Back",930,a.title,94,330,72)
 	if page>0: a.button("Newer",930,choose.bind(a,mode,page-1),532,320,72)
 	if (page+1)*5<slots.size(): a.button("Older",930,choose.bind(a,mode,page+1),870,320,72)
+	var binned = Bin.list().filter(func(r): return r.kind==mode)
+	if binned.size(): a.button("Deleted careers  (%d)"%binned.size(),930,deleted.bind(a,mode),1406,420,72).mark = "bin"
+
+func _about(c,ok,mode) -> Array:
+	if not ok: return ["This save cannot be opened.",""]
+	return [c.squad()[9].name+", "+c.club if mode=="player" else c.club,"Season %d, round %d   •   Overall %d   •   %d title%s"%[c.season,c.week,roundi(c.skill),c.titles,"" if c.titles==1 else "s"]]
+
+## Two answers, and the safe one holds the focus. What is deleted can be brought back for a while.
+func _ask_delete(a,mode,n,page,about,back=null):
+	a.clear("saves")
+	a.club_ui.ask(a,"Delete this career?",[about[0],about[1],"The last five deleted careers can be brought back."],
+		["Keep it",back if back is Callable else choose.bind(a,mode,page)],["Delete",_delete.bind(a,mode,n)],"bin")
+
+func _delete(a,mode,n):
+	var ok = Bin.throw(mode,n)
+	if ok and a.career.mode==mode and a.career.slot==n: a.career = Career.new()
+	a.home.recent = {}
+	if Career.slots(mode).is_empty() and Bin.list().any(func(r): return r.kind==mode): deleted(a,mode)
+	else: choose(a,mode)
+	a.paint(926,1012,900,44,func(s): Style.text(s,"Career deleted." if ok else "The files could not be moved.",Rect2(0,0,900,44),29,LIME if ok else Style.CORAL,true,Style.RIGHT))
+
+## The bin.
+func deleted(a,mode):
+	a.clear("saves")
+	a.header("Deleted careers    /    "+mode.capitalize()+" Career")
+	var rows = Bin.list().filter(func(r): return r.kind==mode)
+	if rows.is_empty(): a.home.type(a,"Nothing here.",122,230,32,1200,SOFT)
+	for i in mini(5,rows.size()):
+		var data = Bin.read(rows[i].id)
+		var ok = data.get("rosters") is Array and data.get("club_id") is int and data.club_id<data.rosters.size()
+		var who = data.rosters[data.club_id][9] if ok else {}
+		var league = data.get("league_id",0)
+		var index = data.club_id+U.offsets[league] if ok and league in range(U.offsets.size()) else 0
+		var title = (who.name if mode=="player" else name_for(index)) if ok else "Unreadable save"
+		var when = Time.get_datetime_dict_from_unix_time(rows[i].time+Time.get_time_zone_from_system().bias*60)
+		a.paint(94,214+i*140,1300,128,func(s):
+			Style.panel(s,Rect2(0,0,1300,128))
+			if ok:
+				a.home.paint_crest(s,index,Rect2(26,18,86,92))
+				if mode=="player": a.Face.paint(s,Rect2(130,4,124,124),a.faces,who,Kits.pair(index,index+1)[0])
+			Style.text(s,title.to_upper(),Rect2(276,16,640,54),46,WHITE,true)
+			if ok: Style.text(s,"Season %d, round %d   •   Overall %d"%[data.season,data.week,roundi(data.skill)],Rect2(278,70,640,38),27,SOFT)
+			Style.text(s,"Deleted %02d.%02d.%d, %02d:%02d"%[when.day,when.month,when.year,when.hour,when.minute],Rect2(920,0,356,128),24,SOFT,false,Style.RIGHT))
+		var b = a.button("Bring it back",214+i*140,_restore.bind(a,mode,rows[i].id),1412,414,128)
+		b.mark = "clock"
+		if i==0:
+			a.first = b
+			b.grab_focus()
+	var back = a.button("Back",930,(a.title if Career.slots(mode).is_empty() else choose.bind(a,mode)),94,330,72)
+	if Career.slots(mode).is_empty(): a.button("New career",930,panel.bind(a),442,330,72)
+	if rows.is_empty(): back.grab_focus()
+
+func _restore(a,mode,id):
+	var n = Bin.restore(id)
+	a.home.recent = {}
+	choose(a,mode)
+	a.paint(926,1012,900,44,func(s): Style.text(s,"Back as save %02d."%(n+1) if n>=0 else "It could not be brought back.",Rect2(0,0,900,44),29,LIME if n>=0 else Style.CORAL,true,Style.RIGHT))
 
 func _save_row(a,c,ok,mode,n,area):
 	var title = c.squad()[9].name if ok and mode=="player" else c.club if ok else "Recovery"
@@ -59,13 +119,14 @@ func _save_row(a,c,ok,mode,n,area):
 			return
 		if mode=="player": a.Face.paint(s,Rect2(100,4,124,124),a.faces,c.squad()[9],kit)
 		a.home.paint_crest(s,index,Rect2(232,18,86,92))
-		Style.text(s,title.to_upper(),Rect2(344,16,500,54),46,ink,true)
-		Style.text(s,(c.club+"   •   " if mode=="player" else "")+U.titles[c.league_id],Rect2(346,70,500,38),27,quiet)
+		var over = area.size.x-434
+		Style.text(s,title.to_upper(),Rect2(344,16,over-354,54),46,ink,true)
+		Style.text(s,(c.club+"   •   " if mode=="player" else "")+U.titles[c.league_id],Rect2(346,70,over-356,38),27,quiet)
 		var facts = [["SEASON",c.season],["ROUND",c.week],["OVR",roundi(c.skill)],["TITLES",c.titles]]
 		for i in 4:
-			Style.text(s,facts[i][1],Rect2(860+i*98,18,96,50),42,ink,true,Style.CENTRE)
-			Style.text(s,facts[i][0],Rect2(860+i*98,64,96,28),20,quiet,false,Style.CENTRE)
-		Style.text(s,when,Rect2(860,94,386,26),20,quiet,false,Style.CENTRE))
+			Style.text(s,facts[i][1],Rect2(over+i*98,18,96,50),42,ink,true,Style.CENTRE)
+			Style.text(s,facts[i][0],Rect2(over+i*98,64,96,28),20,quiet,false,Style.CENTRE)
+		Style.text(s,when,Rect2(over,94,386,26),20,quiet,false,Style.CENTRE))
 	a.follow_faces(b)
 
 ## Opening squads by club, worked out one league at a time. A new career always

@@ -65,6 +65,7 @@ func _hit(k: int, i: int) -> void:
 	normal = normal.normalized() if normal.length() > .05 else -flat.normalized()
 	var back := flat.bounce(normal) if flat.dot(normal) < 0 else flat.rotated(Vector3.UP,aside*1.4)
 	loose(k,back.normalized().rotated(Vector3.UP,g.flair.randf_range(-.6,.6))*g.flair.randf_range(3.5,9.0)+Vector3.UP*g.flair.randf_range(.5,4.2))
+	g.stats[k].blocks += 1
 	g.moment.emit("block",k)
 
 ## The ball belongs to nobody and was last touched by `k`.
@@ -100,6 +101,7 @@ func cross(i: int) -> void:
 		var push: Vector3 = ahead*g.flair.randf_range(10,14)+out*g.flair.randf_range(-1.0,4.0) if roll < .48 else out*g.flair.randf_range(10,13)+ahead*g.flair.randf_range(-3,3) if roll < .75 else -way*g.flair.randf_range(3,6)+out*g.flair.randf_range(-3,3)
 		loose(k,push+Vector3.UP*g.flair.randf_range(1.0,5.0))
 		g.cooldown[k] = .4
+		g.stats[k].blocks += 1
 		g.moment.emit("block",k)
 		return
 

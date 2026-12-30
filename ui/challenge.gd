@@ -3,7 +3,7 @@ extends RefCounted
 
 const Rules = preload("res://career/challenge.gd")
 const Style = preload("res://ui/style.gd")
-const TITLES = {"stops":"Tackles and interceptions","chances":"Chances created","on_target":"Shots on target","dribbles":"Dribbles","hands":"Saves, claims and punches"}
+const TITLES = {"stops":"Tackles and interceptions","chances":"Chances created","on_target":"Shots on target","dribbles":"Dribbles","crosses_ok":"Crosses that arrive","longs_ok":"Long passes that arrive","throughs_ok":"Through balls that arrive","progress":"Passes forward","box":"Passes into the box","hands":"Saves, claims and punches"}
 
 ## Label, count and target of both objectives.
 static func facts(row) -> Array:

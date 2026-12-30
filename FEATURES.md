@@ -1,4 +1,11 @@
-# Football Empire 0.48.0
+# Football Empire 0.49.0
+
+- Match ratings by position: goals, assists, chances with their quality, the pass before the last pass, through balls, crosses, passes of 27 metres and more, passes into the box, passes forward, dribbles, tackles, interceptions, blocks, headers, clean sheets and goals against, each with its own weight for nine outfield positions. Difficult passes that fail cost less than easy ones. A live rating with short notes on the pitch (Settings → Career → Live rating) and a page that shows every part.
+- The same rules work out simulated matches of the created player, teach something without a goal or an assist, and count the season: chances, passes, stops.
+- Other ways to the season target: chances created for playmakers and wingers, tackles and interceptions for defenders and holding midfielders. Match goals ask for crosses, long passes, through balls or passes into the box.
+- Team mates judge their chance before they pass on: distance, angle, pressure, legs in the way, somebody better placed. Goalkeepers reach less far when a shot comes right after a pass of yours.
+- Careers can be deleted in the list and in Saves, with a question first, and the last five can be brought back with checkpoint and photographs.
+- Positions has its own button on the career hub and stands second in My career. Several rounds can be simulated at once, with a list of results, until something needs the player.
 
 - Tournament Mode: World Cup with 48 or 32 teams, European Championship, Copa América, Africa Cup of Nations, Asian Cup, Gold Cup, Champions League and Europa League with a league phase of 36, Copa Libertadores and a Club World Cup, with the number of places each region or league has here. Own tournaments with 4 to 32 clubs, countries or both, as knockout, groups or a league, with one match or two. A draw with pots, tables with places that go on, a ladder, scorers, prizes and a roll of honour. Every match can be played for either side or simulated. Eight saves, a guest from a career, the whole team or one player.
 - Great Matches: 52 real games between 1950 and 2024 from the decisive minute, each from both sides, with 904 footballers, real shirt numbers, players who had been sent off, earlier scorers, results of first legs, kits of the time and three goals each. 312 stars and nine ranks. Matches of one's own making with teams, minute, score, players on the pitch and a goal.

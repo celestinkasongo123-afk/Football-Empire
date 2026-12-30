@@ -63,12 +63,13 @@ static func room(p: Dictionary, season: int) -> float:
 	return clampf(1.18-p.grown[1]/11.0,.12,1.0)
 
 ## What one match teaches. Goals and assists count most, a good rating helps
-## and every goal counts, the third and later ones a little less.
-static func lesson(minutes: int, goals: int, assists: int, rating: float) -> float:
+## and every goal counts, the third and later ones a little less. `craft` is what the
+## other work of a position teaches, see career/marks.gd.
+static func lesson(minutes: int, goals: int, assists: int, rating: float, craft := 0.0) -> float:
 	if minutes<=0: return 0.0
 	var haul := .25*minf(goals,2)+.12*clampf(goals-2,0,1)+.06*maxf(0,goals-3)
 	var made := .19*minf(assists,2)+.10*clampf(assists-2,0,1)+.05*maxf(0,assists-3)
-	return .07*minutes/90.0+haul+made+.07*maxf(0,rating-6.5)
+	return .07*minutes/90.0+haul+made+craft+.07*maxf(0,rating-6.5)
 
 ## A year passes for everybody. Young players grow towards their potential, the
 ## others hold their level until about thirty. Nobody plays for ever: from 33 on

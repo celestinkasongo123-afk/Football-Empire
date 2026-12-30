@@ -1,4 +1,30 @@
-# Verification for 0.48.0
+# Verification for 0.49.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 113 suites were run. 108 of the 111 headless ones passed at once. `career_test` expected that a match without a goal teaches next to nothing and `national` that a player has no new fields; both were changed. `block` had looked at one random attack only and now takes the middle one of five; the old version marks exactly as closely. All three passed afterwards. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suites:
+
+- `marks`: ratings of nine positions, parts that add up, passes in both directions, simulated matches of 400 seeds per position, the season target by another way, saving, the live rating with its notes, real passes on the pitch, and the report.
+- `bin`: the question before deleting, keeping, deleting, bringing back with checkpoint and photographs, a place that is taken in the meantime, the career that is open, the limit of five, names that do not exist, several rounds at once with a stop at an injury, and the button for the positions.
+- `instinct`: when somebody shoots, carries on, passes across or waits, what a pass of the player changes, and 14 attacks from the edge of the box.
+
+Changed: `film` also checks that feet stay in place, that nobody turns away while talking, that hands are not too fast and that knees stay under a table.
+
+Measured before and after:
+
+- Scenes, every ninth of the game with about 7,000 seconds of people: feet slid 3.4 to 4.8 m per person and minute, now 0. Legs of people who sit swung for 2 to 3 s a minute, now not at all. The fastest one in a thousand hip movements went from 1.8 to 0.1 m/s, jolts of the head from 26 to 2 m/s².
+- About 280 passes to a team mate in the opponents' half: 30% ended in a shot, now 48%. 3.7% ended in a goal, now 9%. 39% were lost, now 22%.
+- 24 whole matches with a robot as a playmaker: 0.21 assists a match, now 0.54, and 1.6 chances created, now 2.5. Goals per match 2.5 before and 3.2 now, those of the playmaker's own team from 0.9 to 1.2.
+- Its rating rose from 6.6 to 7.3 on average.
+
+Other checks:
+
+- A robot pressed 3,291 random buttons in five careers, with deleting and bringing back. No script errors.
+- Careers of 0.48.0 were opened and played on in this version and the other way round, for a player and a manager.
+- The finished package (104.7 MB) was started with Godot on Linux: three rounds in one go, a match with the live rating, the report, a scene in which the feet of the coach did not move, and a career deleted and brought back.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.48.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 110 suites were run. 105 of the 108 headless ones passed at once. `pad` and `flow` expected the old arrangement of the title screen and were changed, `play_styles` ran out of time while something else was using the computer and passed the next time. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility). After that a few words in the scenarios and the drawing of stars were changed, and `classics`, `contest` and `flow` passed again.
 

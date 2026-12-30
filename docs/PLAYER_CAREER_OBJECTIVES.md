@@ -2,6 +2,13 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.49.0
+
+- [x] A rating that sees the work of every position, live and in a report, with growth, season targets and match goals to match. Covered by tests/marks.gd and tests/challenge.gd.
+- [x] Team mates who use the chances the player creates. Covered by tests/instinct.gd.
+- [x] Calm people in the scenes. Covered by tests/film.gd.
+- [x] Delete careers and bring them back, several rounds at once, a button for the positions. Covered by tests/bin.gd.
+
 ## Beside Player Career, delivered in 0.48.0
 
 The master directive names further modes. Tournament Mode and Historical Scenarios exist now, covered by tests/contest.gd and tests/classics.gd. Matches of one's own making are a first piece of the sandbox. Difficulty and buttons are covered by tests/controls.gd. Database Editor and Career Sandbox are open.

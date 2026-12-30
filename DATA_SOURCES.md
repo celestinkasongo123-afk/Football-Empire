@@ -370,3 +370,7 @@ The shirt shaping, articulated sleeve geometry, shin guard relief, captain's C, 
 ## ChatGPT's 0.46.0: running form and studio ball
 
 Running parameters, gaze timing, foot targeting and studio ball paths are original procedural additions to the existing animation library, rig and match ball. Default running styles are simulated even on registered players. No new animation captures, third-party assets or player data were imported.
+
+## 0.49.0: ratings and calm scenes
+
+The weights of the match rating are the game's own. They were set by hand so that average matches of all positions end between 6.2 and 7 in the game, and are not taken from a rating service. No new recordings, pictures or data were added. The scenes use the recordings of 0.44.0 with less of their movement.

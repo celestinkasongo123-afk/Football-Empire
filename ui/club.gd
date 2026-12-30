@@ -472,8 +472,11 @@ func saves(a,note=""):
 	a.stats(986,606,820,276,[["Overall","%.1f"%c.skill],["Titles",c.titles],["League position",a.home.ordinal(c.standings().map(func(r):return r.name).find(c.club)+1)],
 		["Seasons",c.season_log.size()] if c.mode!="player" else c.Keeper.tiles(c.squad()[9],_ever(c))[0],["Targets met",c.targets_met] if c.mode!="player" else c.Keeper.tiles(c.squad()[9],_ever(c))[1],["Autosave","Failed" if c.save_error else "On",Style.CORAL if c.save_error else LIME]],3)
 	if note!="":
-		a.paint(450,930,1376,72,func(s): Style.text(s,note,Rect2(0,0,1376,72),30,LIME,true,Style.RIGHT))
+		a.paint(880,930,946,72,func(s): Style.text(s,note,Rect2(0,0,946,72),30,LIME,true,Style.RIGHT))
 	a.button("Back",930,a.hub,94,330,72)
+	var gone = a.button("Delete this career",930,a.selection._ask_delete.bind(a,c.mode,c.slot,0,a.selection._about(c,true,c.mode),saves.bind(a)),442,420,72)
+	gone.mark = "bin"
+	gone.tint = Style.CORAL
 
 func checkpoint(a):
 	saves(a,"Checkpoint saved." if a.career.manual_save() else "Checkpoint could not be written.")
@@ -725,10 +728,11 @@ func pathway(a,tab=0,page=0):
 	a.clear("club")
 	a.home.base(a,true)
 	var strip = []
-	for i in SECTIONS.size(): if i<5 or c.Roles.active(c): strip.append([SECTIONS[i].to_upper(),260,pathway.bind(a,i)])
+	# Positions stand right behind the training, that is where people look for them.
+	for i in [0,5,1,2,3,4]: if i<5 or c.Roles.active(c): strip.append([SECTIONS[i].to_upper(),260,pathway.bind(a,i)])
 	var tabs = a.home.nav(a,strip,SECTIONS[tab].to_upper())
 	a.home.footer(a,"",false,a.home.SUBTABS,1022)
-	a.first = tabs[tab]
+	a.first = tabs[strip.find_custom(func(x): return x[0]==SECTIONS[tab].to_upper())]
 	match tab:
 		0: _training(a,c,p)
 		1: _manager(a,c,p)
@@ -741,7 +745,7 @@ func pathway(a,tab=0,page=0):
 	a.button("Development",930,development.bind(a),94,330,72)
 	a.button("Career hub",930,a.hub,442,330,72)
 	if tab==1: a.button("Team tactics",930,a.tactics,790,330,72).mark = "tactics"
-	tabs[tab].grab_focus()
+	a.first.grab_focus()
 
 func _portrait(a,c,p,x=94,w=430):
 	a.stand(a.club_kit(),x,214,w,698,.09,p)

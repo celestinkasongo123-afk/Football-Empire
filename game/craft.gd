@@ -105,13 +105,15 @@ func _offer(dt: float) -> void:
 			now.left -= dt
 			if now.left <= 0 or now.by == i or g.tackles.down(now.by) or g.stats[now.by].reds: offers[t] = {}
 		if ideas[t] > 0: continue
-		ideas[t] = g.flair.randf_range(1.3,2.3)
+		# With you on the ball in their half somebody always has an idea.
+		var yours: bool = i == g.controlled and g.spot(i).dot(g.forward(i)) > -4.0
+		ideas[t] = g.flair.randf_range(.7,1.3) if yours else g.flair.randf_range(1.3,2.3)
 		var short := _short(i)
 		if not short.is_empty(): offers[t] = short
 		# More runs where they hurt, and for teams that like them.
 		var depth: float = g.spot(i).dot(g.forward(i))
 		if not runs[t].is_empty(): continue
-		if g.flair.randf() < clampf(.46+g.plans[t].runs*.03,.2,.75) and _channel(i): continue
+		if g.flair.randf() < (.86 if yours else clampf(.46+g.plans[t].runs*.03,.2,.75)) and _channel(i): continue
 		if g.flair.randf() < clampf(.24+depth*.012+g.plans[t].runs*.02,.06,.62): _behind(i)
 
 func _short(i: int) -> Dictionary:
@@ -267,11 +269,14 @@ func _first_time(i: int) -> bool:
 	if g.previous < 0 or g.ball.position.y > .55: return false
 	var a: Dictionary = g.attributes[i]
 	var goal: float = g.spot(i).distance_to(g.forward(i)*52.5)
-	if goal < 15.0 and absf(g.spot(i).z) < 11 and g.facing[i].dot(g.forward(i)) > -.2 and g.flair.randf() < .12+(a.finishing-68)*.010:
+	var eager: float = .12+(a.finishing-68)*.010+(.34 if g.instinct.served(i) else 0.0)
+	if goal < 15.0 and absf(g.spot(i).z) < 11 and g.facing[i].dot(g.forward(i)) > -.2 and g.instinct.open(i,g.spot(i)) > .6 and g.flair.randf() < eager:
 		g.footwork.shot(i,"finesse" if g.flair.randf() < .4 else "standard",0.0,.12)
 		return true
 	var depth: float = g.spot(i).dot(g.forward(i))
 	if depth < -22: return false
+	# With your pass in front of the goal they take a touch and look up first.
+	if depth > 14 and g.instinct.served(i) and not (dashes(g.previous) and runs[i/11].has("sure")): return false
 	var rival: int = g.nearest(1-i/11,g.spot(i))
 	var close: bool = rival >= 0 and g.spot(rival).distance_to(g.spot(i)) < 4.0
 	var keen: float = .02+(a.passing+a.control-140)*.003+(.10 if g.plans[i/11].recycle else 0.0)+(.12 if close else 0.0)

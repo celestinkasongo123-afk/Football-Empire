@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.49.0
+
+Calm scenes, team mates who shoot, a rating that sees more than goals, and careers that can be deleted.
+
+Scenes
+
+- People no longer wander through the room while they talk or turn their back on somebody. The actors of the recordings had walked about, and the game had copied that. Feet now stay where they are and only the weight goes from one leg to the other.
+- Whoever sits keeps their legs as they are. Before, they crossed and uncrossed them every few seconds, because the recordings are short.
+- Hands, heads and hips start and stop softly and have a top speed. The head no longer trembles with the loudness of the voice.
+- Listeners let their arms hang. Knees do not go through tables, and nobody's feet float above the floor when they look worried.
+- At the award gala the host turns round instead of snapping round.
+
+Team mates
+
+- With a good chance they shoot, also with an opponent near them. Before, everybody more than about 17 metres out looked for one more pass as soon as somebody came close.
+- With open grass ahead they go closer first. If somebody stands much better, the ball goes across, once.
+- After a pass of yours they shoot sooner and aim for a corner, and the goalkeeper has had less time to get ready.
+- They do not give the ball straight back to you near the goal unless you have kept running, and do not play into covered lanes there.
+- While you have the ball in the other half somebody runs into a gap more often.
+
+Match rating
+
+- Every position has weights of its own. Chances created, the pass before the last pass, through balls, crosses, long passes, passes into the box and passes forward are counted and rated, as are blocks, clean sheets and goals against for defenders.
+- The rating stands next to your name during a match, with a short note when something raises or lowers it. Settings → Career → Live rating switches it off.
+- My rating after the match lists every part. The card at full time shows the figures that matter for your position.
+- You learn from creating and defending too, not only from goals and assists. Matches you simulate are rated by the same rules.
+- Season target: chances created or tackles and interceptions are another way to reach it, depending on your position. Match goals change from week to week.
+- In the academy, creating a lot without a goal or an assist earns a point of merit.
+
+Careers
+
+- Delete careers: the bin next to every save, or Saves → Delete this career. The last five can be brought back under Deleted careers.
+- Positions has a button of its own under your player on the career hub, and stands next to Training in My career.
+- Results → Simulate on plays three rounds, five, to the middle or to the end of the season, and stops at injuries, offers, award nights and the summer.
+
 ## 0.48.0
 
 Two new modes on the title screen, five levels of difficulty and buttons you can choose.

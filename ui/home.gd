@@ -372,7 +372,10 @@ func dashboard(a,tab="Central"):
 	a.first = play
 	play.grab_focus()
 
-	var growth = tile(a,884,214,440,404,a.club_ui.development.bind(a) if player else a.office_ui.open.bind(a),-1 if player else 2,.2)
+	# The positions have a button of their own below the card.
+	var jobs: bool = player and c.Roles.active(c)
+	var low = 70 if jobs else 0
+	var growth = tile(a,884,214,440,404-low,a.club_ui.development.bind(a) if player else a.office_ui.open.bind(a),-1 if player else 2,.2)
 	growth.accessibility_name = "Development" if player else "Manager's office"
 	if player:
 		var pro = c.squad()[9]
@@ -382,12 +385,13 @@ func dashboard(a,tab="Central"):
 			Style.text(s,"%.1f"%c.skill,Rect2(26,26,200,78),84,ink if active else LIME,true)
 			Style.text(s,"OVERALL",Rect2(30,106,150,28),24,ink if active else SOFT)
 			Style.text(s,pro.position,Rect2(30,140,120,40),38,ink,true)
+			if jobs: return
 			var also: Array = c.Roles.list(pro).slice(1,3) if c.Roles.active(c) else []
 			if also.size(): Style.text(s,"  ".join(also),Rect2(32,180,120,30),25,ink if active else SOFT,true)
 		var portrait = a.put(preload("res://ui/player_preview.gd").new(),1010,222,312,268)
 		portrait.bust(pro,a.club_kit())
-		a.paint(884,484,440,134,func(s):
-			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),40)
+		a.paint(884,484-low,440,134,func(s):
+			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),40 if not jobs else 0)
 			Style.text(s,pro.name.to_upper(),Rect2(26,8,390,46),42,WHITE,true)
 			var own = a.Academy.record(c) if in_academy else c.Keeper.book(c).year if c.Keeper.mine(c) else {"goals":c.season_goals,"assists":c.season_assists}
 			Style.text(s,("U18   •   " if in_academy else "")+"%s   •   form %.1f"%[c.Keeper.line(pro,own),c.form],Rect2(27,52,390,30),24,SOFT)
@@ -396,6 +400,17 @@ func dashboard(a,tab="Central"):
 			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
 			Style.text(s,words,Rect2(27,86,340,34),29,LIME,true)
 			Style.chevron(s,Vector2(372,103),9,LIME))
+		if jobs:
+			var known: Array = c.Roles.list(pro)
+			var learns: String = c.Roles.learning(c)
+			var more: String = "  ".join(known.slice(1,4)) if known.size()>1 else "learning %s"%learns if learns!="" else "add a second one"
+			var place = tile(a,884,554,440,64,a.club_ui.pathway.bind(a,5))
+			place.accessibility_name = "Positions, %s"%("also "+", ".join(known.slice(1)) if known.size()>1 else more)
+			place.content = func(s,ink,active):
+				Style.icon(s,"swap",Vector2(38,32),32,ink if active else LIME)
+				Style.text(s,"POSITIONS",Rect2(68,0,160,64),31,ink,true)
+				Style.text(s,pro.position+("  "+more if known.size()>1 else ",  "+more),Rect2(212,0,192,64),25,ink if active else SOFT,false,Style.RIGHT)
+				Style.chevron(s,Vector2(418,32),8,ink if active else LIME)
 	else:
 		var office: Dictionary = c.Office.of(c)
 		growth.title = "MANAGER'S OFFICE"
@@ -759,23 +774,33 @@ func _results(a,c):
 			var gap = row[4+k]-row[5-k]
 			lines.append([row[1],"H" if k==0 else "A",index_of(a,row[3-k]),c.CLUBS[row[3-k]],"%d – %d"%[row[4+k],row[5-k]],"W" if gap>0 else "L" if gap<0 else "D"])
 		a.table(1188,270,622,[{"title":"RD","w":58,"align":1,"tone":SOFT},{"w":44,"align":1,"tone":SOFT},{"kind":"crest","w":52},{"title":"OPPONENT","w":282},{"title":"SCORE","w":110,"align":1,"display":true},{"kind":"result","w":76}],lines,46,{},32)
-	var archive = tile(a,1172,792,654,156,a.archive_screen)
+	var more = tile(a,1508,792,318,156,a.onward_ui.open.bind(a))
+	more.title = "SIMULATE ON"
+	more.note = "Several rounds at once"
+	more.mark = "forward"
+	more.px = 34
+	var archive = tile(a,1172,792,324,156,a.archive_screen)
 	archive.title = "LEAGUE ARCHIVE"
-	archive.note = "Every score from every round"
+	archive.note = "Every score"
 	archive.mark = "calendar"
-	archive.px = 40
+	archive.px = 34
 
 func _season(a,c):
 	var player = c.mode=="player"
-	var ratio = clampf(float(c.progress())/c.objective(),0,1)
+	# The way that is furthest stands in large, the others below it.
+	var aims = c.aims()
+	aims.sort_custom(func(x,y): return float(x[1])/x[2]>float(y[1])/y[2])
+	var aim = aims[0]
+	var ratio = clampf(float(aim[1])/aim[2],0,1)
 	a.panel(94,214,860,360,"Season target","Reached" if c.target_met else "Raises your overall by 1")
 	a.paint(94,274,860,300,func(s):
-		Style.text(s,c.progress(),Rect2(28,6,320,150),160,LIME,true)
-		var wide = Style.measure(c.progress(),160,true)
-		Style.text(s,"/ %d"%c.objective(),Rect2(48+wide,54,300,80),76,WHITE,true)
-		Style.text(s,"clean sheets" if c.Keeper.mine(c) else "goals and assists" if player else "league points",Rect2(500,70,330,50),36,SOFT,false,Style.RIGHT)
+		Style.text(s,aim[1],Rect2(28,6,320,150),160,LIME,true)
+		var wide = Style.measure(aim[1],160,true)
+		Style.text(s,"/ %d"%aim[2],Rect2(48+wide,54,300,80),76,WHITE,true)
+		Style.text(s,aim[0],Rect2(440,70,390,50),36,SOFT,false,Style.RIGHT)
 		Style.meter(s,Rect2(32,182,796,26),ratio)
-		Style.text(s,"Target complete. Your overall went up." if c.target_met else "%d more to go with %d rounds left"%[maxi(0,c.objective()-c.progress()),c.rounds()-c.week+1],Rect2(32,222,796,44),29,WHITE))
+		Style.text(s,"Target complete. Your overall went up." if c.target_met else "%d more to go with %d rounds left"%[maxi(0,aim[2]-aim[1]),c.rounds()-c.week+1],Rect2(32,216,796,38),29,WHITE)
+		if aims.size()>1 and not c.target_met: Style.text(s,"or  "+"   or  ".join(aims.slice(1).map(func(x): return "%d of %d %s"%[x[1],x[2],x[0]])),Rect2(32,254,796,34),25,SOFT))
 	a.panel(972,214,854,360,"Career so far",c.club)
 	var facts = [["Overall","%.1f"%c.skill],["Titles",c.titles],["Targets met",c.targets_met],["League position",ordinal(c.standings().map(func(r):return r.name).find(c.club)+1)]]
 	if player: facts = [["Overall","%.1f"%c.skill]]+c.Keeper.tiles(c.squad()[9],a.club_ui._ever(c))+[["Titles",c.titles],["Targets met",c.targets_met],["Form","%.1f"%c.form]]

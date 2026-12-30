@@ -18,6 +18,7 @@ const Roles = preload("res://career/roles.gd")
 const Saga = preload("res://career/saga.gd")
 
 const Development = preload("res://career/development.gd")
+const Marks = preload("res://career/marks.gd")
 const Market = preload("res://career/market.gd")
 const Storage = preload("res://career/storage.gd")
 const Legacy = preload("res://career/legacy.gd")
@@ -318,6 +319,12 @@ func progress() -> int:
 	if Keeper.mine(self): return Keeper.book(self).league.clean
 	return season_goals + season_assists if mode == "player" else table[club_id].pts
 
+## Every way to the season target: [what, so far, needed]. One of them is enough.
+func aims() -> Array:
+	var out := [["clean sheets" if Keeper.mine(self) else "goals and assists" if mode == "player" else "league points",progress(),objective()]]
+	if mode == "player" and not Keeper.mine(self) and not rosters.is_empty(): out.append_array(Marks.aims(self))
+	return out
+
 func objective_text() -> String:
 	if target_met:
 		return "Season target reached   •   OVR bonus applied"
@@ -325,7 +332,7 @@ func objective_text() -> String:
 	return "Season target   %d / %d %s   •   +1 OVR (max 99)" % [progress(), objective(), unit]
 
 func _check_objective() -> void:
-	if not target_met and progress() >= objective():
+	if not target_met and aims().any(func(aim): return aim[1] >= aim[2]):
 		target_met = true
 		targets_met += 1
 		skill = minf(99.0, skill + 1.0)
@@ -387,7 +394,8 @@ func _improve(gain: float) -> void:
 func learn(line: Dictionary) -> void:
 	if mode != "player": return
 	Skills.learn(self,line)
-	_improve(Keeper.lesson(line) if Keeper.mine(self) else Development.lesson(line.get("minutes",90),line.goals,line.assists,line.get("rating",6.5)))
+	if not Keeper.mine(self): Marks.book(self,line)
+	_improve(Keeper.lesson(line) if Keeper.mine(self) else Development.lesson(line.get("minutes",90),line.goals,line.assists,line.get("rating",6.5),Marks.craft(line,Roles.today(self))))
 
 func _strength(team: int) -> float:
 	var sum := 0
@@ -479,13 +487,20 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		else: earnings += wage * 2 + (wage / 4) * personal + wage / 10
 		var performance := clampf(6.3 + personal + created * 0.75 + signi(home - away) * 0.3, 1, 10)
 		if not hands.is_empty(): performance = hands.rating
+		var line := {}	# everything else the player did
 		if stats.size() == 22:
+			line = stats[9]
 			performance = stats[9].get("rating", performance)
+		elif hands.is_empty() and minutes > 0:
+			line = Marks.of_day(self,day,personal,created,home,away)
+			performance = line.rating
 		played_rating = performance
+		last_mark = performance if minutes>0 else 0.0
 		if not free: Terms.advance(self,minutes,performance)
 		if stats.size()==22: preload("res://career/challenge.gd").settle(self,stats[9])
 		if not free: Inbox.advance(self,minutes)
 		if minutes>0:
+			Marks.book(self,line)
 			Pathway.appearance(self,personal,created)
 			if not hands.is_empty(): Keeper.enter(self,hands,true)
 			Skills.learn(self,{"minutes":minutes,"goals":personal,"assists":created,"rating":performance,"places":places}.merged(hands))
@@ -512,7 +527,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
 		if not hands.is_empty(): bonus = .03 if away == 0 else 0.0
-		_improve(((Keeper.lesson(hands) if not hands.is_empty() else Development.lesson(minutes,personal,created,performance)) + bonus) * (1.08 if Life.has(self,"coach") else 1.0) * (1.06 if Story.close(self,"mentor") else 1.0))
+		_improve(((Keeper.lesson(hands) if not hands.is_empty() else Development.lesson(minutes,personal,created,performance,Marks.craft(line,day.position))) + bonus) * (1.08 if Life.has(self,"coach") else 1.0) * (1.06 if Story.close(self,"mentor") else 1.0))
 		Awards.count(self,personal,created,minutes,int(not hands.is_empty() and away==0 and minutes>=60))
 	else:
 		_improve(0.26 if home > away else 0.08)
@@ -633,6 +648,7 @@ func _unveil() -> void:
 	Legacy._story(self,line)
 
 var slot := 0
+var last_mark := 0.0	# rating of the last league match, for the pages only
 
 static func slot_path(kind:String,index:int) -> String:
 	return "user://"+kind+("" if index==0 else "_%d"%index)+".career"

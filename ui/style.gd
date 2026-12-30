@@ -405,6 +405,12 @@ static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := W
 			line.call([13,18,28,18])
 			line.call([13,25,28,25])
 			line.call([13,32,22,32])
+		"bin":
+			line.call([11,14,37,14])
+			line.call([19,14,20,8,28,8,29,14])
+			line.call([14,14,16,40,32,40,34,14])
+			line.call([21,21,21,33])
+			line.call([27,21,27,33])
 		"cross":
 			line.call([12,12,36,36])
 			line.call([36,12,12,36])

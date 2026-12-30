@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Selection = preload("res://career/selection.gd")
+const Marks = preload("res://career/marks.gd")
 
 # Simulated and played league matches use the same season and lifetime ledger.
 const PRIZES = ["Player of the Season", "Rising Star", "Top Scorer", "Playmaker", "Golden Glove"]
@@ -122,6 +123,9 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 		if decision.get("minutes",90) == 0:
 			participants[9] = roster[decision.reserve]
 		lines = _simulate(roster,scored,conceded,personal,created,c.season*100000+c.week*100+team,decision)
+		if personal >= 0 and decision.get("minutes",0) > 0 and not preload("res://career/keeper.gd").mine(c):
+			# What the created player did besides goals counts as in a match that is played.
+			lines[9].merge(Marks.of_day(c,decision,personal,created,scored,conceded),true)
 	var best = -1
 	var scored_by = []
 	lines = lines.duplicate()

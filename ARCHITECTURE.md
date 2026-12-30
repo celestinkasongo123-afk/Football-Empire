@@ -524,3 +524,13 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/controls.gd` has one list of actions with standard keys, buttons and the letters used by prompts. `shown()` and `renamed()` turn a standard letter into the one that is in use. Only differences are stored, in the section `controls` of `user://options.cfg`.
 - Difficulty is `match.hardness`. It shifts the abilities of slots 11 to 21 when a match is prepared, their pace, and `rigor(i)` for shots. Drills and simulated results do not use it.
 
+## Version 0.49.0
+
+- `career/marks.gd` is the one place for match ratings. `parts(row, position, against, minute)` returns [name, how often, points] for everything that counted, `rating()` adds them to the starting value of the position. `game/match.gd` uses it in `performance()`, which now looks at one player per step instead of 22. `ui/report.gd` and `ui/live_mark.gd` show the same parts.
+- New counters in a row of `match.stats` are in `Marks.FRESH`. `pass_to()` notes the pass on its way in `shipped`, and `give()` hands it to `Marks.delivered()` when a team mate gets it. `builder` is who found the player that gives the last pass.
+- `Marks.guess()` and `simulated()` work out the same figures for matches nobody plays, from a seed, so that `career.advance()` and `Legacy.record()` get the same rating. `Marks.book()` adds them to `squad()[9].work`, which belongs to one season and is optional in a save.
+- `career.aims()` lists every way to the season target. `Development.lesson()` takes the result of `Marks.craft()`.
+- `game/instinct.gd` decides about shots of the computer. `takes()` runs before `craft.play()`, `careful()` before an ordinary pass. Returning true without an action means: keep the ball. `surprise()` sets `match.unset`, which shortens the reach of the goalkeeper for that shot.
+- `world/actor.gd`: `_steady()` runs after the recording, the arms and the head. It smooths every joint twice, limits its speed, keeps the hips near one place and puts the feet on the floor last. Families in `SWING` run to the end of a recording and back. `REST` names the part of a recording in which the legs are still.
+- `career/bin.gd` moves the files of a deleted career to `user://deleted/<kind>_<slot>_<time>/` and back. It only removes files the game has written itself.
+- `ui/onward.gd` simulates one round per step with `career.simulate()` and compares a few values before and after to know when to stop.

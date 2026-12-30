@@ -1,4 +1,10 @@
-# Football Empire 0.48.0
+# Football Empire 0.49.0
+
+**New in 0.49.0: Your rating** — Every position is judged by its own work. A playmaker earns it with chances, through balls, long passes and passes into the box, a full-back with crosses and duels, a centre-back with tackles and clean sheets. The rating stands next to your name during the match and says why it moves, and **My rating** after the match shows every part of it. Growth, season targets and match goals follow the same rules, also in matches you simulate.
+
+**New in 0.49.0: Team mates who finish** — They look at the goal after your pass, shoot when the chance is good, carry the ball on when nobody is in the way and stop giving it straight back to you. More of them run into gaps while you have the ball.
+
+**New in 0.49.0: Careers and positions** — Every career in the list has a bin next to it. The last five you delete can be brought back. **Positions** has its own button under your player on the career hub. **Results → Simulate on** plays several rounds and stops when something needs you. People in the scenes stand and sit calmly.
 
 **New in 0.48.0: Tournament** — Play the World Cup with 48 countries, the European Championship, the Champions League and eight other real competitions, or make your own with 4 to 32 clubs and countries. Watch the draw, play every match you like for either side, let the rest run, and lift the cup. You can bring the player of one of your careers and control the whole team or only them. Eight tournaments can wait for you at the same time.
 

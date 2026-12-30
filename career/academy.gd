@@ -1,5 +1,6 @@
 extends RefCounted
 const Prospects = preload("res://career/prospects.gd")
+const Marks = preload("res://career/marks.gd")
 
 static func active(c):
 	return c.mode=="player" and c.squad()[9].age<18 and c.squad()[9].get("stage",1)==0
@@ -149,7 +150,7 @@ static func resolve_cup(c,score=[],pens=[]):
 			var assists = score[3] if live else int(fit and gf>goals and rng.randf()<.25)
 			_note_hands(c,r,score,gf,ga)
 			Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,true)
-			var points = reward(c,r,fit,win,goals,assists,false,_rating(score),_hands(c,score,gf,ga),_spots(score))
+			var points = reward(c,r,fit,win,goals,assists,false,_rating(score),_hands(c,score,gf,ga),_spots(score),_work(c,score,gf,ga))
 			r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win,"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0}.merged(r.get("last_hands",{}) if fit else {}))
 		else:
@@ -170,7 +171,7 @@ static func _note_hands(c,r,score,gf,ga):
 	var hands = _hands(c,score,gf,ga)
 	if not hands.is_empty(): r.last_hands = {"clean":int(hands.conceded==0),"saves":int(hands.saves)}
 
-static func reward(c,r,fit,win,goals,assists,league,rating=0.0,hands={},spots={}):
+static func reward(c,r,fit,win,goals,assists,league,rating=0.0,hands={},spots={},work={}):
 	if not fit: return 0
 	var points = 1+int(league and c.trained)+int(win)+mini(2,goals+assists)
 	if not hands.is_empty():
@@ -181,13 +182,24 @@ static func reward(c,r,fit,win,goals,assists,league,rating=0.0,hands={},spots={}
 	r.apps+=1
 	r.goals+=goals
 	r.assists+=assists
+	# Whoever makes the game without scoring earns something for it as well.
+	var craft = Marks.craft(work,c.Roles.today(c)) if not work.is_empty() else 0.0
+	if hands.is_empty():
+		if goals+assists==0 and craft>.055: points += 1
+		Marks.book(c,work)
 	r.merit+=points
 	if rating<=0: rating = estimate(goals,assists,1 if win else 0)
 	r.last_trust = impress(c,rating,goals,win)
 	r.last_rating = rating
 	c.Skills.learn(c,{"goals":goals,"assists":assists,"rating":rating,"places":spots if not spots.is_empty() else {c.Roles.today(c):90.0}}.merged(hands))
-	c._improve(maxf(.12*points,.05+(c.Keeper.lesson(hands) if not hands.is_empty() else c.Development.lesson(90,goals,assists,rating))))
+	c._improve(maxf(.12*points,.05+(c.Keeper.lesson(hands) if not hands.is_empty() else c.Development.lesson(90,goals,assists,rating,craft))))
 	return points
+
+## What an outfield player did besides goals and assists, played or worked out.
+static func _work(c,score,gf,ga) -> Dictionary:
+	if c.Keeper.mine(c): return {}
+	if score.size()>4 and score[4].size()==22: return score[4][9]
+	return Marks.guess(hash([c.season,c.week,gf,ga]),c.Roles.today(c),c.squad()[9].rating,c.squad()[9].rating,90)
 
 ## Which positions were played, if the match was.
 static func _spots(score) -> Dictionary:
@@ -275,7 +287,7 @@ static func advance(c,score):
 				elif roll>.78: assists+=1
 		_note_hands(c,r,score,gf,ga)
 		Prospects.record_game(c,r,left,right,gf,ga,score,goals,assists,fit,false)
-		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score),_hands(c,score,gf,ga),_spots(score))
+		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score),_hands(c,score,gf,ga),_spots(score),_work(c,score,gf,ga))
 		r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty(),"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0}.merged(r.get("last_hands",{}) if fit else {}))
 	if c.week!=c.rounds() or table[c.club_id].played!=c.rounds(): return

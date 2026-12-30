@@ -6,7 +6,7 @@ const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale",
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail","player_detail"]],
 	["MATCHDAY",["difficulty","length","scoring","replays","walkout","ends","hands","venue","weather"]],
 	["CONTROLS",["buttons","deadzone","rumble","zoom"]],
-	["CAREER",["growth","injuries","scenes","matchscenes","interviews"]],
+	["CAREER",["grade","growth","injuries","scenes","matchscenes","interviews"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
 const HELP = {
 	"fullscreen":["Fullscreen","Fills the screen. F11 switches at any time."],
@@ -26,6 +26,7 @@ const HELP = {
 	"replays":["Replays","Shows goals, big saves and near misses again. Press Pass to skip one."],
 	"difficulty":["Difficulty","How good the other team is in the matches you play. Professional takes the abilities of its players as they are. Career results you do not play yourself stay the same."],
 	"scoring":["Goals","How easily goals are scored in the matches you play, by both teams."],
+	"grade":["Live rating","Your match rating stands next to your name, with a short note about what raised or lowered it. Chances, crosses, long passes and tackles count, not only goals."],
 	"growth":["Player growth","How fast your player improves through matches and training in Player Career."],
 	"injuries":["Injuries","How often players get hurt in career matches. Bookings and bans always count."],
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],

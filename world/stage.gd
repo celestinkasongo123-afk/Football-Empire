@@ -78,6 +78,10 @@ func open(c, script: Dictionary, kit: Dictionary, colours: Array) -> void:
 	director.enter(place)
 	for id in people:
 		var p = people[id]
+		if p.seat >= 0:
+			# Is there a table over the knees?
+			var knees: Vector3 = p.position+ahead(id)*.48
+			for tree in director.trees: if not tree.intersect_segment(knees+Vector3(0,1.05,0),knees+Vector3(0,p.seat+.10,0)).is_empty(): p.table = true
 		p.play(MOODS[""][0] if p.seat < 0 else ["sit","lean","lounge","upright"][absi(hash([id,where]))%4])
 	for i in 6: _act(.08)
 
@@ -89,6 +93,7 @@ func _enter(id: String, look: Dictionary, mark: Array) -> void:
 	add_child(p)
 	p.cinematic = true
 	p.dice.seed = hash([id,where])
+	p.dice_side = p.dice.randf()*TAU
 	p.frame_ = look.frame
 	var who: Dictionary = look.profile
 	p.setup(0,int(who.get("number",0)),int(who.get("skin",0)) if who.has("skin") else -1,int(who.get("cut",0)) if who.has("cut") else -1,int(who.get("boots",0)) if who.has("skin") else -1,who,who.get("position","") == "GK" and not who.has("civil") and not who.kit.has("suit"))
@@ -164,7 +169,7 @@ func line(row: Dictionary, long: float) -> void:
 			p.play(p.lower.get("family","") if seated and p.lower.get("family","") in ["sit","lean","lounge","upright","worry","chin"] else "sit" if seated else ["listen","hip","grace"][absi(hash([id,where]))%3])
 	_look(row)
 	# A cut hides how somebody got into the next position.
-	if runner == "": for i in 7: _act(.09)
+	if runner == "": for i in 11: _act(.09)
 	_look(row)
 	_frame(row,kind,long)
 	beat += 1

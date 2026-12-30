@@ -13,10 +13,63 @@ func player(a,i):
 	return "Player %02d"%(i%11+1)
 
 func _tabs(a,open):
+	# In Player Career your own match comes first. `open` counts from the home side, -1 is yours.
 	var items = [[a.home_name.to_upper(),430,panel.bind(a,0)],[a.rival.to_upper(),430,panel.bind(a,1)],["TIMELINE",260,timeline.bind(a)]]
+	if a.game.mode=="player":
+		items.push_front(["MY MATCH",260,mine.bind(a)])
+		open += 1
 	var tabs = a.home.nav(a,items,items[open][0])
 	a.first = tabs[open]
 	tabs[open].grab_focus()
+
+## What the rating is made of, the largest first.
+const HINTS = {"ST":"Strikers live from goals. Shots on target, headers and the last pass help.","LW":"Wingers earn it with goals, assists, crosses and dribbles.","RW":"Wingers earn it with goals, assists, crosses and dribbles.",
+	"AM":"Playmakers earn it with chances, through balls and passes into the box, with or without an assist.","CM":"Midfielders earn it with passes forward, long passes, chances and tackles.",
+	"DM":"Holding midfielders earn it with tackles, interceptions and passes that get the game going.","LB":"Full-backs earn it with crosses, duels and clean sheets.","RB":"Full-backs earn it with crosses, duels and clean sheets.",
+	"CB":"Centre-backs earn it with duels, headers, long passes and clean sheets.","GK":"Goalkeepers earn it with saves, claimed crosses and clean sheets."}
+
+func mine(a):
+	var g = a.game
+	a.clear("report")
+	a.home.base(a,true)
+	_tabs(a,-1)
+	g.performance(g.STAR)
+	var row = g.stats[g.STAR]
+	var place = g.Marks.place(g.slot_for(g.STAR))
+	var parts = g.Marks.parts(row,place,g.away,g.minute)
+	if g.STAR==0:
+		parts = [["Saves",row.saves,minf(2.7,row.saves*.13+row.worth*.80+row.claims*.05+row.punches*.05+row.smothers*.12)],["Clean sheet" if g.away==0 else "Goals conceded",maxi(1,g.away),.55*clampf((g.minute-30.0)/60.0,0,1) if g.away==0 else -g.away*.24],["Balls dropped",row.fumbles,-row.fumbles*.2]]+parts
+		parts = parts.filter(func(p): return absf(p[2])>=.005)
+	parts = parts.slice(0,11)
+	a.panel(94,214,520,734,"")
+	var kit = g.kits[0]
+	var card = a.paint(94,214,520,734,func(s):
+		Style.fade(s,Rect2(2,2,516,330),Color(Style.vivid(kit.shirt),.10),Color(Style.vivid(kit.shirt),.50))
+		if g.lineup.size()==22: a.Face.paint(s,Rect2(216,30,300,300),a.faces,g.lineup[g.STAR],kit)
+		Style.text(s,"%.1f"%row.rating,Rect2(28,40,230,130),136,Style.score(row.rating),true)
+		Style.text(s,"MATCH RATING",Rect2(34,166,240,30),24,SOFT)
+		Style.text(s,player(a,g.STAR).to_upper(),Rect2(28,350,470,56),48,WHITE,true)
+		Style.text(s,"%s   •   %d minutes"%[a.career.Roles.words(place).capitalize(),row.minutes],Rect2(30,404,470,34),26,SOFT)
+		Style.prose(s,HINTS.get(place,""),Rect2(30,462,460,150),28,WHITE,4)
+		Style.text(s,"A match begins at %.1f."%(g.Marks.ROLES[place][6]),Rect2(30,640,460,32),25,SOFT)
+		Style.text(s,"Everything on the right was added or taken away.",Rect2(30,672,470,32),25,SOFT))
+	a.follow_faces(card)
+	a.panel(634,214,1192,734,"What made your rating")
+	a.paint(634,274,1192,664,func(s):
+		if parts.is_empty(): Style.text(s,"You have not had the ball yet.",Rect2(30,20,1100,50),30,SOFT)
+		var top = .4
+		for p in parts: top = maxf(top,absf(p[2]))
+		for i in parts.size():
+			var p = parts[i]
+			var y = 2+i*59
+			var good = p[2]>0
+			if i%2==0: s.draw_rect(Rect2(14,y,1164,57),Color("ffffff0c"))
+			Style.text(s,p[0],Rect2(34,y,440,57),30,WHITE)
+			Style.text(s,p[1] if p[1]>0 else "",Rect2(470,y,80,57),32,SOFT,true,Style.CENTRE)
+			var wide = 440.0*absf(p[2])/top
+			Style.slab(s,Rect2(580,y+18,maxf(8,wide),21),LIME if good else Style.CORAL,(LIME if good else Style.CORAL).darkened(.15),0,8)
+			Style.text(s,"%+.1f"%p[2] if absf(p[2])>=.05 else ("+0.0" if good else "–0.0"),Rect2(1040,y,120,57),34,LIME if good else Style.CORAL,true,Style.RIGHT))
+	a.home.footer(a,"",false,[["A","Select"],["LB+RB","Switch tab"],["B","Back"]])
 
 func panel(a,side=0):
 	var g = a.game

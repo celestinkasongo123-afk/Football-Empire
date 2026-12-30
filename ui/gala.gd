@@ -393,7 +393,9 @@ func _people(dt: float, now: Dictionary) -> void:
 			var before: Vector3 = host.position
 			host.position = Hall.DESK.lerp(meet,bring).lerp(Hall.DESK,away)
 			var speed: float = host.position.distance_to(before)/maxf(dt,.001)
-			host.rotation.y = -PI/2 if away <= 0.0 and bring < 1.0 else PI/2 if away > 0.0 and away < 1.0 else (-PI/2-.25 if away <= 0.0 else PI+.42)
+			# Turning takes a moment, nobody snaps round.
+			var way: float = -PI/2 if away <= 0.0 and bring < 1.0 else PI/2 if away > 0.0 and away < .97 else (-PI/2-.25 if away <= 0.0 else PI+.42)
+			host.rotation.y = lerp_angle(host.rotation.y,way,1-exp(-5.0*dt))
 			host.last_position = before
 			host.animate(clampf(speed,0,1.7),dt,false)
 			if clock < 2.6: Poses.prize(host,cup,"show")

@@ -59,7 +59,8 @@ func _test_progression(c) -> void:
 	assert(c.resume("player") and c.target_met and c.targets_met == 1)
 	before = c.skill
 	c.advance(0, 0, 0, 0)
-	assert(c.skill < before + 0.1)
+	# Without a goal there is still something to learn from the other work, but much less.
+	assert(c.skill < before + 0.3)
 	for i in 11:
 		c.advance(2, 0, 1, 1)
 	assert(c.resume("player"))

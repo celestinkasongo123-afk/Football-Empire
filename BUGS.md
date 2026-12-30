@@ -1,4 +1,10 @@
-# Known limitations in 0.48.0
+# Known limitations in 0.49.0
+
+- The ratings of the first seasons of older careers stay as they were. Chances, crosses and long passes are counted from this version on, so the season that is running begins at zero with them.
+- Team mates shoot more, so they also miss more. How many of your passes become assists was measured with a robot, not with people.
+- Only the last five deleted careers are kept. An older one is gone for good when a sixth is deleted. Tournaments are still deleted at once.
+- Simulating several rounds does not wait for decisions in My story. They run out as they do when rounds are simulated one by one.
+- People in the scenes stand more quietly than the actors who were recorded. Large gestures are smaller now.
 
 - Great matches: line-ups, scores, minutes and scorers come from sources, see DATA_SOURCES.md. Ratings, places on the pitch, looks and shades of the shirts are estimates. Every side plays 4–3–3 in the game, whatever it really played, so some players stand in unusual places. Some shirt numbers of four European finals and of club matches before 1993 are from general knowledge.
 - Great matches have no benches, and the stadiums, boards and balls are those of today. Commentators call only names they have recordings of.

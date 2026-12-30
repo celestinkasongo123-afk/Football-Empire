@@ -607,7 +607,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		career.Selection.enter(career,game,career.match_plan())
 		if fixture.is_empty(): game.sets.assign(preload("res://career/duties.gd").order(career),career.squad()[9].id)
 		if fixture.is_empty():
-			ChallengeUI.Rules.start(game.stats[game.STAR],career.Roles.today(career))
+			ChallengeUI.Rules.start(game.stats[game.STAR],career.Roles.today(career),absi(hash([career.season,career.week,"job"]))%12 if career.week>1 else 0)
 			if game.second_half: game.say("Check your match objectives",3.0)
 		interval_seen = game.second_half
 	desk.hurry()
@@ -682,6 +682,7 @@ var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
 var week_ui = preload("res://ui/week.gd").new()
 var positions_ui = preload("res://ui/positions.gd").new()
+var onward_ui = preload("res://ui/onward.gd").new()
 var cinema = preload("res://ui/cinema.gd").new()
 var drills_ui = preload("res://ui/drills.gd").new()
 var farewell_ui = preload("res://ui/farewell.gd").new()
@@ -743,6 +744,7 @@ func _process(delta):
 		ceremony.tick(self,delta)
 		return
 	if page=="interview": interview.tick(self,delta)
+	if page=="onward": onward_ui.tick(self,delta)
 	if page=="gala": gala_ui.tick(self,delta)
 	if page=="cinema": cinema.tick(self,delta)
 	if page=="paper": paper.tick(self,delta)
@@ -1188,7 +1190,8 @@ func archive_screen(round_index=-1):
 
 func show_stats():
 	last_screen = page
-	reports.panel(self)
+	if game.mode=="player": reports.mine(self)
+	else: reports.panel(self)
 
 func return_from_stats():
 	if last_screen=="result": result_screen()

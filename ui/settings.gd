@@ -8,7 +8,7 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,"player_detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"difficulty":5,"deadzone":4,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"difficulty":5,"deadzone":4,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3,"grade":2
 }
 const LENGTHS = [3,6,9,12]
 const Controls = preload("res://game/controls.gd")
@@ -17,7 +17,7 @@ const DIFFICULTY = ["Beginner","Amateur","Professional","World class","Legend"]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","stands","voice","banter","rumble"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","grade","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -49,6 +49,7 @@ var ends = 0
 var hands = 0	# help for goalkeepers
 var captions = 1	# 0 shows them
 var banter = 0
+var grade = 0	# the rating of the player during a match, 0 shows it
 var rumble = true	# controllers shake with tackles and shots
 var stands = 80	# volume of the crowd and of the commentary
 var voice = 100
@@ -171,7 +172,7 @@ func values() -> Dictionary:
 		"borderless":"On" if borderless else "Off","render_scale":"%d%%"%SCALES[render_scale],
 		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off","rumble":"On" if rumble else "Off",
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
-		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"scenes":["All","Great moments","Off"][scenes],"matchscenes":["Now and then","Every match","Big matches","Off"][matchscenes],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"quality":LEVELS[quality],
+		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"scenes":["All","Great moments","Off"][scenes],"matchscenes":["Now and then","Every match","Big matches","Off"][matchscenes],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"grade":["On","Off"][grade],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
 		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],

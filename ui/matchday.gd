@@ -6,6 +6,7 @@ const Style = preload("res://ui/style.gd")
 const Flag = preload("res://ui/flag.gd")
 const Art = preload("res://ui/art.gd")
 const DeadBall = preload("res://ui/dead_ball.gd")
+const LiveMark = preload("res://ui/live_mark.gd")
 static var LIME: Color:
 	get: return Style.LIME
 const WHITE = Style.WHITE
@@ -414,6 +415,10 @@ func hud(a):
 		# The first matches between the posts.
 		a.lesson = a.paint(60,300,560,372,_lesson)
 		a.lesson_time = 22.0
+	if g.mode=="player" and not a.drill and a.options.grade==0:
+		var live = LiveMark.new()
+		live.app = a
+		a.put(live,0,0,1920,1080)
 	a.radar = preload("res://ui/radar.gd").new()
 	a.radar.game = g
 	a.radar.modulate.a = .92
@@ -835,16 +840,30 @@ func result(a):
 			Style.text(s,"+%.1f"%a.growth,Rect2(236,84,170,64),58,LIME,true)
 			Style.text(s,"OVERALL %.1f"%a.career.skill,Rect2(238,146,190,30),24,WHITE)
 		Style.text(s,player_name(a,star).to_upper(),Rect2(28,210,370,52),42,WHITE,true)
-		var facts = [["Saves",line.saves],["Conceded",line.conceded],["Claims",line.claims+line.punches],["Passes","%d/%d"%[line.completed,line.passes]],["Down low",line.smothers],["Km","%.1f"%(line.distance/1000.0)]] if star%11==0 else [["Goals",line.goals],["Assists",line.assists],["Shots",line.shots],["Passes","%d/%d"%[line.completed,line.passes]],["Tackles",line.tackles],["Km","%.1f"%(line.distance/1000.0)]]
+		var facts = [["Saves",line.saves],["Conceded",line.conceded],["Claims",line.claims+line.punches],["Passes","%d/%d"%[line.completed,line.passes]],["Down low",line.smothers],["Km","%.1f"%(line.distance/1000.0)]] if star%11==0 else _line(g,star,line)
 		for i in facts.size():
 			Style.text(s,facts[i][1],Rect2(16+i*108,292,102,50),40,WHITE,true,Style.CENTRE)
 			Style.text(s,facts[i][0],Rect2(16+i*108,342,102,30),21,SOFT,false,Style.CENTRE))
 	a.follow_faces(card)
 	var go = a.button("To the interview" if not a.talk.is_empty() else "Continue",944,a.depart,94,440,72)
 	go.strong = true
-	a.button("Match report",944,a.show_stats,552,440,72).mark = "chart"
+	a.button("My rating" if g.mode=="player" else "Match report",944,a.show_stats,552,440,72).mark = "chart"
 	_outcomes(a)
 	a.home.footer(a,"",false,[["A","Select"]],1022)
+
+## Six figures that say something about this position.
+func _line(g,i,row) -> Array:
+	var stops = ["Stops",row.tackles+row.interceptions+row.blocks]
+	var passes = ["Passes","%d/%d"%[row.completed,row.passes]]
+	var rows = [["Goals",row.goals],["Assists",row.assists],["Chances",row.chances],passes]
+	match g.Marks.place(g.slot_for(i)):
+		"ST": return [rows[0],rows[1],["Shots",row.shots],["On target",row.on_target],passes,["Dribbles",row.dribbles]]
+		"LW","RW": return rows+[["Crosses",row.crosses_ok],["Dribbles",row.dribbles]]
+		"AM": return rows+[["Forward",row.progress],["In the box",row.box]]
+		"CM": return rows+[["Forward",row.progress],stops]
+		"DM","CB": return rows+[["Long",row.longs_ok],stops]
+		"LB","RB": return rows+[["Crosses",row.crosses_ok],stops]
+	return rows+[stops,["Km","%.1f"%(row.distance/1000.0)]]
 
 ## What the match did for the player's standing, along the bottom of the page.
 func _outcomes(a):

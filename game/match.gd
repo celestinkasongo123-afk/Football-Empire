@@ -15,6 +15,7 @@ const CENTRE = 9	# pitch spot of the centre forward
 const Development = preload("res://career/development.gd")
 const Styles = preload("res://game/styles.gd")
 const Pace = preload("res://game/pace.gd")
+const Marks = preload("res://career/marks.gd")
 
 ## Play style of each side, see styles.gd.
 var plans: Array[Dictionary] = [Styles.ALL.balanced,Styles.ALL.balanced]
@@ -73,6 +74,7 @@ var officials = preload("res://game/officials.gd").new(self)
 var breaks = preload("res://game/restarts.gd").new(self)
 var air = preload("res://game/air.gd").new(self)
 var craft = preload("res://game/craft.gd").new(self)
+var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
 var changes = preload("res://game/changes.gd").new(self)	# who goes off and who comes on
@@ -118,6 +120,9 @@ var cooldown: Array[float] = []
 var chase := [0, 0]
 var possession := -1
 var previous := -1
+var rated := 0	# whose rating is worked out next
+var builder := -1	# who found the one that played the last pass
+var shipped := {}	# the pass on its way: by, at, far, cross, through, thrown
 var last_touch := -1
 var target := -1
 var flight := Vector3.ZERO
@@ -165,6 +170,7 @@ var added_time := 0
 var lost_seconds := 0.0
 var spin := 0.0
 var dip := 0.0	# extra pull downwards of a ball struck with topspin
+var unset := 0.0	# how little time the goalkeeper had to get ready for the shot, 0 to about a quarter
 var crowded := 1.0	# headers under pressure from a marker are harder to place
 var veil := 0.0	# seconds a goalkeeper sees a shot later, through a wall
 var sliding := 0.0
@@ -217,22 +223,14 @@ func prepare_player(i: int, profile: Dictionary):
 		"passes":0, "completed":0, "interceptions":0, "tackles":0, "saves":0, "aerials":0,
 		"fouls":0, "yellows":0, "reds":0, "chances":0, "dribbles":0, "losses":0,
 		"distance":0.0, "sprint_distance":0.0, "claims":0, "punches":0, "smothers":0, "fumbles":0, "pen_saves":0, "conceded":0, "worth":0.0, "pens":0, "pen_goals":0, "free_goals":0, "xg":0.0, "xa":0.0, "rating":6.0, "possession":0.0}
+	row.merge(Marks.FRESH)
 	stats.append(row)
 
 func performance(i: int):
-	# Reward successful actions relative to the player's role and penalise waste.
+	# Every position is judged by its own work, see career/marks.gd.
 	var row := stats[i]
-	var defence := 1.35 if slot_for(i) < 6 else 1.0
-	var service := 1.3 if slot_for(i) in [5,6,7] else 1.0
-	var value := 6.0
-	value += row.goals * 1.15 + row.assists * 0.68 + row.on_target * 0.055
-	value += minf(1.2, (row.tackles * 0.14 + row.interceptions * 0.1) * defence)
-	value += minf(0.95, (row.completed * 0.034 + row.chances * 0.08) * service)
+	var value: float = Marks.rating(row,Marks.place(slot_for(i)),away if i < 11 else home,minute)
 	if i%11 != 0: value += minf(1.8,row.saves*.3)
-	value += minf(0.6,row.dribbles * 0.12)
-	value -= (row.passes - row.completed) * 0.05 + row.losses * 0.06
-	value -= maxf(0,row.xg - row.goals) * 0.35 + row.own_goals
-	value -= row.fouls * 0.1 + row.yellows * 0.2 + row.reds * 0.7
 	if i % 11 == 0:
 		# Hard saves count for more than easy ones, and nothing is worth as much as a clean sheet.
 		var against: int = away if i == 0 else home
@@ -615,6 +613,7 @@ func kickoff(team: int):
 	breaks.clear()
 	air.reset()
 	craft.clear()
+	instinct.clear()
 	ricochet.clear()
 	gloves.clear()
 	block.clear()
@@ -672,9 +671,12 @@ func give(i: int, point: Vector3):
 			elif target >= 0:
 				stats[i].interceptions += 1
 				if shot_age < 0: moment.emit("intercept",i)
-			elif shot_age >= 0 and i%11 != 0: moment.emit("block",i)
+			elif shot_age >= 0 and i%11 != 0:
+				stats[i].blocks += 1
+				moment.emit("block",i)
 		elif target >= 0:
 			stats[last_touch].completed += 1
+			if shipped.get("by",-1) == last_touch: Marks.delivered(stats[last_touch],shipped,spot(i),forward(i))
 			# Chest, thigh or foot. On the run a touch in stride is enough.
 			var how := "chest" if arriving > 1.02 else "control" if arriving > 0.55 else "cushion" if arriving > 0.24 else "receive"
 			if how != "receive" or velocity[i].length() < 3.0: gesture(i,how)
@@ -690,6 +692,7 @@ func give(i: int, point: Vector3):
 	veil = 0.0
 	flagged.clear()
 	exempt = false
+	builder = previous if previous >= 0 and previous != i and target >= 0 and last_touch >= 0 and previous/11 == i/11 and i != last_touch else -1
 	previous = last_touch if target >= 0 and last_touch >= 0 and i / 11 == last_touch / 11 and i != last_touch else -1
 	last_touch = i
 	possession = i
@@ -918,8 +921,9 @@ func play_step(dt: float):
 	show_ball(dt)
 	show_target()
 	stamina = energy[controlled]
-	for i in 22:
-		performance(i)
+	# One after the other, everybody about three times a second.
+	rated = (rated+1)%22
+	performance(rated)
 	update_camera(dt)
 
 # The visitors adjust to the score late on. Home tactics remain under human control.
@@ -974,6 +978,7 @@ func decide():
 	if i % 11 == 0:
 		keeper_play(i)
 		return
+	if instinct.takes(i): return
 	if craft.play(i): return
 	var plan: Dictionary = plans[i/11]
 	if hold < 0.24 - (attributes[i].control - 70) * 0.004:
@@ -1035,6 +1040,7 @@ func decide():
 				footwork.pass_on(i,free,false)
 				return
 			if not pressured and hold < 5: return
+		if instinct.careful(i,j): return
 		if pressured or plan.recycle or (spot(j) - spot(i)).dot(forward(i)) > 1 or hold > 5:
 			var behind := (spot(j) - spot(i)).dot(forward(i)) > 8 and j % 11 >= 6
 			var breakaway := behind and spot(j).dot(forward(i)) > offside_line(i) - 8
@@ -1051,6 +1057,7 @@ func safe_outlet(i: int) -> int:
 		var length := spot(i).distance_to(spot(k))
 		if length < 6 or length > 32: continue
 		var value := minf(keeper_margin(i,k,false),9)+(spot(k)-spot(i)).dot(forward(i))*0.05-(3.0 if k%11 == 0 else 0.0)
+		if k == STAR and previous == STAR and hold < 1.4 and spot(i).dot(forward(i)) > 14: value -= 3.0
 		if value > safe:
 			safe = value
 			free = k
@@ -1293,7 +1300,10 @@ func receiver(i: int, lead := false, stretch := -1.0, high := false) -> int:
 		if lead:
 			score += offset.dot(forward(i))*0.45
 		score += energy[j] * 1.5
-		if j == STAR and mode == "player" and i != controlled:
+		# Nobody gives it straight back to you near the goal, unless you have kept running.
+		var again := previous == STAR and spot(i).dot(forward(i)) > 14 and not craft.dashes(STAR)
+		if j == STAR and mode == "player" and i != controlled and again: score -= 3.0
+		elif j == STAR and mode == "player" and i != controlled:
 			# Team mates look for the player when they are free.
 			score += clampf(spot(nearest(1-team,spot(j))).distance_to(spot(j))-2.0,0,4)*(1.6+bond*.9)+bond*2.4+(2.2 if i == friend else 0.0)
 		if i == controlled and aim.length() > 0.2:
@@ -1455,6 +1465,11 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 		lead_target = (spot(j)+movement+extra).clamp(Vector3(-51,0,-33),Vector3(51,0,33))
 		offset = (lead_target-ground()).limit_length(PASS_RANGE)
 	lead_target = ground()+offset
+	shipped = {"by":i,"at":ground(),"far":offset.length(),"cross":crossing,"through":lead,"thrown":throw_in}
+	if not throw_in:
+		if crossing: stats[i].crosses += 1
+		elif shipped.far >= Marks.LONG: stats[i].longs += 1
+		if lead: stats[i].throughs += 1
 	moment.emit("cross" if crossing else "through" if lead else "pass",j)
 	if airborne:
 		read_pass(i,12.0)
@@ -1502,7 +1517,7 @@ func save_reach(i: int, flown: float) -> float:
 	if gamble > 0: return lerpf(0.7,2.32+skill,smoothstep(0.05,0.36,flown))
 	# Getting down takes longer than getting up.
 	var low := .96 if shot_kind == "low" and ball.position.y < .7 else 1.0
-	return lerpf(0.44+0.20*late+skill*0.4,0.96+1.0*late+skill,smoothstep(0.06,0.46,flown))*low+spread(i)
+	return lerpf(0.44+0.20*late+skill*0.4,0.96+1.0*late+skill,smoothstep(0.06,0.46,flown))*low*(1.0-unset)+spread(i)*(1.0-unset)
 
 ## Off the line and close to the shooter, arms and legs wide, they cover much more of the
 ## goal. Not when the ball goes over them.
@@ -1517,6 +1532,7 @@ func count_shot(i: int, range_m: float, chance: float, kind: String) -> void:
 	if previous >= 0:
 		stats[previous].chances += 1
 		stats[previous].xa += chance
+		if builder >= 0 and builder != i: stats[builder].openers += 1
 	shot_age = 0.0
 	last_shot = i
 	shot_from = range_m
@@ -1539,8 +1555,10 @@ func shoot(i: int, kind := "standard", push := 0.0):
 	if header: difficulty *= 1.0-.30*perk(i,"header")
 	# Transparent chance estimate based on shot distance, opening angle and pressure.
 	var chance := clampf(0.96*exp(-range_m/11.5)*maxf(0.1,look.normalized().dot(forward(i)))/difficulty,0.008,0.92)
+	unset = instinct.surprise(i)
 	gamble = 0
 	if penalty_kick:
+		unset = 0.0
 		chance = 0.76
 		gamble = 1 if randf() < 0.45 else -1
 	count_shot(i,range_m,chance,"penalty" if penalty_kick else "header" if header else "volley" if volley else "rebound" if parried < 3.0 else kind)
@@ -1554,9 +1572,12 @@ func shoot(i: int, kind := "standard", push := 0.0):
 			side = aim.z * 3.05 + randf_range(-error, error)
 	elif absf(spot((1 - i/11) * 11).z) > 0.75:
 		side = -signf(spot((1 - i/11) * 11).z) * randf_range(1.7, 3.7)
+	elif i%11 != 0 and flair.randf() < instinct.placed(i):
+		# Whoever can finish looks for a corner, the far one more often than the near one.
+		side = (-signf(ground().z) if flair.randf() < .64 else signf(ground().z) if absf(ground().z) > .3 else 1.0)*randf_range(1.9,3.2)
 	if i != controlled:
 		# The computer misses too: distance, pressure and finishing spread the shot.
-		side += randf_range(-1,1)*difficulty*(0.62+range_m*0.092)*(1.0+0.42*(rigor(i)-1.0))
+		side += randf_range(-1,1)*difficulty*(0.62+range_m*0.092)*(1.0+0.42*(rigor(i)-1.0))*(.76 if instinct.served(i) else 1.0)
 	if kind == "power":
 		side += randf_range(-1.15,1.15)*difficulty
 	elif kind == "low":
