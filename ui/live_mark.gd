@@ -8,7 +8,7 @@ const STAY := 2.1
 # Counters that are worth a note, with the name it gets.
 const WATCH := {"goals":["Goals","GOAL"],"assists":["Assists","ASSIST"],"chances":["Chances created","CHANCE CREATED"],"openers":["Passes before the assist","PASS BEFORE THE PASS"],"throughs_ok":["Through balls","THROUGH BALL"],
 	"crosses_ok":["Crosses","CROSS ARRIVES"],"longs_ok":["Long passes","LONG PASS"],"box":["Passes into the box","INTO THE BOX"],"progress":["Passes forward","PASS FORWARD"],"tackles":["Tackles and interceptions","TACKLE WON"],
-	"interceptions":["Tackles and interceptions","INTERCEPTION"],"blocks":["Tackles and interceptions","BLOCK"],"aerials":["Headers won","HEADER WON"],"dribbles":["Dribbles","PAST A MAN"],"saves":["","SAVE"],"losses":["Balls lost","BALL LOST"]}
+	"interceptions":["Tackles and interceptions","INTERCEPTION"],"blocks":["Tackles and interceptions","BLOCK"],"aerials":["Headers won","HEADER WON"],"dribbles":["Dribbles","PAST A MAN"],"fooled":["Opponents fooled","FOOLED"],"megs":["Opponents fooled","NUTMEG"],"saves":["","SAVE"],"losses":["Balls lost","BALL LOST"]}
 
 var app
 var seen := {}

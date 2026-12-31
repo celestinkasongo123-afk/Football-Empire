@@ -14,6 +14,7 @@ var replay_speed := 0.65
 # Training drills keep a fixed point, such as the goal, in the picture.
 var anchor := Vector3.ZERO
 var hold := 0.0
+var closer := 1.0	# for a drill in which the feet matter
 var _last := ""
 var _target := Vector3.ZERO
 # An operator starts and stops a pan gently. These are the speeds of the camera itself,
@@ -170,7 +171,7 @@ func _frame(game, dt: float) -> void:
 		# strand a player-career user off-screen, even at maximum zoom.
 		var direction := location.direction_to(focus)
 		var basis := Basis.looking_at(direction)
-		var slope := tan(deg_to_rad(fov / zoom) * 0.5)
+		var slope := tan(deg_to_rad(fov / (zoom*closer)) * 0.5)
 		var pull := 0.0
 		for point: Vector3 in [player, game.cursor.position*half, ball]:
 			var offset := (point - location) * basis
@@ -186,7 +187,7 @@ func _frame(game, dt: float) -> void:
 		_target = focus
 		_drift = Vector3.ZERO
 		_sweep = Vector3.ZERO
-		view.fov = fov/zoom
+		view.fov = fov/(zoom*closer)
 	else:
 		var place := glide(view.position,location,_drift,response*1.9,dt)
 		view.position = place[0]
@@ -194,7 +195,7 @@ func _frame(game, dt: float) -> void:
 		var look := glide(_target,focus,_sweep,response*1.9,dt)
 		_target = look[0]
 		_sweep = look[1]
-		view.fov = lerpf(view.fov, fov / zoom, 1.0-exp(-response*.6*dt))
+		view.fov = lerpf(view.fov, fov / (zoom*closer), 1.0-exp(-response*.6*dt))
 	view.look_at(_target)
 	if cut and view.is_inside_tree(): view.reset_physics_interpolation()
 	_last = name

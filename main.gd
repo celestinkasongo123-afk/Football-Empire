@@ -27,7 +27,8 @@ const GUIDE = [
 	["Low cross","Shift + L","RB + X"],
 	["Lofted through ball","Q + L","LB + X"],
 	["Shield or jockey","Ctrl","LT"],
-	["Trick / second man on the ball","E","RT"],
+	["Skill move / second man on the ball","E","RT"],
+	["Your four skill moves","1 2 3 4","Right stick"],
 	["Shoot / tell a teammate to shoot","K","B"],
 	["Hit it clean: again on contact","K + K","B + B"],
 	["Fake shot: call it off","K + J","B + A"],
@@ -640,6 +641,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	if mode=="player" and not drill:
 		if career.Roles.active(career): game.places.begin(career.squad()[9],game.lineup[game.STAR].position)
 		game.perks = career.Skills.perks(career)
+		if career.Flair.active(career) and career.squad()[9].position!="GK": game.tricks.know(game.STAR,career.Flair.mine(career))
 		# Tired legs are tired from the first minute.
 		game.fresh = clampf(.78+(career.fitness-45)*.0045,.78,1.0)
 		if goodbye: game.fresh = 1.0
@@ -688,6 +690,7 @@ var positions_ui = preload("res://ui/positions.gd").new()
 var onward_ui = preload("res://ui/onward.gd").new()
 var cinema = preload("res://ui/cinema.gd").new()
 var drills_ui = preload("res://ui/drills.gd").new()
+var moves_ui = preload("res://ui/moves.gd").new()
 var farewell_ui = preload("res://ui/farewell.gd").new()
 var ceremony = preload("res://ui/ceremony.gd").new()
 var open_match = preload("res://ui/open_match.gd").new()
@@ -995,6 +998,9 @@ func result(home,away,goals,assists):
 	var late = game.incidents.filter(func(e): return e.kind=="goal" and e.player<11 and e.second_half and e.minute>=87)
 	if game.mode=="player" and home==away+1 and late.size()>0: career.set_meta("late",true)
 	if not _settle(home,away,goals,assists): return
+	if game.mode=="player" and not drill and not cup_fixture.get("farewell",false) and game.STAR!=0 and career.Flair.active(career):
+		career.Flair.after(career,game.stats[game.STAR])
+		career._save()
 	if game.mode=="player" and not drill and not cup_fixture.get("farewell",false): Awards.goal(career,game.strikes,rival,season)
 	_print_pictures()
 	growth = career.skill-before if game.mode=="player" else 0.0

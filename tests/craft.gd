@@ -83,6 +83,7 @@ func craft():
 			g.velocity[8] = Vector3(4,0,0)
 			g.players[15].position = Vector3(12.6,0,8)
 			g.attributes[8].control = 96.0 if good else 60.0
+			g.tricks.stars[8] = 5 if good else 1
 			g.give(8,Vector3(10.4,0,8))
 			g.hold = .3
 			var rest := false

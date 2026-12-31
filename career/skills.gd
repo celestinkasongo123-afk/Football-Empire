@@ -108,6 +108,7 @@ static func learn(c, line: Dictionary) -> void:
 	var minutes: int = line.get("minutes",90)
 	if minutes <= 0: return
 	c.Roles.played(c,line)
+	c.Flair.minutes(c,minutes)
 	gain(c,minutes/90.0*12+minf(4,line.get("goals",0))*20+minf(4,line.get("assists",0))*15+(c.Keeper.deeds(line) if c.Keeper.mine(c) else 0.0)+maxf(0,line.get("rating",6.5)-6.5)*14)
 
 ## For the match engine: every level as a third.

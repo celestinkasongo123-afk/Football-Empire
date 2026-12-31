@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.51.0
+
+Skill moves, on the pitch and in the career.
+
+On the pitch
+
+- Seventeen moves instead of four small gestures. Before, a foot waved near the ball while the legs ran on. Now both feet, the ball and the body are choreographed, and the ball is really played by the foot.
+- E or RT plays a move that fits: to the side, straight at somebody, away from them, or a long touch into open grass at full speed.
+- Keys 1 to 4 or the right stick play the four favourites of the player who has the ball. Press again near the end of a move for another one.
+- Pass, shoot, cross and through ball can be pressed during a move and are played when the ball is free.
+- Every move has a best distance. Too early nobody believes it, too late the ball is in danger. The same move again and again works less.
+- Beaten defenders have to turn round first. Some lose their balance. Nutmegs go through the legs or into the shins. Flicks go over the head, and nobody wins the ball in the air with a foot.
+- The computer dribbles with the moves its players know. In front of goal most of them look for the shot or the pass.
+
+Stars
+
+- Skill moves and the weaker foot have one to five stars. Real players have those of FC 26.
+- Your player starts with what is usual for position and overall and earns more: every opponent fooled and every nutmeg counts, so do the skill school and extra sessions of ball control. The first visit to the school in a round counts most. Passes and shots with the weaker foot train that foot, so do extra finishing and passing.
+- Goalkeepers have none.
+
+Around it
+
+- Skill moves tab under My career with a 3D player who shows every move, the four buttons and the way to the next star.
+- Skill school on the training ground: eight calls against one defender, medals and a list of the squad. It lets you play moves of the next star before you have it.
+- Match report, live rating, squad page and development page show skill moves and stars. Commentators talk about what came of a move, no longer about every attempt.
+
 ## 0.50.0
 
 The week view and everything that was missing from it.

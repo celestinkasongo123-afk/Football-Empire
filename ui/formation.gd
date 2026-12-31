@@ -6,6 +6,8 @@ const Keeper = preload("res://career/keeper.gd")
 const Roles = preload("res://career/roles.gd")
 const Style = preload("res://ui/style.gd")
 const Face = preload("res://ui/face.gd")
+const Skills = preload("res://ui/moves.gd")
+const Flair = preload("res://career/flair.gd")
 const DEVELOPMENT = preload("res://career/development.gd")
 # Card centres inside the pitch panel by pitch spot, as in game/match.gd.
 const CENTRES = [
@@ -228,13 +230,17 @@ func _details(s,app):
 	var facts = ["Age %d"%p.age,p.foot+" foot"]
 	if p.has("height_cm"): facts.append("%d cm"%p.height_cm)
 	if p.has("dob"): facts.append("Born "+p.dob)
-	Style.text(s,"   •   ".join(facts),Rect2(29,320,496,32),24,Style.SOFT)
+	Style.text(s,"   •   ".join(facts),Rect2(29,314,496,32),24,Style.SOFT)
+	if p.position != "GK":
+		for i in 2:
+			Style.text(s,["Skill moves","Weaker foot"][i],Rect2(29+i*254,342,130,26),20,Style.MUTE)
+			Skills.stars(s,Vector2(29+i*254+124,346),Flair.weak(p) if i else Flair.stars(p),17)
 	for i in 2:
 		var x = 29+i*254
 		var value = p.fitness if i==0 else p.potential
-		Style.text(s,["FITNESS","POTENTIAL"][i],Rect2(x,364,140,28),21,Style.MUTE)
-		Style.text(s,value,Rect2(x+140,362,102,30),28,Style.WHITE,true,Style.RIGHT)
-		Style.meter(s,Rect2(x,396,242,9),value/100.0,Color("49c96d") if i==0 and value>70 else Style.GOLD)
+		Style.text(s,["FITNESS","POTENTIAL"][i],Rect2(x,372,140,28),21,Style.MUTE)
+		Style.text(s,value,Rect2(x+140,370,102,30),28,Style.WHITE,true,Style.RIGHT)
+		Style.meter(s,Rect2(x,403,242,9),value/100.0,Color("49c96d") if i==0 and value>70 else Style.GOLD)
 	s.draw_rect(Rect2(28,424,498,1.5),Color(Style.LINE,.35))
 	for j in DEVELOPMENT.TRAITS.size():
 		var field = DEVELOPMENT.TRAITS[j]

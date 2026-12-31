@@ -51,6 +51,11 @@ func mine(a):
 		Style.text(s,player(a,g.STAR).to_upper(),Rect2(28,350,470,56),48,WHITE,true)
 		Style.text(s,"%s   •   %d minutes"%[a.career.Roles.words(place).capitalize(),row.minutes],Rect2(30,404,470,34),26,SOFT)
 		Style.prose(s,HINTS.get(place,""),Rect2(30,462,460,150),28,WHITE,4)
+		if row.moves>0 or row.fooled>0:
+			var done = ["%d skill move%s"%[row.moves,"" if row.moves==1 else "s"]]
+			if row.fooled>0: done.append("%d fooled"%row.fooled)
+			if row.megs>0: done.append("%d nutmeg%s"%[row.megs,"" if row.megs==1 else "s"])
+			Style.text(s,"   •   ".join(done),Rect2(30,600,470,32),25,LIME)
 		Style.text(s,"A match begins at %.1f."%(g.Marks.ROLES[place][6]),Rect2(30,640,460,32),25,SOFT)
 		Style.text(s,"Everything on the right was added or taken away.",Rect2(30,672,470,32),25,SOFT))
 	a.follow_faces(card)

@@ -406,13 +406,18 @@ func dashboard(a,tab="Central"):
 			var known: Array = c.Roles.list(pro)
 			var learns: String = c.Roles.learning(c)
 			var more: String = "  ".join(known.slice(1,4)) if known.size()>1 else "learning %s"%learns if learns!="" else "add a second one"
-			var place = tile(a,884,554,440,64,a.club_ui.pathway.bind(a,5))
+			var place = tile(a,884,554,214,64,a.club_ui.pathway.bind(a,5))
 			place.accessibility_name = "Positions, %s"%("also "+", ".join(known.slice(1)) if known.size()>1 else more)
 			place.content = func(s,ink,active):
-				Style.icon(s,"swap",Vector2(38,32),32,ink if active else LIME)
-				Style.text(s,"POSITIONS",Rect2(68,0,160,64),31,ink,true)
-				Style.text(s,pro.position+("  "+more if known.size()>1 else ",  "+more),Rect2(212,0,192,64),25,ink if active else SOFT,false,Style.RIGHT)
-				Style.chevron(s,Vector2(418,32),8,ink if active else LIME)
+				Style.icon(s,"swap",Vector2(30,32),28,ink if active else LIME)
+				Style.text(s,"POSITIONS",Rect2(54,3,130,34),25,ink,true)
+				Style.text(s,pro.position+("  "+more if known.size()>1 else ", "+more),Rect2(54,33,152,26),19,ink if active else SOFT)
+			var craft = tile(a,1110,554,214,64,a.story_ui.open.bind(a,"Skill moves"))
+			craft.accessibility_name = "Skill moves, %d stars"%c.Flair.stars(pro)
+			craft.content = func(s,ink,active):
+				Style.icon(s,"star",Vector2(30,32),28,ink if active else LIME)
+				Style.text(s,"SKILL MOVES",Rect2(54,3,150,34),25,ink,true)
+				a.moves_ui.stars(s,Vector2(54,38),c.Flair.stars(pro),17,ink if active else Style.GOLD)
 	else:
 		var office: Dictionary = c.Office.of(c)
 		growth.title = "MANAGER'S OFFICE"

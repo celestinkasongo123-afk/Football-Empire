@@ -390,6 +390,9 @@ static func _own(c, p: Dictionary, day: Dictionary, rng: RandomNumberGenerator) 
 				p[id] = maxi(p[id],mini(mini(99,p.potential+4),p[id]+1))
 				day.up = "%s %d"%[c.Keeper.label(p,id),p[id]]
 			c._improve(.03)
+			# Hours with the ball also bring the next star closer.
+			if id == "control": c.Flair.learn(c,6.0)
+			elif id in ["finishing","passing"]: c.Flair.learn(c,5.0,true)
 			# Tired legs break more easily.
 			if c.fitness < 58 and c.Medical.level > 0 and rng.randf() < .07*c.Medical.level:
 				c.Medical._hurt(c,p,rng,c.club_id)

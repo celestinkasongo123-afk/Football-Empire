@@ -412,9 +412,20 @@ func moment(kind: String, i: int) -> void:
 			elif _chance(.45 if heat >= 2 else .16): box.speak("intercept",who,1,.25,.8,"side")
 		"aerial":
 			if heat < 3 and box.seldom("aerial",16.0) and _chance(.6): box.speak("header.won",who,1,.15,.6)
-		"skill":
-			if _chance(.8): box.speak("skill",who,2,.55,.8,"ball")
-			if _chance(.15): _remark(["chat:skill"],{},1.6,3,"lull")
+		# A move on its own is nothing to shout about, only what comes of it.
+		"beat":
+			if box.seldom("beat",7.0) and _chance(.55): box.speak("skill",who,2,.35,.8,"ball")
+		"nutmeg":
+			box.speak("skill.meg",who,3,.30,1.0)
+			if _chance(.45): _remark(["skill.co","chat:skill"],{},1.6,3,"lull")
+		"ankles":
+			box.speak("skill.floor",who,3,.40,1.0)
+			if _chance(.40): _remark(["skill.co","chat:skill"],{},1.6,3,"lull")
+		"flick":
+			box.speak("skill.over",who,3,.50,1.1)
+			if _chance(.45): _remark(["skill.co","chat:skill"],{},1.6,3,"lull")
+		"slip":
+			if heat >= 1 and _chance(.35): box.speak("skill.lost",who,1,.5,.9)
 		"foul","yellow","red": _foul(kind,who)
 		"card": _card(who)
 		"advantage": box.speak("advantage",who,2,.2,1.2)

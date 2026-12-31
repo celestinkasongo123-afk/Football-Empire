@@ -125,7 +125,11 @@ func development(a):
 		Style.text(s,"POTENTIAL",Rect2(352,84,160,30),24,SOFT,false,Style.RIGHT)
 		Style.fade(s,Rect2(2,574,536,122),Style.blue("04102a00"),Style.blue("04102ae6"),true)
 		Style.text(s,p.position+"   •   "+p.nation,Rect2(28,618,484,34),30,WHITE,true)
-		Style.text(s,"Age %d   •   %s foot   •   %d cm"%[p.age,p.foot,p.get("height_cm",180)],Rect2(29,652,484,30),24,SOFT))
+		Style.text(s,"Age %d   •   %s foot   •   %d cm"%[p.age,p.foot,p.get("height_cm",180)],Rect2(29,652,484,30),24,SOFT)
+		if c.Flair.active(c):
+			for i in 2:
+				Style.text(s,["Skill moves","Weaker foot"][i],Rect2(28+i*256,582,130,28),22,SOFT)
+				a.moves_ui.stars(s,Vector2(28+i*256+128,586),c.Flair.weak(p) if i else c.Flair.stars(p),19))
 	a.panel(652,214,540,698,"Attributes")
 	a.paint(652,274,540,630,func(s):
 		var fields = a.formation.DEVELOPMENT.TRAITS
@@ -1036,6 +1040,7 @@ func open_mail(a,m):
 		elif prize!="": a.awards_ui.show(a,"Awards",prize)
 		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Evenings" if "place" in m.id else "Race")
 	elif m.link=="Storyline": a.story_ui.open(a,"Storyline")
+	elif m.link=="Skills": a.story_ui.open(a,"Skill moves")
 	elif m.link=="Story": a.story_ui.open(a,"Abilities" if m.id.contains("ability") else "Ambitions" if m.id.contains("ambition") else "People")
 	elif m.link=="Life": a.life_ui.open(a,"Sponsors" if "work with you" in m.title or "bonus" in m.title or "ended" in m.title else "Standing")
 	elif m.link=="Position": pathway(a,5)

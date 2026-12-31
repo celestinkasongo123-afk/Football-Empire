@@ -7,6 +7,7 @@ var g	# the match
 func _init(game) -> void: g = game
 
 func clear() -> void:
+	g.tricks.drop()
 	swing = {}
 	charging = -1.0
 	weighing = {}
@@ -260,33 +261,20 @@ func first_time(key: String) -> bool: return eager.get("key","") == key
 var rest := 0.0
 var knocked := 0.0
 
-## The stick decides: ahead a step over or a turn on the ball, to the side a roll, back a
-## drag of the sole, and at full speed the ball is knocked past everybody.
+## The stick decides what is played, and at full speed with nobody ahead the ball is
+## knocked into the open grass. The moves themselves are in tricks.gd.
 func trick(i: int, way: Vector3) -> void:
 	if g.throw_in or i%11 == 0 or not swing.is_empty(): return
-	var p = g.players[i]
+	if g.tricks.school:
+		g.tricks.start(i,g.tricks.choose(i,way),way)
+		return
 	var pace: float = g.velocity[i].length()
 	var rival: int = g.nearest(1-i/11,g.spot(i)+g.facing[i]*1.2)
 	var gap: Vector3 = g.spot(rival)-g.spot(i) if rival >= 0 else Vector3(99,0,0)
 	var before: float = gap.dot(g.facing[i])
 	var ahead: bool = before > 0 and (gap.length() < 3.4 or before < 7.5 and (gap-g.facing[i]*before).length() < 2.2)
 	var angle: float = g.facing[i].signed_angle_to(way,Vector3.UP) if way.length() > .3 else 0.0
-	var side := -1.0 if angle > 0 else 1.0
-	if absf(angle) > 2.1:
-		_begin(i,"drag",side,.62,1.5)
-		g.velocity[i] *= .35
-		g.touch_velocity = way.normalized()*3.4
-		g.touch_timer = .36
-	elif absf(angle) > .55:
-		_begin(i,"roll",side,.52,1.2)
-		var across: Vector3 = way.normalized()
-		g.velocity[i] = (g.velocity[i]*.55+across*3.0).limit_length(maxf(pace,3.4))
-		g.touch_velocity = g.velocity[i]+across*.9
-		g.touch_timer = .26
-	elif ahead and gap.length() < 2.1 and pace > 1.2:
-		g.spin_move(i)
-		return
-	elif not ahead and pace > 5.4:
+	if absf(angle) <= .55 and not ahead and pace > 5.4:
 		# Grass ahead: a long touch, and after it.
 		_begin(i,"",1.0,.2,2.2)
 		g.touch_velocity = g.facing[i]*(pace+4.4)
@@ -294,10 +282,7 @@ func trick(i: int, way: Vector3) -> void:
 		knocked = .82
 		guide(i,g.ball.position,.02,g.facing[i])
 		return
-	else:
-		side = 1.0 if (gap.dot(p.basis.x) < 0) == (g.flair.randf() < .8) else -1.0
-		_begin(i,"stepover",side,.60,1.0)
-	_sell(i,side)
+	g.tricks.start(i,g.tricks.choose(i,way),way)
 
 func _begin(i: int, action: String, side: float, protected: float, wait: float) -> void:
 	g.skill_by = i
@@ -305,18 +290,6 @@ func _begin(i: int, action: String, side: float, protected: float, wait: float) 
 	g.skill_rest = wait
 	g.moment.emit("skill",i)
 	if action != "": g.gesture(i,action,side)
-
-# Defenders close by may fall for it: they lean the wrong way and need a moment.
-func _sell(i: int, side: float) -> void:
-	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
-		if g.stats[k].reds or g.cooldown[k] > 0: continue
-		var gap: Vector3 = g.spot(k)-g.spot(i)
-		if gap.length() > 3.4: continue
-		var chance: float = .34+(g.attributes[i].control-g.attributes[k].defending)*.011+.15*g.perk(i,"trick")
-		if g.flair.randf() > chance: continue
-		g.cooldown[k] = g.flair.randf_range(.30,.52)
-		g.velocity[k] = g.velocity[k]*.45-g.players[i].basis.x*side*1.3
-		if g.players[k].has_method("shove"): g.players[k].shove(-g.players[i].basis.x*side*1.6)
 
 # ---- in the hands ----
 static var shake := true

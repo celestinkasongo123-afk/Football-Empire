@@ -1,4 +1,8 @@
-# Football Empire 0.50.0
+# Football Empire 0.51.0
+
+**New in 0.51.0: Skill moves** — Seventeen moves, from the body feint to the elastico, the roulette and the rainbow flick, each with its own footwork. **E** (RT) plays one that fits the situation, and four favourites of your own are on the keys **1 to 4** or on the right stick. Defenders can be sent the wrong way, lose their balance or get the ball through their legs. Computer players use the moves they know.
+
+**New in 0.51.0: Stars** — One to five stars for skill moves and for the weaker foot. 6,856 real players have the published ones. Your own player earns them in matches, in the week and in the new **Skill school** on the training ground. The page is under My career → **Skill moves**, with a player who shows every move.
 
 **New in 0.50.0: Your whole week** — **This week** shows every match before the weekend, not only one: youth and senior internationals, U18 friendlies, youth cups, cup nights and the academy league, each on a day of its own with a button to play it. The day before a match for your country you train with the national team. Below the days stands what else is on: deadlines, draws, award nights, offers, derbies, records and the great matches of others on television.
 

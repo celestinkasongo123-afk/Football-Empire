@@ -21,10 +21,10 @@ func open(a, focus := -1) -> void:
 			if half: Style.text(s,"CONTROLLER",Rect2(x+206,10,190,34),21,Style.MUTE,false,Style.CENTRE)
 		for i in rows.size():
 			var spot := _spot(i)
-			if i%2 == 0: s.draw_rect(Rect2(spot.x-94,spot.y-214+6,854 if i > 3 else 650,68),Color("ffffff0b"))
+			if i%2 == 0: s.draw_rect(Rect2(spot.x-94,spot.y-214+6,854 if i > 3 and i < 13 else 650,68),Color("ffffff0b"))
 			Style.text(s,rows[i][1],Rect2(spot.x-76,spot.y-214+6,410,68),28,Style.WHITE)
-		Style.text(s,"The arrows always move, Escape and Start always pause.",Rect2(18,560,830,40),23,Style.SOFT)
-		if note != "": Style.text(s,note,Rect2(18,604,830,40),25,Style.GOLD))
+		Style.text(s,"The arrows always move, Escape and Start always pause. On a controller,",Rect2(18,618,830,34),21,Style.SOFT)
+		Style.text(s,"the four skill moves are on the right stick: up, right, down and left." if note == "" else note,Rect2(18,648,830,36),21 if note == "" else 25,Style.SOFT if note == "" else Style.GOLD))
 	var fields := []
 	for i in rows.size():
 		var spot := _spot(i)
@@ -49,7 +49,7 @@ func open(a, focus := -1) -> void:
 
 func _spot(i: int) -> Vector2:
 	# Movement and the camera on the left, everything with a controller button on the right.
-	return Vector2(112,264+i*70) if i < 4 else Vector2(962,264+(i-4)*70)
+	return Vector2(112,264+i*70) if i < 4 else Vector2(112,264+(i-9)*70) if i > 12 else Vector2(962,264+(i-4)*70)
 
 func _ask(a, action: String, pad: bool, n: int) -> void:
 	at = n

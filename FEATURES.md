@@ -1,4 +1,13 @@
-# Football Empire 0.50.0
+# Football Empire 0.51.0
+
+- Seventeen skill moves with one to five stars: body feint, ball roll, stepover, drag back, nutmeg, double stepover, Cruyff turn, roulette, stop and go, heel chop, croqueta, heel to heel, elastico, reverse elastico, McGeady spin, sombrero flick and rainbow flick, all of them to both sides. Both feet, the ball, the turn of the body, its lean and the pace follow one table, so the foot is where the ball is. Feet on the grass stay where they were put down.
+- One button that picks a move for the situation, four favourites on 1 to 4 or the right stick, moves one after the other, and a pass or shot in the middle of a move that is played as soon as the ball is free. The keys can be changed.
+- What a move does depends on the distance, on control against defending, on the stars, on how often it was played lately and on luck. Defenders lean the wrong way, stumble, are nutmegged, or win the ball. The one who got past is faster for a moment.
+- Computer players of all teams play the moves that their stars allow, wingers and playmakers most often.
+- Skill move and weak foot stars of 6,856 real players from FC 26, estimates by position and overall for all others. The weaker foot costs accuracy by its stars.
+- Skill moves page: every move shown in 3D past a plastic defender, four favourites, stars and what is missing to the next one, how many were fooled. Skill school: a playable drill with eight calls and a defender, also for moves of the next star.
+- Points for stars from matches, the skill school and afternoons with the ball. Messages and milestones for every star.
+- Skill moves, opponents fooled and nutmegs in the match report and in the rating, stars in the squad and on the development page, 15 new commentary sentences.
 
 - This week shows all matches before the next league match, up to four of them on days of their own: U18 friendlies, youth and senior internationals with the right squad rules, youth cups, club cups and old national cups. They can be started from their card, and afterwards the week goes on with the result on it. In the academy the week ends with the academy match.
 - Training with the national team the day before an international, with things that cannot be done from there.

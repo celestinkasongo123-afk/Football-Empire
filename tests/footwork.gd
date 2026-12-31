@@ -216,12 +216,13 @@ func kicks():
 	assert(got >= 0 and gone > got and gone-got < 14 and g.passes[0] == 2 and g.footwork.eager.is_empty(),"got %d, gone %d, %s passes, %s"%[got,gone,g.passes,g.footwork.eager])
 
 func tricks():
-	for scene in [["roll","down"],["drag","left"],["stepover","right"]]:
+	for scene in [[["roll","croqueta","cruyff"],"down"],[["drag","cruyff"],"left"],[["stepover","double","feint","roulette","stopgo","nutmeg"],"right"]]:
 		fresh()
+		g.tricks.stars[9] = 3
 		seed(2)
 		Input.action_press("right")
 		play(25)
-		g.players[14].position = g.spot(9)+Vector3(3.2 if scene[0] == "stepover" else 30.0,0,.2)
+		g.players[14].position = g.spot(9)+Vector3(3.2 if scene[1] == "right" else 30.0,0,.2)
 		Input.action_release("right")
 		Input.action_press(scene[1])
 		await physics_frame
@@ -229,12 +230,13 @@ func tricks():
 		await physics_frame
 		play(1)
 		Input.action_release("skill")
-		assert(g.players[9].event == scene[0],"%s, not %s"%[g.players[9].event,scene[0]])
+		assert(g.players[9].event == "trick" and g.tricks.act.id in scene[0],"%s, not %s"%[g.tricks.act,scene[0]])
 		assert(g.skill_time > 0 and g.skill_by == 9)
+		g.tricks.act.fails = false
 		play(40)
-		assert(g.possession == 9 or scene[0] == "stepover")
-		if scene[0] == "roll": assert(g.velocity[9].z > 2)
-		if scene[0] == "drag": assert(g.velocity[9].x < -1)
+		assert(g.possession == 9 or scene[1] == "right")
+		if scene[1] == "down": assert(g.velocity[9].z > 2)
+		if scene[1] == "left": assert(g.velocity[9].x < -1)
 		Input.action_release(scene[1])
 		await physics_frame
 

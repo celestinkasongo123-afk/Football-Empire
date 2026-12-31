@@ -353,12 +353,15 @@ func _switch(i: int) -> bool:
 func _take_on(i: int) -> void:
 	var a: Dictionary = g.attributes[i]
 	var rest: float = g.skill_rest
-	if rest > 0 or a.control < 69 or not g.footwork.swing.is_empty() or g.spot(i).dot(g.forward(i)) < -8: return
+	var stars: int = g.tricks.stars[i]
+	if rest > 0 or stars < 2 or not g.footwork.swing.is_empty() or g.spot(i).dot(g.forward(i)) < -8: return
 	var rival: int = g.nearest(1-i/11,g.spot(i)+g.facing[i]*1.2)
 	if rival < 0: return
 	var gap: Vector3 = g.spot(rival)-g.spot(i)
 	var before: float = gap.dot(g.facing[i])
-	var daring: float = (a.control-66)*.055*(1.5 if g.slot_for(i) in [8,10] else 1.0)
+	var daring: float = [0.0,.35,.85,1.6,2.3][stars-1]*(1.0+(a.control-74)*.02)*(1.4 if g.slot_for(i) in [8,10] else 1.0)
+	# In front of goal most of them look for the shot or the pass.
+	if g.spot(i).dot(g.forward(i)) > 28 and absf(g.spot(i).z) < 15: daring *= .35
 	if gap.length() > 3.3 or g.flair.randf() > g.tick*daring: return
 	var way: Vector3 = g.facing[i]
 	if before < .3:

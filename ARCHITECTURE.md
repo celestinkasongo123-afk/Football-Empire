@@ -543,3 +543,13 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `career/week.gd` asks the agenda for match days. Kinds of days that belong to a match are in `GAMES`, `camp` is a day with the national team. `finish(c, fixture)` lives the days before that fixture, `over()` is also true for days that were passed without a plan.
 - `ui/agenda.gd` draws the page, the cards of matches in `ui/week.gd`, and starts matches with `play()`, which remembers the page. `main.hub()` asks `returns()` before it opens the hub.
 - `data/players_origin.json` holds the ids and line numbers of the rows of `data/players.json` in the same order. It is excluded from the export.
+
+## Version 0.51.0
+
+- `world/moves.gd` holds the choreography of every skill move as plain tables: stations of the ball, stations of the left and right foot, turn, lean and pace over time, written for a player who leaves to the right and mirrored for the left. It knows nothing about a match. `ball()`, `yaw()`, `pace()`, `body()` and `foot()` read them.
+- `world/trickery.gd` puts an athlete into a move: `begin()`, `pose()` for trunk and arms (called by `_overlay`), `foot()` for the place, weight and direction of a sole (called by `_ground` for each foot). A station `down` becomes a fixed place in the world when the foot lands. Stations that play the ball take their place from the table of the ball.
+- `game/tricks.gd` is the match side: `enrol()` reads stars and favourites from the profile, `know()` those of the created player, `choose()` and `start()` begin a move, `steer()` replaces the movement of that player, `carry()` the place of the ball, `_sell()` decides about the defenders, `finish()` and `drop()` end it. `boost()` slows those who were beaten. `yields()` handles buttons during a move.
+- Actions `move1` to `move4` are in `Controls.LIST`. The right stick is read in `tricks.asked()`.
+- `career/flair.gd` answers `stars(p)`, `weak(p)` and `loadout(p)` for every player. Published values come from `data/flair.json` (groups of ids by code). The created player has `flair` = {stars, weak, xp, foot, slots, book} on the player, made on first use, so older careers need no conversion. `after()` is called from `Skills.learn()` for played and simulated matches, `practise()` from the skill school.
+- `ui/moves.gd` is the tab, `ui/move_stage.gd` the 3D view, which plays the same tables. `game/drills/flair.gd` is the drill. `tricks.school` turns off luck there.
+- Moments `beat`, `nutmeg`, `ankles`, `flick` and `slip` tell sound, commentary and the photographer what came of a move.

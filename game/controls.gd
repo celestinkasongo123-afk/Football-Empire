@@ -10,7 +10,10 @@ const LIST := [
 	["lob","High ball, slide tackle",KEY_L,JOY_BUTTON_X,"X"],["tackle","Through ball, tackle",KEY_SPACE,JOY_BUTTON_Y,"Y"],
 	["sprint","Sprint, power",KEY_SHIFT,JOY_BUTTON_RIGHT_SHOULDER,"RB"],["switch","Send a runner, switch player",KEY_Q,JOY_BUTTON_LEFT_SHOULDER,"LB"],
 	["shield","Shield, jockey",KEY_CTRL,-5,"LT"],["skill","Trick, second man",KEY_E,-6,"RT"],
-	["camera","Change camera",KEY_C,JOY_BUTTON_BACK,"VIEW"]]
+	["camera","Change camera",KEY_C,JOY_BUTTON_BACK,"VIEW"],
+	["move1","First skill move",KEY_1,null,"1"],["move2","Second skill move",KEY_2,null,"2"],["move3","Third skill move",KEY_3,null,"3"],["move4","Fourth skill move",KEY_4,null,"4"]]
+## On a controller the four moves are on the right stick: up, right, down, left.
+const FLICKS := ["RS up","RS right","RS down","RS left"]
 const ARROWS := {"left":KEY_LEFT,"right":KEY_RIGHT,"up":KEY_UP,"down":KEY_DOWN}
 const CROSS := {"left":JOY_BUTTON_DPAD_LEFT,"right":JOY_BUTTON_DPAD_RIGHT,"up":JOY_BUTTON_DPAD_UP,"down":JOY_BUTTON_DPAD_DOWN}
 const PAD_NAMES := {JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_X:"X",JOY_BUTTON_Y:"Y",JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",
@@ -39,7 +42,7 @@ static func install() -> void:
 			axis.axis = JOY_AXIS_LEFT_X if action in ["left","right"] else JOY_AXIS_LEFT_Y
 			axis.axis_value = -1 if action in ["left","up"] else 1
 			InputMap.action_add_event(action,axis)
-		else: _button(action,button_of(action))
+		elif button_of(action) != null: _button(action,button_of(action))
 	if not InputMap.has_action("pause_game"):
 		InputMap.add_action("pause_game",.2)
 		_key("pause_game",KEY_ESCAPE)

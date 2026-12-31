@@ -24,7 +24,7 @@ func run():
 	await process_frame
 	# As before without any changes.
 	for row in Controls.LIST:
-		assert(key(row[2]).is_action(row[0]) and InputMap.action_get_events(row[0]).size() == (4 if row[3] == null else 2),row[0])
+		assert(key(row[2]).is_action(row[0]) and InputMap.action_get_events(row[0]).size() == (4 if Controls.ARROWS.has(row[0]) else 1 if row[3] == null else 2),row[0])
 	assert(key(KEY_LEFT).is_action("left") and key(KEY_ESCAPE).is_action("pause_game") and pad(JOY_BUTTON_START).is_action("pause_game"))
 	assert(Controls.shown("A",false) == "J" and Controls.shown("A",true) == "A" and Controls.shown("LS",false) == "WASD")
 	# The page takes the next press and the two actions change places.

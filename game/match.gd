@@ -74,6 +74,7 @@ var officials = preload("res://game/officials.gd").new(self)
 var breaks = preload("res://game/restarts.gd").new(self)
 var air = preload("res://game/air.gd").new(self)
 var craft = preload("res://game/craft.gd").new(self)
+var tricks = preload("res://game/tricks.gd").new(self)	# skill moves
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
@@ -219,9 +220,10 @@ func prepare_player(i: int, profile: Dictionary):
 		attrs.finishing = clampf(attrs.passing-28.0,30.0,60.0)
 		attrs.stamina = 76.0
 	attributes.append(attrs)
+	tricks.enrol(i,profile)
 	var row := {"minutes":90, "shots":0, "on_target":0, "goals":0, "own_goals":0, "assists":0,
 		"passes":0, "completed":0, "interceptions":0, "tackles":0, "saves":0, "aerials":0,
-		"fouls":0, "yellows":0, "reds":0, "chances":0, "dribbles":0, "losses":0,
+		"fouls":0, "yellows":0, "reds":0, "chances":0, "dribbles":0, "losses":0, "moves":0, "fooled":0, "floored":0, "megs":0, "weaker":0,
 		"distance":0.0, "sprint_distance":0.0, "claims":0, "punches":0, "smothers":0, "fumbles":0, "pen_saves":0, "conceded":0, "worth":0.0, "pens":0, "pen_goals":0, "free_goals":0, "xg":0.0, "xa":0.0, "rating":6.0, "possession":0.0}
 	row.merge(Marks.FRESH)
 	stats.append(row)
@@ -276,18 +278,7 @@ var skill_by := -1
 # A turn with the ball under the sole. Defenders who go in during it mostly miss,
 # but it costs a little speed and cannot be repeated right away.
 func spin_move(i: int) -> void:
-	if skill_rest > 0 or velocity[i].length() < 1.2 or i%11 == 0 or throw_in: return
-	skill_by = i
-	skill_time = 0.72
-	skill_rest = 2.6
-	moment.emit("skill",i)
-	var rival := nearest(1-i/11,ground())
-	var side := 1.0
-	if rival >= 0: side = -1.0 if players[i].basis.x.dot(spot(rival)-spot(i)) > 0 else 1.0
-	gesture(i,"spin",side)
-	# Away from the defender's side, and a touch slower.
-	velocity[i] = velocity[i]*0.88+players[i].basis.x*side*1.6
-	touch_timer = 0.0
+	if velocity[i].length() >= 1.2: tricks.start(i,"roulette",facing[i])
 var directing := 9.0
 
 # A goalkeeper throws themselves as the shot arrives, saved or not.
@@ -613,6 +604,7 @@ func kickoff(team: int):
 	breaks.clear()
 	air.reset()
 	craft.clear()
+	tricks.clear()
 	instinct.clear()
 	ricochet.clear()
 	gloves.clear()
@@ -854,6 +846,7 @@ func play_step(dt: float):
 	block.tick(dt)
 	changes.tick()
 	gloves.tick(dt)
+	tricks.tick(dt)
 	turnover -= dt
 	sliding -= dt
 	skill_time -= dt
@@ -947,6 +940,10 @@ func decide():
 		return
 	if i == controlled:
 		if gloves.mine(i) and cradled == i and hold < .55: return	# the button that caught it does not throw it away
+		if tricks.on(i) and not tricks.yields(i): return
+		if i%11 != 0 and not throw_in:
+			var slot: int = tricks.asked()
+			if slot >= 0 and tricks.favourite(i,slot): return
 		if i%11 == 0 and hold > 8.0 and keeper_holds() and footwork.weighing.is_empty() and footwork.charging < 0:
 			# Eight seconds in the hands are enough, the goalkeeper gets rid of it.
 			keeper_play(i)
@@ -971,6 +968,7 @@ func decide():
 		else: return
 		footwork.eager = {}
 		return
+	if tricks.on(i): return
 	if i < 11 and mode == "player" and not stats[STAR].reds:
 		if answer_call(i):
 			return
@@ -1323,6 +1321,9 @@ func receiver(i: int, lead := false, stretch := -1.0, high := false) -> int:
 func perk(i: int, id: String) -> float:
 	return perks.get(id,0.0) if i == STAR else 0.0
 
+## Whether a ball that way comes off the weaker foot.
+func weaker_side(i: int, direction: Vector3) -> bool: return direction.cross(facing[i]).y * (-1 if attributes[i].left else 1) > 0.25
+
 # Aim dispersion increases with physical pressure, body angle, weaker foot and fatigue.
 func dispersion(i: int, direction: Vector3, attribute: String) -> float:
 	var stress := 0.0
@@ -1332,9 +1333,8 @@ func dispersion(i: int, direction: Vector3, attribute: String) -> float:
 	# Three around somebody are not three times as bad as one.
 	if stress > .28: stress = .28+(stress-.28)*.25
 	var turn := 1.0 - direction.dot(facing[i])
-	var side := direction.cross(facing[i]).y
-	var weak := side * (-1 if attributes[i].left else 1) > 0.25
-	var difficulty := 1.0 + stress + turn*0.38 + (1-energy[i])*0.48 + (0.25*(1-.8*perk(i,"cool")) if weak else 0.0)
+	var weak := weaker_side(i,direction)
+	var difficulty := 1.0 + stress + turn*0.38 + (1-energy[i])*0.48 + (tricks.clumsy(i)*(1-.8*perk(i,"cool")) if weak else 0.0)
 	if i == STAR and not perks.is_empty():
 		if attribute == "passing":
 			difficulty *= 1.0-.25*perk(i,"vision")
@@ -1487,6 +1487,7 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 		lift = 2.0
 	else:
 		gesture(i,("bowl" if offset.length() < 24 else "hurl") if cradled == i else "instep" if driven else ("outside" if lead else "inside"))
+	if weaker_side(i,offset.normalized()): stats[i].weaker += 1
 	var error := dispersion(i,offset.normalized(),"passing") * (0.031 if driven else 0.018)
 	var direction := offset.normalized().rotated(Vector3.UP,randf_range(-error,error))
 	release(i, direction * speed + Vector3.UP * lift)
@@ -1547,6 +1548,7 @@ func shoot(i: int, kind := "standard", push := 0.0):
 		return
 	var look := forward(i)*52.5 - ground()
 	var range_m := maxf(0.1,look.length())
+	if weaker_side(i,look.normalized()): stats[i].weaker += 1
 	var difficulty := dispersion(i,look.normalized(),"finishing")*crowded*(1.0+0.30*push*push)
 	var timing: String = footwork.timed if i == controlled and not header and not volley else ""
 	if timing != "": difficulty *= {"perfect":.76,"good":.88,"early":1.14}[timing]
@@ -1832,6 +1834,7 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 	if sprint: speed += .45*perk(i,"rocket")
 	if i == possession:
 		speed *= 0.94+.035*perk(i,"glue")
+	speed *= tricks.boost(i)
 	if limping.has(i):
 		speed *= 0.82
 	return speed
@@ -1868,6 +1871,9 @@ func move_player(i: int, dt: float):
 			players[i].wish = Vector3.ZERO
 			players[i].wish_yaw = INF
 		players[i].animate(velocity[i].length(),dt,false)
+		return
+	if tricks.on(i) and possession == i:
+		tricks.steer(i,dt)
 		return
 	var assist := mode == "player" and i == controlled and i == STAR and i != 0 and possession != i and Input.is_action_pressed("switch") and aim.length_squared() < 0.01
 	var drive := aim if i == controlled and not assist else steer_to(i,heading_for(i,true))
@@ -2189,6 +2195,9 @@ func carry_ball(dt: float):
 		touch_velocity = velocity[i]
 		falling = 0.0
 		return
+	if tricks.on(i):
+		tricks.carry(dt)
+		return
 	if footwork.busy(i):
 		# The last touch sets the ball up beside the standing foot.
 		var left: float = maxf(footwork.swing.left,dt)
@@ -2389,6 +2398,7 @@ func move_ball(dt: float):
 				break
 
 func stop_play(text: String, team: int):
+	tricks.drop()
 	delay = 2.0
 	restart = team
 	say(text, delay)

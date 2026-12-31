@@ -7,7 +7,7 @@ extends RefCounted
 
 const Tour = preload("res://career/tournaments.gd")
 const GAMES := {"finishing":preload("res://game/drills/finishing.gd"),"passing":preload("res://game/drills/passing.gd"),"control":preload("res://game/drills/control.gd"),
-	"pace":preload("res://game/drills/pace.gd"),"defending":preload("res://game/drills/defending.gd"),"stamina":preload("res://game/drills/stamina.gd"),"attack":preload("res://game/drills/attack.gd"),"shape":preload("res://game/drills/shape.gd"),"stops":preload("res://game/drills/stops.gd"),"claims":preload("res://game/drills/claims.gd"),"duels":preload("res://game/drills/duels.gd"),"spot":preload("res://game/drills/spot.gd"),"throws":preload("res://game/drills/throws.gd"),"heading":preload("res://game/drills/heading.gd")}
+	"pace":preload("res://game/drills/pace.gd"),"defending":preload("res://game/drills/defending.gd"),"stamina":preload("res://game/drills/stamina.gd"),"attack":preload("res://game/drills/attack.gd"),"shape":preload("res://game/drills/shape.gd"),"flair":preload("res://game/drills/flair.gd"),"stops":preload("res://game/drills/stops.gd"),"claims":preload("res://game/drills/claims.gd"),"duels":preload("res://game/drills/duels.gd"),"spot":preload("res://game/drills/spot.gd"),"throws":preload("res://game/drills/throws.gd"),"heading":preload("res://game/drills/heading.gd")}
 # Title, icon, what it is about, the attribute behind it, marks for bronze, silver and
 # gold, unit, and what to do in three lines. A lower mark is better when it is a time.
 const LIST := {
@@ -37,6 +37,8 @@ const LIST := {
 		["Eight corners from both sides.","Choose where the ball comes down.","Every header or shot counts."]],
 	"crossing":["CROSSING","tactics","Eight deliveries from the wing","passing",[4,6,8],"crosses",
 		["Eight balls from the wing.","Cross when your striker makes the run.","Every ball that arrives counts."]],
+	"flair":["SKILL SCHOOL","star","Eight calls, one defender","control",[42,64,84],"points",
+		["A move is called: run at him and play it.","From the right distance 6 points, past him another 6.","Moves of the next star are taught here first."]],
 	"stops":["SHOT STOPPING","shield","Ten shots, ten places","defending",[40,62,84],"points",
 		["Stay on the line between ball and goal.","Hold a direction and dive when the ring appears.","A held ball is 12 points, one pushed away 8."]],
 	"claims":["HIGH BALLS","ball","Eight crosses, one pair of gloves","control",[30,50,68],"points",
@@ -50,7 +52,7 @@ const LIST := {
 ## The ones between the posts, and what a goalkeeper trains altogether.
 const HANDS := ["stops","claims","duels","spot","throws"]
 const ORDER_HANDS := ["stops","claims","duels","spot","throws","pace","stamina"]
-const ORDER := ["finishing","passing","control","pace","defending","stamina","attack","shape","heading","free","penalty","corner","crossing"]
+const ORDER := ["finishing","passing","control","pace","defending","stamina","attack","shape","heading","free","penalty","corner","crossing","flair"]
 const MEDALS := ["No medal","Bronze","Silver","Gold"]
 const TONES := [Color("8fa0b8"),Color("d08a52"),Color("cfd8e4"),Color("ffd23c")]
 const GOES := 3	# tries for one session of a week
@@ -149,7 +151,7 @@ static func place(c, kind: String) -> int:
 ## What the coach has planned for a morning with the team.
 static func coach(c, before: int) -> String:
 	var spot: String = c.squad()[9].position
-	var list: Array = HANDS if spot == "GK" else ["defending","attack","passing","stamina","pace"] if spot in ["LB","RB","DM"] else ["defending","heading","attack","passing","stamina"] if spot == "CB" else ["attack","finishing","heading","passing","control","stamina","pace"]
+	var list: Array = HANDS if spot == "GK" else ["defending","attack","passing","stamina","pace"] if spot in ["LB","RB","DM"] else ["defending","heading","attack","passing","stamina"] if spot == "CB" else ["attack","finishing","heading","passing","control","stamina","pace"]+(["flair"] if spot in ["LW","RW","AM","ST"] else [])
 	var rng := Tour._dice(c,["coach",c.season,c.week])
 	return list[(rng.randi()%list.size()+before)%list.size()]
 

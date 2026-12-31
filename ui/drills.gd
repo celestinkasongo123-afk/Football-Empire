@@ -4,6 +4,7 @@ extends RefCounted
 
 const Style = preload("res://ui/style.gd")
 const Drills = preload("res://career/drills.gd")
+const Moves = preload("res://ui/moves.gd")
 const Week = preload("res://career/week.gd")
 const Keys = preload("res://ui/dead_ball.gd")
 const Prompts = preload("res://ui/prompts.gd")
@@ -27,6 +28,7 @@ const PROMPTS := {
 	"penalty":[["LS","Aim"],["B","Hold for power"]],
 	"corner":[["LS","Aim"],["X","Deliver"],["LB+RT","Bend"]],
 	"crossing":[["LS","Move"],["X","Cross"]],
+	"flair":[["LS","Dribble, side of the move"],["RT","Play the move"],["RB","Sprint"]],
 	"stops":[["LS","Move, side of the dive"],["B","Dive"],["LT","Right line"]],
 	"claims":[["Y","Come and claim"],["X","Punch"],["B","Dive"]],
 	"duels":[["Y","Run out"],["B","Down at the feet, dive"]],
@@ -117,22 +119,21 @@ func open(a, where := "") -> void:
 		if i+3 < tiles.size():
 			tiles[i].focus_neighbor_bottom = tiles[i].get_path_to(tiles[i+3])
 			tiles[i+3].focus_neighbor_top = tiles[i+3].get_path_to(tiles[i])
-	if _career(a) and order.size() == 13 and a.career.Roles.active(a.career):
+	if _career(a) and order.size() == 14 and a.career.Roles.active(a.career):
 		# Room for the way to the positions.
 		var R = a.career.Roles
 		var now: String = R.learning(a.career)
-		var b = a.row("Your positions",478,206+4*step,756,step-12,a.club_ui.pathway.bind(a,5),func(s,ink,active):
-			Style.icon(s,"tactics",Vector2(52,s.size.y*.5),54,ink if active else GOLD)
-			Style.text(s,"YOUR POSITIONS",Rect2(104,14,400,50),36,ink,true)
-			Style.text(s,"You are learning the position of %s: %d %%"%[R.words(now),roundi(R.know(a.career.squad()[9],now))] if now != "" else "Learn a second one, and shadow play shows you where to stand",Rect2(105,66,620,36),24,ink if active else SOFT))
+		var b = a.row("Your positions",94+2*384,206+4*step,372,step-12,a.club_ui.pathway.bind(a,5),func(s,ink,active):
+			Style.icon(s,"tactics",Vector2(46,38),44,ink if active else GOLD)
+			Style.text(s,"YOUR POSITIONS",Rect2(82,8,280,60),34,ink,true)
+			Style.text(s,"%s: %d %%"%[R.words(now).capitalize(),roundi(R.know(a.career.squad()[9],now))] if now != "" else "Learn a second one",Rect2(22,72,330,36),24,ink if active else SOFT))
 		tiles.append(b)
 		b.focus_entered.connect(func():
 			focus = "shape"
 			if is_instance_valid(detail): detail.queue_redraw())
-		a.chain([tiles[12],b])
-		tiles[10].focus_neighbor_bottom = tiles[10].get_path_to(b)
+		a.chain([tiles[13],b])
 		tiles[11].focus_neighbor_bottom = tiles[11].get_path_to(b)
-		b.focus_neighbor_top = b.get_path_to(tiles[10])
+		b.focus_neighbor_top = b.get_path_to(tiles[11])
 	# What has been won so far.
 	a.paint(440,930,794,72,func(s):
 		for k in 3:
@@ -191,6 +192,7 @@ func _table(s, a, kind: String, area: Rect2, most: int) -> void:
 func back(a) -> void:
 	match from:
 		"title": a.title()
+		"moves": a.story_ui.open(a,"Skill moves")
 		"week": a.week_ui.open(a)
 		_: a.club_ui.development(a)
 
@@ -324,7 +326,7 @@ func intro(a) -> void:
 func bug(a) -> void:
 	var g = a.game
 	var kind: String = a.drill_kind
-	board = a.paint(60,44,700,120,_board.bind(a))
+	board = a.paint(60,44,700,230 if kind == "flair" else 120,_board.bind(a))
 	pop = a.paint(460,190,1000,90,_pop.bind(a))
 	if kind in ["free","penalty","corner"]: return	# they have prompts of their own
 	a.direction.items = PROMPTS[kind]+[["START","Pause"]]
@@ -375,7 +377,20 @@ func _board(s, a) -> void:
 			elif i == now-1: tone = WHITE
 			elif not "tries" in g and i < now-1: tone = SOFT
 			Style.slab(s,Rect2(686-(many-i)*31,29,25,14),tone,null,0,5)
+	if kind == "flair" and g.call_id != "": _call(s,g)
 	ladder(s,Rect2(14,84,660,8),kind,mark if not Drills.quick(kind) or mark > 0 else 0.0,Drills.TONES[Drills.medal(kind,mark)] if not Drills.quick(kind) else LIME,false)
+
+# The move that is called, and whether this is the distance for it.
+func _call(s, g) -> void:
+	var far: float = g.timing()
+	var done: bool = g.played or g.phase != "live"
+	var tone: Color = SOFT if done else LIME if far == 1.0 else Style.CORAL if far < 0 else WHITE
+	Style.slab(s,Rect2(0,108,560,104),Style.blue("0f2f63f0"),Style.blue("07193af4"),0,30)
+	s.draw_rect(Rect2(0,108,10,104),tone)
+	Style.text(s,g.called().to_upper(),Rect2(28,112,400,58),46,WHITE,true)
+	Moves.stars(s,Vector2(28,172),g.Moves.about(g.call_id,"stars"),22)
+	if g.is_new(): Style.chip(s,Rect2(176,168,92,30),"NEW",GOLD,NAVY,20,true)
+	Style.text(s,"" if done else "NOW" if far == 1.0 else "TOO CLOSE" if far < 0 else "CLOSER",Rect2(330,112,206,96),44 if far == 1.0 else 30,tone,true,Style.RIGHT)
 
 func _pop(s, a) -> void:
 	var g = a.game
@@ -419,6 +434,11 @@ func finish(a) -> void:
 		row = Drills.record(a.career,kind,mark)
 		row.place = Drills.place(a.career,kind)
 		if not session.is_empty(): row.session = Week.note(a.career,session.before,session.when,kind,mark)
+		if kind == "flair":
+			var had: int = a.career.Flair.mine(a.career).stars
+			row.flair = a.career.Flair.practise(a.career,row.medal)
+			row.star = int(a.career.Flair.mine(a.career).stars) > had
+			a.career._save()
 	else:
 		var old = a.options.marks.get(kind,{})
 		row = {"medal":Drills.medal(kind,mark),"best":not old.has("best") or Drills.better(kind,mark,old.best),"xp":0}
@@ -466,6 +486,7 @@ func results(a) -> void:
 			lines.append([gain.words,LIME])
 			lines.append([gain.left,SOFT])
 		else: lines.append(["Free practice counts for medals and for the list.",SOFT])
+		if r.has("flair"): lines.append(["Skill moves    enough for this round" if r.flair <= 0 else "Skill moves    +%d towards the next star"%roundi(r.flair) if not r.star else "%d stars for skill moves. New ones are waiting."%int(a.career.Flair.mine(a.career).stars),GOLD if r.star else LIME])
 		if r.xp: lines.append(["New medal    +%d experience"%r.xp,GOLD])
 		if r.get("full",false): lines.append(["Gold in every drill. Your name is on the shed now.",GOLD])
 		for i in lines.size(): Style.text(s,lines[i][0],Rect2(32,414+i*40,884,38),27,lines[i][1]))
@@ -494,6 +515,9 @@ func _other(a) -> Dictionary:
 func leave(a) -> void:
 	var day := session
 	session = {}
+	if from == "moves":
+		a.story_ui.open(a,"Skill moves")
+		return
 	if from != "week" or day.is_empty():
 		open(a)
 		return

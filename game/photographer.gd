@@ -57,6 +57,7 @@ func _moment(kind: String, i: int) -> void:
 		"yellow": if own: _plan(.8,"card",i,26 if star else 12)
 		"tackle": if star or own and seen.get("duel",0) < 1: _plan(.0,"duel",i,28 if star else 16)
 		"skill": if star: _plan(.35,"dribble",i,32)
+		"nutmeg","ankles","flick": if star: _plan(.30,"dribble",i,44)
 		"corner","half": if game.mode == "player" and seen.get("portrait",0) < 2: _plan(.9,"portrait",game.STAR,26)
 
 func _process(delta: float) -> void:

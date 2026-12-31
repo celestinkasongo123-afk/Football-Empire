@@ -43,7 +43,7 @@ func challenge(dt: float) -> void:
 	if _on_the_ground(dt): return
 	for i in going.keys(): if _arrives(i,dt): return
 	var carrier: int = g.possession
-	if carrier < 0 or g.throw_in or g.hold < .26 or g.keeper_holds(): return
+	if carrier < 0 or g.throw_in or g.hold < .26 or g.keeper_holds() or g.tricks.aloft(): return
 	var other: int = 1-carrier/11
 	for i in range(other*11,other*11+11):
 		if g.stats[i].reds or g.cooldown[i] > 0 or going.has(i) or down(i): continue
@@ -52,7 +52,7 @@ func challenge(dt: float) -> void:
 		if g.dribble_rival < 0 and not trailing and relative.length() < 1.8:
 			g.dribble_rival = i
 			# Good dribblers in the other teams know the trick as well.
-			if carrier != g.controlled and g.attributes[carrier].control >= 76 and g.flair.randf() < .3: g.spin_move(carrier)
+			if carrier != g.controlled and g.tricks.stars[carrier] >= 3 and g.flair.randf() < .10+.05*g.tricks.stars[carrier]: g.footwork.trick(carrier,g.facing[carrier])
 		if i == g.dribble_rival and trailing and relative.length() > 2.1:
 			g.stats[carrier].dribbles += 1
 			g.dribble_rival = -1

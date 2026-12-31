@@ -1,4 +1,29 @@
-# Verification for 0.50.0
+# Verification for 0.51.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 115 suites were run. The 113 headless ones passed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suite:
+
+- `tricks`: all 17 skill moves to both sides in a match. At every contact the foot is less than nine centimetres from the ball, the ball never sinks into the grass or jumps, and the player has it afterwards on the side the move was meant for. Good dribblers fool a defender more often than poor ones, nobody is fooled from far away, repeating a move helps less, nutmegs succeed or hit the legs. The four favourites on their keys, a pass in the middle of a move, one move after the other. Stars of real and invented players, learning, the page with the preview of every move, the way to the skill school, and what a played match brings to the career.
+
+Changed: `drills` plays the skill school to the end, `footwork`, `motion`, `craft` and `controls` know the new moves and keys, `national` and `youthcups` the new field and message.
+
+Measured:
+
+- Feet during the moves at three speeds and to both sides: up to five centimetres from the ball at contact. A foot that stands on the grass moves less than 1.7 metres per second for single frames at landing, before the last correction up to 11.
+- Matches of the computer against itself, 16 each with the same seeds: 1.6 goals and 13.8 shots a match, 2.0 and 13.5 in 0.50.0. That difference is within chance. About seven skill moves a match, two opponents fooled.
+- A robot in place of the player, 16 matches in this version and 12 in 0.50.0: 0.8 goals of its own a match and 0.7 before, 2.8 goals altogether and 3.1 before.
+- A robot plays the skill school with 84 to 96 points of 96 at one, three and five stars.
+
+Other checks:
+
+- A robot pressed random buttons in nine runs. It found a crash when a move was picked up and the page left through another tab. Fixed, with a test. After that no script errors.
+- Another robot lived around the skill moves page, the skill school and matches. It found that skill moves of league matches did not reach the career. Fixed, with a test.
+- Careers of 0.50.0 were opened and played on in this version and the other way round, for a player and a manager.
+- The finished package (104.4 MB) was started with Godot on Linux: the skill moves page with its preview, an elastico in a match, the skill school, the stars of a whole league (352 of 360 published) and the new commentary.
+- Not tested: Windows itself, a real controller with its right stick, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.50.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 114 suites were run. The 112 headless ones passed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

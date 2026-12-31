@@ -1,5 +1,12 @@
-# Known limitations in 0.50.0
+# Known limitations in 0.51.0
 
+- The movements of the skill moves were drawn by hand from tables, not recorded. At very low or very high speed a step can look short or a foot can slide a little.
+- During a move the player follows it and not the stick. The side is chosen at the start.
+- Whether a defender is fooled is partly luck. How often was measured with robots, not with people.
+- The stars of real players are those of FC 26. 3,098 of 9,954 have no safe match and get an estimate. The four favourites of twelve famous players are a choice for this game, all others follow from the stars.
+- Real players do not earn more stars during a career.
+- The right stick cannot be given another job. The number keys can.
+- The stars of an older career are worked out when it is opened for the first time. The counters begin at zero.
 - The days of the extra matches are spread evenly over the week. They are not the real days of a competition.
 - Matches that are not played before the match at the end of the week are worked out with the round, as before.
 - Only the match at the end of the week costs strength in a planned week. Internationals and cup nights do not.

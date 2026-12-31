@@ -7,7 +7,7 @@ const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
 const Hall = preload("res://career/hall.gd")
 const Pictures = preload("res://ui/pictures.gd")
-const TABS = ["Storyline","Abilities","People","Ambitions","Worth","Hall of fame","Farewell"]
+const TABS = ["Storyline","Abilities","Skill moves","People","Ambitions","Worth","Hall of fame","Farewell"]
 const TIERS := [Color("5d6a86"),Color("d08a55"),Color("cfd8e6"),Color("ffd35c")]
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
@@ -27,16 +27,21 @@ func open(a, tab := "Abilities") -> void:
 		return
 	if tab != "Farewell": sure = false
 	Story.of(c)
+	a.moves_ui.forget()
 	a.clear("story")
 	a.desk.hurry()
 	a.home.base(a,true)
-	var strip = a.home.nav(a,TABS.map(func(t): return [t.to_upper(),244,_tab.bind(a,t)]),tab.to_upper())
+	# Goalkeepers have no skill moves.
+	var tabs := TABS.filter(func(t): return t != "Skill moves" or c.Flair.active(c))
+	if tab not in tabs: tab = "Abilities"
+	var strip = a.home.nav(a,tabs.map(func(t): return [t.to_upper(),215 if tabs.size() > 7 else 244,_tab.bind(a,t)]),tab.to_upper())
 	a.home.footer(a,note,false,a.home.SUBTABS,1022)
 	note = ""
-	a.first = strip[TABS.find(tab)]
+	a.first = strip[tabs.find(tab)]
 	match tab:
 		"Storyline": preload("res://ui/chapters.gd").page(self,a,c)
 		"Abilities": _abilities(a,c)
+		"Skill moves": a.moves_ui.show(a,c)
 		"People": _people(a,c)
 		"Ambitions": _ambitions(a,c)
 		"Worth": _worth(a,c)
@@ -49,7 +54,9 @@ func _tab(a, tab: String) -> void:
 	page = 0
 	open(a,tab)
 
-func back(a) -> void: a.hub()
+func back(a) -> void:
+	if a.moves_ui.placing != "" and a.moves_ui.let_go(a): return
+	a.hub()
 
 func _buttons(a) -> Array:
 	return a.canvas.find_children("*","BaseButton",true,false).filter(func(b): return not b.is_queued_for_deletion())

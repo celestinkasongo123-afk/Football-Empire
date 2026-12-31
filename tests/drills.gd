@@ -128,6 +128,11 @@ func _play(g):
 		"shape":
 			var to_place: Vector3 = g._place(9)-g.spot(9)
 			_steer(to_place if to_place.length()>1.0 else Vector3.ZERO,to_place.length()>5)
+		"flair":
+			# At him, the move from the right distance, and past him on the side that is free.
+			var man: Vector3 = g.spot(14)-g.spot(9)
+			_steer((Vector3(1,0,0) if man.x<0 or g.played and absf(man.z)>.8 else Vector3(1,0,-.9*signf(man.z+.01)) if g.played else Vector3(1,0,man.z*.2)) if mine else g.ground()-g.spot(9),g.played and man.x<1)
+			if mine and not g.played and g.timing()==1.0 and g.skill_rest<=0: g.tricks.favourite(9,0)
 		"attack":
 			_steer(Vector3(52,0,0)-g.spot(9) if mine else Vector3.ZERO)
 			if mine and g.spot(9).distance_to(Vector3(52.5,0,0))<16: g.shoot(9)
@@ -161,6 +166,7 @@ func _whole(kind: String):
 	if g.limit: assert(is_equal_approx(g.clock,g.limit))
 	if kind=="control": assert(g.gate==g.GATES.size() and g.mark<40)
 	if kind=="passing": assert(g.found>=1)
+	if kind=="flair": assert(g.perfect>=5 and g.right>=6,"%s"%[g.facts])
 	if kind=="pace": assert(g.mark>=11)
 	if kind=="stamina": assert(g.mark>=11 and g.late==2 or g.runs==g.MOST)
 	print("  ",kind,"  ",Drills.words(kind,g.mark),"  ",Drills.MEDALS[Drills.medal(kind,g.mark)],"  ",g.facts)

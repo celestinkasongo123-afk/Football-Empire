@@ -25,13 +25,14 @@ const THROAT := Vector3(0,.4955,-.0194)
 const SKULL := Vector3(0,.1017,-.0362)
 
 const Heading := preload("res://world/heading.gd")
+const Trickery := preload("res://world/trickery.gd")
 const DURATIONS := {
 	"lunge": .93, "reach": 1.07, "poke": .56, "hook": .56, "slide": 1.70, "hurdle": 1.0, "hop": .70, "dive": 1.95, "catch": 0.95,
 	"celebrate": 1.85, "header": .95, "flickon": .95, "nod": .80, "plunge": 2.10, "volley": .97, "throw": 0.85, "scissor": 1.80,
 	"instep": 1.0, "strike": 1.10, "finesse": .90, "inside": .52, "outside": .52, "cross": 1.0, "heel": .52,
 	"receive": .56, "control": .54, "cushion": .46, "chest": .66, "flick": .62, "fall": 2.45, "tumble": 2.10, "stumble": 1.10, "stumble2": .97, "hurt": 1.5, "innocent": 1.55, "sorry": 1.4, "argue": 1.45,
 	"disappointed": 1.64, "relief": 1.55, "jump": .95, "call": .95,
-	"stepover": .56, "feint": .44, "drag": .60, "roll": .44,
+	"stepover": .56, "feint": .44, "drag": .60, "roll": .44, "trick": .60,
 	"claim": 1.10, "leap": 1.05, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
 	"approach": .7667, "stretch": 1.95, "fly": 2.45, "block": 2.10, "smother": 2.0, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
 }
@@ -636,7 +637,9 @@ func length(kind: String) -> float:
 	if kind == "celebrate":
 		if DANCES.has(celebration): return DANCES[celebration][1]
 		if celebration == KNEES: return 2.6
+	if kind == "trick" and not trick.is_empty(): return Trickery.Moves.span(trick.id)+Trickery.OUT
 	return DURATIONS[kind]
+var trick := {}	# the skill move that is being played, see trickery.gd
 var run_style := 0
 
 # ---- personal style ----
@@ -1229,6 +1232,11 @@ func _ground(delta: float, upright: bool) -> void:
 		var here := transform*(ball*size)
 		var down := planted&(1<<i) != 0 and ball.y < .092 and ankles[i].y < .24
 		if (i == play and share > .01) or (circle.w > 0.0 and i == leg_used): down = false
+		var act: Dictionary = Trickery.foot(self,i,(ankles[i]-Vector3(0,ANKLE,0))*size) if event == "trick" and not trick.is_empty() else {}
+		if not act.is_empty() and act.weight > .02:
+			down = false
+			pinned[i] = false
+			slip[i] = Vector3.ZERO
 		shuffle[i] -= delta
 		if shuffle[i] > 0: down = false
 		if pinned[i]:
@@ -1267,6 +1275,10 @@ func _ground(delta: float, upright: bool) -> void:
 				var gap := (play_at-to).limit_length(.52)
 				to += gap*share*(.92 if event in KICKS or event in CHALLENGES else .8)
 		if circle.w > 0 and i == leg_used: to = to.lerp(Vector3(circle.x,circle.y,circle.z),circle.w)
+		if not act.is_empty() and act.weight > 0:
+			to = to.lerp(act.place/size+Vector3(0,ANKLE,0),act.weight)
+			var level := Quaternion(Vector3.UP,act.turn)*Quaternion(Vector3.RIGHT,act.pitch)
+			soles[i] = soles[i].slerp(level,act.weight*act.firm).normalized()
 		roll[i] = Contact.roll(soles[i],to.y)
 		floors[i] = Contact.clearance(soles[i],roll[i],i)
 		if pinned[i]:
@@ -1279,8 +1291,12 @@ func _ground(delta: float, upright: bool) -> void:
 			var reach := pelvis.position+hips*thighs[i].position-to
 			var span := reach.x*reach.x+reach.z*reach.z
 			drop = maxf(drop,reach.y-sqrt(maxf(.01,REACH*REACH-span)))
-
-	stance_drop = move_toward(stance_drop,minf(drop,.055),delta*(.88 if drop > stance_drop else .48))
+		elif not act.is_empty() and act.weight > .3:
+			# The knees bend as far as the feet go apart.
+			var reach := pelvis.position+hips*thighs[i].position-to
+			drop = maxf(drop,(reach.y-sqrt(maxf(.01,REACH*REACH*.985-reach.x*reach.x-reach.z*reach.z)))*act.weight)
+	var bendy := event == "trick"
+	stance_drop = move_toward(stance_drop,minf(drop,.17 if bendy else .055),delta*(2.2 if bendy else .88 if drop > stance_drop else .48))
 	pelvis.position.y -= stance_drop
 	var lift := 0.0
 	for i in 2:
@@ -1746,6 +1762,7 @@ func _overlay(t: float) -> void:
 					_toward(elbows[i],Vector3(1.05+.28*sin(TAU*t*3),0,0),w)
 			fist = lerpf(fist,.05,w)
 		"header", "flickon", "jump": Heading.pose(self,event,elapsed)
+		"trick": Trickery.pose(self,t)
 		"celebrate":
 			if celebration == KNEES:
 				_kneel(t)

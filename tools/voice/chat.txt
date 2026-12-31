@@ -483,6 +483,9 @@ C0 I went for a pie once and the winger was still going round me. ^
 R1 Did you see that?
 C0 I did. So did the defender. He'll be seeing it all night.
 
+R0 How do you stop that?
+C0 You don't. You shake his hand and ask for the shirt. ^
+
 [own]
 C0 Ah, the poor fella. I know that walk. I invented that walk.
 R0 You did score one of those.

@@ -41,6 +41,7 @@ static func parts(row: Dictionary, position: String, against := 0, minute := 90.
 	var kept: float = 2.5*(1.0-exp(-raw*float(r[5])/2.5))/maxf(.001,raw) if raw > 0 else 0.0
 	for s in service: add.call(s[0],int(s[1]),s[2]*kept)
 	add.call("Dribbles",int(n.call("dribbles")),minf(.70,n.call("dribbles")*r[3]))
+	add.call("Opponents fooled",int(n.call("fooled")),minf(.35,n.call("fooled")*.05+n.call("megs")*.05))
 	var stops: float = n.call("tackles")+n.call("interceptions")+n.call("blocks")
 	add.call("Tackles and interceptions",int(stops),minf(1.5 if BACK.has(position) else 1.0,(n.call("tackles")*1.1+n.call("interceptions")*.85+n.call("blocks")*1.1)*r[4]))
 	add.call("Headers won",int(n.call("aerials")),minf(.45,n.call("aerials")*(.09 if position in ["CB","ST"] else .06)))

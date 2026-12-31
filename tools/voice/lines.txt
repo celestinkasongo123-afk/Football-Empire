@@ -601,6 +601,24 @@
 1 Ha! Lovely feet!
 1 Oh, he's sent him for a coffee!
 1 {p}. Oh, that is beautiful.
+[skill.meg]
+1 Oh, through his legs!
+1 {p}. Right through the middle of him!
+1 Nutmeg! Oh, that's cruel.
+[skill.floor]
+1 Oh, he's sent him the wrong way completely!
+1 {p}. And the defender's still looking for him.
+1 He's turned him inside out!
+[skill.over]
+1 Oh, over his head! Where did that come from?
+1 He's flicked it right over him!
+[skill.lost]
+0 One trick too many there.
+0 {p}. A bit too clever.
+[skill.co]
+0 That's what people pay to see.
+0 I'd have kicked him. I'd have had to.
+1 Oh, you can't teach that. Well, not to me.
 [run]
 0 {p}. Still going.
 1 Go on, then. Keep going!

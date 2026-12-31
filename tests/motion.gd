@@ -95,11 +95,12 @@ func run():
 	game.give(9,Vector3.ZERO)
 	game.skill_rest = 0.0
 	game.velocity[9] = Vector3.ZERO
+	game.tricks.stars[9] = 4
 	game.spin_move(9)
 	assert(game.skill_by != 9)
 	game.velocity[9] = Vector3(5,0,0)
 	game.spin_move(9)
-	assert(game.skill_by == 9 and game.players[9].event == "spin" and game.skill_time > .5)
+	assert(game.skill_by == 9 and game.players[9].event == "trick" and game.tricks.act.id == "roulette" and game.skill_time > .5)
 	var won := [0,0]
 	for round in 2:
 		game.skill_time = .7 if round else -1.0
@@ -107,7 +108,8 @@ func run():
 		for n in 400: won[round] += int(game.wins_ball(16,false,false,false))
 	assert(won[1] < won[0]*.7)
 	game.skill_time = -1.0
-	game.players[9].event = ""
+	game.tricks.drop()
+	assert(game.players[9].event == "" and game.skill_rest > 0)
 	game.spin_move(9)
 	assert(game.players[9].event == "")
 

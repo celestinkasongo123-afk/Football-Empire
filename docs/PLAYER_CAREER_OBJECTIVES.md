@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.51.0
+
+- [x] Skill moves with stars that the player earns, four favourites, a page that shows them and a drill that teaches them. Covered by tests/tricks.gd and tests/drills.gd.
+
 ## Delivered in 0.50.0
 
 - [x] Every match and date of a week in one place, playable from there, with the weeks ahead. Covered by tests/agenda.gd and tests/week.gd.

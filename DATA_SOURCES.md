@@ -374,3 +374,11 @@ Running parameters, gaze timing, foot targeting and studio ball paths are origin
 ## 0.49.0: ratings and calm scenes
 
 The weights of the match rating are the game's own. They were set by hand so that average matches of all positions end between 6.2 and 7 in the game, and are not taken from a rating service. No new recordings, pictures or data were added. The scenes use the recordings of 0.44.0 with less of their movement.
+
+## 0.51.0 skill moves
+
+- `data/flair.json`: the columns `skill_moves`, `weak_foot` and `player_traits` of `data/players.csv` in github.com/ismailoksuz/EAFC26-DataHub, the table that 0.13.0 already used for potential (a copy of the Kaggle set rovnez/fc-26-fifa-26-player-data dated 19 September 2025). The values originate from EA SPORTS FC 26. The repository states no licence. 6,856 of 9,954 real players are matched by birth date and name with `tools/import_flair.py`; the source file is not included.
+- Stars of all others are estimates: the average of the same table by position and overall, plus a fixed share of chance for each person (`career/flair.gd`).
+- The favourites of twelve famous players in `career/flair.gd` are a choice for this game and not a source fact.
+- The movements of the skill moves are original work, written as tables in `world/moves.gd`.
+- 15 new commentary sentences: synthetic voices as before, see 0.34.0.
