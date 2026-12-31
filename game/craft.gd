@@ -201,7 +201,7 @@ func _through(i: int) -> bool:
 	var keeper: int = (1-i/11)*11
 	if to.dot(ahead) > 49.0 or g.spot(keeper).distance_to(to) < g.spot(j).distance_to(to)+1.5: return false
 	var open: bool = g.lane_open(i,to)
-	if not open and (far < 17.0 or 52.5-line < 19.0): return false	# over the top needs room to drop
+	if not open and (far < 17.0 or 52.5-line < 19.0 or g.mind.spare(i,to,true) < 1.5): return false	# over the top needs room to drop
 	g.footwork.pass_on(i,j,not open,true)
 	return true
 
@@ -282,8 +282,14 @@ func _first_time(i: int) -> bool:
 	var keen: float = .02+(a.passing+a.control-140)*.003+(.10 if g.plans[i/11].recycle else 0.0)+(.12 if close else 0.0)
 	if runs[i/11].has("sure") and dashes(g.previous): keen += .45
 	if g.flair.randf() > keen: return false
-	# Back to the one who is already running, or on to the next.
-	var j: int = g.previous if dashes(g.previous) and _onside(i,g.previous) else g.receiver(i)
+	# Back to the one who is already running, or on to whoever is worth it. Nobody plays it
+	# away at once with grass in front of them.
+	var j: int = g.previous if dashes(g.previous) and _onside(i,g.previous) else -1
+	if j < 0:
+		var next: Dictionary = g.mind.pass_for(i)
+		if next.to < 0 or next.high or next.sure < .80 or next.ev < g.mind.value(i,g.spot(i))*(.92 if close else 1.08): return false
+		if next.forward < 0.0 and g.mind.grass(i,g.spot(i)) > 6.0: return false
+		j = next.to
 	if j < 0 or j%11 == 0 or g.spot(j).distance_to(g.spot(i)) > 21 or g.spot(j).distance_to(g.spot(i)) < 4: return false
 	var run := dashes(j)
 	# A runner leaves the marker behind, somebody standing still needs some room.

@@ -63,23 +63,14 @@ func takes(i: int) -> bool:
 	_shoot(i,at,far)
 	return true
 
-## Before a pass near the goal: is there a way through for it? If not, somebody shoots from
-## a fair position, plays it to a free man or keeps the ball for a moment. True when that is so.
-func careful(i: int, j: int) -> bool:
+## Near the goal somebody would rather shoot from a fair position than play a pass that will
+## probably not arrive. True when they do.
+func rather(i: int, sure: float) -> bool:
 	var at: Vector3 = g.spot(i)
-	var depth := at.dot(g.forward(i))
-	if i%11 == 0 or depth < 8.0 or not g.footwork.swing.is_empty(): return false
-	var to: Vector3 = g.spot(j)+g.velocity[j]*.5
-	var rival: int = g.nearest(1-i/11,to)
-	if g.lane_open(i,to) and (rival < 0 or g.spot(rival).distance_to(to) > 1.5): return false
-	if depth > 25.0 and worth(i,at) > _need(i)*.60:
-		_shoot(i,at,at.distance_to(g.forward(i)*52.5))
-		return true
-	var free: int = g.safe_outlet(i)
-	if free >= 0:
-		g.footwork.pass_on(i,free,false)
-		return true
-	return g.hold < 1.8
+	if i%11 == 0 or sure > .74 or at.dot(g.forward(i)) < 25.0 or not g.footwork.swing.is_empty(): return false
+	if worth(i,at) < _need(i)*.60: return false
+	_shoot(i,at,at.distance_to(g.forward(i)*52.5))
+	return true
 
 func _need(i: int) -> float:
 	var need: float = ENOUGH*(1.0+.32*(g.rigor(i)-1.0))
@@ -90,6 +81,7 @@ func _need(i: int) -> float:
 	if g.minute > 78 and [g.home,g.away][side] < [g.home,g.away][1-side]: need *= .84
 	if g.plans[side].recycle: need *= 1.10
 	need *= 1.0-g.plans[side].shoot*.03
+	need *= 1.0+.32*smoothstep(17.0,24.0,g.spot(i).distance_to(g.forward(i)*52.5))	# from far out only a really good one
 	if g.controlled >= 0 and side != g.controlled/11: need *= 1.12	# whoever plays against you looks twice
 	return need*(1.18 if g.slot_for(i) < 6 else 1.0)
 

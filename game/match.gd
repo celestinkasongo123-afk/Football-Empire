@@ -77,6 +77,8 @@ var craft = preload("res://game/craft.gd").new(self)
 var tricks = preload("res://game/tricks.gd").new(self)	# skill moves
 var whistle = preload("res://game/whistle.gd").new(self)	# the watch of the referee
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
+var mind = preload("res://game/mind.gd").new(self)	# and what it does with the ball otherwise
+var helpers = preload("res://game/support.gd").new(self)	# those around the one on the ball
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
 var changes = preload("res://game/changes.gd").new(self)	# who goes off and who comes on
@@ -607,6 +609,8 @@ func kickoff(team: int):
 	craft.clear()
 	tricks.clear()
 	instinct.clear()
+	mind.clear()
+	helpers.clear()
 	ricochet.clear()
 	gloves.clear()
 	block.clear()
@@ -819,6 +823,7 @@ func play_step(dt: float):
 	_show_next()
 	air.look(dt)
 	craft.tick(dt)
+	helpers.tick(dt)
 	block.tick(dt)
 	changes.tick()
 	gloves.tick(dt)
@@ -836,6 +841,7 @@ func play_step(dt: float):
 		# Against a carrier the man ahead steps out, not the one chasing behind.
 		var due := velocity[possession]*0.40 if possession >= 0 and possession/11 != team else flight.slide(Vector3.UP)*0.25
 		chase[team] = nearest(team, ground()+due, exclude)
+		if possession >= 0 and possession/11 != team and possession%11 != 0: chase[team] = block.steps_out(team,chase[team],exclude)
 		if air.contested and air.eta > 0 and air.who[team] >= 0: chase[team] = air.who[team]
 		pressure[team] = -1
 		swarm[team] = -1
@@ -999,7 +1005,7 @@ func decide():
 	# With more time on the clock teams work for a better chance.
 	var picky := rigor(i)-1.0
 	var early := 4.0 if i >= 11 and gloves.active() else 0.0	# somebody in goal wants to be busy
-	if distance < 18.5+early*.5-3.5*picky or (distance < 24.5+early-4.5*picky + mentality(i/11) * 2 + plan.shoot and hold > 1.3-early*.2+0.7*picky):
+	if distance < 18.5+early*.5-3.5*picky or (distance < 24.5+early-4.5*picky + mentality(i/11) * 2 + plan.shoot and hold > 1.3-early*.2+0.7*picky and clear_sight(i)):
 		var keeper := (1 - i/11) * 11
 		if spot(keeper).dot(forward(i)) < 46 and distance > 10:
 			footwork.shot(i,"chip")
@@ -1012,53 +1018,8 @@ func decide():
 		return
 	if try_cross(i,0.0):
 		return
-	var opponent: int = chase[1 - i / 11]
-	# Carry the ball while there is grass ahead. A challenger in front, or one
-	# within reach, is the moment to look for a pass.
-	var gap := spot(opponent)-spot(i)
-	var pressured := gap.length() < (3.4 if gap.dot(forward(i)) > 0 else 2.0)
-	if pressured and craft.dares(i): pressured = false
-	var deep := spot(i).dot(forward(i)) < -4
-	if spot(i).dot(forward(i)) < -20 and gap.length() < 7.5 and hold > 0.25:
-		# Near our own goal nobody takes chances: pass early to a free man, and
-		# clear it long when there is none.
-		var free := safe_outlet(i)
-		if free >= 0:
-			footwork.pass_on(i,free,false)
-			return
-		if pressured and ricochet.to_touch(i): return
-		if pressured:
-			var out := -1
-			var room := -INF
-			for k in range(i/11*11+1,i/11*11+11):
-				if flagged_ahead(i,k): continue
-				var value := spot(nearest(1-i/11,spot(k))).distance_to(spot(k))+absf(spot(k).z)*0.06+(spot(k)-spot(i)).dot(forward(i))*0.12
-				if value > room:
-					room = value
-					out = k
-			if out >= 0:
-				footwork.pass_on(i,out,true)
-				return
-	if plan.lob >= 5 and deep and hold > plan.patience*0.7 and not flagged_ahead(i,at_slot(i/11,CENTRE)):
-		# Straight to the striker, or simply out of danger.
-		footwork.pass_on(i,at_slot(i/11,CENTRE),true)
-		return
-	if pressured or hold > plan.patience or (turnover > 0 and hold > (0.45 if plan.runs > 6 else 0.95)):
-		var j := receiver(i)
-		if spot(i).dot(forward(i)) < (30.0 if plan.recycle else -12.0) and spot(i).distance_to(spot(j)) < 30 and keeper_margin(i,j,false) < -0.6:
-			# Somebody can cut this one out. Use the free man, or keep the ball.
-			var free := safe_outlet(i)
-			if free >= 0:
-				footwork.pass_on(i,free,false)
-				return
-			if not pressured and hold < 5: return
-		if instinct.careful(i,j): return
-		if pressured or plan.recycle or (spot(j) - spot(i)).dot(forward(i)) > 1 or hold > 5:
-			var behind := (spot(j) - spot(i)).dot(forward(i)) > 8 and j % 11 >= 6
-			var breakaway := behind and spot(j).dot(forward(i)) > offside_line(i) - 8
-			var far := spot(i).distance_to(spot(j))
-			var over := far > 27 or (far > 9 and not lane_open(i,spot(j)+velocity[j]*0.5))
-			footwork.pass_on(i,j,over,breakaway,pressured and far > 12)
+	# Running, passing or getting rid of it, whatever is worth most.
+	mind.choose(i)
 
 # The team mate a defender can reach along the ground without risk, or -1.
 func safe_outlet(i: int) -> int:
@@ -1735,6 +1696,7 @@ func keeper_position(i: int) -> Vector3:
 # Towards goal, bending around the nearest opponent in the way.
 func dribble_line(i: int) -> Vector3:
 	var way := (forward(i)*51-spot(i)).normalized()
+	if mind.who == i and mind.age < .5 and i != controlled and mind.way != Vector3.ZERO: return mind.course(i)
 	var push := Vector3.ZERO
 	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
 		if stats[k].reds: continue
@@ -1796,7 +1758,7 @@ func destination(i: int) -> Vector3:
 		var path := velocity[possession]
 		var apart := spot(i).distance_to(p)
 		return p + path*clampf(0.10+(apart-1.2)/13.0,0.10,0.75)
-	return station(i)
+	return station(i)+helpers.shift(i)
 
 ## Where the position of a player is at the moment, whatever else there is to do.
 func station(i: int) -> Vector3:

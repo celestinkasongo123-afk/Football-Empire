@@ -392,3 +392,15 @@ What costs time follows published rules, the seconds for each event are estimate
 - [Opta Analyst, October 2025](https://theanalyst.com/articles/premier-league-ball-in-play-are-we-seeing-less-football-2025-26): an average match of 100 minutes and 35 seconds in the first seven rounds of 2025/26.
 - [Garicano, Palacios-Huerta and Prendergast, Favoritism under social pressure](https://nber.org/papers/w8376): referees treat close matches differently from others.
 - 19 new commentary sentences: synthetic voices as before, see 0.34.0.
+
+## 0.53.0 computer players
+
+Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/open-data) were studied, under their [user agreement](https://github.com/statsbomb/open-data/blob/master/LICENSE.pdf), which allows research with attribution and neither passing on the data nor commercial use of them or of analysis made from them. Neither the data nor tables made from them are in the game or in this repository. The study was used to choose rules and to round numbers by hand. Anybody who wants to sell the game should replace that study or ask StatsBomb first.
+
+- 104 matches: 40 of the Premier League 2015/16, 34 of the Bundesliga 2023/24 and 30 of the European Championship 2024. For 64 of them the positions of the players around the ball were known as well.
+- Of 50,923 passes with known positions 16 percent were played with nobody within 4 metres and 8 metres of grass ahead. 59 percent of those went forward, 21 percent back. 83 percent of all passes arrived, 13 percent were high.
+- With 16 metres or more ahead 44 percent carry the ball over 5 metres, 81 percent of them forward. With an opponent 2 to 4 metres in front it is 20 percent.
+- 42 clearances a match by both teams, 54 percent with the head, 67 percent in front of the own box.
+- Ideas, read in summaries: giving every place on the pitch a value and comparing actions by it: [Singh's expected threat, as described in mplsoccer](https://mplsoccer.readthedocs.io/en/latest/gallery/tutorials/plot_xt_improvements.html), and [Fernández, Bornn and Cervone, expected possession value](https://link.springer.com/10.1007/s10994-021-05989-6).
+- What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
+- Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).

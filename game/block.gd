@@ -19,6 +19,7 @@ const LOOSE := .55
 func keen(t: int) -> bool: return t == 0 and g.gloves.active()
 
 func clear() -> void:
+	hunter = [-1,-1]
 	for t in 2: lines[t] = -31.0
 
 func tick(dt: float) -> void:
@@ -144,3 +145,40 @@ func fill(i: int) -> Vector3:
 		6,7: if far: return ahead*minf(lerpf(28.0,40.5,late),line)-Vector3.BACK*side*1.6	# penalty spot
 		5: return ahead*minf(lerpf(20.0,31.0,late),line)+Vector3.BACK*side*2.0	# what is cleared
 	return Vector3.INF
+
+# ---- who goes to the ball ----
+
+var hunter := [-1,-1]	# who has stepped out, of each side
+
+## The one who can meet the runner soonest, not the one who happens to be nearest and runs
+## after them. Centre-backs leave their line last, until it gets dangerous.
+func steps_out(team: int, near: int, exclude := -1) -> int:
+	var i: int = g.possession
+	var at: Vector3 = g.spot(i)
+	var path: Vector3 = g.velocity[i]
+	if path.length() < 2.0:
+		hunter[team] = near
+		return near
+	var danger: bool = at.dot(g.forward(i)) > 20.0
+	var best := INF
+	var pick := near
+	for k in range(team*11+1,team*11+11):
+		if k == exclude or g.stats[k].reds or g.tackles.down(k): continue
+		var from: Vector3 = g.spot(k)
+		if from.distance_squared_to(at) > 1200.0: continue
+		var pace: float = 7.6 if g.energy[k] > .14 else 5.0
+		var wait: float = clampf(g.cooldown[k],0.0,1.5)+.15
+		var time := 6.0
+		for n in range(1,16):
+			var t := n*.25
+			if from.distance_to(at+path*t) < .9+pace*maxf(0.0,t-wait):
+				time = t
+				break
+		time += from.distance_to(at)*.02
+		if not danger and g.slot_for(k) in [2,3]: time += .55
+		if k == hunter[team]: time -= .30	# they do not take turns every moment
+		if time < best:
+			best = time
+			pick = k
+	hunter[team] = pick
+	return pick

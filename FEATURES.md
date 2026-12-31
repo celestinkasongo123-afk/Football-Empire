@@ -1,4 +1,13 @@
-# Football Empire 0.52.0
+# Football Empire 0.53.0
+
+- One decision for the player on the ball, for both teams: running in nine directions, a pass to every team mate along the ground, high or into the run, a shot, and getting rid of it. Each is worth what the place it leads to is worth, times the chance that it works, less what it costs to lose the ball there.
+- With grass ahead and nobody near they run at the space. Nobody who is alone in front of the goal passes back. Near their own goal the free man comes first, and the ball is only hit away when everything else is worse.
+- The chance of a pass comes from where every opponent can be by the time the ball gets there, from the length, the passer, their balance and the pressure. In 2,031 measured passes along the ground 87 percent were expected to arrive and 88 percent did. Nobody plays it straight at an opponent.
+- Styles of play still differ: Tiki-taka lets go sooner and fears losing it more, Route One looks for the striker when the short way is shut, Park the Bus no longer hoofs it when somebody is free.
+- Up to five team mates around the ball take a few steps to where a pass can reach them, and keep off each other.
+- Against a runner the defender who can meet them soonest steps out. Before, it was whoever was nearest, even if that was a tired striker running after them. Centre-backs leave their line last, until it gets dangerous.
+- In front of their own box they are more careful, for a ball lost there is almost a goal. A shot from far out has to be a good one.
+- On the two easy levels the other side sees things a little later. Bad passers misjudge more.
 
 - Added time in seconds of the match for every substitution, injury, card, penalty and celebration beyond 30 seconds, and for a side that wastes time late with a lead. Throw-ins, corners, goal kicks and ordinary fouls cost nothing. The same events bring the same board in a match of 3 and of 12 minutes.
 - The score has a say at the end of a match: level or one goal between them 3 to 9 minutes, two goals 2 to 5, three goals 1 or 2, four and more 0 to 2. Goals of both legs count. What happens after the board is up comes on top.

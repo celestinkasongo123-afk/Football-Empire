@@ -562,3 +562,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - After the final whistle `closing` counts down, `farewell()` moves everybody, then `match._finish()` sends the result. With FE_TEST set this takes no time. Tests end a half with `whistle.at_once()`.
 - Incidents have a `label` such as 90+4 beside the plain number `minute`, which careers go on using.
 - `ui/added_time.gd` draws the plate, the sign and the board.
+
+## Version 0.53.0
+
+- `game/mind.gd` decides for whoever has the ball and is not controlled. `match.decide()` asks `instinct.takes()`, `craft.play()`, the shot rules and `try_cross()` first, then `mind.choose(i)`, eight times a second.
+- `place(depth, wide)` is how near a goal a place is, `stand()` adds the room and the grass in front, `loss()` is what it costs to lose the ball there. `_run()` compares nine directions, `_met()` is when the first opponent could be there, `duel()` the chance to get past. `pass_for()` returns the best pass with `sure`, `spare` (metres to spare over every opponent) and `ev`. `_taste()` holds the style of play and how much they look for you.
+- `last` keeps the last decision with everything it was compared with. `way` is where the player runs, `match.dribble_line()` reads it through `course()`.
+- `instinct.rather()` turns a pass near the goal that would hardly arrive into a shot. It replaces `careful()`. `craft._first_time()` takes its pass from `mind.pass_for()`.
+- `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
+- `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.53.0
+
+What computer players do with the ball, and what those around them do.
+
+What was wrong
+
+- They passed as soon as an opponent was near, to whoever had the most points for distance and direction. In 96 minutes of the computer against itself 15 percent of the passes of somebody free with grass ahead went back, and every two to three minutes a ball went back although a safe pass forward was on. Now it is 1 percent, and one in a hundred minutes.
+- Four different rules could hit the ball long, one of them for every side with a direct style whenever it was deep in its own half, whether somebody was free or not. About once a minute a long ball from the own half went to the other side. Now it is once in four minutes.
+- The nearest opponent went after a runner, even from behind and without strength, while eight others in front of them watched. Nobody noticed because everybody passed so early.
+
+On the ball
+
+- Running, passing, shooting and clearing are compared by what they are worth and what they risk. See FEATURES.md and ARCHITECTURE.md.
+- First-time passes, passes near the goal and balls over the top follow the same estimate.
+- A shot from outside the box after holding the ball needs a clear sight of the goal.
+
+Without the ball
+
+- Team mates near the ball step out of the shadow of opponents.
+- The defender who can meet a runner soonest steps out.
+- Whoever runs with an opponent on the shoulder for more than a second and a half loses the ball more easily.
+
 ## 0.52.0
 
 The clock, from the first injury to the final whistle.

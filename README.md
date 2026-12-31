@@ -1,4 +1,6 @@
-# Football Empire 0.52.0
+# Football Empire 0.53.0
+
+**New in 0.53.0: Computer players who think** — Whoever has the ball now compares running, every pass, a shot and getting rid of it by one question: how much nearer does this bring us to a goal, and what does it cost if it goes wrong? With grass ahead they go for it instead of passing back. In front of their own box they look for the free man before they clear it. Team mates step out of the shadow of an opponent so that you and everybody else have somebody to play to, and defenders who are in front of a runner step out instead of watching. The rules were checked against 104 real matches.
 
 **New in 0.52.0: The clock of a real match** — Added time comes from what really cost time: substitutions, injuries, cards, penalties, long celebrations and players who waste time. A tight match gets three to nine minutes, one that is decided one or two at most. And nobody blows the whistle in the middle of an attack: whoever is close to goal when the time is up may finish it. It ends with a goal, a miss, a save or a clearance. The scoreboard shows **+4** with a clock of its own and **LAST ATTACK**.
 

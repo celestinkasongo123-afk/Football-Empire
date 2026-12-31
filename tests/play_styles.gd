@@ -89,7 +89,7 @@ func run():
 		if n%12==0:
 			g.free()
 			g = fresh()
-		for t in randi_range(200,420):
+		for t in randi_range(110,290):
 			g.controlled = -1
 			g._physics_process(DT)
 		g.delay = 0

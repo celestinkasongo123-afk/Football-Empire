@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.53.0
+
+- [x] Computer players compare running, passing, shooting and clearing, team mates offer themselves, defenders step out. Covered by tests/mind.gd.
+
 ## Delivered in 0.52.0
 
 - [x] Added time from real causes and a referee who lets an attack end. Covered by tests/whistle.gd.

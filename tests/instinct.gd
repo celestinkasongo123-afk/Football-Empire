@@ -69,16 +69,15 @@ func run():
 	g.unset = .3
 	assert(g.save_reach(11,.5) < reach*.75)
 	g.unset = 0.0
-	# No pass into a covered lane near the goal: a free man, a shot or patience.
-	place(mate,Vector3(24,0,0),{10:Vector3(38,0,0),13:Vector3(31,0,0),14:Vector3(26,0,2.4)})
-	g.hold = .5
-	assert(n.careful(mate,10))
+	# A pass near the goal that would hardly arrive becomes a shot from a fair position.
+	place(mate,Vector3(37,0,3),{13:Vector3(39.5,0,4.4)})
+	assert(not n.rather(mate,.9) and n.rather(mate,.4) and g.footwork.swing.get("shot",false))
 	g.footwork.clear()
-	place(mate,Vector3(24,0,0),{10:Vector3(30,0,12)})
-	assert(not n.careful(mate,10))
+	place(mate,Vector3(12,0,0))
+	assert(not n.rather(mate,.1))
 	# Nothing of it applies to the player and to goalkeepers.
 	place(0,Vector3(40,0,0))
-	assert(not n.takes(0) and not n.careful(0,8))
+	assert(not n.takes(0) and not n.rather(0,.1))
 	# Whole attacks: after a pass in front of the box the ball goes at the goal most of the time.
 	var shots := 0
 	for turn in 14:

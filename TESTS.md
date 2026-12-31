@@ -1,4 +1,40 @@
-# Verification for 0.52.0
+# Verification for 0.53.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 117 suites were run. The 115 headless ones passed on the final state. In a run before that `footwork` and `calls` failed and `play_styles` ran out of time: the first was a mistake in the test, the second a real one (a one-two you ask for came back in only half of the cases), the third had other measurements running beside it. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suite:
+
+- `mind`: what places are worth, eight styles of play with a free player and grass ahead who must not play it back, a player alone in front of the goal, a free man further up or beside, the way out of trouble in front of the own box, the difference between Route One and Tiki-taka, how they look for you, team mates who step out of a shadow, the defender who steps out, runs that end, and whole matches.
+
+Changed: `instinct` checks shots instead of passes that would hardly arrive. `footwork` pressed a button for a whole move and started a second one by chance, now it counts once. `play_styles` plays a little less before each of its 48 goalkeeper passes.
+
+Measured in 32 matches of three minutes of the computer against itself for each version, with the same line-ups:
+
+| | 0.52.0 | 0.53.0 |
+|---|---|---|
+| Passes back by somebody free with grass ahead | 15 % | 1 % |
+| Passes back although a safe one forward was on, a minute | 0.44 | 0.01 |
+| Long balls and clearances, a minute | 2.5 | 1.1 |
+| Of them from the own half and lost, a minute | 0.97 | 0.26 |
+| Seconds on the ball before a pass | 0.84 | 1.03 |
+| Passes that arrive | 82 % | 85 % |
+| Goals and shots a match | 1.9 and 8.7 | 2.1 and 10.1 |
+| Runs of more than 25 metres a match (16 matches for 0.52.0) | 0.8 | 0.5 |
+
+- Long balls although a short safe pass was on did not become fewer (0.34 and 0.41 a minute). Most of them are now changes to the free side on purpose, and 51 instead of 42 percent of them arrive.
+- Matches of six minutes, nine for each version: 2.0 goals and 14.9 shots, 1.9 and 14.2 before. None of the new ones had more than three goals.
+- 2,031 passes along the ground: 87 percent were expected to arrive, 88 percent did.
+- The first version of the new logic let players run through the whole team. The cause was in the defence: a tired striker followed the runner while eight others watched. The one who can meet the runner now steps out.
+- A step of the match took 4.7 instead of 4.6 thousandths of a second on the machine used for the tests (four cores, no graphics card). The slowest ones stayed about the same.
+
+Other checks:
+
+- A robot pressed 1,926 random buttons in careers of two players and a manager. No script errors.
+- A career of 0.52.0 was opened and played on in this version and the other way round.
+- The finished package (104.6 MB) was started with Godot on Linux and played two and a half minutes of a match: 56 passes, none of them back by a free player.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650), and how it feels to people. The numbers are from robots.
+
+## Verification for 0.52.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 116 suites were run. 113 of the 114 headless ones passed at once. `set_pieces` expected half-time to cut off a waiting free kick, which the referee now allows once. It checks both cases now and passes. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

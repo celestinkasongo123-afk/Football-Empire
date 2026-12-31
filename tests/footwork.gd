@@ -233,7 +233,9 @@ func tricks():
 		assert(g.players[9].event == "trick" and g.tricks.act.id in scene[0],"%s, not %s"%[g.tricks.act,scene[0]])
 		assert(g.skill_time > 0 and g.skill_by == 9)
 		g.tricks.act.fails = false
-		play(40)
+		# In a frame of its own the button counts once and does not start a second move.
+		await physics_frame
+		play(46)
 		assert(g.possession == 9 or scene[1] == "right")
 		if scene[1] == "down": assert(g.velocity[9].z > 2)
 		if scene[1] == "left": assert(g.velocity[9].x < -1)

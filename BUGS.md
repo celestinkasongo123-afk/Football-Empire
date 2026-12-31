@@ -1,5 +1,9 @@
-# Known limitations in 0.52.0
+# Known limitations in 0.53.0
 
+- The computer thinks about the next action, not about a whole move. It does not remember what you did ten minutes ago.
+- They pass forward more often than professionals (about 70 against 50 percent) and back less (15 against 30). In matches of a few minutes long spells of possession would leave little time for anything else.
+- What a place on the pitch is worth and how sure a pass is are estimates. Mistakes still happen, and some are intended: bad passers misjudge more.
+- Goalkeepers and set pieces decide by their own rules as before.
 - The laws do not say that the score matters for added time, and they do not oblige a referee to wait for an attack. Both are a choice for this game, close to what referees usually do.
 - There is no video assistant, so nothing is added for one.
 - How long a treatment or a celebration takes is drawn at random within the usual limits, not measured from the scene.

@@ -82,6 +82,8 @@ func _reach(i: int, carrier: int, trailing: bool) -> float:
 	var reach: float = .95+(g.attributes[i].defending-g.attributes[carrier].control)*.004
 	if i != g.controlled and g.since_loss[i/11] < g.plans[i/11].counter: reach += .22
 	if carrier == g.controlled and Input.is_action_pressed("shield") and trailing: reach *= .5
+	# A run with somebody on the shoulder does not go on for ever.
+	if carrier != g.controlled: reach += .30*smoothstep(1.4,3.2,g.hold)
 	return reach
 
 # Whoever runs towards somebody on the grass jumps over them, and two who lie there do not
