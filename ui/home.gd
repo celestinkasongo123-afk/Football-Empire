@@ -2,6 +2,7 @@ extends RefCounted
 ## Title screen, career hub and the page furniture every screen shares.
 
 const Art = preload("res://ui/art.gd")
+const Agenda = preload("res://career/agenda.gd")
 const Tile = preload("res://ui/tile.gd")
 const Style = preload("res://ui/style.gd")
 const Rivals = preload("res://career/rivals.gd")
@@ -273,17 +274,11 @@ const SUBTABS = [["A","Select"],["LB+RB","Switch tab"],["B","Back"]]
 func next_match(a,c) -> Dictionary:
 	var summer = a.Nations.today(c)
 	if not summer.is_empty(): return summer
-	var youth = Cups.youth_call(c)
-	if not youth.is_empty(): return youth
-	# Youth cups and tournaments come before the league match of the round.
-	var young = a.Youth.due(c)
-	if not young.is_empty(): return young[0]
-	youth = a.Academy.fixture(c)
-	if not youth.is_empty(): return youth
-	if a.Academy.active(c): return {}
-	# Cup nights come before the league match of the round.
-	var due = Tour.due(c)
-	return due[0] if not due.is_empty() else {}
+	# Youth internationals, youth cups and cup nights come before the league match of the round,
+	# in the order of the agenda.
+	var due = Agenda.next(c)
+	if not due.is_empty() and due.rank<11: return due.fixture
+	return a.Academy.fixture(c)
 
 ## Knockout or national fixture waiting this round, if there is one.
 func cup_action(a,c):
@@ -321,12 +316,19 @@ func _youth_note(a,c) -> String:
 	if best.is_empty(): return "Clubs and nations"
 	return "%s, %s"%[best.name.replace("European Championship","Euros").replace("Africa Cup of Nations","AFCON").replace("Olympic Football Tournament","Olympics"),"now" if best.week==c.week else "round %d"%best.week]
 
-## Days until the match, or what the plan is.
+## The next match of the week, or how many days are left.
 func _week_note(c) -> String:
 	var W = c.Week
+	var open = Agenda.matches(c).filter(func(m): return not m.done)
+	if open.size()==1: return "%s: %s"%[W.weekday(c,open[0].before).left(3),Agenda.brief(open[0].name)]
+	if open.size()>1: return "%d more matches before %s"%[open.size(),W.weekday(c,0)]
 	var left = W.ahead(c).size()
 	if not W.planned(c): return "%d free afternoon%s"%[W.slots(c).size(),"" if W.slots(c).size()==1 else "s"]
 	return "Match day" if left==0 else "%d day%s to go, fitness %d"%[left,"" if left==1 else "s",W.forecast(c)]
+
+func _boss_note(c) -> String:
+	var open = Agenda.matches(c).filter(func(m): return not m.done)
+	return "%s before the league"%Agenda.brief(open[0].name) if open.size() else c.match_date()
 
 ## What is new off the pitch.
 func _life_note(c) -> String:
@@ -430,7 +432,7 @@ func dashboard(a,tab="Central"):
 	var cup = cup_action(a,c)
 	var away = c.Medical.absent(c,c.club_id).size()
 	var actions = [
-		["SIMULATE","Skip to the result","forward",a.simulate],["THIS WEEK",_week_note(c),"calendar",a.week_ui.open.bind(a)] if player else ["CALENDAR",c.match_date(),"calendar",a.club_ui.calendar.bind(a)],
+		["SIMULATE","Skip to the result","forward",a.simulate],["THIS WEEK",_week_note(c),"calendar",a.week_ui.open.bind(a)] if player else ["THIS WEEK",_boss_note(c),"calendar",a.agenda_ui.open.bind(a,"hub")],
 		["TRANSFERS","%d offers"%c.offers.size() if player and c.offers.size()!=1 else "1 offer" if player else "League business","transfer",a.club_ui.transfers.bind(a)],
 		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics] if not player else ["LIFE",_life_note(c),"heart",a.life_ui.open.bind(a)],
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
@@ -573,7 +575,10 @@ func _cup_night(s,active,a,c,decision,f):
 		Style.text(s,"%d – %d from the first leg"%sum,Rect2(185,266,400,28),25,SOFT,false,Style.CENTRE)
 	elif f.get("summer",false): Style.text(s,"%s   •   %s"%[f.arena,"You start" if minutes==90 else "You come on for the last %d minutes"%minutes],Rect2(135,266,500,28),23,SOFT,false,Style.CENTRE)
 	elif minutes<90: Style.text(s,"You come on for the last %d minutes"%minutes,Rect2(185,266,400,28),23,SOFT,false,Style.CENTRE)
-	else: Style.text(s,("The academy match of round %d follows" if a.Academy.active(c) else "The league match of round %d follows")%c.week,Rect2(185,266,400,28),23,SOFT,false,Style.CENTRE)
+	else:
+		var rest = Agenda.matches(c).filter(func(m): return not m.done).slice(1)
+		var then = "%s against %s"%[Agenda.brief(rest[0].name),rest[0].other] if rest.size() else "the academy match" if a.Academy.active(c) else "the league match"
+		Style.text(s,"%s: %s"%[a.career.Week.weekday(c,rest[0].before if rest.size() else 0).left(3),then] if rest.size() else "Then comes "+then,Rect2(135,266,500,28),23,SOFT,false,Style.CENTRE)
 	var bar = Rect2(0,316,770,88)
 	var ink = NAVY
 	if active: Style.slab(s,bar,Style.HOT,Style.WARM,40)
@@ -762,18 +767,28 @@ func _results(a,c):
 		var step = mini(72,648/count)
 		a.paint(112,284,1024,656,func(s):
 			for i in count: _score_row(a,s,c,latest_round[i],i*step,step,1024))
-	a.panel(1172,214,654,560,"Your season","Your score first")
-	var mine = c.archive.filter(func(r):return r[0]==c.season and c.club_id in [r[2],r[3]])
-	mine.reverse()
+	# Every competition, not only the league.
+	var mine = Agenda.played(c,10)
+	a.panel(1172,214,654,560,"Your season","Every match, the newest first")
 	if mine.is_empty():
-		type(a,"No league matches played yet.",1200,300,28,600,SOFT)
+		type(a,"No matches played yet.",1200,300,28,600,SOFT)
 	else:
-		var lines = []
-		for row in mine.slice(0,10):
-			var k = 0 if row[2]==c.club_id else 1
-			var gap = row[4+k]-row[5-k]
-			lines.append([row[1],"H" if k==0 else "A",index_of(a,row[3-k]),c.CLUBS[row[3-k]],"%d – %d"%[row[4+k],row[5-k]],"W" if gap>0 else "L" if gap<0 else "D"])
-		a.table(1188,270,622,[{"title":"RD","w":58,"align":1,"tone":SOFT},{"w":44,"align":1,"tone":SOFT},{"kind":"crest","w":52},{"title":"OPPONENT","w":282},{"title":"SCORE","w":110,"align":1,"display":true},{"kind":"result","w":76}],lines,46,{},32)
+		a.paint(1172,270,654,500,func(s):
+			for i in mine.size():
+				var m = mine[i]
+				var y = 2+i*49.0
+				if i%2==0: s.draw_rect(Rect2(10,y,634,48),Color("ffffff0c"))
+				Style.text(s,m.week,Rect2(14,y,44,48),24,SOFT,false,Style.CENTRE)
+				Style.icon(s,m.icon,Vector2(76,y+24),22,{"globe":Color("8fd0ff"),"ball":Style.MUTE}.get(m.icon,Style.GOLD))
+				if m.nation: Flag.paint(s,Rect2(100,y+10,44,28),m.other)
+				else:
+					var index = index_of(a,m.club) if m.has("club") else a.Newsroom.locate(c,m.other)
+					if index>=0: paint_crest(s,index,Rect2(102,y+5,38,38))
+				Style.text(s,m.other,Rect2(156,y+(0 if m.icon=="ball" else 2),300,48 if m.icon=="ball" else 27),25 if m.icon=="ball" else 23,WHITE)
+				if m.icon!="ball": Style.text(s,Agenda.full(m.name,m.stage),Rect2(156,y+26,300,20),17,SOFT)
+				if m.place!="": Style.text(s,m.place,Rect2(456,y,30,48),21,SOFT,false,Style.CENTRE)
+				Style.text(s,"%d – %d"%m.score,Rect2(486,y,100,48),30,WHITE,true,Style.CENTRE)
+				Style.outcome(s,Rect2(598,y+9,30,30),["L","D","W"][signi(m.score[0]-m.score[1])+1]))
 	var more = tile(a,1508,792,318,156,a.onward_ui.open.bind(a))
 	more.title = "SIMULATE ON"
 	more.note = "Several rounds at once"

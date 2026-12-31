@@ -1,5 +1,10 @@
-# Known limitations in 0.49.0
+# Known limitations in 0.50.0
 
+- The days of the extra matches are spread evenly over the week. They are not the real days of a competition.
+- Matches that are not played before the match at the end of the week are worked out with the round, as before.
+- Only the match at the end of the week costs strength in a planned week. Internationals and cup nights do not.
+- Television dates are for information. They cannot be watched.
+- Rounds of a knockout competition that are not drawn yet stand there without an opponent. Whoever is out no longer sees them.
 - The ratings of the first seasons of older careers stay as they were. Chances, crosses and long passes are counted from this version on, so the season that is running begins at zero with them.
 - Team mates shoot more, so they also miss more. How many of your passes become assists was measured with a robot, not with people.
 - Only the last five deleted careers are kept. An older one is gone for good when a sixth is deleted. Tournaments are still deleted at once.

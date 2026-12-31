@@ -2,6 +2,7 @@ extends RefCounted
 ## Club screens: calendar, development, transfers, saves and substitutions.
 
 const Style = preload("res://ui/style.gd")
+const Agenda = preload("res://career/agenda.gd")
 const Market = preload("res://career/market.gd")
 const DRILLS = ["Balanced","Finishing","Passing","Pace","Recovery"]
 const HANDS = ["Balanced","Diving","Kicking","Speed","Recovery"]	# the same sessions for a goalkeeper
@@ -44,6 +45,11 @@ func calendar(a):
 	breaks = []
 	if c.mode=="player" and not a.Academy.active(c) and not a.Nations.edition(c).is_empty():
 		breaks = a.Nations.matches(c,c.squad()[9].nation).map(func(g): return g.week)
+	if c.mode=="player":
+		# Youth internationals, U18 friendlies and youth cups as well.
+		for m in Agenda.played(c): if m.icon!="ball": (breaks if m.nation else cup_weeks).append(m.week)
+		for m in Agenda.matches(c): (breaks if m.kind in ["nation","friendly"] else cup_weeks).append(c.week)
+		for n in range(c.week+1,c.rounds()+1): for m in Agenda.round_of(c,n): if m.sure and m.icon!="ball": (breaks if m.icon=="globe" else cup_weeks).append(n)
 	for half in 2:
 		var x = 94+half*874
 		a.panel(x,214,858,700)

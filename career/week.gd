@@ -9,6 +9,7 @@ extends RefCounted
 const Tour = preload("res://career/tournaments.gd")
 const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
+const Agenda = preload("res://career/agenda.gd")
 const LONG := 7
 const STEP := .25	# of a point, for one extra session
 const EARNED := [.15,.25,.36,.5]	# the same when it was played: no medal, bronze, silver, gold
@@ -41,8 +42,10 @@ const ACTS := {
 	"role":["New position","tactics","Closer to the position you are learning, −5 fitness","Future",3],
 	"course":["Coaching course","cap","Sixteen evenings to a licence, from the age of 27","Future",2]}
 # Fitness: a night's sleep and what the club does, then the afternoon.
-const CLUB := {"train":0,"recovery":5,"tactics":1,"final":1,"off":4,"rehab":3,"alone":1,"school":1,"cup":0}
+const CLUB := {"nation":0,"camp":0,"train":0,"recovery":5,"tactics":1,"final":1,"off":4,"rehab":3,"alone":1,"school":1,"cup":0}
 const OWN := {"free":2,"rest":6,"physio":10,"sponsor":-3,"night":-9,"setpieces":-3,"finishing":-8,"passing":-8,"control":-8,"defending":-8,"pace":-9,"stamina":-9,"role":-5}
+const GAMES := ["cup","nation"]	# days that belong to a match
+const AWAY := ["coach","night","sponsor","community","course","language","role"]	# not possible at a camp of the country
 const MATCH := 14	# what 90 minutes cost somebody who plans
 const GROUPS := ["Rest","Work","Match","People","Outside","Future"]
 const LESSONS := 12
@@ -92,9 +95,12 @@ static func club(c, before: int) -> Array:
 	if before == 0: return ["match","Match"]
 	if c.Contract.unattached(c): return ["alone","On your own"]
 	var far := length(c)-before	# days since the last match
-	var cup := cup_night(c)
-	if not cup.is_empty() and before == cup.before: return ["cup",cup.name]
+	var game := Agenda.on(c,before)
+	if not game.is_empty(): return ["nation" if game.kind in ["nation","friendly"] else "cup",game.name]
 	if c.squad()[9].has("hurt"): return ["rehab","Rehabilitation"]
+	# The country calls its players together the day before.
+	var trip := Agenda.on(c,before-1) if before > 1 else {}
+	if not trip.is_empty() and trip.kind in ["nation","friendly"]: return ["camp","With %s"%trip.mine]
 	if _academy(c) and before in [3,5]: return ["school","School, then training"]
 	if before == 1: return ["final","Last session"]
 	if far == 1 and c.week > 1: return ["recovery","Recovery"]
@@ -102,19 +108,15 @@ static func club(c, before: int) -> Array:
 	if length(c) >= 6 and before == 4: return ["off","Day off"]
 	return ["train","Team training"]
 
-## Another match in the same week.
+## The first other match of the week, played or not.
 static func cup_night(c) -> Dictionary:
-	if c.Contract.unattached(c) or length(c) < 4: return {}
-	var due := [] if _academy(c) else Tour.due(c)
-	var young: Array = preload("res://career/youth.gd").due(c)
-	if due.is_empty() and young.is_empty(): return {}
-	var f: Dictionary = due[0] if due.size() else young[0]
-	return {"before":3 if length(c) >= 6 else 2,"name":f.key if f.has("key") else "Cup match","against":f.get("opponent","")}
+	var all := Agenda.matches(c)
+	return {} if all.is_empty() else {"before":all[0].before,"name":all[0].name,"against":all[0].other}
 
 ## Afternoons that belong to the player.
 static func slots(c) -> Array:
 	var out := []
-	for before in range(length(c)-1,0,-1): if club(c,before)[0] != "cup": out.append(before)
+	for before in range(length(c)-1,0,-1): if club(c,before)[0] not in GAMES: out.append(before)
 	return out
 
 # ---- the plan ----
@@ -206,6 +208,7 @@ static func why(c, before: int, id: String) -> String:
 	if item[3] == "Work" and p[id] >= mini(99,p.potential+4): return "At its limit"
 	if before == 1 and (item[3] == "Work" or id in ["night","sponsor","role"]): return "Day before"
 	if _academy(c) and id in ["night","media","sponsor","video"]: return "Later"
+	if id in AWAY and club(c,before)[0] == "camp": return "With the national team"
 	var count := 0
 	for other in slots(c): if other != before and act(c,other) == id: count += 1
 	if count >= item[4]: return "full"
@@ -233,7 +236,11 @@ static func lived(c, before: int) -> bool: return diary(c).has(before)
 
 ## Days that are still to come, the first one first. A cup night waits for its match.
 static func ahead(c) -> Array:
-	return range(length(c)-1,0,-1).filter(func(b): return not lived(c,b))
+	return range(length(c)-1,0,-1).filter(func(b): return not over(c,b))
+
+## Lived, or passed by because a later match of the week has been played already.
+static func over(c, before: int) -> bool:
+	return lived(c,before) or Agenda.matches(c).any(func(m): return m.done and m.before <= before)
 
 # ---- sessions that can be played ----
 
@@ -247,7 +254,7 @@ static func sessions(c) -> Array:
 	var before: int = left[0]
 	var out := []
 	if club(c,before)[0] == "train": out.append({"before":before,"when":"morning","kind":_drills().coach(c,before),"act":""})
-	var id := real(c,before) if club(c,before)[0] != "cup" else "free"
+	var id := real(c,before) if club(c,before)[0] not in GAMES else "free"
 	if ACTS[id][3] == "Work": out.append({"before":before,"when":"afternoon","kind":game_of(c,id),"act":id})
 	elif id == "setpieces": out.append({"before":before,"when":"afternoon","kind":["claims","spot"][(c.week+c.season)%2] if c.Keeper.mine(c) else ["free","penalty","corner"][(c.week+c.season)%3],"act":id})
 	elif id == "role": out.append({"before":before,"when":"afternoon","kind":c.Roles.drill(c,before),"act":id})
@@ -304,11 +311,13 @@ static func live(c, before: int) -> Dictionary:
 			day.club = _pick(rng,(words.hands.train if c.Keeper.mine(c) else words.train)[day.mark])
 			by = {"good":{"trust":1,"xp":5},"ok":{},"bad":{"trust":-1,"fitness":-1}}[day.mark]
 			if seen.get("medal",0) == 3: by = {"trust":2,"xp":8,"form":.05}
-		"cup": day.club = "A match in the middle of the week."
+		"cup","nation":
+			var game := Agenda.on(c,before)
+			day.club = "%s: %s %s"%[game.name,("%d–%d against"%game.score) if game.done else "The match can still be played before the week ends. It is against",game.other+"."]
 	if day.club == "": day.club = _pick(rng,words[kind])
 	by.fitness = int(by.get("fitness",0))+CLUB[kind]
 	_add(day.by,Story.apply(c,by))
-	if kind != "cup": _own(c,p,day,rng)
+	if kind not in GAMES: _own(c,p,day,rng)
 	s.done[before] = day
 	return day
 
@@ -400,12 +409,12 @@ static func boost(c) -> Dictionary:
 	var b = c.squad()[9].get("boost",{})
 	return b.perks if b is Dictionary and b.get("stamp","") == str([c.season,c.week]) else {}
 
-## The rest of the week, or everything up to a cup night. Only for those who plan.
-static func finish(c, cup := false) -> void:
+## The rest of the week, or everything up to the day of a match. Only for those who plan.
+static func finish(c, fixture := {}) -> void:
 	if not active(c) or not planned(c) or not preload("res://career/nations.gd").summer(c).is_empty(): return
-	var night: Dictionary = cup_night(c) if cup else {}
+	var day := Agenda.day_of(c,fixture)
 	for before in ahead(c):
-		if cup and before <= night.get("before",0): break
+		if before <= day: break
 		live(c,before)
 
 ## What a match costs. Whoever has never planned a week is not asked.
@@ -419,5 +428,5 @@ static func forecast(c) -> int:
 	var sum: float = c.fitness
 	for b in ahead(c):
 		sum = clampf(sum+CLUB[club(c,b)[0]],45,100)
-		if club(c,b)[0] != "cup": sum = clampf(sum+OWN.get(real(c,b),0),45,100)
+		if club(c,b)[0] not in GAMES: sum = clampf(sum+OWN.get(real(c,b),0),45,100)
 	return roundi(sum)

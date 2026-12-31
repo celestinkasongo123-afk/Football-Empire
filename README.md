@@ -1,4 +1,8 @@
-# Football Empire 0.49.0
+# Football Empire 0.50.0
+
+**New in 0.50.0: Your whole week** — **This week** shows every match before the weekend, not only one: youth and senior internationals, U18 friendlies, youth cups, cup nights and the academy league, each on a day of its own with a button to play it. The day before a match for your country you train with the national team. Below the days stands what else is on: deadlines, draws, award nights, offers, derbies, records and the great matches of others on television.
+
+**New in 0.50.0: Agenda** — Everything of the week in one list, and the weeks ahead with all competitions, for Player Career and Manager Career. Every line leads to the page or the match behind it. Results and **Simulate on** show all matches as well, not only the league.
 
 **New in 0.49.0: Your rating** — Every position is judged by its own work. A playmaker earns it with chances, through balls, long passes and passes into the box, a full-back with crosses and duels, a centre-back with tackles and clean sheets. The rating stands next to your name during the match and says why it moves, and **My rating** after the match shows every part of it. Growth, season targets and match goals follow the same rules, also in matches you simulate.
 

@@ -37,10 +37,10 @@ func _calendar():
 		for b in n:
 			assert(Week.club(c,b).size()==2 and Week.weekday(c,b)!="" and Week.label(c,b)!="")
 			if b>0: assert(Week.date(c,b)!=Week.date(c,b-1))
-		if c.week>1: assert(Week.club(c,n-1)[0] in ["recovery","cup","rehab"])
+		if c.week>1: assert(Week.club(c,n-1)[0] in ["recovery","cup","rehab","nation","camp"])
 		if not Week.cup_night(c).is_empty():
 			nights += 1
-			assert(Week.cup_night(c).before not in Week.slots(c) and Week.club(c,Week.cup_night(c).before)[0]=="cup")
+			assert(Week.cup_night(c).before not in Week.slots(c) and Week.club(c,Week.cup_night(c).before)[0] in Week.GAMES)
 		c.simulate()
 	assert(nights>=3)
 
@@ -202,7 +202,7 @@ func _page():
 	# Every button.
 	for i in _buttons(a).size():
 		var list = _buttons(a)
-		if i>=list.size() or list[i].text in ["Career hub","Season"] or list[i].text.begins_with("On to") or list[i].text.begins_with("Live"): continue
+		if i>=list.size() or list[i].text in ["Career hub","Agenda"] or list[i].has_meta("match") or list[i].text.begins_with("Play ") or list[i].text.begins_with("On to") or list[i].text.begins_with("Live"): continue
 		if list[i].get("nudge") is Callable and list[i].nudge.is_valid(): list[i].nudge.call(-1)
 		list = _buttons(a)
 		if i<list.size(): list[i].pressed.emit()

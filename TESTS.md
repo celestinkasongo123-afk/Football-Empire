@@ -1,4 +1,27 @@
-# Verification for 0.49.0
+# Verification for 0.50.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 114 suites were run. The 112 headless ones passed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suite:
+
+- `agenda`: every match that can be played in the weeks of three careers (academy at 16, a professional of 17, an international) is in the list on a day of its own, with the training of the national team before it. Events have a title and a page, and nothing about the first team reaches the academy. What is announced for the next round takes place. A manager. The pages with every line, two matches of the same week started from their cards, the result on the day, the way back to the week, and days that do not move.
+
+Changed: `week` knows several matches in a week and days with the national team.
+
+Measured before and after, matches that were due and matches the week showed:
+
+- Academy player of 16, two seasons: 18 of 95 before (the academy league and the trial included). Now all, 51 of 51 besides the match at the end of the week.
+- Now also all for a professional of 17 (32 of 32), an international of 20 (12 of 12), one of 25 (29 of 29) and one of 24 from a small country (14 of 14).
+
+Other checks:
+
+- A robot lived only in This week and the Agenda, in four careers over one to two seasons, and started 201 matches from there. Whenever a match was due there was a button for it. No script errors.
+- Another robot pressed 4,534 random buttons in seven careers. No script errors.
+- Careers of 0.49.0 were opened and played on in this version and the other way round, for a player and a manager.
+- The finished package (104.3 MB) was started with Godot on Linux: a week with two youth matches and the academy league, the first one played from its card with the way back to the week, the agenda, and the player archive with all 31,326 names.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.49.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 113 suites were run. 108 of the 111 headless ones passed at once. `career_test` expected that a match without a goal teaches next to nothing and `national` that a player has no new fields; both were changed. `block` had looked at one random attack only and now takes the middle one of five; the old version marks exactly as closely. All three passed afterwards. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

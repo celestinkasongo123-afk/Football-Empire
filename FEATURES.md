@@ -1,4 +1,10 @@
-# Football Empire 0.49.0
+# Football Empire 0.50.0
+
+- This week shows all matches before the next league match, up to four of them on days of their own: U18 friendlies, youth and senior internationals with the right squad rules, youth cups, club cups and old national cups. They can be started from their card, and afterwards the week goes on with the result on it. In the academy the week ends with the academy match.
+- Training with the national team the day before an international, with things that cannot be done from there.
+- Agenda: matches and other dates day by day, and the weeks ahead with every competition, drawn or still to be reached. Dates are award nights, nominee lists, transfer windows, offers, contracts, loans, sponsors, coach targets, promised minutes, injuries, bans, draws, squad announcements, derbies, stakes, rivals, milestones, records, storylines, decisions, the player of the month, trials, and for managers press questions, bids, the board, absences and vacancies.
+- Matches of your teams that take place without you, with the reason. The best league match, European night and international of others as television dates.
+- Your season under Results and the list of Simulate on contain every competition. The calendars mark youth internationals, U18 friendlies and youth cups.
 
 - Match ratings by position: goals, assists, chances with their quality, the pass before the last pass, through balls, crosses, passes of 27 metres and more, passes into the box, passes forward, dribbles, tackles, interceptions, blocks, headers, clean sheets and goals against, each with its own weight for nine outfield positions. Difficult passes that fail cost less than easy ones. A live rating with short notes on the pitch (Settings → Career → Live rating) and a page that shows every part.
 - The same rules work out simulated matches of the created player, teach something without a goal or an assist, and count the season: chances, passes, stops.

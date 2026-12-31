@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.50.0
+
+- [x] Every match and date of a week in one place, playable from there, with the weeks ahead. Covered by tests/agenda.gd and tests/week.gd.
+
 ## Delivered in 0.49.0
 
 - [x] A rating that sees the work of every position, live and in a report, with growth, season targets and match goals to match. Covered by tests/marks.gd and tests/challenge.gd.

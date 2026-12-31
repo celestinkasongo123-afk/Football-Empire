@@ -140,7 +140,14 @@
 "Soup kitchen, an apron, and nobody cares who you are. It is a good evening.",
 "A visit to a club for the blind. They beat you 4–0."
 ],
-"role":["The assistant coach walks you through the new position, step by step, without a ball.","An hour of film: only the players who do the job you want to learn.","You stand in the wrong place twice. The third time you are there before the ball.","Eleven poles on the grass, and one of them is you.","The coach whistles, everybody stops, and you count the metres that were missing."],"language": [
+"role": [
+"The assistant coach walks you through the new position, step by step, without a ball.",
+"An hour of film: only the players who do the job you want to learn.",
+"You stand in the wrong place twice. The third time you are there before the ball.",
+"Eleven poles on the grass, and one of them is you.",
+"The coach whistles, everybody stops, and you count the metres that were missing."
+],
+"language": [
 "Today: the past tense. You have a lot of past to talk about.",
 "You order lunch without pointing at anything.",
 "The teacher laughs at your accent, kindly."
@@ -214,5 +221,11 @@
 "You watch every penalty of {next} from the last two seasons.",
 "{next} bring every corner to the near post. Now you know."
 ]
-}
+},
+"camp": [
+"A hotel at the edge of a wood. The kit with the badge of your country lies on the bed.",
+"Eleven clubs, one table. By the second session everybody knows your name.",
+"The coach of the national team has twenty minutes to explain what others explain in a month.",
+"You sing the anthem in the shower, quietly, just in case."
+]
 }

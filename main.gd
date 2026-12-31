@@ -434,6 +434,8 @@ func hub(tab="Central"):
 	if tab=="Central" and options.interviews<2 and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_MOMENTS")) and story_ui.due(self):
 		story_ui.moment(self)
 		return
+	# A match started from the week leads back to the week, as long as it goes on.
+	if tab=="Central" and agenda_ui.returns(self): return
 	home.dashboard(self,tab)
 
 func confirm_reset():
@@ -471,7 +473,7 @@ func start_game(mode,show_intro=false,fixture={}):
 		hub()
 		return
 	# The days before a match are over when it begins.
-	if mode=="player" and not trial and not goodbye: career.Week.finish(career,not fixture.is_empty() and not fixture.get("academy",false))
+	if mode=="player" and not trial and not goodbye: career.Week.finish(career,fixture if not fixture.get("academy",false) else {})
 	if mode=="player" and not young and not national and not academy and not goodbye and not career.match_plan().minutes:
 		global_ui.absent(self)
 		return
@@ -681,6 +683,7 @@ var life_ui = preload("res://ui/life.gd").new()
 var office_ui = preload("res://ui/office.gd").new()
 var story_ui = preload("res://ui/story.gd").new()
 var week_ui = preload("res://ui/week.gd").new()
+var agenda_ui = preload("res://ui/agenda.gd").new()
 var positions_ui = preload("res://ui/positions.gd").new()
 var onward_ui = preload("res://ui/onward.gd").new()
 var cinema = preload("res://ui/cinema.gd").new()
@@ -838,6 +841,7 @@ func _input(event):
 			"summer","awards": hub()
 			"story": story_ui.back(self)
 			"week": week_ui.back(self)
+			"agenda": agenda_ui.back(self)
 			"moment": story_ui.later(self)
 			"farewell","testimonial": title()
 			"goodbye": farewell_ui.skip(self)

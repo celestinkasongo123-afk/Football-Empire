@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.50.0
+
+The week view and everything that was missing from it.
+
+This week
+
+- Every match is there. Before, the page had room for one match besides the league, left out the U18 friendlies, showed nothing in weeks shorter than four days, and in the academy the match day belonged to the first team. A 16-year-old saw 18 of 95 matches in two seasons.
+- Each match has its own day, competition, stage, opponent with flag or badge, and a button. After the match you come back to your week, with the result, your goals and your rating on that day.
+- Whoever plays a match for the country trains with the national team the day before.
+- The academy match stands at the end of the week for academy players.
+- A line below the days shows the most important other dates. Each one leads to its page.
+- During the tournaments of the summer the button opens the summer.
+
+Agenda
+
+- New page for Player Career and Manager Career, from This week or the career hub: the week day by day, and the weeks ahead with every competition.
+- Matches of your teams without you are listed with the reason, such as an injury, the bench or a coach who wants more.
+- Great matches of others are listed as television dates.
+
+Elsewhere
+
+- The large tile of the career hub names the match after the next one when there are several in a week.
+- Results → Your season lists all competitions with flags and badges.
+- Simulate on lists cup nights, internationals and youth matches of every round. In the academy it shows the academy match and no longer the result of the first team.
+- The season calendars mark youth internationals, U18 friendlies and youth cups.
+- The download is half a megabyte smaller for the same content: notes about the sources of the player archive stay in the repository.
+
 ## 0.49.0
 
 Calm scenes, team mates who shoot, a rating that sees more than goals, and careers that can be deleted.

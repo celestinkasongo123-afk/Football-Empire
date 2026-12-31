@@ -3,6 +3,7 @@ extends RefCounted
 ## an injury, an offer, an award night, the summer, or the end of the season.
 
 const Style = preload("res://ui/style.gd")
+const Agenda = preload("res://career/agenda.gd")
 static var LIME: Color:
 	get: return Style.LIME
 const WHITE = Style.WHITE
@@ -74,7 +75,8 @@ func _draw(a) -> void:
 			Style.slab(s,Rect2(116,y+13,54,40),tone,tone.darkened(.12),0,10)
 			Style.text(s,r.how,Rect2(116,y+13,54,40),29,Style.NAVY,true,Style.CENTRE)
 			Style.text(s,r.score,Rect2(196,y,120,66),38,WHITE,true)
-			if r.index >= 0: a.home.paint_crest(s,r.index,Rect2(330,y+9,48,48))
+			if r.get("nation",false): preload("res://ui/flag.gd").paint(s,Rect2(330,y+16,50,33),r.other)
+			elif r.index >= 0: a.home.paint_crest(s,r.index,Rect2(330,y+9,48,48))
 			Style.text(s,r.other+("" if r.home else "  (away)"),Rect2(396,y,560,66),30,WHITE)
 			Style.text(s,r.mine,Rect2(980,y,540,66),28,SOFT,false,Style.RIGHT)
 			if r.rating > 0: Style.text(s,"%.1f"%r.rating,Rect2(1560,y,130,66),38,Style.score(r.rating),true,Style.CENTRE))
@@ -108,10 +110,12 @@ func _round(a) -> void:
 	if not a.Nations.summer(c).is_empty() and a.summer_ui.wanted(c):
 		_end("The summer begins")
 		return
-	var pair: Array = c.fixtures()[0]
-	var other: int = c.opponent_id()
-	var row := {"week":c.week,"home":pair[0] == c.club_id,"other":c.CLUBS[other],"index":a.home.index_of(a,other),"mine":"","rating":0.0,"how":"D","score":""}
 	var academy: bool = c.mode == "player" and a.Academy.active(c)
+	# In the academy the match of the week is that of the youth team.
+	var end: Dictionary = Agenda.last(c)
+	var pair: Array = c.fixtures()[0]
+	var other: int = end.club if academy else c.opponent_id()
+	var row := {"week":c.week,"home":end.home if academy else pair[0] == c.club_id,"other":c.CLUBS[other]+(" U18" if academy else ""),"index":a.home.index_of(a,other),"mine":"","rating":0.0,"how":"D","score":""}
 	var goals: int = c.goals
 	var assists: int = c.assists
 	var minutes: int = c.match_plan().minutes
@@ -127,12 +131,25 @@ func _round(a) -> void:
 		var bits := []
 		if c.goals > goals: bits.append("%d goal%s"%[c.goals-goals,"" if c.goals-goals == 1 else "s"])
 		if c.assists > assists: bits.append("%d assist%s"%[c.assists-assists,"" if c.assists-assists == 1 else "s"])
-		if academy: row.mine = "With the academy, rated %.1f"%a.Academy.record(c).get("last_rating",6.0)
+		if academy:
+			var own: Array = a.Academy.record(c).history.filter(func(h): return h.season == season and h.week == week and not h.get("cup",false))
+			if own.size():
+				row.score = "%d – %d"%[own[0].gf,own[0].ga]
+				row.how = ["L","D","W"][signi(own[0].gf-own[0].ga)+1]
+				bits = []
+				for part in [["goals","goal"],["assists","assist"]]: if own[0][part[0]]: bits.append("%d %s%s"%[own[0][part[0]],part[1],"" if own[0][part[0]] == 1 else "s"])
+				row.rating = own[0].get("rating",0.0)
+				row.mine = "Did not play" if not own[0].fit else "Academy League"+(": "+", ".join(bits) if bits.size() else "")
 		elif minutes == 0: row.mine = "Did not play"
 		else: row.mine = ", ".join(bits) if bits.size() else "%d minutes"%minutes
 		if minutes > 0 and not academy: row.rating = c.last_mark
 	rows.append(row)
 	left -= 1
+	# Cup nights, internationals and youth matches of the same round.
+	if c.season == season: for m in Agenda.played(c): if m.week == week and m.icon != "ball":
+		var bits := []
+		for part in [["goals","goal"],["assists","assist"]]: if int(m.line.get(part[0],0)): bits.append("%d %s%s"%[m.line[part[0]],part[1],"" if int(m.line[part[0]]) == 1 else "s"])
+		rows.append({"week":"","home":true,"other":m.other,"index":-1 if m.nation else a.Newsroom.locate(c,m.other),"nation":m.nation,"mine":Agenda.brief(m.name)+(": "+", ".join(bits) if bits.size() else ""),"rating":float(m.line.get("rating",0.0)),"how":["L","D","W"][signi(m.score[0]-m.score[1])+1],"score":"%d – %d"%m.score,"extra":true})
 	var now := _state(c)
 	if now.season != before.season: _end("The season is over")
 	elif now.club != before.club: _end("A new club")

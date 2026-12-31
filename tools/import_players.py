@@ -51,4 +51,9 @@ def build(root):
 
 if __name__ == "__main__":
     data = build(Path(sys.argv[1]))
+    # Where every row comes from stays in the repository. The game never reads it, so it is not in the download.
+    origin = dict(note="Source of every row of players.json, in the same order: id made from the source line, line number in the file of the country.",
+                  revision=REV, rows=[row[5:] for row in data["players"]])
+    data["players"] = [row[:5] for row in data["players"]]
+    Path("data/players_origin.json").write_text(json.dumps(origin, ensure_ascii=False, separators=(",", ":")))
     Path("data/players.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"))+"\n")

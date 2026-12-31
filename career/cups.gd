@@ -169,13 +169,13 @@ static func youth_available(c):
 		if row.season==c.season and row.week==c.week: return false
 	return true
 
-static func youth_rival(c):
+static func youth_rival(c, week := -1):
 	var p = c.squad()[9]
 	var rivals = WORLD.duplicate()
 	for title in NATIONAL:
 		if title!="World Cup" and p.nation in NATIONAL[title]: rivals = NATIONAL[title].duplicate()
 	rivals.erase(p.nation)
-	return rivals[(c.season*3+[3,9,15].find(c.week))%rivals.size()]
+	return rivals[(c.season*3+[3,9,15].find(c.week if week < 0 else week))%rivals.size()]
 
 static func youth_fixture(c,score=[]):
 	if not youth_available(c): return

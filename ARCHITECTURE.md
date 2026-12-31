@@ -534,3 +534,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `world/actor.gd`: `_steady()` runs after the recording, the arms and the head. It smooths every joint twice, limits its speed, keeps the hips near one place and puts the feet on the floor last. Families in `SWING` run to the end of a recording and back. `REST` names the part of a recording in which the legs are still.
 - `career/bin.gd` moves the files of a deleted career to `user://deleted/<kind>_<slot>_<time>/` and back. It only removes files the game has written itself.
 - `ui/onward.gd` simulates one round per step with `career.simulate()` and compares a few values before and after to know when to stop.
+
+## Version 0.50.0
+
+- `career/agenda.gd` is the one place that knows what a week consists of. `matches(c)` collects youth friendlies (`cups.gd`), youth and senior internationals and youth cups (`youth.gd`, `nations.gd`) and club cups (`tournaments.gd`), played or not, in a fixed order, and gives each a number of days before the end of the week. Because the order does not depend on what has been played, the days stay when one of them is over. The result is kept until something it depends on changes (`_stamp`).
+- `last(c)` is the match that ends the week, `next(c)` the first one still to be played, `day_of(c, fixture)` the day of a fixture. `ui/home.gd` offers `next(c)` on its large tile.
+- `events(c)` returns everything else as {before, icon, title, text, go, tone}. `go` is a word that `ui/agenda.gd` turns into a page. `without(c)`, `television(c)` and `elsewhere(c)` belong to it. `round_of(c, week)` and `played(c)` look forwards and backwards. None of them changes a career.
+- `career/week.gd` asks the agenda for match days. Kinds of days that belong to a match are in `GAMES`, `camp` is a day with the national team. `finish(c, fixture)` lives the days before that fixture, `over()` is also true for days that were passed without a plan.
+- `ui/agenda.gd` draws the page, the cards of matches in `ui/week.gd`, and starts matches with `play()`, which remembers the page. `main.hub()` asks `returns()` before it opens the hub.
+- `data/players_origin.json` holds the ids and line numbers of the rows of `data/players.json` in the same order. It is excluded from the export.

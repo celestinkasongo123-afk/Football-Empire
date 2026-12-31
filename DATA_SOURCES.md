@@ -52,7 +52,7 @@ Marks for goalkeepers were read on 26 December 2026. England: Petr Čech with 20
 
 ## Historical player directory
 
-[OpenFootball players](https://github.com/openfootball/players/tree/125d20f7cc06cac7e758b40df535a7695632680a), 17 June 2024, [CC0 1.0](https://github.com/openfootball/players/blob/125d20f7cc06cac7e758b40df535a7695632680a/LICENSE.md). Run `python3 tools/import_players.py /path/to/players` with a clean checkout of that revision. The sorted directory stores name, source country grouping, position, birth date, search key, name/date digest and source line. The country maps to the pinned source URL. Metadata applies to the entire snapshot.
+[OpenFootball players](https://github.com/openfootball/players/tree/125d20f7cc06cac7e758b40df535a7695632680a), 17 June 2024, [CC0 1.0](https://github.com/openfootball/players/blob/125d20f7cc06cac7e758b40df535a7695632680a/LICENSE.md). Run `python3 tools/import_players.py /path/to/players` with a clean checkout of that revision. The sorted directory stores name, source country grouping, position, birth date and search key. The name/date digest and the source line of every row are in `data/players_origin.json`, in the same order; that file stays in the repository and is not part of the download. The country maps to the pinned source URL. Metadata applies to the entire snapshot.
 
 31,326 distinct normalized name and birth date combinations from 172 source groups. 970 candidate lines did not meet the parsing rules. Aliases, conflicting entries, incorrect dates and homonyms are possible. Country grouping does not verify nationality or eligibility. No current club, contract or rating is inferred.
 

@@ -283,6 +283,7 @@ func calendar(a,page=-1):
 		var when = t.lines.map(func(l): return l.week)
 		if a.Youth.alive(t,me) and t.winner=="": when.append_array(t.weeks.slice(t.done))
 		for w in when: extra[w] = "globe" if t.nations else extra.get(w,"trophy")
+	if a.Kits.NATIONAL.has(c.squad()[9].nation): for w in a.Youth.FRIENDLY: extra[w] = "globe"
 	a.paint(690,274,1118,630,func(s):
 		for i in mini(ROWS,c.rounds()-page*ROWS):
 			var week = page*ROWS+i+1
