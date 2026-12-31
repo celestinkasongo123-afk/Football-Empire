@@ -571,3 +571,11 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `instinct.rather()` turns a pass near the goal that would hardly arrive into a shot. It replaces `careful()`. `craft._first_time()` takes its pass from `mind.pass_for()`.
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
+
+## Version 0.54.0
+
+- `game/attack.gd` (`match.assault`) belongs to the side with the ball. Three times a second `look()` decides between a break and patience (`_weigh_up()`, read with `quick(side)`), counts who has come up (`ready(side)`) and hands out places (`spots`, `names`): `near`, `far`, `spot`, `left`, `right` and `line 1`, `line -1` for the wings. `match.station()` uses `place(i)`. It replaces `block.fill()`.
+- `pace(i)` is how fast somebody runs with the ball, read by `match.urgency()` and by `mind`. `early(i, to, worth)` keeps `mind.pass_for()` from passes into an empty last third.
+- `mind.keeping()` is the worth of having the ball in their half, `crowd()` counts opponents around a place, `_glance()` draws the time to look up, `_aim()` sends runs from out wide down the line. `spare()` takes the speed of the ball and leaves in `more` how many besides the nearest can reach it.
+- `instinct.fair(i)` guards the older shot rules in `match.decide()`.
+- `game/habits.gd` (`match.habits`) counts your attacks by lane with a memory that fades. `doubles()` sends a second man through `pressure`, `lean(i)` moves their midfield in `block.place()`.

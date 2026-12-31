@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.54.0
+
+How attacks are built, and how the others stand against them.
+
+What was wrong
+
+- Every attack was a race. The ball got into the last third within a few seconds and was alone there: 0.2 attackers in the box, 0.4 passes, 1.9 seconds, and half of the attacks ended with a shot, often from far out. In real matches it is 1.7 attackers, 2.1 passes and 10 seconds, and one in five ends with a shot.
+- The midfield of the defending side was beaten by the first pass and ran after the ball, 7 to 9 metres from where it belonged.
+- A pass left the foot after half a second, the first moment the rules allowed. Professionals look for 1.2 seconds.
+- Balls to somebody free out wide were too slow to arrive, so nobody played them.
+
+With the ball
+
+- A break or patience, a box that is filled by plan, both wings held, attacks that are built up again, time to look, firm passes, fewer hopeless shots. See FEATURES.md.
+
+Without the ball
+
+- Beaten midfielders run to the edge of their own box.
+- Opponents learn the side you attack on.
+
 ## 0.53.0
 
 What computer players do with the ball, and what those around them do.

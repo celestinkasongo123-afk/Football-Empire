@@ -1,4 +1,13 @@
-# Football Empire 0.53.0
+# Football Empire 0.54.0
+
+- Two kinds of attack: a break right after winning the ball or with nearly as many players as the others have left, and patience when they are all in place. With patience nobody plays or runs into the last third before enough team mates are up, unless there is a real chance. Nobody waits longer than about seven seconds. Sides in front near the end break only when hardly anybody is left.
+- The box is filled by plan: near post, far post and the penalty spot when the ball is out wide, one on each side of the ball in the middle. More go when the ball is deep, when a side likes to attack or is behind, fewer for Park the Bus. Somebody stays out on each wing.
+- Having the ball in the other half with time counts for something, so attacks are broken off and built up again.
+- About a second to look up before a pass, less for good passers, for sides that live on quick passes and in a break. A run into the open behind the defence is seen at once.
+- Firm passes over 14 metres and more where a slow one would be cut out. Two opponents who can reach a ball count for more than one, and so does a crowd around the receiver.
+- Shots from far out against a side that stands well only when they are really good.
+- Midfielders who have been played past run to the place in front of their own box.
+- Opponents learn on which side you attack. After four or five times a second man comes and their midfield leans over, with a message. Do something else and they lose the trail. Not on the two easy levels and not in training.
 
 - One decision for the player on the ball, for both teams: running in nine directions, a pass to every team mate along the ground, high or into the run, a shot, and getting rid of it. Each is worth what the place it leads to is worth, times the chance that it works, less what it costs to lose the ball there.
 - With grass ahead and nobody near they run at the space. Nobody who is alone in front of the goal passes back. Near their own goal the free man comes first, and the ball is only hit away when everything else is worse.

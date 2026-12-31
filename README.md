@@ -1,4 +1,6 @@
-# Football Empire 0.53.0
+# Football Empire 0.54.0
+
+**New in 0.54.0: Attacks with a head** — A side that wins the ball either breaks at once, when the others are out of place, or takes its time until its own forwards and midfielders are up. Then two or three go into the box to places of their own, near post, far post and the spot, and somebody stays out on each wing. Players look up before they pass, hit a firm pass when a slow one would be cut out, and turn back when there is no way through. Beaten midfielders run to the edge of their own box instead of after the ball. And the opponents learn: attack on the same side again and again, and a second man waits for you there.
 
 **New in 0.53.0: Computer players who think** — Whoever has the ball now compares running, every pass, a shot and getting rid of it by one question: how much nearer does this bring us to a goal, and what does it cost if it goes wrong? With grass ahead they go for it instead of passing back. In front of their own box they look for the free man before they clear it. Team mates step out of the shadow of an opponent so that you and everybody else have somebody to play to, and defenders who are in front of a runner step out instead of watching. The rules were checked against 104 real matches.
 

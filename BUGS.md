@@ -1,6 +1,8 @@
-# Known limitations in 0.53.0
+# Known limitations in 0.54.0
 
-- The computer thinks about the next action, not about a whole move. It does not remember what you did ten minutes ago.
+- Attacks still go through the middle more than in real football. About a fifth of the play in the last third is out wide, against two thirds in real matches, hardly more than in 0.53.0. Somebody is free there most of the time, but often too far away for a safe pass.
+- Attacks in the last third are longer than before but still far shorter than real ones, about 2.7 against 10 seconds. A match lasts minutes, not an hour and a half.
+- Opponents learn the side you attack on, nothing else yet. They forget it after the match.
 - They pass forward more often than professionals (about 70 against 50 percent) and back less (15 against 30). In matches of a few minutes long spells of possession would leave little time for anything else.
 - What a place on the pitch is worth and how sure a pass is are estimates. Mistakes still happen, and some are intended: bad passers misjudge more.
 - Goalkeepers and set pieces decide by their own rules as before.

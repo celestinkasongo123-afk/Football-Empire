@@ -8,15 +8,18 @@ extends RefCounted
 const THINK := .12	# seconds between two looks up
 const STRIDE := 5.7	# metres a second with the ball
 const TURNS := [0.0,.45,-.45,.95,-.95,1.6,-1.6,2.5,-2.5]
-const CLOSE := 3.2	# metres at which an opponent is a problem
+const PACE := 13.0	# metres a second of a ball along the ground, on its way
+const FIRM := 16.8	# and of one that is hit firmly
+const KEEP := .056	# what it is worth to have the ball in their half, with time to look for a way
 
 var g	# the match
 var who := -1
 var rest := 0.0
 var way := Vector3.ZERO	# where the one on the ball runs
 var age := 9.0
+var looks := 0.0	# seconds on the ball before they have seen what is on
+var more := 0.0	# how many besides the nearest could reach the ball of the last spare()
 var last := {}	# the last decision and what it was compared with
-var calmly := 0.0	# moment since which nobody has been near
 
 func _init(game) -> void: g = game
 
@@ -55,6 +58,7 @@ func value(i: int, at: Vector3) -> float: return place(at.dot(g.forward(i)),at.z
 func loss(i: int, at: Vector3) -> float:
 	var cost := place(-at.dot(g.forward(i)),at.z)*.92+.001
 	cost *= 1.0+.6*smoothstep(-16.0,-36.0,at.dot(g.forward(i)))	# a square pass in front of the own goal
+	if not g.assault.quick(i/11): cost *= 1.5	# they are all in place, so no gifts
 	return cost*(1.0-.22*g.mentality(i/11))*(1.0-1.1*g.plans[i/11].forward)
 
 ## Metres of grass towards goal before somebody of the others stands there, 16 at most.
@@ -76,7 +80,23 @@ func room(i: int, at: Vector3) -> float:
 ## grass in front, for that is ground already won.
 func stand(i: int, at: Vector3, space: float) -> float:
 	var on: Vector3 = at+(g.forward(i)*52.5-at).limit_length(1.0)*minf(grass(i,at),14.0)*.36
-	return value(i,on)*(.86+.24*smoothstep(.5,7.0,space))
+	return (value(i,on)+keeping(i,at))*(.86+.24*smoothstep(.5,7.0,space))*pow(.88,maxf(0.0,crowd(i,at)-1.0))
+
+## Near their box having the ball is worth something in itself, as long as there is time:
+## the next chance comes from it. Not in a break, when only the goal counts.
+func keeping(i: int, at: Vector3) -> float:
+	return 0.0 if g.assault.quick(i/11) else KEEP*smoothstep(-16.0,6.0,at.dot(g.forward(i)))
+
+## How many of the others are around a place, those between it and the goal most of all.
+func crowd(i: int, at: Vector3) -> float:
+	var ahead: Vector3 = g.forward(i)
+	var many := 0.0
+	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
+		if g.stats[k].reds or g.tackles.down(k): continue
+		var gap: Vector3 = g.spot(k)-at
+		var far := gap.length()
+		if far < 8.0: many += smoothstep(8.0,4.0,far)*(1.0 if gap.dot(ahead) > -1.0 else .45)
+	return many
 
 ## Whether nobody disturbs the one on the ball and there is somewhere to go.
 func unhindered(i: int) -> bool: return room(i,g.spot(i)) > 4.0 and grass(i,g.spot(i)) > 7.0
@@ -87,6 +107,7 @@ func unhindered(i: int) -> bool: return room(i,g.spot(i)) > 4.0 and grass(i,g.sp
 func _met(i: int, toward: Vector3) -> Array:
 	var at: Vector3 = g.spot(i)
 	var lag: float = .15*(1.0-g.facing[i].dot(toward))
+	var stride: float = STRIDE*g.assault.pace(i)
 	var first := 9.0
 	var by := -1
 	for k in range((1-i/11)*11+1,(1-i/11)*11+11):
@@ -100,19 +121,29 @@ func _met(i: int, toward: Vector3) -> Array:
 		for n in range(1,9):
 			var t := n*.18
 			if t >= first: break
-			var there: Vector3 = at+toward*STRIDE*maxf(0.0,t-lag)
+			var there: Vector3 = at+toward*stride*maxf(0.0,t-lag)
 			if from.distance_to(there) < 1.25+quick*maxf(0.0,t-slow):
 				first = t
 				by = k
 				break
 	return [first,by]
 
+## Where a run leads: to the goal, and from out wide down the line first, until there is an
+## angle for the ball inside.
+func _aim(i: int, at: Vector3) -> Vector3:
+	var ahead: Vector3 = g.forward(i)
+	var depth := at.dot(ahead)
+	if absf(at.z) < 15.0 or depth > 41.0 or g.craft.alone(i): return ahead*50.5
+	var inside := smoothstep(30.0,41.0,depth)*.55
+	return ahead*minf(depth+14.0,47.0)+Vector3.BACK*at.z*(1.0-inside)
+
 func _run(i: int) -> Dictionary:
 	var at: Vector3 = g.spot(i)
-	var goal: Vector3 = (g.forward(i)*50.5-at).normalized()
+	var goal: Vector3 = (_aim(i,at)-at).normalized()
 	var best := {"ev":-INF,"way":goal,"met":0.0,"by":-1}
-	var here := value(i,at)
+	var here := value(i,at)+keeping(i,at)*.22
 	# The longer somebody keeps it with others in front, the better they are placed.
+	var stride: float = STRIDE*g.assault.pace(i)
 	var slow := .28*smoothstep(.6,2.2,g.hold)*smoothstep(12.0,6.0,grass(i,at))+.30*smoothstep(2.8,1.1,room(i,at))+.22*smoothstep(3.0,6.5,g.hold)
 	for turn in TURNS:
 		var toward := goal.rotated(Vector3.UP,turn)
@@ -123,12 +154,14 @@ func _run(i: int) -> Dictionary:
 		var ev := 0.0
 		if spare > .28 or meets[1] < 0:
 			# Free to run for that long, and there is still time for a pass afterwards.
-			var to := at+toward*STRIDE*minf(spare,1.35)
+			var to := at+toward*stride*minf(spare,1.35)
 			ev = .985*stand(i,to,clampf((spare-.3)*5.0,0.0,6.0))-.015*loss(i,to)
 		else:
 			var win := duel(i,meets[1],toward)
 			var past := at+toward*4.6
 			ev = win*stand(i,past,3.0)-(1.0-win)*loss(i,at)
+		# With somebody on them in a moment the next pass is a bad one, so not that far.
+		ev -= here*.42*smoothstep(.95,.40,meets[0])
 		# Straight at the space, not along it.
 		ev += here*(.09+.26*(cos(turn)-1.0)+.05*g.facing[i].dot(toward)+(.05 if way.dot(toward) > .9 else 0.0)-slow)
 		if ev > best.ev: best = {"ev":ev,"way":toward,"met":meets[0],"by":meets[1]}
@@ -140,25 +173,32 @@ func duel(i: int, k: int, toward: Vector3) -> float:
 	var chance: float = .46+(g.attributes[i].control-g.attributes[k].defending)*.010
 	if gap.dot(toward) < -.3: chance += .22*smoothstep(2.4,.6,g.hold)	# from behind they follow, for a while
 	if g.craft.dares(i): chance += .24
+	# Past one there is the next.
+	chance -= .13*maxf(0.0,crowd(i,g.spot(i)+toward*4.0)-1.0)
 	return clampf(chance,.12,.93)
 
 # ---- giving it to somebody ----
 
 ## Metres to spare for a ball to this place, over everybody who could reach it on its way.
-func spare(i: int, to: Vector3, high: bool) -> float:
+func spare(i: int, to: Vector3, high: bool, pace := PACE) -> float:
 	var from: Vector3 = g.ground()
 	var length := from.distance_to(to)
-	var travel: float = g.loft_time(length) if high else length/13.0
+	var travel: float = g.loft_time(length) if high else length/pace
 	var free := 12.0
+	more = -1.0
 	for k in range((1-i/11)*11,(1-i/11)*11+11):
 		if g.stats[k].reds or g.tackles.down(k): continue
 		var at: Vector3 = g.spot(k)+g.velocity[k]*.18
 		if at.distance_squared_to(from) > 3600.0: continue
+		var own := 12.0
 		if not high:
 			var near := Geometry3D.get_closest_point_to_segment(at,from,to)
 			var along := near.distance_to(from)
-			free = minf(free,near.distance_to(at)-.75-maxf(0.0,along/13.0-.16)*4.6)
-		free = minf(free,at.distance_to(to)-(1.3+maxf(0.0,travel-.25)*(3.6 if high else 4.6)))
+			own = near.distance_to(at)-.75-maxf(0.0,along/pace-.16)*4.6
+		own = minf(own,at.distance_to(to)-(1.3+maxf(0.0,travel-.25)*(3.6 if high else 4.6)))
+		free = minf(free,own)
+		more += smoothstep(1.6,-.6,own)
+	more = maxf(0.0,more)
 	return free
 
 ## How sure this ball arrives.
@@ -166,6 +206,7 @@ func arrives(i: int, to: Vector3, high: bool, room_for: float) -> float:
 	var length: float = g.ground().distance_to(to)
 	var feet: float = (g.attributes[i].passing-74)*.022
 	var near := room(i,g.spot(i))
+	if not high: room_for -= more*.85	# two of them reach more than one
 	var hurry := .30*smoothstep(3.0,1.0,near)+.35*maxf(0.0,-g.facing[i].dot((to-g.spot(i)).normalized()))
 	var sure := (2.1+minf(room_for,5.0)*.68 if not high else -1.15+minf(room_for,7.0)*.33-length*.008)+feet-hurry
 	return 1.0/(1.0+exp(-sure))
@@ -198,9 +239,19 @@ func pass_for(i: int) -> Dictionary:
 			if high and (far < 22.0 or keeper) or not high and far > 36.0: continue
 			var to: Vector3 = g.spot(j)+moves*(minf(1.1,far/14.0) if not high else minf(1.6,g.loft_time(far)))*.8
 			if lead: to = g.spot(j)+ahead*clampf(far*.32,3.5,9.5)
+			var firm := false
 			to = to.clamp(Vector3(-51,0,-33),Vector3(51,0,33))
 			var over := spare(i,to,high)
 			var sure := arrives(i,to,high,over)
+			if not high and not lead and far > 14.0:
+				# Hit firmly it gets past more of them, but it is harder to play and to take.
+				var past := spare(i,to,false,FIRM)
+				var then: float = arrives(i,to,false,past)-.03-(80.0-g.attributes[i].passing)*.0012
+				if then > sure+.02:
+					firm = true
+					sure = then
+					over = past
+			if not through and g.assault.early(i,to,g.instinct.worth(j,to)*sure): continue
 			# Past somebody who stands in the way it works more often than it looks. Nobody plays it.
 			if not high and not g.lane_open(i,to): sure *= .72
 			if lead and over < -.4 or high and over < 1.5: continue
@@ -213,7 +264,7 @@ func pass_for(i: int) -> Dictionary:
 			if forward < -2.0: gain *= 1.0-.30*smoothstep(4.0,10.0,front)*smoothstep(2.0,5.0,alone)
 			var ev := sure*gain-(1.0-sure)*loss(i,to)
 			ev += here*_taste(i,j,plan,far,forward,high)
-			if ev > best.ev: best = {"ev":ev,"to":j,"high":high,"lead":lead,"sure":sure,"spare":over,"far":far,"forward":forward}
+			if ev > best.ev: best = {"ev":ev,"to":j,"high":high,"lead":lead,"sure":sure,"spare":over,"far":far,"forward":forward,"firm":firm}
 	return best
 
 ## What this side likes, in parts of what the ball is worth now.
@@ -223,6 +274,9 @@ func _taste(i: int, j: int, plan: Dictionary, far: float, forward: float, high: 
 	var slot: int = g.slot_for(j)
 	if slot in [1,4,8,10]: taste += plan.wide*.012+g.craft.outside(j)*.018
 	elif slot == g.CENTRE: taste += plan.target*.014
+	# Through the middle there is no way when they all stand there. The free one out wide is it.
+	if absf(g.spot(j).z) > 17.0 and not g.assault.quick(i/11) and g.spot(j).dot(g.forward(i)) > -6.0:
+		taste += (.34+plan.wide*.02)*smoothstep(2.5,6.0,room(j,g.spot(j)))*smoothstep(.4,2.2,crowd(i,g.spot(i)+g.forward(i)*6.0))*(1.0 if absf(g.spot(i).z) < 15.0 else .45)
 	taste += (g.energy[j]-.6)*.05
 	# Whoever keeps running after a pass wants it back, most of all when you have asked for it.
 	if g.craft.dashes(j): taste += .9 if g.craft.runs[i/11].has("sure") else .08
@@ -231,7 +285,7 @@ func _taste(i: int, j: int, plan: Dictionary, far: float, forward: float, high: 
 		# They look for you when you are free. Near goal nobody gives it straight back, unless
 		# you have kept running.
 		if g.previous == j and g.spot(i).dot(g.forward(i)) > 14.0 and not g.craft.dashes(j): taste -= .20
-		else: taste += clampf(room(j,g.spot(j))-1.8,0.0,4.0)*(.055+g.bond*.03)+g.bond*.08+(.08 if i == g.friend else 0.0)
+		else: taste += clampf(room(j,g.spot(j))-1.8,0.0,4.0)*(.072+g.bond*.03)+g.bond*.08+(.08 if i == g.friend else 0.0)
 	return taste
 
 # ---- the decision ----
@@ -242,6 +296,7 @@ func choose(i: int) -> bool:
 		who = i
 		rest = 0.0
 		way = Vector3.ZERO
+		looks = g.hold+_glance(i)
 	rest -= g.tick
 	age += g.tick
 	if rest > 0.0: return false
@@ -255,12 +310,15 @@ func choose(i: int) -> bool:
 	var give := pass_for(i)
 	var plan: Dictionary = g.plans[i/11]
 	var near := room(i,at)
-	var hurried: bool = run.met < .62 or near < 1.7
+	var hurried: bool = run.met < .55 or near < 1.8
 	# Before anybody is close they look first. A side that keeps the ball lets go sooner.
 	# Nobody reads it perfectly, least of all those who cannot pass.
 	give.ev += here*g.flair.randf_range(-1.0,1.0)*clampf(.10-(g.attributes[i].passing-60.0)*.0025,.02,.12)
 	var wait: float = 0.0 if hurried else here*(.02+.14*clampf(1.0-g.hold/maxf(.4,plan.patience),0.0,1.0))
 	if g.turnover > 0 and g.hold > .45: wait *= .4
+	# With the others in place a moment more for the one who has it. A side that lives on
+	# quick passes needs less of it.
+	elif not hurried and not g.assault.quick(i/11): wait += (here+keeping(i,at)*.5)*.34*clampf(1.0-g.hold/(.8 if plan.recycle else 1.5),0.0,1.0)
 	last = {"by":i,"run":run,"pass":give,"near":near,"hurried":hurried,"what":"run","here":here}
 	if hurried and at.dot(g.forward(i)) < -17.0 and not g.craft.alone(i) and maxf(run.ev,give.ev) < _away(i,at): return _rid(i,near)
 	# Sides that like it direct look for their striker when the short way is not on.
@@ -270,13 +328,26 @@ func choose(i: int) -> bool:
 			last.what = "direct"
 			g.footwork.pass_on(i,striker,true)
 			return true
+	if g.hold < looks and near > 1.6 and not through_on(give): return false
 	if give.to < 0 or give.ev <= run.ev+wait: return false
 	if g.instinct.rather(i,give.sure):
 		last.what = "shot"
 		return true
 	last.what = "pass"
-	g.footwork.pass_on(i,give.to,give.high,give.lead,not give.high and not give.lead and hurried and give.far > 12.0)
+	g.footwork.pass_on(i,give.to,give.high,give.lead,not give.high and not give.lead and (give.firm or hurried and give.far > 12.0))
 	return true
+
+## How long somebody looks before they pass. Professionals need 1.2 seconds in the middle from
+## receiving it to playing it, one with an opponent close, and a quarter of them less than half.
+func _glance(i: int) -> float:
+	var sharp: float = clampf((g.attributes[i].passing+g.attributes[i].control-130.0)*.010,-.1,.45)
+	var time: float = pow(g.flair.randf(),1.35)*1.55*(1.12-sharp)
+	if g.assault.quick(i/11): time *= .62
+	if g.plans[i/11].recycle: time *= .68
+	return time*lerpf(.55,1.0,smoothstep(1.5,4.5,room(i,g.spot(i))))
+
+## Somebody is through behind the defence. That is seen at once.
+func through_on(give: Dictionary) -> bool: return give.get("lead",false) and give.get("sure",0.0) > .7
 
 ## Out of danger: mostly the others get it, but a long way from our goal.
 func _away(i: int, at: Vector3) -> float:

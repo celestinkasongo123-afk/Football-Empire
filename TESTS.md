@@ -1,4 +1,38 @@
-# Verification for 0.53.0
+# Verification for 0.54.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 118 suites were run. The 116 headless ones passed on the final state. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suite:
+
+- `attack`: a break when nobody is back, patience when all are in place, nobody waits for ever, places in the box for a ball out wide and in the middle, nobody offside or with two places, players who really get there, styles of play and the score, the time to look up, firm passes, two opponents who reach more than one, midfielders on their way back, sides in front near the end, opponents who learn your side and forget it again, and whole attacks.
+
+Changed: `block` finds the places in the box in their new home. `mind` allows a little less ground in the first second and a half.
+
+Measured in matches of three minutes of the computer against itself with the same line-ups, 32 for 0.53.0 and 28 for this version. The real matches are those named in DATA_SOURCES.md.
+
+| | 0.53.0 | 0.54.0 | real |
+|---|---|---|---|
+| Attackers in the box with the ball in the last third | 0.21 | 0.43 | 1.7 |
+| Seconds of an attack in the last third | 2.1 | 2.7 | 10 |
+| Attacks there that last longer than eight seconds | 0 % | 5 % | 35 % |
+| Passes in it | 0.6 | 0.9 | 2.1 |
+| Attacks that end with a shot | 55 % | 43 % | 22 % |
+| Balls that come into the last third out wide | 27 % | 28 % | 70 % |
+| Shots and goals a match | 9.1 and 1.8 | 6.4 and 1.5 | |
+
+- It is closer to real football in most of this and still far from it. Play down the wings did not become more.
+- Shots come from better places: 16.9 instead of 18.4 metres in 16 matches, 0.32 instead of 0.22 goals from each.
+- With a robot in place of the player, 24 matches each: 1.9 goals a match and 1.5 before, five at most. The robot scored 0.46 and 0.25 a match.
+- A step of the match took as long as before, 4.7 and 4.8 thousandths of a second on the machine used for the tests.
+
+Other checks:
+
+- A robot pressed 2,065 random buttons in careers of two players and a manager. No script errors.
+- A career of 0.53.0 was opened and played on in this version and the other way round.
+- The finished package (104.6 MB) was started with Godot on Linux and played two and a half minutes of a match: 39 passes, patience in 48 percent of the time, three places in the box, and opponents who had learnt the side of the player.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650), and how it feels to people. The numbers are from robots.
+
+## Verification for 0.53.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 117 suites were run. The 115 headless ones passed on the final state. In a run before that `footwork` and `calls` failed and `play_styles` ran out of time: the first was a mistake in the test, the second a real one (a one-two you ask for came back in only half of the cases), the third had other measurements running beside it. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

@@ -1,7 +1,6 @@
 extends RefCounted
 ## How the side without the ball stands: a back line that moves together, a midfield between
-## the ball and the goal, wingers who come back. And who goes where in the box when the
-## other side has got the ball out wide. Depths are metres in the direction a side attacks,
+## the ball and the goal, wingers who come back. Depths are metres in the direction a side attacks,
 ## so the own goal is at -52.5 and theirs at 52.5.
 
 const DEEPEST := -44.5
@@ -111,6 +110,11 @@ func place(i: int, shape: Vector3) -> Vector3:
 		x = clampf(maxf(x,depth+(20.0 if plan.runs > 6.0 else 14.0)),back+14.0,22.0)
 		z = ball.z*.45
 	if plan.behind and slot >= 6: x = minf(x,depth-(5.0 if slot < 8 else 1.0))
+	# Whoever has been played past does not run after the ball but to the place in front of
+	# the own box, where the attack has to go.
+	if slot in [5,6,7] and depth < 14.0 and g.spot(i).dot(ahead) > depth-1.5:
+		x = minf(x,back+(4.5 if slot == 5 else 6.5))
+		z = move_toward(z,ball.z*.6,5.0)
 	if g.possession >= 0 and g.marks[i] >= 0 and not g.stats[g.marks[i]].reds:
 		var runner: int = g.marks[i]
 		var at: Vector3 = g.spot(runner)+g.velocity[runner]*.4
@@ -124,27 +128,8 @@ func place(i: int, shape: Vector3) -> Vector3:
 		else:
 			z = lerpf(z,inside,.25+.60*hot)
 			x = lerpf(x,minf(there-1.3,x+4.0),.25+.65*hot)
+	z += g.habits.lean(i)
 	return ahead*clampf(x,-46.0,46.0)+Vector3.BACK*clampf(z,-31.0,31.0)
-
-# ---- the other side of it ----
-
-## Ball out wide near their box: who attacks which part of it. Vector3.INF for everybody else.
-func fill(i: int) -> Vector3:
-	var ahead: Vector3 = g.forward(i)
-	var ball: Vector3 = g.ground()
-	var depth := ball.dot(ahead)
-	if g.possession < 0 or g.possession/11 != i/11 or g.possession%11 == 0 or depth < 24.0 or absf(ball.z) < 13.0: return Vector3.INF
-	var slot: int = g.slot_for(i)
-	var side := signf(ball.z)
-	var far: bool = g.SHAPE[slot].z*ahead.x*side < 0
-	var line: float = g.offside_line(i)-.6
-	var late := smoothstep(24.0,38.0,depth)	# the nearer the ball is to the corner, the deeper they go
-	match slot:
-		9: return ahead*minf(lerpf(38.0,47.0,late),line)+Vector3.BACK*side*lerpf(1.0,3.4,late)	# near post
-		8,10: if far: return ahead*minf(lerpf(37.0,46.5,late),line)-Vector3.BACK*side*lerpf(10.0,5.8,late)	# far post
-		6,7: if far: return ahead*minf(lerpf(28.0,40.5,late),line)-Vector3.BACK*side*1.6	# penalty spot
-		5: return ahead*minf(lerpf(20.0,31.0,late),line)+Vector3.BACK*side*2.0	# what is cleared
-	return Vector3.INF
 
 # ---- who goes to the ball ----
 

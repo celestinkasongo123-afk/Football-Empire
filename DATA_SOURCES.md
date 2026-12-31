@@ -404,3 +404,13 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - Ideas, read in summaries: giving every place on the pitch a value and comparing actions by it: [Singh's expected threat, as described in mplsoccer](https://mplsoccer.readthedocs.io/en/latest/gallery/tutorials/plot_xt_improvements.html), and [Fernández, Bornn and Cervone, expected possession value](https://link.springer.com/10.1007/s10994-021-05989-6).
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
+
+## 0.54.0 attacks
+
+Data source: StatsBomb, the same matches and the same terms as for 0.53.0. Only sums were looked at, nothing of it is in the game.
+
+- With the ball in the last third 1.7 attackers and 3.4 defenders are in the box, 2.9 and 5.4 when it is deep on a wing. 37 percent of the attackers there have nobody within about 3 metres on the side of the goal.
+- 67 percent of the actions in the last third are out wide, and 70 percent of the balls that come into it.
+- In front of the box the nearest opponent is 3.2 metres away in the middle of all cases, in midfield 4.8.
+- An attack in the last third lasts 10 seconds on average and half of them less than 4.5. It has 2.1 passes, and 22 percent end with a shot.
+- From receiving the ball to passing it: 1.2 seconds in the middle of all cases, 1.0 under pressure, less than half a second for 26 percent.

@@ -72,6 +72,12 @@ func rather(i: int, sure: float) -> bool:
 	_shoot(i,at,at.distance_to(g.forward(i)*52.5))
 	return true
 
+## Whether a shot from here is worth giving the ball away for. Against a side that stands well
+## and with others on their way, somebody waits for more than half a chance.
+func fair(i: int) -> bool:
+	if g.assault.quick(i/11) or served(i): return true
+	return worth(i,g.spot(i)) > _need(i)*lerpf(.60,.40,g.assault.arrived(i/11))
+
 func _need(i: int) -> float:
 	var need: float = ENOUGH*(1.0+.32*(g.rigor(i)-1.0))
 	var side := i/11
@@ -81,7 +87,9 @@ func _need(i: int) -> float:
 	if g.minute > 78 and [g.home,g.away][side] < [g.home,g.away][1-side]: need *= .84
 	if g.plans[side].recycle: need *= 1.10
 	need *= 1.0-g.plans[side].shoot*.03
-	need *= 1.0+.32*smoothstep(17.0,24.0,g.spot(i).distance_to(g.forward(i)*52.5))	# from far out only a really good one
+	# With team mates on their way into the box there is something better to come.
+	if not g.assault.quick(side) and not served(i): need *= 1.0+.18*(1.0-g.assault.arrived(side))
+	need *= 1.0+.22*smoothstep(18.0,25.0,g.spot(i).distance_to(g.forward(i)*52.5))	# from far out only a really good one
 	if g.controlled >= 0 and side != g.controlled/11: need *= 1.12	# whoever plays against you looks twice
 	return need*(1.18 if g.slot_for(i) < 6 else 1.0)
 

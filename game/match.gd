@@ -79,6 +79,8 @@ var whistle = preload("res://game/whistle.gd").new(self)	# the watch of the refe
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
 var mind = preload("res://game/mind.gd").new(self)	# and what it does with the ball otherwise
 var helpers = preload("res://game/support.gd").new(self)	# those around the one on the ball
+var assault = preload("res://game/attack.gd").new(self)	# who goes into the box and who stays wide
+var habits = preload("res://game/habits.gd").new(self)	# what the others have learnt about you
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
 var changes = preload("res://game/changes.gd").new(self)	# who goes off and who comes on
@@ -388,6 +390,7 @@ func urgency(i: int) -> float:
 		# Building up from the back is done at a jog, not at a sprint.
 		if i == possession: return .66 if chase[1-i/11] < 0 or spot(chase[1-i/11]).distance_to(spot(i)) > 5.0 else 1.0
 		if i != target and i != chase[i/11] and not craft.dashes(i) and not craft.offers_to(i) and not sets.hurry(i): return clampf(heading_for(i).distance_to(spot(i))/11.0,.27,.70)
+	if i == possession and i != controlled and i%11 != 0: return assault.pace(i)
 	if i == controlled or i%11 == 0 or i == possession or i == target or craft.dashes(i) or sets.hurry(i) or i == chase[i/11] or i == swarm[i/11] or i == pressure[i/11]: return 1.0
 	var path := heading_for(i)-spot(i)
 	var way := path.length()
@@ -475,6 +478,7 @@ func configure(kind: String, skill: float, tactic: int):
 
 func _ready():
 	moment.connect(whistle.note)
+	moment.connect(habits.hear)
 	alert.resize(22)
 	alert.fill(true)
 	marks.resize(22)
@@ -611,6 +615,7 @@ func kickoff(team: int):
 	instinct.clear()
 	mind.clear()
 	helpers.clear()
+	assault.clear()
 	ricochet.clear()
 	gloves.clear()
 	block.clear()
@@ -823,6 +828,8 @@ func play_step(dt: float):
 	_show_next()
 	air.look(dt)
 	craft.tick(dt)
+	assault.tick(dt)
+	habits.tick(dt)
 	helpers.tick(dt)
 	block.tick(dt)
 	changes.tick()
@@ -867,7 +874,7 @@ func play_step(dt: float):
 				# You ask for help: the nearest team mate goes for the ball as well.
 				contain[0] = false
 				pressure[0] = nearest(0,ground(),controlled)
-			elif many > 1 and not contain[team] and not (team == 0 and support):
+			elif (many > 1 and not contain[team] or team == 1 and habits.doubles()) and not (team == 0 and support):
 				pressure[team] = nearest(team, ground(), chase[team])
 				if many > 2: swarm[team] = _third(team)
 	listen(dt)
@@ -1005,7 +1012,7 @@ func decide():
 	# With more time on the clock teams work for a better chance.
 	var picky := rigor(i)-1.0
 	var early := 4.0 if i >= 11 and gloves.active() else 0.0	# somebody in goal wants to be busy
-	if distance < 18.5+early*.5-3.5*picky or (distance < 24.5+early-4.5*picky + mentality(i/11) * 2 + plan.shoot and hold > 1.3-early*.2+0.7*picky and clear_sight(i)):
+	if instinct.fair(i) and (distance < 18.5+early*.5-3.5*picky or (distance < 24.5+early-4.5*picky + mentality(i/11) * 2 + plan.shoot and hold > 1.3-early*.2+0.7*picky and clear_sight(i))):
 		var keeper := (1 - i/11) * 11
 		if spot(keeper).dot(forward(i)) < 46 and distance > 10:
 			footwork.shot(i,"chip")
@@ -1013,28 +1020,13 @@ func decide():
 			footwork.shot(i,"finesse" if absf(spot(i).z) > 9 else "low" if distance < 17 and flair.randf() < .22 else "standard")
 		return
 	# Now and then somebody with a good strike tries it from far out.
-	if distance < 30 and hold > .35 and attributes[i].finishing > 70 and absf(spot(i).z) < 17 and flair.randf() < tick*(attributes[i].finishing-66)*.055 and clear_sight(i):
+	if distance < 30 and hold > .35 and assault.set_for[i/11] < 4.0 and attributes[i].finishing > 70 and absf(spot(i).z) < 17 and flair.randf() < tick*(attributes[i].finishing-66)*.055 and clear_sight(i):
 		footwork.shot(i,"standard")
 		return
 	if try_cross(i,0.0):
 		return
 	# Running, passing or getting rid of it, whatever is worth most.
 	mind.choose(i)
-
-# The team mate a defender can reach along the ground without risk, or -1.
-func safe_outlet(i: int) -> int:
-	var safe := 1.2
-	var free := -1
-	for k in range(i/11*11,i/11*11+11):
-		if k == i or stats[k].reds or tackles.floored.has(k) or not exempt and spot(k).dot(forward(i)) > offside_line(i): continue
-		var length := spot(i).distance_to(spot(k))
-		if length < 6 or length > 32: continue
-		var value := minf(keeper_margin(i,k,false),9)+(spot(k)-spot(i)).dot(forward(i))*0.05-(3.0 if k%11 == 0 else 0.0)
-		if k == STAR and previous == STAR and hold < 1.4 and spot(i).dot(forward(i)) > 14: value -= 3.0
-		if value > safe:
-			safe = value
-			free = k
-	return free
 
 func flagged_ahead(i: int, j: int) -> bool:
 	return j == i or stats[j].reds or not exempt and ahead_of_line(i,j) or spot(i).distance_to(spot(j)) < 14
@@ -1792,7 +1784,7 @@ func station(i: int) -> Vector3:
 		shape.x = attack.x * minf(shape.dot(attack),last-0.65)
 	if not attacking: return block.place(i,shape)
 	if team == 0 and slot <= 4: shape.x += gloves.back_line*attack.x*4.5
-	var part: Vector3 = block.fill(i)
+	var part: Vector3 = assault.place(i)
 	return part if part != Vector3.INF else shape
 
 func running_speed(i: int, sprint: bool, cautious: bool) -> float:

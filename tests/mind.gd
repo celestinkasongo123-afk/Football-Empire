@@ -97,7 +97,7 @@ func _open_field():
 			g.set_style(0,style)
 			g.velocity[6] = Vector3(3.5,0,0)
 			var saw := watch(6,1.6)
-			assert(saw.gained > 3.0 and not (saw.get("back",false) and saw.free) and not saw.get("high",false),"%s %s %s"%[style,at,saw])
+			assert(saw.gained > 2.4 and not (saw.get("back",false) and saw.free) and not saw.get("high",false),"%s %s %s"%[style,at,saw])
 
 func _through():
 	# Nobody but the goalkeeper in front, somebody free behind and beside, a rival on the heels.

@@ -107,14 +107,16 @@ func box():
 	g.players[winger].position = Vector3(36,0,-24)
 	for k in range(12,22): g.players[k].position = Vector3(44,0,-18+(k-12)*4)
 	g.give(winger,Vector3(36.4,0,-24))
-	var near: Vector3 = g.block.fill(striker)
-	var far: Vector3 = g.block.fill(other)
+	g.assault.look()
+	var near: Vector3 = g.assault.place(striker)
+	var far: Vector3 = g.assault.place(other)
 	assert(near != Vector3.INF and far != Vector3.INF and near.z < 0 and far.z > 3 and near.x > 38 and far.x > 38,"%s %s"%[near,far])
-	assert(g.block.fill(g.at_slot(0,2)) == Vector3.INF)
+	assert(g.assault.place(g.at_slot(0,2)) == Vector3.INF)
 	# In midfield nobody runs into the box.
-	g.players[winger].position = Vector3(5,0,-24)
-	g.give(winger,Vector3(5.4,0,-24))
-	assert(g.block.fill(striker) == Vector3.INF)
+	g.players[winger].position = Vector3(-5,0,-24)
+	g.give(winger,Vector3(-4.6,0,-24))
+	g.assault.look()
+	assert(g.assault.place(striker) == Vector3.INF)
 
 func gaps():
 	# With time on the ball somebody goes between two defenders, and gets it.
