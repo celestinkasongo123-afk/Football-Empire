@@ -574,7 +574,8 @@ func _cup_night(s,active,a,c,decision,f):
 		if f.has("country"): Flag.paint(s,Rect2(x+38,90,180,120),names[i])
 		else: paint_crest(s,pair[i],Rect2(x+60,72,136,146))
 		Style.text(s,names[i].to_upper(),Rect2(x-30,226,316,38),35,WHITE,true,Style.CENTRE)
-	Style.text(s,"V",Rect2(335,104,100,80),72,glow,true,Style.CENTRE)
+	Style.text(s,"V",Rect2(335,86,100,80),66,glow,true,Style.CENTRE)
+	_sky(s,a,c,f)
 	if f.leg==2:
 		var sum = [f.carry[1],f.carry[0]] if f.away else f.carry
 		Style.text(s,"%d – %d from the first leg"%sum,Rect2(185,266,400,28),25,SOFT,false,Style.CENTRE)
@@ -591,6 +592,14 @@ func _cup_night(s,active,a,c,decision,f):
 	Style.text(s,"PLAY THE FINAL" if f.final and f.has("young") else "PLAY FOR %s"%f.country.to_upper() if f.has("country") else "PLAY YOUTH MATCH" if f.has("young") else "COME ON AS SUB" if decision.role=="Substitute" else "PLAY CUP FINAL" if f.final else "PLAY CUP MATCH",Rect2(34,322,430,76),54,ink,true)
 	Style.icon(s,"trophy",Vector2(664,360),52,ink)
 	Style.chevron(s,Vector2(730,356),13,ink,4.5)
+
+## Kick-off, weather and temperature between the two crests.
+func _sky(s, a, c, fixture: Dictionary) -> void:
+	if a.options.climate==1: return
+	var w: Dictionary = a.options.Climate.of_match(c,fixture)
+	Style.text(s,a.options.Climate.clock(w.hour),Rect2(325,160,120,28),24,WHITE,true,Style.CENTRE)
+	Style.icon(s,w.icon,Vector2(361,208),32,Style.sky_tone(w.icon))
+	Style.text(s,"%d°"%w.temp,Rect2(382,190,60,36),25,WHITE)
 
 ## The large tile while national teams play their tournaments.
 func _summer(s,_ink,active,a,c,now):
@@ -641,7 +650,8 @@ func _fixture(s,_ink,active,a,c,decision,youth):
 		Style.text(s,ordinal(table.find(c.CLUBS[pair[i]])+1),Rect2(x-30,268,(316-form.length()*29)*.5 if form!="" else 316,26),24,SOFT,false,Style.RIGHT if form!="" else Style.CENTRE)
 		for k in form.length():
 			Style.outcome(s,Rect2(x-30+(316-form.length()*29)*.5+14+k*29,269,24,24),form[k])
-	Style.text(s,"V",Rect2(335,104,100,80),72,LIME,true,Style.CENTRE)
+	Style.text(s,"V",Rect2(335,86,100,80),66,LIME,true,Style.CENTRE)
+	_sky(s,a,c,youth)
 	if not junior and not called:
 		var derby = Rivals.between(Rivals.key_of(c,pair[0]),Rivals.key_of(c,pair[1]))
 		if not derby.is_empty():

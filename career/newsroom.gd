@@ -436,6 +436,8 @@ static func ahead(c) -> void:
 		file(c,"ground","The next trip leads to %s."%stadium,{"c":other,"t":stadium,"d":"%s are %s in the table and have scored %d goals so far."%[other,nth.call(theirs),rows[theirs-1].gf] if c.week > 3 else "Whoever wants to win something this season has to win here as well."})
 		return
 	var d := "%s are %s, %s are %s."%[c.club,nth.call(mine),other,nth.call(theirs)] if c.week > 3 else "The season is young, and both sides still believe in everything."
+	var sky: String = preload("res://career/climate.gd").forecast(c)
+	if sky != "": d += " "+sky
 	var x := {"c":c.club if home else other,"o":other if home else c.club,"t":stadium,"w":c.week,"d":d}
 	var squad: Array = c.squad()
 	var best: Dictionary = squad[9] if c.mode == "player" and not c.Medical.out(squad[9]) else squad.slice(1,11).reduce(func(a,b): return a if a.rating >= b.rating else b)

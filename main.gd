@@ -462,6 +462,13 @@ func tactics():
 
 var shootout
 var cup_fixture = {}
+## The weather of a match: the real one of its place and day in a career, or what is chosen.
+func sky_for(mode, fixture) -> Dictionary:
+	var Climate = options.Climate
+	if drill: return drills_ui.sky(self)
+	if mode=="quick" or options.climate==1 or fixture.has("open"): return Climate.choice(options.weather).merged({"chosen":options.weather})
+	return Climate.of_match(career,fixture)
+
 func start_game(mode,show_intro=false,fixture={}):
 	wardrobe.reset()
 	shootout = null
@@ -595,6 +602,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			# Youth sides copy the first team.
 			for side in 2: game.set_style(side,style_of(match_ids[side]))
 	_benches(mode,fixture,trial or national or academy or young or goodbye or drill)
+	game.set_meta("weather",sky_for(mode,fixture))
 	add_child(game)
 	options.apply(self)
 	if trial:

@@ -159,15 +159,24 @@ func score_plate(a,s,area,px=96):
 
 const Rivals = preload("res://career/rivals.gd")
 
+## What the commentators find worth saying about the weather, the word of their lines.
+static func topic(sky: Dictionary) -> String:
+	if sky.snow > 0.0 or sky.cover > .15: return "snow"
+	if sky.rain > .62: return "storm"
+	if sky.rain > 0.0: return "rain"
+	if sky.fog > .3: return "fog"
+	if sky.wind >= 8.5: return "wind"
+	if sky.temp >= 29: return "heat"
+	if sky.temp <= 1: return "cold"
+	return {0:"sun",4:"night"}.get(sky.look,"")
+
 ## What is worth telling about this match: for the commentators, the walk-out
 ## and the titles.
 func story(a) -> Dictionary:
 	var g = a.game
 	var c = a.career
 	var out := {"titles":[a.home_name,a.rival],"host":g.get_meta("host_side",0),"ground":g.get_child(0).venue_name,
-		"sky":["sun","","rain","","night"][clampi(a.options.weather,0,4)],"clubs":["",""]}
-	var kinds = g.get_child(0).WEATHER
-	out.sky = {"Night":"night","Rain":"rain","Sunny":"sun"}.get(kinds[a.options.weather],"night" if "ight" in kinds[a.options.weather] else "rain" if "ain" in kinds[a.options.weather] else "")
+		"sky":topic(g.get_child(0).sky),"clubs":["",""]}
 	if a.cup_fixture.has("open"):
 		out.host = maxi(0,out.host)
 		out.clubs = a.cup_fixture.get("clubs",["",""])
@@ -251,7 +260,9 @@ func preview(a):
 	a.tour_time = 0.0
 	_frame(a)
 	var stadium = g.get_child(0)
-	var evening = stadium.WEATHER[a.options.weather]
+	var sky: Dictionary = stadium.sky
+	var evening = sky.name+"   •   %d°"%sky.temp+("   •   "+a.options.Climate.clock(sky.hour) if sky.has("hour") else "")
+	var sky_line = a.options.Climate.advice(sky)
 	# The stands show one supporter for several seats of a real ground.
 	var ground = g.get_meta("ground_profile",{})
 	var crowd = roundi(stadium.attendance*{3:1.6,4:5.4,7:.1}.get(int(ground.get("style",1)),2.7))
@@ -262,7 +273,10 @@ func preview(a):
 		Art.logo(s,96,46,.95)
 		Style.text(s,"MATCHDAY",Rect2(232,40,500,66),54,WHITE,true)
 		Style.text(s,place.to_upper(),Rect2(1100,40,726,44),38,WHITE,true,Style.RIGHT)
-		Style.text(s,evening+("   •   %s in attendance"%a.club_ui.thousands(crowd) if crowd else "")+"   •   %d minutes"%roundi(g.duration_seconds/60.0),Rect2(1000,82,826,34),25,SOFT,false,Style.RIGHT))
+		Style.text(s,evening+("   •   %s in attendance"%a.club_ui.thousands(crowd) if crowd else "")+"   •   %d minutes"%roundi(g.duration_seconds/60.0),Rect2(1000,82,826,34),25,SOFT,false,Style.RIGHT)
+		var wide = Style.measure(sky_line,24,false)
+		Style.icon(s,sky.icon,Vector2(1826-wide-26,136),30,Style.sky_tone(sky.icon))
+		Style.text(s,sky_line,Rect2(1000,118,826,36),24,WHITE,false,Style.RIGHT))
 	var tone = tones(g)
 	a.paint(94,716,1732,206,func(s):
 		var area = Rect2(0,0,1732,206)

@@ -27,6 +27,62 @@ var host := 0
 var size := 1.0
 var derby := false
 var quiet_time := 0.0
+var outside := {}	# rain and wind, made here and only when needed
+
+## The weather is heard from the stands: a hiss of rain, and wind that comes and goes.
+func weather(sky: Dictionary) -> void:
+	if silent(): return
+	for row in [["rain",sky.rain,-30.0,-13.0],["wind",smoothstep(5.0,12.0,float(sky.wind)),-34.0,-15.0]]:
+		if row[1] <= 0.0:
+			if outside.has(row[0]): outside[row[0]].stop()
+			continue
+		if not outside.has(row[0]):
+			var player := AudioStreamPlayer.new()
+			player.stream = _loop(row[0])
+			player.bus = &"Crowd"
+			add_child(player)
+			outside[row[0]] = player
+		outside[row[0]].volume_db = lerpf(row[2],row[3],sqrt(row[1]))
+		if not outside[row[0]].playing: outside[row[0]].play()
+
+## Four seconds that join up with themselves.
+static func _loop(id: String) -> AudioStream:
+	if samples.has(id): return samples[id]
+	var rate := 16000 if id == "rain" else 8000
+	var frames := rate*(4 if id == "rain" else 7)
+	var fade := rate/2
+	var source := RandomNumberGenerator.new()
+	source.seed = 77
+	var raw := PackedFloat32Array()
+	raw.resize(frames+fade)
+	var low := 0.0
+	var lower := 0.0
+	var drop := 0.0
+	for i in raw.size():
+		var v := source.randf()*2.0-1.0
+		if id == "rain":
+			low += (v-low)*.42
+			drop *= .90
+			if source.randf() < .0035: drop = source.randf_range(.25,.8)
+			raw[i] = (v-low)*.26+low*.10+drop*v*.38
+		else:
+			var t := float(i)/rate
+			low += (v-low)*(.055+.035*sin(TAU*t*2.0/7.0))
+			lower += (low-lower)*.012
+			raw[i] = (low-lower)*2.7*(.62+.38*sin(TAU*t/7.0+1.0))
+	var data := PackedByteArray()
+	data.resize(frames*2)
+	for i in frames:
+		var v := raw[i] if i >= fade else raw[i]*sqrt(float(i)/fade)+raw[frames+i]*sqrt(1.0-float(i)/fade)
+		data.encode_s16(i*2,int(clampf(v,-1,1)*30000))
+	var sample := AudioStreamWAV.new()
+	sample.format = AudioStreamWAV.FORMAT_16_BITS
+	sample.mix_rate = rate
+	sample.data = data
+	sample.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	sample.loop_end = frames
+	samples[id] = sample
+	return sample
 
 func _ready() -> void:
 	noise.randomize()

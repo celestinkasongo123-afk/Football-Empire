@@ -103,6 +103,7 @@ func _foresee() -> void:
 	for n in 90:
 		v = v.rotated(Vector3.UP,curl*step)
 		v.y -= (9.81+g.dip)*step
+		v += g.elements.push(g.AIR_DRAG,step)
 		v *= drag
 		var next := p+v*step
 		if v.y < 0 and next.y <= HEAD:
@@ -345,7 +346,7 @@ func _send(i: int, j: int, seconds: float, height: float, run := Vector3.ZERO) -
 	g.lead_target = goal
 	g.read_pass(i,(goal-g.ground()).length()/seconds)
 	var drag: float = (1-exp(-g.AIR_DRAG*seconds))/g.AIR_DRAG
-	var push: Vector3 = (goal-g.ground())/drag
+	var push: Vector3 = (goal-g.ground()-g.elements.drift(g.AIR_DRAG,seconds)*g.elements.allows(i))/drag
 	push.y = (.3-height)/seconds+4.95*seconds
 	g.release(i,push)
 	g.lofted = true

@@ -25,6 +25,8 @@ func open(a, came := "", at := 0, ahead := 0) -> void:
 	a.clear("agenda")
 	a.header("Agenda    /    Round %d, %s to %s"%[c.week,Week.label(c,Week.length(c)-1),Week.label(c,0)] if c.week <= c.rounds() else "Agenda    /    After the season")
 	var rows := lines(c)
+	if a.options.climate == 0:
+		for row in rows: if row.has("match") and not row.match.get("done",false) and not (row.match.fixture.is_empty() and row.match.kind != "league"): row.air = a.options.Climate.of_match(c,row.match.fixture)
 	a.panel(94,214,1000,698,"This week","%d match%s, %d other date%s"%_count(rows))
 	page = clampi(page,0,maxi(0,(rows.size()-1)/ROWS))
 	var part := rows.slice(page*ROWS,page*ROWS+ROWS)
@@ -99,6 +101,11 @@ func _line(s, ink: Color, active: bool, a, c, row: Dictionary, show_day: bool) -
 		Style.icon(s,row.icon,Vector2(x+28,28),32,tone)
 		x += 74
 	var room := 972-x-52
+	if row.has("air"):
+		# What the sky will be like, and when it starts.
+		Style.icon(s,row.air.icon,Vector2(724,28),30,ink if active else Style.sky_tone(row.air.icon))
+		Style.text(s,"%d°   %s"%[row.air.temp,a.options.Climate.clock(row.air.hour)],Rect2(746,0,120,57),22,quiet)
+		room = 702-x
 	if row.text == "": Style.text(s,row.title,Rect2(x,0,room,57),27,ink if active or row.tone != "quiet" else SOFT)
 	else:
 		Style.text(s,row.title,Rect2(x,3,room,32),26,ink if active or row.tone != "quiet" else SOFT)

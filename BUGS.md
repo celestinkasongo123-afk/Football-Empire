@@ -1,4 +1,12 @@
-# Known limitations in 0.54.0
+# Known limitations in 0.55.0
+
+- The weather is drawn from how often something happens in a month at a place. It is not the weather of a real date, and it does not change during a match.
+- Snow lies on the pitch more often than in the best leagues, which heat the ground. No match is called off.
+- Simulated matches do not know about the weather. Results of the others in your league are the same in sun and snow.
+- Every ground lets the same share of the wind in, whether it has a roof or not. Nobody plays under a closed roof in the summer heat.
+- Clubs on artificial grass have the same white and wet pitch as the others.
+- The kick-off time comes from the day of the week and the heat of the place, not from the television plans of a league.
+- Snow does not stay on shirts and hair, and the trees at the training ground are green all year.
 
 - Attacks still go through the middle more than in real football. About a fifth of the play in the last third is out wide, against two thirds in real matches, hardly more than in 0.53.0. Somebody is free there most of the time, but often too far away for a safe pass.
 - Attacks in the last third are longer than before but still far shorter than real ones, about 2.7 against 10 seconds. A match lasts minutes, not an hour and a half.

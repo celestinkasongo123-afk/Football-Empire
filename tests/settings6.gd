@@ -52,10 +52,11 @@ func run():
 	app.game.view.position = Vector3(21,7,17)
 	app.game.view.look_at(Vector3(-27,3,-19))
 	app.game.process_mode = Node.PROCESS_MODE_DISABLED
-	for weather in 5:
+	for weather in settings.Climate.CHOICES.size():
 		settings.weather = weather
 		settings.apply(app)
-		assert((arena.rain!=null and arena.rain.visible) == (weather==2))
+		var sky: Dictionary = settings.Climate.choice(weather)
+		assert((arena.air.falling!=null and arena.air.falling.visible) == (sky.rain+sky.snow>0))
 		await shot("venue"+str(weather))
 	arena.set_atmosphere(.3)
 	app.game.away = 1

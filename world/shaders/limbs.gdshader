@@ -20,6 +20,8 @@ uniform float sleeve_edge = .300;
 uniform bool hands_only = false;
 // Long trousers are a part of their own.
 uniform bool legs_off = false;
+// Thin gloves in the cold.
+uniform bool mittens = false;
 uniform sampler2D ink : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec2 ink_arms = vec2(0.);	// left and right
 uniform vec3 trouser_color : source_color = vec3(.02);
@@ -58,11 +60,19 @@ void fragment() {
 	if (hands_only && (!arm || state.g < .800)) discard;
 	if (legs_off && !arm) discard;
 	glass = 0.;
+	bool gloved = mittens && arm && state.g > .776;
 	bool fabric = arm && ((cover == 2 && state.g < .762) || (cover == 1 && state.g > .725 && state.g < .806));
 	if (trousers && !arm) {
 		ALBEDO = trouser_color * shade;
 		ROUGHNESS = .9;
 		SPECULAR = .1;
+		oil = 0.;
+	} else if (gloved) {
+		vec4 knit = texture(cloth, UV * vec2(16., 16.));
+		NORMAL = bent(NORMAL, TANGENT, BINORMAL, (knit.rg * 2. - 1.) * .5);
+		ALBEDO = vec3(.018,.020,.026) * mix(.8, 1.3, knit.b) * shade;
+		ROUGHNESS = .85;
+		SPECULAR = .2;
 		oil = 0.;
 	} else if (fabric) {
 		vec4 weave = texture(cloth, UV * vec2(9., 9.));

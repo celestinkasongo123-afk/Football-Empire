@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode specular_schlick_ggx;
 #include "turf.gdshaderinc"
 varying vec3 at;
+uniform vec3 mirror : source_color = vec3(.3,.34,.4);
+uniform float drops = 0.;	// seconds, while it rains
 
 void vertex() { at = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 
@@ -53,7 +55,45 @@ void fragment() {
 	ALBEDO = mix(tone,vec3(.70,.73,.68)*(.58+.62*leaf),white*.92);
 	ROUGHNESS = mix(.80,.56,wetness*(.6+.4*sin(m.x*.7)*sin(m.y*.9)));
 	SPECULAR = mix(.26,.34,wetness);
+	if (snow > 0.) {
+		vec2 state = ground_state(m);
+		float c = lying(m,d,state);
+		// Single blades still stand out of a thin layer.
+		c = clamp(c+(c*(1.-c))*(leaf-.75)*-2.4*(1.-smoothstep(.02,.09,pixel)),0.,1.);
+		// Three sizes that never line up, so that no grid shows from the stands.
+		float lumps = textureLod(turf,m*.36,0.).b*.40+textureLod(turf,mat2(vec2(.8,.6),vec2(-.6,.8))*m*.13,0.).b*.34+textureLod(turf,m.yx*1.3,0.).b*.26;
+		vec3 white_snow = mix(vec3(.42,.465,.54),vec3(.62,.645,.69),smoothstep(.22,.74,lumps+.55*(state.g-.5)))*mix(1.,.72,state.r);
+		ALBEDO = mix(ALBEDO,white_snow,c);
+		ROUGHNESS = mix(ROUGHNESS,.86,c);
+		SPECULAR = mix(SPECULAR,.22,c);
+		if (detailed) {
+			vec2 hump = vec2(dFdx(lumps),dFdy(lumps));
+			NORMAL = normalize(mix(NORMAL,normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz+vec3(-hump.x,hump.y,0.)*1.2),c));
+			// Crystals that catch the light, close by only.
+			float glint = fract(sin(dot(floor(m*70.),vec2(127.1,311.7)))*43758.5);
+			ALBEDO += vec3(.55,.62,.75)*step(.992,glint)*c*(1.-smoothstep(.004,.014,pixel));
+		}
+	} else if (soaked > 0.) {
+		vec2 state = ground_state(m);
+		float water = standing_water(state);
+		// Boots turn the softest places to mud.
+		float mud = clamp(state.r*1.3-.12,0.,1.)*soaked;
+		ALBEDO = mix(ALBEDO,vec3(.072,.055,.030),mud*.55*(1.-white*.6));
+		ALBEDO *= 1.-.22*water;
+		vec2 cell = floor(m*5.);
+		float when = fract(drops*1.3+fract(sin(dot(cell,vec2(41.3,289.1)))*4758.5));
+		float ring = length(fract(m*5.)-.5);
+		float wave = sin((ring-when*.5)*46.)*exp(-abs(ring-when*.5)*22.)*(1.-when);
+		vec3 up = (VIEW_MATRIX*vec4(wave*.30,1.,wave*.22,0.)).xyz;
+		NORMAL = normalize(mix(NORMAL,normalize(up),water));
+		ROUGHNESS = mix(ROUGHNESS,.07,water);
+		SPECULAR = mix(SPECULAR,.55,water);
+		float low = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+		// The sky and the lamps in it, broken by the wind.
+		float broken = .7+.6*textureLod(turf,m*.9+vec2(drops*.05,0.),0.).b;
+		EMISSION = mirror*water*(.30+1.3*low)*broken;
+	}
 	// Thin blades glow slightly when the floodlights sit behind them.
 	float grazing = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),4.);
-	ALBEDO *= 1.+grazing*.38;
+	ALBEDO *= 1.+grazing*.38*(1.-step(.001,snow)*.7);
 }

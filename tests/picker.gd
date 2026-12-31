@@ -119,7 +119,7 @@ func run():
 	var weather: int = a.options.weather
 	b = row("Conditions") if row("Conditions") else a.first
 	await click(b.position+Vector2(b.arrows.x,b.size.y*.5))
-	assert(a.options.weather==posmod(weather-1,5))
+	assert(a.options.weather==posmod(weather-1,a.options.Climate.CHOICES.size()))
 	a.selection.choose(a,"quick")
 	for i in 3: await process_frame
 	var club: int = a.selection.sides[0]

@@ -9,7 +9,9 @@ const LAST := ["stand","dave","mia","end","seat","queen","boots","scarf","fan","
 const KEEP := 48
 # What goes with a post: "match" is a photograph of the player from this match,
 # "score", "star", "table", "stat" and "next" are graphics, the rest are scenes.
+const Climate := preload("res://career/climate.gd")
 const PICS := {
+	"fan.snow":["","fans_seat"],"fan.rain":["wet","","wet"],"fan.fog":[""],"fan.wind":[""],"fan.heat":[""],"fan.cold":["fans_scarves",""],
 	"fan.goal":["match","","fans_seat self selfie","match"],"fan.goal.lost":["match",""],"fan.brace":["match","fans_joy"],"fan.hattrick":["match"],"fan.assist":["match",""],"fan.clean":["match","","fans_seat self selfie"],"fan.saves":["match","match",""],"fan.penalty":["match","fans_joy"],"fan.leaky":["","* half low"],"rival.beaten":[""],"press.clean":["match","stat"],"press.hands":["match","stat"],"press.penalty":["match"],"fan.great":["match","fans_seat self selfie"],"fan.bad":["","* half low"],
 	"fan.win":["fans_seat self selfie","fans_joy","fans_back","fans_seat","fans_sing"],"fan.draw":["","fans_worry","fans_seat"],"fan.loss":["fans_sad","","wet","fans_worry"],"fan.rout":["fans_joy","fans_flags","fans_seat self selfie"],"fan.crushed":["fans_sad","wet"],
 	"fan.derby.win":["fans_smoke","fans_flags"],"fan.derby.loss":["fans_sad","fans_worry"],"fan.cup":["fans_scarves","fans_back"],"fan.cup.out":["fans_sad"],"fan.trophy":["night half hoist","fans_smoke"],
@@ -23,6 +25,13 @@ const PICS := {
 }
 
 const POSTS := {
+	# the weather
+	"fan.snow":["Orange ball. ORANGE BALL. Best day of the season.","I can't feel my feet and I regret nothing.","Built a snowman in row twelve. It defends better than we did last year.","Shovelled the drive, then watched others play on worse.","{s} in the snow. This is why we have grandchildren to tell."],
+	"fan.rain":["My programme is soup now. {s}.","Soaked to the bone. Would do it again on Saturday.","Row A is not a seat, it's a swimming lesson.","The ball stopped in a puddle and so did my heart."],
+	"fan.fog":["I'm told it finished {s}. I'll have to believe it.","Paid for ninety minutes, saw about forty.","Somebody scored at the far end. Or it was a bird."],
+	"fan.wind":["The goal kicks came back. I swear they came back.","Lost a hat, gained a scarf. {s}.","Every corner was a lottery ticket today."],
+	"fan.heat":["Too hot to sing. Sang anyway.","Two drinks breaks and I needed three.","Respect to everybody who ran in that heat. I only sat."],
+	"fan.cold":["Tea in both hands, no hands to clap.","Minus something. Four layers. Still here.","My scarf froze. {s}."],
 	# supporters of the own club
 	"fan.goal":["{p} again. I'm running out of ways to say it.","Tell me who else in this league scores that. I'll wait. {p}!","My dad just hugged a stranger. Thank you {p}.","{p} makes it look so easy it's almost rude.","Put {p} on the wall next to the legends. Too early? Don't care.","I had {p} to score. I always have {p} to score.","That finish from {p}. I've watched it nine times.","Whatever we pay {p}, it isn't enough."],
 	"fan.clean":["Nothing. Got. Past. {p}.","Clean sheet for {p}. I'm framing the zero.","{p} has bought the goal and nobody else gets a key.","Another day, another zero. Thank you {p}.","My heart rate has halved since {p} is in goal."],
@@ -220,6 +229,9 @@ static func after(c, life: Dictionary, facts: Dictionary) -> void:
 	else: kinds.append(["fan.absent" if c.Medical.out(p) else "press.none",.3])
 	if facts.get("won_cup",false): kinds.append(["press.trophy",.9])
 	kinds.append(["club.trophy" if facts.get("won_cup",false) else "club.derby" if facts.get("derby",false) and gap > 0 else "club.wall" if there and hands and facts.get("best",false) and gap >= 0 else "club.star" if there and (facts.goals >= 2 or facts.get("best",false)) and gap >= 0 else "club.win" if gap > 0 else "club.draw" if gap == 0 else "club.loss",.6])
+	if not facts.get("cup",false) and Climate.real:
+		var sky := Climate.talk(Climate.of_match(c,{}))
+		if sky != "" and rng.randf() < (.9 if sky == "snow" else .55): kinds.insert(0,["fan."+sky,.35])
 	for item in kinds: _say(c,life,item[0],words,rng,item[1])
 	if c.week < c.rounds() and not facts.get("cup",false):
 		# The club looks ahead.

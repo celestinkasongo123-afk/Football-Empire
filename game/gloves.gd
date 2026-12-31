@@ -191,6 +191,7 @@ func _path() -> Dictionary:
 			v = v.rotated(Vector3.UP,curl*step)
 			curl *= exp(-step*.3)
 			v.y -= (9.81+dip)*step
+			v += g.elements.push(g.AIR_DRAG if g.lofted else .065,step)
 			v *= exp(-(g.AIR_DRAG if g.lofted else .065)*step)
 		p += v*step
 		if p.y < g.RADIUS:

@@ -4,7 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
 	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail","player_detail"]],
-	["MATCHDAY",["difficulty","length","scoring","replays","walkout","ends","hands","venue","weather"]],
+	["MATCHDAY",["difficulty","length","scoring","replays","walkout","ends","hands","venue","climate","weather"]],
 	["CONTROLS",["buttons","deadzone","rumble","zoom"]],
 	["CAREER",["grade","growth","injuries","scenes","matchscenes","interviews"]],
 	["SOUND",["volume","stands","voice","banter","captions"]]]
@@ -30,7 +30,8 @@ const HELP = {
 	"growth":["Player growth","How fast your player improves through matches and training in Player Career."],
 	"injuries":["Injuries","How often players get hurt in career matches. Bookings and bans always count."],
 	"venue":["Next venue","Ground used for the next match. Club default follows the home side."],
-	"weather":["Conditions","Time of day and weather for the next match."],
+	"climate":["Career weather","Real: every match has the weather that fits its town, the month and the kick-off time, with rain, wind, fog and snow that change the ball and the grass. As chosen: careers use the conditions below as well."],
+	"weather":["Conditions","Time of day and weather for Kick Off, tournaments and great matches. Rain, snow and wind change how the ball rolls and flies and how well everybody can turn."],
 	"buttons":["Buttons","Give every action the key and the controller button you like. The hints on the pitch follow."],
 	"deadzone":["Stick dead zone","How far the left stick moves before your player runs. Raise it if they move by themselves."],
 	"zoom":["Camera zoom","Higher values bring the match camera closer."],

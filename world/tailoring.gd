@@ -18,10 +18,20 @@ static func settings(profile: Dictionary,keeper: bool) -> Vector4i:
 	if varied and not profile.has("accessory"):
 		var slot := posmod(hash(who*121+107),12)
 		sleeve = 1 if slot < (6 if keeper else 1) else 2 if slot in [6,7] else 0
+	# In the cold most of them put on long sleeves, whoever is hardened does not. Whoever has
+	# chosen their sleeves keeps to it.
+	if profile.has("chill") and sleeve == 0 and posmod(hash(who*733+19),100) < warmth(profile.chill,72): sleeve = 1 if posmod(who,3) == 0 else 2
 	return Vector4i(clampi(int(profile.get("shirt_fit",fit)),0,2),
 		clampi(int(profile.get("sock_height",height)),0,2),
 		clampi(int(profile.get("tuck",tucked)),0,1),
 		clampi(int(profile.get("sleeves",sleeve)),0,2))
+
+## How many of a hundred dress for it: nobody above ten degrees, `most` when it freezes.
+static func warmth(degrees: float, most: int) -> int: return int(most*smoothstep(10.0,-1.0,degrees))
+
+## Thin gloves for the cold, or not.
+static func mittens(profile: Dictionary) -> bool:
+	return profile.has("chill") and posmod(hash(Look.identity(profile,0)*911+5),100) < warmth(profile.chill-2.0,58)
 
 static func outfit(build: int,close: bool,style: Vector4i) -> ArrayMesh:
 	var original := Contours.mesh(Look.mesh("kit"),true,build,close)

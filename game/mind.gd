@@ -209,7 +209,7 @@ func arrives(i: int, to: Vector3, high: bool, room_for: float) -> float:
 	if not high: room_for -= more*.85	# two of them reach more than one
 	var hurry := .30*smoothstep(3.0,1.0,near)+.35*maxf(0.0,-g.facing[i].dot((to-g.spot(i)).normalized()))
 	var sure := (2.1+minf(room_for,5.0)*.68 if not high else -1.15+minf(room_for,7.0)*.33-length*.008)+feet-hurry
-	return 1.0/(1.0+exp(-sure))
+	return 1.0/(1.0+exp(-sure+g.elements.trouble(length,high)))
 
 ## Every team mate, along the ground, into the run or high. The best one, with what it is worth.
 func pass_for(i: int) -> Dictionary:
@@ -328,8 +328,11 @@ func choose(i: int) -> bool:
 			last.what = "direct"
 			g.footwork.pass_on(i,striker,true)
 			return true
-	if g.hold < looks and near > 1.6 and not through_on(give): return false
-	if give.to < 0 or give.ev <= run.ev+wait: return false
+	# You have asked for it back and are on your way: no looking around, if it can get there.
+	var owed: bool = give.to >= 0 and g.craft.dashes(give.to) and g.craft.runs[i/11].has("sure") and give.sure > .55 and g.hold > .12
+	if not owed:
+		if g.hold < looks and near > 1.6 and not through_on(give): return false
+		if give.to < 0 or give.ev <= run.ev+wait: return false
 	if g.instinct.rather(i,give.sure):
 		last.what = "shot"
 		return true

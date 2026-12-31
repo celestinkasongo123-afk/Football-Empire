@@ -80,6 +80,7 @@ var instinct = preload("res://game/instinct.gd").new(self)	# when the computer s
 var mind = preload("res://game/mind.gd").new(self)	# and what it does with the ball otherwise
 var helpers = preload("res://game/support.gd").new(self)	# those around the one on the ball
 var assault = preload("res://game/attack.gd").new(self)	# who goes into the box and who stays wide
+var elements = preload("res://game/elements.gd").new(self)	# wind, rain, snow and what they do
 var habits = preload("res://game/habits.gd").new(self)	# what the others have learnt about you
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
@@ -133,7 +134,8 @@ var last_touch := -1
 var target := -1
 var flight := Vector3.ZERO
 const AIR_DRAG := 0.16
-const ROLL_DECEL := 5.5
+const ROLLING := 5.5	# on dry grass
+var ROLL_DECEL := ROLLING	# in the weather of the day, see elements.gd
 const SPRINT_TOUCH := .72
 const RUN_TOUCH := .64
 const PASS_RANGE := 64.0
@@ -200,7 +202,11 @@ var next_mark: MeshInstance3D
 var used_reserves: Array[int] = []
 var incidents: Array[Dictionary] = []
 
+## What everybody wears depends on how cold it is.
+func _chill() -> Dictionary: return {"chill":get_meta("weather").temp} if has_meta("weather") else {}
+
 func dress(player,i,profile):
+	profile = profile.merged(_chill())
 	if mode=="player" and i==STAR and lineup.size()>STAR:
 		player.setup(0, 1 if i == 0 else 10, int(profile.get("skin",0)), int(profile.get("hair",0)), int(profile.get("boots",0)),profile,i == 0)
 	else:
@@ -299,7 +305,9 @@ func foresee(dt: float) -> void:
 		if eta <= 0 or eta > .5: continue
 		var at := ball.position+flight.rotated(Vector3.UP,spin*eta*0.5)*eta
 		if rolling_pass: at.y = RADIUS
-		else: at.y = maxf(RADIUS,ball.position.y+flight.y*eta-4.905*eta*eta)
+		else:
+			at.y = maxf(RADIUS,ball.position.y+flight.y*eta-4.905*eta*eta)
+			at += elements.drift(AIR_DRAG if lofted else .065,eta)
 		var aside: float = players[i].basis.x.dot(at-spot(i))
 		if absf(at.z) > 5.2 or at.y > 3.0 or absf(aside) > 3.4: continue
 		p.grab = ball.position
@@ -828,6 +836,7 @@ func play_step(dt: float):
 	_show_next()
 	air.look(dt)
 	craft.tick(dt)
+	elements.tick(dt)
 	assault.tick(dt)
 	habits.tick(dt)
 	helpers.tick(dt)
@@ -916,6 +925,7 @@ func end_half() -> void:
 	breaks.clear()
 	if not second_half:
 		second_half = true
+		elements.interval()
 		minute = 45
 		whistle.fresh()
 		for i in 22: energy[i] = minf(1, energy[i] + 0.35)
@@ -1369,9 +1379,12 @@ func loft(i: int, displacement: Vector3, crossing: bool):
 		up_factor += up*dt
 	var spread := minf(0.9,dispersion(i,displacement.normalized(),"passing") * displacement.length()*0.009)
 	displacement += Vector3.UP.cross(displacement.normalized())*randf_range(-spread,spread)
+	# The wind takes it along. Somebody who can pass allows for most of that.
+	var carried: Vector3 = elements.drift(AIR_DRAG,duration)
+	displacement -= carried*elements.allows(i)
 	var planar := displacement.rotated(Vector3.UP,-Vector3.RIGHT.signed_angle_to(path,Vector3.UP))/path.length()
 	var lift := (RADIUS-ball.position.y-height)/up_factor
-	landing = ground()+displacement
+	landing = ground()+displacement+carried
 	gesture(i,"punt" if cradled == i else "cross" if crossing else "instep")
 	release(i,planar+Vector3.UP*lift)
 
@@ -1802,7 +1815,7 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 	if sprint: speed += .45*perk(i,"rocket")
 	if i == possession:
 		speed *= 0.94+.035*perk(i,"glue")
-	speed *= tricks.boost(i)
+	speed *= tricks.boost(i)*elements.legs
 	if limping.has(i):
 		speed *= 0.82
 	return speed
@@ -1810,10 +1823,10 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 # Fast players leave the mark sooner, good technicians turn and stop on a smaller space.
 func quickness(i: int) -> float:
 	# Goalkeepers hardly run, but their first steps are short and explosive.
-	return (1.0+(attributes[i].pace-70)*0.007)*(0.80+energy[i]*0.20)*(1.05 if i == controlled else 1.5 if i%11 == 0 else 1.0)
+	return elements.grip*(1.0+(attributes[i].pace-70)*0.007)*(0.80+energy[i]*0.20)*(1.05 if i == controlled else 1.5 if i%11 == 0 else 1.0)
 
 func nimbleness(i: int) -> float:
-	return (1.0+(attributes[i].control-70)*0.006)*(0.84+energy[i]*0.16)*(1.05 if i == controlled else 1.5 if i%11 == 0 else 1.0)
+	return elements.grip*(1.0+(attributes[i].control-70)*0.006)*(0.84+energy[i]*0.16)*(1.05 if i == controlled else 1.5 if i%11 == 0 else 1.0)
 
 ## Where the computer steers. Whoever is running knows that they cannot stop or turn at
 ## once, so they aim ahead of their own momentum and slow down before they arrive.
@@ -1877,7 +1890,7 @@ func move_player(i: int, dt: float):
 	var cautious := i == controlled and Input.is_action_pressed("shield")
 	if gloves.mine(i) and possession != i: sprint = (sprint or gloves.rushing) and shot_age < 0
 	sprint = sprint and not cautious and energy[i] > 0.08 and drive.length_squared() > 0.1
-	var cost := (.45 if striding else 1.0)-.25*perk(i,"engine")-(.09*perk(STAR,"leader") if i < 11 else 0.0)
+	var cost: float = elements.drain*(.45 if striding else 1.0)-.25*perk(i,"engine")-(.09*perk(STAR,"leader") if i < 11 else 0.0)
 	energy[i] = clampf(energy[i] + dt * ((-0.078 + 0.0006*(attributes[i].stamina-70))*cost if sprint else 0.037), 0, fresh if i == STAR else 1.0)
 	var haste := urgency(i)
 	var speed := running_speed(i,sprint,cautious)*haste*(.93 if striding else 1.0)
@@ -2215,7 +2228,7 @@ func move_ball(dt: float):
 	if possession >= 0:
 		carry_ball(dt)
 	elif rolling_pass:
-		var next := flight.move_toward(Vector3.ZERO, ROLL_DECEL*dt)
+		var next := flight.move_toward(Vector3.ZERO, elements.rolling(ball.position)*dt)
 		ball.position += (flight+next) * (0.5*dt)
 		flight = next
 		settle_ball(dt)
@@ -2224,6 +2237,7 @@ func move_ball(dt: float):
 			flight = flight.rotated(Vector3.UP,spin*dt)
 			spin *= exp(-dt*0.3)
 		flight.y -= (9.81+dip) * dt
+		if ball.position.y > RADIUS+.05: flight += elements.push(AIR_DRAG if lofted else 0.065,dt)
 		flight *= exp(-(AIR_DRAG if lofted else 0.065) * dt)
 		ball.position += flight * dt
 		if ball.position.y < RADIUS:
@@ -2232,10 +2246,10 @@ func move_ball(dt: float):
 			ball.position.y = RADIUS
 			if lofted and flight.y < -1.0:
 				# Inelastic turf contact also sheds tangential velocity.
-				flight.x *= 0.56
-				flight.z *= 0.56
-			flight.y = -flight.y * (0.38 if lofted else 0.53) if flight.y < -1.0 else 0.0
-			flight = flight.move_toward(Vector3.ZERO, dt * 3.3)
+				flight.x *= minf(.9,0.56*elements.skid)
+				flight.z *= minf(.9,0.56*elements.skid)
+			flight.y = -flight.y * (0.38 if lofted else 0.53) * elements.spring if flight.y < -1.0 else 0.0
+			flight = flight.move_toward(Vector3.ZERO, dt * 3.3 * elements.roll)
 	sets.hits_wall(origin)
 	if possession < 0 and ricochet.meets(origin): pass
 	rebound(origin)
@@ -2310,7 +2324,7 @@ func move_ball(dt: float):
 					save_gesture(i,"dive" if absf(lateral)>0.45 else "claim" if ball.position.y > 1.75 else "catch",lateral)
 					audio.cue("save")
 					say("SAVE!")
-					strong = flight.length() > 15 or ground().distance_to(spot(i)) > 0.5
+					strong = flight.length() > 15-5.0*elements.slick or ground().distance_to(spot(i)) > 0.5
 					parried = 0.0
 					moment.emit("save" if strong else "gather",i)
 					if flight.length() > 18 and ground().distance_to(spot(i)) > 0.66:
@@ -2508,7 +2522,7 @@ func replace(slot:int, reserve:int, incoming:Dictionary) -> bool:
 		return false
 	used_reserves.append(reserve)
 	come_on(slot,incoming,reserve)
-	players[slot].setup(0,incoming.number,-1,-1,-1,lineup[slot].merged({"kit":kits[0]},true),slot==0)
+	players[slot].setup(0,incoming.number,-1,-1,-1,lineup[slot].merged({"kit":kits[0]},true).merged(_chill()),slot==0)
 	return true
 
 ## Somebody else has this place from now on. Both keep the figures of their own minutes.

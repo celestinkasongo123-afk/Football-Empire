@@ -52,7 +52,7 @@ func arrive() -> void:
 		g.add_child(p)
 		var who := 700000+rng.randi()%90000
 		p.setup(0,2,-1,-1,-1,{"id":who,"age":rng.randi_range(32,46),"height_cm":rng.randi_range(174,190),"weight_kg":rng.randi_range(70,82),"pace":68,"beard":0,"boot":0,
-			"kit":{"shirt":Color(pick[0]),"trim":Color(pick[1]),"shorts":Color(pick[2]),"socks":Color(pick[2]),"pattern":"sleeves","arms":Color(pick[1]),"collar":Color(pick[1]),"plain":true,"names":false}},false)
+			"kit":{"shirt":Color(pick[0]),"trim":Color(pick[1]),"shorts":Color(pick[2]),"socks":Color(pick[2]),"pattern":"sleeves","arms":Color(pick[1]),"collar":Color(pick[1]),"plain":true,"names":false}}.merged(g._chill() if g.has_method("_chill") else {}),false)
 		p.name = ["Referee","AssistantFar","AssistantNear"][k]
 		p.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 		p.visible = false

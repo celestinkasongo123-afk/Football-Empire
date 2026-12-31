@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.55.0
+
+- [x] Weather for every match and training day from the town, the month and the time, shown in the menus, felt on the pitch and seen in the ground. Covered by tests/weather.gd.
+
 ## Delivered in 0.54.0
 
 - [x] Attacks with two speeds, a box that is filled by plan, players who look up, and opponents who learn your side. Covered by tests/attack.gd.

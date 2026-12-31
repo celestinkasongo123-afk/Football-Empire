@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.55.0
+
+Weather that belongs to a place and a day, and that matters.
+
+In careers
+
+- Every match has the weather of its town, its month and its kick-off time, from ten years of measurements for 246 towns and 122 countries. January in Oslo is white, July in Doha is hot, Manchester is wet. The same day always gives the same weather, so the forecast in the menus is what you get.
+- The hub, the week, the agenda and the match preview show it with temperature and kick-off time. The preview says in one line what it means for the match. The training ground has the weather of the day as well.
+- Supporters write about it, and the paper gives a forecast.
+
+On the pitch
+
+- Wet grass is quicker, snow slows the ball and the legs, puddles stop it, frozen ground makes it jump. High balls drift with the wind, for shots, passes, crosses, free kicks and goalkeepers alike.
+- Turning at full speed can end on the ground when it is slippery. Slides go further, goalkeepers hold fewer wet balls, and heat makes legs heavy sooner.
+- Computer players know: no long passes through deep snow, fewer high balls in a gale, and good passers allow for more of the wind.
+- A one-two you ask for comes back at once now. Since 0.54.0 the team mate often looked around for two seconds first.
+
+To see and to hear
+
+- A white pitch with swept lines, footprints and the track of the ball, snow banks along the sides, white roofs, flakes that the wind takes along, and an orange ball. At half-time fresh snow covers the tracks.
+- Puddles that mirror the sky, mud where many boots have been, splashes, rain that slants with the wind, fog you have to look through, flags that stand in a gale.
+- Faint breath in the cold, long sleeves and gloves for many players and the officials, coats and ponchos in the stands. Whoever has chosen their sleeves keeps them.
+- Rain and wind in the sound of the ground, and new lines for both commentators.
+
+Settings
+
+- Conditions has ten choices now, with heavy rain, snow, snowstorm, fog and strong wind. Career weather switches between the real one and what is chosen there.
+
 ## 0.54.0
 
 How attacks are built, and how the others stand against them.

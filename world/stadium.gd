@@ -15,8 +15,9 @@ var colors: Array[Color] = []
 var rng := RandomNumberGenerator.new()
 
 const VENUES = ["Club default","Empire Park","Union Road","Riverside Ground","World Arena","Estadio del Sol","Training Centre","Academy Field"]
-const WEATHER = ["Sunny","Overcast","Rain","Evening","Night"]
-# One column per entry in WEATHER.
+const Climate = preload("res://career/climate.gd")
+const WEATHER = Climate.CHOICES
+# One column for each of the first five entries, which are looks: sun, clouds, rain, evening, night.
 const LOOK := {
 	"pitch":[-50.,-60.,-62.,-21.,-66.],
 	"yaw":[-36.,-28.,-30.,-52.,-24.],
@@ -53,7 +54,8 @@ var colours := [BLUE,RED]
 var fill := .91
 var capacity := 0
 var attendance := 0
-var weather := 0
+var weather := 0	# the look, a column of LOOK
+var sky := {}	# everything about the weather, see career/climate.gd
 var quality := 2
 var crowd_level := 2
 var elapsed := 0.0
@@ -72,7 +74,7 @@ var stand_material := ShaderMaterial.new()
 var board_material := ShaderMaterial.new()
 var steel := StandardMaterial3D.new()
 var skyline: MultiMeshInstance3D
-var rain: MultiMeshInstance3D
+var air = preload("res://world/weather.gd").new()	# what falls and what lies
 var glints: MultiMeshInstance3D
 var flags: MultiMeshInstance3D
 var contacts: MultiMesh
@@ -93,7 +95,9 @@ func _ready() -> void:
 		var options = game.get_parent().get("options")
 		if options:
 			venue = options.venue
-			weather = options.weather
+			sky = Climate.choice(options.weather)
+		sky = game.get_meta("weather",sky)
+		weather = sky.get("look",0)
 		if game.has_signal("session_complete"):
 			venue = 6
 		elif venue == 0:
@@ -109,6 +113,8 @@ func _ready() -> void:
 	_light()
 	if venue >= 6: pitch.ground = Training.GRASS
 	add_child(pitch)
+	air.stadium = self
+	add_child(air)
 	_corner_flags()
 	_flush("Field")
 	for n in 3:
@@ -531,35 +537,6 @@ func _skyline() -> void:
 				_box(roof-out*6.1-Vector3.UP*(floor_index*2.8+1.8),Vector3(width*.9,1.15,.2),haze,theta)
 	_flush("Skyline")
 
-func _rain() -> void:
-	var drops := MultiMesh.new()
-	drops.transform_format = MultiMesh.TRANSFORM_3D
-	var streak := QuadMesh.new()
-	streak.size = Vector2(.026,.38)
-	drops.mesh = streak
-	drops.instance_count = 9000
-	for i in drops.instance_count:
-		drops.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(rng.randf_range(-59,59),rng.randf_range(0,28),rng.randf_range(-38,38))))
-	var mist := ShaderMaterial.new()
-	mist.shader = Shader.new()
-	mist.shader.code = """
-shader_type spatial;
-render_mode unshaded, cull_disabled;
-void vertex() {
-	float height = mod(MODEL_MATRIX[3].y-TIME*16.,28.);
-	VERTEX.y += height-MODEL_MATRIX[3].y;
-	VERTEX.x -= height*.12+UV.y*.045;
-}
-void fragment() {
-	ALBEDO = vec3(.7,.83,.94);
-	ALPHA = .33*(1.-UV.y);
-}
-"""
-	rain = MultiMeshInstance3D.new()
-	rain.multimesh = drops
-	rain.material_override = mist
-	rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(rain)
 const ContactShadows := preload("res://world/contact_shadows.gd")
 const BASE_CONTACTS := 23*4
 
@@ -614,14 +591,16 @@ func _ground_contacts(lens: Camera3D) -> void:
 
 func apply_quality(level: int) -> void:
 	level = clampi(level,0,2)
-	apply_visuals(level,level,level,level,level,weather)
+	apply_visuals(level,level,level,level,level,sky if not sky.is_empty() else weather)
 
 func _pick(key: String): return LOOK[key][weather]
 
-func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int, conditions: int) -> void:
+## `conditions` is one of WEATHER by number or a whole sky.
+func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int, conditions) -> void:
 	quality = level
-	weather = conditions
-	if match_node and "raining" in match_node: match_node.raining = weather == 2
+	sky = conditions if conditions is Dictionary else Climate.choice(conditions)
+	weather = sky.look
+	if match_node and "elements" in match_node and match_node.elements.sky != sky: match_node.elements.set_sky(sky)
 	crowd_level = density
 	if not skyline: return
 	sun.shadow_enabled = shadow > 0
@@ -658,12 +637,10 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	glint_material.set_shader_parameter("power",[0.,.18,.55,.62,1.][weather])
 	if glints: glints.visible = weather>0 and detail>0
 	if flags: flags.visible = detail>0 and density>0
-	pitch.apply(turf,venue==5 or (venue==4 and profile.is_empty()),1. if weather==2 else 0.)
+	pitch.apply(turf,venue==5 or (venue==4 and profile.is_empty()),smoothstep(.0,.75,float(sky.wet)))
+	air.show_sky(sky,level)
+	_overcast()
 	if contact_node: contact_node.visible = shadow>0
-	if weather == 2 and rain == null: _rain()
-	if rain:
-		rain.visible = weather == 2
-		rain.multimesh.visible_instance_count = [1600,4500,9000][level]
 	skyline.visible = detail > 0
 	skyline.multimesh.visible_instance_count = skyline.multimesh.instance_count if detail==2 else skyline.multimesh.instance_count/2
 	var city := skyline.multimesh.mesh.material as StandardMaterial3D
@@ -673,6 +650,33 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	if density == 0:
 		cheers = Vector2.ZERO
 		crowd.react(0,0)
+
+## What rain, fog and snow do to the light of the hour.
+func _overcast() -> void:
+	var dark := weather == 4
+	var veil: float = maxf(maxf(sky.fog,smoothstep(.45,1.0,float(sky.snow))*.62),smoothstep(.6,1.0,float(sky.rain))*.42)
+	if veil > 0.0:
+		var mist := Color("3b475a") if dark else Color("c3ccd4")
+		environment.fog_density = maxf(environment.fog_density,.0008+.0108*veil*veil+.0020*veil)
+		environment.fog_light_color = environment.fog_light_color.lerp(mist,minf(1.0,veil*1.4))
+		environment.background_color = environment.background_color.lerp(mist,veil)
+		gradient.set_shader_parameter("horizon",Color(_pick("horizon")).lerp(mist,veil))
+		gradient.set_shader_parameter("photo_gain",_pick("sky_gain")*(1.0-(.45 if dark else .25)*veil))
+		gradient.set_shader_parameter("photo_tint",Color(_pick("sky_tint")).lerp(mist,veil*.8))
+		sun.light_energy *= 1.0-.34*veil
+		sun.shadow_opacity *= 1.0-.55*veil
+	if dark and sky.rain+sky.snow > 0.0: gradient.set_shader_parameter("photo_gain",_pick("sky_gain")*.45)
+	if sky.cover > 0.0:
+		# A white ground throws the light back up.
+		bounce.light_energy += .26*sky.cover
+		environment.ambient_light_energy += .10*sky.cover
+		environment.ambient_light_color = environment.ambient_light_color.lerp(Color("dbe6f6"),.45*sky.cover)
+	flag_material.set_shader_parameter("wind",sky.wind)
+	if match_node and "audio" in match_node and match_node.audio and match_node.audio.has_method("weather"): match_node.audio.weather(sky)
+	for stand in [crowd.home,crowd.away]:
+		stand.set_shader_parameter("coats",.72*smoothstep(13.0,1.0,float(sky.temp)))
+		stand.set_shader_parameter("ponchos",.34*smoothstep(.2,.7,float(sky.rain)))
+	if match_node and "ball" in match_node and match_node.ball and match_node.ball.has_method("dress"): match_node.ball.dress(sky.cover > .25)
 
 func set_atmosphere(value: float) -> void:
 	if match_node:
@@ -776,6 +780,7 @@ func _process(dt: float) -> void:
 		flag_material.set_shader_parameter("clock",elapsed)
 	var lens := get_viewport().get_camera_3d()
 	if lens: pitch.follow(lens.global_position,dt)
+	air.advance(dt,lens)
 	_ground_contacts(lens)
 	var since := strings[2].position.x
 	if since < 6.0 or swinging:

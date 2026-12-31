@@ -116,6 +116,15 @@ func _also(a, c) -> void:
 		Style.text(s,"All dates  %d"%(rows.size()+games+1),Rect2(16,0,140,44),23,ink if active else LIME)
 		Style.chevron(s,Vector2(168,22),7,ink if active else LIME))
 
+## The weather of a day: at the ground where a match is played, else at home.
+static func _air(a, c, before: int, game: Dictionary) -> Dictionary:
+	if a.options.climate == 1: return {}
+	var Climate = a.options.Climate
+	if before > 0 and not game.is_empty(): return {} if game.done or game.fixture.is_empty() else Climate.of_match(c,game.fixture)
+	if before > 0: return Climate.at_home(c,before)
+	var end: Dictionary = Agenda.last(c)
+	return {} if end.is_empty() or end.out and end.fixture.is_empty() and end.kind == "academy" else Climate.of_match(c,end.fixture)
+
 static func _weight(row: Dictionary) -> int: return {"alarm":3,"gold":2,"quiet":0}.get(row.tone,1)*10+int(row.icon in ["star","globe"])
 
 func _focus(a, name: String) -> void:
@@ -177,6 +186,7 @@ func _card(a, c, before: int, area: Rect2) -> void:
 	var today := Week.ahead(c).slice(0,1) == [before]
 	var game: Dictionary = Agenda.on(c,before) if before > 0 else {}
 	var end: Dictionary = Agenda.last(c) if before == 0 else {}
+	var air: Dictionary = _air(a,c,before,game)
 	var job := func(s,ink,active):
 		var quiet: Color = ink if active else SOFT
 		var w: float = s.size.x
@@ -184,6 +194,10 @@ func _card(a, c, before: int, area: Rect2) -> void:
 		Style.text(s,Week.weekday(c,before).left(3).to_upper(),Rect2(16,8,90,40),32,ink if active else LIME if today else WHITE,true)
 		Style.text(s,Week.label(c,before),Rect2(w-116,10,100,36),23,quiet,false,Style.RIGHT)
 		s.draw_rect(Rect2(16,52,w-32,1.5),Color(ink,.25))
+		if not air.is_empty():
+			var mid: float = w*.5-(6 if w > 260 else 2)
+			Style.icon(s,air.icon,Vector2(mid-16,28),26,ink if active else Style.sky_tone(air.icon))
+			Style.text(s,"%d°"%air.temp,Rect2(mid,10,56,36),22,quiet)
 		if before == 0:
 			if end.is_empty():
 				Style.icon(s,"clock",Vector2(w*.5,130),70,quiet)
@@ -194,7 +208,7 @@ func _card(a, c, before: int, area: Rect2) -> void:
 			Style.text(s,"MATCH DAY",Rect2(10,178,w-20,38),32,ink if active else GOLD,true,Style.CENTRE)
 			Style.text(s,("Academy   •   " if end.kind == "academy" else "")+("At home" if end.home else "Away"),Rect2(10,212,w-20,26),20,quiet,false,Style.CENTRE)
 			var ready: bool = Agenda.next(c).is_empty() and not end.out
-			Style.text(s,"Without you" if end.out else "Play" if ready else "After the other matches",Rect2(10,244,w-20,28),21,ink if active else LIME if ready else SOFT,ready,Style.CENTRE)
+			Style.text(s,("Without you" if end.out else "Play" if ready else "After the other matches")+("   •   "+a.options.Climate.clock(air.hour) if air.has("hour") and w > 200 else ""),Rect2(10,244,w-20,28),21,ink if active else LIME if ready else SOFT,ready,Style.CENTRE)
 			return
 		if not game.is_empty():
 			a.agenda_ui.card(a,c,game,s,ink,active)

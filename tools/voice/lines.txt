@@ -1265,3 +1265,29 @@
 [tv.close]
 0 We'll show it again. And again. Good night.
 0 That is all from us. Sleep well, if you can.
+[welcome.snow]
+0 Well, would you look at that. Snow, everywhere. We're at {g}.
+0 Somebody find me a shovel. We're at {g}.
+[welcome.fog]
+0 We're at {g}. I'm told there's a second goal out there somewhere.
+[welcome.storm]
+0 Hold on to your umbrella. We're at {g}.
+[snow.co]
+0 The ball just stops in this. You've got to give it a proper whack.
+0 They've got the orange ball out. I do love that.
+0 I used to enjoy playing in the snow. For about ten minutes.
+[fog.co]
+0 I can't see the far side. Can you? I'm just guessing over here.
+[wind.co]
+0 Watch the high ball in this wind. It's moving all over the place.
+[heat.co]
+0 It's roasting down there. They'll feel that in the last twenty.
+[cold.co]
+0 Gloves, long sleeves, the lot. I don't blame them.
+[storm.co]
+0 There's water lying on that pitch. The ball's just sticking.
+[skate]
+1 Oh, lost the footing there!
+1 Whoops! Down they go. That's slippery.
+[skate.co]
+0 It's like an ice rink out there.

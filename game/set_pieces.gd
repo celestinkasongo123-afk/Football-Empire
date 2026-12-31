@@ -611,6 +611,7 @@ func _shoot(i: int, from: Vector3) -> void:
 	spread *= .76 if i == g.controlled else 1.4
 	spread *= 1.0-.30*g.perk(i,"dead")
 	var target := reticle+Vector3(0,rng.randfn(0,spread*.62)+over*.7,rng.randfn(0,spread))
+	if i != g.controlled: target -= g.elements.drift(.065,far/25.0)*g.elements.allows(i)
 	target.y = maxf(.12,target.y)
 	var chance := .76 if struck == "penalty" else clampf(.115-(far-18)*.006,.02,.13)
 	g.penalty_kick = struck == "penalty"
@@ -635,6 +636,7 @@ func _deliver(i: int, from: Vector3) -> void:
 	var spread: float = lerpf(1.9,.55,clampf((skill-52)/42.0,0,1))*(far/32.0)*(.8 if i == g.controlled else 1.0)*(1.0-.30*g.perk(i,"dead"))
 	goal += Vector3(rng.randfn(0,spread),0,rng.randfn(0,spread))
 	var time := _airtime(far)
+	if i != g.controlled: goal -= g.elements.drift(g.AIR_DRAG,time)*g.elements.allows(i)
 	var curl := bend*CURL*.8
 	var v := float_to(from,goal+Vector3.UP*1.95,time,curl)
 	# Whoever attacks that zone goes for it.
@@ -675,7 +677,7 @@ func trace(from: Vector3, v: Vector3, curl: float, dip: float, seconds: float, d
 	var out := PackedVector3Array([from])
 	var p := from
 	for n in int(seconds/STEP):
-		v = step(v,curl,dip,drag)
+		v = step(v+g.elements.push(drag,STEP),curl,dip,drag)	# you see what the wind makes of it
 		curl *= exp(-STEP*.3)
 		p += v*STEP
 		if p.y < g.RADIUS: break

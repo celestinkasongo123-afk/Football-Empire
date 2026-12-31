@@ -328,7 +328,7 @@ func _story() -> void:
 	if star >= 0 and minute > 35 and g.stats[star].minutes >= 40:
 		if g.stats[star].rating >= 8.0 and star > 0: topics += ["star.good","star.good"]
 		elif g.stats[star].rating < 5.8: topics.append("star.bad")
-	if story.get("sky","") != "": topics.append(story.sky)
+	if story.get("sky","") != "": topics.append({"storm":"rain"}.get(story.sky,story.sky))
 	if story.get("derby","") != "": topics.append("derby")
 	if story.get("night","") != "": topics.append(story.night)
 	if minute > 25 and g.home+g.away == 0: topics += ["goalless","goalless"]
@@ -424,6 +424,9 @@ func moment(kind: String, i: int) -> void:
 		"flick":
 			box.speak("skill.over",who,3,.50,1.1)
 			if _chance(.45): _remark(["skill.co","chat:skill"],{},1.6,3,"lull")
+		"skate":
+			if box.seldom("skate",40.0) and _chance(.7): box.speak("skate",{},1,.3,.9,"ball")
+			elif box.once("skate.co") and _chance(.5): box.speak("skate.co",{},1,.5,1.2,"lull")
 		"slip":
 			if heat >= 1 and _chance(.35): box.speak("skill.lost",who,1,.5,.9)
 		"foul","yellow","red": _foul(kind,who)

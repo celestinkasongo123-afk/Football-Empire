@@ -18,6 +18,10 @@ void vertex() {
 	fade *= step(abs(base.x),64.)*step(abs(base.y),43.);
 	float angle = INSTANCE_CUSTOM.x*6.283;
 	float tall = (.46+.58*INSTANCE_CUSTOM.y)*fade*(1.-.8*worn(base));
+	if (snow+soaked > 0.) {
+		vec2 state = ground_state(base);
+		tall *= 1.-.86*max(snow > 0. ? lying(base,markings(base),state) : 0.,snow > 0. ? 0. : standing_water(state));
+	}
 	mat2 turn = mat2(vec2(cos(angle),sin(angle)),vec2(-sin(angle),cos(angle)));
 	vec2 spread = turn*point.xz;
 	float sway = point.y*point.y*24.*(INSTANCE_CUSTOM.z-.35+.12*sin(clock*1.7+base.x*.8+base.y));

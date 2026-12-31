@@ -260,11 +260,11 @@ func cast(a, game, kind: String) -> void:
 
 ## Training is in daylight, whatever is set for matches: mostly sun or clouds, rain now
 ## and then, and a low sun on some afternoons.
-func sky(a) -> int:
-	if session.is_empty(): return 0
-	var turn := hash([a.career.season,a.career.week,session.before])%8
-	if turn == 0: return 2
-	return 1 if turn < 3 else 3 if turn == 3 and session.when == "afternoon" else 0
+func sky(a) -> Dictionary:
+	var Climate = a.options.Climate
+	if session.is_empty(): return Climate.choice(0)
+	if a.options.climate == 1: return Climate.choice(a.options.weather)
+	return Climate.training(a.career,session.before,10.5 if session.when == "morning" else 14.5)
 
 ## The player up close on the right half, with the equipment behind.
 func _portrait(g) -> void:

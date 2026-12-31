@@ -8,16 +8,17 @@ const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
 	"aa":4,"shadows":4,"crowd":4,"grass":4,"detail":4,"player_detail":4,
-	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"replays":3,"injuries":3,"growth":3,"scoring":3,"difficulty":5,"deadzone":4,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3,"grade":2
+	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"climate":2,"replays":3,"injuries":3,"growth":3,"scoring":3,"difficulty":5,"deadzone":4,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3,"grade":2
 }
 const LENGTHS = [3,6,9,12]
 const Controls = preload("res://game/controls.gd")
+const Climate = preload("res://career/climate.gd")
 const DEAD = [.1,.2,.3,.4]
 const DIFFICULTY = ["Beginner","Amateur","Professional","World class","Legend"]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","grade","stands","voice","banter","rumble"]
+	"resolution","render_scale","aa","shadows","crowd","grass","detail","player_detail","venue","climate","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","grade","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -40,6 +41,7 @@ var grass = 0
 var detail = 0
 var player_detail = 0
 var venue = 0
+var climate = 0	# 0: careers have the real weather of the place and the month, 1: always what is chosen
 var weather = 4 # Night: the floodlit bowl is the game at its best.
 var walkout = 0
 var interviews = 0
@@ -120,6 +122,7 @@ func apply(a):
 	a.get_viewport().scaling_3d_scale = SCALES[render_scale]/100.0
 	if DisplayServer.get_name()!="headless":
 		display(a.get_window())
+	Climate.real = climate == 0
 	AudioServer.set_bus_mute(0,volume==0)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(volume/100.0,0.001)))
 	const Sound = preload("res://game/audio.gd")
@@ -130,9 +133,19 @@ func apply(a):
 		a.game.rig.zoom = zoom
 		for part in a.game.get_children():
 			if part.has_method("apply_visuals"):
-				part.apply_visuals(quality,level(shadows),level(crowd),level(grass),level(detail),a.drills_ui.sky(a) if a.drill else weather)
+				part.apply_visuals(quality,level(shadows),level(crowd),level(grass),level(detail),_sky(a))
 			elif part.has_method("apply_quality"):
 				part.apply_quality(quality)
+
+## The weather of the match that is on. A choice in the settings changes it at once.
+func _sky(a) -> Dictionary:
+	if a.drill: return a.drills_ui.sky(a)
+	var now: Dictionary = a.game.get_meta("weather",{})
+	# In a career the real weather stays, whatever is chosen for other matches.
+	if now.is_empty() or now.get("chosen",weather) != weather or climate == 1 and not now.has("chosen"):
+		now = Climate.choice(weather).merged({"chosen":weather})
+		a.game.set_meta("weather",now)
+	return now
 
 func keep():
 	var config = ConfigFile.new()
@@ -174,7 +187,7 @@ func values() -> Dictionary:
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
 		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"scenes":["All","Great moments","Off"][scenes],"matchscenes":["Now and then","Every match","Big matches","Off"][matchscenes],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"grade":["On","Off"][grade],"quality":LEVELS[quality],
 		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"crowd":levels[crowd],
-		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],
+		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],"climate":["Real","As chosen"][climate],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
 		"replays":["All chances","Goals only","Off"][replays],"injuries":["Normal","Rare","Off"][injuries],
 		"growth":["Normal","Fast","Slow"][growth],"scoring":["Normal","More","Fewer"][scoring],"difficulty":DIFFICULTY[difficulty],"deadzone":"%d%%"%roundi(DEAD[deadzone]*100),

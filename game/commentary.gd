@@ -644,7 +644,7 @@ func intro() -> void:
 	if not once("intro"): return
 	var host: int = story.get("host",0)
 	var place := "welcome" if index.grounds.has(str(story.get("ground",""))) else "welcome.plain"
-	if place == "welcome" and _chance(.6): place = {"night":"welcome.night","rain":"welcome.rain"}.get(story.get("sky",""),"welcome")
+	if place == "welcome" and _chance(.6): place = {"night":"welcome.night","rain":"welcome.rain","snow":"welcome.snow","fog":"welcome.fog","storm":"welcome.storm"}.get(story.get("sky",""),"welcome")
 	speak(place,{},2,.8,9)
 	speak("chat:intro",{},2,1.0,14)
 	speak("teams",{"side":host},2,1.2,24)

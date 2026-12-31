@@ -8,6 +8,21 @@ uniform sampler2D earth : filter_linear_mipmap, repeat_enable;
 uniform bool detailed = true;
 uniform bool rings = false;
 uniform float wetness = 0.;
+// The weather on the grass. Red: trodden. Green: where water stands or snow lies deep.
+uniform sampler2D field : filter_linear, repeat_disable;
+uniform float snow = 0.;
+uniform float soaked = 0.;
+
+vec2 ground_state(vec2 m) { return textureLod(field,(m+vec2(70.,48.))/vec2(140.,96.),0.).rg; }
+
+// How much of the grass is under snow. The lines are swept, boots leave dark prints.
+float lying(vec2 m, float d, vec2 state) {
+	float c = smoothstep(0.,.34,snow*1.18-(1.-state.g)*.80);
+	c *= 1.-.80*state.r;
+	return c*mix(.05,1.,smoothstep(.30,.62,d+.10*(state.g-.5)));
+}
+
+float standing_water(vec2 state) { return smoothstep(.645,.76,state.g)*soaked; }
 
 float outline(vec2 p, vec2 half_size) {
 	vec2 q = abs(p)-half_size;

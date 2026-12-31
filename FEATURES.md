@@ -1,4 +1,10 @@
-# Football Empire 0.54.0
+# Football Empire 0.55.0
+
+- Weather in careers from the town, the month and the kick-off time of every match: sun, clouds, rain, heavy rain, fog, wind, heat, frost and snow. It is shown on the hub, in the week, in the agenda and before the match with a line on what it means. It is the same in the menus as on the pitch.
+- Effects on the match: how far and how fast the ball rolls, how high it jumps, puddles that stop it, wind that carries high balls, top speed, turning, slipping, tiredness, how far slides go and how safely goalkeepers hold the ball. Computer players take them into account.
+- A white pitch with swept lines, tracks of boots and ball, snow banks, white roofs and an orange ball. Puddles, mud, splashes, slanting rain, fog, flags in the wind, faint breath, winter clothes on the pitch and in the stands, and the sound of rain and wind.
+- Ten conditions to choose from for Kick Off, tournaments and great matches, and a switch for careers.
+- Training has the weather of the day too, never so bad that it spoils an exercise.
 
 - Two kinds of attack: a break right after winning the ball or with nearly as many players as the others have left, and patience when they are all in place. With patience nobody plays or runs into the last third before enough team mates are up, unless there is a real chance. Nobody waits longer than about seven seconds. Sides in front near the end break only when hardly anybody is left.
 - The box is filled by plan: near post, far post and the penalty spot when the ball is out wide, one on each side of the ball in the middle. More go when the ball is deep, when a side likes to attack or is behind, fewer for Park the Bus. Somebody stays out on each wing.

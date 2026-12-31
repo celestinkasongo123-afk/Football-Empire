@@ -298,7 +298,7 @@ func run():
 	for i in box.log.size():
 		# Bare names and score lines may come back, sentences not that soon.
 		if box.log[i].split(" ").size()>5 and not box.log[i].contains("GOAL"): assert(box.log.slice(maxi(0,i-20),i).count(box.log[i])==0,box.log[i])
-	assert(box.log.any(func(t): return "that is that" in t or "all over" in t or "Full time" in t))
+	assert(box.log.any(func(t): return "that is that" in t or "all over" in t or "Full time" in t or "no time to restart" in t))	# the last one after a goal with the last kick
 	assert(FileAccess.file_exists(Box.MEMORY),"Stories told are remembered for the next match")
 	assert(box.log.any(func(t): return "player of the match" in t.to_lower()))
 	assert(g.stats.filter(func(r): return r.get("motm",false)).size()==1)

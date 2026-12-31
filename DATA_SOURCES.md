@@ -405,6 +405,14 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.55.0 weather
+
+- `data/climate.json` was made by `tools/import_climate.py` from daily values of 2014 to 2023: temperature, precipitation, wind, dew point, clouds and snow depth. Source: the NASA Langley Research Center (LaRC) POWER Project funded through the NASA Earth Science/Applied Science Program, [power.larc.nasa.gov](https://power.larc.nasa.gov/). Its data are free to use.
+- The file holds ten numbers for each place and month, how often and how much, no daily value. Places are the towns of all clubs and the main ground of each country, with coordinates rounded to a tenth of a degree. The grid of the source is about 50 km wide, so mountain and coast towns are approximate. Temperatures of high places were corrected by 6.5 degrees for 1,000 metres.
+- What a match gets is drawn from these numbers. It is simulation, not a record of a date.
+- How snow, rain and wind change the ball and the players are estimates for this game, not measurements.
+- Rain, snow, splashes, breath, puddles and both sounds are made by the game itself. The new lines of the commentators were recorded like the others, see 0.34.0.
+
 ## 0.54.0 attacks
 
 Data source: StatsBomb, the same matches and the same terms as for 0.53.0. Only sums were looked at, nothing of it is in the game.

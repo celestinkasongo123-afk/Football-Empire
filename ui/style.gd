@@ -311,6 +311,10 @@ static func glyph_width(key: String, size := 34.0) -> float:
 
 # ---- icons ----
 
+## The colour of a weather icon on a dark ground.
+static func sky_tone(id: String) -> Color:
+	return {"sun":GOLD,"moon":Color("c9d6ff"),"rain":Color("7fc4ff"),"storm":Color("7fc4ff"),"snow":Color("dff1ff"),"wind":Color("a9e3d2")}.get(id,Color("c3cede"))
+
 ## Line icons on a 48 unit grid, drawn around `at`.
 static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := WHITE) -> void:
 	var k := size/48.0
@@ -327,7 +331,48 @@ static func icon(c: CanvasItem, id: String, at: Vector2, size := 48.0, tone := W
 		c.draw_arc(pt.call(x,y),r*k,from,to,40,tone,w,true)
 	var dot := func(x: float, y: float, r: float) -> void:
 		c.draw_circle(pt.call(x,y),r*k,tone,true,-1,true)
+	var cloud := func(y: float) -> void:
+		ring.call(16,y,8,PI*.5,PI*1.55)
+		ring.call(25,y-6,9.5,PI*1.08,PI*1.92)
+		ring.call(35,y+.5,7.5,PI*1.5,PI*2.5)
+		line.call([16,y+8,35,y+8])
 	match id:
+		"sun":
+			ring.call(24,24,9)
+			for n in 8:
+				var ray := Vector2.from_angle(n*PI/4)
+				line.call([24+ray.x*14,24+ray.y*14,24+ray.x*20,24+ray.y*20])
+		"moon":
+			ring.call(24,24,16,deg_to_rad(-8),deg_to_rad(278))
+			ring.call(33.5,16.5,12.6,deg_to_rad(66),deg_to_rad(206))
+		"cloud": cloud.call(26)
+		"rain":
+			cloud.call(18)
+			for x in [15,25,35]: line.call([x,33,x-4,42])
+		"storm":
+			cloud.call(18)
+			line.call([27,29,20,37,27,37,21,45])
+			line.call([13,33,10,40])
+			line.call([38,33,35,40])
+		"snow":
+			for n in 3:
+				var arm := Vector2.from_angle(PI*.5+n*PI/3)*18
+				line.call([24-arm.x,24-arm.y,24+arm.x,24+arm.y])
+				for side in [-1,1]:
+					var end: Vector2 = Vector2(24,24)+arm*side
+					for turn in [-1,1]:
+						var twig: Vector2 = (-arm*side).normalized().rotated(turn*.72)*7
+						var root: Vector2 = end-arm*side*.28
+						line.call([root.x,root.y,root.x-twig.x,root.y-twig.y])
+		"fog":
+			for row in [[10,38,12],[6,34,21],[14,42,30],[9,36,39]]: line.call([row[0],row[2],row[1],row[2]])
+		"wind":
+			line.call([6,19,28,19])
+			ring.call(28,13.5,5.5,-PI*.9,PI*.5)
+			line.call([6,27,36,27])
+			ring.call(36,21,6,-PI*.75,PI*.5)
+			line.call([10,35,24,35])
+			ring.call(24,39.5,4.5,-PI*.5,PI*.8)
 		"ball":
 			ring.call(24,24,18)
 			line.call([24,16,31.5,21.5,28.6,30.4,19.4,30.4,16.5,21.5,24,16])

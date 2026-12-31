@@ -1,4 +1,6 @@
-# Football Empire 0.54.0
+# Football Empire 0.55.0
+
+**New in 0.55.0: Weather and snow** — Every match of a career has the weather of its town, its month and its kick-off time, from ten years of measurements. The hub, the week and the match preview tell you what to expect. Snow lies on the pitch with swept lines, footprints and an orange ball, and it slows the ball and the legs. Rain makes the grass quick until puddles stop the ball, wind carries high balls away, and in the heat you tire sooner. Many players wear gloves and long sleeves in the cold. Under **Settings → Matchday → Conditions** you can choose among ten kinds of weather for Kick Off, tournaments and great matches, and **Career weather** switches the real weather off.
 
 **New in 0.54.0: Attacks with a head** — A side that wins the ball either breaks at once, when the others are out of place, or takes its time until its own forwards and midfielders are up. Then two or three go into the box to places of their own, near post, far post and the spot, and somebody stays out on each wing. Players look up before they pass, hit a firm pass when a slow one would be cut out, and turn back when there is no way through. Beaten midfielders run to the edge of their own box instead of after the ball. And the opponents learn: attack on the same side again and again, and a second man waits for you there.
 

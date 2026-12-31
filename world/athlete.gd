@@ -423,6 +423,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 			material.set_shader_parameter("field_bounce",.115)
 	limbs.set_shader_parameter("hands_only",strip.has("suit"))
 	limbs.set_shader_parameter("definition",build.z)
+	if not keeper and worn_build >= 0 and Tailoring.mittens(profile): limbs.set_shader_parameter("mittens",true)
 	limbs.set_shader_parameter("high_socks",tailoring.y == 2)
 	if profile.has("civil"):
 		limbs.set_shader_parameter("legs_off",true)

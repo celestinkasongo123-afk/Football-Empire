@@ -249,7 +249,7 @@ func start_slide(i: int, manual: bool) -> void:
 
 ## Speed of whoever is sliding: a moment in the air, then the grass brakes.
 func glide(dt: float) -> Vector3:
-	return g.velocity[g.slide_player].move_toward(Vector3.ZERO,(4.0 if slide.get("age",1.0) < .16 else 13.0)*dt)
+	return g.velocity[g.slide_player].move_toward(Vector3.ZERO,(4.0 if slide.get("age",1.0) < .16 else 13.0)*(1.0-.38*minf(1.0,g.elements.slick))*dt)
 
 func _on_the_ground(dt: float) -> bool:
 	if slide.is_empty(): return false

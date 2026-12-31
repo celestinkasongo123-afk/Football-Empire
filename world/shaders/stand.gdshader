@@ -4,6 +4,7 @@ render_mode cull_disabled, specular_disabled;
 uniform float glow = 1.;
 uniform float lamps = 1.;
 uniform float seats_visible = 1.;
+uniform float snow = 0.;	// on everything that faces the sky
 // What the glass mirrors: the sky by day, next to nothing at night.
 uniform vec3 mirror : source_color = vec3(0.);
 // Red: cast walls. Green: worn floors. Blue: roof sheets.
@@ -36,6 +37,7 @@ void fragment() {
 	if (kind > .9) {
 		ROUGHNESS = .8;
 		if (gap < 90.) ALBEDO = tone*mix(cast(face),1.,smoothstep(60.,90.,gap));
+		if (snow > 0. && face.y > .55) ALBEDO = mix(ALBEDO,vec3(.72,.77,.84)*(.86+.28*texture(building,place.xz*.07).r),snow*smoothstep(.55,.75,face.y)*smoothstep(1.2,3.,place.y));
 	} else if (kind > .7) {
 		// Pale stairways between seating blocks.
 		float aisle = 1.-smoothstep(.52,.56,edge);

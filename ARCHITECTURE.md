@@ -572,6 +572,17 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.55.0
+
+- `career/climate.gd` turns `data/climate.json` into weather. `on(place, unix_day, hour)` returns a dictionary, always the same for the same arguments: `rain`, `snow`, `cover`, `wet`, `fog` from 0 to 1, `wind` in m/s, `way` in radians, `temp`, `sun` (its height), `clear`, `look`, `name`, `icon`. Nothing of it is saved. The dice of a day are mixed with those of the two days before.
+- `of_match(career, fixture)` finds the ground with `host_of()`, the day with `Agenda.day_of()` and the hour with `kick_off()`. Menus and `main.sky_for()` both use it, so they agree. `choice(i)` is one of `CHOICES`, `training()` a milder day for drills, `real` is off when the settings decide.
+- `main.start_game()` puts the dictionary into the meta value `weather` of the match before it enters the tree. `stadium.apply_visuals()` takes it or a number, and hands it to `match.elements.set_sky()`. `stadium.weather` stays the column of `LOOK`, 0 to 4.
+- `game/elements.gd` (`match.elements`) holds the factors `roll`, `spring`, `skid`, `grip`, `legs`, `drain`, `slick` and `wind`. All are 1 or 0 on a dry day, so such a match is the same as before. `match.ROLL_DECEL` is a variable now. `push()` and `drift()` are the wind on a ball in flight and over a time, `trouble()` what a pass loses in `mind.arrives()`, `allows(i)` how much of the wind somebody aims against.
+- `elements.map` is a picture of the ground with four pixels a metre: red for what has been trodden, green for the depth of the snow or for low places. It only exists with snow or a wet pitch. `world/weather.gd` sends it to the shaders at most six times a second.
+- `world/weather.gd` (`stadium.air`) draws what falls (`fall.gdshader`, a box of air in front of the lens in which everything wraps around), splashes, breath and banks. `turf.gdshaderinc` has `lying()` and `standing_water()` for the ground and the blades of grass. `stadium._overcast()` mixes fog and snow light into the look of the hour.
+- `audio.weather()` makes two loops, rain and wind, in memory. Nothing was added to the download for them.
+- `profile.chill` is the temperature a player dresses for, set by `match._chill()` and read by `Tailoring`.
+
 ## Version 0.54.0
 
 - `game/attack.gd` (`match.assault`) belongs to the side with the ball. Three times a second `look()` decides between a break and patience (`_weigh_up()`, read with `quick(side)`), counts who has come up (`ready(side)`) and hands out places (`spots`, `names`): `near`, `far`, `spot`, `left`, `right` and `line 1`, `line -1` for the wings. `match.station()` uses `place(i)`. It replaces `block.fill()`.

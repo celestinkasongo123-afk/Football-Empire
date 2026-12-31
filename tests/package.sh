@@ -13,7 +13,7 @@ mkdir "$out/stage"
 cp "$out/FootballEmpire.exe" licenses/*.txt data/club_art.json README.md FEATURES.md BUGS.md DATA_SOURCES.md "$out/stage/"
 # 7-Zip packs plain ZIP files about three percent tighter than zip does.
 if command -v 7z >/dev/null; then
-  (cd "$out/stage" && 7z a -tzip -mx=9 -mfb=160 -mpass=3 -bso0 -bsp0 "$out/$name" ./*)
+  (cd "$out/stage" && 7z a -tzip -mx=9 -mfb=258 -mpass=15 -bso0 -bsp0 "$out/$name" ./*)
 else
   (cd "$out/stage" && zip -q9 "$out/$name" ./*)
 fi

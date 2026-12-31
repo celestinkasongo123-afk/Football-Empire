@@ -7,15 +7,25 @@ const RADIUS := .11
 const DARK := Color("101637")
 const SEAM := Color("78809a")
 static var panels: ArrayMesh
+static var bright: ArrayMesh	# for a white pitch
+var visual: MeshInstance3D
 
 func _ready():
 	if not panels:
 		panels = _build_panels()
-	var visual := MeshInstance3D.new()
+	visual = MeshInstance3D.new()
 	visual.mesh = panels
 	add_child(visual)
+	var game = get_parent()
+	if "elements" in game and game.elements: dress(game.elements.sky.get("cover",0.0) > .25)
 
-func _build_panels() -> ArrayMesh:
+## An orange one is easier to see on snow.
+func dress(on_snow: bool) -> void:
+	if visual == null: return
+	if on_snow and bright == null: bright = _build_panels(Color("ff6a13"),Color("1d2350"))
+	visual.mesh = bright if on_snow else panels
+
+func _build_panels(light := Color.WHITE, dark := DARK) -> ArrayMesh:
 	var vertices: Array[Vector3] = []
 	var phi := (1.0 + sqrt(5.0)) * .5
 	for i in [-1,1]:
@@ -42,10 +52,10 @@ func _build_panels() -> ArrayMesh:
 				var c := vertices[k]
 				if a.dot(c) > 0 and b.dot(c) > 0:
 					var hexagon: Array[Vector3] = [2*a+b,a+2*b,2*b+c,b+2*c,2*c+a,c+2*a]
-					_panel(builder,hexagon,Color.WHITE)
+					_panel(builder,hexagon,light)
 		pentagon.sort_custom(func(u,v):
 			return atan2(u.dot(up),u.dot(tangent)) < atan2(v.dot(up),v.dot(tangent)))
-		_panel(builder,pentagon,DARK)
+		_panel(builder,pentagon,dark)
 	builder.index()
 	var mesh := builder.commit()
 	var material := StandardMaterial3D.new()

@@ -12,6 +12,9 @@ uniform float power = 1.;
 uniform float cards = 0.;
 uniform vec3 card_a : source_color = vec3(1.);
 uniform vec3 card_b : source_color = vec3(1.);
+// Winter coats over the shirts, and plastic ponchos in the rain, as shares of the crowd.
+uniform float coats = 0.;
+uniform float ponchos = 0.;
 varying flat vec4 card;
 varying flat vec2 cell;
 varying vec3 tint;
@@ -34,6 +37,9 @@ void vertex() {
 	vec3 world = feet+side*(VERTEX.x*size*mirror+sway)+rise*(VERTEX.y*size+hop);
 	VERTEX = (inverse(MODEL_MATRIX)*vec4(world,1.)).xyz;
 	tint = COLOR.rgb;
+	float dresses = fract(INSTANCE_CUSTOM.y*31.7+INSTANCE_CUSTOM.x*5.3);
+	if (dresses < coats) tint = mix(tint*.30,mix(vec3(.035,.045,.075),vec3(.10,.08,.06),fract(dresses*23.)),.62);
+	if (fract(dresses*7.9+.13) < ponchos) tint = mix(vec3(.50,.58,.68),vec3(.80,.72,.22),step(.72,fract(dresses*61.)));
 	float along = abs(feet.x) > 54. ? feet.z : feet.x;
 	float stripe = step(.5,fract(along/9.+.25));
 	float middle = step(abs(along),11.)*step(abs(feet.y-7.),2.6);
