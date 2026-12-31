@@ -139,7 +139,8 @@ func timeline(a,end=-1):
 			if item.kind=="own_goal": side = 1-side
 			var y = j*70
 			Style.slab(s,Rect2(812,y+10,108,46),Style.HOT,Style.WARM,0,46*Style.SLANT)
-			Style.text(s,"%d′"%item.minute,Rect2(812,y+10,108,46),34,Style.NAVY,true,Style.CENTRE)
+			var when = item.get("label",str(item.minute))
+			Style.text(s,"%s′"%when,Rect2(812,y+10,108,46),34 if when.length()<4 else 29,Style.NAVY,true,Style.CENTRE)
 			var kind = EVENTS.get(item.kind,[item.kind.capitalize(),"star"])
 			var at = 740 if side==0 else 992
 			if item.kind in ["yellow","red"]:

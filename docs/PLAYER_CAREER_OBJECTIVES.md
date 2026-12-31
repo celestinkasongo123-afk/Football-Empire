@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.52.0
+
+- [x] Added time from real causes and a referee who lets an attack end. Covered by tests/whistle.gd.
+
 ## Delivered in 0.51.0
 
 - [x] Skill moves with stars that the player earns, four favourites, a page that shows them and a drill that teaches them. Covered by tests/tricks.gd and tests/drills.gd.

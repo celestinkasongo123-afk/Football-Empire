@@ -17,7 +17,7 @@ func _process(delta):
 		if on and held.get("scene") != scene:
 			var rows := []
 			for c in scene.list: rows.append([app.game.lineup[c.slot],c.row.p])
-			held = {"scene":scene,"rows":rows,"side":scene.side,"minute":clampi(ceili(app.game.minute),1,120)}
+			held = {"scene":scene,"rows":rows,"side":scene.side,"minute":app.game.whistle.label()}
 	shown = move_toward(shown,1.0 if on else 0.0,delta*(4.5 if on else 7.0))
 	visible = shown > 0
 	if visible: queue_redraw()
@@ -34,7 +34,7 @@ func _draw():
 	Style.slab(self,Rect2(at,Vector2(720,high)),Style.blue("0f2f63f2"),Style.blue("07193af6"),18)
 	draw_rect(Rect2(at,Vector2(10,high)),kit)
 	Style.text(self,"SUBSTITUTION",Rect2(at+Vector2(34,10),Vector2(360,44)),32,Style.LIME,true)
-	Style.text(self,"%s   %d′"%[[app.home_name,app.rival][held.side],held.minute],Rect2(at+Vector2(330,10),Vector2(364,44)),24,Color("c6d5ef"),false,Style.RIGHT)
+	Style.text(self,"%s   %s′"%[[app.home_name,app.rival][held.side],held.minute],Rect2(at+Vector2(330,10),Vector2(364,44)),24,Color("c6d5ef"),false,Style.RIGHT)
 	for n in held.rows.size():
 		for part in 2:
 			var p: Dictionary = held.rows[n][part]

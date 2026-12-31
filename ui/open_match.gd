@@ -133,7 +133,8 @@ static func _begin_at(g, f: Dictionary, minute: float) -> void:
 			g.stats[k].reds = 1
 			g.players[k].visible = false
 			g.players[k].position = Vector3(0,0,-60)
-	if minute >= 88 and minute < 90 or minute >= 118: g.added_time = 4	# there is always a little more
+	g.whistle.fresh()
+	if minute >= 88 and minute < 90 or minute >= 118: g.whistle.agree(4)	# there is always a little more
 	g.kickoff(0)
 
 static func _note(kind: String, i: int, a, f: Dictionary) -> void:

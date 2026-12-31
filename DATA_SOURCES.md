@@ -382,3 +382,13 @@ The weights of the match rating are the game's own. They were set by hand so tha
 - The favourites of twelve famous players in `career/flair.gd` are a choice for this game and not a source fact.
 - The movements of the skill moves are original work, written as tables in `world/moves.gd`.
 - 15 new commentary sentences: synthetic voices as before, see 0.34.0.
+
+## 0.52.0 added time
+
+What costs time follows published rules, the seconds for each event are estimates for this game.
+
+- [IFAB, Law 7: the duration of the match](https://theifab.com/laws/latest/the-duration-of-the-match): time lost through substitutions, injuries, sanctions, time-wasting and celebrations is allowed for, the board shows the minimum, a half is extended for a penalty.
+- [Premier League, updates for season 2024/25](https://www.premierleague.com/en/news/4079247): goals count from 30 seconds on, substitutions, injuries, penalties and red cards with their exact time, time-wasting as the referee sees it.
+- [Opta Analyst, October 2025](https://theanalyst.com/articles/premier-league-ball-in-play-are-we-seeing-less-football-2025-26): an average match of 100 minutes and 35 seconds in the first seven rounds of 2025/26.
+- [Garicano, Palacios-Huerta and Prendergast, Favoritism under social pressure](https://nber.org/papers/w8376): referees treat close matches differently from others.
+- 19 new commentary sentences: synthetic voices as before, see 0.34.0.

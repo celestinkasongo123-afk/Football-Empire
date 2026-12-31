@@ -1,5 +1,10 @@
-# Known limitations in 0.51.0
+# Known limitations in 0.52.0
 
+- The laws do not say that the score matters for added time, and they do not oblige a referee to wait for an attack. Both are a choice for this game, close to what referees usually do.
+- There is no video assistant, so nothing is added for one.
+- How long a treatment or a celebration takes is drawn at random within the usual limits, not measured from the scene.
+- The goalkeeper does not come up for the last corner.
+- In a match that starts near the end, such as some great matches, four minutes are added whatever happened before.
 - The movements of the skill moves were drawn by hand from tables, not recorded. At very low or very high speed a step can look short or a foot can slide a little.
 - During a move the player follows it and not the stick. The side is chosen at the start.
 - Whether a defender is fooled is partly luck. How often was measured with robots, not with people.

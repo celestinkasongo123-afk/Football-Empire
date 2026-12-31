@@ -237,10 +237,21 @@ func _simple():
 		g.velocity[9] = Vector3(6,0,0)
 		g.award_foul(13)
 		assert(g.stats[13].reds == int(not cover) and s.kind == "free")
-	# Full time comes even if somebody waits to take one, half-time forgets it.
+	# With the time up a free kick in front of the goal may still be taken, but no second one.
 	s = fresh()
 	s.begin("free",0,Vector3(29,0,5))
 	steps(1.0)
+	g.whistle.at_once()
+	g.minute = 45
+	steps(.5)
+	assert(not g.second_half and s.kind == "free")
+	assert(not g.whistle.grants("corner",1,Vector3(-52,0,30)))
+	# When the last attack belonged to the others, half-time comes and forgets it.
+	s = fresh()
+	s.begin("free",0,Vector3(29,0,5))
+	steps(1.0)
+	g.whistle.at_once()
+	g.whistle.last = {"team":1,"age":0.0,"calm":0.0,"chances":0,"near":false}
 	g.minute = 45
 	steps(3.0)
 	assert(g.second_half and s.kind == "" and s.view.is_empty())

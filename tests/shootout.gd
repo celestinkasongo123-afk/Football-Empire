@@ -42,6 +42,7 @@ func run():
 	for n in 3:
 		g.delay=0
 		g.minute=90+15*n
+		g.whistle.at_once()
 		g._physics_process(1.0/60)
 		if n<2:
 			assert(g.extra_period==n+1 and not g.over)
@@ -87,12 +88,14 @@ func run():
 		match_node.knockout = case!="league"
 		match_node.second_half = true
 		match_node.minute = 90
+		match_node.whistle.at_once()
 		if case=="regulation": match_node.home=1
 		match_node._physics_process(1.0/60)
 		if case=="extra":
 			match_node.away=1
 			for limit in [105,120]:
 				match_node.delay=0
+				match_node.whistle.at_once()
 				match_node.minute=limit
 				match_node._physics_process(1.0/60)
 			assert(match_node.extra_period==2)

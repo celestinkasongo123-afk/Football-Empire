@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.52.0
+
+The clock, from the first injury to the final whistle.
+
+What was wrong
+
+- Added time was half of the real seconds that the match had waited, at most five minutes. Goals make it wait longest, so a match that was three or four goals apart got five minutes and a tight one with few stops got one. In a short match it was the same number of seconds as in a long one.
+- The whistle came on the second. In 16 matches of the computer 10 of 32 halves ended while a team was attacking in the last third.
+
+Added time
+
+- Counted like a real referee does, by Law 7 and the guidance of the Premier League: the time of substitutions, injuries, cards and penalties, celebrations only beyond 30 seconds, and players who waste time. Restarts cost nothing.
+- Tight matches get longer boards, decided ones short ones.
+- Injuries, goals and changes after the board is up are added as well.
+
+The whistle
+
+- An attack may be finished. LAST ATTACK stands below the score as long as the referee waits, and the clock then runs in real seconds.
+- It ends with a goal, a miss, a save, a clearance or a lost ball. One last corner or free kick near goal is allowed.
+- Matches do not cut to the result with the whistle any more. There is a moment on the pitch first.
+
+On the screen
+
+- The clock stops at 45:00 and 90:00, and a golden plate counts on: +4, 2:13.
+- A board shows how much is added and why.
+- Goals and changes in added time stand as 45+2 and 90+4.
+
+Teams that lead by a goal late in a match take their time with throw-ins and goal kicks.
+
 ## 0.51.0
 
 Skill moves, on the pitch and in the career.

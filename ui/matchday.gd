@@ -105,7 +105,7 @@ func scorers(a,side) -> Array:
 		if team!=side: continue
 		var who = item.get("name","No. %d"%(item.player%11+1))+(" (OG)" if item.kind=="own_goal" else "")
 		if not rows.has(who): rows[who] = []
-		rows[who].append("%d′"%item.minute)
+		rows[who].append("%s′"%item.get("label",str(item.minute)))
 	return rows.keys().map(func(k): return [k,", ".join(rows[k])])
 
 ## Figures compared on the pause and full-time cards: label, ours, theirs, unit.
@@ -474,6 +474,11 @@ func _score_bug(a):
 	a.clock_label = a.home.type(a,"",left+clock+2,top+2,36,122,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
 	a.score = a.home.type(a,"",left+body+168,top-1,42,138,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
 	a.tally = null
+	var added = preload("res://ui/added_time.gd").new()
+	added.app = a
+	added.corner = Vector2(left+592,top)
+	a.put(added,0,0,1920,1080)
+	a.added = added
 	if a.cup_fixture.get("leg",0)==2:
 		# Both legs together, beside the name of the competition or below the score.
 		var x = left+body+162 if mode==1 else left+tab+width+3
@@ -524,7 +529,7 @@ func _goal(s,a):
 		a.Face.paint(s,Rect2(296,0,196,196),a.faces,g.lineup[item.player],g.kits[item.player/11])
 		left = 500
 	Style.text(s,item.get("name","No. %d"%(item.player%11+1)).to_upper(),Rect2(left,64,440,60),52,WHITE,true)
-	Style.text(s,("Own goal   •   " if item.kind=="own_goal" else "")+"%d′   •   %s %d – %d %s"%[item.minute,a.home_name,g.home,g.away,a.rival],Rect2(left,128,430,36),26,SOFT)
+	Style.text(s,("Own goal   •   " if item.kind=="own_goal" else "")+"%s′   •   %s %d – %d %s"%[item.get("label",str(item.minute)),a.home_name,g.home,g.away,a.rival],Rect2(left,128,430,36),26,SOFT)
 	var line: String = _meaning(a,g,item)
 	if line!="":
 		var wide = Style.measure(line,28,true)+64
@@ -567,7 +572,9 @@ func tick(a,delta):
 	var g = a.game
 	if a.drill: a.drills_ui.tick(a)
 	else:
-		a.clock_label.text = "%02d:%02d"%[int(g.minute),int(g.minute*60)%60]
+		# After the 45th and the 90th minute the plate beside the score goes on counting.
+		var now: float = minf(g.minute,g.whistle.limit())
+		a.clock_label.text = "%02d:%02d"%[int(now),int(now*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
 		if is_instance_valid(a.tally): a.tally.text = "AGG  %d – %d"%[g.home+g.carry[0],g.away+g.carry[1]]
 	if a.objectives and a.cup_fixture.has("live"): a.objectives.queue_redraw()

@@ -150,7 +150,7 @@ func stand(k: int, at: Vector3, look: Vector3, pace: float, step: float, fresh :
 
 # ---- what they show ----
 
-## `kind`: "way" (an arm along `to`), "spot", "playon", "offside", "raise".
+## `kind`: "way" (an arm along `to`), "spot", "playon", "offside", "raise", "watch", "end".
 func sign_of(k: int, kind: String, to := Vector3.ZERO, seconds := 1.7) -> void:
 	if on(): signs[k] = {"kind":kind,"to":to.normalized(),"left":seconds,"all":seconds}
 
@@ -323,6 +323,18 @@ func _arms(k: int, dt: float) -> void:
 				if t < .55:
 					goal[1] = 1.0
 					p.arm_pose[1] = MOUTH
+			"watch":
+				# A look at the wrist, and the arm that says: finish it.
+				goal[0] = 1.0
+				p.arm_pose[0] = [Vector3(.10,-.12,-.21),Vector3(-.17,.10,-.10)]
+			"end":
+				# Up with both arms, then out to the middle.
+				var out := smoothstep(1.0,1.4,t)
+				for arm in 2:
+					goal[arm] = 1.0
+					var line := Vector3(.16,lerpf(1,.12,out),-lerpf(.05,1,out)).normalized()
+					p.arm_pose[arm] = [line*.28,line*.25]
+				if t < .5: p.arm_pose[1] = MOUTH
 			"offside":
 				# Straight up first, then out over the pitch.
 				var out := smoothstep(1.1,1.45,t)

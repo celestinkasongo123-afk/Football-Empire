@@ -86,12 +86,13 @@ func validate_totals(game):
 func scenarios(game):
 	game.over = false
 	game.second_half = false
-	game.added_time = 0
-	game.minute = 44.999
-	game.lost_seconds = 4.0
+	game.minute = 44.5
+	game.whistle.fresh()
+	game.whistle.lost = {"injuries":120.0-game.whistle.base}
 	game.kickoff(0)
+	game.minute = 44.999
 	game._physics_process(1.0/60)
-	assert(not game.second_half and game.added_time == 2)
+	assert(not game.second_half and game.added_time == 2,"%d"%game.added_time)
 	game.kickoff(0)
 	game.pass_to(9,8,false)
 	var speed = game.flight.length()

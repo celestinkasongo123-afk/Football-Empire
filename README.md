@@ -1,4 +1,6 @@
-# Football Empire 0.51.0
+# Football Empire 0.52.0
+
+**New in 0.52.0: The clock of a real match** — Added time comes from what really cost time: substitutions, injuries, cards, penalties, long celebrations and players who waste time. A tight match gets three to nine minutes, one that is decided one or two at most. And nobody blows the whistle in the middle of an attack: whoever is close to goal when the time is up may finish it. It ends with a goal, a miss, a save or a clearance. The scoreboard shows **+4** with a clock of its own and **LAST ATTACK**.
 
 **New in 0.51.0: Skill moves** — Seventeen moves, from the body feint to the elastico, the roulette and the rainbow flick, each with its own footwork. **E** (RT) plays one that fits the situation, and four favourites of your own are on the keys **1 to 4** or on the right stick. Defenders can be sent the wrong way, lose their balance or get the ball through their legs. Computer players use the moves they know.
 

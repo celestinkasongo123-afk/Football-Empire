@@ -183,7 +183,7 @@ func _match():
 	a.game.tackles.clear()
 	a.game.minute = 90
 	a.game.delay = 0
-	a.game.lost_seconds = 0
+	a.game.whistle.at_once()
 	a.game._physics_process(1.0/60)
 	assert(a.game.extra_period==1,"One goal levels the tie")
 	a.game.finished.emit(1,0,0,0)

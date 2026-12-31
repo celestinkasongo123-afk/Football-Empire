@@ -779,6 +779,39 @@
 [added.close]
 1 One goal in it. And the clock's ticking!
 1 Still level! Who wants this?
+[added.1]
+0 Just the one minute.
+[added.2]
+0 Two minutes to be added.
+[added.3]
+0 Three minutes of added time.
+[added.4]
+0 Four minutes more.
+1 Four minutes! There's still time for something here.
+[added.5]
+0 Five minutes on the board.
+[added.6]
+1 Six minutes! Six more minutes!
+[added.7]
+1 Seven minutes on the board!
+[added.8]
+1 Eight minutes! It's been that sort of a half.
+[added.none]
+0 Hardly any added time. I think everybody's seen enough.
+[last]
+1 Time's up, but the referee lets them finish this one.
+1 This has to be the last attack!
+1 One last chance!
+[last.co]
+0 Come on. One more. Just one more.
+0 The referee's looked at the watch. That won't wait for long.
+[end.cleared]
+1 Cleared! And that's it!
+0 And there's the whistle, just as it's cleared.
+[end.saved]
+0 The goalkeeper's got it, and that's that.
+[end.goal]
+1 And there's no time to restart! What a moment to score!
 [late.co]
 0 Tired legs, tired heads. That's when it goes wrong.
 0 Just kick it. Anywhere. Kick it to me.

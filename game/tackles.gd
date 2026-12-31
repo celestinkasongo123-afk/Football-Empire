@@ -412,7 +412,6 @@ func aftermath(dt: float) -> bool:
 	for i in floored.keys():
 		floored[i] -= dt
 		if floored[i] <= 0: floored.erase(i)
-	g.lost_seconds += dt
 	if scene.age > .17 and not scene.told:
 		scene.told = true
 		g.announce_foul(scene.offender,scene.victim,scene.what)

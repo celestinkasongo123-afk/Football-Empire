@@ -45,7 +45,7 @@ func ends():
 	assert(not g.turned and ground.rotation.y == 0)
 	g.camera_name = "Broadcast"
 	g.minute = 44.999
-	g.added_time = 0
+	g.whistle.at_once()
 	for t in 400:
 		step()
 		if g.second_half and g.delay <= 0: break

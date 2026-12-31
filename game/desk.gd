@@ -244,7 +244,7 @@ func _marks() -> void:
 func _lull() -> void:
 	if box.quiet < 1.1 or heat == 1 and calm_for < 1.6: return
 	# Nobody starts something new just before the whistle.
-	var end: float = 90.0+15*g.extra_period if g.second_half else 45.0
+	var end: float = g.whistle.due() if g.whistle.up else g.whistle.limit()
 	if g.minute > end-3.0*180.0/g.duration_seconds: return
 	var pace: float = clampf(g.duration_seconds/360.0,.6,1.6)	# longer matches leave more time
 	if since_info > 13.0*pace and _chance(.03) and _fact(): return
@@ -467,10 +467,16 @@ func moment(kind: String, i: int) -> void:
 			box.speak("sub.on",who,2,.6,7,"rest")
 			if _chance(.5): _remark(["sub.co","sub.co","chat:sub"],{},1.2,6,"lull")
 		"added":
-			box.speak("added.close" if g.second_half and absi(g.home-g.away) <= 1 else "added",{},2,.5,6,"rest")
+			var many: int = g.added_time
+			box.speak("added.none" if many == 0 or many == 1 and g.second_half and g.whistle.lead() >= 3 else "added.%d"%clampi(many,1,8),{},3,.4,6,"rest")
+			if g.second_half and g.whistle.lead() <= 1 and _chance(.6): box.speak("added.close",{},2,2.2,7,"rest")
+		"last":
+			box.speak("last",who,3,.25,1.6)
+			if _chance(.4): _remark(["last.co"],{},1.8,2.5,"rest")
 		"half":
 			box.flush(5)
-			box.speak("halftime",{},4,.4,3)
+			_last_word()
+			box.speak("halftime",{},4,.4,4)
 			box.speak("score",{"side":box.story.get("host",0)},3,.8,2.5)
 		"extra": box.flush(5)
 		"full": _full()
@@ -619,8 +625,13 @@ func _after_goal(side: int) -> void:
 		_remark(["star.leaky.co"],{},3.4,7,"dead")
 	box.behind[1-side] = box.behind[1-side] or [g.home,g.away][1-side] < [g.home,g.away][side]
 
+## How the last attack ended, when the referee waited for it.
+func _last_word() -> void:
+	if g.whistle.late and g.whistle.why in ["cleared","saved","goal"]: box.speak("end."+g.whistle.why,{},5,.15,2)
+
 func _full() -> void:
 	box.flush(6)
+	_last_word()
 	var story: Dictionary = box.story
 	var lead: int = g.home-g.away
 	var side := 0 if lead > 0 else 1

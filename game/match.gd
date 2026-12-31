@@ -75,6 +75,7 @@ var breaks = preload("res://game/restarts.gd").new(self)
 var air = preload("res://game/air.gd").new(self)
 var craft = preload("res://game/craft.gd").new(self)
 var tricks = preload("res://game/tricks.gd").new(self)	# skill moves
+var whistle = preload("res://game/whistle.gd").new(self)	# the watch of the referee
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
 var block = preload("res://game/block.gd").new(self)	# how the side without the ball stands
 var netting = preload("res://game/netting.gd").new(self)	# the cloth of the goals
@@ -167,8 +168,7 @@ func at_slot(team: int, slot: int) -> int:
 	return team*11
 
 var attributes: Array[Dictionary] = []
-var added_time := 0
-var lost_seconds := 0.0
+var added_time := 0	# minutes on the board, see whistle.gd
 var spin := 0.0
 var dip := 0.0	# extra pull downwards of a ball struck with topspin
 var unset := 0.0	# how little time the goalkeeper had to get ready for the shot, 0 to about a quarter
@@ -255,7 +255,7 @@ func best() -> int:
 	return pick
 
 func record_event(kind: String, i: int):
-	incidents.append({"kind":kind, "player":i, "minute":ceili(minute), "second_half":second_half})
+	incidents.append({"kind":kind, "player":i, "minute":ceili(minute), "label":whistle.label(), "second_half":second_half})
 	if lineup.size()==22:
 		incidents.back().name = lineup[i].get("name","Player %02d"%(i%11+1))
 
@@ -472,6 +472,7 @@ func configure(kind: String, skill: float, tactic: int):
 	strategy = tactic
 
 func _ready():
+	moment.connect(whistle.note)
 	alert.resize(22)
 	alert.fill(true)
 	marks.resize(22)
@@ -746,13 +747,15 @@ func play_step(dt: float):
 	_count_down(dt)
 	officials.tick(dt)
 	netting.tick(dt)
+	whistle.tick(dt)
 	parried += dt
 	notice -= dt
 	if notice <= 0:
 		message = ""
+	if whistle.closing > 0:
+		if whistle.farewell(dt): _finish()
+		return
 	if delay > 0:
-		if restart < 0 or message == "GOAL!":
-			lost_seconds += dt
 		if message == "GOAL!":
 			rejoice(dt)
 			into_net(dt)
@@ -769,6 +772,10 @@ func play_step(dt: float):
 		if delay > .2 and delay-dt <= .2 and restart >= 0: cutting.emit(.2,-1)
 		delay -= dt
 		if delay <= 0 and restart >= 0:
+			if whistle.after_goal():
+				restart = -1
+				end_half()
+				return
 			kickoff(restart)
 			restart = -1
 		update_camera(dt)
@@ -779,12 +786,18 @@ func play_step(dt: float):
 		var hand := Input.get_vector("left", "right", "up", "down")
 		aim = from_stick(hand)
 		breaks.tick(dt)
-		# The clock does not wait for a throw-in for long. The whistle does wait for it.
-		var end: float = (90+15*extra_period if second_half else 45)+added_time
-		if breaks.age > 1.0 and not officials.showing() and minute < end-.05: minute = minf(end-.05,minute+dt*90/duration_seconds)
+		if whistle.stops_here():
+			end_half()
+			return
+		# The clock does not wait for a throw-in for long.
+		if breaks.age > 1.0 and not officials.showing(): minute += whistle.pace(dt)
 		return
-	# A set piece won before the whistle is still taken.
-	if sets.kind != "" and minute < (90+15*extra_period if second_half else 45)+added_time:
+	if sets.kind != "" and whistle.stops_here():
+		sets.clear()
+		end_half()
+		return
+	# The clock stands still while somebody aims.
+	if sets.kind != "":
 		var stand := Input.get_vector("left", "right", "up", "down")
 		aim = from_stick(stand)
 		if not sets.view.is_empty(): aim = sets.steer(stand)
@@ -794,46 +807,9 @@ func play_step(dt: float):
 		show_ball(dt)
 		update_camera(dt)
 		return
-	minute += dt * 90 / duration_seconds
-	# Award a capped fraction of interruptions once at the end of each half.
-	var limit := 90+15*extra_period if second_half else 45
-	if minute >= limit and minute < limit + 1 and added_time == 0 and lost_seconds >= 1:
-		added_time = clampi(roundi(lost_seconds * 0.5), 1, 5)
-		moment.emit("added",-1)
-		say("+%d min" % added_time)
-	if second_half and minute >= limit + added_time:
-		if knockout and ((extra_period==0 and level()) or extra_period==1):
-			minute = limit
-			extra_period+=1
-			added_time = 0
-			lost_seconds = 0
-			for i in 22:
-				if not stats[i].reds: stats[i].minutes+=15
-			audio.cue("whistle2")
-			moment.emit("extra",-1)
-			turn_ends(extra_period==2)
-			stop_play("Extra time" if extra_period==1 else "Extra time • second half",extra_period-1)
-			return
-		minute = limit + added_time
-		for i in 22:
-			performance(i)
-		over = true
-		stats[best()].motm = true
-		audio.cue("whistle3")
-		moment.emit("full",-1)
-		finished.emit(home, away, goals, assists)
-		return
-	if minute >= 45 + added_time and not second_half:
-		minute = 45
-		added_time = 0
-		lost_seconds = 0
-		second_half = true
-		for i in 22:
-			energy[i] = minf(1, energy[i] + 0.35)
-		audio.cue("whistle2")
-		moment.emit("half",-1)
-		turn_ends(true)
-		stop_play("Half time", 1)
+	minute += whistle.pace(dt)
+	if whistle.blows(dt):
+		end_half()
 		return
 	var stick := Input.get_vector("left", "right", "up", "down")
 	aim = from_stick(stick)
@@ -920,6 +896,44 @@ func play_step(dt: float):
 	update_camera(dt)
 
 # The visitors adjust to the score late on. Home tactics remain under human control.
+## The referee has ended this part of the match. What comes next depends on the score.
+func end_half() -> void:
+	whistle.late = not whistle.last.is_empty()
+	tricks.drop()
+	breaks.clear()
+	if not second_half:
+		second_half = true
+		minute = 45
+		whistle.fresh()
+		for i in 22: energy[i] = minf(1, energy[i] + 0.35)
+		audio.cue("whistle2")
+		moment.emit("half",-1)
+		turn_ends(true)
+		stop_play("Half time", 1)
+		return
+	if knockout and ((extra_period==0 and level()) or extra_period==1):
+		minute = whistle.limit()
+		extra_period+=1
+		whistle.fresh()
+		for i in 22:
+			if not stats[i].reds: stats[i].minutes+=15
+		audio.cue("whistle2")
+		moment.emit("extra",-1)
+		turn_ends(extra_period==2)
+		stop_play("Extra time" if extra_period==1 else "Extra time • second half",extra_period-1)
+		return
+	for i in 22: performance(i)
+	stats[best()].motm = true
+	audio.cue("whistle3")
+	moment.emit("full",-1)
+	say("Full time",3.0)
+	whistle.final()
+	if whistle.closing <= 0: _finish()
+
+func _finish() -> void:
+	over = true
+	finished.emit(home, away, goals, assists)
+
 func mentality(team: int) -> int:
 	if team == 0:
 		return strategy

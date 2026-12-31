@@ -191,7 +191,6 @@ func fouls():
 	put(RED,Vector3(1.1,0,0),Vector3.LEFT,7.5)
 	var heard := []
 	g.moment.connect(func(kind,_who): heard.append(kind))
-	var lost: float = g.lost_seconds
 	var minute: float = g.minute
 	await press("tackle")
 	play(20,func(): return g.tackles.stopped())
@@ -202,7 +201,6 @@ func fouls():
 	play(40)
 	assert(g.tackles.stopped() and g.players[RED].event in ["innocent","sorry"],g.players[RED].event)
 	assert(is_equal_approx(g.minute,minute) or g.minute-minute < .3)
-	assert(g.lost_seconds > lost+.8,"The clock gives it back")
 	var at: Vector3 = g.tackles.scene.at
 	play(700,func(): return not g.tackles.stopped() and not g.breaks.waiting())
 	assert(not g.tackles.stopped() and g.possession/11 == 1 and g.ground().distance_to(at) < 1.5,"Then the free kick is set up")

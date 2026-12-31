@@ -1,4 +1,11 @@
-# Football Empire 0.51.0
+# Football Empire 0.52.0
+
+- Added time in seconds of the match for every substitution, injury, card, penalty and celebration beyond 30 seconds, and for a side that wastes time late with a lead. Throw-ins, corners, goal kicks and ordinary fouls cost nothing. The same events bring the same board in a match of 3 and of 12 minutes.
+- The score has a say at the end of a match: level or one goal between them 3 to 9 minutes, two goals 2 to 5, three goals 1 or 2, four and more 0 to 2. Goals of both legs count. What happens after the board is up comes on top.
+- The referee lets an attack end, at half-time, full time and in both halves of extra time: with the ball in the last third, a shot in the air or somebody on the way to goal with three defenders in front at most. It ends with a goal, a save, a clearance, a ball that is won or out of play, or when nothing comes of it for eleven seconds. One last corner or dangerous free kick is taken, penalties always. After a goal there is no kick-off any more.
+- Scoreboard with the minutes added and their own clock, the sign "Last attack", the board of the fourth official with the reasons, minutes such as 45+2 and 90+4 in goal lists, timeline and substitutions.
+- A few seconds on the pitch after the final whistle before the result. Any button ends them.
+- The referee looks at the watch and shows the end. 19 new commentary sentences for boards, last attacks and how they end.
 
 - Seventeen skill moves with one to five stars: body feint, ball roll, stepover, drag back, nutmeg, double stepover, Cruyff turn, roulette, stop and go, heel chop, croqueta, heel to heel, elastico, reverse elastico, McGeady spin, sombrero flick and rainbow flick, all of them to both sides. Both feet, the ball, the turn of the body, its lean and the pace follow one table, so the foot is where the ball is. Feet on the grass stay where they were put down.
 - One button that picks a move for the situation, four favourites on 1 to 4 or the right stick, moves one after the other, and a pass or shot in the middle of a move that is played as soon as the ball is free. The keys can be changed.

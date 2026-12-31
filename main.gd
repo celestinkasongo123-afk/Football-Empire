@@ -108,6 +108,7 @@ var first: Button
 var page = "title"
 var score: Label
 var clock_label: Label
+var added	# the plate and the board of added time
 var drill := false
 # On-pitch display. ui/matchday.gd fills these in and keeps them up to date.
 var notice: Control

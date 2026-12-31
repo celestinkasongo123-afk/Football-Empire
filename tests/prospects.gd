@@ -51,7 +51,7 @@ func run():
 	a.game.tackles.clear()	# no foul is being sorted out right now
 	a.game.minute = 90
 	a.game.delay = 0
-	a.game.lost_seconds = 0
+	a.game.whistle.at_once()
 	a.game._physics_process(1./60)
 	assert(a.page=="result")
 	a.result(0,0,0,0)

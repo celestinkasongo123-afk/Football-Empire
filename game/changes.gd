@@ -224,6 +224,7 @@ func _board(out: int, on: int) -> Node3D:
 ## At a kick-off nobody needs a scene. After half-time somebody new may be out there as well.
 func quietly() -> void:
 	finish()
+	g.whistle.quiet = true	# at a kick-off it costs no time
 	if g.extra_period == 0 and g.second_half and g.minute < 45.6:
 		for side in 2:
 			if auto[side] and used[side] == 0 and rng.randf() < .30: _think(side)
@@ -232,6 +233,7 @@ func quietly() -> void:
 		if g.minute > 46.0: stops[c.slot/11] += 1 if c == queue[0] or c.slot/11 != queue[0].slot/11 else 0
 		_swap(c)
 	queue = []
+	g.whistle.quiet = false
 
 ## Ends it, also when nobody wants to see it.
 func finish() -> void:

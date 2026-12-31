@@ -393,6 +393,7 @@ func _shootout():
 		for n in 3:
 			g.delay = 0
 			g.minute = 90+15*n
+			g.whistle.at_once()
 			g._physics_process(1.0/60)
 		app.shootout.rng.seed = 411
 		for scored in [true,true,false,true,true]: app.shootout.record(scored)

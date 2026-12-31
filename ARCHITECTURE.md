@@ -553,3 +553,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `career/flair.gd` answers `stars(p)`, `weak(p)` and `loadout(p)` for every player. Published values come from `data/flair.json` (groups of ids by code). The created player has `flair` = {stars, weak, xp, foot, slots, book} on the player, made on first use, so older careers need no conversion. `after()` is called from `Skills.learn()` for played and simulated matches, `practise()` from the skill school.
 - `ui/moves.gd` is the tab, `ui/move_stage.gd` the 3D view, which plays the same tables. `game/drills/flair.gd` is the drill. `tricks.school` turns off luck there.
 - Moments `beat`, `nutmeg`, `ankles`, `flick` and `slip` tell sound, commentary and the photographer what came of a move.
+
+## Version 0.52.0
+
+- `game/whistle.gd` is the watch of the referee. It listens to `moment` (`note()`) and to restarts (`restart()`) and writes seconds of the match into `lost`. `minutes()` makes the board from it and the score, `tick()` shows it just before the time, `due()` is when the half may end. `added_time` of the match is what stands on the board.
+- `blows()` is asked in every step of open play, `stops_here()` while the ball is dead, `after_goal()` before a kick-off. When the time is up, `_alive(side)` decides whether an attack goes on, and `last` holds it. `why` and `late` say how the half ended. `match.end_half()` does what comes next: half-time, extra time or the end.
+- `pace()` is how fast the clock runs. In a last attack it runs in real seconds.
+- After the final whistle `closing` counts down, `farewell()` moves everybody, then `match._finish()` sends the result. With FE_TEST set this takes no time. Tests end a half with `whistle.at_once()`.
+- Incidents have a `label` such as 90+4 beside the plain number `minute`, which careers go on using.
+- `ui/added_time.gd` draws the plate, the sign and the board.

@@ -1,4 +1,26 @@
-# Verification for 0.51.0
+# Verification for 0.52.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 116 suites were run. 113 of the 114 headless ones passed at once. `set_pieces` expected half-time to cut off a waiting free kick, which the referee now allows once. It checks both cases now and passes. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suite:
+
+- `whistle`: what every cause costs, the board by the score, no whistle while a side attacks in the last third, the end after a goal, a save, a clearance or a ball out of play, one last corner or free kick, penalties always, extra time, the moment after the final whistle, whole matches, the plate and the board on screen, and the recorded lines.
+
+Changed: `changes`, `match_test`, `prospects`, `tournaments`, `screens`, `shootout` and `tackles` end a half on the second where they need it.
+
+Measured in matches of the computer against itself, 16 for the old version and 12 for this one:
+
+- 0.51.0: a lead of three got five minutes, level matches 3.1 on average. 10 of 32 halves ended while a side was attacking in the last third.
+- Now 1 to 3 minutes in the first half. In the second 3 minutes with a lead of two, 3 to 7 with one goal between the sides, 3 to 4 when level. None of 24 halves ended while a side was attacking in the last third. Leads of three and more did not come up, the suite checks that they get 0 to 2 minutes.
+
+Other checks:
+
+- A robot pressed random buttons in careers of a player and a manager. No script errors.
+- A career of 0.51.0 was opened and played on in this version and the other way round.
+- The finished package (104.5 MB) was started with Godot on Linux: boards by the lead, and a first half that waited for an attack and ended when the ball was cleared.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.51.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 115 suites were run. The 113 headless ones passed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

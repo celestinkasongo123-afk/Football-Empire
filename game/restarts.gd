@@ -27,6 +27,7 @@ func begin(what: String, side: int, place: Vector3, who := -1) -> void:
 	team = side
 	at = place
 	age = 0.0
+	g.whistle.restart(side)
 	taker = who if who >= 0 else side*11 if what == "Goal kick" else g.nearest(side,place)
 	if taker < 0: taker = side*11
 	g.footwork.clear()
@@ -55,7 +56,6 @@ func begin(what: String, side: int, place: Vector3, who := -1) -> void:
 func tick(dt: float) -> bool:
 	if kind == "": return false
 	age += dt
-	if age < 1.0 or g.officials.showing() or g.changes.showing(): g.lost_seconds += dt
 	if not g.changes.showing() and age > .35: g.changes.start()
 	_roll(dt)
 	for i in 22:
@@ -74,12 +74,13 @@ func tick(dt: float) -> bool:
 	var gap: Vector3 = g.spot(taker)-_place()
 	gap.y = 0
 	var there := gap.length() < .75
+	var slow := 1.0 if g.whistle.wastes(team) and taker != g.controlled else 0.0	# nobody in a hurry
 	match kind:
 		"Corner":
 			if age > .75 and age-dt <= .75: g.cutting.emit(.2,team)
 			if age > .95: _go_on()
-		"Goal kick": if age > .55 and there or age > LONG: _go_on()
-		"Throw in": if age > .35 and there and g.ground().distance_to(_place()) < .9 or age > LONG: _go_on()
+		"Goal kick": if age > .55+slow and there or age > LONG: _go_on()
+		"Throw in": if age > .35+slow and there and g.ground().distance_to(_place()) < .9 or age > LONG: _go_on()
 		_: if age > .5 and there and (age > 2.4 or _room() or _asked()) or age > LONG: _go_on()
 	return true
 
