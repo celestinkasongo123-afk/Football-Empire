@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.57.0
+
+- [x] Shadows of the stadium on the pitch from the height of the sun. Covered by tests/shade.gd.
+- [x] More play down the wings, for wingers of your own and against you, and a picture of where attacks go. Covered by tests/attack.gd.
+
 ## Delivered in 0.56.0
 
 - [x] Emblems for all competitions and a scoreboard of its own for every league. Covered by tests/broadcast.gd.

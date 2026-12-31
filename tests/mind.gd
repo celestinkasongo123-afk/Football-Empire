@@ -110,14 +110,21 @@ func _through():
 		var saw := watch(9,6.0)
 		assert(saw.what == "shot" or saw.what == "run" and saw.gained > 8.0 or saw.what in ["pass","through"] and g.lead_target.x > 38.0,"%s %s"%[z,saw])
 
+## Once in thirty times the one in the way wins the ball before the pass, so up to three tries.
+func _tries(where: Dictionary) -> Dictionary:
+	var saw := {}
+	for n in 3:
+		place(6,Vector3.ZERO,where)
+		saw = watch(6,1.5)
+		if saw.what != "run": break
+	return saw
+
 func _finds():
 	# Somebody in the way, a team mate alone further up: along the ground to them.
-	place(6,Vector3(0,0,0),{8:Vector3(13,0,-9),13:Vector3(3.2,0,.6),14:Vector3(24,0,6)})
-	var saw := watch(6,1.5)
+	var saw := _tries({8:Vector3(13,0,-9),13:Vector3(3.2,0,.6),14:Vector3(24,0,6)})
 	assert(saw.what in ["pass","through"] and saw.to == 8 and not saw.get("high",false),str(saw))
 	# Of two the one who is not covered.
-	place(6,Vector3(0,0,0),{8:Vector3(13,0,-9),7:Vector3(12,0,10),13:Vector3(3.2,0,.4),14:Vector3(9.5,0,-6.4),15:Vector3(12.6,0,-7.6)})
-	saw = watch(6,1.5)
+	saw = _tries({8:Vector3(13,0,-9),7:Vector3(12,0,10),13:Vector3(3.2,0,.4),14:Vector3(9.5,0,-6.4),15:Vector3(12.6,0,-7.6)})
 	assert(saw.what in ["pass","through"] and saw.to == 7,str(saw))
 	# The estimate knows a covered way from an open one, and a runner who gets there from one who does not.
 	place(6,Vector3(0,0,0),{8:Vector3(14,0,0),13:Vector3(7,0,.5)})

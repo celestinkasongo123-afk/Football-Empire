@@ -1,4 +1,8 @@
-# Football Empire 0.56.0
+# Football Empire 0.57.0
+
+**New in 0.57.0: Sun and shade** — On clear days the stands and the roof throw their shadow on the pitch, in the shape of the ground, long in winter and short in summer. **Settings → Graphics → Stadium shadows** switches it off.
+
+**New in 0.57.0: Football down the wings** — Computer players on both sides find the free man out wide when the middle is full. Team mates run past the winger and offer the short ball, and there are about twice as many crosses. The pause card shows where each side attacks.
 
 **New in 0.56.0: Every league on its own channel** — All 24 leagues have an emblem and a scoreboard of their own, and so have the Champions League, the World Cup and the other tournaments. A tower in the corner in Germany, two wings in the middle in Spain, a capsule in France, a ticket in Italy. They tell different things between the attacks and celebrate goals differently, and plates, cards and the boards beside the pitch follow the league.
 

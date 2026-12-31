@@ -572,6 +572,14 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.57.0
+
+- `bowl.shade(tall)` builds a simple mesh of the stands and the roof, both sides, fewer than 4,000 triangles. `stadium._awning()` hangs it into the ground as `awning`, which only throws a shadow and is never seen. It exists for `Climate.SUN` and `Climate.DUSK` without fog, with `stand_shade` from the settings (`shade`) and at least the first shadow level.
+- With it the shadow reaches 125 metres, `directional_shadow_split_1` keeps the sharp part for the players in front, and `directional_shadow_pancake_size` lets a roof count that is behind the camera of the light. `_bearing()` turns the sun by the hash of the club. The height comes from `sky.sun`, kept between 30 and 64 degrees; in the evening the sun is low already, so the mesh is lower instead.
+- `attack._company()` gives out `line past` and `line short` around a winger, `_reached()` looks for a place on the line that a pass can reach. Names that begin with `line` do not count in `arrived()`.
+- In `mind.gd`, `WING` is the taste for a free man out wide when the middle is full and `CROSS` the worth of a place beside the box in `_byline()`, more when `arrived()` says that team mates are in there.
+- `match.lanes` counts the seconds with the ball in the last third for each side: left, middle, right, as those who attack see it. `matchday.directions(g, side)` makes per cent of it, `arrows()` draws them, `figures()` has them as the twelfth row and `scorebug.FACTS` as `wide`.
+
 ## Version 0.56.0
 
 - `ui/emblem.gd` draws the emblems: a frame and a sign from `MARKS`, or from `KIN` for names that contain another. `paint(canvas, palette, at, size)`.

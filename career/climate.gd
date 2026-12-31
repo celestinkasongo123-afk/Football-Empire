@@ -152,7 +152,7 @@ static func icon_of(w: Dictionary) -> String:
 
 ## One of CHOICES. The first five look and play as they always did.
 static func choice(index: int) -> Dictionary:
-	var w := {"rain":0.0,"snow":0.0,"cover":0.0,"wet":0.0,"fog":0.0,"wind":0.0,"way":.6,"temp":16,"sun":30.0,"clear":true,"look":clampi(index,0,4)}
+	var w := {"rain":0.0,"snow":0.0,"cover":0.0,"wet":0.0,"fog":0.0,"wind":0.0,"way":.6,"temp":16,"sun":42.0,"clear":true,"look":clampi(index,0,4)}
 	match index:
 		CLOUD: w.merge({"clear":false,"temp":12},true)
 		RAIN: w.merge({"rain":.5,"wet":.75,"clear":false,"temp":10,"wind":3.0},true)

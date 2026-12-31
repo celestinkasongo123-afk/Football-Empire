@@ -99,10 +99,34 @@ func look() -> void:
 		# On both sides of the one who has it, on the shoulder of the last men, and one who comes late.
 		box = [["left",lerpf(38.0,46.0,late),-lerpf(8.0,5.5,late)],["right",lerpf(38.0,46.0,late),lerpf(8.0,5.5,late)],["spot",lerpf(29.0,39.0,late),-side*2.0]]
 	for row in box.slice(0,_many(t,depth)): _give(row,i,ahead,line,before,[8,9,10,6,7],1.0)
+	_company(i,at,ahead,depth,line,before)
 	# Somebody out on the line on both sides, the nearest who has not gone inside.
 	for flank in [side,-side]:
 		if absf(at.z) > 17.0 and at.z*flank > 0: continue	# the ball is there already
-		_give(["line %d"%int(flank),minf(depth+(5.0 if flank == side else 1.0),line-1.0),flank*27.5],i,ahead,line,before,[1,4,8,10],1.6)
+		_give(["line %d"%int(flank),minf(_reached(i,at,ahead,depth+(9.0 if flank == side else 6.0),flank),line-1.0),flank*27.5],i,ahead,line,before,[1,4,8,10],1.6)
+
+## Nobody plays alone out there: one goes past on the outside, one offers a short ball inside.
+func _company(i: int, at: Vector3, ahead: Vector3, depth: float, line: float, before: Dictionary) -> void:
+	if absf(at.z) < 17.0 or quick(i/11) or depth > 45.0: return
+	var side := signf(at.z)
+	# Round the back when there is grass, otherwise through the gap inside.
+	var outside := absf(at.z) < 28.5
+	_give(["line past",minf(depth+9.0,line-.8),side*(31.0 if outside else 21.5)],i,ahead,line,before,[1,4,8,10,6,7],1.2)
+	_give(["line short",depth-6.0,side*maxf(10.0,absf(at.z)-11.0)],i,ahead,line,before,[1,4,5,6,7],1.0)
+
+## How far up the line somebody has to stand so that the ball gets there: a few metres up or
+## back open a way past whoever is in between.
+func _reached(i: int, at: Vector3, ahead: Vector3, depth: float, flank: float) -> float:
+	if quick(i/11) or g.possession < 0: return depth
+	var best := -INF
+	var pick := depth
+	for step: float in [0.0,-4.0,4.0,-8.0]:
+		var there := ahead*(depth+step)+Vector3.BACK*flank*27.0
+		var gain: float = minf(g.mind.spare(i,there,false,g.mind.FIRM),3.0)-absf(step)*.10
+		if gain > best:
+			best = gain
+			pick = depth+step
+	return pick
 
 ## How many go into the box: more when it gets late and they are behind, fewer when they are
 ## in front or like to stay back.

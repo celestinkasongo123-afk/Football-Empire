@@ -395,6 +395,26 @@ func _rim() -> void:
 	for block in blocks:
 		_strip(block,depth+2.35,top+.95,depth+2.35,top+1.75,team,PLAIN)
 
+## What keeps the sun off the pitch: rows, back walls and roofs in a few hundred triangles.
+## `tall` lowers it, for a sun so low that everything would lie in the shade.
+func shade(tall := 1.0) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var roof := str(design.roof)
+	for block in blocks:
+		var roofed: bool = roof == "ring" or roof == "shed" or roof == "main" and block.side == 0
+		var rows := [[0.0,1.15],[depth,top],[depth+2.4,0.0]]
+		var sheets := [rows]
+		if roofed: sheets.append([[lip-.2,roof_height*tall],[depth+2.4,(roof_height-1.0)*tall],[depth+2.4,0.0]])
+		for sheet in sheets: for n in sheet.size()-1: for i in block.base.size()-1:
+			var a := block.at(i,sheet[n][0])+Vector3.UP*minf(sheet[n][1],roof_height*tall)
+			var b := block.at(i+1,sheet[n][0])+Vector3.UP*minf(sheet[n][1],roof_height*tall)
+			var c := block.at(i+1,sheet[n+1][0])+Vector3.UP*minf(sheet[n+1][1],roof_height*tall)
+			var d := block.at(i,sheet[n+1][0])+Vector3.UP*minf(sheet[n+1][1],roof_height*tall)
+			# Both sides. The one that faces away from the light would not count alone.
+			for p in [a,b,c,a,c,d,c,b,a,d,c,a]: tool.add_vertex(p)
+	return tool.commit()
+
 ## Pitch-side LED boards, stopping either side of the technical area.
 func boards(start_x: float) -> void:
 	var x := 0.

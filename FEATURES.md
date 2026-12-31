@@ -1,4 +1,8 @@
-# Football Empire 0.56.0
+# Football Empire 0.57.0
+
+- Shadows of the stands and the roof on the pitch in the sun and in the evening, from the shape of each ground and the height of the sun on that day, with a switch in the settings.
+- Play down the wings: the free man out wide is found when the middle is full, changes of side by good passers, a team mate who runs past the winger and one who offers a short ball, and more crosses once the box is filled.
+- Attack directions: left, middle and right for both sides on the pause card, attacks out wide on the full-time card and on some scoreboards.
 
 - An emblem for every league and tournament and a scoreboard of its own for each of the 24 leagues, with its own build, place, lettering, facts and goal effect. Tournaments and national cups have theirs as well.
 - Plates, cards and buttons in the shape of the league, boards beside the pitch in its colours.

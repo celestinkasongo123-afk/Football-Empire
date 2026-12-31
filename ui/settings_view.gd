@@ -3,7 +3,7 @@ extends RefCounted
 
 const Style = preload("res://ui/style.gd")
 const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
-	["GRAPHICS",["quality","aa","shadows","crowd","grass","detail","player_detail"]],
+	["GRAPHICS",["quality","aa","shadows","shade","crowd","grass","detail","player_detail"]],
 	["MATCHDAY",["difficulty","length","scoring","replays","walkout","ends","hands","venue","climate","weather"]],
 	["CONTROLS",["buttons","deadzone","rumble","zoom"]],
 	["CAREER",["grade","growth","injuries","scenes","matchscenes","interviews"]],
@@ -18,6 +18,7 @@ const HELP = {
 	"quality":["Graphics preset","Sets every option on this page still marked Preset."],
 	"aa":["Anti-aliasing","Smooths the edges of players, lines and stands."],
 	"shadows":["Shadows","Sharpness and reach of shadows on the pitch."],
+	"shade":["Stadium shadows","On clear days the stands and the roof throw their shadow on the pitch. It is longer in winter and in the evening. Switch it off if the ball is hard to follow in the shade."],
 	"crowd":["Crowd","How full the stands look and how much supporters move."],
 	"grass":["Grass","Blades near the camera and detail in the turf."],
 	"detail":["Stadium detail","Roof lights, flags, the skyline and stand details."],

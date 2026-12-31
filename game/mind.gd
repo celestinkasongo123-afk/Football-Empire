@@ -10,6 +10,8 @@ const STRIDE := 5.7	# metres a second with the ball
 const TURNS := [0.0,.45,-.45,.95,-.95,1.6,-1.6,2.5,-2.5]
 const PACE := 13.0	# metres a second of a ball along the ground, on its way
 const FIRM := 16.8	# and of one that is hit firmly
+const CROSS := .022	# a place beside the box with team mates in it
+const WING := 1.25	# what a free man out wide is worth when they all stand in the middle
 const KEEP := .056	# what it is worth to have the ball in their half, with time to look for a way
 
 var g	# the match
@@ -80,7 +82,12 @@ func room(i: int, at: Vector3) -> float:
 ## grass in front, for that is ground already won.
 func stand(i: int, at: Vector3, space: float) -> float:
 	var on: Vector3 = at+(g.forward(i)*52.5-at).limit_length(1.0)*minf(grass(i,at),14.0)*.36
-	return (value(i,on)+keeping(i,at))*(.86+.24*smoothstep(.5,7.0,space))*pow(.88,maxf(0.0,crowd(i,at)-1.0))
+	return (value(i,on)+keeping(i,at)+_byline(i,at))*(.86+.24*smoothstep(.5,7.0,space))*pow(.88,maxf(0.0,crowd(i,at)-1.0))
+
+## Beside the box a place is worth a cross as well, the more of ours have arrived in there.
+func _byline(i: int, at: Vector3) -> float:
+	if g.assault.quick(i/11) or absf(at.z) < 13.0: return 0.0
+	return CROSS*smoothstep(20.0,38.0,at.dot(g.forward(i)))*smoothstep(13.0,20.0,absf(at.z))*(.35+.65*g.assault.arrived(i/11))
 
 ## Near their box having the ball is worth something in itself, as long as there is time:
 ## the next chance comes from it. Not in a break, when only the goal counts.
@@ -208,7 +215,7 @@ func arrives(i: int, to: Vector3, high: bool, room_for: float) -> float:
 	var near := room(i,g.spot(i))
 	if not high: room_for -= more*.85	# two of them reach more than one
 	var hurry := .30*smoothstep(3.0,1.0,near)+.35*maxf(0.0,-g.facing[i].dot((to-g.spot(i)).normalized()))
-	var sure := (2.1+minf(room_for,5.0)*.68 if not high else -1.15+minf(room_for,7.0)*.33-length*.008)+feet-hurry
+	var sure := (2.1+minf(room_for,5.0)*.68 if not high else -1.15+minf(room_for,7.0)*.33+.55*smoothstep(6.0,10.0,room_for)-length*.008)+feet-hurry
 	return 1.0/(1.0+exp(-sure+g.elements.trouble(length,high)))
 
 ## Every team mate, along the ground, into the run or high. The best one, with what it is worth.
@@ -276,7 +283,10 @@ func _taste(i: int, j: int, plan: Dictionary, far: float, forward: float, high: 
 	elif slot == g.CENTRE: taste += plan.target*.014
 	# Through the middle there is no way when they all stand there. The free one out wide is it.
 	if absf(g.spot(j).z) > 17.0 and not g.assault.quick(i/11) and g.spot(j).dot(g.forward(i)) > -6.0:
-		taste += (.34+plan.wide*.02)*smoothstep(2.5,6.0,room(j,g.spot(j)))*smoothstep(.4,2.2,crowd(i,g.spot(i)+g.forward(i)*6.0))*(1.0 if absf(g.spot(i).z) < 15.0 else .45)
+		var free: float = smoothstep(2.5,6.0,room(j,g.spot(j)))
+		taste += (WING+plan.wide*.02)*free*smoothstep(.2,1.6,crowd(i,g.spot(i)+g.forward(i)*6.0))*(1.0 if absf(g.spot(i).z) < 15.0 else .45)
+		# Over to the other side, for those who can hit it.
+		if high and far > 24.0: taste += .30*smoothstep(6.0,10.0,room(j,g.spot(j)))*smoothstep(66.0,80.0,g.attributes[i].passing)
 	taste += (g.energy[j]-.6)*.05
 	# Whoever keeps running after a pass wants it back, most of all when you have asked for it.
 	if g.craft.dashes(j): taste += .9 if g.craft.runs[i/11].has("sure") else .08

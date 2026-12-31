@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.57.0
+
+Sun and shade, and football down the wings.
+
+Shadows of the stadium
+
+- On sunny days and in the evening sun the stands and the roof throw their shadow on the pitch, in the shape of the ground. Half a big ground can be in the shade in winter, in summer there is hardly any. A small ground stays bright.
+- The sun does not stand in the same place in every ground.
+- Players who run into the shade get darker and lose their own shadow.
+- **Settings → Graphics → Stadium shadows** switches it off, for anyone who finds the ball hard to follow.
+
+Football down the wings
+
+- When the others all stand in the middle, the free man out wide gets the ball far more often. Good passers also change sides with a long ball.
+- Whoever waits on the wing moves up or back until the ball can get past the opponents in between.
+- A winger with the ball is not alone. One team mate runs past, one offers a short ball inside.
+- A place beside the box is worth more once team mates have arrived in it, so there are about twice as many crosses.
+
+Where the attacks go
+
+- The pause card shows how much each side attacks on the left, in the middle and on the right, with arrows on a small pitch.
+- Attacks out wide are on the full-time card and between the attacks on the scoreboards of the Premier League, La Liga, Portugal, the Champions League and the World Cup.
+
+Fixed
+
+- A player could have more completed passes than passes. A pass that brushed a team mate on its way was counted for the team mate. It counts for whoever played it now.
+
 ## 0.56.0
 
 How a match looks, on the pitch and on the screen.

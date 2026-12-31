@@ -9,7 +9,7 @@ const PAPER := Color("f6f7fa")
 const DARK := Color("0a1022")
 const REST := 30.0	# seconds between two facts
 const TELLS := 7.0
-const FACTS := {"possession":0,"shots":1,"target":2,"xg":3,"passes":4,"accuracy":5,"tackles":6,"saves":7,"fouls":8,"interceptions":9,"headers":10}
+const FACTS := {"possession":0,"shots":1,"target":2,"xg":3,"passes":4,"accuracy":5,"tackles":6,"saves":7,"fouls":8,"interceptions":9,"headers":10,"wide":11}
 const CENTRED := ["island","split","wide"]
 
 var app

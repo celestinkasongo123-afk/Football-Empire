@@ -120,7 +120,42 @@ func figures(g) -> Array:
 	return [["Possession",share,100-share,"%"],["Shots",g.shots[0],g.shots[1],""],["On target",sums[0].on_target,sums[1].on_target,""],
 		["Expected goals",snappedf(sums[0].xg,.01),snappedf(sums[1].xg,.01),""],["Passes",g.passes[0],g.passes[1],""],
 		["Pass accuracy",accuracy[0],accuracy[1],"%"],["Tackles",sums[0].tackles,sums[1].tackles,""],
-		["Saves",g.saves[0],g.saves[1],""],["Fouls",g.fouls[0],g.fouls[1],""],["Interceptions",sums[0].interceptions,sums[1].interceptions,""],["Headers won",sums[0].aerials,sums[1].aerials,""]]
+		["Saves",g.saves[0],g.saves[1],""],["Fouls",g.fouls[0],g.fouls[1],""],["Interceptions",sums[0].interceptions,sums[1].interceptions,""],["Headers won",sums[0].aerials,sums[1].aerials,""],
+		["Attacks out wide",100-directions(g,0)[1],100-directions(g,1)[1],"%"] if directions(g,0)[3]>0 and directions(g,1)[3]>0 else ["Attacks out wide",0,0,"%"]]
+
+## Where a side attacks, in per cent: left, middle, right, and the seconds it is taken from.
+func directions(g, side: int) -> Array:
+	var all: Array = g.lanes[side]
+	var sum: float = all[0]+all[1]+all[2]
+	if sum<=0.0: return [0,0,0,0.0]
+	var left := roundi(100*all[0]/sum)
+	var right := roundi(100*all[2]/sum)
+	return [left,100-left-right,right,sum]
+
+## A pitch with three arrows for each side, as long as that way is used. Ours go to the right.
+func arrows(s, g, area: Rect2) -> void:
+	var tone = tones(g)
+	var mid := area.get_center()
+	Style.text(s,"WHERE THE ATTACKS GO",Rect2(area.position.x,area.position.y,area.size.x,24),20,SOFT,false,Style.CENTRE)
+	var field := Rect2(area.position+Vector2(0,28),area.size-Vector2(0,28))
+	s.draw_rect(field,Color(Style.LINE,.10))
+	s.draw_rect(field,Color(Style.LINE,.40),false,1.5)
+	s.draw_line(Vector2(mid.x,field.position.y),Vector2(mid.x,field.end.y),Color(Style.LINE,.40),1.5)
+	s.draw_arc(field.get_center(),field.size.y*.24,0,TAU,40,Color(Style.LINE,.40),1.5,true)
+	for end in 2: s.draw_rect(Rect2(field.position.x if end==0 else field.end.x-46,field.position.y+field.size.y*.2,46,field.size.y*.6),Color(Style.LINE,.40),false,1.5)
+	var step := field.size.y/3
+	for side in 2:
+		var part := directions(g,side)
+		var way := 1.0 if side==0 else -1.0
+		for lane in 3:
+			# On the way to the right the left wing is at the top, the other way round at the bottom.
+			var y := field.position.y+step*((lane if side==0 else 2-lane)+.5)
+			var from := mid.x+way*20
+			var far: float = 40+(field.size.x*.5-150)*part[lane]/100.0*1.35
+			var tall := minf(step*.5,17)
+			var tip := from+way*minf(far,field.size.x*.5-104)
+			s.draw_colored_polygon(PackedVector2Array([Vector2(from,y-tall*.5),Vector2(tip-way*12,y-tall*.5),Vector2(tip-way*12,y-tall*.85),Vector2(tip+way*8,y),Vector2(tip-way*12,y+tall*.85),Vector2(tip-way*12,y+tall*.5),Vector2(from,y+tall*.5)]),Color(tone[side],.95 if part[lane]==part.slice(0,3).max() else .55))
+			Style.text(s,"%d%%"%part[lane],Rect2(tip+16 if side==0 else tip-86,y-15,70,30),25,WHITE,true,Style.LEFT if side==0 else Style.RIGHT)
 
 func tones(g) -> Array:
 	var a = Style.vivid(g.kits[0].shirt)
@@ -705,7 +740,9 @@ func pause(a):
 			return
 		score_plate(a,s,Rect2(0,16,696,176),86)
 		Style.chip(s,Rect2(284,150,128,34),"%d′"%int(g.minute),LIME,NAVY,25)
-		stat_rows(s,g,Rect2(34,222,628,520),59,0,9))
+		var wing: bool = directions(g,0)[3]+directions(g,1)[3]>4.0
+		stat_rows(s,g,Rect2(34,222,628,520),55 if wing else 59,0,7 if wing else 9)
+		if wing: arrows(s,g,Rect2(34,610,628,134)))
 	a.home.footer(a,"",false,[["A","Select"],["B","Resume"]],1006)
 
 ## The next position the player knows. The others make room.

@@ -47,13 +47,14 @@ func run():
 	await process_frame
 	_tempo()
 	_box()
+	_wide()
 	_looking()
 	_firm()
 	_back()
 	_late()
 	_habits()
 	_whole()
-	print("Attack: break or patience, the box, both wings, time to look, firm passes, the way back, late leads, habits and whole attacks passed")
+	print("Attack: break or patience, the box, both wings, company and passes out wide, where attacks go, time to look, firm passes, the way back, late leads, habits and whole attacks passed")
 	quit()
 
 func _tempo():
@@ -109,6 +110,49 @@ func _box():
 		g.set_style(0,style)
 		many[style] = g.assault._many(0,38.0)
 	assert(many.bus < many.balanced and many.balanced < many.counter,str(many))
+
+func _wide():
+	# On the wing nobody is alone: one goes past, one offers the short way inside.
+	for side: float in [-1.0,1.0]:
+		var winger: int = g.at_slot(0,8 if side < 0 else 10)
+		scene(winger,Vector3(26,0,side*25),true)
+		assert(not g.assault.quick(0))
+		var where := {}
+		for j in g.assault.spots: where[g.assault.names[j]] = g.assault.spots[j]
+		assert(where.has("line past") and where.has("line short"),str(where))
+		assert(where["line past"].x > 29.0 and where["line past"].z*side > 28.0)
+		assert(where["line short"].x < 24.0 and where["line short"].z*side < 16.0 and where["line short"].z*side > 8.0)
+	# They all stand in the middle, somebody is alone out wide: that is where it goes.
+	for side: float in [-1.0,1.0]:
+		var free: int = g.at_slot(0,8 if side < 0 else 10)
+		scene(6 if free != 6 else 7,Vector3(18,0,0),true)
+		var on: int = g.possession
+		for k in range(12,22): g.players[k].position = Vector3([34,35,35,34,27,27,28,24,21,24][k-12],0,[-9,-3,3,9,-4,0,5,-5,0,5][k-12])
+		g.players[free].position = Vector3(23,0,side*24)
+		var best: Dictionary = g.mind.pass_for(on)
+		assert(best.to == free,"%s instead of %d"%[best,free])
+	# Whoever waits out there leaves the shadow of the one in between.
+	scene(6,Vector3(16,0,0),true)
+	for k in range(12,22): g.players[k].position = Vector3(44,0,(k-17)*3)
+	var open: float = g.assault._reached(6,g.spot(6),Vector3.RIGHT,22.0,1.0)
+	assert(is_equal_approx(open,22.0),str(open))
+	g.players[14].position = Vector3(19.3,0,13.5)
+	assert(not is_equal_approx(g.assault._reached(6,g.spot(6),Vector3.RIGHT,22.0,1.0),22.0))
+	# Left and right are as those who attack see them.
+	var Matchday = preload("res://ui/matchday.gd").new()
+	fresh()
+	assert(Matchday.directions(g,0) == [0,0,0,0.0])
+	for row in [[6,Vector3(30,0,-25),0,0],[6,Vector3(30,0,0),0,1],[6,Vector3(30,0,25),0,2],[17,Vector3(-30,0,-25),1,2],[17,Vector3(-30,0,25),1,0]]:
+		fresh()
+		g.players[row[0]].position = row[1]
+		g.give(row[0],row[1]+g.forward(row[0])*.4)
+		play(6)
+		assert(g.lanes[row[2]][row[3]] > .05 and g.lanes[1-row[2]].max() == 0.0,"%s %s"%[row,g.lanes])
+	g.lanes = [[1.0,1.0,1.0],[0.0,2.0,6.0]]
+	for side in 2:
+		var part: Array = Matchday.directions(g,side)
+		assert(part[0]+part[1]+part[2] == 100)
+	assert(Matchday.figures(g)[-1].slice(1) == [66,75,"%"] and Matchday.figures(g).size() == 12)
 
 func _looking():
 	# About a second to look up, less in a break, for good passers and for sides that live on it.

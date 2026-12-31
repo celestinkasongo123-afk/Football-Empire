@@ -35,17 +35,17 @@ const PALETTES = {
 ## versions (ui/scorebug.gd), the shape of all plates (Style.form), how a goal is shown there,
 ## and what it tells between the attacks. No two leagues share build and version.
 const SHOWS = {
-	"en.1":"ribbon 0 0 0 shots,xg,goal","en.2":"tower 1 2 1 possession,fouls,goal","en.4":"line 0 0 2 shots,headers,sky",
-	"de.1":"tower 0 2 3 xg,tackles,goal","es.1":"split 0 1 0 possession,passes,goal","fr.1":"pill 0 3 1 target,interceptions,sky",
-	"it.1":"ticket 0 4 2 tackles,accuracy,goal","nl.1":"stack 0 5 3 passes,possession,target","pt.1":"pennant 0 4 1 shots,possession,sky",
+	"en.1":"ribbon 0 0 0 shots,wide,xg,goal","en.2":"tower 1 2 1 possession,fouls,goal","en.4":"line 0 0 2 shots,headers,sky",
+	"de.1":"tower 0 2 3 xg,tackles,goal","es.1":"split 0 1 0 possession,wide,passes,goal","fr.1":"pill 0 3 1 target,interceptions,sky",
+	"it.1":"ticket 0 4 2 tackles,accuracy,goal","nl.1":"stack 0 5 3 passes,possession,target","pt.1":"pennant 0 4 1 shots,wide,possession,sky",
 	"br.1":"block 0 3 3 shots,target,sky","be.1":"stair 0 0 0 xg,passes,goal","sco.1":"stack 1 4 2 headers,shots,sky",
 	"at.1":"ticket 1 1 0 tackles,shots,sky","at.2":"gem 1 2 1 fouls,shots,goal","gr.1":"line 1 2 0 possession,saves,goal",
 	"tr.1":"pennant 1 0 3 shots,fouls,goal","ar.1":"gem 0 1 2 fouls,possession,goal","jp.1":"pill 1 3 0 accuracy,passes,target",
 	"co.1":"stair 1 5 1 target,tackles,sky","cn.1":"split 1 4 2 possession,shots,goal","mx.1":"block 1 0 0 shots,saves,goal",
 	"ma.1":"ribbon 1 1 3 interceptions,shots,sky","dz.1":"wide 1 2 1 possession,tackles,goal","eg.1":"island 1 5 2 shots,accuracy,goal",
-	"Champions League":"island 0 0 1 xg,possession,goal","Europa League":"split 0 0 3 shots,interceptions,goal","Copa Libertadores":"block 0 4 2 fouls,shots,goal",
+	"Champions League":"island 0 0 1 xg,possession,wide,goal","Europa League":"split 0 0 3 shots,interceptions,goal","Copa Libertadores":"block 0 4 2 fouls,shots,goal",
 	"CAF Champions League":"stack 0 2 1 shots,tackles,sky","AFC Champions League":"pill 0 3 2 passes,target,goal",
-	"World Cup":"wide 0 2 2 possession,xg,goal","European Championship":"wide 1 3 1 passes,shots,goal","Copa América":"split 1 1 0 fouls,target,goal",
+	"World Cup":"wide 0 2 2 possession,xg,wide,goal","European Championship":"wide 1 3 1 passes,shots,goal","Copa América":"split 1 1 0 fouls,target,goal",
 	"Africa Cup of Nations":"block 1 5 1 shots,headers,sky","Asian Cup":"gem 0 3 3 accuracy,shots,goal","Gold Cup":"ticket 1 4 1 shots,possession,sky",
 	"Olympic Football Tournament":"ticket 0 2 0 possession,target,sky","UEFA Youth League":"island 1 0 0 shots,passes,goal"
 }

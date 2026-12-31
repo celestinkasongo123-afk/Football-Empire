@@ -129,6 +129,7 @@ var possession := -1
 var previous := -1
 var rated := 0	# whose rating is worked out next
 var builder := -1	# who found the one that played the last pass
+var sender := -1	# who played the ball that is on its way, even if somebody else touches it
 var shipped := {}	# the pass on its way: by, at, far, cross, through, thrown
 var last_touch := -1
 var target := -1
@@ -161,6 +162,7 @@ var aim := Vector3.ZERO
 var shots := [0, 0]
 var passes := [0, 0]
 var time_on_ball := [0.0, 0.0]
+var lanes := [[0.0,0.0,0.0],[0.0,0.0,0.0]]	# seconds with the ball in the last third: left, middle, right
 var role_slot: int = Development.PLACES[STAR]
 var stats: Array[Dictionary] = []
 
@@ -685,8 +687,10 @@ func give(i: int, point: Vector3):
 				stats[i].blocks += 1
 				moment.emit("block",i)
 		elif target >= 0:
-			stats[last_touch].completed += 1
-			if shipped.get("by",-1) == last_touch: Marks.delivered(stats[last_touch],shipped,spot(i),forward(i))
+			# A team mate who only gets a touch on the way has not played a pass.
+			if sender >= 0 and sender/11 == i/11 and sender != i:
+				stats[sender].completed += 1
+				if shipped.get("by",-1) == sender: Marks.delivered(stats[sender],shipped,spot(i),forward(i))
 			# Chest, thigh or foot. On the run a touch in stride is enough.
 			var how := "chest" if arriving > 1.02 else "control" if arriving > 0.55 else "cushion" if arriving > 0.24 else "receive"
 			if how != "receive" or velocity[i].length() < 3.0: gesture(i,how)
@@ -705,6 +709,7 @@ func give(i: int, point: Vector3):
 	builder = previous if previous >= 0 and previous != i and target >= 0 and last_touch >= 0 and previous/11 == i/11 and i != last_touch else -1
 	previous = last_touch if target >= 0 and last_touch >= 0 and i / 11 == last_touch / 11 and i != last_touch else -1
 	last_touch = i
+	sender = -1
 	possession = i
 	carried_from = point
 	hold = 0.0
@@ -895,6 +900,9 @@ func play_step(dt: float):
 			mark_timer = 0.25
 		stats[possession].possession += dt
 		time_on_ball[possession / 11] += dt
+		if ground().dot(forward(possession)) > 17.5:
+			var across: float = ground().z*forward(possession).x
+			lanes[possession/11][0 if across < -11.3 else 2 if across > 11.3 else 1] += dt
 		hold += dt
 		if hold > 1.0:
 			exempt = false
@@ -1411,6 +1419,7 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 	if possession != i or i == j or j < 0 or stats[j].reds:
 		return
 	stats[i].passes += 1
+	sender = i
 	craft.passed(i,j)
 	spin = 0.0
 	passes[i / 11] += 1

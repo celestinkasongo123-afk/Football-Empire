@@ -63,6 +63,8 @@ var match_node
 var score := Vector2i.ZERO
 var cheers := Vector2.ZERO
 
+var stand_shade := true	# from the settings
+var awning: MeshInstance3D	# throws the shadow of the stands, never seen itself
 var sun := DirectionalLight3D.new()
 var bounce := DirectionalLight3D.new()
 var environment := Environment.new()
@@ -606,11 +608,14 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	sun.shadow_enabled = shadow > 0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if shadow < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 52 if shadow < 2 else 78
-	sun.rotation_degrees = Vector3(_pick("pitch"),_pick("yaw"),0)
+	sun.directional_shadow_split_1 = .1
+	sun.directional_shadow_pancake_size = 20
+	sun.rotation_degrees = Vector3(_pick("pitch"),_pick("yaw")+_bearing(),0)
+	_awning(shadow)
 	sun.light_energy = _pick("key")
 	sun.light_color = Color(_pick("key_tone"))
 	sun.shadow_opacity = _pick("shadow")
-	bounce.rotation_degrees = Vector3(-34,_pick("yaw")+172.,0)
+	bounce.rotation_degrees = Vector3(-34,_pick("yaw")+_bearing()+172.,0)
 	bounce.light_energy = _pick("fill")
 	bounce.light_color = Color(_pick("fill_tone"))
 	bounce.visible = level > 0
@@ -678,6 +683,36 @@ func _overcast() -> void:
 		stand.set_shader_parameter("coats",.72*smoothstep(13.0,1.0,float(sky.temp)))
 		stand.set_shader_parameter("ponchos",.34*smoothstep(.2,.7,float(sky.rain)))
 	if match_node and "ball" in match_node and match_node.ball and match_node.ball.has_method("dress"): match_node.ball.dress(sky.cover > .25)
+
+## Grounds do not all face the same way, so the sun stands somewhere else in each of them, but
+## never behind the far stand, where it would shine into the lens.
+func _bearing() -> float:
+	if weather not in [Climate.SUN,Climate.DUSK] or bowl == null: return 0.0
+	return [0.0,-30.0,68.0,96.0][absi(club.hash()/11)%4]
+
+## On a clear day the stands throw their shadow on the pitch, longer the lower the sun is.
+func _awning(shadow: int) -> void:
+	var wanted: bool = stand_shade and bowl != null and shadow > 0 and weather in [Climate.SUN,Climate.DUSK] and sky.fog == 0.0
+	if awning: awning.visible = wanted
+	if not wanted: return
+	if weather == Climate.SUN: sun.rotation_degrees.x = -clampf(sky.get("sun",50.0),30.0,64.0)
+	var tall := 1.0 if weather == Climate.SUN else .42
+	if awning == null:
+		awning = MeshInstance3D.new()
+		awning.name = "Awning"
+		awning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		var both := StandardMaterial3D.new()
+		both.cull_mode = BaseMaterial3D.CULL_DISABLED
+		awning.material_override = both
+		add_child(awning)
+	if awning.get_meta("tall",0.0) != tall:
+		awning.set_meta("tall",tall)
+		awning.mesh = bowl.shade(tall)
+	# It has to reach across the whole pitch. The players in front stay in the sharp part.
+	sun.shadow_opacity = minf(sun.shadow_opacity,.60)	# the sky still lights the shade
+	sun.directional_shadow_max_distance = 125
+	sun.directional_shadow_split_1 = .34
+	sun.directional_shadow_pancake_size = 110	# up to the roof on the side of the sun
 
 func set_atmosphere(value: float) -> void:
 	if match_node:

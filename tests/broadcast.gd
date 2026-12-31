@@ -140,4 +140,14 @@ func _counting():
 	g.count_shot(9,20.0,.1,"standard")
 	g.on_target(8)
 	assert(g.stats[8].on_target == 0 and g.stats[9].on_target == 2)
+	# The same with a pass: it arrives for whoever played it, not for whoever it brushed.
+	for brushed in [-1,7]:
+		for i in 11: g.stats[i].completed = 0
+		g.players[5].position = Vector3(-10,0,0)
+		g.players[8].position = Vector3(2,0,0)
+		g.give(5,Vector3(-9.6,0,0))
+		g.pass_to(5,8,false)
+		if brushed >= 0: g.last_touch = brushed
+		g.give(8,Vector3(2.3,0,0))
+		assert(g.stats[5].completed == 1 and g.stats[7].completed == 0 and g.sender == -1,str(brushed))
 	g.free()

@@ -341,6 +341,7 @@ func _send(i: int, j: int, seconds: float, height: float, run := Vector3.ZERO) -
 	var goal: Vector3 = g.spot(j)+(run if run != Vector3.ZERO else g.velocity[j]*seconds*.8)+Vector3(rng.randf_range(-miss,miss),0,rng.randf_range(-miss,miss))
 	goal = goal.clamp(Vector3(-51,0,-33),Vector3(51,0,33))
 	g.stats[i].passes += 1
+	g.sender = i
 	g.passes[i/11] += 1
 	g.target = j
 	g.lead_target = goal

@@ -650,6 +650,7 @@ func _deliver(i: int, from: Vector3) -> void:
 				near = gap
 				j = k
 	g.stats[i].passes += 1
+	g.sender = i
 	g.passes[i/11] += 1
 	g.target = j
 	g.through = false

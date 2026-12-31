@@ -1,4 +1,47 @@
-# Verification for 0.56.0
+# Verification for 0.57.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 121 suites were run. In the full run 118 of the 119 headless ones passed. `match_test` failed because a player had more completed passes than passes, a mistake that is older than this version. It is corrected, and the 78 suites that play or build a match were run again after it: all passed. `kit_render` and `close_replay` need a display and passed with one.
+
+New suite:
+
+- `shade`: how much of the pitch lies in the shade in four big grounds at three heights of the sun and in the evening, always more in winter than in summer, never everything; less in a small ground; the sun in different places, never behind the far stand; no shade under clouds, in fog, at night, without shadows or when it is switched off.
+
+Changed:
+
+- `attack` checks who keeps a winger company, that the free man out wide is chosen when the middle is full, that whoever waits on the line leaves the shadow of an opponent, and left, middle and right for both sides.
+- `broadcast` checks that a pass counts for whoever played it.
+- `mind` failed once because the player on the ball was tackled before the pass. That happens about once in 30 tries, in 0.56.0 as well. Two checks have up to three tries now.
+
+Shade on the pitch, in per cent, by the height of the sun:
+
+| | 32 degrees | 42 degrees | 60 degrees | Evening |
+|---|---|---|---|---|
+| Santiago Bernabéu | 61 | 32 | 6 | 34 |
+| Anfield | 40 | 14 | 0 | 12 |
+| Johan Cruijff ArenA | 39 | 16 | 0 | 20 |
+| San Siro | 43 | 20 | 0 | 19 |
+
+24 matches of three minutes of the computer against itself in each version. The last eight of them were only looked at after the tuning:
+
+| | 0.56.0 | 0.57.0 |
+|---|---|---|
+| Play in the last third that is out wide | 29 % | 40 % |
+| Attacks that enter it out wide | 26 % | 40 % |
+| Crosses a match | 2.2 | 4.3 |
+| Shots a match | 6.9 | 6.8 |
+| Goals a match | 1.5 | 1.5 |
+
+Other checks:
+
+- Five of the cameras, three graphics levels, the second half with changed ends and the switch in the settings were looked at in pictures.
+- Drawing a frame at 1280 × 720 took 5 per cent longer in the sun and 11 per cent longer in the evening than in 0.56.0, measured one after the other with a software renderer. A graphics card may behave differently.
+- A step of the match takes 5.6 thousandths of a second in the middle of all cases, as before.
+- A robot pressed 2,418 random buttons in careers of two players, an academy player and a manager. No script errors.
+- Careers of 0.56.0, a player and a manager, were opened and played on in this version, and one of this version in 0.56.0.
+- The finished package (104.7 MB) was started with Godot on Linux and played 45 seconds of two sunny matches with shadows of the stands and counted attacks.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650), and how it feels to people.
+
+## Verification for 0.56.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 120 suites were run on the final state. 116 of the 118 headless ones passed in the full run. `play_styles` ran out of time, because the machine had restarted and was two to three times slower than before, and passed alone with more of it. `tackles` failed there and in one of seven repeats because a defender of the computer did not go in within a second. They do in 421 of 439 cases, and did in 427 of 442 in 0.55.0, so the test gives them three tries now. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

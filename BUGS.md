@@ -1,8 +1,11 @@
-# Known limitations in 0.56.0
+# Known limitations in 0.57.0
+
+- Shadows on the pitch come from a simple shape of the stands and the roof. Pillars, gaps between stands and floodlight masts are not in it, and the shadow does not move during a match.
+- Which way a ground faces is drawn from its name, not taken from the real one.
+- Under heavy clouds, in fog, at night and on the lowest shadow level there is no shadow of the stands.
 
 - The emblems are drawings of this game, not the logos of the real competitions. Scoreboards are inspired by television, none copies a real one.
 - Smaller tournaments share a build with others, in other colours and with another emblem.
-- Stands and roofs throw no shadow on the pitch, so a sunny afternoon is evenly bright.
 - How a ground is mown is drawn from its name, not taken from the real one.
 - On the near touchline the camera still looks down more steeply than elsewhere.
 
@@ -14,7 +17,7 @@
 - The kick-off time comes from the day of the week and the heat of the place, not from the television plans of a league.
 - Snow does not stay on shirts and hair, and the trees at the training ground are green all year.
 
-- Attacks still go through the middle more than in real football. About a fifth of the play in the last third is out wide, against two thirds in real matches, hardly more than in 0.53.0. Somebody is free there most of the time, but often too far away for a safe pass.
+- Attacks still go through the middle more than in real football. About 40 percent of the play in the last third is out wide, against 29 in 0.56.0 and two thirds in real matches. Even when somebody is free out there and the ball would arrive, it goes there only in a third of the cases.
 - Attacks in the last third are longer than before but still far shorter than real ones, about 2.7 against 10 seconds. A match lasts minutes, not an hour and a half.
 - Opponents learn the side you attack on, nothing else yet. They forget it after the match.
 - They pass forward more often than professionals (about 70 against 50 percent) and back less (15 against 30). In matches of a few minutes long spells of possession would leave little time for anything else.
