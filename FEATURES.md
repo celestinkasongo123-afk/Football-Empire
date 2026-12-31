@@ -1,4 +1,9 @@
-# Football Empire 0.55.0
+# Football Empire 0.56.0
+
+- An emblem for every league and tournament and a scoreboard of its own for each of the 24 leagues, with its own build, place, lettering, facts and goal effect. Tournaments and national cups have theirs as well.
+- Plates, cards and buttons in the shape of the league, boards beside the pitch in its colours.
+- A lower Broadcast camera with the crowd behind the play and a closer Tele camera. Camera zoom under Controls still works with both.
+- Five ways of mowing, one for each ground, with uneven edges and the lines of the mower. Marks of the match on dry grass, floodlight pools at night, a clearer evening light.
 
 - Weather in careers from the town, the month and the kick-off time of every match: sun, clouds, rain, heavy rain, fog, wind, heat, frost and snow. It is shown on the hub, in the week, in the agenda and before the match with a line on what it means. It is the same in the menus as on the pitch.
 - Effects on the match: how far and how fast the ball rolls, how high it jumps, puddles that stop it, wind that carries high balls, top speed, turning, slipping, tiredness, how far slides go and how safely goalkeepers hold the ball. Computer players take them into account.

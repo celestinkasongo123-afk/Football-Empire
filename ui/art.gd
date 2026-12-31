@@ -48,12 +48,15 @@ static func fade(node, area: Rect2, a: Color, b: Color, vertical := false):
 	Style.fade(node,area,a,b,vertical)
 
 static func logo(node, x, y, scale := 1.0):
+	var held := Style.form	# the house logo looks the same in every league
+	Style.form = Style.LEAN
 	node.draw_set_transform(Vector2(x,y),0,Vector2.ONE*scale)
 	for i in 3:
 		Style.slab(node,Rect2(12*i-15,0,22,54),Color(LIME,.25+i*.25),null,0,15)
 	Style.slab(node,Rect2(21,0,93,54),Style.HOT,LIME,0,15)
 	node.draw_string(DISPLAY,Vector2(39,47),"FE",HORIZONTAL_ALIGNMENT_LEFT,-1,60,Color("061533"))
 	node.draw_set_transform(Vector2.ZERO)
+	Style.form = held
 
 ## Light from the top right corner that dies out before every other edge.
 func _corner(area: Rect2, strength: float):

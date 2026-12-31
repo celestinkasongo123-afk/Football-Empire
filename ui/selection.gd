@@ -269,7 +269,8 @@ func leagues(a,side):
 			if Flag.paint(s,Rect2(26,20,60,40),a.global_ui.country(key))==0: Style.icon(s,"globe",Vector2(56,40),40,ink)
 			Style.text(s,a.global_ui.short_title(d),Rect2(108,8,380,40),31,ink,true)
 			Style.text(s,"%s   •   %d clubs"%[a.global_ui.country(key),U.groups[d].size()],Rect2(109,44,380,28),22,ink if active else SOFT)
-			if d==here: Style.icon(s,"star",Vector2(530,40),34,ink if active else palette.accent))
+			if d==here: Style.icon(s,"star",Vector2(462,40),30,ink if active else palette.accent)
+			preload("res://ui/emblem.gd").paint(s,palette,Vector2(522,40),66,ink if active else Color.TRANSPARENT))
 		b.tint = palette.accent
 		if d==here: b.grab_focus()
 	a.button("Back",930,panel.bind(a,side*2),94,330,72)

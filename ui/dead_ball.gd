@@ -72,7 +72,7 @@ func _card(g,sets):
 	var title: String = NAMES[sets.kind]+("   •   %d M"%roundi(far) if sets.kind in ["free","wide"] else "")
 	var who: String = app.matchday.player_name(app,sets.taker) if g.lineup.size() == 22 else ""
 	var kit: Color = g.kits[sets.taker/11].shirt
-	var area := Rect2(640,150 if app.brand.get("layout",0) == 2 or "phase" in g else 112,640,74)
+	var area := Rect2(640,176 if preload("res://ui/scorebug.gd").centred(app.brand) or "phase" in g else 112,640,74)
 	var lean := 74*Style.SLANT
 	Style.slab(self,area,Style.blue("0f2f63f0"),Style.blue("07193af4"),0,lean)
 	Style.slab(self,Rect2(area.position,Vector2(74,74)),kit,kit.darkened(.2),0,lean)

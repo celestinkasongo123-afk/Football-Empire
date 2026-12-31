@@ -50,7 +50,9 @@ void fragment() {
 		float pixel = fwidth(UV.x)/.6;
 		float space = smoothstep(.40,.46,abs(x-.5));
 		if (space > .5 && pixel < .12) discard;
-		ALBEDO = tone*(.62+.38*UV.y)*(1.-.5*space);
+		// Faded plastic, not paint fresh from the tin.
+		float grey = dot(tone,vec3(.3,.6,.1));
+		ALBEDO = mix(vec3(grey),tone,.80)*.68*(.62+.38*UV.y)*(1.-.5*space);
 	} else if (kind > .3) {
 		ALBEDO = tone*.35*(.55+.9*texture(building,vec2(UV.x*.34,UV.y*.6)).b);
 		float rib = smoothstep(.0,.05,abs(fract(UV.x/3.)-.5)-.03);

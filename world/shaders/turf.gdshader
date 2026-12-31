@@ -3,6 +3,8 @@ render_mode specular_schlick_ggx;
 #include "turf.gdshaderinc"
 varying vec3 at;
 uniform vec3 mirror : source_color = vec3(.3,.34,.4);
+uniform float used = 0.;	// marks of the match on dry grass
+uniform float pools = 0.;	// brighter where the floodlights cross
 uniform float drops = 0.;	// seconds, while it rains
 
 void vertex() { at = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
@@ -37,6 +39,11 @@ void fragment() {
 		}
 		// Stored as the root of a quarter of the ratio to the mean.
 		photo *= 4.;
+		if (used > 0.) {
+			// Bent and bruised blades: paler, and a little brown where many have been.
+			float marks = ground_state(m).r;
+			tone = mix(tone,vec3(.150,.166,.062),used*.42*smoothstep(.10,.75,marks));
+		}
 		vec3 far = texture(turf,vec2(m.y*.31-m.x*.17,m.x*.31+m.y*.17)).rgb;
 		leaf = clamp(dot(photo,vec3(.3,.6,.1))*.5,0.,1.);
 		tone *= mix(vec3(1.),photo,.86)*(.80+.40*far.r);
@@ -54,7 +61,7 @@ void fragment() {
 	}
 	ALBEDO = mix(tone,vec3(.70,.73,.68)*(.58+.62*leaf),white*.92);
 	ROUGHNESS = mix(.80,.56,wetness*(.6+.4*sin(m.x*.7)*sin(m.y*.9)));
-	SPECULAR = mix(.26,.34,wetness);
+	SPECULAR = mix(.13,.34,wetness);
 	if (snow > 0.) {
 		vec2 state = ground_state(m);
 		float c = lying(m,d,state);
@@ -92,6 +99,10 @@ void fragment() {
 		// The sky and the lamps in it, broken by the wind.
 		float broken = .7+.6*textureLod(turf,m*.9+vec2(drops*.05,0.),0.).b;
 		EMISSION = mirror*water*(.30+1.3*low)*broken;
+	}
+	if (pools > 0.) {
+		vec2 q = (abs(m)-vec2(27.,15.))/vec2(23.,17.);
+		ALBEDO *= 1.+pools*(exp(-dot(q,q))-.42);
 	}
 	// Thin blades glow slightly when the floodlights sit behind them.
 	float grazing = pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),4.);

@@ -572,6 +572,19 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.56.0
+
+- `ui/emblem.gd` draws the emblems: a frame and a sign from `MARKS`, or from `KIN` for names that contain another. `paint(canvas, palette, at, size)`.
+- `ui/scorebug.gd` (`main.board`) is the scoreboard. `_ribbon()` to `_wide()` are the builds. Each sets `who` (the area of each team, for the goal effect), `corner` and `high` (where `added_time.gd` goes on) and `strip` (competition and facts). `tell()` gets the figures and only a change is drawn again. The labels `clock_label`, `score` and `tally` in main.gd hold the same as text and are invisible.
+- `league_style.gd` has `SHOWS`: build, version, form, goal effect and facts. `show(key)` makes one from the name for everything that is not listed. A national cup is resolved with `mark` and another board in the colours of its league.
+- `Style.form` is set by `Style.theme()`. `slab()` with a lean draws `formed()` in that shape. Without a competition it is `LEAN`, as before.
+- `boards.gdshader` paints the first advert with `ground` and `letters`, set in `matchday.hoardings()`.
+- `match.on_target(i)` is the only place that counts a shot on target.
+
+- `cameras.gd` Broadcast: 9.3 metres high, 29.5 behind the play, lens 31.5 degrees. `close` raises and widens it on the near side.
+- `turf.gdshaderinc` has `cut` (0 stripes, 1 wide, 2 squares, 3 diagonals) beside `rings`, so ground and blades agree. `stadium.apply_visuals()` picks it from the hash of the club.
+- `elements.map` exists on a dry pitch as well, without the uneven channel. `turf.gdshader` shows its red channel through `used`, and `pools` brightens the grass under the floodlights.
+
 ## Version 0.55.0
 
 - `career/climate.gd` turns `data/climate.json` into weather. `on(place, unix_day, hour)` returns a dictionary, always the same for the same arguments: `rain`, `snow`, `cover`, `wet`, `fog` from 0 to 1, `wind` in m/s, `way` in radians, `temp`, `sun` (its height), `clear`, `look`, `name`, `icon`. Nothing of it is saved. The dice of a day are mixed with those of the two days before.

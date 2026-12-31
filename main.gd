@@ -108,6 +108,7 @@ var first: Button
 var page = "title"
 var score: Label
 var clock_label: Label
+var board	# the scoreboard of a match
 var added	# the plate and the board of added time
 var drill := false
 # On-pitch display. ui/matchday.gd fills these in and keeps them up to date.
@@ -284,6 +285,7 @@ func _kit_room():
 func wear(palette):
 	brand = palette
 	Style.theme(palette)
+	if is_instance_valid(game) and palette.has("key"): matchday.hoardings(self)
 
 func clear(next):
 	pad.reset()

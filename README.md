@@ -1,4 +1,8 @@
-# Football Empire 0.55.0
+# Football Empire 0.56.0
+
+**New in 0.56.0: Every league on its own channel** — All 24 leagues have an emblem and a scoreboard of their own, and so have the Champions League, the World Cup and the other tournaments. A tower in the corner in Germany, two wings in the middle in Spain, a capsule in France, a ticket in Italy. They tell different things between the attacks and celebrate goals differently, and plates, cards and the boards beside the pitch follow the league.
+
+**New in 0.56.0: Better looking matches** — The normal camera stands lower, so the crowd is behind the play. Every ground is mown in its own way, the grass keeps the marks of the match, and evening and night matches have clearer light. **C** still switches between six cameras, and **Settings → Controls → Camera zoom** brings them closer.
 
 **New in 0.55.0: Weather and snow** — Every match of a career has the weather of its town, its month and its kick-off time, from ten years of measurements. The hub, the week and the match preview tell you what to expect. Snow lies on the pitch with swept lines, footprints and an orange ball, and it slows the ball and the legs. Rain makes the grass quick until puddles stop the ball, wind carries high balls away, and in the heat you tire sooner. Many players wear gloves and long sleeves in the cold. Under **Settings → Matchday → Conditions** you can choose among ten kinds of weather for Kick Off, tournaments and great matches, and **Career weather** switches the real weather off.
 

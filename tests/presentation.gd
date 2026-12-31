@@ -46,6 +46,7 @@ func run():
 		a.game.away = 1
 		a._process(0)
 		assert(a.brand.key==key and a.clock_label.text=="32:30" and a.score.text=="2  –  1")
+		assert(a.board.time=="32:30" and a.board.goals==[2,1] and a.board.joy>0)
 		# Use live opening play for the capture after checking the scripted score.
 		a.game.minute = 0
 		a.game.home = 0
@@ -63,5 +64,5 @@ func run():
 		assert(a.brand.key==key)
 		a.title()
 		assert(a.brand.is_empty())
-	print("10 shirts, 5 shorts, 24 league palettes and four scoreboard layouts passed")
+	print("10 shirts, 5 shorts, 24 league palettes and their scoreboards passed")
 	quit()

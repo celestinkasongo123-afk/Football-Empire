@@ -124,7 +124,7 @@ func _ball():
 	# Quicker on wet grass, slower in snow, and slowest where it lies deep.
 	assert(far[1] > far[0]*1.06 and far[2] < far[0]*.8 and far[3] < far[2])
 	fresh(0)
-	assert(g.elements.wind == Vector3.ZERO and g.ROLL_DECEL == g.ROLLING and g.elements.spring == 1.0 and g.elements.grip == 1.0 and g.elements.map == null)
+	assert(g.elements.wind == Vector3.ZERO and g.ROLL_DECEL == g.ROLLING and g.elements.spring == 1.0 and g.elements.grip == 1.0 and g.elements.puddle(Vector3(9,0,9)) == 0.0)
 	# A dead ball in snow does not jump as high.
 	var high := []
 	for sky in [0,7]:
@@ -319,7 +319,7 @@ func _settings():
 	assert(a.game.elements.sky.name == "Snow")
 	a.options.weather = 0
 	a.options.apply(a)
-	assert(a.game.elements.sky.name == "Sunny" and a.game.elements.map == null and a.game.ROLL_DECEL == a.game.ROLLING)
+	assert(a.game.elements.sky.name == "Sunny" and a.game.elements.puddle(Vector3(9,0,9)) == 0.0 and a.game.ROLL_DECEL == a.game.ROLLING)
 	assert(not a.game.get_child(0).air.falling.visible)
 	for n in 30: await physics_frame
 	a.queue_free()

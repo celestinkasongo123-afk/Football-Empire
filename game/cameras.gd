@@ -142,7 +142,7 @@ func _frame(game, dt: float) -> void:
 			# Long lens from the main stand. Compensate for the near touchline.
 			focus += lead
 			location = Vector3(focus.x * 0.79, 14.5 + spread * 0.55, 42)
-			fov = clampf(34.0 - focus.z * 0.38 + spread * 0.4, 25, 60)
+			fov = clampf(28.5 - focus.z * 0.30 + spread * 0.4, 21, 60)
 			if focus.z > 0:
 				fov += focus.z * 0.85
 			fov -= near_goal*3.0
@@ -159,9 +159,13 @@ func _frame(game, dt: float) -> void:
 			fov = 54
 			response = 3.5
 		_:
+			# Low and with a longer lens, so that the players stand in front of the crowd and
+			# not only on grass. Play on the near side is seen from a little higher up.
 			focus += lead
-			location = Vector3(focus.x * 0.88, 12.4 + spread * 0.6, minf(42, focus.z + 25.5))
-			fov = 38 + minf(20, spread * 0.65)-near_goal*3.5
+			var close := smoothstep(4.0,30.0,focus.z)
+			focus.z -= close * 4.5	# more of the pitch, less of the boards
+			location = Vector3(focus.x * 0.88, 9.3 + close * 2.2 + spread * 0.5, minf(46.5, focus.z + 29.5))
+			fov = 31.5 + close * 7.0 + minf(20, spread * 0.6)-near_goal*2.5
 	if name not in ["Chase", "Pro", KEEPER]:
 		if hold > 0:
 			var shift := (anchor*half - focus) * hold

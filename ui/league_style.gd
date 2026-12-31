@@ -1,7 +1,7 @@
 extends RefCounted
 ## Colours for each league and tournament. ui/style.gd turns the panel colour into
-## the hue of the page and the highlight into its accent. The last number picks
-## the layout of the score display in ui/matchday.gd.
+## the hue of the page and the highlight into its accent. SHOWS below says how a match looks
+## on screen. The last number of a palette is not used any more.
 
 # Original broadcast palettes. Base, panel, highlight, secondary and layout.
 const PALETTES = {
@@ -30,6 +30,36 @@ const PALETTES = {
 	"dz.1":"052e2e 036348 e3ffcd ee4446 3",
 	"eg.1":"291421 5f2230 ffc66e d52a38 1"
 }
+
+## How each competition presents a match: the build of the scoreboard and which of two
+## versions (ui/scorebug.gd), the shape of all plates (Style.form), how a goal is shown there,
+## and what it tells between the attacks. No two leagues share build and version.
+const SHOWS = {
+	"en.1":"ribbon 0 0 0 shots,xg,goal","en.2":"tower 1 2 1 possession,fouls,goal","en.4":"line 0 0 2 shots,headers,sky",
+	"de.1":"tower 0 2 3 xg,tackles,goal","es.1":"split 0 1 0 possession,passes,goal","fr.1":"pill 0 3 1 target,interceptions,sky",
+	"it.1":"ticket 0 4 2 tackles,accuracy,goal","nl.1":"stack 0 5 3 passes,possession,target","pt.1":"pennant 0 4 1 shots,possession,sky",
+	"br.1":"block 0 3 3 shots,target,sky","be.1":"stair 0 0 0 xg,passes,goal","sco.1":"stack 1 4 2 headers,shots,sky",
+	"at.1":"ticket 1 1 0 tackles,shots,sky","at.2":"gem 1 2 1 fouls,shots,goal","gr.1":"line 1 2 0 possession,saves,goal",
+	"tr.1":"pennant 1 0 3 shots,fouls,goal","ar.1":"gem 0 1 2 fouls,possession,goal","jp.1":"pill 1 3 0 accuracy,passes,target",
+	"co.1":"stair 1 5 1 target,tackles,sky","cn.1":"split 1 4 2 possession,shots,goal","mx.1":"block 1 0 0 shots,saves,goal",
+	"ma.1":"ribbon 1 1 3 interceptions,shots,sky","dz.1":"wide 1 2 1 possession,tackles,goal","eg.1":"island 1 5 2 shots,accuracy,goal",
+	"Champions League":"island 0 0 1 xg,possession,goal","Europa League":"split 0 0 3 shots,interceptions,goal","Copa Libertadores":"block 0 4 2 fouls,shots,goal",
+	"CAF Champions League":"stack 0 2 1 shots,tackles,sky","AFC Champions League":"pill 0 3 2 passes,target,goal",
+	"World Cup":"wide 0 2 2 possession,xg,goal","European Championship":"wide 1 3 1 passes,shots,goal","Copa América":"split 1 1 0 fouls,target,goal",
+	"Africa Cup of Nations":"block 1 5 1 shots,headers,sky","Asian Cup":"gem 0 3 3 accuracy,shots,goal","Gold Cup":"ticket 1 4 1 shots,possession,sky",
+	"Olympic Football Tournament":"ticket 0 2 0 possession,target,sky","UEFA Youth League":"island 1 0 0 shots,passes,goal"
+}
+const BUILDS = ["ribbon","tower","split","pill","ticket","stack","pennant","block","line","stair","gem","island","wide"]
+
+## Everything else gets a combination of its own from its name.
+static func show(key: String) -> Dictionary:
+	var row: String = SHOWS.get(key,"")
+	if row == "":
+		var n := absi(key.hash())
+		row = "%s %d %d %d %s"%[BUILDS[n%BUILDS.size()],n/13%2,n/29%6,n/181%4,["shots,possession,goal","target,passes,sky","xg,fouls,goal","possession,tackles,goal"][n/733%4]]
+	if key in ["","classics","contest"]: row = "ribbon 0 0 0 shots,possession,goal"
+	var part := row.split(" ")
+	return {"build":part[0],"version":int(part[1]),"form":int(part[2]),"cheer":int(part[3]),"facts":Array(part[4].split(","))}
 
 const CUPS = {
 	"U18 friendly":"0b213e 164968 5cffe0 507dff 3",
@@ -66,6 +96,10 @@ static func resolve(a):
 		return look
 	if is_instance_valid(a.game) and a.cup_fixture.get("key","") in CUPS:
 		return tournament(a.cup_fixture.key)
+	if is_instance_valid(a.game) and not a.cup_fixture.is_empty() and a.cup_fixture.get("key","")==a.career.competition_key:
+		# The cup of a country: colours of its league, a cup as its sign and a board of its own.
+		var own = palette(a.career.competition_key,"NATIONAL CUP",PALETTES[a.career.competition_key]) if PALETTES.has(a.career.competition_key) else {}
+		if not own.is_empty(): return own.merged(show("cup of "+own.key).merged({"mark":["shield","cup"]}),true)
 	var u = a.career.Universe
 	var id = a.career.league_id
 	if is_instance_valid(a.game) and a.game.mode=="quick":
@@ -77,4 +111,4 @@ static func resolve(a):
 static func palette(key,title,values):
 	var t = values.split(" ")
 	return {"key":key,"title":title,"base":Color(t[0]),"panel":Color(t[1]),
-		"accent":Color(t[2]),"stripe":Color(t[3]),"layout":int(t[4])}
+		"accent":Color(t[2]),"stripe":Color(t[3])}.merged(show(key))

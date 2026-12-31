@@ -1523,6 +1523,12 @@ func count_shot(i: int, range_m: float, chance: float, kind: String) -> void:
 	moment.emit("shot",i)
 	shots[i / 11] += 1
 
+## One for every shot, also when it is stopped twice or goes in off the gloves. A touch by a
+## team mate on the way counts for whoever shot.
+func on_target(i: int) -> void:
+	if stats[i].shots <= stats[i].on_target and shot_age >= 0 and last_shot >= 0 and last_shot/11 == i/11: i = last_shot
+	stats[i].on_target = mini(stats[i].shots,stats[i].on_target+1)
+
 func shoot(i: int, kind := "standard", push := 0.0):
 	if possession != i or throw_in:
 		return
@@ -2319,7 +2325,7 @@ func move_ball(dt: float):
 					saves[i / 11] += 1
 					stats[i].saves += 1
 					stats[i].worth += .20
-					stats[last_touch].on_target += 1
+					on_target(last_touch)
 					var lateral := players[i].basis.x.dot(ground()-spot(i))
 					save_gesture(i,"dive" if absf(lateral)>0.45 else "claim" if ball.position.y > 1.75 else "catch",lateral)
 					audio.cue("save")
@@ -2399,10 +2405,11 @@ func boundary():
 				record_event("own_goal",last_touch)
 				moment.emit("own_goal",last_touch)
 			else:
-				if shot_age < 0:
+				# Also for somebody who turned in the shot of a team mate.
+				if shot_age < 0 or last_shot != last_touch:
 					stats[last_touch].shots += 1
 					shots[last_touch/11] += 1
-				stats[last_touch].on_target += 1
+				on_target(last_touch)
 				stats[last_touch].goals += 1
 				if last_touch == STAR and mode == "player" and shot_age >= 0 and last_shot == STAR: strikes.append({"range":shot_from,"kind":shot_kind,"solo":solo,"minute":minute})
 				if shot_age >= 0 and last_shot == last_touch:

@@ -21,11 +21,11 @@ const WEATHER = Climate.CHOICES
 const LOOK := {
 	"pitch":[-50.,-60.,-62.,-21.,-66.],
 	"yaw":[-36.,-28.,-30.,-52.,-24.],
-	"key":[1.95,.92,.80,2.15,1.85],
-	"key_tone":["fff3df","e9eef6","d6e4f7","ffe2bd","f4f6ff"],
-	"fill":[.34,.22,.26,.52,.55],
+	"key":[2.10,.98,.80,2.35,1.95],
+	"key_tone":["fff3df","e9eef6","d6e4f7","ffe8cf","f4f6ff"],
+	"fill":[.34,.22,.26,.66,.55],
 	"fill_tone":["bcd6ff","dfe8f5","c4d8f2","b4c4f5","b9d0ff"],
-	"ambient":[.54,.80,.72,.74,.42],
+	"ambient":[.54,.80,.72,.92,.44],
 	"ambient_tone":["b9d2f5","ccd6e3","a9bccf","cbc4da","a3b6d6"],
 	"horizon":["b9d8ee","c3ccd4","8495a5","ffb27a","16284c"],
 	"sky":["sunny","overcast","rain","evening","night"],
@@ -186,8 +186,8 @@ func _light() -> void:
 	env.glow_hdr_threshold = .95
 	env.glow_bloom = .02
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.05
-	env.adjustment_saturation = 1.08
+	env.adjustment_contrast = 1.09
+	env.adjustment_saturation = 1.12
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	# A static backdrop avoids rebuilding sky reflections on Compatibility.
 	var dome := MeshInstance3D.new()
@@ -637,7 +637,8 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	glint_material.set_shader_parameter("power",[0.,.18,.55,.62,1.][weather])
 	if glints: glints.visible = weather>0 and detail>0
 	if flags: flags.visible = detail>0 and density>0
-	pitch.apply(turf,venue==5 or (venue==4 and profile.is_empty()),smoothstep(.0,.75,float(sky.wet)))
+	pitch.apply(turf,venue==5 or (venue==4 and profile.is_empty()),smoothstep(.0,.75,float(sky.wet)),[0,0,1,2,0,3,1,2][absi(club.hash()/7)%8] if venue < 6 else 0)
+	pitch.surface.set_shader_parameter("pools",[.0,.0,.06,.10,.26][weather])
 	air.show_sky(sky,level)
 	_overcast()
 	if contact_node: contact_node.visible = shadow>0

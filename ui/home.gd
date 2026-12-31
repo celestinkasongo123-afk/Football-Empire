@@ -7,6 +7,7 @@ const Tile = preload("res://ui/tile.gd")
 const Style = preload("res://ui/style.gd")
 const Rivals = preload("res://career/rivals.gd")
 const Crest = preload("res://ui/crest.gd")
+const Emblem = preload("res://ui/emblem.gd")
 const Prompts = preload("res://ui/prompts.gd")
 const Flag = preload("res://ui/flag.gd")
 const Legacy = preload("res://career/legacy.gd")
@@ -92,12 +93,18 @@ func base(a,sub=false):
 	a.put(art,0,0,1920,1080)
 	if sub:
 		mark(a,82,36,.62)
-		type(a,a.brand.get("title","FOOTBALL EMPIRE"),176,35,30,900,SOFT,true)
+		_sign(a,196,55,46)
+		type(a,a.brand.get("title","FOOTBALL EMPIRE"),176+(48 if a.brand.has("key") else 0),35,30,900,SOFT,true)
 	else:
 		mark(a,82,42,1.08)
-		type(a,a.brand.get("title","FOOTBALL EMPIRE"),244,33,58,920,WHITE,true)
+		_sign(a,284,74,78)
+		type(a,a.brand.get("title","FOOTBALL EMPIRE"),244+(88 if a.brand.has("key") else 0),33,58,920,WHITE,true)
 	if a.page in a.CAREER_PAGES:
 		club_chip(a)
+
+## The emblem of the league or tournament a page belongs to.
+func _sign(a, x: float, y: float, size: float) -> void:
+	if a.brand.has("key"): a.paint(x-size*.5,y-size*.5,size,size,func(s): Emblem.paint(s,a.brand,Vector2(size,size)*.5,size))
 
 ## Club, season and round on a leaning plate at the top right.
 func club_chip(a):

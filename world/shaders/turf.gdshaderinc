@@ -7,6 +7,8 @@ uniform sampler2D relief : filter_linear_mipmap, repeat_enable;
 uniform sampler2D earth : filter_linear_mipmap, repeat_enable;
 uniform bool detailed = true;
 uniform bool rings = false;
+// How the ground staff mow: 0 stripes, 1 wide stripes, 2 squares, 3 diagonals.
+uniform int cut = 0;
 uniform float wetness = 0.;
 // The weather on the grass. Red: trodden. Green: where water stands or snow lies deep.
 uniform sampler2D field : filter_linear, repeat_disable;
@@ -52,7 +54,8 @@ float paint(float d, float pixel) {
 }
 
 float bands(vec2 m, float soft) {
-	return smoothstep(-soft,soft,sin((rings ? length(m)*.74 : m.x*.5983986)));
+	float way = rings ? length(m)*.74 : cut == 1 ? m.x*.2991993 : cut == 3 ? (m.x+m.y)*.4230 : m.x*.5983986;
+	return smoothstep(-soft,soft,sin(way));
 }
 
 // How far the grass is worn away: goalmouths, penalty spots, the centre.
@@ -65,8 +68,10 @@ float worn(vec2 m) {
 
 // view is the horizontal direction from the camera towards the surface.
 vec3 turf_colour(vec2 m, vec2 view, float soft) {
-	float along = bands(m,soft);
-	float across = rings ? .5 : smoothstep(-soft,soft,sin(m.y*.5550));
+	// Nobody mows with a ruler, and the edge between two bands is a hand wide.
+	vec2 loose = m+(vec2(textureLod(turf,m*.11,0.).b,textureLod(turf,m.yx*.11+.5,0.).b)-.5)*.34;
+	float along = bands(loose,soft+.05);
+	float across = rings || cut == 3 ? .5 : mix(.5,smoothstep(-soft-.05,soft+.05,sin(loose.y*.5550)),cut == 2 ? 1.9 : cut == 1 ? .45 : .8);
 	// Blades rolled away from the viewer catch the light, towards it look dark.
 	float lean = (along*2.-1.)*(.62+.38*abs(view.y))+(across*2.-1.)*.36*(.35+.65*abs(view.x));
 	vec3 tone = mix(vec3(.078,.132,.031),vec3(.128,.196,.047),clamp(.5+.44*lean,0.,1.));
@@ -77,6 +82,8 @@ vec3 turf_colour(vec2 m, vec2 view, float soft) {
 	float patches = textureLod(turf,m*.021,0.).b;
 	float spots = textureLod(turf,m.yx*.083+.37,0.).b;
 	tone *= .80+.26*patches+.16*spots;
+	// The passes of the mower within a band. Gone before they could shimmer.
+	tone *= 1.+.045*sin((rings ? length(m) : cut == 3 ? (m.x+m.y)*.707 : m.x)*6.98)*(1.-smoothstep(.05,.16,soft));
 	tone = mix(tone,tone*vec3(1.22,1.02,.80),smoothstep(.50,.78,spots)*.55);
 	// Tired grass is yellow before it is gone.
 	tone = mix(tone,vec3(.142,.146,.040),worn(m)*.85);

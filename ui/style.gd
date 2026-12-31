@@ -35,6 +35,9 @@ static var WARM := Color("b4ec24")
 ## Main buttons carry the second colour of a league.
 static var ACT := Color("3a78ff")
 static var dye := {}
+## Shape of the plates of a competition: slanted, slanted back, square, round, notched, arrow.
+enum {LEAN,BACK,FLAT,ROUND,NOTCH,ARROW}
+static var form := LEAN
 static var league := {}
 
 ## Pages that belong to a league or tournament take its accent and hue. An empty
@@ -44,6 +47,7 @@ static func theme(palette: Dictionary) -> void:
 	league = palette
 	dye.clear()
 	LIME = palette.get("accent",HOUSE)
+	form = palette.get("form",LEAN)
 	HOT = Color("e0ff8a") if palette.is_empty() else LIME.lightened(.38)
 	WARM = Color("b4ec24") if palette.is_empty() else LIME.darkened(.13)
 	ACT = Color("3a78ff") if palette.is_empty() else Color(palette.stripe).lerp(Color(palette.panel),.12)
@@ -71,6 +75,24 @@ static func blue(hex: String) -> Color:
 
 # ---- shapes ----
 
+## The outline of a leaning plate in the shape of the competition on screen.
+static func formed(area: Rect2, lean: float) -> PackedVector2Array:
+	var p := area.position
+	var q := area.end
+	var k := minf(absf(lean),minf(26.0,area.size.x*.45))
+	match form:
+		BACK: return PackedVector2Array([p,Vector2(q.x-lean,p.y),q,Vector2(p.x+lean,q.y)])
+		NOTCH: return PackedVector2Array([Vector2(p.x+k,p.y),Vector2(q.x,p.y),Vector2(q.x,q.y-k),Vector2(q.x-k,q.y),Vector2(p.x,q.y),Vector2(p.x,p.y+k)])
+		ARROW: return PackedVector2Array([p,Vector2(q.x-k,p.y),Vector2(q.x,p.y+area.size.y*.5),Vector2(q.x-k,q.y),Vector2(p.x,q.y),Vector2(p.x+k,p.y+area.size.y*.5)])
+		ROUND:
+			var r := minf(24.0,minf(area.size.x,area.size.y)*.5)
+			var out := PackedVector2Array()
+			for corner in 4:
+				var at := Vector2(q.x-r if corner in [0,1] else p.x+r,p.y+r if corner in [0,3] else q.y-r)
+				for n in 7: out.append(at+Vector2.from_angle(-PI*.5+PI*.5*corner+PI*.5*n/6.0)*r)
+			return out
+	return PackedVector2Array([p,Vector2(q.x,p.y),q,Vector2(p.x,q.y)])
+
 static func shape(area: Rect2, cut := 0.0, lean := 0.0) -> PackedVector2Array:
 	var p := area.position
 	var q := area.end
@@ -87,8 +109,17 @@ static func shape(area: Rect2, cut := 0.0, lean := 0.0) -> PackedVector2Array:
 ## `lean` tilts both sides. Slanted edges get a feathered line, because the
 ## Compatibility renderer has no canvas multisampling.
 static func slab(c: CanvasItem, area: Rect2, top: Color, bottom = null, cut := 0.0, lean := 0.0) -> void:
-	var points := shape(area,cut,lean)
 	var end: Color = top if bottom == null else bottom
+	if form != LEAN and lean > 0 and cut <= 0:
+		var ring := formed(area,lean)
+		var shades := PackedColorArray()
+		for p in ring: shades.append(top.lerp(end,(p.y-area.position.y)/maxf(area.size.y,1)))
+		c.draw_polygon(ring,shades)
+		if form != FLAT:
+			ring.append(ring[0])
+			c.draw_polyline(ring,Color(top.lerp(end,.5),top.a*.5),1.2,true)
+		return
+	var points := shape(area,cut,lean)
 	var tones := PackedColorArray()
 	for p in points:
 		tones.append(top.lerp(end,(p.y-area.position.y)/maxf(area.size.y,1)))

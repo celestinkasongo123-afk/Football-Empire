@@ -157,6 +157,8 @@ func score_plate(a,s,area,px=96):
 
 # ---- before the match ----
 
+const Scorebug = preload("res://ui/scorebug.gd")
+const Emblem = preload("res://ui/emblem.gd")
 const Rivals = preload("res://career/rivals.gd")
 
 ## What the commentators find worth saying about the weather, the word of their lines.
@@ -306,6 +308,7 @@ func preview(a):
 	a.paint(94,656,1500,50,func(s):
 		var wide = Style.measure(label,28,true)+58
 		Style.chip(s,Rect2(44,0,wide,46),label,LIME,NAVY,28,true)
+		Emblem.paint(s,a.brand,Vector2(8,23),64)
 		if derby!="": Style.chip(s,Rect2(58+wide,0,Style.measure(derby,28,true)+58,46),derby,Style.GOLD,NAVY,28,true)
 		var past = meetings(a)
 		if past!="": Style.text(s,past,Rect2(80+wide+(Style.measure(derby,28,true)+72 if derby!="" else 0.0),2,900,44),24,SOFT))
@@ -405,7 +408,7 @@ func hud(a):
 	a.toast_time = 0.0
 	if not a.drill: _score_bug(a)
 	a.notice = Toast.new()
-	a.put(a.notice,510,164 if a.brand.get("layout",0)==2 else 140,900,58)
+	a.put(a.notice,510,182 if Scorebug.centred(a.brand) else 140,900,58)
 	a.goal_card = a.paint(460,760,1000,230,_goal.bind(a))
 	a.goal_card.visible = false
 	a.plates = a.paint(0,900,1920,180,_nameplates.bind(a))
@@ -453,51 +456,52 @@ func hud(a):
 	a.put(a.direction,1520,48,370,52)
 	if a.drill: a.drills_ui.bug(a)
 
-## League broadcasts arrange the same parts four ways: clock first, title above,
-## centred, and clock last.
+## The boards around the pitch wear the colours of the competition.
+func hoardings(a) -> void:
+	var ground = a.game.get_child(0) if a.game.get_child_count() else null
+	if ground == null or not "board_material" in ground: return
+	var back: Color = a.brand.stripe if Color(a.brand.stripe).get_luminance()<.62 else a.brand.panel
+	ground.board_material.set_shader_parameter("ground",back.darkened(.12))
+	ground.board_material.set_shader_parameter("letters",a.brand.accent if absf(Color(a.brand.accent).get_luminance()-back.get_luminance())>.35 else Emblem.ink(back))
+
+## A name that fits beside a score: without the letters of the kind of club.
+func brief_name(value: String) -> String:
+	var words = Array(value.split(" ")).filter(func(w): return w not in ["FC","CF","SC","AC","SV","AS","SS","RC","CD","UD","SD","AFC","VfB","VfL","TSG","RB","1.","04","05","09","1899","1909","1907","1913","Club","Calcio","FK","SK","BK","IF"])
+	var out = " ".join(words) if words.size() else value
+	if Style.measure(out,27)>180 and words.size()>1:
+		# Of a long one the longest word says most.
+		words.sort_custom(func(m,n): return m.length()>n.length())
+		out = words[0]
+	return out
+
+## The scoreboard of this competition, see ui/scorebug.gd.
 func _score_bug(a):
 	var g = a.game
 	var codes = a.score_codes(a.home_name,a.rival)
 	if a.cup_fixture.has("country"): codes = [a.Kits.NATIONAL[a.home_name].left(3),a.Kits.NATIONAL[a.rival].left(3)]
 	elif a.cup_fixture.has("open"): codes = a.cup_fixture.codes
 	elif a.cup_fixture.get("trial",false): codes = ["TRI" if a.cup_fixture.has("free") else "U18","1ST"]
-	var label = competition(a)
-	if round_label(a)!="": label += "   •   "+round_label(a)
-	var mode = a.brand.get("layout",0)
-	var last = mode in [1,3]
-	var left = 668.0 if mode==2 else 60.0
-	var top = 78.0 if mode==1 else 44.0
-	# The team block starts after the clock, or before it.
-	var body = 0.0 if last else 110.0
-	var clock = 458.0 if last else 0.0
-	var width = Style.measure(label,20)+46
-	var tab = 6.0 if mode==1 else 40.0 if not last else 24.0
-	if mode==2: tab = (584-width)*.5
-	a.paint(left,top-34,660,150,func(s):
-		var lean = 60*Style.SLANT
-		var y = 34.0
-		Style.slab(s,Rect2(tab,6 if mode==1 else y+64,width,28),Style.blue("07193ad8"),null,0,28*Style.SLANT)
-		Style.text(s,label,Rect2(tab+22,6 if mode==1 else y+64,600,28),20,SOFT)
-		Style.slab(s,Rect2(body,y,474,60),Style.blue("0f2f63f4"),Style.blue("07193af6"),0,lean)
-		Style.slab(s,Rect2(clock,y,128,60),Style.HOT,Style.WARM,0,lean)
-		Style.slab(s,Rect2(body+168,y,138,60),Style.blue("2f63c8"),Style.blue("173f8f"),0,lean)
-		for side in 2:
-			emblem(a,s,side,Rect2(body+(32 if side==0 else 406),y+7,42,46))
-			Style.text(s,codes[side],Rect2(body+(80 if side==0 else 310),y,88,60),38,WHITE,true,Style.CENTRE)
-			Style.slab(s,Rect2(body+(18 if side==0 else 292),y+54,154 if side==0 else 167,6),g.kits[side].shirt,null,0,6*Style.SLANT))
-	a.clock_label = a.home.type(a,"",left+clock+2,top+2,36,122,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
-	a.score = a.home.type(a,"",left+body+168,top-1,42,138,WHITE,true,HORIZONTAL_ALIGNMENT_CENTER)
-	a.tally = null
+	var board = Scorebug.new()
+	board.app = a
+	board.codes = Array(codes)
+	board.label = competition(a)
+	if round_label(a)!="": board.label += "   •   "+round_label(a)
+	board.goals = [g.home,g.away]
+	# Coming back from the pause nobody needs the name of the competition again.
+	var held = g.get_meta("board",[0.0,0])
+	board.age = 0.0 if g.minute<1.0 else maxf(14.0,held[0])
+	board.told = held[1]
+	a.put(board,0,0,1920,1080)
+	a.board = board
+	# What it says, for everybody who reads it instead of looking.
+	a.clock_label = a.home.type(a,"",0,0,20,10,NAVY)
+	a.score = a.home.type(a,"",0,0,20,10,NAVY)
+	a.tally = a.home.type(a,"",0,0,20,10,NAVY) if a.cup_fixture.get("leg",0)==2 else null
+	for note in [a.clock_label,a.score,a.tally]: if note: note.visible = false
 	var added = preload("res://ui/added_time.gd").new()
 	added.app = a
-	added.corner = Vector2(left+592,top)
 	a.put(added,0,0,1920,1080)
 	a.added = added
-	if a.cup_fixture.get("leg",0)==2:
-		# Both legs together, beside the name of the competition or below the score.
-		var x = left+body+162 if mode==1 else left+tab+width+3
-		a.paint(x,top+64,150,28,func(s): Style.slab(s,Rect2(0,0,150,28),Style.GOLD,null,0,28*Style.SLANT))
-		a.tally = a.home.type(a,"",x,top+62,22,150,NAVY,true,HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Our player on the left, the opponent nearest the ball on the right.
 func _nameplates(s,a):
@@ -591,6 +595,7 @@ func tick(a,delta):
 		a.clock_label.text = "%02d:%02d"%[int(now),int(now*60)%60]
 		a.score.text = "%d  –  %d"%[g.home,g.away]
 		if is_instance_valid(a.tally): a.tally.text = "AGG  %d – %d"%[g.home+g.carry[0],g.away+g.carry[1]]
+		if is_instance_valid(a.board): a.board.tell(a.clock_label.text,g.home,g.away,a.tally.text if is_instance_valid(a.tally) else "")
 	if a.objectives and a.cup_fixture.has("live"): a.objectives.queue_redraw()
 	elif a.objectives: a.ChallengeUI.tick(a.objectives,g.stats[g.STAR])
 	if not a.drill: a.hint_time = maxf(0,a.hint_time-delta)
@@ -730,7 +735,7 @@ func sweep(a, seconds: float, side := -1) -> void:
 		var kit: Dictionary = a.game.kits[side]
 		two = [Color(kit.shirt).lerp(Color("0a1430"),.12),Color(kit.trim)]
 		if two[0].get_luminance() > .55: two[0] = two[0].darkened(.45)
-	wiper.sweep(seconds,two,(func(s,area): emblem(a,s,side,area)) if side >= 0 else Callable())
+	wiper.sweep(seconds,two,(func(s,area): emblem(a,s,side,area)) if side >= 0 else (func(s,area): Emblem.paint(s,a.brand,area.get_center(),300)))
 
 func replay(a,scene={}):
 	a.clear("replay")
@@ -745,6 +750,7 @@ func replay(a,scene={}):
 			var line = "%s  %d – %d  %s"%[a.home_name.to_upper(),a.game.home,a.game.away,a.rival.to_upper()]
 			Style.slab(s,Rect2(336,50,Style.measure(line,36,true)+92,62),Style.blue("0f2f63f2"),Style.blue("07193af2"),0,62*Style.SLANT)
 			Style.text(s,line,Rect2(382,50,1200,62),36,WHITE,true)
+			Emblem.paint(s,a.brand,Vector2(1770,82),92)
 		s.draw_rect(Rect2(94,968,1732,6),Color("ffffff30")))
 	a.replay_bar = a.rect(94,968,1,6,LIME)
 	if a.options.captions==0 and not a.drill:
@@ -756,7 +762,8 @@ func replay(a,scene={}):
 	# A league-coloured wipe covers the cut from live play.
 	var wipe = a.paint(-1500,0,2600,1080,func(s):
 		Style.slab(s,Rect2(0,0,2300,1080),Style.HOT,Style.WARM,0,1080*Style.SLANT)
-		Style.slab(s,Rect2(2120,0,420,1080),Style.blue("0f2f63"),Style.blue("07193a"),0,1080*Style.SLANT))
+		Style.slab(s,Rect2(2120,0,420,1080),Style.blue("0f2f63"),Style.blue("07193a"),0,1080*Style.SLANT)
+		Emblem.paint(s,a.brand,Vector2(1300,540),380))
 	wipe.position.x = -340
 	wipe.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN).tween_property(wipe,"position:x",2000.0,.38)
 

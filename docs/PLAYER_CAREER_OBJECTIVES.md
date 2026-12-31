@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.56.0
+
+- [x] Emblems for all competitions and a scoreboard of its own for every league. Covered by tests/broadcast.gd.
+- [x] Matches that look better from the normal camera: camera, grass, light. Covered by tests/cameras_test.gd and tests/weather.gd.
+
 ## Delivered in 0.55.0
 
 - [x] Weather for every match and training day from the town, the month and the time, shown in the menus, felt on the pitch and seen in the ground. Covered by tests/weather.gd.

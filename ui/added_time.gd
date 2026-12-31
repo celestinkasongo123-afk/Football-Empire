@@ -5,7 +5,10 @@ extends Control
 const Style = preload("res://ui/style.gd")
 const WORDS := {"changes":"Substitutions","goals":"Goals","injuries":"Injuries","cards":"Cards","penalties":"Penalty","time wasting":"Time wasting"}
 var app
-var corner := Vector2.ZERO	# where the scoreboard ends
+var corner: Vector2:	# where the scoreboard ends
+	get: return app.board.corner if is_instance_valid(app.board) else Vector2(652,44)
+var high: float:
+	get: return app.board.high if is_instance_valid(app.board) else 60.0
 var shown := 0.0	# the board
 var plate := 0.0
 var sign_ := 0.0
@@ -32,14 +35,14 @@ func _draw() -> void:
 	var g = app.game
 	if plate > 0:
 		var wide := 178.0*plate
-		var lean := 60*Style.SLANT
-		Style.slab(self,Rect2(corner,Vector2(wide,60)),Style.GOLD,Style.GOLD.darkened(.12),0,lean)
+		var lean := high*Style.SLANT
+		Style.slab(self,Rect2(corner,Vector2(wide,high)),Style.GOLD,Style.GOLD.darkened(.12),0,lean)
 		if plate > .9:
 			var over: float = w.overtime()
-			Style.text(self,"+%d"%g.added_time if g.added_time > 0 else "+",Rect2(corner+Vector2(12,0),Vector2(66,60)),44,Style.NAVY,true,Style.CENTRE)
-			Style.text(self,"%d:%02d"%[int(over),int(over*60)%60],Rect2(corner+Vector2(78,0),Vector2(86,60)),32,Style.NAVY,true,Style.CENTRE)
+			Style.text(self,"+%d"%g.added_time if g.added_time > 0 else "+",Rect2(corner+Vector2(12,0),Vector2(66,high)),int(high*.73),Style.NAVY,true,Style.CENTRE)
+			Style.text(self,"%d:%02d"%[int(over),int(over*60)%60],Rect2(corner+Vector2(78,0),Vector2(86,high)),int(high*.53),Style.NAVY,true,Style.CENTRE)
 	if sign_ > 0:
-		var at := corner+Vector2(-4,66)
+		var at := corner+Vector2(-4,high+6)
 		Style.slab(self,Rect2(at,Vector2(222*sign_,34)),Style.CORAL.lerp(Style.CORAL.darkened(.25),.5+.5*sin(beat*7.0)),null,0,34*Style.SLANT)
 		if sign_ > .9: Style.text(self,"LAST ATTACK",Rect2(at,Vector2(222,34)),25,Color.WHITE,true,Style.CENTRE)
 	if shown > 0: _board(g,w)

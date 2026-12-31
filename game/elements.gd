@@ -44,10 +44,13 @@ func set_sky(w: Dictionary) -> void:
 	g.ROLL_DECEL = g.ROLLING*roll
 	g.raining = w.rain > 0.0
 	map = null
-	if cover > 0.0 or wet >= .5: _draw_map()
+	_draw_map(cover > 0.0 or wet >= .5)
 
-func _draw_map() -> void:
+## A dry pitch only needs to remember who has been where.
+func _draw_map(uneven: bool) -> void:
 	map = Image.create_empty(WIDE,DEEP,false,Image.FORMAT_RG8)
+	fresh = true
+	if not uneven: return
 	var noise := FastNoiseLite.new()
 	noise.seed = hash([sky.get("way",0.0),"ground"])
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH

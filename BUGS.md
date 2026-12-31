@@ -1,4 +1,10 @@
-# Known limitations in 0.55.0
+# Known limitations in 0.56.0
+
+- The emblems are drawings of this game, not the logos of the real competitions. Scoreboards are inspired by television, none copies a real one.
+- Smaller tournaments share a build with others, in other colours and with another emblem.
+- Stands and roofs throw no shadow on the pitch, so a sunny afternoon is evenly bright.
+- How a ground is mown is drawn from its name, not taken from the real one.
+- On the near touchline the camera still looks down more steeply than elsewhere.
 
 - The weather is drawn from how often something happens in a month at a place. It is not the weather of a real date, and it does not change during a match.
 - Snow lies on the pitch more often than in the best leagues, which heat the ground. No match is called off.

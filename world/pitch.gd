@@ -68,14 +68,15 @@ func _grow() -> void:
 	blades.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	blades.custom_aabb = AABB(Vector3(-70,-1,-50),Vector3(140,2,100))
 	add_child(blades)
-	for key in ["rings","wetness"]:
+	for key in ["rings","wetness","cut"]:
 		blade_material.set_shader_parameter(key,surface.get_shader_parameter(key))
 
-func apply(level: int, rings: bool, wetness: float) -> void:
+func apply(level: int, rings: bool, wetness: float, cut := 0) -> void:
 	density = level
 	surface.set_shader_parameter("detailed",level > 0)
 	for material in [surface,blade_material]:
 		material.set_shader_parameter("rings",rings)
+		material.set_shader_parameter("cut",cut)
 		material.set_shader_parameter("wetness",wetness)
 
 func follow(lens: Vector3, delta: float) -> void:

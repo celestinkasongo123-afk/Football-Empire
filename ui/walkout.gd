@@ -5,6 +5,7 @@ extends RefCounted
 
 const Style = preload("res://ui/style.gd")
 const Rivals = preload("res://career/rivals.gd")
+const Emblem = preload("res://ui/emblem.gd")
 const SPEED := 1.42
 const MIDDLE := 1.86	# where each row begins, beside the officials
 # Seconds at which each of the three shots begins, and the end.
@@ -140,6 +141,7 @@ func _titles(s, a) -> void:
 	match maxi(shot,0):
 		0:
 			var place: String = g.get_child(0).venue_name.to_upper()
+			Emblem.paint(s,a.brand,Vector2(960,150),190)
 			_strap(s,place,a.matchday.competition(a)+("   •   "+a.matchday.round_label(a) if a.matchday.round_label(a)!="" else ""),Style.LIME)
 		1:
 			var y := 806.0

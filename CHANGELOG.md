@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.56.0
+
+How a match looks, on the pitch and on the screen.
+
+Competitions
+
+- Every league and tournament has an emblem, 71 in all. They are on the scoreboard, in replays, in the wipe between two pictures, before the match, on the hub and in the lists of leagues and cups.
+- Each of the 24 leagues has a scoreboard of its own: thirteen ways to build one, two versions each. Some stand in the corner, some in the middle, with letters or full names, on paper, in the colours of the shirts or without any plate. Tournaments and national cups have theirs too.
+- The shape of name plates, goal cards, messages and buttons follows the league: slanted, slanted back, square, round, notched or as an arrow.
+- Between the attacks the scoreboard tells something for a few seconds, and every league cares about something else: expected goals, headers, fouls, the last goal, the weather.
+- A goal is shown on the scoreboard in four different ways.
+- The first of the boards beside the pitch wears the colours of the competition.
+
+The normal camera
+
+- Broadcast stands lower and uses a longer lens. The crowd is behind the play, the players do not shrink as much when the ball is far away, and slightly more of them are in the picture. Tele is closer.
+- Grounds are mown in their own way: stripes, wide stripes, squares, diagonals or rings, with soft edges and the lines of the mower.
+- A dry pitch keeps the marks of the match where players have run.
+- Evening matches are no longer brown and dark. Low sun does not bleach the grass. At night the grass is brighter where the floodlights cross.
+- Stronger colours and contrast, and empty seats that do not glow.
+
+Fixed
+
+- A player could have more shots on target than shots when a shot was saved twice or touched by a team mate.
+
 ## 0.55.0
 
 Weather that belongs to a place and a day, and that matters.

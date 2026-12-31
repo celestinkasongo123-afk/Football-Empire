@@ -155,6 +155,7 @@ func _ground() -> void:
 	for material in [turf.surface,turf.blade_material]:
 		material.set_shader_parameter("field",field)
 		material.set_shader_parameter("snow",sky.cover)
+		material.set_shader_parameter("used",1.0 if map != null and sky.cover == 0.0 else 0.0)
 		material.set_shader_parameter("soaked",smoothstep(.62,.8,float(sky.rain)) if map != null else 0.0)
 	turf.surface.set_shader_parameter("mirror",Color("3d5478") if sky.look == 4 else Color("8b98a6"))
 	stadium.stand_material.set_shader_parameter("snow",smoothstep(.15,.7,float(sky.cover)))

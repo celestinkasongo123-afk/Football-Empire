@@ -114,6 +114,7 @@ func _list(a, c, national: bool):
 		var inside = me!="" and not t.is_empty() and me in t.clubs
 		var b = a.row(_name(id),108,336+i*59,392,54,open.bind(a,league,year,id),func(s,ink,active):
 			if id==Tour.country(league) and Flag.paint(s,Rect2(18,15,36,24),a.global_ui.country(league))>0: pass
+			elif id in a.LeagueStyle.CUPS and not active: preload("res://ui/emblem.gd").paint(s,a.LeagueStyle.tournament(id),Vector2(36,27),42)
 			else: Style.icon(s,"globe" if national else "trophy",Vector2(36,27),30,ink if active else GOLD)
 			Style.text(s,_name(id),Rect2(70,0,270,54),25,ink)
 			if inside:

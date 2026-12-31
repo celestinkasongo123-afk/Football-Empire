@@ -405,6 +405,11 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.56.0 look of a match
+
+- No new material. Mowing, marks and light are made by the shaders of the game.
+- Emblems and scoreboards are original drawings made by code in ui/emblem.gd and ui/scorebug.gd. No logo of a real league or tournament was used or traced. The signs stand for a country or a prize: a crown, a tulip, a thistle, a pyramid.
+
 ## 0.55.0 weather
 
 - `data/climate.json` was made by `tools/import_climate.py` from daily values of 2014 to 2023: temperature, precipitation, wind, dew point, clouds and snow depth. Source: the NASA Langley Research Center (LaRC) POWER Project funded through the NASA Earth Science/Applied Science Program, [power.larc.nasa.gov](https://power.larc.nasa.gov/). Its data are free to use.

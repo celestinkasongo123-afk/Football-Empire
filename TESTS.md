@@ -1,4 +1,36 @@
-# Verification for 0.55.0
+# Verification for 0.56.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 120 suites were run on the final state. 116 of the 118 headless ones passed in the full run. `play_styles` ran out of time, because the machine had restarted and was two to three times slower than before, and passed alone with more of it. `tackles` failed there and in one of seven repeats because a defender of the computer did not go in within a second. They do in 421 of 439 cases, and did in 427 of 442 in 0.55.0, so the test gives them three tries now. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
+
+New suite:
+
+- `broadcast`: an emblem and a scoreboard for each of the 24 leagues with no two alike, one for every tournament, the six shapes of plates, both teams, the line of facts and the plate for added time inside the picture and not on top of each other in every league, facts, the goal effect, going on after a replay, the national cup, and shots on target.
+
+Changed: `presentation` checks the new board, `weather` knows that a dry pitch has a memory too.
+
+Found on the way: `match_test` failed once because a player had more shots on target than shots. That was a real mistake and is corrected.
+
+The normal camera in two matches of 40 seconds of the computer against itself:
+
+| | 0.55.0 | 0.56.0 |
+|---|---|---|
+| Height of the player on the ball, of 1080 | 109 | 112 |
+| The same in the widest tenth of the pictures | 79 | 90 |
+| Looking down | 24 degrees | 16 degrees |
+| Players in the picture, of 22 | 8.8 | 12.4 |
+
+Tele shows a player 94 instead of 74 pixels tall.
+
+Other checks:
+
+- Scoreboards of all 24 leagues and 12 tournaments, and whole pictures of matches by day, in the evening, at night, in snow and in rain were looked at.
+- A step of the match took 5.6 thousandths of a second in the middle of all cases and 5.5 in 0.55.0, measured side by side.
+- A robot pressed 1,314 random buttons in careers of a player and a manager. No script errors.
+- A career of 0.55.0 was opened and played on in this version and the other way round.
+- The finished package (104.7 MB) was started with Godot on Linux and showed the scoreboards of the Bundesliga and La Liga in two matches of 45 seconds.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650), and how it feels to people.
+
+## Verification for 0.55.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 119 suites were run. In the last full run 115 of the 117 headless ones passed. `play_styles` and `mind` failed, were looked into and corrected as told below, and pass now. After that only the strength of the breath was changed. `kit_render` and `close_replay` need a display and passed with one (Mesa llvmpipe, Compatibility).
 

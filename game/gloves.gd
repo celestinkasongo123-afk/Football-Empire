@@ -417,7 +417,7 @@ func _stop() -> void:
 		row.saves += 1
 		row.worth += clampf(.16+stretched*.30+(speed-16)*.012+maxf(0,18-g.shot_from)*.012,.10,.75)+(.55 if penalty else 0.0)
 		if penalty: row.pen_saves += 1
-		if by == g.last_touch: g.stats[by].on_target += 1
+		if by == g.last_touch: g.on_target(by)
 	# Whether it sticks in the gloves.
 	var grip: float = 1.02-maxf(0,speed-13)*.034+(skill("handling")-.5)*.55-stretched*.42-(.25 if low.is_empty() and g.ball.position.y > 2.1 else 0.0)
 	var holds: bool = speed < 7 or rng.randf() < grip
