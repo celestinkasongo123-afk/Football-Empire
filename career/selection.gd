@@ -88,6 +88,8 @@ static func _judge(c, role: String, gap := false) -> Dictionary:
 		absent = "Serving a suspension"
 	elif c.Medical.injured(p):
 		absent = "%s • back in %d round%s" % [p.hurt.name,p.hurt.left,"" if p.hurt.left==1 else "s"]
+	elif c.Talks.rests(c):
+		absent = "Rested, as you asked"
 	elif c.fitness < 55:
 		absent = "Rest needed • choose recovery"
 	elif c.trust < 25:
@@ -118,6 +120,7 @@ static func _judge(c, role: String, gap := false) -> Dictionary:
 		if congested:
 			score -= 4
 	if gap: score += 4
+	score += c.Talks.pull(c)	# the coach has given his word
 	decision.score = score
 	if keeper: return c.Keeper.pick(c,decision,score+(4 if congested else 0))
 	var rival_name: String = decision.rival

@@ -47,14 +47,14 @@ func run():
 	g.tackles.clear()
 	g.minute=90
 	# A stoppage in the first minutes brings added time.
-	for i in 900:
+	for i in 2400:
 		if a.page=="result": break
 		g.home=2
 		g.away=2
 		g.goals=1
 		g.assists=1
 		g._physics_process(1.0/60)
-	assert(a.page=="result" and a.shootout==null)
+	assert(a.page=="result" and a.shootout==null,a.page)
 	await capture("result")
 	a.result(2,2,1,1)
 	a.leave()

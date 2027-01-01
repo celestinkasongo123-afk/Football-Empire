@@ -1,4 +1,7 @@
-# Football Empire 0.61.0
+# Football Empire 0.62.0
+
+- Talks with the coach: a start, a rest, advice and promises, answered by form, trust and fitness.
+- Milestones on eight roads with ability points to collect, for outfield players and goalkeepers.
 
 - The rest of a match simulated from any moment by the match engine itself, with a live page and a way back onto the pitch.
 - Boosts of up to +5 overall from form and fitness, in matches, simulated rounds and development.

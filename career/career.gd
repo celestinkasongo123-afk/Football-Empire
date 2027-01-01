@@ -23,6 +23,8 @@ const Marks = preload("res://career/marks.gd")
 const Market = preload("res://career/market.gd")
 const Storage = preload("res://career/storage.gd")
 const Legacy = preload("res://career/legacy.gd")
+const Talks = preload("res://career/talks.gd")
+const Milestones = preload("res://career/milestones.gd")
 const Sharpness = preload("res://career/sharpness.gd")
 const WingPlay = preload("res://career/wing_play.gd")
 
@@ -358,7 +360,7 @@ func train(focus: int = 0, keep := true) -> void:
 			trust = mini(100, trust + 2)
 			if focus != 0:
 				var trait_name: String = ["", "finishing", "passing", "pace", "", "control", "defending", "stamina"][focus]
-				p[trait_name] = maxi(p[trait_name], mini(mini(99, p.potential + 4), p[trait_name] + 1))
+				p[trait_name] = maxi(p[trait_name], mini(mini(99, p.potential + 4), p[trait_name] + (2 if Talks.taught(self,trait_name) else 1)))
 			_improve(0.32 if focus == 0 else 0.18)
 		p.fitness = fitness
 	else:
@@ -529,6 +531,8 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 				bonus = 0.06 * personal
 			SPRINTER:
 				bonus = 0.03 * (personal + created)
+		Talks.after(self,minutes,personal+created,performance,away)
+		squad()[9].fitness = fitness
 		if not hands.is_empty(): bonus = .03 if away == 0 else 0.0
 		_improve(((Keeper.lesson(hands) if not hands.is_empty() else Development.lesson(minutes,personal,created,performance,Marks.craft(line,day.position))) + bonus) * (1.08 if Life.has(self,"coach") else 1.0) * (1.06 if Story.close(self,"mentor") else 1.0))
 		Awards.count(self,personal,created,minutes,int(not hands.is_empty() and away==0 and minutes>=60))
@@ -568,6 +572,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Flair.round_over(self)
 	preload("res://career/rivals.gd").preview(self)
 	preload("res://career/newsroom.gd").ahead(self)
+	Milestones.notice(self)
 	_save()
 
 ## The league match just played, for the world around the player.

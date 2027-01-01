@@ -44,6 +44,7 @@ const GUIDE = [
 var club_ui = preload("res://ui/club.gd").new()
 var cups_ui = preload("res://ui/cups.gd").new()
 var duties_ui = preload("res://ui/duties.gd").new()
+var talks_ui = preload("res://ui/talks.gd").new()
 var ahead_ui = preload("res://ui/ahead.gd").new()
 var wings_ui = preload("res://ui/wings.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()

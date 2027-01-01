@@ -1,4 +1,6 @@
-# Football Empire 0.61.0
+# Football Empire 0.62.0
+
+**New in 0.62.0: The coach listens, and the long way pays** — Ask the coach for a start, a rest or advice, or give a promise and be held to it. Milestones on eight roads through your career bring ability points.
 
 **New in 0.61.0: Simulate the rest, and form that counts** — Pause at any moment and let the match play itself out, or jump back in when you want. Good form and fresh legs give you up to +5 overall on match day and faster development.
 

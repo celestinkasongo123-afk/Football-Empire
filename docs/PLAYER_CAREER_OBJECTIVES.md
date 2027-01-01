@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.62.0
+
+- [x] Talk to the coach and be held to promises. Covered by tests/talks.gd.
+- [x] Milestones with rewards through the whole career. Covered by tests/talks.gd.
+
 ## Delivered in 0.61.0
 
 - [x] Simulate the rest of a match from any moment. Covered by tests/ahead.gd.

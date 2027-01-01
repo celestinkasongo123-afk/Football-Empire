@@ -13,7 +13,7 @@ static func unread(c):
 	return rows(c).filter(func(m):return not m.read).size()
 
 # Pages that belong to the first team. Somebody in the academy is not part of it.
-const FIRST_TEAM := ["Manager","Cups","Contract","Loan report","Life"]
+const FIRST_TEAM := ["Manager","Coach","Cups","Contract","Loan report","Life"]
 
 static func send(c,key,title,body,link):
 	var p=_box(c)

@@ -1,4 +1,6 @@
-# Known limitations in 0.61.0
+# Known limitations in 0.62.0
+
+- Talks and promises are about league matches of your club. Cups, youth sides and national teams have their own selection.
 
 - A simulated match is played in the time of a three-minute one, so it has fewer passes and shots than a long match you play yourself. How long that takes depends on the computer, about 15 to 25 seconds for a whole match where it was measured.
 - There are no replays or photographs of what happened while a match was simulated.

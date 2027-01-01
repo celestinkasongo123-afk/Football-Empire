@@ -1,4 +1,26 @@
-# Verification for 0.61.0
+# Verification for 0.62.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 124 headless suites were run, 121 passed in the full run. The other three passed afterwards:
+
+- `youthcups` did not know letters about milestones, which now belong to the mail of an academy player.
+- `youth` had not waited long enough for the final whistle, which lets an attack finish. It waits longer now.
+- `mind` saw a chip once where it expects a pass along the ground. Nothing in that part was changed, and it passed in three further runs. It depends on chance and can happen again.
+
+`kit_render` and `close_replay` need a display and passed with one.
+
+New suite:
+
+- `talks`: a start that is granted with good form and refused with bad, for one match only; a rest without a match and with fitness; advice that counts twice once; promises kept and broken for a striker and a goalkeeper, nothing from the bench, none carried to another club; milestones, their points, the letter, several marks at once, and what somebody brings along; both pages and the save.
+
+Other checks:
+
+- The coach, the milestones and the hub were looked at.
+- A robot pressed 2,230 random buttons in two player careers and an academy career. No errors.
+- A player career of 0.61.0 was opened and played on in this version, and one of this version in 0.61.0.
+- The finished package (104.8 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.61.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 125 suites were run. 122 of the 123 headless ones passed in the full run. `pad` failed because the new item had pushed Controls to another place in the pause menu, and passed after the item was moved. `kit_render` and `close_replay` need a display and passed with one.
 

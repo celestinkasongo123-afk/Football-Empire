@@ -572,6 +572,11 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.62.0
+
+- `career/talks.gd` keeps `talks` on the player: when they talked, `start` and `rest` for one match, `hint` for one session, `promise` until it is settled. `selection._judge()` asks `pull()` and `rests()`, `career.train()` asks `taught()`, `career.advance()` calls `after()`. `ui/talks.gd` is the page.
+- `career/milestones.gd` works everything out from what is counted already. Only `marks_taken` and `marks_told` are kept on the player. `notice()` runs at the end of a round. The page is a tab of `ui/story.gd`.
+
 ## Version 0.61.0
 
 - `game/ahead.gd` runs the same match on without drawing. `begin()` sets the mode to "ai", mutes sound and commentary, puts every athlete to sleep (`athlete.asleep`) and shortens the match to `LENGTH`. `run()` calls `match.play_step()` for some milliseconds of each picture, `end()` restores everything. `match._finish()` calls `end()` before `finished` is emitted, so results are booked with the real mode.

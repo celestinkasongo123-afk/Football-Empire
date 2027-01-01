@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.62.0
+
+More of a career: the coach listens, and the long way pays.
+
+The coach (Development, The coach)
+
+- One talk in every round. Ask to start, ask for a rest, ask what you are missing, or give a promise.
+- He says yes or no by your form, trust and fitness, never by chance. A start you asked for and did not use costs trust, a good one brings more.
+- A rest means no league match and 20 fitness. What he names as missing counts twice in its next session.
+- A promise is kept in your next four league matches: goals and assists, good ratings or clean sheets, by position. +12 trust and experience when you keep it, −8 trust when you do not.
+
+Milestones (My story, Milestones)
+
+- Eight roads: league matches, goals and assists or clean sheets and saves, trophies, awards, matches for your country, overall and followers. Every mark gives ability points to collect, and the inbox tells you.
+- Careers that are running already can collect what they have reached on the pitch. Overall and followers count from now on.
+
 ## 0.61.0
 
 The rest without you, and form that counts.

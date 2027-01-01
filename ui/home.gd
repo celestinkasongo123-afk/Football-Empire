@@ -519,13 +519,14 @@ func dashboard(a,tab="Central"):
 		var part: float = c.squad()[9].xp.have/c.Skills.need(c.squad()[9].xp.earned)
 		var now: Dictionary = c.Saga.strap(c)
 		if now.has("stake"): part = c.Saga.share(now.stake)
-		var book = tile(a,1250,804,576,126,a.story_ui.moment.bind(a) if not wait.is_empty() else a.story_ui.open.bind(a,"Storyline" if points==0 or not now.is_empty() else "Abilities"))
+		var marks: int = c.Milestones.waiting(c)
+		var book = tile(a,1250,804,576,126,a.story_ui.moment.bind(a) if not wait.is_empty() else a.story_ui.open.bind(a,"Milestones") if marks and now.is_empty() else a.story_ui.open.bind(a,"Storyline" if points==0 or not now.is_empty() else "Abilities"))
 		book.accessibility_name = "Your story"
 		book.content = func(s,ink,active):
 			Style.icon(s,"talk" if not wait.is_empty() else now.get("icon","star"),Vector2(56,63),58,ink if active else LIME)
 			Style.text(s,"A MOMENT FOR YOU" if not wait.is_empty() else now.name.to_upper() if not now.is_empty() else "YOUR STORY",Rect2(108,16,280,28),25,ink if active else LIME)
 			Style.text(s,worth,Rect2(400,14,152,32),30,ink,true,Style.RIGHT)
-			Style.text(s,wait.title if not wait.is_empty() else (now.title if now.title.to_lower()!=now.name.to_lower() or not now.has("stake") else now.stake.text) if not now.is_empty() else "%d ability point%s to spend"%[points,"" if points==1 else "s"] if points>0 else rank,Rect2(108,44,440,38),29,ink)
+			Style.text(s,wait.title if not wait.is_empty() else (now.title if now.title.to_lower()!=now.name.to_lower() or not now.has("stake") else now.stake.text) if not now.is_empty() else "%d milestone%s to collect"%[marks,"" if marks==1 else "s"] if marks else "%d ability point%s to spend"%[points,"" if points==1 else "s"] if points>0 else rank,Rect2(108,44,440,38),29,ink)
 			var spare := points>0 and not now.is_empty() and wait.is_empty()
 			Style.meter(s,Rect2(110,94,300 if spare else 436,12),part,NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
 			if spare: Style.text(s,"+%d ability"%points,Rect2(420,82,130,34),23,ink if active else Style.GOLD,false,Style.RIGHT)

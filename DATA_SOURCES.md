@@ -405,6 +405,10 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.62.0 talks and milestones
+
+- No new data and no new material. The coach has no name of a real person in these talks.
+
 ## 0.61.0 simulated matches and form
 
 - No new data and no new material. The steps of the boost are values of this game.

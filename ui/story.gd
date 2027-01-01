@@ -7,7 +7,7 @@ const Story = preload("res://career/story.gd")
 const Skills = preload("res://career/skills.gd")
 const Hall = preload("res://career/hall.gd")
 const Pictures = preload("res://ui/pictures.gd")
-const TABS = ["Storyline","Abilities","Skill moves","People","Ambitions","Worth","Hall of fame","Farewell"]
+const TABS = ["Storyline","Abilities","Skill moves","People","Ambitions","Milestones","Worth","Hall of fame","Farewell"]
 const TIERS := [Color("5d6a86"),Color("d08a55"),Color("cfd8e6"),Color("ffd35c")]
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
@@ -34,7 +34,7 @@ func open(a, tab := "Abilities") -> void:
 	# Goalkeepers have no skill moves.
 	var tabs := TABS.filter(func(t): return t != "Skill moves" or c.Flair.active(c))
 	if tab not in tabs: tab = "Abilities"
-	var strip = a.home.nav(a,tabs.map(func(t): return [t.to_upper(),215 if tabs.size() > 7 else 244,_tab.bind(a,t)]),tab.to_upper())
+	var strip = a.home.nav(a,tabs.map(func(t): return [t.to_upper(),192 if tabs.size() > 8 else 215 if tabs.size() > 7 else 244,_tab.bind(a,t)]),tab.to_upper())
 	a.home.footer(a,note,false,a.home.SUBTABS,1022)
 	note = ""
 	a.first = strip[tabs.find(tab)]
@@ -44,6 +44,7 @@ func open(a, tab := "Abilities") -> void:
 		"Skill moves": a.moves_ui.show(a,c)
 		"People": _people(a,c)
 		"Ambitions": _ambitions(a,c)
+		"Milestones": _milestones(a,c)
 		"Worth": _worth(a,c)
 		"Hall of fame": _hall(a,c)
 		"Farewell": _farewell(a,c)
@@ -97,6 +98,36 @@ func _abilities(a, c) -> void:
 			Style.text(s,why if why != "" else "Buy for %d"%(now+1),Rect2(430,54,118,40),22,(ink if active else LIME) if why == "" else ink if active else Style.MUTE,why == "",Style.RIGHT))
 		b.accessibility_name = "%s, %s. %s"%[item[0],Skills.LEVELS[now],item[2]]
 		if i == 0: a.first = b
+
+# ---- milestones ----
+
+func _milestones(a, c) -> void:
+	var M = c.Milestones
+	var wait: int = M.waiting(c)
+	a.panel(94,214,1732,698,"Milestones","%d to collect"%wait if wait else "Ability points for every mark",GOLD if wait else LIME)
+	var list: Array = M.roads(c)
+	for i in list.size():
+		var road: String = list[i]
+		var item: Array = M.ROADS[road]
+		var at: int = M.now(c,road)
+		var done: int = M.reached(c,road)
+		var open_: int = M.waiting(c,road)
+		var full: bool = done == item[2].size()
+		var next: int = item[2][-1] if full else item[2][done]
+		var from: int = item[2][done-1] if done else 0
+		var b = a.row(item[0],112+(i%2)*852,282+(i/2)*154,844,144,_do.bind(a,"Milestones",func():
+			var got: int = M.collect(c,road)
+			note = "%d ability point%s for you."%[got,"" if got == 1 else "s"] if got else "The next mark is %s."%M.short(next) if not full else "You have been all the way."),func(s,ink,active):
+			Style.icon(s,item[1],Vector2(62,72),62,ink if active else GOLD if open_ else LIME)
+			Style.text(s,item[0].to_upper(),Rect2(122,12,440,42),33,ink,true)
+			Style.text(s,M.short(at),Rect2(560,8,256,54),46,ink,true,Style.RIGHT)
+			Style.meter(s,Rect2(124,66,692,14),1.0 if full else clampf((at-from)/float(maxi(1,next-from)),0,1),ink if active else GOLD if open_ else LIME)
+			for k in item[2].size(): s.draw_circle(Vector2(134+k*30,112),9,(ink if active else GOLD) if k < done else Color(ink,.2),true,-1,true)
+			Style.text(s,"COLLECT  +%d"%range(M.taken(c,road),done).reduce(func(sum,k): return sum+M.prize(road,k),0) if open_ else "Complete" if full else "Next %s, +%d ability"%[M.short(next),M.prize(road,done)],Rect2(420,92,396,40),30 if open_ else 24,(ink if active else GOLD) if open_ else ink if active else SOFT,open_ > 0,Style.RIGHT))
+		b.accessibility_name = "%s, %s. %s"%[item[0],M.short(at),"%d to collect"%open_ if open_ else "Next %s"%M.short(next)]
+		if i == 0 or open_ and not a.first.has_meta("waits"):
+			a.first = b
+			if open_: b.set_meta("waits",true)
 
 # ---- people ----
 

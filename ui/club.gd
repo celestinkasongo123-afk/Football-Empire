@@ -187,8 +187,8 @@ func development(a):
 	var mail = c.Inbox.unread(c)
 	# Eight ways on, as wide as their words.
 	var x = 94
-	for item in [["Back",a.hub,150,""],["Inbox"+("    /    %d"%mail if mail else ""),inbox.bind(a),236,"mail"],["My story",a.story_ui.open.bind(a),232,"star"],["My career",pathway.bind(a),240,"person"],["Coach review",coach_review.bind(a),272,"whistle"],["Medical room",a.medical_ui.open.bind(a,development.bind(a)),276,"heart"],["Training ground",a.drills_ui.open.bind(a,"career"),0,"cone"]]:
-		if item[0]=="Coach review" and a.Academy.active(c): continue
+	for item in [["Back",a.hub,150,""],["Inbox"+("    /    %d"%mail if mail else ""),inbox.bind(a),236,"mail"],["My story",a.story_ui.open.bind(a),232,"star"],["My career",pathway.bind(a),240,"person"],["The coach",a.talks_ui.open.bind(a),272,"whistle"],["Medical room",a.medical_ui.open.bind(a,development.bind(a)),276,"heart"],["Training ground",a.drills_ui.open.bind(a,"career"),0,"cone"]]:
+		if item[0]=="The coach" and a.Academy.active(c): continue
 		a.button(item[0],930,item[1],x,item[2] if item[2] else 1826-x,72).mark = item[3]
 		x += item[2]+10
 
@@ -999,7 +999,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Coach":"whistle","Milestones":"star","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			# Longer mail takes two lines.
@@ -1042,6 +1042,8 @@ func open_mail(a,m):
 		elif prize!="" and a.Prizes.own(c_of(a)).any(func(w): return w.id==prize and w.season==c_of(a).season-1 and not w.has("photo")): a.gala_ui.picture(a,prize,c_of(a).season-1)
 		elif prize!="": a.awards_ui.show(a,"Awards",prize)
 		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Evenings" if "place" in m.id else "Race")
+	elif m.link=="Milestones": a.story_ui.open(a,"Milestones")
+	elif m.link=="Coach": a.talks_ui.open(a)
 	elif m.link=="Storyline": a.story_ui.open(a,"Storyline")
 	elif m.link=="Skills": a.story_ui.open(a,"Skill moves")
 	elif m.link=="Story": a.story_ui.open(a,"Abilities" if m.id.contains("ability") else "Ambitions" if m.id.contains("ambition") else "People")
