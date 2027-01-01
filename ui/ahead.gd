@@ -11,21 +11,31 @@ var board: Control
 func allowed(a) -> bool:
 	return is_instance_valid(a.game) and not a.drill and not a.game.over and not a.cup_fixture.get("farewell",false)
 
-func open(a) -> void:
+## Only for a player career: run on, and stop when it matters.
+func highlights(a) -> void:
+	a.game.ahead.moments = true
+	open(a)
+
+func open(a, all := false) -> void:
 	if not allowed(a): return
 	var g = a.game
+	if all: g.ahead.moments = false
+	var few: bool = g.ahead.moments
 	a.clear("ahead")
 	g.process_mode = Node.PROCESS_MODE_DISABLED
 	g.ahead.begin()
 	a.get_viewport().disable_3d = true
 	rest = .3
 	a.paint(0,0,1920,1080,func(s): Style.fade(s,Rect2(0,0,1920,1080),Style.blue("051636"),Style.blue("0a2a5c")))
-	a.header("Simulating    /    The match goes on without you","Play on")
+	a.header("Key moments    /    You are on when it matters" if few else "Simulating    /    The match goes on without you","Play on")
 	board = a.paint(94,214,1732,690,_paint.bind(a))
 	var back = a.button("Play on from here",930,leave.bind(a),94,560,72)
 	back.mark = "forward"
 	back.strong = true
 	back.grab_focus()
+	if g.ahead.mode=="player":
+		var other = a.button("Simulate to the end" if few else "Stop for my key moments",930,open.bind(a,true) if few else highlights.bind(a),672,560,72)
+		other.mark = "star"
 
 func _paint(s, a) -> void:
 	if not is_instance_valid(a.game): return
@@ -60,11 +70,35 @@ func _paint(s, a) -> void:
 func tick(a, delta: float) -> void:
 	if not is_instance_valid(a.game): return
 	rest -= delta
-	if rest<=0 and a.game.ahead.run(WORK): rest = LOOK
+	if rest<=0 and a.game.ahead.run(WORK):
+		var why: String = a.game.ahead.calls() if a.page=="ahead" and a.game.ahead.moments else ""
+		if why!="":
+			_hand_over(a,why)
+			return
+		rest = LOOK
 	# The last whistle has opened another page already.
 	if a.page!="ahead": return
 	if a.game.second_half: a.interval_seen = true
 	board.queue_redraw()
+
+## A short look at where everybody is, then it is theirs.
+func _hand_over(a, why: String) -> void:
+	var g = a.game
+	if g.second_half: a.interval_seen = true
+	g.ahead.start()
+	g.ahead.end()
+	close(a)
+	a.hud()
+	g.say(why,2.4)
+	g.process_mode = Node.PROCESS_MODE_DISABLED
+	a.breather = 1.1
+
+## Every picture on the pitch, while only the key moments are played.
+func watch(a, delta: float) -> void:
+	if a.breather>0 or a.page!="match" or not allowed(a): return
+	if a.game.ahead.past(delta):
+		a.game.ahead.since = a.game.minute
+		open(a)
 
 ## Called before the result is shown as well, whoever asks for it.
 func close(a) -> void:
@@ -72,6 +106,7 @@ func close(a) -> void:
 	a.reel = {}
 
 func leave(a) -> void:
+	a.game.ahead.moments = false
 	a.game.ahead.end()
 	close(a)
 	a.hud()

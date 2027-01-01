@@ -1,4 +1,6 @@
-# Football Empire 0.62.0
+# Football Empire 0.63.0
+
+**New in 0.63.0: Only your key moments** — Let a match of your player career run by itself and play only the scenes that matter for you: the ball up front, the attack that comes at you, your free kicks. A whole match in two or three minutes.
 
 **New in 0.62.0: The coach listens, and the long way pays** — Ask the coach for a start, a rest or advice, or give a promise and be held to it. Milestones on eight roads through your career bring ability points.
 

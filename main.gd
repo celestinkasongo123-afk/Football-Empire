@@ -807,6 +807,9 @@ func _process(delta):
 			if cup_fixture.has("open") or not cinema.half(self,rest): rest.call()
 			return
 		matchday.tick(self,delta)
+		if game.get("ahead")!=null and game.ahead.moments:
+			ahead_ui.watch(self,delta)
+			if page!="match": return
 		# The board goes up in the farewell match, when the ball is at somebody's feet.
 		if cup_fixture.get("farewell",false) and game.minute>=career.Farewell.LEAVE and game.possession>=0 and game.delay<=0 and not game.over:
 			farewell_ui.depart(self)

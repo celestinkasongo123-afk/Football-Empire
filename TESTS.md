@@ -1,4 +1,22 @@
-# Verification for 0.62.0
+# Verification for 0.63.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 127 suites passed: 125 headless ones in one run, `kit_render` and `close_replay` with a display.
+
+New suite:
+
+- `moments`: a free kick of their own that is aimed by hand after the match has run by itself, when a moment is over and when not, the way in and out through the pause menu, and matches of a striker, a goalkeeper and a defender in which every moment gives control back and the result is booked once.
+
+In test matches, with nobody touching the controls, a striker had 8 to 11 moments in a whole match and 75 to 88 seconds on the pitch, a goalkeeper 6 to 8 and a defender 6.
+
+Other checks:
+
+- The page before the match, the page between two moments, a moment and the pause menu were looked at.
+- A robot pressed 2,203 random buttons in two player careers and a manager career. No errors.
+- A player career of 0.62.0 was opened and played on in this version, and one of this version in 0.62.0.
+- The finished package (104.8 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650). How the moments feel to somebody who plays has not been tried either.
+
+## Verification for 0.62.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 124 headless suites were run, 121 passed in the full run. The other three passed afterwards:
 

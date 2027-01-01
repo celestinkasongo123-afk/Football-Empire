@@ -378,6 +378,11 @@ func preview(a):
 	if g.mode!="player":
 		row.append(a.button("Play style    /    "+a.Styles.title(g.plan_keys[0]),140,a.change_style.bind(preview.bind(a),"Play style"),94+314*row.size(),460,64))
 		row[-1].mark = "tactics"
+	if g.mode=="player" and a.ahead_ui.allowed(a) and g.lineup.size()==22:
+		row.append(a.button("Key moments only",140,func():
+			a.hud()
+			a.ahead_ui.highlights(a),94+314*row.size(),360,64))
+		row[-1].mark = "star"
 	a.chain(row)
 	start.focus_neighbor_top = start.get_path_to(row[mini(1,row.size()-1)])
 	a.home.footer(a,"",false,[["A","Select"],["B","Leave match"]],962)
@@ -731,7 +736,11 @@ func pause(a):
 	if g.mode=="manager": items.append(["Substitutions    /    %d of 5"%g.used_reserves.size(),a.club_ui.bench.bind(a),"swap"])
 	if not a.drill: items.append(["Match report",a.show_stats,"chart"])
 	items.append_array([["Instant replay",a.start_replay,"clock"],["Settings",a.options.panel.bind(a),"gear"],["Leave training" if a.drill else "Leave match",a.leave,"exit"]])
-	if a.ahead_ui.allowed(a): items.insert(2,["Simulate the rest",a.ahead_ui.open.bind(a),"forward"])
+	if a.ahead_ui.allowed(a):
+		items.insert(2,["Simulate the rest",a.ahead_ui.open.bind(a,true),"forward"])
+		if g.mode=="player": items.insert(3,["Play everything myself",func():
+			g.ahead.moments = false
+			a.hud(),"star"] if g.ahead.moments else ["Key moments only",a.ahead_ui.highlights.bind(a),"star"])
 	var high: int = mini(84,770/items.size())
 	for i in items.size():
 		var b = a.button(items[i][0],226+i*high,items[i][1],94,600,high-10)

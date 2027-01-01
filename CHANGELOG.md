@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.63.0
+
+Only your key moments.
+
+- Player Career has a third way to play a match, next to playing it all and simulating it: Key moments only, on the page before the match and in the pause menu. The match runs on by itself and stops when it matters for you.
+- Forwards and midfielders are called when the ball comes to them in the other half, defenders when an attack comes their way or they have the ball far up the pitch, goalkeepers for every attack. Free kicks, corners and penalties you take are yours, and so are penalties against you in goal.
+- A second to look around, then you play. When the ball is lost, out, cleared or in the net the match runs on.
+- From every moment you can go on and play everything yourself, or simulate to the end. Goals, ratings and everything else count as always.
+
 ## 0.62.0
 
 More of a career: the coach listens, and the long way pays.

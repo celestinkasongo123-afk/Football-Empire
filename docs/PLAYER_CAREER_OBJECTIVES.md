@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.63.0
+
+- [x] Play only the key moments of a match. Covered by tests/moments.gd.
+
 ## Delivered in 0.62.0
 
 - [x] Talk to the coach and be held to promises. Covered by tests/talks.gd.

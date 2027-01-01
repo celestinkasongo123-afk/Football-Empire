@@ -1,4 +1,6 @@
-# Football Empire 0.62.0
+# Football Empire 0.63.0
+
+- Key moments: a match that runs by itself and hands over to you in the scenes of your position, with the way to all or nothing from each of them.
 
 - Talks with the coach: a start, a rest, advice and promises, answered by form, trust and fitness.
 - Milestones on eight roads with ability points to collect, for outfield players and goalkeepers.

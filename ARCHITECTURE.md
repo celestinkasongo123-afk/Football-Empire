@@ -572,6 +572,11 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.63.0
+
+- `game/ahead.gd`: with `moments` on `run()` stops when `calls()` has something to say. `start()` opens a moment, `past()` says when it is over, `since` keeps them apart. `end()` sets up aiming when it comes back in the middle of a set piece of the created player.
+- `ui/ahead.gd`: `highlights()` starts it, `_hand_over()` gives the match back with a short pause (`main.breather`), `watch()` runs from `main._process()` on the page of the match.
+
 ## Version 0.62.0
 
 - `career/talks.gd` keeps `talks` on the player: when they talked, `start` and `rest` for one match, `hint` for one session, `promise` until it is settled. `selection._judge()` asks `pull()` and `rests()`, `career.train()` asks `taught()`, `career.advance()` calls `after()`. `ui/talks.gd` is the page.

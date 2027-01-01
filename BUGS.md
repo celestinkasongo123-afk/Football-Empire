@@ -1,4 +1,6 @@
-# Known limitations in 0.62.0
+# Known limitations in 0.63.0
+
+- Between two key moments at least two and a half minutes of the match go by, so now and then a good scene runs without you. What happens in between is not shown.
 
 - Talks and promises are about league matches of your club. Cups, youth sides and national teams have their own selection.
 
