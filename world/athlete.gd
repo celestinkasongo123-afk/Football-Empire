@@ -32,6 +32,7 @@ const DURATIONS := {
 	"instep": 1.0, "strike": 1.10, "finesse": .90, "inside": .52, "outside": .52, "cross": 1.0, "heel": .52,
 	"receive": .56, "control": .54, "cushion": .46, "chest": .66, "flick": .62, "fall": 2.45, "tumble": 2.10, "stumble": 1.10, "stumble2": .97, "hurt": 1.5, "innocent": 1.55, "sorry": 1.4, "argue": 1.45,
 	"disappointed": 1.64, "relief": 1.55, "jump": .95, "call": .95,
+	"rest": 4.2, "bent": 4.6, "wipe": 1.5, "clap": 2.1, "point": 1.9, "loosen": 2.2, "sleeve": 1.9,
 	"stepover": .56, "feint": .44, "drag": .60, "roll": .44, "trick": .60,
 	"claim": 1.10, "leap": 1.05, "hurl": 1.05, "direct": 7.4, "place": 2.05, "spin": .92,
 	"approach": .7667, "stretch": 1.95, "fly": 2.45, "block": 2.10, "smother": 2.0, "scoop": 1.25, "bowl": 1.25, "punt": .95, "beaten": 2.6
@@ -198,6 +199,12 @@ func _expression(delta: float, run: float) -> void:
 		"fall","tumble","slide","hurt":
 			target = Vector2(-.3,1)
 			open = .16+.12*(1.0-smoothstep(.15,.85,beat))
+		"bent":
+			target = Vector2(-.15,.25)
+			open = .14+.05*sin(own_clock*4.6)
+		"clap","point":
+			target = Vector2(.0,.45)
+			open = .07+.17*absf(sin(beat*9.0))
 		"disappointed","beaten","sorry":
 			target = Vector2(-.6,-.5)
 			open = 0.0
@@ -715,6 +722,15 @@ func action(kind: String, side := 1.0) -> void:
 	lateral = -1.0 if side < 0.0 else 1.0
 	leg_used = kicking_leg
 	tempo = 1.0
+
+## Ends what somebody does in passing, from where it is now.
+func let_go() -> void:
+	var span: float = DURATIONS[event]
+	var t := elapsed/span
+	if tempo > 1.0: return	# on the way already
+	# The way out takes longer than the way in. Same height of the arms on both.
+	if t < .64: elapsed = span*(.64+.36*(1.0-clampf(t/.22,0.0,1.0)))
+	tempo = maxf(1.0,(span-elapsed)/.42)	# and under half a second
 
 ## A kick that meets the ball in `lead` seconds. `angle` is the way it goes, seen from
 ## where the player faces, `leg` 0 for the left and 1 for the right foot.
@@ -1762,6 +1778,70 @@ func _overlay(t: float) -> void:
 					_toward(shoulders[i],Vector3(.52+.12*sin(TAU*t*3),0,side*.84),w)
 					_toward(elbows[i],Vector3(1.05+.28*sin(TAU*t*3),0,0),w)
 			fist = lerpf(fist,.05,w)
+		"rest":
+			# Hands on the hips, the weight on one leg, a look around.
+			for i in 2: _aim(i,Vector3(.18,-.20,.065),Vector3(-.20,-.20,-.125),w)
+			torso.rotation.x += .05*w
+			pelvis.position.x += .020*lateral*w
+			pelvis.rotation.z += .035*lateral*w
+			torso.rotation.z -= .045*lateral*w
+			head.rotation.y += .34*sin(t*TAU*.9+lateral)*w
+			fist = lerpf(fist,.25,w)
+		"bent":
+			# Hands on the knees, breathing hard.
+			var breath := sin(own_clock*4.6)
+			torso.rotation.x += (-.78+.03*breath)*w
+			head.rotation.x += .34*w
+			pelvis.position.z += .09*w
+			pelvis.position.y -= .05*w
+			for i in 2:
+				_toward(thighs[i],Vector3(.34,0,(i*2-1)*.10),w)
+				_toward(knees[i],Vector3(-.42,0,0),w)
+				# Straight down for somebody who bows this far.
+				_aim(i,Vector3(.062,-.165,-.205+.006*breath),Vector3(-.020,-.150,-.235),w)
+			fist = lerpf(fist,.30,w)
+		"wipe":
+			# The sleeve across the forehead.
+			var wiping := sin(smoothstep(.20,.62,t)*PI*2.0)
+			_aim(1,Vector3(.135,.075,-.215),Vector3(-.235+.05*wiping,.135,-.015),w)
+			head.rotation.x += -.16*w
+			head.rotation.y += .10*wiping*w
+			fist = lerpf(fist,.55,w)
+		"clap":
+			# Come on! Above the chest, four or five times.
+			var beat := .5+.5*cos(elapsed*15.5)
+			for i in 2: _aim(i,Vector3(.10+.035*beat,-.185,-.185),Vector3(-.105+.085*beat,.165,-.185),w)
+			torso.rotation.x += -.05*w
+			head.rotation.y += .22*lateral*w
+			fist = lerpf(fist,-.05,w)
+		"point":
+			# There! And again, for those who did not look.
+			var jab := .5+.5*sin(elapsed*9.0)
+			var i := 1 if lateral > 0 else 0
+			_aim(i,Vector3(.17,.01+.03*jab,-.215),Vector3(.085,.045+.06*jab,-.265),w)
+			head.rotation.y += -.34*lateral*w
+			torso.rotation.y += -.16*lateral*w
+			pointing = w if i == 1 else pointing
+			fist = lerpf(fist,.10,w)
+		"loosen":
+			# Shakes out the arms and rolls the neck.
+			var shake := sin(elapsed*27.0)
+			for i in 2:
+				shoulders[i].rotation.z += (i*2-1)*(.20+.05*shake)*w
+				elbows[i].rotation.x += (.10+.13*shake)*w
+			head.rotation.z += .24*sin(t*TAU)*w
+			head.rotation.y += .18*cos(t*TAU)*w
+			pelvis.position.y += .008*absf(shake)*w
+			fist = lerpf(fist,.02,w)
+		"sleeve":
+			# One hand pulls the other sleeve straight.
+			var pull := sin(smoothstep(.25,.60,t)*PI*2.0)
+			var i := 1 if lateral > 0 else 0
+			_aim(i,Vector3(.085,-.215,-.165),Vector3(-.245,.085+.03*pull,-.045),w)
+			_aim(1-i,Vector3(.10,-.265,-.02),Vector3(.02,-.20,-.17),w*.7)
+			head.rotation.x += -.24*w
+			head.rotation.y += .28*lateral*w
+			fist = lerpf(fist,.5,w)
 		"header", "flickon", "jump": Heading.pose(self,event,elapsed)
 		"trick": Trickery.pose(self,t)
 		"celebrate":

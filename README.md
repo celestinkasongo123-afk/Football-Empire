@@ -1,4 +1,8 @@
-# Football Empire 0.57.0
+# Football Empire 0.58.0
+
+**New in 0.58.0: A new look** — Natural colours instead of neon green, shirts that hang in folds, arms and legs with muscles, skin that is not white in the sun, brighter stands, haze around the floodlights and camera flashes at night. **Settings → Display → Colours** has a stronger version.
+
+**New in 0.58.0: Small things** — While the ball is dead players lean on their knees, wipe off the sweat, clap each other on, point and shake out their arms.
 
 **New in 0.57.0: Sun and shade** — On clear days the stands and the roof throw their shadow on the pitch, in the shape of the ground, long in winter and short in summer. **Settings → Graphics → Stadium shadows** switches it off.
 

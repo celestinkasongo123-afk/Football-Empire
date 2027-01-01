@@ -54,6 +54,12 @@ func _shapes():
 		assert(points.size() >= 4)
 		for p in points: assert(area.grow(.01).has_point(p))
 		assert(Geometry2D.triangulate_polygon(points).size() > 0)
+		# Small ones too, wherever they stand: the bar next to a heading, a chip, a pip.
+		for wide: float in [7,9,13,14,40]:
+			for tall: float in [6,12,20,28,40,60,62,90]:
+				for at: Vector2 in [Vector2(0,6),Vector2(30,34),Vector2(94.5,122.3),Vector2(1130,214)]:
+					var bar := Rect2(at,Vector2(wide+tall*Style.SLANT,tall))
+					assert(Geometry2D.triangulate_polygon(Style.formed(bar,tall*Style.SLANT)).size() > 0,"%d %s"%[form,bar])
 	Style.form = Style.LEAN
 
 func _boards():

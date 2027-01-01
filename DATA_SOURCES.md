@@ -405,6 +405,10 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.58.0 look of players and light
+
+- No new material and no new data. Folds, muscles, haze and flashes are made by the shaders of the game, gestures by its own code.
+
 ## 0.57.0 sun, shade and wings
 
 - No new material and no new data. The shadow comes from the shape of the stands that the game builds itself. The direction of the sun in a ground is made up.

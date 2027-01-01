@@ -1,4 +1,34 @@
-# Verification for 0.57.0
+# Verification for 0.58.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 122 suites were run. The 120 headless ones passed in the full run, `kit_render` and `close_replay` need a display and passed with one. After that the small bars next to headings were corrected and the curve of the picture was made deeper. `broadcast`, `presentation`, `navigation`, `picker`, `settings6`, `shade`, `weather`, `world6` and `grounds` passed again.
+
+New suite:
+
+- `manners`: seven gestures, a way out of each that goes on from where the arms are and is over in three quarters of a second, tired players who lean on their knees, goalkeepers and leaders who point, and 150 seconds of a match in which nobody starts a gesture while the ball is in play.
+
+Changed:
+
+- `broadcast` draws the shapes of the leagues in small sizes at different places. It fails with the code of 0.57.0.
+- `shade` checks the curve of the picture in all ten kinds of weather (always rising, dark tones keep all three colours), grass in a low sun, camera flashes only after dark, how dark the shade is, and both choices of colours.
+
+The same moment in both versions, the middle of all grass in the picture, as red, green and blue from 0 to 255:
+
+| | 0.57.0 | 0.58.0 |
+|---|---|---|
+| Sun | 50, 98, 5 | 50, 91, 23 |
+| Evening | 48, 70, 5 | 45, 73, 25 |
+| Night | 50, 103, 10 | 53, 94, 27 |
+
+Other checks:
+
+- Matches in sun, clouds, rain, heavy rain, snow, evening and at night, a small ground, the low graphics level, the creator, the hub, skill moves, a drill and two film scenes were looked at next to 0.57.0 or alone.
+- Drawing a frame at 1280 × 720 took 2 to 7 per cent longer than in 0.57.0, measured with a software renderer. A graphics card may behave differently.
+- A robot pressed 1,614 random buttons in careers of a player, an academy player and a manager. It found the missing bars, which are corrected, and no script errors.
+- A player career of 0.57.0 was opened and played on in this version, and a manager career of this version in 0.57.0.
+- The finished package (104.7 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650), and how it looks on other screens.
+
+## Verification for 0.57.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 121 suites were run. In the full run 118 of the 119 headless ones passed. `match_test` failed because a player had more completed passes than passes, a mistake that is older than this version. It is corrected, and the 78 suites that play or build a match were run again after it: all passed. `kit_render` and `close_replay` need a display and passed with one.
 

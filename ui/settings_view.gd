@@ -2,7 +2,7 @@ extends RefCounted
 ## Layout of the settings page. Values and saving live in ui/settings.gd.
 
 const Style = preload("res://ui/style.gd")
-const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync"]],
+const TABS = [["DISPLAY",["fullscreen","resolution","borderless","render_scale","limit","vsync","colours"]],
 	["GRAPHICS",["quality","aa","shadows","shade","crowd","grass","detail","player_detail"]],
 	["MATCHDAY",["difficulty","length","scoring","replays","walkout","ends","hands","venue","climate","weather"]],
 	["CONTROLS",["buttons","deadzone","rumble","zoom"]],
@@ -13,6 +13,7 @@ const HELP = {
 	"resolution":["Window size","Size of the window when fullscreen is off."],
 	"borderless":["Borderless","Hides the window border."],
 	"render_scale":["3D resolution","Lower values draw the match with fewer pixels. Menus stay sharp. Try 85% first if the match stutters."],
+	"colours":["Colours","Natural looks like television. Vivid has stronger colours and more contrast."],
 	"limit":["Frame limit","Caps the frame rate to keep the PC cooler and quieter."],
 	"vsync":["VSync","Removes tearing. Turn it off for the lowest input delay."],
 	"quality":["Graphics preset","Sets every option on this page still marked Preset."],

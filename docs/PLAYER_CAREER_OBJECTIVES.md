@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.58.0
+
+- [x] Natural colours and light, folds, muscles and skin, livelier stands. Covered by tests/shade.gd and looked at in pictures.
+- [x] Players who do something while the ball is dead. Covered by tests/manners.gd.
+
 ## Delivered in 0.57.0
 
 - [x] Shadows of the stadium on the pitch from the height of the sun. Covered by tests/shade.gd.

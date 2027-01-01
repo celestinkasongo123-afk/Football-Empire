@@ -79,6 +79,9 @@ func apply(level: int, rings: bool, wetness: float, cut := 0) -> void:
 		material.set_shader_parameter("cut",cut)
 		material.set_shader_parameter("wetness",wetness)
 
+func tint(hue: Vector3) -> void:
+	for material in [surface,blade_material]: material.set_shader_parameter("hue",hue)
+
 func follow(lens: Vector3, delta: float) -> void:
 	var wanted := density > 0 and lens.y < LENS_LIMIT
 	if wanted and blades == null:

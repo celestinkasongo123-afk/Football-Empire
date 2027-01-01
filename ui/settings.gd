@@ -7,7 +7,7 @@ const LEVELS = ["Low","Medium","High"]
 const Stadium = preload("res://world/stadium.gd")
 static var CYCLES = {
 	"length":4,"quality":3,"resolution":SIZES.size(),"render_scale":SCALES.size(),
-	"aa":4,"shadows":4,"shade":2,"crowd":4,"grass":4,"detail":4,"player_detail":4,
+	"aa":4,"shadows":4,"shade":2,"colours":2,"crowd":4,"grass":4,"detail":4,"player_detail":4,
 	"venue":Stadium.VENUES.size(),"weather":Stadium.WEATHER.size(),"climate":2,"replays":3,"injuries":3,"growth":3,"scoring":3,"difficulty":5,"deadzone":4,"walkout":2,"ends":2,"hands":3,"interviews":3,"scenes":3,"matchscenes":4,"captions":2,"banter":3,"grade":2
 }
 const LENGTHS = [3,6,9,12]
@@ -18,7 +18,7 @@ const DIFFICULTY = ["Beginner","Amateur","Professional","World class","Legend"]
 var marks = {}	# best results on the training ground without a career
 var length = 0
 const KEYS = ["length","quality","zoom","limit","volume","fullscreen","borderless","vsync",
-	"resolution","render_scale","aa","shadows","shade","crowd","grass","detail","player_detail","venue","climate","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","grade","stands","voice","banter","rumble"]
+	"resolution","render_scale","aa","shadows","shade","colours","crowd","grass","detail","player_detail","venue","climate","weather","replays","injuries","growth","scoring","difficulty","deadzone","walkout","ends","hands","interviews","scenes","matchscenes","captions","grade","stands","voice","banter","rumble"]
 var replays = 0
 var growth = 0
 var scoring = 0
@@ -37,6 +37,7 @@ var render_scale = 0
 var aa = 0
 var shadows = 0
 var shade = 0	# shadows of the stands on the pitch, 0 shows them
+var colours = 0	# 0 natural, 1 stronger
 var crowd = 0
 var grass = 0
 var detail = 0
@@ -135,6 +136,7 @@ func apply(a):
 		for part in a.game.get_children():
 			if part.has_method("apply_visuals"):
 				part.stand_shade = shade == 0
+				part.vivid = colours == 1
 				part.apply_visuals(quality,level(shadows),level(crowd),level(grass),level(detail),_sky(a))
 			elif part.has_method("apply_quality"):
 				part.apply_quality(quality)
@@ -188,7 +190,7 @@ func values() -> Dictionary:
 		"limit":"%d fps"%limit if limit else "Uncapped","vsync":"On" if vsync else "Off","rumble":"On" if rumble else "Off",
 		"zoom":"%d%%"%roundi(zoom*100),"volume":"%d%%"%volume,"stands":"%d%%"%stands if stands else "Off","voice":"%d%%"%voice if voice else "Off",
 		"walkout":["On","Off"][walkout],"ends":["On","Off"][ends],"hands":["Normal","Full","Off"][hands],"interviews":["Normal","Big moments","Off"][interviews],"scenes":["All","Great moments","Off"][scenes],"matchscenes":["Now and then","Every match","Big matches","Off"][matchscenes],"captions":["On","Off"][captions],"banter":["Normal","Less","Off"][banter],"grade":["On","Off"][grade],"quality":LEVELS[quality],
-		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"shade":["On","Off"][shade],"crowd":levels[crowd],
+		"aa":["Preset","Off","2× MSAA","4× MSAA"][aa],"shadows":levels[shadows],"shade":["On","Off"][shade],"colours":["Natural","Vivid"][colours],"crowd":levels[crowd],
 		"grass":levels[grass],"detail":levels[detail],"player_detail":levels[player_detail],"weather":Stadium.WEATHER[weather],"climate":["Real","As chosen"][climate],
 		"venue":Stadium.VENUES[venue],"length":"%d minutes"%LENGTHS[length],
 		"replays":["All chances","Goals only","Off"][replays],"injuries":["Normal","Rare","Off"][injuries],

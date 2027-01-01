@@ -1,4 +1,9 @@
-# Football Empire 0.57.0
+# Football Empire 0.58.0
+
+- A picture with natural colours and a curve of its own for every kind of light, and a switch for stronger colours.
+- Folds in shirts and shorts, muscles, tendons, veins and kneecaps close by, skin with blood in it, and shading from below on everything a player wears.
+- Brighter stands, haze around the floodlights, camera flashes and phones in the crowd after dark.
+- Seven things players do while the ball is dead, chosen by tiredness, score and who leads the side.
 
 - Shadows of the stands and the roof on the pitch in the sun and in the evening, from the shape of each ground and the height of the sun on that day, with a switch in the settings.
 - Play down the wings: the free man out wide is found when the middle is full, changes of side by good passers, a team mate who runs past the winger and one who offers a short ball, and more crosses once the box is filled.

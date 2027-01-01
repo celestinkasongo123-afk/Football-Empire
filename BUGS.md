@@ -1,4 +1,10 @@
-# Known limitations in 0.57.0
+# Known limitations in 0.58.0
+
+- Folds and muscles are shading, not shape. Seen from the side the outline is as smooth as before, and folds do not fall differently with every step.
+- Muscles are the same for everybody, only stronger or weaker.
+- Long hair and fringes still look rough from very close.
+- Camera flashes do not light anything around them.
+- A hem can still cut into the shorts in a high kick.
 
 - Shadows on the pitch come from a simple shape of the stands and the roof. Pillars, gaps between stands and floodlight masts are not in it, and the shadow does not move during a match.
 - Which way a ground faces is drawn from its name, not taken from the real one.

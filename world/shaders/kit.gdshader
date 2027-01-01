@@ -388,6 +388,8 @@ void vertex() {
 		float turn = atan(VERTEX.x, VERTEX.z);
 		float drape = sin(turn * 7. + UV2.y * 9.) * .6 + sin(turn * 13. - UV2.y * 5. + 1.7) * .4;
 		VERTEX += aside * hang * (.0150 + waist_ease + .0075 * drape * smoothstep(1.24, .96, UV2.y));
+		// The hem stays clear of the shorts when a thigh comes up.
+		if (!tucked) VERTEX += aside * .007 * smoothstep(.975, .905, UV2.y);
 		VERTEX += aside * (.0038 * gather(UV2,true).x + .0042 * chest_fold(UV2).x);
 		float lift = tension(UV2.x).y * smoothstep(.012, .158, abs(UV2.x));
 		float ribs = smoothstep(1.03, 1.29, UV2.y) * (1. - smoothstep(1.31, 1.46, UV2.y));
@@ -797,15 +799,25 @@ void fragment() {
 	vec4 small = texture(cloth, weave_uv);
 	vec3 crumple = vec3(texture(cloth, weave_uv * vec2(.52, .30) + .31).rg * 2. - 1., 0.);
 	float weave = texture(cloth, weave_uv * 5.3).b;
-	vec2 slope = (folds.rg * 2. - 1.) * depth * 1.05;
+	vec2 slope = (folds.rg * 2. - 1.) * depth * 1.65;
+	if (part == 0 && body_panel) {
+		// The long folds that the cloth hangs in, see vertex(). Only their shading.
+		float turn = p.x / .165 + (front ? 0. : 3.1416);
+		float hang = (tucked ? .4 : 1.) * (1. - smoothstep(1.09, 1.27, p.y)) * smoothstep(.86, .95, p.y);
+		float one = turn * 7. + p.y * 9.;
+		float two = turn * 13. - p.y * 5. + 1.7;
+		slope.x -= hang * .0075 / .165 * (cos(one) * 4.2 + cos(two) * 5.2);
+		slope.y -= hang * .0075 * (cos(one) * 5.4 - cos(two) * 2.);
+		colour *= 1. + .055 * hang * (.6 * sin(one) + .4 * sin(two));
+	}
 	if (part == 1 || (part == 0 && body_panel)) {
 		vec2 fold = gather(p,part == 0);
-		slope += vec2(.048 * sign(p.x),-.16) * fold.y;
-		colour *= 1. + .12 * fold.x;
+		slope += vec2(.075 * sign(p.x),-.25) * fold.y;
+		colour *= 1. + .13 * fold.x;
 		if (part == 0) {
 			vec2 crease = chest_fold(p);
-			slope += vec2(.12 * sign(p.x),-.29) * crease.y;
-			colour *= 1. + .14 * crease.x;
+			slope += vec2(.16 * sign(p.x),-.38) * crease.y;
+			colour *= 1. + .15 * crease.x;
 			// A soft contact shadow radiates out from the collar.
 			float neck_edge = length(vec2(p.x,1.575-p.y)) - .085;
 			colour *= 1. - .22 * (1. - smoothstep(.0,.043,neck_edge));
@@ -816,7 +828,7 @@ void fragment() {
 		colour *= 1. - .18 * stitch * (1. - smoothstep(.001,.004,fwidth(hem)));
 	}
 	float loose_amount = (part <= 1 ? .42 + .38 * state.g : .10) * fine * 2.;
-	slope += crumple.xy * loose_amount * .44 + (small.rg * 2. - 1.) * loose_amount * .30;
+	slope += crumple.xy * loose_amount * (part <= 1 ? .86 : .44) + (small.rg * 2. - 1.) * loose_amount * .30;
 	vec3 n = normalize(NORMAL * sqrt(max(.06, 1. - min(dot(slope, slope), .94))) + TANGENT * slope.x + BINORMAL * slope.y);
 	// Rolled cuffs and collars have no usable tangent UVs for the normal map.
 	// Shade its knitted ribs in tailoring space.
@@ -887,7 +899,8 @@ void fragment() {
 	SPECULAR = shine;
 	sheen = shine;
 	fuzz = part <= 1 ? .16 : .06;
-	AO = shade;
+	// Less sky from below: under the chest, the sleeves and the hem.
+	AO = shade * mix(.42, 1., smoothstep(-.9, .7, (INV_VIEW_MATRIX * vec4(n, 0.)).y));
 	AO_LIGHT_AFFECT = .35;
 }
 

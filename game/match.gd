@@ -74,6 +74,7 @@ var officials = preload("res://game/officials.gd").new(self)
 var breaks = preload("res://game/restarts.gd").new(self)
 var air = preload("res://game/air.gd").new(self)
 var craft = preload("res://game/craft.gd").new(self)
+var manners = preload("res://game/manners.gd").new(self)
 var tricks = preload("res://game/tricks.gd").new(self)	# skill moves
 var whistle = preload("res://game/whistle.gd").new(self)	# the watch of the referee
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
@@ -770,6 +771,7 @@ func play_step(dt: float):
 	officials.tick(dt)
 	netting.tick(dt)
 	whistle.tick(dt)
+	manners.tick(dt)
 	parried += dt
 	notice -= dt
 	if notice <= 0:

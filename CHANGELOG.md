@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.58.0
+
+How players, grounds and light look.
+
+Picture
+
+- The light was too strong for the colours. Grass had no blue left and red shirts no green, which made one look like neon and the other flat. Exposure and contrast are new, with a curve of their own for sun, clouds, rain, evening and night.
+- Grass looks like grass: less yellow-green, and still green when the sun is low.
+- **Settings → Display → Colours** has Natural and Vivid.
+
+Players
+
+- Shirts and shorts hang in folds that can be seen: long ones from the chest down, creases at the armpits and the waist, and the shadow below them.
+- Arms and legs have muscles, tendons, veins and knees where the camera is close. Strong players have more of it.
+- Fair skin is no longer white in the sun.
+- Faces, arms and clothes are darker underneath, where no sky reaches them.
+
+Grounds
+
+- The stands are brighter, most of all the rows near the pitch.
+- Clouds of light around the floodlights, camera flashes in the crowd at night, more of them when something happens, and a few phones that are always up.
+
+When the ball is dead
+
+- Players put their hands on the hips or on the knees when they are tired, wipe off the sweat, clap the others on, point at places, shake out their arms and pull at their sleeves. Who does what depends on how tired they are, on the score, and on who leads the side. It ends when play goes on.
+
+Fixed
+
+- The shade of the stands in 0.57.0 was darker than it was meant to be, because the strength was set and then overwritten.
+- In leagues with round shapes the small bar next to a heading was missing at some places on the screen.
+- The hem of a shirt worn outside no longer cuts into the shorts as often when a thigh comes up.
+
 ## 0.57.0
 
 Sun and shade, and football down the wings.

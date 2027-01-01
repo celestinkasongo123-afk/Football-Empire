@@ -29,20 +29,25 @@ const LOOK := {
 	"ambient_tone":["b9d2f5","ccd6e3","a9bccf","cbc4da","a3b6d6"],
 	"horizon":["b9d8ee","c3ccd4","8495a5","ffb27a","16284c"],
 	"sky":["sunny","overcast","rain","evening","night"],
-	"sky_gain":[1.35,1.15,.62,1.45,.075],
+	"sky_gain":[1.52,1.20,.64,1.55,.13],
 	"sky_tint":["ffffff","ffffff","dfe8f5","ffe6cf","9fb8ff"],
 	"sky_turn":[.50,.55,.0,.60,.30],
-	"fog":[.0004,.0009,.0022,.0007,.0022],
+	"fog":[.0006,.0011,.0024,.0011,.0027],
 	"fog_tone":["bfd8ee","c0cad3","8b9cab","c4a493","1d3156"],
 	"lamps":[.35,1.3,2.1,2.3,3.1],
 	"mirror":["5f7f9c","66727e","454f5a","80675f","0a1020"],
 	"soffit":[.10,.20,.34,.42,.55],
-	"led":[.92,.95,1.05,1.15,1.28],
-	"crowd":[1.02,.78,.60,.72,.56],
+	"led":[1.02,1.0,1.08,1.22,1.34],
+	"crowd":[1.26,.88,.68,.92,.80],
 	"crowd_tone":["fff6e6","e9eef5","d3deec","ffe0c8","dbe4f4"],
 	"shadow":[.92,.45,.40,.88,.62],
-	"exposure":[1.0,1.04,1.10,1.06,1.12],
-	"bloom":[.35,.35,.55,.6,.72]
+	"exposure":[.92,1.0,1.06,1.03,1.04],
+	"bloom":[.40,.38,.60,.75,.95],
+	"grass":[Vector3(1,1,1),Vector3(1,1,1),Vector3(1,1,1),Vector3(.74,1.0,.98),Vector3(1.05,.98,.92)],
+	# Picture as a whole: depth of the curve, colour of the shadows and of the lights.
+	"curve":[.56,.44,.40,.54,.52],
+	"dark":["03050a","04060a","04070c","05050c","02040c"],
+	"light":["fffaf0","fbfdff","f4f9ff","fff4e4","f8fbff"]
 }
 ## Entry from world/grounds.gd when the match is played at a club's own ground.
 var profile := {}
@@ -64,6 +69,7 @@ var score := Vector2i.ZERO
 var cheers := Vector2.ZERO
 
 var stand_shade := true	# from the settings
+var vivid := false	# the same
 var awning: MeshInstance3D	# throws the shadow of the stands, never seen itself
 var sun := DirectionalLight3D.new()
 var bounce := DirectionalLight3D.new()
@@ -179,7 +185,7 @@ func _light() -> void:
 	var env := environment
 	env.background_mode = Environment.BG_COLOR
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_white = 5.
+	env.tonemap_white = 6.
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.
 	env.fog_aerial_perspective = 0.
@@ -188,8 +194,7 @@ func _light() -> void:
 	env.glow_hdr_threshold = .95
 	env.glow_bloom = .02
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.09
-	env.adjustment_saturation = 1.12
+	env.adjustment_saturation = 1.04
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	# A static backdrop avoids rebuilding sky reflections on Compatibility.
 	var dome := MeshInstance3D.new()
@@ -459,7 +464,13 @@ func _glints(lamps: Array[Vector3], clustered: bool) -> void:
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_custom_data = true
 	batch.mesh = quad
-	batch.instance_count = lamps.size()
+	# Besides the stars some wide clouds of light, as the damp air of an evening has them.
+	var every := maxi(1,lamps.size()/26)
+	var clouds := (lamps.size()+every-1)/every
+	batch.instance_count = lamps.size()+clouds
+	for i in clouds:
+		batch.set_instance_transform(lamps.size()+i,Transform3D(Basis.IDENTITY,lamps[i*every]))
+		batch.set_instance_custom_data(lamps.size()+i,Color(rng.randf(),rng.randf_range(2.2,3.4),0,1))
 	for i in lamps.size():
 		batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,lamps[i]))
 		var size := 2.3 if clustered and i>=lamps.size()-160 else 5.2
@@ -615,6 +626,7 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	sun.light_energy = _pick("key")
 	sun.light_color = Color(_pick("key_tone"))
 	sun.shadow_opacity = _pick("shadow")
+	if awning and awning.visible: sun.shadow_opacity = minf(sun.shadow_opacity,.62)	# the sky still lights the shade
 	bounce.rotation_degrees = Vector3(-34,_pick("yaw")+_bearing()+172.,0)
 	bounce.light_energy = _pick("fill")
 	bounce.light_color = Color(_pick("fill_tone"))
@@ -624,9 +636,10 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	environment.ambient_light_energy = _pick("ambient")*(1. if level>0 else 1.25)
 	environment.fog_light_color = Color(_pick("fog_tone"))
 	environment.fog_density = _pick("fog")
-	environment.tonemap_exposure = _pick("exposure")
+	environment.tonemap_exposure = _pick("exposure")*(1.0 if level > 0 else 1.10)
 	environment.glow_enabled = level > 0
 	environment.glow_intensity = _pick("bloom")
+	_grade()
 	# Only the sky in use is kept in memory.
 	gradient.set_shader_parameter("photo",load("res://art/sky/%s.webp"%_pick("sky")))
 	gradient.set_shader_parameter("horizon",Color(_pick("horizon")))
@@ -638,11 +651,13 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	stand_material.set_shader_parameter("mirror",Color(_pick("mirror")))
 	board_material.set_shader_parameter("power",_pick("led"))
 	crowd.light(Color(_pick("crowd_tone")),_pick("crowd")*1.5)
+	crowd.flash([0.,0.,0.,.35,1.][weather])
 	flag_material.set_shader_parameter("power",_pick("crowd"))
 	glint_material.set_shader_parameter("power",[0.,.18,.55,.62,1.][weather])
 	if glints: glints.visible = weather>0 and detail>0
 	if flags: flags.visible = detail>0 and density>0
 	pitch.apply(turf,venue==5 or (venue==4 and profile.is_empty()),smoothstep(.0,.75,float(sky.wet)),[0,0,1,2,0,3,1,2][absi(club.hash()/7)%8] if venue < 6 else 0)
+	pitch.tint(_pick("grass"))
 	pitch.surface.set_shader_parameter("pools",[.0,.0,.06,.10,.26][weather])
 	air.show_sky(sky,level)
 	_overcast()
@@ -656,6 +671,29 @@ func apply_visuals(level: int, shadow: int, density: int, turf: int, detail: int
 	if density == 0:
 		cheers = Vector2.ZERO
 		crowd.react(0,0)
+
+## The curve of the whole picture. Contrast as a setting takes the same off every channel and
+## leaves grass without any blue and red shirts without any green, which looks like neon.
+func _grade() -> void:
+	var dark := Color(_pick("dark"))
+	var light := Color(_pick("light"))
+	var depth: float = _pick("curve")+(.30 if vivid else 0.0)
+	environment.adjustment_saturation = 1.22 if vivid else 1.07
+	var ramp := Gradient.new()
+	var at := PackedFloat32Array()
+	var tones := PackedColorArray()
+	for n in 17:
+		var v := n/16.0
+		# Darker below the middle, lighter above, and flat at both ends.
+		var s := lerpf(v,v*v*(3.0-2.0*v),depth)
+		at.append(v)
+		tones.append(Color(lerpf(dark.r,light.r,s),lerpf(dark.g,light.g,s),lerpf(dark.b,light.b,s)))
+	ramp.offsets = at
+	ramp.colors = tones
+	var strip := GradientTexture1D.new()
+	strip.width = 256
+	strip.gradient = ramp
+	environment.adjustment_color_correction = strip
 
 ## What rain, fog and snow do to the light of the hour.
 func _overcast() -> void:
@@ -709,7 +747,6 @@ func _awning(shadow: int) -> void:
 		awning.set_meta("tall",tall)
 		awning.mesh = bowl.shade(tall)
 	# It has to reach across the whole pitch. The players in front stay in the sharp part.
-	sun.shadow_opacity = minf(sun.shadow_opacity,.60)	# the sky still lights the shade
 	sun.directional_shadow_max_distance = 125
 	sun.directional_shadow_split_1 = .34
 	sun.directional_shadow_pancake_size = 110	# up to the roof on the side of the sun

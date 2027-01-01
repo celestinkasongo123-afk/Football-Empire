@@ -15,9 +15,11 @@ uniform vec3 card_b : source_color = vec3(1.);
 // Winter coats over the shirts, and plastic ponchos in the rain, as shares of the crowd.
 uniform float coats = 0.;
 uniform float ponchos = 0.;
+uniform float flashes = 0.;	// cameras and phones after dark
 varying flat vec4 card;
 varying flat vec2 cell;
 varying vec3 tint;
+varying flat float spark;
 
 void vertex() {
 	vec3 feet = MODEL_MATRIX[3].xyz;
@@ -44,11 +46,27 @@ void vertex() {
 	float stripe = step(.5,fract(along/9.+.25));
 	float middle = step(abs(along),11.)*step(abs(feet.y-7.),2.6);
 	card = vec4(mix(card_a,card_b,mix(stripe,1.-stripe,middle)),step(INSTANCE_CUSTOM.w*.92+.02,cards));
-	COLOR = vec4(light*power*INSTANCE_CUSTOM.z,1.);
+	// The lower rows get light back from the pitch.
+	COLOR = vec4(light*power*INSTANCE_CUSTOM.z*mix(1.28,.80,smoothstep(1.5,24.,feet.y)),1.);
+	float tick = floor(clock*5.+INSTANCE_CUSTOM.y*91.);
+	float luck = fract(sin(dot(vec2(tick,INSTANCE_CUSTOM.y*517.+INSTANCE_CUSTOM.x*91.),vec2(12.9898,78.233)))*43758.5453);
+	spark = step(1.-flashes*(.00022+.0016*excitement),luck);
+	// A few keep their phone up all the time.
+	spark = max(spark,.30*step(1.-.012*flashes,fract(INSTANCE_CUSTOM.y*613.7)));
 }
 
 void fragment() {
-	if (card.a > .5 && abs(UV.x-.5) < .34 && UV.y > .52 && UV.y < .86) {
+	bool spark_lit = false;
+	if (spark > 0.) {
+		float bright = length((UV-vec2(.66,.40))*vec2(1.32,2.2));
+		float wide = .045+.9*fwidth(UV.y)*2.2;
+		if (bright < wide) {
+			ALBEDO = vec3(.90,.95,1.)*3.2*spark;
+			spark_lit = true;
+		}
+	}
+	if (spark_lit) {
+	} else if (card.a > .5 && abs(UV.x-.5) < .34 && UV.y > .52 && UV.y < .86) {
 		ALBEDO = card.rgb*COLOR.rgb*(.86+.14*smoothstep(.52,.86,UV.y));
 	} else {
 	vec2 inside = clamp(vec2(UV.x,1.-UV.y),vec2(.008),vec2(.992));

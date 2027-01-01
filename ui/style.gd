@@ -79,13 +79,14 @@ static func blue(hex: String) -> Color:
 static func formed(area: Rect2, lean: float) -> PackedVector2Array:
 	var p := area.position
 	var q := area.end
-	var k := minf(absf(lean),minf(26.0,area.size.x*.45))
+	var k := minf(absf(lean),minf(26.0,minf(area.size.x,area.size.y)*.45))
 	match form:
 		BACK: return PackedVector2Array([p,Vector2(q.x-lean,p.y),q,Vector2(p.x+lean,q.y)])
 		NOTCH: return PackedVector2Array([Vector2(p.x+k,p.y),Vector2(q.x,p.y),Vector2(q.x,q.y-k),Vector2(q.x-k,q.y),Vector2(p.x,q.y),Vector2(p.x,p.y+k)])
 		ARROW: return PackedVector2Array([p,Vector2(q.x-k,p.y),Vector2(q.x,p.y+area.size.y*.5),Vector2(q.x-k,q.y),Vector2(p.x,q.y),Vector2(p.x+k,p.y+area.size.y*.5)])
 		ROUND:
-			var r := minf(24.0,minf(area.size.x,area.size.y)*.5)
+			# A little less than half, or two corners would share a point and nothing is drawn.
+			var r := minf(24.0,minf(area.size.x,area.size.y)*.48)
 			var out := PackedVector2Array()
 			for corner in 4:
 				var at := Vector2(q.x-r if corner in [0,1] else p.x+r,p.y+r if corner in [0,3] else q.y-r)

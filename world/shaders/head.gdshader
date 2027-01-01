@@ -155,6 +155,8 @@ void fragment() {
 		vec2 slope = (fine.rg * 2. - 1.) * (1.05 + 1.1 * wrinkles) + (pores.rg * 2. - 1.) * .30;
 		NORMAL = bent(NORMAL, TANGENT, BINORMAL, slope);
 		vec3 flesh = base * tint;
+		// The same as on the arms.
+		flesh *= mix(vec3(1.), vec3(.95, .86, .81), smoothstep(.34, .62, dot(flesh, vec3(.3, .6, .1))));
 		flesh *= mix(vec3(1.), vec3(.92, .70, .62), fine.a * .35);
 		// Position on the skull, from the joint at its base.
 		vec4 place = field(UV, 2.);
@@ -276,6 +278,7 @@ void fragment() {
 		}
 		SPECULAR = .35;
 	}
-	AO = shade;
+	// Less sky from below: under the brow, the nose, the chin.
+	AO = shade * mix(.55, 1., smoothstep(-.9, .7, (INV_VIEW_MATRIX * vec4(NORMAL, 0.)).y));
 	AO_LIGHT_AFFECT = .25;
 }

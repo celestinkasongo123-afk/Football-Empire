@@ -75,6 +75,9 @@ func light(tone: Color, power: float) -> void:
 		material.set_shader_parameter("light",tone)
 		material.set_shader_parameter("power",power)
 
+func flash(share: float) -> void:
+	for material in [home,away]: material.set_shader_parameter("flashes",share)
+
 func react(home_mood: float, away_mood: float) -> void:
 	home.set_shader_parameter("excitement",home_mood)
 	away.set_shader_parameter("excitement",away_mood)

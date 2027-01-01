@@ -572,6 +572,16 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.58.0
+
+- `stadium._grade()` makes the curve of the picture as a `GradientTexture1D` for `adjustment_color_correction`, from `LOOK.curve`, `dark` and `light`. `adjustment_contrast` stays at 1, because it takes the same off every channel. Things that are not lit (`crowd`, `led`, `sky_gain`) have to rise when `exposure` falls. `vivid` comes from the settings (`colours`).
+- `LOOK.grass` is a factor on the colour of the turf against the colour of the light, sent by `pitch.tint()` as `hue` to the ground and the blades.
+- `sun.shadow_opacity` is set after `_awning()`, and lowered there when the stands throw a shadow.
+- `limbs.gdshader` has `relief()`: a height in millimetres on the skin sheet, from which the fragment shader takes the slope with two more samples. Only where one pixel covers less than 0.006 of the sheet. `definition` scales it.
+- `kit.gdshader` shades the same long folds that `vertex()` moves. All skin and cloth shaders darken `AO` by the height of the normal in the world.
+- `glint.gdshader` draws a cloud when `INSTANCE_CUSTOM.w` is 1. `crowd.gdshader` has `flashes`; a person flashes in a fifth of a second drawn from their place and the clock.
+- `game/manners.gd` (`match.manners`) gives idle gestures through `gesture()` while `quiet()`. It has dice of its own, so a seed gives the same match as before. `athlete.let_go()` ends a gesture from where the arms are in under half a second.
+
 ## Version 0.57.0
 
 - `bowl.shade(tall)` builds a simple mesh of the stands and the roof, both sides, fewer than 4,000 triangles. `stadium._awning()` hangs it into the ground as `awning`, which only throws a shadow and is never seen. It exists for `Climate.SUN` and `Climate.DUSK` without fog, with `stand_shade` from the settings (`shade`) and at least the first shadow level.

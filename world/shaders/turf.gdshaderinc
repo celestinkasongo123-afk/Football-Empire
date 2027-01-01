@@ -14,6 +14,7 @@ uniform float wetness = 0.;
 uniform sampler2D field : filter_linear, repeat_disable;
 uniform float snow = 0.;
 uniform float soaked = 0.;
+uniform vec3 hue = vec3(1.);	// against the colour of the light, so that grass stays green in a low sun
 
 vec2 ground_state(vec2 m) { return textureLod(field,(m+vec2(70.,48.))/vec2(140.,96.),0.).rg; }
 
@@ -74,10 +75,10 @@ vec3 turf_colour(vec2 m, vec2 view, float soft) {
 	float across = rings || cut == 3 ? .5 : mix(.5,smoothstep(-soft-.05,soft+.05,sin(loose.y*.5550)),cut == 2 ? 1.9 : cut == 1 ? .45 : .8);
 	// Blades rolled away from the viewer catch the light, towards it look dark.
 	float lean = (along*2.-1.)*(.62+.38*abs(view.y))+(across*2.-1.)*.36*(.35+.65*abs(view.x));
-	vec3 tone = mix(vec3(.078,.132,.031),vec3(.128,.196,.047),clamp(.5+.44*lean,0.,1.));
+	vec3 tone = mix(vec3(.086,.136,.043),vec3(.142,.204,.064),clamp(.5+.44*lean,0.,1.));
 	vec2 p = abs(m);
 	float apron = smoothstep(0.,.12,max(p.x-53.4,p.y-34.9));
-	tone = mix(tone,vec3(.084,.134,.034),apron);
+	tone = mix(tone,vec3(.090,.137,.046),apron);
 	// Growth is never even: broad thin areas and smaller lush or dry spots.
 	float patches = textureLod(turf,m*.021,0.).b;
 	float spots = textureLod(turf,m.yx*.083+.37,0.).b;
@@ -88,5 +89,5 @@ vec3 turf_colour(vec2 m, vec2 view, float soft) {
 	// Tired grass is yellow before it is gone.
 	tone = mix(tone,vec3(.142,.146,.040),worn(m)*.85);
 	// Rain darkens and deepens the colour.
-	return tone*mix(vec3(1.),vec3(.70,.84,.62),wetness);
+	return tone*hue*mix(vec3(1.),vec3(.70,.84,.62),wetness);
 }
