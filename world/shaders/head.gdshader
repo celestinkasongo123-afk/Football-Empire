@@ -244,7 +244,7 @@ void fragment() {
 		float arch = smoothstep(.012,.019,spot.x) * (1. - smoothstep(.046,.061,spot.x));
 		brow_cover *= mix(.63,1.,arch);
 		float cover = clamp(max(top, brow_cover * .81), 0., .97);
-		vec3 cloth_tone = mix(hair, brow_tone, step(top, brow_cover)) * mix(.80, 1.12, fine.b) * mix(1., .55, dense * step(mask.a, .2));
+		vec3 cloth_tone = mix(hair, brow_tone, step(top, brow_cover)) * mix(.80, 1.12, fine.b) * mix(1., mix(.55, .92, smoothstep(.02, .30, dot(hair, vec3(.3, .6, .1)))), dense * step(mask.a, .2));	// under fair hair the scalp is not dark
 		ALBEDO = mix(mix(flesh, whisker_tone * .9, shadow * (1. - cover)), cloth_tone, cover) * mix(vec3(1.), vec3(shade), vec3(.75, 1., 1.));
 		cover = max(cover, shadow);
 		// Whiskers and stubble scatter the floodlights.

@@ -79,12 +79,17 @@ uniform vec2 sponsor_size = vec2(.25, .05);
 uniform vec4 pull = vec4(0.);
 // Chest twist, lateral bend, respiratory phase and airflow, sampled by replays.
 uniform vec4 motion = vec4(0.);
+// How far the tail of the shirt, both legs and both sleeves swing, and how restless they are.
+// See world/drape.gd.
+uniform vec3 hang_by[5];
+uniform float live = 0.;
 uniform vec4 condition = vec4(0.);
 varying vec3 bare;
 varying float sheen;
 varying float fuzz;
 varying vec3 state;
 varying float cavity;
+varying vec2 ripple;	// slope of the waves that run through moving cloth
 
 float inside(float d) {
 	return clamp(.5 - d / max(fwidth(d), 1e-5), 0., 1.);
@@ -367,7 +372,14 @@ vec2 chest_fold(vec2 p) {
 	return vec2(w.x + .68*w.y,slope.x + .8*slope.y) * side * (.84 + .31 * reach);
 }
 
+// Cloth that is blown against the body stays there, on the other side it stands off.
+vec3 swung(vec3 way, vec3 aside) {
+	float out_ = dot(way, aside);
+	return way - aside * (out_ < 0. ? out_ * .84 : -out_ * .30);
+}
+
 void vertex() {
+	ripple = vec2(0.);
 	state = COLOR.rgb;
 	cavity = COLOR.a;
 	int part_of = int(round(COLOR.r * 50.)) / 5;
@@ -418,17 +430,31 @@ void vertex() {
 		VERTEX.y += hem * (.009 * abs(bend) - .007 * bend * aside.z);
 		VERTEX += aside * hem * abs(bend) * .003;
 	}
-	float loose = COLOR.g * motion.w;
+	if (part_of == 0 && panel_of > 2) {
+		float low = smoothstep(1.32, .90, UV2.y);
+		vec3 aside = normalize(vec3(VERTEX.x, 0., VERTEX.z + .0001));
+		VERTEX += swung(hang_by[0], aside) * low * low * (tucked ? .20 : shirt_fit == 1 ? .62 : shirt_fit == 2 ? 1.22 : 1.);
+	} else if (part_of == 0) {
+		VERTEX += hang_by[panel_of == 1 ? 3 : 4] * smoothstep(.34, .72, UV2.y) * (sleeve_length == 0 ? 1. : .25);
+	} else if (part_of == 1) {
+		float middle = sign(VERTEX.x) * .10;
+		vec3 aside = normalize(vec3(VERTEX.x - middle, 0., VERTEX.z + .0001));
+		VERTEX += swung(hang_by[VERTEX.x < 0. ? 1 : 2], aside) * smoothstep(.90, .64, UV2.y);
+	}
+	float loose = COLOR.g * max(motion.w, live);
 	if (part_of == 0) loose *= shirt_fit == 1 ? .42 : shirt_fit == 2 ? 1.28 : 1.;
 	if (loose > .001) {
-		float wave = sin(VERTEX.y * 23. + VERTEX.x * 9. - motion.z * 3.4) + .6 * sin(VERTEX.x * 31. + VERTEX.z * 14. + motion.z * 4.6);
+		float one = UV2.y * 23. + UV2.x * 9. - motion.z * 3.4;
+		float two = UV2.x * 31. + UV2.y * 14. + motion.z * 4.6;
+		float wave = sin(one) + .6 * sin(two);
+		ripple = loose * .0062 * vec2(9. * cos(one) + 18.6 * cos(two), 23. * cos(one) + 8.4 * cos(two));
 		// Cloth and its turned-in lining face opposite ways, so both move along a
 		// shared direction. Following the normal let the lining swing into view.
 		int piece = int(round(COLOR.r * 50.)) / 5;
 		bool sleeve = piece == 0 && COLOR.b > .5;
 		float middle = piece == 1 ? sign(VERTEX.x) * .10 : 0.;
 		vec3 away = sleeve ? vec3(0., 0., 1.) : normalize(vec3(VERTEX.x - middle, 0., VERTEX.z + .0001));
-		VERTEX += away * wave * loose * .0042;
+		VERTEX += away * wave * loose * .0050;
 		VERTEX.z += loose * .010 * (1. + .4 * wave);
 	}
 }
@@ -826,6 +852,10 @@ void fragment() {
 		float hem = p.y - (part == 0 ? .915 : .708);
 		float stitch = strip(hem,.0,.00085) + strip(hem,.004,.00085);
 		colour *= 1. - .18 * stitch * (1. - smoothstep(.001,.004,fwidth(hem)));
+	}
+	if (part <= 1) {
+		slope -= ripple;
+		colour *= 1. + .05 * clamp((ripple.x + ripple.y) * 4., -1., 1.);
 	}
 	float loose_amount = (part <= 1 ? .42 + .38 * state.g : .10) * fine * 2.;
 	slope += crumple.xy * loose_amount * (part <= 1 ? .86 : .44) + (small.rg * 2. - 1.) * loose_amount * .30;

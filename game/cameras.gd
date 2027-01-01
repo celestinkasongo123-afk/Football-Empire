@@ -237,7 +237,7 @@ func _pose() -> Array[Transform3D]:
 		pose[i] = _parts[i].transform
 	return pose
 
-# Three small vectors per figure keep the full finger rig out of the buffer.
+# Ten small vectors per figure keep the full finger rig out of the buffer.
 # As with the transforms, a stored clip keeps references to immutable samples.
 func _detail_pose(game) -> PackedVector4Array:
 	var frame := PackedVector4Array()
@@ -250,8 +250,9 @@ func _show_detail(game, a: PackedVector4Array, b: PackedVector4Array, blend: flo
 	for athlete in game.players+game.officials.people:
 		athlete.show_detail(a[offset].lerp(b[offset],blend),a[offset+1].lerp(b[offset+1],blend),
 			a[offset+2].lerp(b[offset+2],blend),a[offset+3].lerp(b[offset+3],blend),
-			a[offset+4].lerp(b[offset+4],blend),a[offset+5].lerp(b[offset+5],blend))
-		offset += 6
+			a[offset+4].lerp(b[offset+4],blend),a[offset+5].lerp(b[offset+5],blend),
+			[a[offset+6].lerp(b[offset+6],blend),a[offset+7].lerp(b[offset+7],blend),a[offset+8].lerp(b[offset+8],blend),a[offset+9].lerp(b[offset+9],blend)])
+		offset += athlete.FRAME
 
 func _visible_mask(game) -> int:
 	var mask := 0

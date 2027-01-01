@@ -41,6 +41,7 @@ func set_sky(w: Dictionary) -> void:
 	slick = clampf(maxf(float(w.rain),wet*.6)+.35*cover,0.0,1.0)
 	# The stands keep part of it off.
 	wind = Vector3(cos(w.way),0,sin(w.way))*w.wind*.78
+	preload("res://world/drape.gd").wind = wind*.6	# down on the pitch
 	g.ROLL_DECEL = g.ROLLING*roll
 	g.raining = w.rain > 0.0
 	map = null

@@ -24,6 +24,10 @@ void vertex() {
 }
 
 void fragment() {
+	// At the rim of a strip this thin the values run on past its edge, and single points
+	// glitter.
+	float depth_ = clamp(shade, 0., 1.);
+	float own = clamp(tone, 0., 1.);
 	float light;
 	float cover = 1.;
 	if (kind == 3) {
@@ -51,13 +55,13 @@ void fragment() {
 			cover = 1. - smoothstep(.42, .80 + .20 * map.g, length(place * 2. - 1.));
 		}
 	}
-	light = clamp(.5 + (light - .5) * 1.25 + (tone - .5) * .20, 0., 1.);
-	ALBEDO = dyed(light) * mix(.42, 1., shade);
+	light = clamp(.5 + (light - .5) * 1.25 + (own - .5) * .20, 0., 1.);
+	ALBEDO = dyed(light) * mix(.42, 1., depth_);
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	shift = (light - .5) * .30 + (tone - .5) * .16;
+	shift = (light - .5) * .30 + (own - .5) * .16;
 	ROUGHNESS = .6;
 	SPECULAR = .2;
-	AO = shade;
+	AO = depth_;
 	AO_LIGHT_AFFECT = .35;
 	ALPHA = cover;
 	ALPHA_SCISSOR_THRESHOLD = kind == 3 ? .01 : .22;
@@ -67,6 +71,9 @@ void fragment() {
 
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	DIFFUSE_LIGHT += clamp((nl + .30) / 1.30, 0., 1.) * ATTENUATION * LIGHT_COLOR / PI;
-	SPECULAR_LIGHT += sheen(normalize(run), NORMAL, VIEW, LIGHT, shift) * (kind == 0 || kind == 1 ? .42 : .16) * shade * clamp(nl * 1.4 + .25, 0., 1.) * ATTENUATION * LIGHT_COLOR;
+	// The shadow map is far too coarse for hair on hair and left black smears. Most of the
+	// depth comes from `shade`, which knows how deep a strand lies.
+	float seen = mix(.42, 1., ATTENUATION);
+	DIFFUSE_LIGHT += clamp((nl + .30) / 1.30, 0., 1.) * seen * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += sheen(normalize(run), NORMAL, VIEW, LIGHT, shift) * (kind == 0 || kind == 1 ? .42 : .16) * clamp(shade, 0., 1.) * clamp(nl * 1.4 + .25, 0., 1.) * ATTENUATION * LIGHT_COLOR;
 }

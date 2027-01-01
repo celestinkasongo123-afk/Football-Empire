@@ -46,6 +46,7 @@ static func has(style: String) -> bool:
 
 ## Empty strips: x is the number of the strip, y the way from root to tip, z the side.
 const FIBRES := 5
+const SPIRAL := ["curls","ringlets","wavy","flowing"]
 
 static func sheet(count: int,rows: int,sides: int,fringe := false) -> ArrayMesh:
 	var key := Vector3i(count,rows,-sides if fringe else sides)
@@ -141,7 +142,8 @@ static func dress(host: Node3D, style: String, close: bool, prepare: Callable) -
 		var rope: bool = part.kind == 3
 		var share: float = 1.0 if close or rope else SHARE[quality]
 		var count := ceili(part.count*share)
-		var rows: int = maxi(4,part.steps/2) if rope else clampi(ceili(part.steps*.55),3,5)
+		# Spirals need a row for every point, or they turn into zigzag.
+		var rows: int = maxi(4,part.steps/2) if rope else clampi(ceili(part.steps*(.72 if style in SPIRAL else .55)),3,8 if style in SPIRAL else 5)
 
 		var total := count
 		if close:
@@ -149,7 +151,7 @@ static func dress(host: Node3D, style: String, close: bool, prepare: Callable) -
 			if not rope: total += count/2
 		var node := MeshInstance3D.new()
 		node.name = "Strands"
-		node.mesh = sheet(total if rope else _round(total),rows,(7 if close else 4) if rope else 2,close and rope)
+		node.mesh = sheet(total if rope else _round(total),rows,(8 if close else 6) if rope else 2,close and rope)
 		var look := ShaderMaterial.new()
 		look.shader = preload("res://world/shaders/groom_close.gdshader") if close and not rope else preload("res://world/shaders/groom.gdshader")
 		look.set_shader_parameter("points",part.points)

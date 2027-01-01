@@ -1,4 +1,8 @@
-# Football Empire 0.58.0
+# Football Empire 0.59.0
+
+- Hair in locks around guide strands, spirals for curls, round twists and dreadlocks, soft shadows in the hair.
+- Cloth on springs: shirt tail, both legs of the shorts and both sleeves follow starts, stops, turns and wind, in replays as well.
+- Moving hair for every style, with its own time for each strand.
 
 - A picture with natural colours and a curve of its own for every kind of light, and a switch for stronger colours.
 - Folds in shirts and shorts, muscles, tendons, veins and kneecaps close by, skin with blood in it, and shading from below on everything a player wears.

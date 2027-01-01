@@ -572,6 +572,14 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.59.0
+
+- `world/drape.gd` holds five springs for each player (`HANG`: stiffness, damping, share of the push, pull of the air, furthest way). `step()` gets the places the cloth hangs from, `shown` is the result in the space of the body, sent to `kit.gdshader` as `hang_by[5]` with `live`. `swung()` keeps cloth on the body on the side it is blown against. `animate()` calls it every frame for somebody close to the lens and every other frame for the rest, with the time that has passed. `Drape.wind` is set by `elements.set_sky()`; people in portraits and films do not feel it.
+- `athlete.record_detail()` writes `FRAME` (10) vectors for each person, four of them from `Drape.pack()`. `cameras._show_detail()` reads them with the same constant.
+- `athlete._trail_hair()` is the spring for hair of every style with `loose` in `STYLES`. The longer the hair, the softer. `groom.gdshaderinc` gives each strand its own share of `sway` and `gust`, never into the head, and keeps its length.
+- `tools/athlete/groom.py` has `locks()`: guides grown with the rules of a style, and everybody else follows the nearest one. `off_eyes()` limits the length over the forehead, `GRAIN` the precision of stored points. Styles in `Groom.SPIRAL` get more rows in matches.
+- Hair takes only part of the shadow map, because it is too coarse for hair on hair. Varyings are clamped in the fragment shader: at the rim of thin strips they run past their ends.
+
 ## Version 0.58.0
 
 - `stadium._grade()` makes the curve of the picture as a `GradientTexture1D` for `adjustment_color_correction`, from `LOOK.curve`, `dark` and `light`. `adjustment_contrast` stays at 1, because it takes the same off every channel. Things that are not lit (`crowd`, `led`, `sky_gain`) have to rise when `exposure` falls. `vivid` comes from the settings (`colours`).

@@ -1,4 +1,27 @@
-# Verification for 0.58.0
+# Verification for 0.59.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 123 suites were run. The 121 headless ones passed in the full run, `kit_render` and `close_replay` need a display and passed with one. After that cloth and hair far from the camera were set to move every other frame, and `drape`, `footwork`, `cameras_test`, `hand_motion`, `athlete_test`, `motion`, `presentation` and `close_replay` passed again.
+
+New suite:
+
+- `drape`: cloth that hangs straight at rest, stays behind when a player sets off (more than 1.8 cm) and runs on when they stop (more than 1.5 cm), legs and sleeves of their own, limits, wind, no jump when somebody is put elsewhere; long hair that swings further than short hair, comes to rest and hangs down with the head on the side; a replay that gives back the same cloth and hair; and every hairstyle read from its file, with no more than four strands in a thousand in front of the eyes.
+
+Measured in the test scene, for somebody who reaches 8.2 m/s and stops within a fifth of a second: the tail of the shirt is 4.7 cm behind while setting off, 3.1 cm in the sprint and 5.9 cm ahead after the stop.
+
+Other checks:
+
+- All 31 hairstyles with strands were looked at close and as in matches, next to 0.58.0, some from the side and from behind, and in blond, red and blue.
+- Two players from setting off to standing still in six pictures, players in full stride in a match, and three film shots.
+- All shaders were compiled with a renderer.
+- A step of the match takes 5.9 thousandths of a second in the middle of all cases and 5.6 in 0.58.0, measured twice side by side.
+- Drawing a frame at 1280 × 720 took 1 to 4 per cent longer than in 0.58.0, measured with a software renderer. A graphics card may behave differently.
+- The file with all hairstyles is 9 KB smaller than before, although there are more points in it.
+- A robot pressed 2,291 random buttons in careers of a player, an academy player and a manager. No errors.
+- A player career of 0.58.0 was opened and played on in this version, and a manager career of this version in 0.58.0.
+- The finished package (104.7 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.58.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 122 suites were run. The 120 headless ones passed in the full run, `kit_render` and `close_replay` need a display and passed with one. After that the small bars next to headings were corrected and the curve of the picture was made deeper. `broadcast`, `presentation`, `navigation`, `picker`, `settings6`, `shade`, `weather`, `world6` and `grounds` passed again.
 

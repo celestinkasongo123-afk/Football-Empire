@@ -16,6 +16,7 @@ from scipy.spatial import cKDTree
 JOINT = np.array([0.0, 1.664853, -0.049658])	# skull joint of the game
 BOX = .56	# metres covered by a stored coordinate, from -.28 to .28 around the joint
 TALL, WIDE, COLUMNS = 512, 1024, 8
+GRAIN = 8	# steps in which points are stored, .07 millimetres: finer than a hair is thick, and the file is a fifth smaller
 
 
 def smooth(a, b, x):
@@ -148,13 +149,13 @@ def atlas(path):
     cover = np.zeros((TALL, WIDE * over))
     t = np.linspace(0, 1, TALL)
     xs = np.arange(step * over)
-    kinds = [("dense", 62), ("dense", 62), ("dense", 54), ("loose", 34), ("loose", 30), ("wisp", 15), ("curl", 52), ("coil", 58)]
+    kinds = [("dense", 62), ("dense", 62), ("dense", 54), ("loose", 34), ("loose", 30), ("wisp", 15), ("curl", 52), ("coil", 44)]
     for k, (kind, many) in enumerate(kinds):
         part_t = np.zeros((TALL, step * over))
         part_c = np.zeros((TALL, step * over))
         for h in range(many):
             u = rng.uniform(-1, 1)
-            spread = {"dense": .86, "loose": .84, "wisp": .80, "curl": .70, "coil": .60}[kind]
+            spread = {"dense": .86, "loose": .84, "wisp": .80, "curl": .70, "coil": .56}[kind]
             start = u * spread * rng.uniform(.80, 1)
             # Hairs of a lock lean towards its tip.
             pull = rng.uniform(.25, .70) if kind in ("dense", "loose") else rng.uniform(.1, .4)
@@ -164,8 +165,8 @@ def atlas(path):
                 group = h // 8
                 path_x += .24 * smooth(0, .15, t) * np.sin(t * 15 + group * 1.9 + rng.normal(0, .22))
             if kind == "coil":
-                group = h // 6
-                path_x += .30 * smooth(0, .10, t) * np.sin(t * 34 + group * 2.4 + rng.normal(0, .18))
+                group = h // 5
+                path_x += .40 * smooth(0, .10, t) * np.sin(t * 31 + group * 2.4 + rng.normal(0, .12))
             end = {"dense": rng.uniform(.62, 1.0), "loose": rng.uniform(.50, 1.0), "wisp": rng.uniform(.45, 1.0), "curl": rng.uniform(.70, 1.0), "coil": rng.uniform(.72, 1.0)}[kind]
             thick = rng.uniform(1.5, 2.6) * over / 3 * (.8 if kind == "wisp" else 1.5 if kind == "coil" else 1.15 if kind == "curl" else 1)
             wide = thick * np.clip((end - t) / .30, 0, 1) ** .55 * (.75 + .25 * smooth(0, .05, t))
@@ -194,7 +195,7 @@ class Style:
     """Rules of a hairstyle. Functions get the place on the scalp relative to the joint."""
 
     def __init__(self, count, length, comb, lift=.25, layer=.008, width=.0085, drop=.15, wave=0.0, turns=2.0, stray=.10, columns=(0, 3), steps=5, inside=.0030,
-                 weight=None, cling=1.0, taper=.35, clump=0.0, stiff=.5, shape=None, target=None, open_face=0.0, lean=.42):
+                 weight=None, cling=1.0, taper=.35, clump=0.0, stiff=.5, shape=None, target=None, open_face=0.0, lean=.42, parted=None):
         self.__dict__.update(locals())
         # Many fine hairs make a hairline, few thick locks make a mask.
         self.weight = weight or (lambda p, e: 1 - .38 * smooth(.004, .014, e))
@@ -208,6 +209,11 @@ def side_length(top, side, back=None, low=.050, high=.105):
         around = side + (back - side) * smooth(.010, .050, p[..., 2])
         return around + (top - around) * smooth(low, high, line_)
     return length
+
+
+def off_eyes(length, most):
+    """No longer than this over the forehead."""
+    return lambda p: np.minimum(length(p), most + .060 * smooth(-.062, -.020, p[..., 2]))
 
 
 def comb(x=0.0, y=0.0, z=0.0, part=None, whorl=False, down=.0):
@@ -260,6 +266,11 @@ def grow(head, st, rng):
     lift = st.lift(pos) if callable(st.lift) else np.full(m, st.lift)
     layer = (st.layer(pos) if callable(st.layer) else np.full(m, st.layer)) * rng.uniform(.25, 1.0, m)
     drop = st.drop(pos) if callable(st.drop) else np.full(m, st.drop)
+    if st.open_face > 0 or st.parted is not None:
+        # Beside the parting hair lies flat and only rises further out. Otherwise one looks
+        # under it from both sides and sees a bare strip.
+        close = np.exp(-((pos[:, 0] - (st.parted or 0)) / .017) ** 2) * smooth(.060, .100, y)
+        lift, layer = lift * (1 - .80 * close), layer * (1 - .72 * close)
     way = unit(nor * lift[:, None] + flow)
     path = [pos - nor * .0012]
     outs = [nor]
@@ -319,7 +330,7 @@ def grow(head, st, rng):
         side = unit(np.cross(along, outs))
         size = st.wave * smooth(0, .3, t)
         path = path + side * (np.sin(phase + t * st.turns * 2 * np.pi) * size)[..., None] + outs * ((np.cos(phase + t * st.turns * 2 * np.pi) * .6 + .4) * size)[..., None]
-    width = st.width * rng.uniform(.75, 1.25, m) * (.36 + .64 * smooth(0, .010, edge))
+    width = st.width * rng.uniform(.75, 1.25, m) * (.36 + .64 * smooth(0, .010, edge)) * (.34 + .66 * smooth(.003, .016, length))	# no blocks in front of the ears
     column = rng.integers(st.columns[0], st.columns[1], m)
     # Single hairs stand at the hairline.
     column = np.where(edge < .0045, rng.integers(4, 6, m) if st.columns[1] <= 6 else column, column)
@@ -338,6 +349,56 @@ def tidy(path):
     x, y, z = np.abs(path[:, 2:, 0]), path[:, 2:, 1], path[:, 2:, 2]
     face = ((x < .066) & (y > -.06) & (y < .090) & (z < -.050)).any(1)
     return (kinks < 2) & ~face
+
+
+def locks(head, st, rng, guides, fan=.20, wave=0.0, turns=2.0, curl=0.0, steps=None):
+    """Hair that falls in locks. A few strands are grown with the rules of the style, and
+    everybody around them follows the nearest one, closer and closer towards its end."""
+    import copy
+    lead = copy.copy(st)
+    lead.count, lead.clump, lead.wave, lead.stray = guides, 0.0, 0.0, st.stray
+    g = grow(head, lead, rng)
+    path, steps = g["path"], g["path"].shape[1] - 1
+    n = len(path)
+    t = np.linspace(0, 1, steps + 1)
+    along = unit(np.gradient(path, axis=1))
+    out = head.reach(path.reshape(-1, 3))[0].reshape(path.shape)
+    side = unit(np.cross(along, out))
+    up = unit(np.cross(side, along))
+    size = np.linalg.norm(np.diff(path, axis=1), axis=-1).sum(1)
+    beat = rng.uniform(0, 2 * np.pi, n)[:, None] + t[None] * turns * 2 * np.pi * (size / .15)[:, None]
+    swing = wave * rng.uniform(.65, 1.25, n)[:, None] * smooth(.05, .40, t)[None]
+    path = path + side * (np.sin(beat) * swing)[..., None] + up * (np.cos(beat) * swing * (.35 + .65 * curl))[..., None]
+    pos, nor, edge = head.roots(st.count, rng, st.weight, st.inside)
+    m = len(pos)
+    # Both sides of a parting follow their own.
+    half = lambda p: np.where(p[:, 0] >= (st.parted or 0), 1, -1)[:, None] * .05
+    dist, near = cKDTree(np.hstack([path[:, 0], half(path[:, 0])])).query(np.hstack([pos, half(pos)]))
+    away = pos - path[near, 0]
+    # Across the lock they keep their place, along it they start where they stand.
+    gather = 1 - (1 - fan) * smooth(.0, .62, t)
+    mine = path[near] + away[:, None] * gather[None, :, None]
+    ring = rng.normal(0, 1, (m, 2)) * .0016
+    mine = mine + (side[near] * ring[:, :1, None] + up[near] * np.abs(ring[:, 1:, None])) * smooth(0, .3, t)[None, :, None]
+    cut = rng.uniform(.86, 1.0, m)	# not all end together
+    at = np.linspace(0, 1, steps + 1)[None] * cut[:, None] * steps
+    k = np.minimum(at.astype(int), steps - 1)
+    f = (at - k)[..., None]
+    row = np.arange(m)[:, None]
+    mine = mine[row, k] * (1 - f) + mine[row, k + 1] * f
+    mine[:, 0] = pos - nor * .0012
+    # None below the skin.
+    d, r, skin = head.reach(mine.reshape(-1, 3))
+    room = np.maximum(0, skin + .0012 + np.tile(t, m) * .002 - r) * (mine.reshape(-1, 3)[:, 1] > -.050)
+    mine = (mine.reshape(-1, 3) + d * room[:, None]).reshape(mine.shape)
+    lay = np.linalg.norm(ring, axis=1)
+    column = rng.integers(st.columns[0], st.columns[1], m)
+    column = np.where(edge < .0045, rng.integers(4, 6, m) if st.columns[1] <= 6 else column, column)
+    tone = np.clip(.5 + (rng.random(n) - .5)[near] * .55 + rng.normal(0, .10, m), 0, 1)	# a lock has one tone
+    width = st.width * rng.uniform(.75, 1.25, m) * (.36 + .64 * smooth(0, .010, edge))
+    high = np.clip(.35 + g["high"][near] * .5 + lay / .0045 * .3, 0, 1)
+    ok = tidy(mine) if st.open_face > 0 else np.ones(m, bool)
+    return dict(path=mine[ok], width=width[ok], column=column[ok], tone=tone[ok], high=high[ok], order=rng.permutation(int(ok.sum())), edge=edge[ok])
 
 
 # ---- beards ----
@@ -461,7 +522,7 @@ def store(parts):
         o = g["order"]
         path = g["path"][o]
         m, s = path.shape[:2]
-        q = np.clip(np.round((path / BOX + .5) * 65535), 0, 65535).astype(np.uint16)
+        q = np.clip(np.round((path / BOX + .5) * 65535 / GRAIN) * GRAIN, 0, 65535 // GRAIN * GRAIN).astype(np.uint16)
         pix = np.zeros((2 * s + 1, m, 4), np.uint8)
         for k in range(s):
             pix[2 * k, :, 0], pix[2 * k, :, 1] = q[:, k, 0] >> 8, q[:, k, 0] & 255
@@ -540,11 +601,11 @@ def to_point(at):
 def tail(count, start, length, spread, rng, width=.010, wave=.002, steps=8, down=1.0, columns=(0, 3)):
     """A bundle of long strands from a knot, falling over the back of the neck."""
     a = rng.uniform(0, 2 * np.pi, count)
-    r = np.sqrt(rng.random(count)) * .011
+    r = np.sqrt(rng.random(count)) * .0145
     pos = np.array(start) + np.stack([np.cos(a) * r, np.sin(a) * r, np.zeros(count)], -1)
     way = unit(np.stack([np.cos(a) * .25, .30 + np.sin(a) * .2, np.ones(count)], -1))
     path = [pos]
-    size = length * rng.uniform(.72, 1.05, count)
+    size = length * rng.uniform(.86, 1.05, count)
     for s in range(steps):
         t = (s + 1) / steps
         way = unit(way + np.array([0, -1.0 * down, -.20 * t]) * .62)
@@ -702,7 +763,7 @@ def core(head, count, radius, rng, depth, middle=(0, .078, .014), weight=None, s
     return dict(path=path, width=np.full(m, .0255), column=np.full(m, 8), tone=rng.random(m), high=np.zeros(m), order=rng.permutation(m), kind=2, edge=edge)
 
 
-def ropes(head, spots, length, thick, rng, steps=9, stiff=.55, hang=.6, rise=.6, column=0, open_face=0.0, bend=.12, hug=0.0):
+def ropes(head, spots, length, thick, rng, steps=9, stiff=.55, hang=.6, rise=.6, column=0, open_face=0.0, bend=.12, hug=0.0, wave=0.0):
     """Locks and twists: round strands that keep their distance to the head."""
     out = []
     pos = np.array([p for p, _ in spots])
@@ -745,6 +806,13 @@ def ropes(head, spots, length, thick, rng, steps=9, stiff=.55, hang=.6, rise=.6,
             p[neck] += gap / np.maximum(far, 1e-6)[:, None] * np.maximum(0, want - far)[:, None]
         path.append(p)
     path = np.stack(path, 1)
+    if wave > 0:
+        # None of them is straight.
+        k = np.linspace(0, 1, steps + 1)[None]
+        a, b = rng.uniform(0, 2 * np.pi, (2, m, 1))
+        much = wave * smooth(.10, .45, k) * rng.uniform(.4, 1.3, (m, 1))
+        path[..., 0] += np.sin(a + k * rng.uniform(5, 11, (m, 1))) * much
+        path[..., 2] += np.sin(b + k * rng.uniform(5, 11, (m, 1))) * much
     if hug > 0:
         # Leave out what stands away from the head.
         _, r, skin = head.reach(path.reshape(-1, 3))
@@ -777,20 +845,20 @@ def styles(head):
     S["swept"] = lambda: [grow(head, Style(1900, side_length(.058, .012, .015, .070, .108), quiff_way, lift=lambda p: .15 + 1.0 * front(p) * smooth(.09, .12, p[..., 1]), layer=raised(.017, .0025, .08, .13), width=.0070, drop=.03, stray=.10, steps=5, clump=9, columns=(0, 5)), r(3))]
     S["textured"] = lambda: [grow(head, Style(2100, side_length(.036, .011, .014, .065, .108), comb(x=.25, z=-1.0, whorl=True), lift=raised(.70, .20, .08, .12), layer=raised(.0135, .0022), width=.0070, drop=.12, stray=.30, steps=4, clump=11, wave=.0010, turns=.7, columns=(0, 5)), r(4))]
     S["fringe"] = lambda: [grow(head, Style(2200, side_length(.050, .020, .022, .060, .105), comb(x=.18, z=-1.0, whorl=True, down=.12), lift=raised(.42, .16, .08, .12), layer=raised(.0110, .0040), width=.0078, drop=.38, stray=.12, steps=5, clump=10, columns=(0, 5)), r(5))]
-    S["long"] = lambda: [grow(head, Style(2300, side_length(.205, .165, .175, .05, .10), curtain_way, lift=.22, layer=raised(.0130, .0110), width=.0100, drop=1.15, stray=.05, steps=9, clump=18, wave=.0026, turns=1.3, columns=(0, 4), open_face=1.0, lean=.09), r(6))]
-    S["ponytail"] = lambda: [grow(head, Style(1500, lambda p: np.linalg.norm(p - [0, .098, .112], axis=-1) * 1.02, to_point([0, .098, .112]), lift=.05, layer=.0040, width=.0088, drop=0, stray=.02, steps=7, clump=14, columns=(0, 3), target=[0, .098, .108], lean=.05), r(7)), tail(300, [0, .097, .104], .215, .5, r(8))]
+    S["long"] = lambda: [locks(head, Style(2500, side_length(.200, .165, .175, .05, .10), curtain_way, lift=.10, layer=raised(.0110, .0085), width=.0112, drop=1.55, stray=.06, steps=9, columns=(0, 4), open_face=.97, stiff=.26), r(6), 230, fan=.52, wave=.0036, turns=1.0)]
+    S["ponytail"] = lambda: [grow(head, Style(1500, lambda p: np.linalg.norm(p - [0, .098, .112], axis=-1) * 1.02, to_point([0, .098, .112]), lift=.05, layer=.0040, width=.0088, drop=0, stray=.02, steps=7, clump=14, columns=(0, 3), target=[0, .098, .108], lean=.05), r(7)), tail(420, [0, .097, .104], .215, .35, r(8), width=.0120, wave=.004)]
     S["bun"] = lambda: [grow(head, Style(1500, lambda p: np.linalg.norm(p - [0, .150, .078], axis=-1) * 1.0, to_point([0, .150, .078]), lift=.05, layer=.0038, width=.0085, drop=0, stray=.02, steps=7, clump=14, columns=(0, 3), target=[0, .152, .080], lean=.05), r(9)), knot(210, [0, .160, .086], .0265, r(10))]
     S["slick"] = lambda: [grow(head, Style(1800, side_length(.085, .034, .040, .055, .105), back_way, lift=lambda p: .06 + .10 * front(p), layer=raised(.0060, .0028), width=.0084, drop=.06, stray=.025, steps=7, clump=18, columns=(0, 3), lean=.06, stiff=.25), r(11))]
-    S["sidepart"] = lambda: [grow(head, Style(2100, side_length(.056, .013, .016, .060, .104), comb(z=.30, part=-.030), lift=lambda p: .22 + .25 * smooth(.09, .12, p[..., 1]), layer=raised(.0105, .0024), width=.0076, drop=.16, stray=.05, steps=5, clump=13, columns=(0, 5), lean=.24), r(12))]
+    S["sidepart"] = lambda: [grow(head, Style(2100, side_length(.056, .013, .016, .060, .104), comb(z=.30, part=-.030), lift=lambda p: .22 + .25 * smooth(.09, .12, p[..., 1]), layer=raised(.0105, .0024), width=.0076, drop=.16, stray=.05, steps=5, clump=13, columns=(0, 5), lean=.24, parted=-.030), r(12))]
     S["mohawk"] = lambda: [grow(head, Style(1500, lambda p: .012 + .048 * smooth(.030, .012, np.abs(p[..., 0])), lambda p: np.stack([-p[..., 0] * 9, np.full(len(p), .6), np.full(len(p), .45)], -1), lift=lambda p: .5 + 1.5 * smooth(.032, .014, np.abs(p[..., 0])), layer=.003, width=.0070, drop=0, stray=.14, steps=4, clump=9, columns=(0, 5), weight=lambda p, e: smooth(.036, .024, np.abs(p[..., 0])) * smooth(.02, .06, p[..., 1] + .5 * np.maximum(0, p[..., 2]))), r(13))]
-    S["wavy"] = lambda: [grow(head, Style(2100, side_length(.078, .034, .044, .055, .105), comb(x=.45, z=-.75, whorl=True, down=.15), lift=raised(.50, .24, .08, .12), layer=raised(.0170, .0085), width=.0092, drop=.42, stray=.16, steps=7, clump=15, wave=.0060, turns=1.5, columns=(0, 5)), r(14))]
+    S["wavy"] = lambda: [locks(head, Style(2300, off_eyes(side_length(.070, .032, .042, .055, .105), .044), comb(x=.45, z=-.75, whorl=True, down=.15), lift=raised(.55, .24, .08, .12), layer=raised(.0160, .0080), width=.0084, drop=.34, stray=.18, steps=8, columns=(0, 5)), r(14), 250, fan=.24, wave=.0058, turns=3.4, curl=.5)]
     S["quiff"] = lambda: [grow(head, Style(1500, side_length(.064, .010, low=.080, high=.112), quiff_way, lift=lambda p: .25 + 1.1 * front(p) * smooth(.09, .12, p[..., 1]), layer=raised(.022, .0020, .09, .13), width=.0074, drop=.02, stray=.10, steps=5, clump=10, wave=.0012, turns=.6, weight=top_only(.078, .100), columns=(0, 5)), r(15))]
-    S["flowing"] = lambda: [grow(head, Style(2300, side_length(.200, .150, .165, .05, .10), curtain_way, lift=.32, layer=raised(.0200, .0170), width=.0115, drop=.95, stray=.06, steps=10, clump=20, wave=.0085, turns=1.7, columns=(0, 5), open_face=1.06, lean=.12), r(16))]
-    S["curtains"] = lambda: [grow(head, Style(2100, side_length(.092, .030, .034, .060, .105), curtain_way, lift=lambda p: .40 + .25 * front(p), layer=raised(.0170, .0050), width=.0090, drop=.46, stray=.05, steps=7, clump=15, wave=.0020, turns=.8, columns=(0, 5), open_face=.96, lean=.10), r(17))]
+    S["flowing"] = lambda: [locks(head, Style(2500, side_length(.190, .150, .160, .05, .10), curtain_way, lift=.15, layer=raised(.0140, .0115), width=.0112, drop=1.40, stray=.07, steps=10, columns=(0, 4), open_face=1.0, stiff=.28), r(16), 200, fan=.38, wave=.0092, turns=1.9, curl=.5)]
+    S["curtains"] = lambda: [locks(head, Style(2200, side_length(.092, .030, .034, .060, .105), curtain_way, lift=lambda p: .36 + .25 * front(p), layer=raised(.0150, .0048), width=.0092, drop=.46, stray=.06, steps=7, columns=(0, 4), open_face=.96), r(17), 200, fan=.30, wave=.0036, turns=1.2)]
     curl_len = side_length(.034, .017, .020)
-    S["curls"] = lambda: [core(head, 420, side_length(.026, .011, .014, .055, .110), r(121), .55), tufts(head, 1250, side_length(.031, .013, .017, .055, .110), r(18), length=.021, width=.0165, columns=(6, 7), jitter=.55, layers=(.62, 1.05)), tufts(head, 420, side_length(.020, .010), r(118), length=.017, width=.015, columns=(6, 7), jitter=.7, layers=(.4, .8))]
+    S["curls"] = lambda: [locks(head, Style(2700, off_eyes(side_length(.050, .026, .032, .055, .110), .036), comb(z=-.30, whorl=True, down=.10), lift=raised(1.5, 1.0, .07, .12), layer=raised(.0200, .0105), width=.0058, drop=.08, stray=.50, steps=10, columns=(0, 4)), r(18), 300, fan=.36, wave=.0050, turns=8.4, curl=1.0)]
     S["curlyfade"] = lambda: [core(head, 320, side_length(.030, .004, low=.078, high=.112), r(124), .58, weight=top_only(.074, .100)), tufts(head, 1300, side_length(.034, .006, low=.078, high=.112), r(19), length=.018, width=.0150, columns=(7, 8), jitter=.50, layers=(.60, 1.05), weight=top_only(.074, .100))]
-    S["ringlets"] = lambda: [grow(head, Style(1500, side_length(.074, .044, .052, .05, .105), comb(z=-.35, whorl=True, down=.35), lift=raised(.75, .50, .07, .12), layer=raised(.0230, .0150), width=.0125, drop=.62, stray=.24, steps=8, clump=7, wave=.0062, turns=3.1, columns=(6, 7)), r(20)), tufts(head, 420, side_length(.022, .012), r(21), length=.019, width=.016, columns=(6, 7), jitter=.6, layers=(.5, .95))]
+    S["ringlets"] = lambda: [locks(head, Style(2400, off_eyes(side_length(.078, .050, .058, .05, .105), .040), comb(z=-.25, whorl=True, down=.30), lift=raised(1.0, .60, .07, .12), layer=raised(.0200, .0130), width=.0062, drop=.50, stray=.28, steps=11, columns=(0, 4)), r(20), 210, fan=.30, wave=.0060, turns=6.2, curl=1.0)]
     ball = lambda p: np.maximum(.010, .138 - np.linalg.norm(p - [0, .076, .014], axis=-1))
     S["afro"] = lambda: [core(head, 700, ball, r(122), .80), tufts(head, 2300, ball, r(22), length=.0165, width=.0165, jitter=.50, layers=(.84, 1.02))]
     S["shortafro"] = lambda: [core(head, 500, side_length(.019, .0125, .0135), r(123), .60), tufts(head, 2100, side_length(.019, .0125, .0135), r(23), length=.0115, width=.0125, jitter=.50, layers=(.72, 1.04))]
@@ -802,11 +870,11 @@ def styles(head):
         return q
     brush = lambda p: np.where(p[..., 1] > .085, np.clip((.188 - p[..., 1]) / np.maximum(.35, unit(p - np.array([0, -.02, .014]))[..., 1]), .012, .050) * smooth(.080, .106, p[..., 1]) + .004, .004)
     S["flattop"] = lambda: [core(head, 420, brush, r(125), .78, middle=(0, -.02, .014), weight=top_only(.076, .098), squash=level), tufts(head, 2000, brush, r(24), length=.0120, width=.0125, jitter=.34, middle=(0, -.02, .014), layers=(.70, 1.0), weight=top_only(.076, .098), squash=level)]
-    S["twists"] = lambda: [ropes(head, grid(head, .0108, r(25), keep=lambda p: p[1] + .3 * max(0, p[2] - .01) > .082), lambda p: .027, .0044, r(26), steps=5, stiff=.62, hang=.30, rise=.85, bend=.55)]
+    S["twists"] = lambda: [ropes(head, grid(head, .0098, r(25), keep=lambda p: p[1] + .3 * max(0, p[2] - .01) > .080), lambda p: .030, .0033, r(26), steps=7, stiff=.60, hang=.42, rise=.95, bend=.62, column=1)]
     S["cornrows"] = lambda: [rows(head, r(30))]
     S["braids"] = lambda: [rows(head, r(31), gather=[0, .012, .098]), tails([0, .010, .100], 11, .19, .0082, r(32))]
     S["tiedlocs"] = lambda: tied(head, [0, .158, .040], r(29))
-    S["locs"] = lambda: [ropes(head, grid(head, .0108, r(27)), lambda p: .175 + .045 * smooth(.02, .13, p[1]), .0041, r(28), steps=14, stiff=.38, hang=1.15, rise=.10, open_face=1.0, bend=.07, hug=1.0)]
+    S["locs"] = lambda: [ropes(head, grid(head, .0100, r(27)), lambda p: .170 + .045 * smooth(.02, .13, p[1]), .0036, r(28), steps=15, stiff=.38, hang=1.05, rise=.10, open_face=1.0, bend=.16, hug=1.0, wave=.0030)]
     return S
 
 

@@ -103,6 +103,7 @@ var limb_surface: MeshInstance3D
 var worn_build := -1
 var hair: MeshInstance3D
 const Groom = preload("res://world/groom.gd")
+const Drape = preload("res://world/drape.gd")
 # Each match player starts with the lighter head. Only a player framed closely
 # ever needs to keep a second sculpt and the hair rooted to it.
 var base_head := {}
@@ -116,6 +117,10 @@ var strands := []	# strips of hair, see groom.gd
 var mane := 0.0	# how much of the hair swings
 var trail := Vector3.ZERO	# where its ends are, away from rest, in the world
 var hair_sway := Vector3.ZERO
+var hair_gust := Vector2.ZERO
+var overdue := 0.0	# seconds since cloth and hair have moved
+var odd := false
+var drape := Drape.new()	# the weight of the cloth
 var trail_speed := Vector3.ZERO
 var crown_at := Vector3.INF	# where the head was, and how fast it moved
 var crown_speed := Vector3.ZERO
@@ -448,6 +453,7 @@ func setup(team: int, number: int, skin_index: int = -1, hair_index: int = -1, b
 	trail = Vector3.ZERO
 	trail_speed = Vector3.ZERO
 	crown_at = Vector3.INF
+	drape.still()
 	var band := int(profile.get("headband",0))
 	if band > 0:
 		var elastic := MeshInstance3D.new()
@@ -967,8 +973,16 @@ func animate(speed: float, delta: float, kicking: bool) -> void:
 			lowest = minf(lowest,(pelvis.transform*thighs[i].transform*knees[i].transform*feet[i].position).y)
 		pelvis.position.y += maxf(0,ANKLE-lowest)
 	_expression(delta,run)
+	# Cloth and hair swing. From the stands every other frame is enough.
+	overdue += delta
+	odd = not odd
+	var settle := close_kit or close_up or cinematic or odd
+	if settle and worn_build >= 0 and is_inside_tree():
+		drape.step([pelvis.global_position,thighs[0].to_global(Vector3(0,-.20,0)),thighs[1].to_global(Vector3(0,-.20,0)),elbows[0].global_position,elbows[1].global_position],body.global_basis.inverse(),overdue,cinematic)
 	_finish(run)
-	if mane > 0: _trail_hair(delta)
+	if settle:
+		if mane > 0: _trail_hair(overdue)
+		overdue = 0.0
 
 # The feet that carry weight in the recording that plays right now.
 func _stands(clip: Dictionary) -> int:
@@ -1924,19 +1938,30 @@ func _trail_hair(delta: float) -> void:
 	crown_at = at
 	crown_speed = filtered
 
-	var steps := ceili(delta*120.0)
+	# The longer, the slower it swings.
+	var long := clampf(mane,0.0,1.0)
+	var stiff := lerpf(300.0,118.0,long)
+	var damp := lerpf(18.0,10.5,long)
+	var air := (filtered-(Vector3.ZERO if cinematic else Drape.wind)).limit_length(11.0)
+	var steps := ceili(delta*58.0)
 	var dt := delta/steps
 	for step in steps:
-		trail_speed += (-push*.45-filtered*.82-trail*184.0-trail_speed*16.0)*dt
-		trail = (trail+trail_speed*dt).limit_length(.067)
-	var here := head.global_basis.inverse()*trail*mane
+		trail_speed += (-push*.45-air*.82-trail*stiff-trail_speed*damp)*dt
+		trail = (trail+trail_speed*dt).limit_length(.085)
+	var inside := head.global_basis.orthonormalized().inverse()
+	# Hair hangs down, wherever the head looks.
+	var hang := (inside*Vector3.DOWN-Vector3.DOWN)*.075*long
+	var here := (inside*trail+hang)*mane
+	hair_gust = Vector2(minf(1.0,trail_speed.length()*1.6+air.length()*.05)*.0085*mane,breath_clock*2.6)
 	# Not into the neck.
 	if here.z < 0.0: here.z *= .24
 	_swing(here)
 
 func _swing(offset: Vector3) -> void:
 	hair_sway = offset
-	for node: MeshInstance3D in strands: node.material_override.set_shader_parameter("sway",offset)
+	for node: MeshInstance3D in strands:
+		node.material_override.set_shader_parameter("sway",offset)
+		node.material_override.set_shader_parameter("gust",hair_gust)
 
 func _finish(run: float) -> void:
 	flutter = clampf(run*1.1+(.5 if event != "" else 0.0),0,1)
@@ -1950,12 +1975,18 @@ func record_detail(frame: PackedVector4Array) -> void:
 		face.get_blend_shape_value(2),face.get_blend_shape_value(3)))
 	frame.append(Vector4(eye_target.x,eye_target.y,flutter,cloth_phase))
 
-	frame.append(Vector4(hair_sway.x,hair_sway.y,hair_sway.z,0.0))
+	frame.append(Vector4(hair_sway.x,hair_sway.y,hair_sway.z,hair_gust.x))
 	frame.append(response.reaction)
 	frame.append(response.wear)
+	drape.pack(frame)
+
+## Vectors for one person in the memory of a replay.
+const FRAME := 10
 
 func show_detail(hands_feet: Vector4,expression: Vector4,gaze_cloth: Vector4,sway: Vector4,
-		reaction: Vector4,wear: Vector4) -> void:
+		reaction: Vector4,wear: Vector4,cloth := []) -> void:
+	if cloth.size() == 4: drape.unpack(cloth[0],cloth[1],cloth[2],cloth[3])
+	hair_gust = Vector2(sway.w,gaze_cloth.w*2.6)
 	response.reaction = reaction
 	response.wear = wear
 	if worn_build >= 0: response.apply(face.material_override,limb_surface.material_override,outfit.material_override)
@@ -1982,6 +2013,8 @@ func _tailor(chest: Basis) -> void:
 	var fabric := outfit.material_override as ShaderMaterial
 	fabric.set_shader_parameter("pull",pull)
 	fabric.set_shader_parameter("motion",motion)
+	fabric.set_shader_parameter("hang_by",drape.shown)
+	fabric.set_shader_parameter("live",drape.live)
 	if extensions:
 		fabric.set_shader_parameter("elbows",Vector2(1.0-elbows[0].basis.y.y,1.0-elbows[1].basis.y.y))
 

@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.59.0
+
+- [x] Hairstyles that hold up in close pictures, for the created player and everybody else. Covered by tests/drape.gd and looked at in pictures.
+- [x] Shirts, shorts, sleeves and hair that move with weight. Covered by tests/drape.gd.
+
 ## Delivered in 0.58.0
 
 - [x] Natural colours and light, folds, muscles and skin, livelier stands. Covered by tests/shade.gd and looked at in pictures.

@@ -1,8 +1,12 @@
-# Known limitations in 0.58.0
+# Known limitations in 0.59.0
 
-- Folds and muscles are shading, not shape. Seen from the side the outline is as smooth as before, and folds do not fall differently with every step.
+- Cloth swings as five pieces, not as single threads. It does not collide with the ball, with other players or with the ground, and nobody can hold on to a shirt.
+- Hair does not touch the shoulders. In a dive or a fall long hair can go through the shirt.
+- The hairline is the same for most styles, with a light peak at both temples.
+- Afro, short afro and flat top are still made of tufts, which can be seen from very close.
+
+- Folds and muscles are shading, not shape. The outline moves with the cloth, but small folds are not in it.
 - Muscles are the same for everybody, only stronger or weaker.
-- Long hair and fringes still look rough from very close.
 - Camera flashes do not light anything around them.
 - A hem can still cut into the shorts in a high kick.
 

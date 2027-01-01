@@ -1,4 +1,6 @@
-# Football Empire 0.58.0
+# Football Empire 0.59.0
+
+**New in 0.59.0: Hair and cloth** — Long and curly hair was grown anew, in locks and real spirals, out of the eyes and without dark smears. Shirts, shorts and sleeves have weight: they trail behind a sprint, run on when a player stops and lie in the wind. Hair of every style moves too.
 
 **New in 0.58.0: A new look** — Natural colours instead of neon green, shirts that hang in folds, arms and legs with muscles, skin that is not white in the sun, brighter stands, haze around the floodlights and camera flashes at night. **Settings → Display → Colours** has a stronger version.
 

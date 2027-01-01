@@ -19,6 +19,7 @@ uniform float sink = 0.;	// metres into the head, whose light version is a littl
 uniform vec2 dye = vec2(2., 3.);	// from where to where the tips take their colour
 uniform vec3 knot = vec3(0.);	// middle of a tail or knot
 uniform vec3 sway = vec3(0.);	// how far loose ends trail behind, in the space of the head
+uniform vec2 gust = vec2(0.);	// how restless single strands are, and the clock of it
 varying vec2 place;	// across and along the strip
 varying float column;
 varying float shade;
@@ -122,8 +123,20 @@ void grow(float far, inout vec3 vertex, inout vec3 normal, out vec3 along_, out 
 	kept.x = floor(meta.g * 255. / 16. + .5);
 	if (kind < 2) kept.w = length(p - root) / min(.0044, .22 * length(spot(strip, steps - 1) - root) * trim + .0004);
 	float span = length(spot(strip, steps - 1) - root) * trim;
-	// Keep the short hairs at the temple anchored as a ponytail swings.
-	p += sway * t * t * smoothstep(.018,.104,span);
+	// Keep the short hairs at the temple anchored as a ponytail swings. Curls are short and
+	// stand on each other, so there it counts how far from the head they are.
+	float give = kind == 2 ? .40 * smoothstep(.086, .150, length(p - vec3(0., .066, .008))) : t * t * smoothstep(.012, .104, span);
+	if (give > 0. && dot(sway, sway) + gust.x > 1e-7) {
+		// Each strand answers in its own time, those below less, and none goes into the head.
+		vec3 off = sway * (.60 + .80 * meta.b) * mix(.55, 1., meta.a);
+		off += across * gust.x * sin(gust.y + meta.b * 12.6 - t * 4.) * (.4 + .6 * meta.a);
+		float inward = dot(off, out_);
+		off -= out_ * min(0., inward) * .84;
+		float before = length(p - root);
+		p += off * give;
+		// It swings, it does not stretch.
+		if (kind != 2 && before > .004) p = root + (p - root) * mix(1., before / max(length(p - root), 1e-4), .90);
+	}
 #ifdef DETAIL_GROOM
 	if (loose) {
 		// Guard hairs break the outline of a lock. Never grow them from

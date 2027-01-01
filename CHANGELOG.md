@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.59.0
+
+Hair, and cloth that has weight.
+
+Hair
+
+- Long hair, long waves, curtains, wavy hair, curls and ringlets were grown anew. They fall in locks around a guide strand instead of thousands of loose threads, and curls are spirals.
+- Short twists are round and twisted, dreadlocks are no longer straight sticks, and the ponytail is full down to its end.
+- No hairstyle hangs over the eyes any more. The parting is a line, not a bare strip.
+- Black smears in the hair and glittering points at its edge are gone. Sideburns no longer look stuck on.
+- Short blond, grey and dyed hair is even, without dark speckles.
+
+Movement
+
+- The tail of the shirt, both legs of the shorts and both sleeves have weight. They stay behind when a player sets off, run on when they stop, swing out in turns and lie in the wind. Waves run through loose cloth.
+- Hair of every style moves, short hair a little and long hair a lot. Each strand answers in its own time, none gets longer, and hair hangs down wherever the head looks.
+- Replays show the same movement as the match.
+
 ## 0.58.0
 
 How players, grounds and light look.
