@@ -54,6 +54,7 @@ func open(a, focus := ""):
 		Style.text(s,_answer(a.style_of(rival)),Rect2(138,84,696,32),24,SOFT))
 	a.button("Back",930,a.hub,94,330,72)
 	a.button("Set-piece takers",930,a.duties_ui.open.bind(a,open.bind(a)),442,512,72).mark = "target"
+	a.button("On the wings",930,a.wings_ui.open.bind(a),984,842,72).mark = "tactics"
 	a.first = mood if focus=="mentality" else cards[Styles.ORDER.find(shown)]
 	a.first.grab_focus()
 

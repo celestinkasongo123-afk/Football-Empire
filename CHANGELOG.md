@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.60.0
+
+Wing play with a head.
+
+With the ball out wide
+
+- Nobody crosses by reflex any more. Every ball into the box is weighed against running and passing: early behind a line that runs back, high to a head, low across the goal, or pulled back from the goal line. What counts is how good the chance would be and how likely the ball is to get there.
+- With grass ahead and nobody close a winger goes on, down the line and in towards the goal, instead of slowing down or hitting it at once.
+- The strong foot and the place of the full-back decide whether somebody goes outside to the line or cuts inside.
+- Team mates go where the winger does not: round the back when they go inside, through the gap when they stay out. They can have the ball in their run down the line. They go by your own run when you have the ball.
+- One more waits at the edge of the box for the ball that is pulled back.
+
+Without the ball
+
+- A full-back alone against a winger stays on their feet, between winger and goal and on the side of the strong foot, until somebody comes to help.
+- Defenders go to where a cross comes down, also when it does not climb high. Before, they left those alone. One high ball in four ended in a goal, now it is about one in twelve.
+- Crosses do not land in the arms of the goalkeeper when somebody runs fast, and a ball out of the air is harder to finish with a marker close.
+
+To choose
+
+- New page Tactics, On the wings: wingers on the line or inside, which balls go into the box, full-backs who overlap or stay, and one side, both wings or the middle first. A pitch shows it. Managers decide all of it. In Player Career you ask your team mates for the balls into the box and the full-backs, the coach decides the rest.
+- Every style of play has its own habits out wide.
+- Crosses and chances from the wings are in the report of a match. A low cross of yours counts as a cross.
+
 ## 0.59.0
 
 Hair, and cloth that has weight.

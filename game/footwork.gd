@@ -212,7 +212,7 @@ func weigh(i: int, dt: float) -> bool:
 	elif it.lead: pass_on(i,to,true,true,false,false,hurry)
 	elif g.cross_target(i,far) >= 0:
 		# Low and hard along the ground, or in the air.
-		if it.low: pass_on(i,to,false,false,true,false,hurry)
+		if it.low: pass_on(i,to,false,false,true,true,hurry)
 		else: pass_on(i,to,true,false,false,true,hurry)
 	else: pass_on(i,to,true,false,false,false,hurry)
 	return true

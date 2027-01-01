@@ -1,4 +1,45 @@
-# Verification for 0.59.0
+# Verification for 0.60.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 124 suites were run. 121 of the 122 headless ones passed in the full run. `cross_test` failed there because its new scene had the receiver offside, and passed after that scene was corrected. `kit_render` and `close_replay` need a display and passed with one.
+
+New suite:
+
+- `wings`: the ball that is chosen for a free man behind the line, a tall one at the far post and from further out, a leg in the way, nobody to play to, what a side likes, crosses that stay out of the five-metre area; going on with grass ahead and stopping when somebody is there, twelve whole attacks; strong foot and wishes in the choice between outside and inside; an overlap that gets the ball in the run, and full-backs who stay when told; a full-back who waits for help; crosses that stay low and are fought for; eight styles and every wish worked into them; the page in both careers, the save and the next match.
+
+Changed suites:
+
+- `attack` expects one more man at the edge of the box when the ball is deep on the wing, and 14 rows in the report.
+- `cross_test` asks for the best ball into the box where it used to ask for a cross by reflex.
+- `mind` found a mistake on the way: with the wings worth more somebody with grass ahead played it back to a winger. That was corrected, not the test.
+
+Measured in matches of three minutes between computer sides, 52 with 0.59.0 and 64 with this version:
+
+| | 0.59.0 | 0.60.0 |
+|---|---|---|
+| Actions in the last third out wide | 34 % | 43 % |
+| Time there out wide | 38 % | 46 % |
+| One spell on the wing | 0.93 s, 0.29 passes | 1.15 s, 0.41 passes |
+| Crosses in a match | 4.5 | 2.1 |
+| High balls that end in a shot | 57 % | 38 % |
+| High balls that end in a goal | 25 % | 8 % |
+| Low balls | 42 | 105 |
+| Shots in a match | 7.2 | 6.0 |
+| Goals in a match | 1.85 | 1.31 |
+
+Another 32 matches with this version had 2.0 goals, so about 1.5 over all 96. A run of 32 matches is only good to about 0.2 goals.
+
+What the choices do, 16 matches each: down the left 50 percent of the time up there is on the left and 19 on the right, through the middle 51 percent in the middle instead of 38. Told to cut inside, wingers go outside in 23 percent of the time, told to stay on the line in 77. These were measured before the last corrections.
+
+Other checks:
+
+- The pages were looked at in both careers.
+- A step of the match takes as long as in 0.59.0, 5.9 thousandths of a second against 5.8 in the middle of all cases, measured twice side by side.
+- A robot pressed 2,314 random buttons in careers of a player, an academy player and a manager. No errors.
+- A player career of 0.59.0 was opened and played on in this version, and a manager career of this version in 0.59.0.
+- The finished package (104.7 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.59.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 123 suites were run. The 121 headless ones passed in the full run, `kit_render` and `close_replay` need a display and passed with one. After that cloth and hair far from the camera were set to move every other frame, and `drape`, `footwork`, `cameras_test`, `hand_motion`, `athlete_test`, `motion`, `presentation` and `close_replay` passed again.
 

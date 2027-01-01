@@ -1,4 +1,10 @@
-# Football Empire 0.59.0
+# Football Empire 0.60.0
+
+- Balls into the box that are chosen by what they are worth: early, high, low across the goal or pulled back.
+- Duels between winger and full-back by strong foot, pace and place, with overlaps, underlaps and passes down the line.
+- Full-backs who hold up a winger until help comes, and markers who go to where a cross lands.
+- A page for the wings with four settings, kept in the save, and habits out wide for all eight styles.
+- Crosses and chances from the wings in the match report.
 
 - Hair in locks around guide strands, spirals for curls, round twists and dreadlocks, soft shadows in the hair.
 - Cloth on springs: shirt tail, both legs of the shorts and both sleeves follow starts, stops, turns and wind, in replays as well.

@@ -9,6 +9,7 @@ const FROM := 2.0	# metres beyond the centre line from which it starts
 
 var g	# the match
 var rest := 0.0
+var past_outside := false	# round the back of the winger, not through the gap inside
 var spots := {}	# player -> where they belong now
 var names := {}	# player -> what that place is called
 var open := [true,true]	# whether the others are out of place, so that it pays to be quick
@@ -94,7 +95,7 @@ func look() -> void:
 	var box := []
 	if absf(at.z) > 13.0:
 		box = [["near",lerpf(39.0,47.0,late),side*lerpf(1.0,3.4,late)],["far",lerpf(38.0,46.5,late),-side*lerpf(9.0,5.8,late)],
-			["spot",lerpf(31.0,40.5,late),-side*1.6],["edge",lerpf(22.0,33.0,late),side*3.0]]
+			["spot",lerpf(31.0,40.0,late),-side*1.6],["edge",lerpf(22.0,34.5,late),side*lerpf(3.0,4.5,late)]]
 	else:
 		# On both sides of the one who has it, on the shoulder of the last men, and one who comes late.
 		box = [["left",lerpf(38.0,46.0,late),-lerpf(8.0,5.5,late)],["right",lerpf(38.0,46.0,late),lerpf(8.0,5.5,late)],["spot",lerpf(29.0,39.0,late),-side*2.0]]
@@ -103,15 +104,17 @@ func look() -> void:
 	# Somebody out on the line on both sides, the nearest who has not gone inside.
 	for flank in [side,-side]:
 		if absf(at.z) > 17.0 and at.z*flank > 0: continue	# the ball is there already
-		_give(["line %d"%int(flank),minf(_reached(i,at,ahead,depth+(9.0 if flank == side else 6.0),flank),line-1.0),flank*27.5],i,ahead,line,before,[1,4,8,10],1.6)
+		_give(["line %d"%int(flank),minf(_reached(i,at,ahead,depth+(9.0 if flank == side else 6.0),flank),line-1.0),flank*27.5],i,ahead,line,before,[1,4,8,10] if g.plans[t].get("backs",0) >= 0 else [8,10,6,7],1.6)
 
 ## Nobody plays alone out there: one goes past on the outside, one offers a short ball inside.
 func _company(i: int, at: Vector3, ahead: Vector3, depth: float, line: float, before: Dictionary) -> void:
 	if absf(at.z) < 17.0 or quick(i/11) or depth > 45.0: return
 	var side := signf(at.z)
-	# Round the back when there is grass, otherwise through the gap inside.
-	var outside := absf(at.z) < 28.5
-	_give(["line past",minf(depth+9.0,line-.8),side*(31.0 if outside else 21.5)],i,ahead,line,before,[1,4,8,10,6,7],1.2)
+	# Where the winger does not go: round the back, or through the gap inside.
+	var outside: bool = absf(at.z) < 24.0 or absf(at.z) < 29.5 and g.possession == i and g.wings.way(i) == "inside"
+	past_outside = outside
+	var who := [1,4,8,10,6,7] if g.plans[i/11].get("backs",0) >= 0 else [8,10,6,7]	# the full-backs may be told to stay
+	_give(["line past",minf(depth+9.0,line-.8),side*(31.0 if outside else 21.5)],i,ahead,line,before,who,1.2)
 	_give(["line short",depth-6.0,side*maxf(10.0,absf(at.z)-11.0)],i,ahead,line,before,[1,4,5,6,7],1.0)
 
 ## How far up the line somebody has to stand so that the ball gets there: a few metres up or
@@ -135,6 +138,8 @@ func _many(t: int, depth: float) -> int:
 	var plan: Dictionary = g.plans[t]
 	if plan.runs > 4.0 or not plan.behind and g.mentality(t) > 0: many += 1
 	if plan.behind or g.mentality(t) < 0: many -= 1
+	# By the corner one more waits at the edge of the box, where the ball is pulled back to.
+	if depth > 36.0 and absf(g.ground().z) > 13.0: many += 1
 	return many
 
 func _give(row: Array, i: int, ahead: Vector3, line: float, before: Dictionary, slots: Array, across: float) -> void:
@@ -161,6 +166,10 @@ func _give(row: Array, i: int, ahead: Vector3, line: float, before: Dictionary, 
 ## that stands well, unless there is a way through or somebody at their heels.
 func pace(i: int) -> float:
 	if quick(i/11) or g.craft.alone(i): return 1.0
+	# Nobody in the way down the line, so off they go before the others are back.
+	if g.wings.out_there(i):
+		var free: float = g.wings.road(i)
+		if free > 5.0: return lerpf(.80,1.0,smoothstep(5.0,9.0,free))
 	var rival: int = g.nearest(1-i/11,g.spot(i))
 	if rival >= 0 and g.spot(rival).distance_to(g.spot(i)) < 2.6: return lerpf(.72,1.0,up[i/11])
 	# Up there somebody holds it until the others have come.

@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.60.0
+
+- [x] Wing play that is decided, not triggered: duels, overlaps, four kinds of balls into the box. Covered by tests/wings.gd.
+- [x] Ask team mates for the balls into the box and the full-backs. Covered by tests/wings.gd.
+
 ## Delivered in 0.59.0
 
 - [x] Hairstyles that hold up in close pictures, for the created player and everybody else. Covered by tests/drape.gd and looked at in pictures.

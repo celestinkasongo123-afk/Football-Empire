@@ -1,4 +1,10 @@
-# Known limitations in 0.59.0
+# Known limitations in 0.60.0
+
+- Attacks still use the wings less than in real football. 43 percent of the actions in the last third are out wide, against 34 in 0.59.0 and two thirds in real matches.
+- Computer sides score a little less than in 0.59.0, about 1.5 goals in a match of three minutes instead of 1.8, because headers after crosses are no longer given away. Matches differ a lot, so this number is rough.
+- Balls that are pulled back from the goal line are rare, about one in eight matches of three minutes.
+- Full-backs of both sides hold up the winger in the same way. Somebody who defends badly does not yet let themselves be lured out of position.
+- What you ask your team mates for under Tactics, On the wings, counts for matches of your club, not for the national team or the youth sides.
 
 - Cloth swings as five pieces, not as single threads. It does not collide with the ball, with other players or with the ground, and nobody can hold on to a shirt.
 - Hair does not touch the shoulders. In a dive or a fall long hair can go through the shirt.
@@ -27,7 +33,6 @@
 - The kick-off time comes from the day of the week and the heat of the place, not from the television plans of a league.
 - Snow does not stay on shirts and hair, and the trees at the training ground are green all year.
 
-- Attacks still go through the middle more than in real football. About 40 percent of the play in the last third is out wide, against 29 in 0.56.0 and two thirds in real matches. Even when somebody is free out there and the ball would arrive, it goes there only in a third of the cases.
 - Attacks in the last third are longer than before but still far shorter than real ones, about 2.7 against 10 seconds. A match lasts minutes, not an hour and a half.
 - Opponents learn the side you attack on, nothing else yet. They forget it after the match.
 - They pass forward more often than professionals (about 70 against 50 percent) and back less (15 against 30). In matches of a few minutes long spells of possession would leave little time for anything else.

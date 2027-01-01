@@ -260,7 +260,6 @@ func play(i: int) -> bool:
 	asked = -1
 	if _through(i): return true
 	if _return(i): return true
-	if _cut_back(i): return true
 	if _switch(i): return true
 	_take_on(i)
 	return false
@@ -366,6 +365,8 @@ func _take_on(i: int) -> void:
 	var gap: Vector3 = g.spot(rival)-g.spot(i)
 	var before: float = gap.dot(g.facing[i])
 	var daring: float = [0.0,.35,.85,1.6,2.3][stars-1]*(1.0+(a.control-74)*.02)*(1.4 if g.slot_for(i) in [8,10] else 1.0)
+	# The full-back stands off and waits: now is the moment.
+	if g.wings.stood[1-i/11] > .35 and g.wings.out_there(i): daring *= 1.9
 	# In front of goal most of them look for the shot or the pass.
 	if g.spot(i).dot(g.forward(i)) > 28 and absf(g.spot(i).z) < 15: daring *= .35
 	if gap.length() > 3.3 or g.flair.randf() > g.tick*daring: return

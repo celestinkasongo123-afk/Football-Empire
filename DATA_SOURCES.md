@@ -405,6 +405,10 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.60.0 wing play
+
+- No new data. Two thirds of the actions in the last third out wide is the sum from 0.54.0, data source: StatsBomb. What crosses lead to in real matches was only used as a rough guide. The values for balls into the box come from playing out matches of this game.
+
 ## 0.59.0 hair and cloth
 
 - No new material and no new data. All hairstyles are grown by `tools/athlete/groom.py` on the head of this game (MakeHuman, CC0, see tools/athlete/README.md). The movement of cloth and hair is made by springs with values chosen by eye.

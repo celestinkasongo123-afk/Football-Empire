@@ -52,10 +52,15 @@ func run():
 		g.kickoff(1)
 		g.players[19].position = Vector3(-36,0,27*flank)
 		g.players[20].position = Vector3(-40,0,1)
-		g.players[2].position = Vector3(-45,0,12)
+		# With legs on the way along the grass, and the last one further back.
+		g.players[4].position = Vector3(-46,0,-6)
+		g.players[1].position = Vector3(-37.5,0,29*flank)
+		g.players[2].position = Vector3(-38.5,0,13*flank)
+		g.players[3].position = Vector3(-38,0,9*flank)
 		g.give(19,g.spot(19))
-		g.hold = 0.7
-		g.decide()
+		var ball: Dictionary = g.wings.delivery(19)
+		assert(ball.to == 20 and ball.sure > .3,str(ball))
+		g.wings.deliver(19,ball)
 		# The leg swings first, the ball leaves a moment later.
 		assert(g.possession == 19 and g.footwork.busy(19) and g.footwork.swing.motion == "cross")
 		assert(not g.footwork.swing.is_empty() and g.footwork.swung(0.05) and g.possession == 19)

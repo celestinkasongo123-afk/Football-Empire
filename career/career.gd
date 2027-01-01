@@ -23,6 +23,7 @@ const Marks = preload("res://career/marks.gd")
 const Market = preload("res://career/market.gd")
 const Storage = preload("res://career/storage.gd")
 const Legacy = preload("res://career/legacy.gd")
+const WingPlay = preload("res://career/wing_play.gd")
 
 const LEAGUES := ["Crown League", "Solano League", "Alpine League"]
 const DIVISIONS := [

@@ -11,7 +11,8 @@ const TURNS := [0.0,.45,-.45,.95,-.95,1.6,-1.6,2.5,-2.5]
 const PACE := 13.0	# metres a second of a ball along the ground, on its way
 const FIRM := 16.8	# and of one that is hit firmly
 const CROSS := .022	# a place beside the box with team mates in it
-const WING := 1.25	# what a free man out wide is worth when they all stand in the middle
+const LINE := .024	# and what it is worth more by the goal line, where everybody has to turn round
+const WING := 2.1	# what a free man out wide is worth when they all stand in the middle
 const KEEP := .056	# what it is worth to have the ball in their half, with time to look for a way
 
 var g	# the match
@@ -87,7 +88,8 @@ func stand(i: int, at: Vector3, space: float) -> float:
 ## Beside the box a place is worth a cross as well, the more of ours have arrived in there.
 func _byline(i: int, at: Vector3) -> float:
 	if g.assault.quick(i/11) or absf(at.z) < 13.0: return 0.0
-	return CROSS*smoothstep(20.0,38.0,at.dot(g.forward(i)))*smoothstep(13.0,20.0,absf(at.z))*(.35+.65*g.assault.arrived(i/11))
+	var depth: float = at.dot(g.forward(i))
+	return (CROSS*smoothstep(20.0,38.0,depth)*smoothstep(13.0,20.0,absf(at.z))+LINE*smoothstep(37.0,46.0,depth)*smoothstep(29.0,23.0,absf(at.z)))*(.35+.65*g.assault.arrived(i/11))
 
 ## Near their box having the ball is worth something in itself, as long as there is time:
 ## the next chance comes from it. Not in a break, when only the goal counts.
@@ -138,11 +140,11 @@ func _met(i: int, toward: Vector3) -> Array:
 ## Where a run leads: to the goal, and from out wide down the line first, until there is an
 ## angle for the ball inside.
 func _aim(i: int, at: Vector3) -> Vector3:
-	var ahead: Vector3 = g.forward(i)
-	var depth := at.dot(ahead)
-	if absf(at.z) < 15.0 or depth > 41.0 or g.craft.alone(i): return ahead*50.5
-	var inside := smoothstep(30.0,41.0,depth)*.55
-	return ahead*minf(depth+14.0,47.0)+Vector3.BACK*at.z*(1.0-inside)
+	var depth := at.dot(g.forward(i))
+	if g.craft.alone(i): return g.forward(i)*50.5
+	# Beside the middle straight on, and towards the goal only when it gets near.
+	if absf(at.z) < g.wings.WIDE: return g.forward(i)*50.5+Vector3.BACK*at.z*.8*smoothstep(6.0,11.0,absf(at.z))*smoothstep(30.0,14.0,depth)
+	return g.wings.aim(i)
 
 func _run(i: int) -> Dictionary:
 	var at: Vector3 = g.spot(i)
@@ -151,7 +153,7 @@ func _run(i: int) -> Dictionary:
 	var here := value(i,at)+keeping(i,at)*.22
 	# The longer somebody keeps it with others in front, the better they are placed.
 	var stride: float = STRIDE*g.assault.pace(i)
-	var slow := .28*smoothstep(.6,2.2,g.hold)*smoothstep(12.0,6.0,grass(i,at))+.30*smoothstep(2.8,1.1,room(i,at))+.22*smoothstep(3.0,6.5,g.hold)
+	var slow := .28*smoothstep(.6,2.2,g.hold)*smoothstep(12.0,6.0,maxf(grass(i,at),g.wings.road(i)*1.4 if g.wings.out_there(i) else 0.0))+.30*smoothstep(2.8,1.1,room(i,at))+.22*smoothstep(3.0,6.5,g.hold)
 	for turn in TURNS:
 		var toward := goal.rotated(Vector3.UP,turn)
 		var there := at+toward*STRIDE*1.3
@@ -240,6 +242,8 @@ func pass_for(i: int) -> Dictionary:
 		var moves: Vector3 = g.velocity[j]
 		var shapes := [[false,false],[true,false]]
 		if not keeper and moves.dot(ahead) > 1.8 and line-g.spot(j).dot(ahead) < 9.0 and line < 40.0 and g.slot_for(j) >= 5: shapes.append([false,true])
+		# Down the line, for somebody who comes past on the wing.
+		elif g.assault.names.get(j,"") == "line past" and moves.dot(ahead) > 2.4 and g.spot(j).dot(ahead) > at.dot(ahead)-5.0 and g.spot(j).dot(ahead) < 41.0: shapes.append([false,true])
 		for shape in shapes:
 			var high: bool = shape[0]
 			var lead: bool = shape[1]
@@ -283,10 +287,13 @@ func _taste(i: int, j: int, plan: Dictionary, far: float, forward: float, high: 
 	elif slot == g.CENTRE: taste += plan.target*.014
 	# Through the middle there is no way when they all stand there. The free one out wide is it.
 	if absf(g.spot(j).z) > 17.0 and not g.assault.quick(i/11) and g.spot(j).dot(g.forward(i)) > -6.0:
-		var free: float = smoothstep(2.5,6.0,room(j,g.spot(j)))
-		taste += (WING+plan.wide*.02)*free*smoothstep(.2,1.6,crowd(i,g.spot(i)+g.forward(i)*6.0))*(1.0 if absf(g.spot(i).z) < 15.0 else .45)
+		# Not back to them while there is still grass ahead.
+		var free: float = smoothstep(2.0,5.5,room(j,g.spot(j)))*maxf(smoothstep(-5.0,1.0,forward),smoothstep(8.0,4.0,grass(i,g.spot(i)))*.6)
+		taste += (WING+plan.wide*.02)*(1.0+plan.get("focus",0.0))*free*smoothstep(.2,1.6,crowd(i,g.spot(i)+g.forward(i)*6.0))*(1.0 if absf(g.spot(i).z) < 15.0 else .60)
 		# Over to the other side, for those who can hit it.
 		if high and far > 24.0: taste += .30*smoothstep(6.0,10.0,room(j,g.spot(j)))*smoothstep(66.0,80.0,g.attributes[i].passing)
+	# One side comes first when they have been told so.
+	if plan.get("side",0) != 0 and absf(g.spot(j).z) > 12.0: taste += .40 if signf(g.spot(j).z*g.forward(i).x) == plan.side else -.25
 	taste += (g.energy[j]-.6)*.05
 	# Whoever keeps running after a pass wants it back, most of all when you have asked for it.
 	if g.craft.dashes(j): taste += .9 if g.craft.runs[i/11].has("sure") else .08
@@ -318,6 +325,7 @@ func choose(i: int) -> bool:
 	way = run.way
 	age = 0.0
 	var give := pass_for(i)
+	var cross: Dictionary = g.wings.delivery(i)
 	var plan: Dictionary = g.plans[i/11]
 	var near := room(i,at)
 	var hurried: bool = run.met < .55 or near < 1.8
@@ -338,6 +346,14 @@ func choose(i: int) -> bool:
 			last.what = "direct"
 			g.footwork.pass_on(i,striker,true)
 			return true
+	# A ball into the middle as soon as it is the best there is, but nobody hits it into a leg.
+	if cross.to >= 0 and g.hold > .30 and cross.ev > maxf(run.ev,give.ev)+wait*.5 and not g.wings.goes_on(i,cross):
+		if g.instinct.rather(i,cross.sure):
+			last.what = "shot"
+			return true
+		last.what = cross.kind
+		g.wings.deliver(i,cross)
+		return true
 	# You have asked for it back and are on your way: no looking around, if it can get there.
 	var owed: bool = give.to >= 0 and g.craft.dashes(give.to) and g.craft.runs[i/11].has("sure") and give.sure > .55 and g.hold > .12
 	if not owed:

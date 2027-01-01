@@ -44,6 +44,7 @@ const GUIDE = [
 var club_ui = preload("res://ui/club.gd").new()
 var cups_ui = preload("res://ui/cups.gd").new()
 var duties_ui = preload("res://ui/duties.gd").new()
+var wings_ui = preload("res://ui/wings.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
 var options = preload("res://ui/settings.gd").new()
 var home_name = "Northport FC"
@@ -602,7 +603,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			for side in 2: game.set_style(side,Styles.nation([home_name,rival][side]))
 		else:
 			# Youth sides copy the first team.
-			for side in 2: game.set_style(side,style_of(match_ids[side]))
+			for side in 2: game.set_style(side,style_of(match_ids[side]),career.WingPlay.of(career) if side==0 and mode!="quick" and not trial and not goodbye else {})
 	_benches(mode,fixture,trial or national or academy or young or goodbye or drill)
 	game.set_meta("weather",sky_for(mode,fixture))
 	add_child(game)
@@ -869,6 +870,7 @@ func _input(event):
 			"report": return_from_stats()
 			"bench": pause()
 			"duties": duties_ui.way_back.call()
+			"wings": tactics()
 			"training","drills": drills_ui.back(self)
 			"contest": contest_ui.back(self)
 			"buttons": buttons_ui.back(self)

@@ -9,26 +9,27 @@ extends RefCounted
 ## patience seconds on the ball before looking for a pass without pressure
 ## recycle  passes sideways and backwards to keep the ball
 ## wide, target, lob, cross, shoot   extra liking for each
+## wingers  1 stays on the line, -1 cuts inside. delivery is the ball into the box they like
 ## behind   everyone returns behind the ball, runs forwards break early
 
 const ORDER = ["balanced","tiki","gegen","bus","counter","wing","route","total"]
 const ALL = {
 	"balanced":{"name":"Balanced","words":"No extremes. Keeps its shape and picks its moments.",
-		"line":0.0,"width":1.0,"narrow":1.0,"press":1,"zone":60.0,"counter":0.0,"forward":0.0,"reach":14.0,"patience":3.4,"recycle":false,"wide":0.0,"target":0.0,"lob":0.0,"cross":26.0,"shoot":0.0,"behind":false,"runs":0.0,"overlap":true},
+		"line":0.0,"width":1.0,"narrow":1.0,"press":1,"zone":60.0,"counter":0.0,"forward":0.0,"reach":14.0,"patience":3.4,"recycle":false,"wide":0.0,"target":0.0,"lob":0.0,"cross":26.0,"shoot":0.0,"behind":false,"runs":0.0,"wingers":0.0,"delivery":"mixed","overlap":true},
 	"tiki":{"name":"Tiki-taka","words":"Short, quick passes and patience. Keeps the ball until a gap opens.",
-		"line":5.0,"width":.94,"narrow":.95,"press":2,"zone":60.0,"counter":2.5,"forward":-.24,"reach":10.0,"patience":.85,"recycle":true,"wide":0.0,"target":-1.0,"lob":-6.0,"cross":34.0,"shoot":-3.0,"behind":false,"runs":-2.0,"overlap":true},
+		"line":5.0,"width":.94,"narrow":.95,"press":2,"zone":60.0,"counter":2.5,"forward":-.24,"reach":10.0,"patience":.85,"recycle":true,"wide":0.0,"target":-1.0,"lob":-6.0,"cross":34.0,"shoot":-3.0,"behind":false,"runs":-2.0,"wingers":-0.35,"delivery":"low","overlap":true},
 	"gegen":{"name":"Gegenpressing","words":"Hunts the ball in packs the moment it is lost, then goes straight for goal.",
-		"line":7.0,"width":.96,"narrow":.90,"press":2,"zone":60.0,"counter":5.0,"forward":.08,"reach":14.0,"patience":2.2,"recycle":false,"wide":0.0,"target":0.0,"lob":0.0,"cross":28.0,"shoot":1.0,"behind":false,"runs":4.0,"overlap":true},
+		"line":7.0,"width":.96,"narrow":.90,"press":2,"zone":60.0,"counter":5.0,"forward":.08,"reach":14.0,"patience":2.2,"recycle":false,"wide":0.0,"target":0.0,"lob":0.0,"cross":28.0,"shoot":1.0,"behind":false,"runs":4.0,"wingers":-0.25,"delivery":"low","overlap":true},
 	"bus":{"name":"Park the bus","words":"Two deep lines in front of the box. Waits, clears and hopes for one chance.",
-		"line":-10.0,"width":.86,"narrow":.72,"press":1,"zone":-6.0,"counter":0.0,"forward":.24,"reach":24.0,"patience":1.6,"recycle":false,"wide":0.0,"target":3.0,"lob":5.0,"cross":28.0,"shoot":2.0,"behind":true,"runs":-6.0,"overlap":false},
+		"line":-10.0,"width":.86,"narrow":.72,"press":1,"zone":-6.0,"counter":0.0,"forward":.24,"reach":24.0,"patience":1.6,"recycle":false,"wide":0.0,"target":3.0,"lob":5.0,"cross":28.0,"shoot":2.0,"behind":true,"runs":-6.0,"wingers":0.2,"delivery":"high","overlap":false},
 	"counter":{"name":"Counter-attack","words":"Sits off, wins the ball and breaks at speed before you can recover.",
-		"line":-5.0,"width":1.02,"narrow":.86,"press":1,"zone":10.0,"counter":0.0,"forward":.34,"reach":20.0,"patience":1.5,"recycle":false,"wide":1.0,"target":1.0,"lob":1.0,"cross":27.0,"shoot":1.0,"behind":false,"runs":8.0,"overlap":false},
+		"line":-5.0,"width":1.02,"narrow":.86,"press":1,"zone":10.0,"counter":0.0,"forward":.34,"reach":20.0,"patience":1.5,"recycle":false,"wide":1.0,"target":1.0,"lob":1.0,"cross":27.0,"shoot":1.0,"behind":false,"runs":8.0,"wingers":0.0,"delivery":"early","overlap":false},
 	"wing":{"name":"Wing play","words":"Stretches the pitch, overlaps with full-backs and crosses early.",
-		"line":1.0,"width":1.18,"narrow":1.0,"press":1,"zone":40.0,"counter":0.0,"forward":.04,"reach":17.0,"patience":2.2,"recycle":false,"wide":7.0,"target":0.0,"lob":0.0,"cross":19.0,"shoot":-1.0,"behind":false,"runs":1.0,"overlap":true},
+		"line":1.0,"width":1.18,"narrow":1.0,"press":1,"zone":40.0,"counter":0.0,"forward":.04,"reach":17.0,"patience":2.2,"recycle":false,"wide":7.0,"target":0.0,"lob":0.0,"cross":19.0,"shoot":-1.0,"behind":false,"runs":1.0,"wingers":0.45,"delivery":"mixed","overlap":true},
 	"route":{"name":"Route one","words":"Early long balls to the striker and a fight for what drops.",
-		"line":-2.0,"width":1.0,"narrow":.92,"press":1,"zone":22.0,"counter":0.0,"forward":.36,"reach":30.0,"patience":1.0,"recycle":false,"wide":0.0,"target":11.0,"lob":9.0,"cross":24.0,"shoot":2.0,"behind":false,"runs":3.0,"overlap":false},
+		"line":-2.0,"width":1.0,"narrow":.92,"press":1,"zone":22.0,"counter":0.0,"forward":.36,"reach":30.0,"patience":1.0,"recycle":false,"wide":0.0,"target":11.0,"lob":9.0,"cross":24.0,"shoot":2.0,"behind":false,"runs":3.0,"wingers":0.3,"delivery":"high","overlap":false},
 	"total":{"name":"Total football","words":"High line, wide pitch and players who swap places. Attacks with everyone.",
-		"line":8.0,"width":1.10,"narrow":.94,"press":2,"zone":60.0,"counter":3.0,"forward":.06,"reach":14.0,"patience":1.3,"recycle":true,"wide":2.0,"target":0.0,"lob":-2.0,"cross":27.0,"shoot":0.0,"behind":false,"runs":5.0,"overlap":true}}
+		"line":8.0,"width":1.10,"narrow":.94,"press":2,"zone":60.0,"counter":3.0,"forward":.06,"reach":14.0,"patience":1.3,"recycle":true,"wide":2.0,"target":0.0,"lob":-2.0,"cross":27.0,"shoot":0.0,"behind":false,"runs":5.0,"wingers":-0.15,"delivery":"low","overlap":true}}
 
 # Reputations of well-known clubs. Everyone else gets a style that suits how
 # strong they are, and styles change now and then with a new manager.

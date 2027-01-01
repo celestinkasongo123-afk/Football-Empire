@@ -572,6 +572,17 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.60.0
+
+- `game/wings.gd` has the wing. `delivery(i)` gives the best ball into the box with `kind` (early, high, low, back), `sure`, `chance` and `ev` in the measure of `mind.gd`. `mind.choose()` compares it with running and passing, `deliver()` plays it. `goes_on()` holds it back while there is `road()` ahead. The computer does not use `match.try_cross()` any more, which is left for the cross button and for drills.
+- `sure` was set by what really came of the balls: with a marker close about one in five high ones arrives, low ones less often than a pass of the same length.
+- `way(i)` is "outside" or "inside", made up once for each spell by `_size_up()` and kept for a moment. `mind._aim()`, `attack.pace()` and `attack._company()` go by it. For the one you control it is read from the run.
+- Full-backs: `jockeys()` and `hold_up()` in `match.destination()`, `helps()` adds the second man where `pressure` is chosen.
+- `air._skims()` lets a cross that stays below the height of a jump be fought for. `air.strength()` favours a defender close to the own goal. `match.pass_to()` keeps crosses out of the five-metre area. `instinct.surprise()` is larger after a ball across from the wing.
+- `career/wing_play.gd` has the choices, kept in `legacy.wings`. `blend()` works them into a copy of the plan of a style, `match.set_style(team, key, wishes)` uses it, `match.wishes` keeps them when the style changes during a match. `ui/wings.gd` is the page.
+- New fields of a style: `wingers` (1 line, -1 inside) and `delivery`. Only in a blended plan: `backs`, `side`, `focus`.
+- `wings.tally` counts balls and chances for the report. `chance()` looks at `match.shipped`, the last pass.
+
 ## Version 0.59.0
 
 - `world/drape.gd` holds five springs for each player (`HANG`: stiffness, damping, share of the push, pull of the air, furthest way). `step()` gets the places the cloth hangs from, `shown` is the result in the space of the body, sent to `kit.gdshader` as `hang_by[5]` with `live`. `swung()` keeps cloth on the body on the side it is blown against. `animate()` calls it every frame for somebody close to the lens and every other frame for the rest, with the time that has passed. `Drape.wind` is set by `elements.set_sky()`; people in portraits and films do not feel it.

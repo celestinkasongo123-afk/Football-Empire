@@ -49,6 +49,7 @@ func look(dt: float) -> void:
 		if eta > 0 or not jumped.is_empty(): clear()
 		return
 	_foresee()
+	if eta < 0 and g.shipped.get("cross",false) and g.target >= 0: _skims()
 	if eta < 0:
 		clear()
 		return
@@ -119,6 +120,16 @@ func _foresee() -> void:
 			return
 		p = next
 
+## A cross that does not climb high enough for a jump is fought for all the same, where it
+## comes down to the height of a head or a chest.
+func _skims() -> void:
+	var way: Vector3 = g.flight.slide(Vector3.UP)
+	var left: Vector3 = (g.landing-g.ground()).slide(Vector3.UP)
+	if way.length() < 5.0 or left.dot(way) <= 0.0 or g.ball.position.y < .9 and g.flight.y < 0.0: return
+	eta = maxf(.01,left.length()/way.length()-.10)
+	at = g.landing-way.normalized()*.8
+	at.y = 0.0
+
 # ---- the moment itself ----
 
 func strength(i: int, gap: float) -> float:
@@ -126,7 +137,9 @@ func strength(i: int, gap: float) -> float:
 	# Whoever comes on to the ball jumps higher than somebody waiting under it.
 	value += clampf(g.velocity[i].length(),0,6)*.07
 	if i == g.target: value += .25
-	elif i/11 != g.last_touch/11: value += .45	# facing the ball
+	elif i/11 != g.last_touch/11:
+		value += .45	# facing the ball
+		if i != g.controlled and g.last_touch != g.controlled and g.target != g.controlled: value += .28*smoothstep(20.0,13.0,at.distance_to(-g.forward(i)*52.5))	# and goal side in their own box
 	if i == g.controlled:
 		var key: Dictionary = g.footwork.eager
 		# A button pressed as the ball comes down is a jump well timed.

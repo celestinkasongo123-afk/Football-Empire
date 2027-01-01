@@ -16,17 +16,20 @@ const Development = preload("res://career/development.gd")
 const Styles = preload("res://game/styles.gd")
 const Pace = preload("res://game/pace.gd")
 const Marks = preload("res://career/marks.gd")
+const WingPlay = preload("res://career/wing_play.gd")
 
 ## Play style of each side, see styles.gd.
 var plans: Array[Dictionary] = [Styles.ALL.balanced,Styles.ALL.balanced]
 var plan_keys := ["balanced","balanced"]
+var wishes: Array[Dictionary] = [{},{}]	# for the wings, see career/wing_play.gd
 var since_loss := [99.0,99.0]	# seconds since each side lost the ball
 var swarm := [-1,-1]	# third player pressing the ball
 var contain := [false,false]	# drops off instead of going to the ball
 
-func set_style(team: int, key: String) -> void:
+func set_style(team: int, key: String, wing := {}) -> void:
 	plan_keys[team] = key if Styles.ALL.has(key) else "balanced"
-	plans[team] = Styles.plan(key)
+	if not wing.is_empty(): wishes[team] = wing
+	plans[team] = WingPlay.blend(Styles.plan(key),wishes[team])
 
 ## Highlights for automatic replays: what happened and how long to let it play.
 var highlight := ""
@@ -80,6 +83,7 @@ var whistle = preload("res://game/whistle.gd").new(self)	# the watch of the refe
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
 var mind = preload("res://game/mind.gd").new(self)	# and what it does with the ball otherwise
 var helpers = preload("res://game/support.gd").new(self)	# those around the one on the ball
+var wings = preload("res://game/wings.gd").new(self)	# what to do with the ball out there
 var assault = preload("res://game/attack.gd").new(self)	# who goes into the box and who stays wide
 var elements = preload("res://game/elements.gd").new(self)	# wind, rain, snow and what they do
 var habits = preload("res://game/habits.gd").new(self)	# what the others have learnt about you
@@ -627,6 +631,7 @@ func kickoff(team: int):
 	mind.clear()
 	helpers.clear()
 	assault.clear()
+	wings.clear()
 	ricochet.clear()
 	gloves.clear()
 	block.clear()
@@ -845,6 +850,7 @@ func play_step(dt: float):
 	craft.tick(dt)
 	elements.tick(dt)
 	assault.tick(dt)
+	wings.tick(dt)
 	habits.tick(dt)
 	helpers.tick(dt)
 	block.tick(dt)
@@ -890,7 +896,7 @@ func play_step(dt: float):
 				# You ask for help: the nearest team mate goes for the ball as well.
 				contain[0] = false
 				pressure[0] = nearest(0,ground(),controlled)
-			elif (many > 1 and not contain[team] or team == 1 and habits.doubles()) and not (team == 0 and support):
+			elif (many > 1 and not contain[team] or team == 1 and habits.doubles() or wings.helps(team)) and not (team == 0 and support):
 				pressure[team] = nearest(team, ground(), chase[team])
 				if many > 2: swarm[team] = _third(team)
 	listen(dt)
@@ -1043,9 +1049,7 @@ func decide():
 	if distance < 30 and hold > .35 and assault.set_for[i/11] < 4.0 and attributes[i].finishing > 70 and absf(spot(i).z) < 17 and flair.randf() < tick*(attributes[i].finishing-66)*.055 and clear_sight(i):
 		footwork.shot(i,"standard")
 		return
-	if try_cross(i,0.0):
-		return
-	# Running, passing or getting rid of it, whatever is worth most.
+	# Running, passing, a ball into the middle or getting rid of it, whatever is worth most.
 	mind.choose(i)
 
 func flagged_ahead(i: int, j: int) -> bool:
@@ -1454,6 +1458,11 @@ func pass_to(i: int, j: int, lob: bool, lead := false, driven := false, crossing
 		# An established run takes priority over the default through-ball lane.
 		var extra := run * maxf(0,1.0-movement.length()/maxf(1,run.length()))
 		lead_target = (spot(j)+movement+extra).clamp(Vector3(-51,0,-33),Vector3(51,0,33))
+		if crossing:
+			# Not into the arms of the goalkeeper, and not past everybody.
+			var deep := lead_target.dot(forward(i))
+			if deep > 46.0: lead_target -= forward(i)*(deep-46.0)
+			lead_target.z = clampf(lead_target.z,-10.0,10.0)
 		offset = (lead_target-ground()).limit_length(PASS_RANGE)
 	lead_target = ground()+offset
 	shipped = {"by":i,"at":ground(),"far":offset.length(),"cross":crossing,"through":lead,"thrown":throw_in}
@@ -1521,6 +1530,7 @@ func spread(i: int) -> float:
 func count_shot(i: int, range_m: float, chance: float, kind: String) -> void:
 	stats[i].xg += chance
 	stats[i].shots += 1
+	wings.chance(i)
 	if previous >= 0:
 		stats[previous].chances += 1
 		stats[previous].xa += chance
@@ -1774,6 +1784,7 @@ func destination(i: int) -> Vector3:
 	if craft.offers_to(i): return craft.offer_at(i)
 	if i == target:
 		return meeting_point(i)
+	if wings.jockeys(i): return wings.hold_up(i)
 	if (chase[team] == i and (possession < 0 or possession / 11 != team)):
 		if possession < 0: return p + flight.slide(Vector3.UP) * 0.19
 		# Meet the runner on the way instead of following in their tracks.
@@ -2385,7 +2396,12 @@ func move_ball(dt: float):
 					var turned := facing[i].dot(forward(i)) < -0.1
 					if header: air._show(i,"header")
 					else: gesture(i,"scissor" if turned and height > .8 else "volley")
+					if i != controlled:
+						# A ball out of the air is hard to hit, harder still with somebody close.
+						var guard := nearest(1-i/11,spot(i))
+						crowded = (1.0 if header else 1.12)+.75*smoothstep(3.0,1.0,spot(guard).distance_to(spot(i)) if guard >= 0 else 9.0)
 					shoot(i)
+					crowded = 1.0
 					header = false
 					volley = false
 				else:

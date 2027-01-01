@@ -79,9 +79,9 @@ func _tempo():
 	assert(g.assault.quick(0))
 
 func _box():
-	# Out wide and deep: near post, far post and the spot. Through the middle: two, one on each
-	# side. Somebody is out on the line, nobody is offside and nobody has two places.
-	for row in [[Vector3(38,0,-24),3],[Vector3(24,0,2),2]]:
+	# Out wide and deep: near post, far post, the spot and the edge of the box. Through the
+	# middle: two, one on each side. Somebody is out on the line, nobody is offside and nobody has two places.
+	for row in [[Vector3(38,0,-24),4],[Vector3(24,0,2),2]]:
 		var winger: int = g.at_slot(0,8)
 		scene(winger,row[0],true)
 		var names: Array = g.assault.names.values()
@@ -152,7 +152,7 @@ func _wide():
 	for side in 2:
 		var part: Array = Matchday.directions(g,side)
 		assert(part[0]+part[1]+part[2] == 100)
-	assert(Matchday.figures(g)[-1].slice(1) == [66,75,"%"] and Matchday.figures(g).size() == 12)
+	assert(Matchday.figures(g)[-1].slice(1) == [66,75,"%"] and Matchday.figures(g).size() == 14)
 
 func _looking():
 	# About a second to look up, less in a break, for good passers and for sides that live on it.
