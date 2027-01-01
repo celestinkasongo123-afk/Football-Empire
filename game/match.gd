@@ -84,6 +84,7 @@ var instinct = preload("res://game/instinct.gd").new(self)	# when the computer s
 var mind = preload("res://game/mind.gd").new(self)	# and what it does with the ball otherwise
 var helpers = preload("res://game/support.gd").new(self)	# those around the one on the ball
 var ahead = preload("res://game/ahead.gd").new(self)	# the rest of it without you
+var guard = preload("res://game/guard.gd").new(self)	# how well everybody defends
 var wings = preload("res://game/wings.gd").new(self)	# what to do with the ball out there
 var assault = preload("res://game/attack.gd").new(self)	# who goes into the box and who stays wide
 var elements = preload("res://game/elements.gd").new(self)	# wind, rain, snow and what they do
@@ -633,6 +634,7 @@ func kickoff(team: int):
 	helpers.clear()
 	assault.clear()
 	wings.clear()
+	guard.clear()
 	ricochet.clear()
 	gloves.clear()
 	block.clear()
@@ -852,6 +854,7 @@ func play_step(dt: float):
 	elements.tick(dt)
 	assault.tick(dt)
 	wings.tick(dt)
+	guard.tick(dt)
 	habits.tick(dt)
 	helpers.tick(dt)
 	block.tick(dt)
@@ -1786,7 +1789,7 @@ func destination(i: int) -> Vector3:
 	if craft.offers_to(i): return craft.offer_at(i)
 	if i == target:
 		return meeting_point(i)
-	if wings.jockeys(i): return wings.hold_up(i)
+	if guard.jockeys(i): return guard.hold_up(i)
 	if (chase[team] == i and (possession < 0 or possession / 11 != team)):
 		if possession < 0: return p + flight.slide(Vector3.UP) * 0.19
 		# Meet the runner on the way instead of following in their tracks.
@@ -1825,7 +1828,7 @@ func station(i: int) -> Vector3:
 		# The striker plays on the shoulder of the last man, the wingers a few steps behind.
 		if p.dot(attack) > -24.0 and last-p.dot(attack) < 34.0: shape.x = attack.x*maxf(shape.dot(attack),last-(1.4 if slot == CENTRE else 6.0))
 		shape.x = attack.x * minf(shape.dot(attack),last-0.65)
-	if not attacking: return block.place(i,shape)
+	if not attacking: return guard.stands(i,block.place(i,shape))
 	if team == 0 and slot <= 4: shape.x += gloves.back_line*attack.x*4.5
 	var part: Vector3 = assault.place(i)
 	return part if part != Vector3.INF else shape
@@ -2024,7 +2027,7 @@ func wins_ball(i: int, manual: bool, sliding_now: bool, trailing: bool) -> bool:
 	if i % 11 == 0:
 		return true
 	var carrier := possession
-	var chance: float = 0.44+(attributes[i].defending-attributes[carrier].control)*0.011
+	var chance: float = 0.44+(attributes[i].defending-attributes[carrier].control)*0.013
 	if manual: chance += 0.20
 	# Somebody who stands still with the ball in front of them is easy, unless they shield it.
 	if standing(carrier): chance += 0.24

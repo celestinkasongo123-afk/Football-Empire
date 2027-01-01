@@ -160,8 +160,8 @@ func _meets(i: int, carrier: int, kind: String, manual: bool) -> bool:
 	if g.mistimed(i,trailing):
 		g.foul(i)
 		return true
-	# Beaten. The defender has to recover before trying again.
-	g.cooldown[i] = g.flair.randf_range(.55,.92)
+	# Beaten. The defender has to recover before trying again, a good one is back sooner.
+	g.cooldown[i] = g.flair.randf_range(.55,.92)*(1.0 if i == g.controlled else lerpf(1.45,.80,g.guard.wits(i)))
 	g.velocity[i] *= .60
 	if i == g.controlled or carrier == g.controlled: g.footwork.feel(.25,.0,.10)
 	var p = g.players[carrier]

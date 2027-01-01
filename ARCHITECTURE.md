@@ -572,6 +572,11 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.64.0
+
+- `game/guard.gd` is about how well somebody defends. `wits(i)` turns `defending` into 0 to 1 (48 to 90). `jockeys()` and `hold_up()` in `match.destination()` cover the whole pitch and hand over to `wings.gd` out wide. `cover` is the second man of each side, looked for four times a second. `stands()` takes the place from `block.gd` and adds the slip, the step into the pass, or the place behind the duel.
+- `tackles._meets()` makes the time after a lost duel depend on `wits()`. The slope in `match.wins_ball()` went from .011 to .013 for each point.
+
 ## Version 0.63.0
 
 - `game/ahead.gd`: with `moments` on `run()` stops when `calls()` has something to say. `start()` opens a moment, `past()` says when it is over, `since` keeps them apart. `end()` sets up aiming when it comes back in the middle of a set piece of the created player.

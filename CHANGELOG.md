@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.64.0
+
+Defending that depends on the defender.
+
+- Good defenders stay on their feet between ball and goal, everywhere on the pitch and not only on the wing, closer where a shot is on. They go in when somebody covers them, when the touch is too long, or when they have waited long enough. Weak ones dive in at once.
+- A second man comes a few steps behind the duel. They do not leave somebody alone in front of the goal for it, and the weakest do not see it.
+- Good ones stand half a step in the way of the pass to the one they mark. Weak ones stand a step or more off their place, somewhere else every few seconds.
+- Whoever is beaten needs time to come back, a weak defender nearly twice as long as a good one.
+- It counts for both sides: your own back line, every opponent, and the levels of difficulty, which raise or lower the abilities of the other side. It pays to look at the defending of a player you sign.
+
 ## 0.63.0
 
 Only your key moments.

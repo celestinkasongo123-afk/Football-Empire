@@ -192,7 +192,7 @@ func jockeys(k: int) -> bool:
 	if i < 0 or i/11 == k/11 or g.chase[k/11] != k or not out_there(i) or g.tackles.going.has(k): return false
 	if g.since_loss[k/11] < g.plans[k/11].counter or g.spot(k).distance_to(g.spot(i)) > 7.0: return false
 	if (g.spot(k)-g.spot(i)).dot(g.forward(i)) < -.3: return false	# already past
-	return stood[k/11] < HURRY+(g.attributes[k].defending-70)*.02 and g.ground().distance_to(g.spot(i)) < 1.25
+	return stood[k/11] < HURRY*lerpf(.15,1.45,g.guard.wits(k)) and g.ground().distance_to(g.spot(i)) < 1.25
 
 func hold_up(k: int) -> Vector3:
 	var i: int = g.possession

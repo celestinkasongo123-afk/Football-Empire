@@ -1,4 +1,30 @@
-# Verification for 0.63.0
+# Verification for 0.64.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 128 suites passed: 126 headless ones in one run, `kit_render` and `close_replay` with a display.
+
+New suite:
+
+- `guard`: what somebody sees by their ability; patience of a good and a weak defender, alone and covered, after a long touch and when passed; the distance where a shot is on; the second man and who does not see it; slips of place; the step into the pass; whole attacks. It does not touch the one at the controls.
+
+A back line and the man in front of it with a given ability to defend against the same attack, matches of three minutes, 24 with 0.63.0 and 32 with this version for each row:
+
+| Ability | Shots against before | now | Expected goals before | now | Fouls now |
+|---|---|---|---|---|---|
+| 58 | 3.5 | 3.4 | 0.58 | 0.60 | 2.0 |
+| 73 | 2.9 | 2.8 | 0.49 | 0.55 | 1.5 |
+| 88 | 3.0 | 2.3 | 0.52 | 0.40 | 0.8 |
+
+Goals against were 0.9, 0.6 and 0.6, which is too few matches to tell 73 from 88.
+
+Other checks:
+
+- A step of the match takes as long as in 0.63.0, 5.7 thousandths of a second in the middle of all cases.
+- A robot pressed 1,080 random buttons in a player and a manager career. No errors.
+- A player career of 0.63.0 was opened and played on in this version, and one of this version in 0.63.0.
+- The finished package (104.8 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.63.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 127 suites passed: 125 headless ones in one run, `kit_render` and `close_replay` with a display.
 

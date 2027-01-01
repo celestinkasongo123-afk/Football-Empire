@@ -1,4 +1,6 @@
-# Football Empire 0.63.0
+# Football Empire 0.64.0
+
+**New in 0.64.0: Defending that depends on the defender** — Good defenders wait, cover each other and stand in the way of the pass. Weak ones dive in, lose their place and are beaten for longer. A strong back line now concedes a third fewer shots than a weak one.
 
 **New in 0.63.0: Only your key moments** — Let a match of your player career run by itself and play only the scenes that matter for you: the ball up front, the attack that comes at you, your free kicks. A whole match in two or three minutes.
 

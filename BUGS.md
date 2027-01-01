@@ -1,4 +1,6 @@
-# Known limitations in 0.63.0
+# Known limitations in 0.64.0
+
+- Only the ability to defend decides how well somebody reads the game. Experience, age and tiredness do not change it.
 
 - Between two key moments at least two and a half minutes of the match go by, so now and then a good scene runs without you. What happens in between is not shown.
 
@@ -10,7 +12,6 @@
 - Attacks still use the wings less than in real football. 43 percent of the actions in the last third are out wide, against 34 in 0.59.0 and two thirds in real matches.
 - Computer sides score a little less than in 0.59.0, about 1.5 goals in a match of three minutes instead of 1.8, because headers after crosses are no longer given away. Matches differ a lot, so this number is rough.
 - Balls that are pulled back from the goal line are rare, about one in eight matches of three minutes.
-- Full-backs of both sides hold up the winger in the same way. Somebody who defends badly does not yet let themselves be lured out of position.
 - What you ask your team mates for under Tactics, On the wings, counts for matches of your club, not for the national team or the youth sides.
 
 - Cloth swings as five pieces, not as single threads. It does not collide with the ball, with other players or with the ground, and nobody can hold on to a shirt.

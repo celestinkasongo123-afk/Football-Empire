@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.64.0
+
+- [x] Team mates and opponents who defend as well as they can, and no better. Covered by tests/guard.gd.
+
 ## Delivered in 0.63.0
 
 - [x] Play only the key moments of a match. Covered by tests/moments.gd.

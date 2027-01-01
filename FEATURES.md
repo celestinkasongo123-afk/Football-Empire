@@ -1,4 +1,6 @@
-# Football Empire 0.63.0
+# Football Empire 0.64.0
+
+- Defending by ability: patience in the duel, a second man who covers, passes that are closed, and mistakes of place.
 
 - Key moments: a match that runs by itself and hands over to you in the scenes of your position, with the way to all or nothing from each of them.
 
