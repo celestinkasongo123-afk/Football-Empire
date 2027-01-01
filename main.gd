@@ -44,6 +44,7 @@ const GUIDE = [
 var club_ui = preload("res://ui/club.gd").new()
 var cups_ui = preload("res://ui/cups.gd").new()
 var duties_ui = preload("res://ui/duties.gd").new()
+var ahead_ui = preload("res://ui/ahead.gd").new()
 var wings_ui = preload("res://ui/wings.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
 var options = preload("res://ui/settings.gd").new()
@@ -555,6 +556,12 @@ func start_game(mode,show_intro=false,fixture={}):
 			game.lineup = cups.national_side(career,home_name,true,youth)+cups.national_side(career,rival,false,youth)
 		else:
 			game.lineup = (career.Roles.eleven(career)+fixture.roster.slice(0,11)).duplicate(true)
+	# Good form and fresh legs, see career/sharpness.gd.
+	if mode=="player" and not drill and game.lineup.size()==22 and game.lineup[game.STAR].get("id",-1)==career.squad()[9].id:
+		var lift = career.Sharpness.boost(career)
+		game.lineup[game.STAR] = career.Sharpness.lifted(game.lineup[game.STAR],lift)
+		game.rating = minf(99,game.rating+lift)
+		game.set_meta("lift",lift)
 	var resting = [[],[]]	# numbers a club has given away for good
 	if mode!="quick" and not national and not drill:
 		for side in 2: if side==0 or match_ids[1]!=match_ids[0]: resting[side] = career.Farewell.resting(career,match_ids[side])
@@ -774,6 +781,9 @@ func _process(delta):
 		shootout.tick(self,delta)
 		return
 	pad.tick(self,delta)
+	if page=="ahead":
+		ahead_ui.tick(self,delta)
+		return
 	if page == "replay":
 		if Input.is_action_just_pressed("camera"): game.rig.cycle(game)
 		reel_age += delta
@@ -833,6 +843,7 @@ func _input(event):
 				if event.is_action_pressed("pause_game"):
 					pause()
 			"pause": hud()
+			"ahead": ahead_ui.leave(self)
 			"walkout": walkout.finish(self)
 			"ceremony": ceremony.finish(self)
 			"interview": interview.next(self)
@@ -995,6 +1006,7 @@ func _penalties():
 var growth := 0.0	# overall gained in the last match
 
 func result(home,away,goals,assists):
+	if page=="ahead": ahead_ui.close(self)
 	if cup_fixture.has("open"):
 		if not open_match.settle(self,home,away): return
 		growth = 0.0

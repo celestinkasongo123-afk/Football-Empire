@@ -1,4 +1,6 @@
-# Football Empire 0.60.0
+# Football Empire 0.61.0
+
+**New in 0.61.0: Simulate the rest, and form that counts** — Pause at any moment and let the match play itself out, or jump back in when you want. Good form and fresh legs give you up to +5 overall on match day and faster development.
 
 **New in 0.60.0: Wing play with a head** — Wingers take on their full-back on the side that suits them, team mates overlap, and the ball goes early, high, low or back to the edge of the box, whichever is best. Full-backs wait for help instead of diving in, and defenders fight for every cross. Decide how your side plays out there under Tactics, On the wings.
 

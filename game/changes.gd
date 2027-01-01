@@ -60,7 +60,7 @@ func _think(side: int) -> void:
 	if TIMES-stops[side] == 1 and rng.randf() < .4: many = mini(MOST-used[side],3)
 	var tired := []
 	for i in range(side*11+1,side*11+11):
-		if i == g.STAR and g.mode == "player" or g.stats[i].reds or g.stats[i].has("replaced"): continue
+		if i == g.STAR and (g.mode == "player" or g.ahead.on and g.ahead.mode == "player") or g.stats[i].reds or g.stats[i].has("replaced"): continue
 		var group := _group(g.lineup[i].position)
 		var wish: float = (1.0-legs(i))*7.0+g.stats[i].yellows*.8+(6.3-g.stats[i].rating)*.45+[0.0,-.35,.25,.50][group]+rng.randf()*.9
 		if g.limping.has(i): wish += 9.0

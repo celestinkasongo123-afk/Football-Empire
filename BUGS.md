@@ -1,4 +1,7 @@
-# Known limitations in 0.60.0
+# Known limitations in 0.61.0
+
+- A simulated match is played in the time of a three-minute one, so it has fewer passes and shots than a long match you play yourself. How long that takes depends on the computer, about 15 to 25 seconds for a whole match where it was measured.
+- There are no replays or photographs of what happened while a match was simulated.
 
 - Attacks still use the wings less than in real football. 43 percent of the actions in the last third are out wide, against 34 in 0.59.0 and two thirds in real matches.
 - Computer sides score a little less than in 0.59.0, about 1.5 goals in a match of three minutes instead of 1.8, because headers after crosses are no longer given away. Matches differ a lot, so this number is rough.

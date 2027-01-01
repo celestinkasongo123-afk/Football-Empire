@@ -877,7 +877,13 @@ func _reset_contact() -> void:
 	stance_drop = 0.0
 	still = 0.0
 
+## Nobody sees them, so they are only moved about. See game/ahead.gd.
+var asleep := false
+
 func animate(speed: float, delta: float, kicking: bool) -> void:
+	if asleep:
+		event = ""
+		return
 	var local := basis.inverse()*(position-last_position)
 	if local.length_squared() > 2.0:
 		# Put somewhere else, not walked there.

@@ -27,6 +27,7 @@ var host := 0
 var size := 1.0
 var derby := false
 var quiet_time := 0.0
+var muted := false	# while the match runs ahead unseen
 var outside := {}	# rain and wind, made here and only when needed
 
 ## The weather is heard from the stands: a hiss of rain, and wind that comes and goes.
@@ -193,6 +194,7 @@ static func menu(host_node: Node) -> void:
 	_play(host_node,"menu",1.,0.,&"Master")
 
 func cue(id: String, volume := 0.0) -> void:
+	if muted: return
 	match id:
 		"kick":
 			var game = get_parent()

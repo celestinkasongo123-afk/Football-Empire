@@ -77,7 +77,7 @@ func fits(when: String, data: Dictionary) -> bool:
 
 ## Every frame while the match runs.
 func tick(dt: float) -> void:
-	if g.gloves.skipping: return	# time flies, there is nothing to keep up with
+	if g.gloves.skipping or g.ahead.on: return	# time flies, there is nothing to keep up with
 	since_name += dt
 	since_tail += dt
 	since_info += dt
@@ -352,6 +352,7 @@ func _remark(events: Array, data: Dictionary, wait: float, keep := 5.0, when := 
 	box.speak(known[box.rng.randi()%known.size()],data,1,wait,keep,when)
 
 func moment(kind: String, i: int) -> void:
+	if g.ahead.on: return
 	if g.gloves.skipping and kind not in ["goal","own_goal","penalty","red","half","full","kickoff"]: return
 	var side := i/11 if i >= 0 else 0
 	var who := {"i":i,"side":side}

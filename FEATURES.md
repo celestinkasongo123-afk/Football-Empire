@@ -1,4 +1,7 @@
-# Football Empire 0.60.0
+# Football Empire 0.61.0
+
+- The rest of a match simulated from any moment by the match engine itself, with a live page and a way back onto the pitch.
+- Boosts of up to +5 overall from form and fitness, in matches, simulated rounds and development.
 
 - Balls into the box that are chosen by what they are worth: early, high, low across the goal or pulled back.
 - Duels between winger and full-back by strong foot, pace and place, with overlaps, underlaps and passes down the line.

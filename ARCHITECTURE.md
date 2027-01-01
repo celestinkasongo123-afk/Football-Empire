@@ -572,6 +572,13 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.61.0
+
+- `game/ahead.gd` runs the same match on without drawing. `begin()` sets the mode to "ai", mutes sound and commentary, puts every athlete to sleep (`athlete.asleep`) and shortens the match to `LENGTH`. `run()` calls `match.play_step()` for some milliseconds of each picture, `end()` restores everything. `match._finish()` calls `end()` before `finished` is emitted, so results are booked with the real mode.
+- What belongs to the created player asks `ahead.mode` as well: no substitution by the computer, minutes by position, goals for the awards.
+- `ui/ahead.gd` is the page. It switches off 3D in the viewport while it is open.
+- `career/sharpness.gd` works out the boost from `form` and `fitness`. Nothing is saved. `main.start_game()` puts it on the line-up of this match only, `career.simulate()` and `career._improve()` ask for it.
+
 ## Version 0.60.0
 
 - `game/wings.gd` has the wing. `delivery(i)` gives the best ball into the box with `kind` (early, high, low, back), `sure`, `chance` and `ev` in the measure of `mind.gd`. `mind.choose()` compares it with running and passing, `deliver()` plays it. `goes_on()` holds it back while there is `road()` ahead. The computer does not use `match.try_cross()` any more, which is left for the cross button and for drills.

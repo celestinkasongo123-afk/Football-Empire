@@ -274,7 +274,8 @@ func story(a) -> Dictionary:
 	elif int(season.get("goals",0)): facts.append("%d goal%s this season"%[season.goals,"" if season.goals==1 else "s"])
 	elif int(season.get("apps",0)): facts.append("%d appearance%s this season"%[season.apps,"" if season.apps==1 else "s"])
 	else: facts.append("First appearance of the season")
-	facts.append("%d overall"%int(c.skill))
+	var lift: int = a.game.get_meta("lift",0)
+	facts.append("%d overall"%(int(c.skill)+lift)+(", +%d from form"%lift if lift else ""))
 	out.facts = "   •   ".join(facts)
 	return out
 
@@ -730,8 +731,10 @@ func pause(a):
 	if g.mode=="manager": items.append(["Substitutions    /    %d of 5"%g.used_reserves.size(),a.club_ui.bench.bind(a),"swap"])
 	if not a.drill: items.append(["Match report",a.show_stats,"chart"])
 	items.append_array([["Instant replay",a.start_replay,"clock"],["Settings",a.options.panel.bind(a),"gear"],["Leave training" if a.drill else "Leave match",a.leave,"exit"]])
+	if a.ahead_ui.allowed(a): items.insert(2,["Simulate the rest",a.ahead_ui.open.bind(a),"forward"])
+	var high: int = mini(84,770/items.size())
 	for i in items.size():
-		var b = a.button(items[i][0],226+i*84,items[i][1],94,600,74)
+		var b = a.button(items[i][0],226+i*high,items[i][1],94,600,high-10)
 		b.mark = items[i][2]
 		if i==0: b.strong = true
 	a.panel(1130,214,696,762,"","")
@@ -905,6 +908,7 @@ func result(a):
 		if g.mode=="player" and a.growth>=.05:
 			Style.text(s,"+%.1f"%a.growth,Rect2(236,84,170,64),58,LIME,true)
 			Style.text(s,"OVERALL %.1f"%a.career.skill,Rect2(238,146,190,30),24,WHITE)
+		if g.get_meta("lift",0)>0 and star==g.STAR and g.mode=="player": Style.text(s,"+%d TODAY FROM FORM"%g.get_meta("lift"),Rect2(28,252,380,28) if star==top else Rect2(154,188,250,26),22 if star==top else 19,LIME)
 		Style.text(s,player_name(a,star).to_upper(),Rect2(28,210,370,52),42,WHITE,true)
 		var facts = [["Saves",line.saves],["Conceded",line.conceded],["Claims",line.claims+line.punches],["Passes","%d/%d"%[line.completed,line.passes]],["Down low",line.smothers],["Km","%.1f"%(line.distance/1000.0)]] if star%11==0 else _line(g,star,line)
 		for i in facts.size():

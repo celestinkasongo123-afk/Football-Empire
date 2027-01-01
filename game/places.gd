@@ -30,7 +30,7 @@ func begin(p: Dictionary, now: String) -> void:
 static func _less_of(much: float) -> float: return (100.0-much)*.07
 func _less(where: String) -> float: return _less_of(known.get(where,100.0))
 
-func active() -> bool: return g.mode == "player" and role != "" and g.STAR != 0
+func active() -> bool: return (g.mode == "player" or g.ahead.on and g.ahead.mode == "player") and role != "" and g.STAR != 0
 
 ## The positions to choose from, the way they stand on the pitch.
 func choices() -> Array: return Roles.LIST.filter(func(r): return known.has(r)) if active() else []

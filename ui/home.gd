@@ -407,6 +407,7 @@ func dashboard(a,tab="Central"):
 			var words = "DEVELOPMENT" if not c.trained else "SESSION COMPLETE"
 			var review = Coach.report(c)
 			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
+			if c.Sharpness.boost(c) and words=="DEVELOPMENT": words = "FORM BOOST  +%d OVERALL"%c.Sharpness.boost(c)
 			Style.text(s,words,Rect2(27,86,340,34),29,LIME,true)
 			Style.chevron(s,Vector2(372,103),9,LIME))
 		if jobs:

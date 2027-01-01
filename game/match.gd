@@ -83,6 +83,7 @@ var whistle = preload("res://game/whistle.gd").new(self)	# the watch of the refe
 var instinct = preload("res://game/instinct.gd").new(self)	# when the computer shoots
 var mind = preload("res://game/mind.gd").new(self)	# and what it does with the ball otherwise
 var helpers = preload("res://game/support.gd").new(self)	# those around the one on the ball
+var ahead = preload("res://game/ahead.gd").new(self)	# the rest of it without you
 var wings = preload("res://game/wings.gd").new(self)	# what to do with the ball out there
 var assault = preload("res://game/attack.gd").new(self)	# who goes into the box and who stays wide
 var elements = preload("res://game/elements.gd").new(self)	# wind, rain, snow and what they do
@@ -571,7 +572,7 @@ func idle() -> bool: return delay > 0 or breaks.waiting()
 func staffed() -> bool: return true
 
 ## Whether the person at the keyboard plays whoever is nearest, and not one player only.
-func team_can_switch() -> bool: return mode != "player" or stats[STAR].reds > 0
+func team_can_switch() -> bool: return not ahead.on and mode != "player" or stats[STAR].reds > 0
 
 ## The first whistle, once the players are ready and the titles are gone.
 var opened := false
@@ -725,7 +726,7 @@ func give(i: int, point: Vector3):
 	target = -1
 	flight = Vector3.ZERO
 	ball.position = point + Vector3.UP * RADIUS
-	if i < 11 and (mode != "player" or stats[STAR].reds):
+	if i < 11 and not ahead.on and (mode != "player" or stats[STAR].reds):
 		controlled = i
 
 func nearest(team: int, point: Vector3, exclude := -1) -> int:
@@ -971,6 +972,7 @@ func end_half() -> void:
 
 func _finish() -> void:
 	over = true
+	ahead.end()
 	finished.emit(home, away, goals, assists)
 
 func mentality(team: int) -> int:
@@ -2438,7 +2440,7 @@ func boundary():
 					shots[last_touch/11] += 1
 				on_target(last_touch)
 				stats[last_touch].goals += 1
-				if last_touch == STAR and mode == "player" and shot_age >= 0 and last_shot == STAR: strikes.append({"range":shot_from,"kind":shot_kind,"solo":solo,"minute":minute})
+				if last_touch == STAR and (mode == "player" or ahead.on and ahead.mode == "player") and shot_age >= 0 and last_shot == STAR: strikes.append({"range":shot_from,"kind":shot_kind,"solo":solo,"minute":minute})
 				if shot_age >= 0 and last_shot == last_touch:
 					if shot_kind == "penalty": stats[last_touch].pen_goals += 1
 					elif shot_kind == "free kick": stats[last_touch].free_goals += 1
@@ -2502,7 +2504,7 @@ func restart_ball(label: String, team: int, p: Vector3, i: int, wait := 0.0) -> 
 	delay = wait if wait > 0 else 0.85 if label == "Goal kick" else 0.02
 
 func update_camera(dt: float):
-	rig.update(self,dt)
+	if not ahead.on: rig.update(self,dt)
 
 # Record positions when the ball is played. Penalize only on reception.
 func offside_line(i: int) -> float:

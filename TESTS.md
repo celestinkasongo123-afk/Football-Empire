@@ -1,4 +1,21 @@
-# Verification for 0.60.0
+# Verification for 0.61.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 125 suites were run. 122 of the 123 headless ones passed in the full run. `pad` failed because the new item had pushed Controls to another place in the pause menu, and passed after the item was moved. `kit_render` and `close_replay` need a display and passed with one.
+
+New suite:
+
+- `ahead`: the steps of the boost; the boost on the line-up of a match and not in the career; matches that run to the end by themselves for a striker, a goalkeeper, a manager and an exhibition, with every goal in the events, the round booked once, and mode, length and 3D restored; 14 times out of a match and back in, every other time in the middle of a set piece or a stoppage; no simulation of the farewell.
+
+Other checks:
+
+- The hub, Development, the pause menu and a match being simulated were looked at.
+- A whole simulated match took about 15 to 25 seconds here without drawing.
+- A robot pressed 1,309 random buttons in careers of a player and a manager. No errors.
+- A player career of 0.60.0 was opened and played on in this version, and a manager career of this version in 0.60.0.
+- The finished package (104.8 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.60.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 124 suites were run. 121 of the 122 headless ones passed in the full run. `cross_test` failed there because its new scene had the receiver offside, and passed after that scene was corrected. `kit_render` and `close_replay` need a display and passed with one.
 

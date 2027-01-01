@@ -23,6 +23,7 @@ const Marks = preload("res://career/marks.gd")
 const Market = preload("res://career/market.gd")
 const Storage = preload("res://career/storage.gd")
 const Legacy = preload("res://career/legacy.gd")
+const Sharpness = preload("res://career/sharpness.gd")
 const WingPlay = preload("res://career/wing_play.gd")
 
 const LEAGUES := ["Crown League", "Solano League", "Alpine League"]
@@ -377,7 +378,7 @@ func _improve(gain: float) -> void:
 		p = squad()[9]
 		cap = maxf(skill, p.potential)
 		gain *= clampf((32.0 - p.age) / 12.0, 0.15, 1.0) * (0.7 + 0.3 * fitness / 100.0) * Development.pace
-		gain *= Development.room(p,season)
+		gain *= Development.room(p,season) * Sharpness.lesson(self)
 	# The last steps are the hardest.
 	var next := skill + gain * clampf(pow((100 - skill) / 30, 1.6), 0.05, 1.0)
 	if mode == "player": p.grown[1] += maxf(0, minf(cap, next) - skill) / Development.pace * 1.3
@@ -435,7 +436,7 @@ func simulate(academy_score:Array=[]) -> void:
 	var created := 0
 	if mode == "player":
 		# Playmakers create more goals, finishers score more, sprinters split the two.
-		var involvement := skill * clampf((trust + 150) / 205.0, 0.75, 1.18) / 200.0
+		var involvement := (skill + Sharpness.boost(self)) * clampf((trust + 150) / 205.0, 0.75, 1.18) / 200.0
 		involvement *= 1.0+Skills.total(self)*.004
 		var day: Dictionary = match_plan()
 		involvement *= Development.goal_share(day.position)*day.minutes/90.0

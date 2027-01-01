@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.61.0
+
+- [x] Simulate the rest of a match from any moment. Covered by tests/ahead.gd.
+- [x] Overall boosts from good form and fitness. Covered by tests/ahead.gd.
+
 ## Delivered in 0.60.0
 
 - [x] Wing play that is decided, not triggered: duels, overlaps, four kinds of balls into the box. Covered by tests/wings.gd.

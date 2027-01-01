@@ -405,6 +405,10 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.61.0 simulated matches and form
+
+- No new data and no new material. The steps of the boost are values of this game.
+
 ## 0.60.0 wing play
 
 - No new data. Two thirds of the actions in the last third out wide is the sum from 0.54.0, data source: StatsBomb. What crosses lead to in real matches was only used as a rough guide. The values for balls into the box come from playing out matches of this game.

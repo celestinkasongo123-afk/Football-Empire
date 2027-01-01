@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.61.0
+
+The rest without you, and form that counts.
+
+- Pause, Simulate the rest: the match goes on by itself from any moment, with clock, score, figures, what happens and how you are doing. The same match is really played out, many times faster, and the computer plays for you as well. Play on from here takes you back onto the pitch at any time. It works in every kind of match except the farewell, which has its own script.
+- Good form lifts your overall and every ability in matches: +1 from form 7.0, one more for each half point, +5 from 9.0. It takes fitness 85 for all of it, from 75 to 84 it is half, below that there is none. Bad form takes nothing away.
+- While it lasts training and matches teach you more, 8 percent for each point.
+- The boost is shown on the hub, in Development with what the next point takes, before the match and in the report.
+
 ## 0.60.0
 
 Wing play with a head.
