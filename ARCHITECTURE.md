@@ -572,6 +572,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.68.0
+
+- `game/cameras.gd`: `_follow()` tracks the controlled player through a point that slides to the next one. When the place of the camera is still more than nine metres away, `_take_off()` and `_travel()` bring it there. Real cuts are left for `fresh_start()` (kick-off, behind the wipe), a change of camera and the change of ends, when only the numbers jump.
+- `match.melting` is sent before players are put in place (`restarts._go_on()`, `tackles.aftermath()`). `rig.melted` keeps the rig from announcing it twice.
+- `match.quickness()` and `nimbleness()` favour the controlled player. `restarts.rushed` shortens a wait on request.
+
 ## Version 0.67.0
 
 - `career/legend.gd` keeps `houses` on the player, a small book for each club by name. `count()` is called from `chronicle.note()`, `rise()` also after a title in `_rollover()`. `_seed()` builds the books of older careers once. `career.advance()` opens them before a match is in any figure, so that nothing counts twice.

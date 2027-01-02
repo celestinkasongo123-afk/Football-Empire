@@ -440,6 +440,10 @@ func aftermath(dt: float) -> bool:
 		clear()
 		if "stay_down" in g.players[it.victim]: g.players[it.victim].stay_down = false
 		g.possession = it.victim
+		if g.breaks.on and (it.what.penalty or g.sets.fits(it.victim/11,it.at,false,false) != ""):
+			# The last picture is kept before anybody is moved.
+			g.melting.emit()
+			g.rig.melted = true
 		g.place_foul(it.offender,it.victim,it.what,it.at,true)
 	return true
 

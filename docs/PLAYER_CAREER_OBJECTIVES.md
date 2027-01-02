@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.68.0
+
+- [x] Matches without jumps of the camera, a quicker answer to the stick and shorter waits. Covered by tests/smooth.gd and tests/camera_flow.gd.
+
 ## Delivered in 0.67.0
 
 - [x] A standing at every club that can be seen and heard in the ground. Covered by tests/legend.gd.

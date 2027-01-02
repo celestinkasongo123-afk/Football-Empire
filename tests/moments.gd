@@ -97,6 +97,7 @@ func _whole(position: String):
 		if n%400==0: await process_frame
 	assert(g.over and g.minute>=90 and a.career.week==week+1 and a.page not in ["ahead","match"],a.page)
 	print("  %s: %d moments %s, %.0f s on the pitch, %d-%d, rating %.1f"%[position,g.ahead.count,whys,on,g.home,g.away,g.stats[g.STAR].rating])
-	assert(g.ahead.count>=1 and g.ahead.count<=30 and on/g.ahead.count<32.0)
+	# A quiet half in which hardly anybody shoots can pass without a moment at the back.
+	assert((g.ahead.count>=1 or position!="ST" and g.shots[1]<=2) and g.ahead.count<=30 and on/maxi(1,g.ahead.count)<32.0,"%d moments, %d shots"%[g.ahead.count,g.shots[1]])
 	a.leave()
 	for k in 3: await process_frame

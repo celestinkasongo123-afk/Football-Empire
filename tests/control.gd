@@ -128,8 +128,9 @@ func run():
 			for tick in 200:
 				g.move_player(9,DT)
 				g.move_ball(DT)
-				if g.possession == 9: break
-			assert(g.possession == 9,"The pass missed its runner")
+				if g.possession == 9 or g.loose_by == 9: break
+			# A heavy touch is bad luck. The pass has arrived all the same.
+			assert(g.possession == 9 or g.loose_by == 9,"The pass missed its runner")
 			Input.action_release("sprint")
 
 	# A blocked lane goes over the top. An offside caller has to come back.

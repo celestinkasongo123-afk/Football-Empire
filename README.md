@@ -1,4 +1,6 @@
-# Football Empire 0.67.0
+# Football Empire 0.68.0
+
+**New in 0.68.0: A match that flows** — The camera no longer jumps when control changes or the ball goes out, your player turns faster, and a kick button shortens the wait for goal kicks and corners.
 
 **New in 0.67.0: Become a legend** — Your club remembers what you did for it. Rise from newcomer to fan favourite, icon and legend, with a song, coloured cards in the stand and a stand with your name. Clubs abroad watch you now, too.
 

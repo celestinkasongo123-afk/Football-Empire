@@ -625,6 +625,7 @@ func into_net(dt: float) -> void: netting.caught(dt)
 
 func kickoff(team: int):
 	sets.clear()
+	rig.fresh_start()
 	footwork.clear()
 	tackles.clear()
 	breaks.clear()
@@ -1858,10 +1859,11 @@ func running_speed(i: int, sprint: bool, cautious: bool) -> float:
 # Fast players leave the mark sooner, good technicians turn and stop on a smaller space.
 func quickness(i: int) -> float:
 	# Goalkeepers hardly run, but their first steps are short and explosive.
-	return elements.grip*(1.0+(attributes[i].pace-70)*0.007)*(0.80+energy[i]*0.20)*(1.05 if i == controlled else 1.5 if i%11 == 0 else 1.0)
+	return elements.grip*(1.0+(attributes[i].pace-70)*0.007)*(0.80+energy[i]*0.20)*(1.12 if i == controlled else 1.5 if i%11 == 0 else 1.0)
 
 func nimbleness(i: int) -> float:
-	return elements.grip*(1.0+(attributes[i].control-70)*0.006)*(0.84+energy[i]*0.16)*(1.05 if i == controlled else 1.5 if i%11 == 0 else 1.0)
+	# Whoever is at the controls feels every tenth of a second. With the ball it stays heavier.
+	return elements.grip*(1.0+(attributes[i].control-70)*0.006)*(0.84+energy[i]*0.16)*((1.14 if i == possession else 1.26) if i == controlled else 1.5 if i%11 == 0 else 1.0)
 
 ## Where the computer steers. Whoever is running knows that they cannot stop or turn at
 ## once, so they aim ahead of their own momentum and slow down before they arrive.
@@ -2155,7 +2157,8 @@ func touch_risk(i: int, incoming: Vector3, height: float) -> float:
 	for j in range((1-i/11)*11,(1-i/11)*11+11):
 		if not stats[j].reds:
 			stress += maxf(0,2.2-spot(j).distance_to(spot(i)))
-	var risk := clampf((clash-10.5)/20.0,0,1)*0.42+clampf((height-0.4)/1.1,0,1)*0.15+minf(0.16,stress*0.06)
+	# Who is at the controls gets to the ball faster, see nimbleness(). That must not cost the touch.
+	var risk := clampf((clash-(11.6 if i == controlled else 10.5))/20.0,0,1)*0.42+clampf((height-0.4)/1.1,0,1)*0.15+minf(0.16,stress*0.06)
 	risk += (70-attributes[i].control)*0.006
 	if i == controlled and Input.is_action_pressed("shield"):
 		risk *= 0.5

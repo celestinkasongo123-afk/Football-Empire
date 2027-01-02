@@ -1,4 +1,31 @@
-# Verification for 0.67.0
+# Verification for 0.68.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 134 suites passed: 132 headless ones in one run, `kit_render` and `close_replay` with a display.
+
+New suite:
+
+- `smooth`: a change to a player forty metres away in six cameras, 55 seconds of play with changes of player (fastest step of the camera 0.64 m), a turn from a jog in less than 0.6 seconds, a goal kick and a corner that go on sooner after a button.
+
+Steps of the camera of more than 2.5 m in one picture, in eight matches of three minutes each, without kick-offs and the change of ends:
+
+| | 0.67.0 | 0.68.0 |
+|---|---|---|
+| In open play | 11 | 2 |
+| At a goal kick | 2 | 0 |
+
+The two matches with the jumps that were left were run again after the last corrections, with none in open play.
+
+An earlier full run found that the faster player had heavier first touches (`control`). The risk was adjusted: 14 heavy touches in 240 passes, 19 with 0.67.0. `control` now counts a pass that leads to a heavy touch as arrived. `moments` expected a key moment for a goalkeeper in a half without shots; it no longer does.
+
+Other checks:
+
+- 32 matches with ordinary back lines: 0.59 goals and 2.9 shots against a side, the same as in 0.64.0.
+- Robots pressed random buttons in a player and a manager career. No errors.
+- A player career of 0.67.0 was opened and played on in this version, and one of this version in 0.67.0.
+- The finished package (104.6 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.67.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 133 suites passed: 131 headless ones in one run, `kit_render` and `close_replay` with a display.
 

@@ -183,7 +183,7 @@ func _arrange() -> void:
 	if star >= 0 and places.has(star): g.players[star].position = places[star]
 	for i in 22:
 		if not g.stats[i].reds: _face(i,g.ground(),1.0)
-	wait = rng.randf_range(1.9,2.7)
+	wait = rng.randf_range(1.5,2.2)
 	_aim_first()
 	_camera()
 	if kind in ["free","wide"]: g.moment.emit("freekick" if kind == "free" else "freekick.wide",taker)

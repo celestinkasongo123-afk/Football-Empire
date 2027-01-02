@@ -627,6 +627,7 @@ func start_game(mode,show_intro=false,fixture={}):
 			for side in 2: game.set_style(side,style_of(match_ids[side]),career.WingPlay.of(career) if side==0 and mode!="quick" and not trial and not goodbye else {})
 	_benches(mode,fixture,trial or national or academy or young or goodbye or drill)
 	game.set_meta("weather",sky_for(mode,fixture))
+	game.set_meta("hint",not drill)
 	add_child(game)
 	options.apply(self)
 	if trial:

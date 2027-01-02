@@ -94,7 +94,8 @@ func _frame(game, dt: float) -> void:
 		var fresh := _last != ("card" if card else "set piece")
 		if fresh:
 			# The old picture melts into the new one, which still moves a little when it appears.
-			if _last != "" and dt <= .25 and game.has_signal("melting"): game.melting.emit()
+			if _last != "" and dt <= .25 and not melted and game.has_signal("melting"): game.melting.emit()
+			melted = false
 			var back: Vector3 = (shot.at-shot.look).normalized()
 			view.position = shot.at if card or dt > .25 else shot.at+back*1.8+Vector3.UP*.5
 			_target = shot.look
@@ -110,7 +111,8 @@ func _frame(game, dt: float) -> void:
 		_sweep = Vector3.ZERO
 		_last = "card" if card else "set piece"
 		return
-	var player: Vector3 = game.spot(game.controlled)
+	melted = false
+	var player: Vector3 = _follow(game,dt)
 	var ball: Vector3 = game.ball.position
 	var gap := ball - player
 	var focus := ball.lerp(player, 0.38)
@@ -189,7 +191,7 @@ func _frame(game, dt: float) -> void:
 		var basis := Basis.looking_at(direction)
 		var slope := tan(deg_to_rad(fov / (zoom*closer)) * 0.5)
 		var pull := 0.0
-		for point: Vector3 in [player, game.cursor.position*half, ball]:
+		for point: Vector3 in [player, player+Vector3.UP*2.32, ball]:
 			var offset := (point - location) * basis
 			var vertical := absf(offset.y) / 0.81
 			var horizontal := absf(offset.x) * (9.0 / 16) / 0.88
@@ -197,13 +199,20 @@ func _frame(game, dt: float) -> void:
 		location -= direction * pull
 		location *= half
 		focus *= half
-	# From a dead ball back to play the camera travels, it does not jump.
+	# From a dead ball back to play the camera travels, it does not jump. Nor does it when the
+	# ball is suddenly somewhere else.
 	if _last in ["set piece","card"] and dt <= .25: _take_off(location,focus)
+	elif _last == name and dt <= .25 and _flight.is_empty() and _ends == ("turned" in game and game.turned) and view.position.distance_to(location) > 9.0:
+		_from = {"at":view.position,"look":_target,"fov":view.fov}
+		_take_off(location,focus)
 	if not _flight.is_empty():
 		_travel(view,location,focus,fov/(zoom*closer),dt)
 		_last = name
 		return
-	var cut: bool = _last != name or dt > 0.25 or view.position.distance_to(location) > 17
+	# When the ends are changed the picture stays where it is, so the numbers have to jump.
+	var ends: bool = "turned" in game and game.turned
+	var cut: bool = _last != name or dt > 0.25 or ends != _ends
+	_ends = ends
 	if cut:
 		view.position = location
 		_target = focus
@@ -222,6 +231,28 @@ func _frame(game, dt: float) -> void:
 	if cut and view.is_inside_tree(): view.reset_physics_interpolation()
 	_last = name
 
+var _ends := false
+var _who := -1	# whom the camera keeps in the picture
+var _slip := Vector3.ZERO	# how far it is still behind after a change of player
+
+## The place of the controlled player. After a change to somebody else it moves over there.
+func _follow(game, dt: float) -> Vector3:
+	var now: int = game.controlled
+	var at: Vector3 = game.spot(now)
+	if dt > .25 or _who < 0: _slip = Vector3.ZERO
+	elif now != _who: _slip += game.spot(_who)-at
+	_who = now
+	_slip *= exp(-3.4*dt)
+	if _slip.length_squared() < .01: _slip = Vector3.ZERO
+	return at+_slip
+
+## The next picture is a new one: a kick-off, behind the wipe or before the match.
+func fresh_start() -> void:
+	_last = ""
+	_who = -1
+	_flight = {}
+
+var melted := false	# the change of picture has been announced already
 var _from := {}	# the last picture of a dead ball
 var _flight := {}	# the way back from it: at, look, fov, time and duration
 
@@ -230,7 +261,7 @@ func _take_off(location: Vector3, focus: Vector3) -> void:
 	var a: Vector3 = _from.at-_from.look
 	var b: Vector3 = location-focus
 	var turn := absf(angle_difference(atan2(a.x,a.z),atan2(b.x,b.z)))/PI
-	_flight = _from.merged({"time":0.0,"span":clampf(.55+turn*.55+_from.at.distance_to(location)*.005,.6,1.2)})
+	_flight = _from.merged({"time":0.0,"span":clampf(.55+turn*.55+_from.at.distance_to(location)*.007,.6,1.5)})
 
 ## Round the play on an arc: direction, height and distance change evenly, and what the
 ## camera looks at is never lost on the way.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.68.0
+
+A match that flows: no more jumps of the camera, a player who answers faster, less waiting.
+
+- The camera glides to whoever you control next. Before, it jumped twenty to fifty metres in one picture when control went to somebody far away, at throw-ins, goal kicks and after a goalkeeper had the ball. That happened one to three times in open play of every match, and it is gone in all cameras.
+- At corners, free kicks and penalties nobody is seen jumping to their place any more just before the picture changes.
+- The player you control turns and brakes about a fifth faster and gets away a little quicker. With the ball the difference is smaller.
+- A kick button speeds up goal kicks, corners and free kicks that others take. Computer players also take corners and free kicks a little sooner.
+
 ## 0.67.0
 
 What you mean to a club, and clubs abroad that watch you, in Player Career.

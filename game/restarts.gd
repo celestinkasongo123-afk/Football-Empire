@@ -12,6 +12,7 @@ var team := 0
 var taker := -1
 var at := Vector3.ZERO	# where play goes on
 var age := 0.0
+var rushed := false	# somebody has pressed a button because it takes too long
 var late := []	# cautions kept until play stopped: [offender, colours, text]
 
 func _init(game) -> void: g = game
@@ -27,6 +28,7 @@ func begin(what: String, side: int, place: Vector3, who := -1) -> void:
 	team = side
 	at = place
 	age = 0.0
+	rushed = false
 	g.whistle.restart(side)
 	taker = who if who >= 0 else side*11 if what == "Goal kick" else g.nearest(side,place)
 	if taker < 0: taker = side*11
@@ -45,6 +47,10 @@ func begin(what: String, side: int, place: Vector3, who := -1) -> void:
 		g.swarm[t] = -1
 	if g.team_can_switch() and side == 0 and what != "Goal kick": g.controlled = taker
 	g.say(what)
+	if g.get_meta("hint",false) and what in ["Goal kick","Corner"] and not (g.mode == "player" and taker == g.STAR):
+		# Once in a match, so that people find it.
+		g.set_meta("hint",false)
+		g.say(what+"   •   press a kick button to speed it up",2.4)
 	if what in ["Throw in","Goal kick","Corner"]: g.officials.ball_out(what,side,g.ground())
 	if not late.is_empty():
 		var row: Array = late.pop_front()
@@ -74,11 +80,13 @@ func tick(dt: float) -> bool:
 	var gap: Vector3 = g.spot(taker)-_place()
 	gap.y = 0
 	var there := gap.length() < .75
-	var slow := 1.0 if g.whistle.wastes(team) and taker != g.controlled else 0.0	# nobody in a hurry
+	# A kick button means: get on with it. Only for restarts that somebody else takes.
+	if age > .2 and g.mode != "ai" and ["pass_ball","shoot","lob"].any(func(key): return Input.is_action_just_pressed(key)): rushed = true
+	var slow := 1.0 if g.whistle.wastes(team) and taker != g.controlled and not rushed else 0.0	# nobody in a hurry
 	match kind:
 		"Corner":
-			if age > .95: _go_on()
-		"Goal kick": if age > .55+slow and there or age > LONG: _go_on()
+			if age > (.5 if rushed else .95): _go_on()
+		"Goal kick": if age > (.3 if rushed else .55+slow) and there or age > (2.0 if rushed else LONG): _go_on()
 		"Throw in": if age > .35+slow and there and g.ground().distance_to(_place()) < .9 or age > LONG: _go_on()
 		_: if age > .5 and there and (age > 2.4 or _room() or _asked()) or age > LONG: _go_on()
 	return true
@@ -127,7 +135,7 @@ func _fetch(dt: float) -> void:
 	gap.y = 0
 	var far := gap.length()
 	# Not in a hurry when they are nearly there, but nobody waits for long either.
-	var speed := clampf(maxf(far*1.5,far/maxf(.3,2.6-age)),1.4,8.2)
+	var speed := clampf(maxf(far*1.5,far/maxf(.3,(1.3 if rushed else 2.6)-age)),1.4,9.2 if rushed else 8.2)
 	var want := gap.normalized()*minf(speed,far*5.0) if far > .12 else Vector3.ZERO
 	if kind == "Corner": want = want.limit_length(4.6)
 	g.velocity[taker] = g.Pace.step(g.velocity[taker],want,dt,1.15,1.2)
@@ -149,6 +157,9 @@ func _go_on() -> void:
 	var side := team
 	clear()
 	if what == "Corner":
+		# The last picture is kept before anybody is put to the flag.
+		g.melting.emit()
+		g.rig.melted = true
 		g.restart_ball("Corner",side,at,g.nearest(side,at))
 		return
 	g.restart_ball(what,side,Vector3(at.x,0,signf(at.z)*34.15) if what == "Throw in" else at,who)

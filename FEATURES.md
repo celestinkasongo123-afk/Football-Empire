@@ -1,4 +1,7 @@
-# Football Empire 0.67.0
+# Football Empire 0.68.0
+
+- One continuous camera through open play, changes of player, throw-ins and goal kicks.
+- Quicker turns for the controlled player, and restarts that can be hurried with a kick button.
 
 - Player Career: a standing at every club from newcomer to legend, with a banner, a song, coloured cards and a named stand in the ground.
 - Clubs from other leagues that watch the player and make offers.
