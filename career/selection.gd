@@ -121,6 +121,7 @@ static func _judge(c, role: String, gap := false) -> Dictionary:
 			score -= 4
 	if gap: score += 4
 	score += c.Talks.pull(c)	# the coach has given his word
+	if main: score += c.Place.pull(c)	# and sees who is ahead in the battle for the place
 	decision.score = score
 	if keeper: return c.Keeper.pick(c,decision,score+(4 if congested else 0))
 	var rival_name: String = decision.rival

@@ -144,6 +144,7 @@ static func record(c, team: int, rival: int, scored: int, conceded: int, stats: 
 		if p.has("graduate") and total.apps==1:
 			total.debut = "S%d R%02d   v   %s"%[c.season,c.week,opponent]
 			if team==c.club_id: _story(c,"%s makes a senior league debut against %s."%[p.name,opponent])
+		c.Eleven.note(c,p,club,line,scored,conceded)
 		var season = _update(store.current,p,club,line,conceded)
 		if best < 0 or line.rating > lines[best].rating:
 			best = i

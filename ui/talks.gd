@@ -50,6 +50,7 @@ func open(a, focus := "") -> void:
 	var back = a.button("Back",930,a.club_ui.development.bind(a),94,330,72)
 	a.button("Coach review",930,a.club_ui.coach_review.bind(a),442,420,72).mark = "chart"
 	a.button("Manager",930,a.club_ui.pathway.bind(a,1),880,420,72).mark = "talk"
+	a.button("Your place",930,a.place_ui.open.bind(a),1318,508,72).mark = "swap"
 	if a.first==null: a.first = back
 	a.first.grab_focus()
 

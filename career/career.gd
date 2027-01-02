@@ -28,6 +28,8 @@ const Chronicle = preload("res://career/chronicle.gd")
 const Tally = preload("res://career/tally.gd")
 const Interest = preload("res://career/interest.gd")
 const Legend = preload("res://career/legend.gd")
+const Eleven = preload("res://career/eleven.gd")
+const Place = preload("res://career/place.gd")
 const Arrival = preload("res://career/arrival.gd")
 const Milestones = preload("res://career/milestones.gd")
 const Sharpness = preload("res://career/sharpness.gd")
@@ -131,6 +133,7 @@ var rosters: Array = []
 var table: Array = []
 var seed_state := 0
 var archive: Array = []
+var weekly := []	# the mark of everybody who played in the round that is being booked. Not saved.
 var sheet := {}	# who scored in the round that is being booked, by club. Not saved.
 var rng := RandomNumberGenerator.new()
 
@@ -558,6 +561,8 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 		Life.after(self,facts)
 		Interest.after(self,facts.rating,minutes,opponent_id())
 	if not background: Medical.round_over(self,stats,minutes)
+	if mode=="player": Place.after(self,minutes,played_rating)
+	Eleven.close(self)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
 	preload("res://career/newsroom.gd").round_over(self)
@@ -579,6 +584,7 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	Office.dawn(self)
 	if Saga.level == 0: Saga.Scenes.office_dawn(self)
 	Story.dawn(self)
+	Place.dawn(self)
 	Saga.dawn(self)
 	_routine()
 	Roles.round_over(self)

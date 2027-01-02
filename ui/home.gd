@@ -406,6 +406,8 @@ func dashboard(a,tab="Central"):
 			var words = "DEVELOPMENT" if not c.trained else "SESSION COMPLETE"
 			var review = Coach.report(c)
 			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
+			var duel: Dictionary = c.Place.now(c)
+			if not duel.is_empty() and words=="DEVELOPMENT": words = "BATTLE FOR YOUR PLACE  %+d"%roundi(duel.bar)
 			if c.Sharpness.boost(c) and words=="DEVELOPMENT": words = "FORM BOOST  +%d OVERALL"%c.Sharpness.boost(c)
 			Style.text(s,words,Rect2(27,86,340,34),29,LIME,true)
 			Style.chevron(s,Vector2(372,103),9,LIME))
@@ -830,15 +832,17 @@ func _results(a,c):
 				Style.outcome(s,Rect2(598,y+9,30,30),["L","D","W"][signi(m.score[0]-m.score[1])+1]))
 	# Somebody who plays has a book of the season as well.
 	var book: bool = c.mode == "player"
-	var tiles := [["ARCHIVE" if book else "LEAGUE ARCHIVE","Every score","calendar",a.archive_screen],["SIMULATE ON","More rounds" if book else "Several rounds at once","forward",a.onward_ui.open.bind(a)]]
+	var tiles := [["TOP ELEVEN","Team of the week","shield",a.eleven_ui.open.bind(a)],["SIMULATE ON","More rounds","forward",a.onward_ui.open.bind(a)]]
+	# The archive has a tile under Records as well.
 	if book: tiles.push_front(["YOUR SEASON",c.Tally.short(c),"chart",a.season_ui.open.bind(a)])
-	var wide := 210.0 if book else 321.0
+	else: tiles.insert(1,["ARCHIVE","Every score","calendar",a.archive_screen])
+	var wide := 210.0
 	for i in tiles.size():
 		var t = tile(a,1172+i*(wide+12),792,wide,156,tiles[i][3])
 		t.title = tiles[i][0]
 		t.note = tiles[i][1]
 		t.mark = tiles[i][2]
-		t.px = 29 if book else 34
+		t.px = 29
 
 func _season(a,c):
 	var player = c.mode=="player"

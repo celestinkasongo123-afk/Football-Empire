@@ -1,5 +1,8 @@
-# Known limitations in 0.68.0
+# Known limitations in 0.69.0
 
+- The team of the week exists for your own league only, and only the last one is kept.
+- The marks of matches that are not played on the pitch are estimated from result, goals, assists and ability. Those of your own player are more detailed, which is balanced in defence and midfield.
+- A rival comes from the squad as it is. Clubs do not buy somebody for your position.
 - When control goes to somebody more than sixty metres away, the camera needs up to one and a half seconds to get there.
 - For seasons before this version the league matches of a career are shared out evenly over the years, because the number for each was not kept. The sum, goals, assists and trophies are exact. A move in the middle of such a season counts for the later club.
 - The song is shown as words. The stands sing the same recorded tunes as before.

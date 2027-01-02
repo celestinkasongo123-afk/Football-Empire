@@ -572,6 +572,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.69.0
+
+- `career/eleven.gd`: `legacy.record()` passes everybody with a mark to `note()`, which fills `career.weekly` (not saved). `close()` picks the eleven with the places of `awards.gd`, keeps it in `legacy.eleven` and counts for the created player in `elevens`.
+- `career/place.gd` keeps `place` on the player while a battle is on. `dawn()` begins one, `after()` compares the marks of a round while `weekly` is still filled, `pull()` goes into `selection._judge()`. `place_rest`, `place_tried` and `place_won` keep the peace.
+- `ui/eleven.gd` and `ui/place.gd` are the pages. The milestones page has room for ten roads now.
+
 ## Version 0.68.0
 
 - `game/cameras.gd`: `_follow()` tracks the controlled player through a point that slides to the next one. When the place of the camera is still more than nine metres away, `_take_off()` and `_travel()` bring it there. Real cuts are left for `fresh_start()` (kick-off, behind the wipe), a change of camera and the change of ends, when only the numbers jump.

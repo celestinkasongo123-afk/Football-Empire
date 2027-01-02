@@ -12,13 +12,14 @@ const ROADS := {
 	"trophies":["Trophies","trophy",[1,2,4,7,12,20]],
 	"awards":["Awards","star",[1,3,6,10,20,40]],
 	"caps":["Matches for your country","globe",[1,10,25,50,75,100]],
+	"eleven":["Team of the week","shield",[1,3,6,10,20,35,50]],
 	"overall":["Overall","chart",[60,65,70,75,80,85,90,95]],
 	"followers":["Followers","people",[10000,100000,500000,2000000,10000000,50000000]]}
 
 static func active(c) -> bool: return c.mode == "player" and not c.background
 
 static func roads(c) -> Array:
-	return ["apps"]+(["clean","saves"] if c.Keeper.mine(c) else ["goals","assists"])+["trophies","awards","caps","overall","followers"]
+	return ["apps"]+(["clean","saves"] if c.Keeper.mine(c) else ["goals","assists"])+["trophies","awards","eleven","caps","overall","followers"]
 
 static func now(c, road: String) -> int:
 	var p: Dictionary = c.squad()[9]
@@ -30,6 +31,7 @@ static func now(c, road: String) -> int:
 		"trophies": return c.titles+Tour.honours(c).filter(func(h): return h.kind != "league").size()
 		"awards": return c.Prizes.own(c).size()
 		"caps": return int(p.get("caps",0))
+		"eleven": return int(p.get("elevens",{}).get("all",0))
 		"overall": return int(c.skill)
 		"followers": return int(c.Life.of(c).followers)
 	return 0

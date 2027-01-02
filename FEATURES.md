@@ -1,4 +1,7 @@
-# Football Empire 0.68.0
+# Football Empire 0.69.0
+
+- Team of the week from the marks of every league match, with counts, runs and milestones for your player.
+- Player Career: a rival in your own squad, a bar between the two of you, three things to do about it, and both ends.
 
 - One continuous camera through open play, changes of player, throw-ins and goal kicks.
 - Quicker turns for the controlled player, and restarts that can be hurried with a kick button.

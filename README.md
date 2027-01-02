@@ -1,4 +1,6 @@
-# Football Empire 0.68.0
+# Football Empire 0.69.0
+
+**New in 0.69.0: Team of the week and a battle for your place** — See the best eleven of every round and get into it yourself. And watch out: a team mate wants your position, and every mark counts.
 
 **New in 0.68.0: A match that flows** — The camera no longer jumps when control changes or the ball goes out, your player turns faster, and a kick button shortens the wait for goal kicks and corners.
 

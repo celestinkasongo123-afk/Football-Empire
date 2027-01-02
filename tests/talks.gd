@@ -104,7 +104,7 @@ func _marks():
 		var list: Array = Marks.ROADS[road][2]
 		for i in list.size()-1: assert(list[i]<list[i+1])
 	var c = begin()
-	assert(Marks.waiting(c)==0 and Marks.roads(c).size()==8)
+	assert(Marks.waiting(c)==0 and Marks.roads(c).size()==9)
 	c.simulate()
 	assert(Marks.reached(c,"apps")==1 and Marks.waiting(c,"apps")==1)
 	assert(c.Inbox.rows(c).any(func(m): return m.link=="Milestones"))

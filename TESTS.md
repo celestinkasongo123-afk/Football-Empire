@@ -1,4 +1,25 @@
-# Verification for 0.68.0
+# Verification for 0.69.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 135 suites passed: 133 headless ones in one run, `kit_render` and `close_replay` with a display.
+
+New suite:
+
+- `eleven`: the best of each position, everybody in it has played in the round, the same after saving, a manager career, counts, runs and milestones; rivals who are good or young enough, marks that move the bar, the weight in the selection, each deed, both ends, friends, and the pages.
+
+Measured in about one and a half to two seasons each of six simulated careers (ST, LW, CM, CB, RW, GK):
+
+- Between 8 and 16 places in the team of the week per career, about one round in five.
+- One battle a season in most cases. They lasted between 6 and 28 rounds and all ended in favour of the created player, whose marks were good in all six. That a battle can be lost is covered by the suite.
+
+Other checks:
+
+- Pictures of both pages, the milestones, the results and the career hub were looked at.
+- Robots pressed random buttons in player, academy and manager careers. No errors.
+- A player career of 0.68.0 was opened and played on in this version, and one of this version in 0.68.0.
+- The finished package (104.6 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.68.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 134 suites passed: 132 headless ones in one run, `kit_render` and `close_replay` with a display.
 

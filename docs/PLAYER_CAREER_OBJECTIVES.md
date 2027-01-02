@@ -2,6 +2,10 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.69.0
+
+- [x] A team of the week from real marks, and a team mate who fights for the same place. Covered by tests/eleven.gd.
+
 ## Delivered in 0.68.0
 
 - [x] Matches without jumps of the camera, a quicker answer to the stick and shorter waits. Covered by tests/smooth.gd and tests/camera_flow.gd.

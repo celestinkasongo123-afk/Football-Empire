@@ -1010,7 +1010,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Coach":"whistle","Milestones":"star","Interest":"search","Legend":"trophy","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Coach":"whistle","Milestones":"star","Interest":"search","Legend":"trophy","Eleven":"shield","Place":"swap","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			# Longer mail takes two lines.
@@ -1056,6 +1056,8 @@ func open_mail(a,m):
 	elif m.link=="Milestones": a.story_ui.open(a,"Milestones")
 	elif m.link=="Interest": a.interest_ui.open(a)
 	elif m.link=="Legend": a.life_ui.open(a,"Your club")
+	elif m.link=="Eleven": a.eleven_ui.open(a)
+	elif m.link=="Place": a.place_ui.open(a)
 	elif m.link=="Coach": a.talks_ui.open(a)
 	elif m.link=="Storyline": a.story_ui.open(a,"Storyline")
 	elif m.link=="Skills": a.story_ui.open(a,"Skill moves")

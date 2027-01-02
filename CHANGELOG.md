@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.69.0
+
+A team of the week and a battle for your place.
+
+- Team of the week: after every round the best eleven of the league stand on a pitch with their marks, chosen from the marks of everybody who played. You see the player of the week, how often you were in it, your longest run, and who was ahead of you when you just missed it. It is in the results of the career hub under Top eleven, in Player and Manager Career.
+- A new milestone road for it, with up to seven steps of ability points.
+- The battle for your place: a team mate who is strong enough, or young and promising, can claim your position. Every round both of you get a mark, from the match or from training, and a bar moves between you. It weighs in the selection by up to three points.
+- Once a round you can do an extra shift, give your rival a hand, or ask the coach for the place. Winning brings two ability points, trust, and first choice for the rest of the season. Losing costs trust. Three helping hands make a friend of a rival.
+- You find it under The coach, Your place, and the card with your player on the home screen shows the state of it.
+- The league archive of a player career is under Records.
+
 ## 0.68.0
 
 A match that flows: no more jumps of the camera, a player who answers faster, less waiting.

@@ -115,15 +115,15 @@ func _milestones(a, c) -> void:
 		var full: bool = done == item[2].size()
 		var next: int = item[2][-1] if full else item[2][done]
 		var from: int = item[2][done-1] if done else 0
-		var b = a.row(item[0],112+(i%2)*852,282+(i/2)*154,844,144,_do.bind(a,"Milestones",func():
+		var b = a.row(item[0],112+(i%2)*852,276+(i/2)*126,844,118,_do.bind(a,"Milestones",func():
 			var got: int = M.collect(c,road)
 			note = "%d ability point%s for you."%[got,"" if got == 1 else "s"] if got else "The next mark is %s."%M.short(next) if not full else "You have been all the way."),func(s,ink,active):
-			Style.icon(s,item[1],Vector2(62,72),62,ink if active else GOLD if open_ else LIME)
-			Style.text(s,item[0].to_upper(),Rect2(122,12,440,42),33,ink,true)
-			Style.text(s,M.short(at),Rect2(560,8,256,54),46,ink,true,Style.RIGHT)
-			Style.meter(s,Rect2(124,66,692,14),1.0 if full else clampf((at-from)/float(maxi(1,next-from)),0,1),ink if active else GOLD if open_ else LIME)
-			for k in item[2].size(): s.draw_circle(Vector2(134+k*30,112),9,(ink if active else GOLD) if k < done else Color(ink,.2),true,-1,true)
-			Style.text(s,"COLLECT  +%d"%range(M.taken(c,road),done).reduce(func(sum,k): return sum+M.prize(road,k),0) if open_ else "Complete" if full else "Next %s, +%d ability"%[M.short(next),M.prize(road,done)],Rect2(420,92,396,40),30 if open_ else 24,(ink if active else GOLD) if open_ else ink if active else SOFT,open_ > 0,Style.RIGHT))
+			Style.icon(s,item[1],Vector2(60,59),54,ink if active else GOLD if open_ else LIME)
+			Style.text(s,item[0].to_upper(),Rect2(122,6,440,42),32,ink,true)
+			Style.text(s,M.short(at),Rect2(560,2,256,52),44,ink,true,Style.RIGHT)
+			Style.meter(s,Rect2(124,55,692,12),1.0 if full else clampf((at-from)/float(maxi(1,next-from)),0,1),ink if active else GOLD if open_ else LIME)
+			for k in item[2].size(): s.draw_circle(Vector2(134+k*30,92),8,(ink if active else GOLD) if k < done else Color(ink,.2),true,-1,true)
+			Style.text(s,"COLLECT  +%d"%range(M.taken(c,road),done).reduce(func(sum,k): return sum+M.prize(road,k),0) if open_ else "Complete" if full else "Next %s, +%d ability"%[M.short(next),M.prize(road,done)],Rect2(420,72,396,40),30 if open_ else 24,(ink if active else GOLD) if open_ else ink if active else SOFT,open_ > 0,Style.RIGHT))
 		b.accessibility_name = "%s, %s. %s"%[item[0],M.short(at),"%d to collect"%open_ if open_ else "Next %s"%M.short(next)]
 		if i == 0 or open_ and not a.first.has_meta("waits"):
 			a.first = b
