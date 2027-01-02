@@ -572,6 +572,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.67.0
+
+- `career/legend.gd` keeps `houses` on the player, a small book for each club by name. `count()` is called from `chronicle.note()`, `rise()` also after a title in `_rollover()`. `_seed()` builds the books of older careers once. `career.advance()` opens them before a match is in any figure, so that nothing counts twice.
+- `ui/matchday.honour()` brings the standing into the ground with what `world/stadium.gd` already had for the farewell: `tifo()`, `name_stand()`, and `banner()` from `main.gd`. `ui/legend.gd` is the tab.
+- `career/interest.gd` works with `about(key)`, which describes a club at home or abroad in the same way. `opened()` writes to the player for clubs abroad, `universe.assessment()` lets a club that is ready ask for four points less.
+
 ## Version 0.66.0
 
 - `game/cameras.gd`: a dead ball view begins with `match.melting`, which `ui/matchday.melt()` answers with the last picture as a fading layer. `_take_off()` and `_travel()` fly back: direction, height and distance to the point looked at are blended separately, so the camera goes round the play and not through it. `set_pieces.gd` ends its view with the kick of a delivery. `cutting` and the wipe are left for replays, kick-offs and changes.

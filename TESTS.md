@@ -1,4 +1,20 @@
-# Verification for 0.66.0
+# Verification for 0.67.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 133 suites passed: 131 headless ones in one run, `kit_render` and `close_replay` with a display.
+
+New suite:
+
+- `legend`: the book of a club agrees with the book of the season, which counts on its own; every step and its gift once; goalkeepers; older careers; saving; the songs; cards, stand and song at home and nothing of it away; clubs abroad, how many of them, their letters and the page with their offer; the tab.
+
+Other checks:
+
+- Pictures of the tab, the list of clubs and a home match of a club legend were looked at.
+- Robots pressed random buttons in player, academy and manager careers. No errors.
+- A player career of 0.66.0 was opened and played on in this version, and one of this version in 0.66.0. A career of a season and a half from 0.66.0 found all its 52 matches, 30 goals and 15 assists in the book of its club. At first ten matches were missing. The way they are shared out was corrected after the full run, and the suites next to it (`legend`, `arrival`, `chronicle`, `life`) passed again.
+- The finished package (104.6 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.66.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 132 suites passed: 130 headless ones in one run, `kit_render` and `close_replay` with a display.
 

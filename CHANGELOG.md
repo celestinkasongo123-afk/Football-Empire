@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.67.0
+
+What you mean to a club, and clubs abroad that watch you, in Player Career.
+
+- Your club, a new tab under Life: matches, goals, assists, clean sheets, years and trophies there make you part of the team, a fan favourite, an icon and a legend. Every club you played for keeps its own book. Existing careers start with what the seasons and cups so far still tell.
+- Every step brings ability points and something in the ground: a banner and a song for a favourite, coloured cards in the stand before home matches for an icon, and a stand with your name for a legend.
+- You choose your song from four. It is sung when you score at home, or for a late save while it is still nil if you are in goal.
+- Clubs from other leagues watch as well, up to two at a time, after very good matches. When the window opens those that are ready write to you, and you open their offer right from the list.
+- Seasons keep the number of league matches from now on.
+
 ## 0.66.0
 
 Calm cameras at corners and free kicks, and transfers with a story in Player Career.

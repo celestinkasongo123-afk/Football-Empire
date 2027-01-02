@@ -15,7 +15,7 @@ func open(a, focus := 0) -> void:
 		a.club_ui.transfers(a)
 		return
 	var w := Watch.of(c)
-	var list := Watch.list(c)
+	var list := Watch.list(c).slice(0,Watch.MOST)
 	var there: Array = Watch.there(c).map(func(x): return x.key)
 	var free := Watch.ready(c)
 	a.clear("club")
@@ -29,20 +29,23 @@ func open(a, focus := 0) -> void:
 			Style.text(s,"A match with a mark above 7.3 makes people look up.",Rect2(40,362,1100,40),28,SOFT,false,Style.CENTRE))
 	for i in list.size():
 		var row: Dictionary = list[i]
-		var index: int = a.home.index_of(a,row.team)
-		var place: int = c.standings().map(func(r): return r.name).find(c.CLUBS[row.team])+1
+		var index: int = row.index
+		var order: Array = row.table.duplicate()
+		order.sort_custom(c.Universe.higher)
+		var place: int = order.find_custom(func(r): return r.name == row.name)+1
+		var ready: bool = row.world != "" and row.heat >= Watch.READY and not Watch.terms(c,row).is_empty()
 		var words := note(c,row,row.key in there)
-		var card = a.home.tile(a,112,280+i*104,1144,96,_ring.bind(a,row.key,i))
-		card.disabled = not free
-		card.accessibility_name = "%s, %s. %s"%[c.CLUBS[row.team],Watch.stage(row.heat),words]
+		var card = a.home.tile(a,112,280+i*104,1144,96,_offer.bind(a,row) if ready else _ring.bind(a,row.key,i))
+		card.disabled = not free and not ready
+		card.accessibility_name = "%s, %s. %s"%[row.name,Watch.stage(row.heat),words]
 		card.content = func(s,ink,active):
 			var quiet: Color = ink if active else SOFT
 			a.home.paint_crest(s,index,Rect2(20,14,68,68))
-			Style.text(s,c.CLUBS[row.team].to_upper(),Rect2(108,10,500,44),36,ink,true)
-			Style.text(s,"%s   •   %s"%[a.home.ordinal(place).to_lower(),words],Rect2(109,52,600,32),23,quiet)
-			Style.text(s,Watch.stage(row.heat) if row.heat < Watch.READY or Watch.can_pay(c,row.team) else "Want you, but cannot pay",Rect2(720,14,396,32),25,ink if active else LIME if row.heat >= Watch.READY else WHITE,false,Style.RIGHT)
+			Style.text(s,row.name.to_upper(),Rect2(108,10,600,44),36,ink,true)
+			Style.text(s,"%s%s   •   %s"%[a.home.ordinal(place).to_lower(),"" if row.world == "" else ", "+a.global_ui.short_title(c.Universe.ids.find(row.world)),words],Rect2(109,52,600,32),23,quiet)
+			Style.text(s,"OPEN THEIR OFFER" if ready else Watch.stage(row.heat) if row.heat < Watch.READY or Watch.can_pay(c,row) else "Want you, but cannot pay",Rect2(720,14,396,32),25,ink if active else LIME if row.heat >= Watch.READY else WHITE,false,Style.RIGHT)
 			Style.meter(s,Rect2(770,58,346,16),row.heat/100.0,Style.NAVY if active else LIME,Color("00000030") if active else Color("ffffff1c"))
-		if free and (a.first == null or i == focus): a.first = card
+		if (free or ready) and (a.first == null or i == focus): a.first = card
 	a.panel(1292,214,534,698,"What you can do","Once a round")
 	a.paint(1292,274,534,420,func(s):
 		if w.said != "" and not free:
@@ -71,9 +74,9 @@ static func window(c) -> String:
 ## The one thing worth knowing about a club at the moment.
 static func note(c, row: Dictionary, here: bool) -> String:
 	if here: return "Scouts at your next match"
-	if c.opponent_id() == row.team: return "You play against them now"
-	if not Watch.can_pay(c,row.team): return "They would need %s and have %s"%[short(Watch.price(c,row.team)),short(c.budgets[row.team])]
-	var rival: Dictionary = c.Keeper.incumbent(c,c.rosters[row.team])
+	if row.team >= 0 and c.opponent_id() == row.team: return "You play against them now"
+	if not Watch.can_pay(c,row): return "They would need %s and have %s"%[short(Watch.price(c,row)),short(row.budget)]
+	var rival: Dictionary = c.Keeper.incumbent(c,row.roster)
 	return "%s plays there, %d, age %d"%[rival.name,rival.rating,rival.age]
 
 static func short(n: int) -> String: return "£%.1fm"%(n/1000000.0) if n >= 1000000 else "£%dk"%(n/1000)
@@ -81,6 +84,10 @@ static func short(n: int) -> String: return "£%.1fm"%(n/1000000.0) if n >= 1000
 func _ring(a, key: String, i: int) -> void:
 	Watch.ring(a.career,key)
 	open(a,i)
+
+## A club abroad: the same page of terms as in World scouting.
+func _offer(a, row: Dictionary) -> void:
+	a.global_ui.offer(a,a.career.world.keys().find(row.world)+1,row.place,3)
 
 func _stay(a) -> void:
 	Watch.stay(a.career)

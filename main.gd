@@ -48,6 +48,7 @@ var talks_ui = preload("res://ui/talks.gd").new()
 var season_ui = preload("res://ui/season.gd").new()
 var interest_ui = preload("res://ui/interest.gd").new()
 var arrival_ui = preload("res://ui/arrival.gd").new()
+var legend_ui = preload("res://ui/legend.gd").new()
 var ahead_ui = preload("res://ui/ahead.gd").new()
 var wings_ui = preload("res://ui/wings.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
@@ -667,9 +668,11 @@ func start_game(mode,show_intro=false,fixture={}):
 			var bye = career.Story.leaving(career) or goodbye
 			if goodbye: game.bond = 1.0
 			var cloth = career.Saga.cloth(career) if not bye else ""
-			if (life.fans>=75 or bye or life.fans>=45 and cloth!="") and not away and (goodbye or fixture.get("ground","")==""):
+			var standing = career.Legend.level(career)
+			if (life.fans>=75 or standing>=2 or bye or life.fans>=45 and cloth!="") and not away and (goodbye or fixture.get("ground","")==""):
 				var pro = career.squad()[9]
 				game.get_child(0).banner(cloth if cloth!="" else (("THANK YOU  %s" if bye else str(pro.get("shirt",pro.number))+"  %s")%preload("res://career/feed.gd").surname(pro.name)).to_upper(),game.kits[0].shirt,preload("res://world/athlete_look.gd").ink(game.kits[0].shirt,game.kits[0].trim))
+	matchday.honour(self,mode,away or national or academy or trial or goodbye or fixture.get("ground","")!="")
 	if mode=="player" and not drill:
 		if career.Roles.active(career): game.places.begin(career.squad()[9],game.lineup[game.STAR].position)
 		game.perks = career.Skills.perks(career)

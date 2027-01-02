@@ -30,6 +30,7 @@ static func windows(c) -> void:
 		if c.week == 12 or c.season > 1:
 			_ai_exchanges(c)
 		recruit(c)
+		c.Interest.opened(c)
 
 static func salary(c, team: int) -> int:
 	var ability := pow(maxf(1, c.skill - 45), 2)

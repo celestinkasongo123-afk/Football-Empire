@@ -4,7 +4,7 @@ extends RefCounted
 const Style = preload("res://ui/style.gd")
 const Life = preload("res://career/life.gd")
 const Feed = preload("res://career/feed.gd")
-const TABS = ["Feed","Standing","Sponsors","Money","Suits"]
+const TABS = ["Feed","Standing","Your club","Sponsors","Money","Suits"]
 const WHITE = Style.WHITE
 const SOFT = Style.SOFT
 const GOLD = Style.GOLD
@@ -29,6 +29,7 @@ func open(a, tab := "Feed", page := 0) -> void:
 	match tab:
 		"Feed": _feed(a,c,life,page)
 		"Standing": _standing(a,c,life)
+		"Your club": a.legend_ui.paint(a,c)
 		"Sponsors": _sponsors(a,c,life)
 		"Money": _money(a,c,life)
 		"Suits": a.tailor_ui.paint(a,c)

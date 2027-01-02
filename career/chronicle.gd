@@ -28,7 +28,9 @@ static func of(c) -> Dictionary:
 ## One match. `facts` is the line that tells everybody else about it.
 static func note(c, kind: String, facts: Dictionary) -> void:
 	if not active(c) or int(facts.get("minutes",90)) <= 0: return
-	if kind in ["league","cup"]: c.Arrival.count(c,facts)
+	if kind in ["league","cup"]:
+		c.Arrival.count(c,facts)
+		c.Legend.count(c,facts)
 	var b := of(c)
 	b.rows.append({"week":mini(c.week,c.rounds()),"kind":kind,"other":str(facts.get("opponent","")),"gf":int(facts.get("gf",0)),"ga":int(facts.get("ga",0)),
 		"goals":int(facts.get("goals",0)),"assists":int(facts.get("assists",0)),"saves":int(facts.get("saves",0)),"rating":snappedf(float(facts.get("rating",6.5)),.1)})

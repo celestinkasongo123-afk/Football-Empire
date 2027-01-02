@@ -1,6 +1,8 @@
-# Known limitations in 0.66.0
+# Known limitations in 0.67.0
 
-- Only clubs of your own league watch you. Moves abroad still go through World scouting.
+- For seasons before this version the league matches of a career are shared out evenly over the years, because the number for each was not kept. The sum, goals, assists and trophies are exact. A move in the middle of such a season counts for the later club.
+- The song is shown as words. The stands sing the same recorded tunes as before.
+- A club abroad whose league is some weeks behind the own one cannot sign you until the dates meet.
 - At a corner the players are still put near their places while the picture changes. They do not walk all the way.
 - The soft change reads the last picture back from the graphics card once. How long that takes on a GTX 1650 has not been measured.
 - League seasons finished before this version do not know how many matches the player had. The goals and assists of those seasons are complete.

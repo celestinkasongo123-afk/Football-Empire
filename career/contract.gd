@@ -130,9 +130,11 @@ static func ask_more(c, offer: Dictionary) -> void:
 	c._save()
 
 # How much a club in the league wants him, as in the transfer market.
-static func fit(c, team: int) -> float:
+static func fit(c, team: int) -> float: return fit_in(c,c.rosters[team])
+
+static func fit_in(c, roster: Array) -> float:
 	var p := pro(c)
-	var rival: Dictionary = c.Keeper.incumbent(c,c.rosters[team])
+	var rival: Dictionary = c.Keeper.incumbent(c,roster)
 	return c.skill+(p.potential-c.skill)*.3+(c.form-6.5)*2-rival.rating+.5*(rival.age-p.age)
 
 ## Clubs that would take him when his contract runs out.

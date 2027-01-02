@@ -1,4 +1,7 @@
-# Football Empire 0.66.0
+# Football Empire 0.67.0
+
+- Player Career: a standing at every club from newcomer to legend, with a banner, a song, coloured cards and a named stand in the ground.
+- Clubs from other leagues that watch the player and make offers.
 
 - Set pieces: a soft change into them and a camera flight back to play without a cut.
 - Player Career: clubs that watch you, scouts in the stand, offers that come of it, a first day at a new club with a number, first words and a promise.

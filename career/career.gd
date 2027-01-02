@@ -27,6 +27,7 @@ const Talks = preload("res://career/talks.gd")
 const Chronicle = preload("res://career/chronicle.gd")
 const Tally = preload("res://career/tally.gd")
 const Interest = preload("res://career/interest.gd")
+const Legend = preload("res://career/legend.gd")
 const Arrival = preload("res://career/arrival.gd")
 const Milestones = preload("res://career/milestones.gd")
 const Sharpness = preload("res://career/sharpness.gd")
@@ -459,6 +460,8 @@ func simulate(academy_score:Array=[]) -> void:
 	advance(scored, conceded, personal, created, [], academy_score)
 
 func advance(home: int, away: int, personal: int, created: int, stats: Array = [], academy_score:Array=[]) -> void:
+	# The books of the clubs are opened before this match is in any of the figures.
+	if Legend.active(self): Legend.of(self)
 	var day: Dictionary = match_plan()
 	var minutes: int = stats[9].get("minutes",90) if stats.size()==22 else day.minutes
 	var places: Dictionary = stats[9].get("places",{}) if stats.size()==22 else {}
@@ -610,6 +613,7 @@ func _record(index: int, scored: int, conceded: int) -> void:
 		row.losses += 1
 
 func _rollover() -> void:
+	var played: int = Tally._league(self,season).apps if mode=="player" else 0
 	Office.season_over(self)
 	Story.season_over(self)
 	Saga.season_over(self)
@@ -628,7 +632,9 @@ func _rollover() -> void:
 		"season":season, "rank":rank, "club":club, "winner":rows[0].name, "pts":team.pts,
 		"goals":season_goals, "assists":season_assists, "target_met":target_met,
 		"skill":skill, "wins":team.wins, "draws":team.draws, "losses":team.losses
-	}.merged({"clean":Keeper.book(self).league.clean,"saves":Keeper.book(self).league.saves,"apps":Keeper.book(self).league.apps} if Keeper.mine(self) else {}))
+	}.merged({"clean":Keeper.book(self).league.clean,"saves":Keeper.book(self).league.saves,"apps":Keeper.book(self).league.apps} if Keeper.mine(self) else {"apps":played} if mode=="player" else {}))
+	# A title can be the last step to become a legend.
+	if mode=="player": Legend.rise(self)
 	var line := "S%d   Champions  %s   •   #%d   •   %d pts" % [season, rows[0].name, rank, team.pts]
 	if mode == "player":
 		line += "   •   %d clean sheets" % Keeper.book(self).league.clean if Keeper.mine(self) else "   •   %dG %dA" % [season_goals, season_assists]

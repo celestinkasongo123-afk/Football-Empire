@@ -41,15 +41,15 @@ func _heat():
 		c.week += 1
 		Watch.after(c,8.6,90,3)
 	assert(Watch.list(c).any(func(w): return w.team==3) and Watch.list(c).size() <= Watch.MOST)
-	var top: float = Watch.list(c)[0].heat
+	var first: Dictionary = Watch.list(c)[0]
 	for n in 6: Watch.after(c,5.6,90,4)
-	assert(Watch.heat(c,Watch.list(c)[0].team) < top)
+	assert(float(Watch.of(c).clubs[first.key].heat) < first.heat)
 	for n in 60: Watch.after(c,0.0,0,4)
 	assert(Watch.list(c).is_empty())
 	# Against the club itself it counts more.
 	put(c,3,30)
 	put(c,4,30)
-	var pull := [Watch._pull(c,3),Watch._pull(c,4)]
+	var pull := [Watch._pull(c,Watch.about(c,c.registrations[3])),Watch._pull(c,Watch.about(c,c.registrations[4]))]
 	Watch.after(c,8.5,90,3)
 	assert((Watch.heat(c,3)-30.0)/pull[0] > (Watch.heat(c,4)-30.0)/pull[1])
 	# Letters for the two steps that matter, once.

@@ -775,6 +775,30 @@ const SCENES = {"goal":"GOAL","save":"BIG SAVE","miss":"SO CLOSE","post":"OFF TH
 var wiper: CanvasLayer
 
 ## The picture is about to jump. `side` picks the crest, -1 the colours of the league.
+## What the ground has for somebody who means something to the club: cards before the kick-off,
+## a stand with a name, and a song after a goal or when nothing got past.
+func honour(a, mode: String, elsewhere: bool) -> void:
+	if mode != "player" or elsewhere or a.drill or a.career.mode != "player": return
+	var g = a.game
+	var standing: int = a.career.Legend.level(a.career)
+	if standing < 2: return
+	var ground = g.get_child(0)
+	if standing >= 3: ground.tifo(1.0)
+	if standing >= 4: ground.name_stand(a.career.Farewell.surname_of(a.career)+" STAND")
+	var words: String = a.career.Legend.song(a.career)
+	g.set_meta("song",words)
+	g.moment.connect(func(kind,i):
+		# For somebody in goal it is a save late in a match in which nothing has got past.
+		var due: bool = kind == "save" and g.away == 0 and g.minute > 55 and not g.get_meta("sung",false) if g.STAR == 0 else kind == "goal"
+		if not due or i != g.STAR: return
+		g.set_meta("sung",true)
+		await a.get_tree().create_timer(1.6).timeout
+		if is_instance_valid(g): sing(g,words))
+
+func sing(g, words: String) -> void:
+	g.audio.sing(.2)
+	g.say("The stand sings:   "+words,4.5)
+
 var veil: TextureRect	# the last picture of the camera before, on its way out
 var fading: Tween
 

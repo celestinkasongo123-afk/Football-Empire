@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.67.0
+
+- [x] A standing at every club that can be seen and heard in the ground. Covered by tests/legend.gd.
+- [x] Interest and offers from clubs abroad. Covered by tests/legend.gd.
+
 ## Delivered in 0.66.0
 
 - [x] Interest of other clubs that the player can see and influence, and a first day at a new club. Covered by tests/arrival.gd.

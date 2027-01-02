@@ -1,4 +1,6 @@
-# Football Empire 0.66.0
+# Football Empire 0.67.0
+
+**New in 0.67.0: Become a legend** — Your club remembers what you did for it. Rise from newcomer to fan favourite, icon and legend, with a song, coloured cards in the stand and a stand with your name. Clubs abroad watch you now, too.
 
 **New in 0.66.0: Calm cameras at set pieces, and transfers with a story** — Corners and free kicks start and end without jumps, and you have the match camera back before the ball comes down. See which clubs watch you, win them over, and live your first day at a new club.
 
