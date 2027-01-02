@@ -77,7 +77,6 @@ func tick(dt: float) -> bool:
 	var slow := 1.0 if g.whistle.wastes(team) and taker != g.controlled else 0.0	# nobody in a hurry
 	match kind:
 		"Corner":
-			if age > .75 and age-dt <= .75: g.cutting.emit(.2,team)
 			if age > .95: _go_on()
 		"Goal kick": if age > .55+slow and there or age > LONG: _go_on()
 		"Throw in": if age > .35+slow and there and g.ground().distance_to(_place()) < .9 or age > LONG: _go_on()

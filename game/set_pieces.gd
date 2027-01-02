@@ -95,7 +95,7 @@ func clear() -> void:
 	marks.clear()
 	wall.clear()
 	jumps.clear()
-	if not view.is_empty() and leave < 0: leave = .7
+	if not view.is_empty() and (leave < 0 or leave > .12): leave = .12
 	for p in g.players:
 		p.position.y = 0.0
 		if "shielding" in p: p.shielding = false
@@ -590,6 +590,8 @@ func _strike() -> void:
 			g.pass_to(i,j,false)
 		"cross":
 			_deliver(i,from)
+			# The camera is back where play is seen from before the ball comes down.
+			leave = .12
 		_:
 			_shoot(i,from)
 	kind = ""
@@ -813,7 +815,7 @@ func hits_wall(before: Vector3) -> bool:
 		g.audio.cue("save")
 		g.say("Into the wall",1.2)
 		g.moment.emit("wall",i)
-		leave = .5
+		leave = .2
 		return true
 	return false
 
@@ -912,9 +914,14 @@ func _camera() -> void:
 	if g.gloves.mine(_keeper()) and g.camera_name == g.gloves.VIEW:
 		watching = true
 		return
+	# From the side, the way the match is shown, with the whole box in it. So is a ball from the
+	# far side: from behind it left and right would change places.
+	var stand := -1.0 if g.turned else 1.0
+	var upfield: bool = g.camera_name in ["Chase","Pro",g.gloves.VIEW]
+	if not watching and not upfield and kind in ["corner","wide"] and at.z*stand < -4.0:
+		view = {"at":Vector3(side_x()*36.5,13.0,25*stand),"look":place(46.0,-9.0*stand)+Vector3.UP*.6,"fov":41.0}
+		return
 	if watching:
-		# From the side, the way the match is shown, with the whole box in it.
-		var stand := -1.0 if g.turned else 1.0
 		view = {"at":Vector3(side_x()*39.5,14.5,31*stand),"look":Vector3(side_x()*44.5,.8,-1.0*stand),"fov":40.0}
 		return
 	var way := _direction() if kind in ["free","penalty"] else (place(45.5,0)-at).normalized()

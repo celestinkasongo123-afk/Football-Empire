@@ -1,5 +1,8 @@
-# Known limitations in 0.65.0
+# Known limitations in 0.66.0
 
+- Only clubs of your own league watch you. Moves abroad still go through World scouting.
+- At a corner the players are still put near their places while the picture changes. They do not walk all the way.
+- The soft change reads the last picture back from the graphics card once. How long that takes on a GTX 1650 has not been measured.
 - League seasons finished before this version do not know how many matches the player had. The goals and assists of those seasons are complete.
 - The book of the season starts with this version. In a career from before, the matches already played this season are not in the line, and older seasons are not in the list.
 - With keyboard or controller the line shows the best match only. The single matches need a mouse.

@@ -1,4 +1,31 @@
-# Verification for 0.65.0
+# Verification for 0.66.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. All 132 suites passed: 130 headless ones in one run, `kit_render` and `close_replay` with a display.
+
+New suites:
+
+- `camera_flow`: six cameras, corners on both sides, wide and direct free kicks, both halves. One change of picture into the dead ball, announced so that it can melt, and no jump after the kick. The match camera is back within 1.5 seconds of a delivery and the ball is never behind it on the way.
+- `arrival`: interest from good and poor matches, scouts, letters, offers of clubs that are ready, the agent, loyalty, numbers and team mates who keep theirs, first words, promises, loans, saving and the pages.
+
+Time from the kick until the match camera is back, in seconds, one case each:
+
+| | Broadcast before | now | Chase before | now |
+|---|---|---|---|---|
+| Corner, far side | 2.2 | 0.8 | 2.2 | 1.1 |
+| Corner, near side | 3.8 | 0.8 | 3.8 | 1.1 |
+| Wide free kick | 4.0 | 0.8 | 4.0 | 0.9 |
+| Direct free kick | 0.9, with a jump | 1.5 | 0.9, with a jump | 1.2 |
+
+Pictures of a corner and a free kick were looked at step by step.
+
+Other checks:
+
+- Robots pressed random buttons in two player careers and a manager career. No errors.
+- A player career of 0.65.0 was opened and played on in this version, and one of this version in 0.65.0.
+- The finished package (104.6 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.65.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. 130 suites: 128 headless, `kit_render` and `close_replay` with a display.
 

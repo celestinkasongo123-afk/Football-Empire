@@ -207,6 +207,7 @@ static func join(c, deal: Dictionary) -> void:
 	p.joined = c.season+1
 	for key in ["promise","coach_review","listed"]: p.erase(key)
 	settled(c)
+	c.Arrival.begin(c,before,0)
 	c.Legacy.ready(c)
 	c.Legacy._story(c,"%s leaves %s and joins %s on a free transfer."%[p.name,before,c.club])
 

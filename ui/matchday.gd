@@ -775,6 +775,37 @@ const SCENES = {"goal":"GOAL","save":"BIG SAVE","miss":"SO CLOSE","post":"OFF TH
 var wiper: CanvasLayer
 
 ## The picture is about to jump. `side` picks the crest, -1 the colours of the league.
+var veil: TextureRect	# the last picture of the camera before, on its way out
+var fading: Tween
+
+## Keeps what is on the screen and lets it fade while another camera takes over.
+func melt(a, seconds := .38) -> void:
+	if a.page != "match" or DisplayServer.get_name() == "headless": return
+	var image: Image = a.get_viewport().get_texture().get_image()
+	if image == null or image.is_empty(): return
+	if veil == null or not is_instance_valid(veil):
+		veil = TextureRect.new()
+		veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		veil.process_mode = Node.PROCESS_MODE_ALWAYS
+		veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+		veil.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		veil.stretch_mode = TextureRect.STRETCH_SCALE
+		var layer := CanvasLayer.new()
+		layer.layer = 40
+		a.add_child(layer)
+		layer.add_child(veil)
+	veil.texture = ImageTexture.create_from_image(image)
+	veil.modulate.a = 1.0
+	veil.visible = true
+	if fading and fading.is_valid(): fading.kill()
+	var fade := veil.create_tween()
+	fading = fade
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fade.tween_property(veil,"modulate:a",0.0,seconds)
+	fade.tween_callback(func():
+		veil.visible = false
+		veil.texture = null)
+
 func sweep(a, seconds: float, side := -1) -> void:
 	if a.drill or OS.has_environment("FE_TEST"): return
 	if wiper == null or not is_instance_valid(wiper):

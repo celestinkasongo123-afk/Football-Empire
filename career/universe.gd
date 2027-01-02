@@ -254,6 +254,9 @@ static func move(c,key,n):
 	var pro = c.squad()[9]
 	var previous = c.club
 	c.Terms.release(c)
+	# The matches of this season stay behind in the other league, see tally.gd.
+	var apart: Dictionary = pro.get("elsewhere",{})
+	pro.elsewhere = {"season":c.season,"apps":int(c.legacy.get("current",{}).get(pro.id,{}).get("apps",0))+(int(apart.apps) if apart.get("season",0) == c.season else 0)}
 	c.Medical.discharge(c.rosters)
 	var old = snapshot(c)
 	c.Keeper.arrive(pro,w.rosters[n])
@@ -283,6 +286,7 @@ static func move(c,key,n):
 	c.years = 3
 	c.trust = 50
 	c.offers.clear()
+	c.Arrival.begin(c,previous,int(deal.fee))
 	c.transfers.append("S%d    %s    %s → %s    £%d"%[c.season,pro.name,previous,c.club,deal.fee])
 	c._save()
 	return true

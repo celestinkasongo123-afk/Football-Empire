@@ -455,7 +455,7 @@ func dashboard(a,tab="Central"):
 	var away = c.Medical.absent(c,c.club_id).size()
 	var actions = [
 		["SIMULATE","Skip to the result","forward",a.simulate],["THIS WEEK",_week_note(c),"calendar",a.week_ui.open.bind(a)] if player else ["THIS WEEK",_boss_note(c),"calendar",a.agenda_ui.open.bind(a,"hub")],
-		["TRANSFERS","%d offers"%c.offers.size() if player and c.offers.size()!=1 else "1 offer" if player else "League business","transfer",a.club_ui.transfers.bind(a)],
+		["TRANSFERS",_market_note(c) if player else "League business","transfer",a.club_ui.transfers.bind(a)],
 		["TACTICS",a.Styles.title(a.style_of(c.kit_id(c.club_id))),"tactics",a.tactics] if not player else ["LIFE",_life_note(c),"heart",a.life_ui.open.bind(a)],
 		["EDIT PLAYER","Look and biography","shirt",a.profile] if player else ["STARTING XI","Pick the team" if away==0 else "1 player out" if away==1 else "%d players out"%away,"people",a.lineup_screen],
 		cup]
@@ -549,6 +549,12 @@ func dashboard(a,tab="Central"):
 		Style.text(s,"%d / %d %s"%[c.progress(),c.objective(),"clean sheets" if c.Keeper.mine(c) else "goals + assists" if player else "points"],Rect2(300,18,250,28),25,ink,false,Style.RIGHT)
 		Style.meter(s,Rect2(110,66,436,20),float(c.progress())/c.objective(),NAVY if active else LIME,Color("00000030") if active else Color("ffffff22"))
 	footer(a,_status(c),c.save_error,TABS)
+
+## Offers, or else the clubs that are interested.
+func _market_note(c) -> String:
+	if c.offers.size(): return "1 offer" if c.offers.size()==1 else "%d offers"%c.offers.size()
+	var eyes: int = c.Interest.list(c).size()
+	return "%d club%s watching"%[eyes,"" if eyes==1 else "s"] if eyes else "No offers"
 
 ## Small flat shirt in a kit's colours.
 func _jersey(s,box,kit):

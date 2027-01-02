@@ -45,6 +45,8 @@ static func _league(c, season: int) -> Dictionary:
 	if season == c.season or season == EVER:
 		var ever: bool = season == EVER
 		out.apps = int(c.legacy.get("lifetime" if ever else "current",{}).get(id,{}).get("apps",0))
+		var apart: Dictionary = c.squad()[9].get("elsewhere",{})
+		if not ever and apart.get("season",0) == season: out.apps += int(apart.apps)
 		out.goals = c.goals if ever else c.season_goals
 		out.assists = c.assists if ever else c.season_assists
 		if goalie:

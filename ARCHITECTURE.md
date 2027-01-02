@@ -572,6 +572,13 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.66.0
+
+- `game/cameras.gd`: a dead ball view begins with `match.melting`, which `ui/matchday.melt()` answers with the last picture as a fading layer. `_take_off()` and `_travel()` fly back: direction, height and distance to the point looked at are blended separately, so the camera goes round the play and not through it. `set_pieces.gd` ends its view with the kick of a delivery. `cutting` and the wipe are left for replays, kick-offs and changes.
+- `career/interest.gd` keeps `watch` on the player: heat for each club by its key. `after()` runs after every league match, `market.recruit()` reads it, `closed()` cools down those that offered in vain.
+- `career/arrival.gd` keeps `arrival` until the first day is over, and `pledge` for a promise, which `chronicle.note()` counts. It begins in `market.accept()`, `contract.join()`, `pathway.loan()` and `universe.move()`. `main.hub()` opens `ui/arrival.gd`; tests need `FE_ARRIVE` for that.
+- `elsewhere` on the player keeps the league matches of a season that were played in another league, for `tally.gd`.
+
 ## Version 0.65.0
 
 - `career/chronicle.gd` keeps `book` on the created player: `rows` (one small line for a match), `start`, `review` and `past`. `note()` is called where a result is settled: `career.gd` for the league, `tournaments.gd`, `youth.gd` (youth and national teams) and `academy.gd`. `close()` runs in `_rollover()` before the target and the table are reset, and opens the page of the next season at once, so that matches of the summer count there. `finish()` gives the points and the plan. A review nobody has read is filed by the next `close()`.

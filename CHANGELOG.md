@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.66.0
+
+Calm cameras at corners and free kicks, and transfers with a story in Player Career.
+
+- Corners, free kicks, penalties and cards: the old picture melts into the new one within four tenths of a second. There is no emblem across the screen and no sudden jump any more.
+- After the kick the camera flies back round the play without a cut. At a corner that starts with the kick and is over before the ball comes down. Before, the camera stayed behind the corner flag until somebody had the ball, and then jumped.
+- Corners and wide free kicks from the far side are shown from the stand, so that left stays left. With the cameras behind the player nothing changes there.
+- Who is watching: up to six clubs of the league follow you. Their interest rises with good matches, most of all against them or in front of their scouts, and it decides who makes an offer in the next window. You see what stands in the way. Once a round your agent can ring a club up, or you can say that you are happy where you are. You find it under Transfers, Watching you.
+- Of the clubs that want you, those with the most interest and the bigger ones now come first. Before, offers came mostly from the weakest.
+- The first day at a new club: choose your number, ask a team mate for theirs, say your first words and see how many came. Whoever makes a promise to the supporters is measured by it for eight matches. It happens after every transfer, free move and loan.
+
 ## 0.65.0
 
 Goals and assists from every competition, and a book of your season in Player Career.

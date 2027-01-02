@@ -41,6 +41,8 @@ signal scene_ready(kind: String, span: float)
 ## Something worth hearing about: kind and the player it belongs to. Sound and
 ## commentary listen, nothing in the match depends on them.
 signal moment(kind: String, i: int)
+## The picture changes to another camera in this very step. What was shown before can fade out.
+signal melting
 ## The picture is going to jump in so many seconds: to a set piece or back to the middle.
 signal cutting(seconds: float, side: int)
 var shot_kind := ""

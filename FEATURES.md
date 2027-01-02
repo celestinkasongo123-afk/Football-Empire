@@ -1,4 +1,7 @@
-# Football Empire 0.65.0
+# Football Empire 0.66.0
+
+- Set pieces: a soft change into them and a camera flight back to play without a cut.
+- Player Career: clubs that watch you, scouts in the stand, offers that come of it, a first day at a new club with a number, first words and a promise.
 
 - Goals and assists (or clean sheets and saves) from every competition on the home screen, with a page for the season and the career.
 - Player Career: the marks of a season as a line, a review with a grade and ability points, three ways to spend the summer, and all seasons in one list.

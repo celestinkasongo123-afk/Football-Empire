@@ -2,6 +2,11 @@
 
 Use the master directive and player feedback to pick a playable change for each update. Record the feature, its test and any remaining limits. Keep the list open to new ideas.
 
+## Delivered in 0.66.0
+
+- [x] Interest of other clubs that the player can see and influence, and a first day at a new club. Covered by tests/arrival.gd.
+- [x] Set pieces without rough changes of camera. Covered by tests/camera_flow.gd.
+
 ## Delivered in 0.65.0
 
 - [x] Form over a whole season, a review at its end, and a decision for the summer. Covered by tests/chronicle.gd.

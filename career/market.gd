@@ -24,6 +24,7 @@ static func windows(c) -> void:
 		return
 	if not open(c):
 		c.offers = []
+		c.Interest.closed(c)
 	elif c.week == 12 or c.week == 1:
 		c.signed = c.mode=="player" and (c.squad()[9].has("loan") or c.week==1 and c.squad()[9].get("joined",0)==c.season)
 		if c.week == 12 or c.season > 1:
@@ -66,7 +67,10 @@ static func recruit(c) -> void:
 		if prospect.get("listed",false): fit+=8
 		# A club notices when somebody has dreamed of it since childhood.
 		if c.Story.dream(c)==c.registrations[team]: fit+=5
-		if fit < -8:
+		# Clubs that have watched for a while know what they want.
+		var heat: float = c.Interest.heat(c,team)
+		fit += heat*.06
+		if fit < -8 and heat < c.Interest.READY:
 			continue
 		var wage := salary(c, team)
 		var fee: int = wage * (30 + maxi(0, 32 - prospect.age) * 10) * c.years
@@ -76,8 +80,11 @@ static func recruit(c) -> void:
 			"bonus":wage * 4, "fee":fee,
 			"fit":fit,"academy":tracked})
 		if seen != prospect.position: candidates[-1].role = seen
-	candidates.sort_custom(func(a,b): return a.fit > b.fit)
+	# Of the clubs that want somebody, those that have watched the longest and the bigger ones come first.
+	var rank := func(o): return o.fit+c.Interest.heat(c,o.club)*.10+clampf(c._strength(o.club)-c._strength(c.club_id),-8,8)*(.9 if c.Interest.heat(c,o.club) >= c.Interest.SCOUTS else 0.0)
+	candidates.sort_custom(func(a,b): return rank.call(a) > rank.call(b))
 	c.offers = candidates.slice(0, 1 if tracked and reports<28 else 2)
+	c.Interest.offered(c,c.offers)
 	if tracked and not c.offers.is_empty() and not c.legacy.is_empty():
 		c.Legacy._story(c,"%s are tracking %s after %d academy appearances."%[c.CLUBS[c.offers[0].club],c.squad()[9].name,record.apps])
 
@@ -121,6 +128,7 @@ static func accept(c, index: int,years=0,incentive=false) -> bool:
 		c.Legacy.ready(c)
 		c.Legacy._story(c,"%s find %s without a club and sign the %s on a free."%[c.club,c.squad()[9].name,c.squad()[9].position])
 	c.Contract.settled(c)
+	c.Arrival.begin(c,before,int(deal.get("fee",0)))
 	return true
 
 static func _swap(c, a: int, b: int, slot: int, fee: int) -> void:

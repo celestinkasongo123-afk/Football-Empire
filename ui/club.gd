@@ -219,15 +219,23 @@ func transfers(a,note="",later=false):
 	var player = c.mode=="player"
 	if player: _contract(a,c,later)
 	else: _business(a,c)
-	a.button("Back",930,a.hub,94,330,72)
-	a.button("World scouting",930,a.global_ui.show_panel.bind(a,1,3),442,330,72).mark = "globe"
-	a.button("Free agents",930,agents.bind(a),790,330,72).mark = "people"
+	a.button("Back",930,a.hub,94,282 if player and c.Interest.active(c) else 330,72)
+	# Who is watching comes first for a player who can be bought.
+	var watch: bool = player and c.Interest.active(c)
+	var wide := 282 if watch else 330
+	var step := 290 if watch else 348
+	if watch:
+		var eyes: int = c.Interest.list(c).size()
+		a.button("Watching you"+("    /    %d"%eyes if eyes else ""),930,a.interest_ui.open.bind(a),94+step,wide,72).mark = "search"
+	var at := 94+step*(2 if watch else 1)
+	a.button("World scouting",930,a.global_ui.show_panel.bind(a,1,3),at,wide,72).mark = "globe"
+	a.button("Free agents",930,agents.bind(a),at+step,wide,72).mark = "people"
 	# In the last year both lists can be open: moves now, and free moves later.
 	if player and c.offers.size() and c.Contract.suitors(c).size():
-		var other = a.button("Offers for now" if later else "Next season    /    %d"%c.Contract.suitors(c).size(),930,transfers.bind(a,"",not later),1138,330,72)
+		var other = a.button("Offers for now" if later else "Next season    /    %d"%c.Contract.suitors(c).size(),930,transfers.bind(a,"",not later),at+step*2,wide,72)
 		other.mark = "calendar"
-	else: a.button("Transfer log",930,log_screen.bind(a),1138,330,72).mark = "file"
-	if player: a.button("My agent",930,pathway.bind(a,2),1486,340,72).mark = "talk"
+	else: a.button("Transfer log",930,log_screen.bind(a),at+step*2,wide,72).mark = "file"
+	if player: a.button("My agent",930,pathway.bind(a,2),at+step*3,wide if watch else 340,72).mark = "talk"
 
 func _contract(a,c,later=false):
 	var p = c.squad()[9]
@@ -389,6 +397,7 @@ func counter(a,index,years=0,incentive=false):
 	review(a,index,years,incentive)
 
 func reject_offer(a,index):
+	a.career.Interest.refuse(a.career,a.career.offers[index].club)
 	a.career.offers.remove_at(index)
 	a.career._save()
 	transfers(a,"Offer declined")
@@ -439,6 +448,9 @@ func _terms(a,c,id,club_name,offer,x,w,note):
 
 func sign_offer(a,index,years=0,incentive=false):
 	if a.career.accept_offer(index,years,incentive):
+		if a.arrival_ui.wanted(a.career):
+			a.arrival_ui.open(a)
+			return
 		transfers(a,"Contract signed. Meet your new team in Squad.")
 	else:
 		transfers(a,"This offer has expired.")
@@ -998,7 +1010,7 @@ func inbox(a,page=0):
 		b.content = func(s,ink,active):
 			var quiet = ink if active else SOFT
 			var fresh = not m.read
-			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Coach":"whistle","Milestones":"star","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
+			Style.icon(s,{"Offers":"transfer","Manager":"whistle","Coach":"whistle","Milestones":"star","Interest":"search","Agent":"talk","Loan report":"file","Contract":"file","Medical":"heart","Cups":"trophy","Life":"star","Youth":"cap","Nations":"globe","Awards":"star","Board":"people","Scouting":"search","Market":"transfer","Academy":"cap","Jobs":"file","Story":"person"}.get(m.link,"mail"),Vector2(70,64),60,ink if active else LIME if fresh else Style.MUTE)
 			if fresh: s.draw_circle(Vector2(108,32),9,Style.NAVY if active else Style.CORAL,true,-1,true)
 			Style.text(s,m.title,Rect2(136,16,1080,48),38,ink if active or fresh else SOFT,true)
 			# Longer mail takes two lines.
@@ -1042,6 +1054,7 @@ func open_mail(a,m):
 		elif prize!="": a.awards_ui.show(a,"Awards",prize)
 		else: a.awards_ui.show(a,"Months" if "month" in m.id else "Records" if "record" in m.id else "Evenings" if "place" in m.id else "Race")
 	elif m.link=="Milestones": a.story_ui.open(a,"Milestones")
+	elif m.link=="Interest": a.interest_ui.open(a)
 	elif m.link=="Coach": a.talks_ui.open(a)
 	elif m.link=="Storyline": a.story_ui.open(a,"Storyline")
 	elif m.link=="Skills": a.story_ui.open(a,"Skill moves")

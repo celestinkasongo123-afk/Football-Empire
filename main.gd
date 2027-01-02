@@ -46,6 +46,8 @@ var cups_ui = preload("res://ui/cups.gd").new()
 var duties_ui = preload("res://ui/duties.gd").new()
 var talks_ui = preload("res://ui/talks.gd").new()
 var season_ui = preload("res://ui/season.gd").new()
+var interest_ui = preload("res://ui/interest.gd").new()
+var arrival_ui = preload("res://ui/arrival.gd").new()
 var ahead_ui = preload("res://ui/ahead.gd").new()
 var wings_ui = preload("res://ui/wings.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
@@ -432,6 +434,10 @@ func hub(tab="Central"):
 	if tab=="Central" and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_BOOK")) and season_ui.due(career):
 		season_ui.open(self)
 		return
+	# The first day at a new club.
+	if tab=="Central" and arrival_ui.wanted(career):
+		arrival_ui.open(self)
+		return
 	# Before the new kits come the tournaments of the summer.
 	if tab=="Central" and summer_ui.due(career):
 		summer_ui.open(self)
@@ -605,6 +611,7 @@ func start_game(mode,show_intro=false,fixture={}):
 	game.knockout = fixture.decider if young else fixture.get("cup",false) or not fixture.is_empty() and not academy and not fixture.get("youth",false) and fixture.get("decider",true)
 	game.carry = fixture.get("carry",[0,0]).duplicate()
 	game.finished.connect(result)
+	game.melting.connect(func(): matchday.melt(self))
 	game.cutting.connect(func(seconds,side): matchday.sweep(self,seconds,side))
 	if mode!="quick" and fixture.is_empty(): game.risk = career.Medical.level
 	if not drill:
@@ -904,6 +911,7 @@ func _input(event):
 			"picker": picker.cancel()
 			"launch": launch.done()
 			"season": season_ui.back(self)
+			"arrival": arrival_ui.back(self)
 			"archive": hub("Records")
 			"confirm": hub()
 		get_viewport().set_input_as_handled()

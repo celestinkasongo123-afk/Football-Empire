@@ -85,15 +85,27 @@ func update(game, dt: float) -> void:
 
 func _frame(game, dt: float) -> void:
 	var view: Camera3D = game.view
+	# The ball already lies there and the places are not given out yet: the picture waits a moment.
+	if "sets" in game and game.sets.kind != "" and game.sets.age == 0.0 and dt <= .25: return
 	if "sets" in game and (not game.sets.view.is_empty() or not game.officials.view.is_empty()):
 		# A dead ball has a place of its own to watch it from, and so has a card.
 		var card: bool = not game.officials.view.is_empty()
 		var shot: Dictionary = game.officials.view if card else game.sets.view
 		var fresh := _last != ("card" if card else "set piece")
-		view.position = shot.at if fresh else view.position.lerp(shot.at,1.0-exp(-5.0*dt))
-		_target = shot.look if fresh else _target.lerp(shot.look,1.0-exp(-5.0*dt))
+		if fresh:
+			# The old picture melts into the new one, which still moves a little when it appears.
+			if _last != "" and dt <= .25 and game.has_signal("melting"): game.melting.emit()
+			var back: Vector3 = (shot.at-shot.look).normalized()
+			view.position = shot.at if card or dt > .25 else shot.at+back*1.8+Vector3.UP*.5
+			_target = shot.look
+			if view.is_inside_tree(): view.reset_physics_interpolation()
+		else:
+			view.position = view.position.lerp(shot.at,1.0-exp(-3.2*dt))
+			_target = _target.lerp(shot.look,1.0-exp(-5.0*dt))
+		_flight = {}
 		view.look_at(_target)
 		view.fov = shot.fov/sqrt(zoom)
+		_from = {"at":view.position,"look":_target,"fov":view.fov}
 		_drift = Vector3.ZERO
 		_sweep = Vector3.ZERO
 		_last = "card" if card else "set piece"
@@ -185,6 +197,12 @@ func _frame(game, dt: float) -> void:
 		location -= direction * pull
 		location *= half
 		focus *= half
+	# From a dead ball back to play the camera travels, it does not jump.
+	if _last in ["set piece","card"] and dt <= .25: _take_off(location,focus)
+	if not _flight.is_empty():
+		_travel(view,location,focus,fov/(zoom*closer),dt)
+		_last = name
+		return
 	var cut: bool = _last != name or dt > 0.25 or view.position.distance_to(location) > 17
 	if cut:
 		view.position = location
@@ -203,6 +221,36 @@ func _frame(game, dt: float) -> void:
 	view.look_at(_target)
 	if cut and view.is_inside_tree(): view.reset_physics_interpolation()
 	_last = name
+
+var _from := {}	# the last picture of a dead ball
+var _flight := {}	# the way back from it: at, look, fov, time and duration
+
+func _take_off(location: Vector3, focus: Vector3) -> void:
+	if _from.is_empty(): return
+	var a: Vector3 = _from.at-_from.look
+	var b: Vector3 = location-focus
+	var turn := absf(angle_difference(atan2(a.x,a.z),atan2(b.x,b.z)))/PI
+	_flight = _from.merged({"time":0.0,"span":clampf(.55+turn*.55+_from.at.distance_to(location)*.005,.6,1.2)})
+
+## Round the play on an arc: direction, height and distance change evenly, and what the
+## camera looks at is never lost on the way.
+func _travel(view: Camera3D, location: Vector3, focus: Vector3, fov: float, dt: float) -> void:
+	_flight.time += dt
+	var t: float = clampf(_flight.time/_flight.span,0.0,1.0)
+	t = t*t*t*(t*(t*6.0-15.0)+10.0)
+	var a: Vector3 = _flight.at-_flight.look
+	var b := location-focus
+	var yaw := lerp_angle(atan2(a.x,a.z),atan2(b.x,b.z),t)
+	var rise := lerpf(atan2(a.y,Vector2(a.x,a.z).length()),atan2(b.y,Vector2(b.x,b.z).length()),t)
+	var far := exp(lerpf(log(maxf(1.0,a.length())),log(maxf(1.0,b.length())),t))
+	_target = _flight.look.lerp(focus,t)
+	view.position = _target+Vector3(sin(yaw)*cos(rise),sin(rise),cos(yaw)*cos(rise))*far
+	view.position.y = maxf(view.position.y,1.2)
+	view.fov = lerpf(_flight.fov,fov,t)
+	view.look_at(_target)
+	_drift = Vector3.ZERO
+	_sweep = Vector3.ZERO
+	if _flight.time >= _flight.span: _flight = {}
 
 var _cloth := 1.0
 var _cloth_side := -1

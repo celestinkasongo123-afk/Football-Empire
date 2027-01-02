@@ -79,6 +79,7 @@ static func loan(c,host,short_term=false):
 	c.trust=65
 	c.signed=true
 	c.offers=[]
+	c.Arrival.begin(c,c.CLUBS[p.loan.parent],0,true)
 	milestone(c,"Loan started")
 	c._save()
 

@@ -435,7 +435,6 @@ func aftermath(dt: float) -> bool:
 		# A set piece near the goal is seen from another place.
 		if g.breaks.on and (scene.what.penalty or g.sets.fits(scene.victim/11,scene.at,false,false) != ""):
 			scene.left = .2
-			g.cutting.emit(.2,scene.victim/11)
 	if scene.left <= 0 and not g.officials.showing():
 		var it := scene
 		clear()

@@ -1,4 +1,6 @@
-# Football Empire 0.65.0
+# Football Empire 0.66.0
+
+**New in 0.66.0: Calm cameras at set pieces, and transfers with a story** — Corners and free kicks start and end without jumps, and you have the match camera back before the ball comes down. See which clubs watch you, win them over, and live your first day at a new club.
 
 **New in 0.65.0: All your goals and assists, and a book of your season** — Your figures from every competition stand on the home screen, one click shows each competition. Follow your mark in every match as a line, get a graded review after the last round, and decide what you use the summer for. You find it in the career hub under Results, Your season.
 
