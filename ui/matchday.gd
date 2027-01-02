@@ -906,6 +906,8 @@ func result(a):
 	var line = g.stats[star]
 	var kit = g.kits[star/11]
 	var tone = Style.vivid(kit.shirt)
+	# The season in every competition, with the match that has just been played.
+	var season: String = "SEASON   "+a.career.Tally.short(a.career) if g.mode=="player" and a.career.mode=="player" and star==g.STAR and not a.drill and not a.cup_fixture.has("open") else ""
 	var card = a.paint(1152,532,674,394,func(s):
 		Style.panel(s,Rect2(0,0,674,394))
 		Style.fade(s,Rect2(2,2,670,274),Color(tone,.08),Color(tone,.52))
@@ -917,6 +919,7 @@ func result(a):
 		if g.mode=="player" and a.growth>=.05:
 			Style.text(s,"+%.1f"%a.growth,Rect2(236,84,170,64),58,LIME,true)
 			Style.text(s,"OVERALL %.1f"%a.career.skill,Rect2(238,146,190,30),24,WHITE)
+		if season!="": Style.text(s,season,Rect2(238,169,200,24),23,Style.GOLD,true)
 		if g.get_meta("lift",0)>0 and star==g.STAR and g.mode=="player": Style.text(s,"+%d TODAY FROM FORM"%g.get_meta("lift"),Rect2(28,252,380,28) if star==top else Rect2(154,188,250,26),22 if star==top else 19,LIME)
 		Style.text(s,player_name(a,star).to_upper(),Rect2(28,210,370,52),42,WHITE,true)
 		var facts = [["Saves",line.saves],["Conceded",line.conceded],["Claims",line.claims+line.punches],["Passes","%d/%d"%[line.completed,line.passes]],["Down low",line.smothers],["Km","%.1f"%(line.distance/1000.0)]] if star%11==0 else _line(g,star,line)

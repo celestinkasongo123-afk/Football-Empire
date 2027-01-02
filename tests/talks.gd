@@ -112,9 +112,9 @@ func _marks():
 	var had: int = c.Skills.points(c)
 	assert(Marks.collect(c,"apps")==1 and c.Skills.points(c)==had+1 and Marks.collect(c,"apps")==0)
 	# Twenty-five goals at once are three marks.
-	c.legacy.lifetime[10].goals = 25
+	c.goals = 25
 	assert(Marks.waiting(c,"goals")==3-Marks.taken(c,"goals") and Marks.collect(c,"goals")>=2)
-	c.legacy.lifetime[10].goals = 300
+	c.goals = 300
 	assert(Marks.collect(c,"goals")==1+1+2+2)
 	assert(Marks.reached(c,"goals")==7 and Marks.waiting(c,"goals")==0)
 	# Overall: only what has been added in this career.
@@ -139,6 +139,8 @@ func _pages(a):
 	c.form = 6.5
 	c.simulate()
 	c.legacy.lifetime[10].merge({"apps":30,"goals":12,"assists":3},true)
+	c.goals = 12
+	c.assists = 3
 	c.squad()[9].marks_taken = {"overall":9,"followers":9}
 	a.story_ui.open(a,"Milestones")
 	assert(a.first.has_focus() and Marks.waiting(c)==3+2+1,"%d"%Marks.waiting(c))

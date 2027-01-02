@@ -1,4 +1,6 @@
-# Football Empire 0.64.0
+# Football Empire 0.65.0
+
+**New in 0.65.0: All your goals and assists, and a book of your season** — Your figures from every competition stand on the home screen, one click shows each competition. Follow your mark in every match as a line, get a graded review after the last round, and decide what you use the summer for. You find it in the career hub under Results, Your season.
 
 **New in 0.64.0: Defending that depends on the defender** — Good defenders wait, cover each other and stand in the way of the pass. Weak ones dive in, lose their place and are beaten for longer. A strong back line now concedes a third fewer shots than a weak one.
 

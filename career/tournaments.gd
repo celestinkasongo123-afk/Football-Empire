@@ -696,6 +696,9 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 		# A medal for the final, or for having helped on the way there.
 		line.title = line.appeared or t.lines.filter(func(l): return l.appeared).size() >= 3
 	if over: _tell(c,t,other,tie,won,last,line)
+	if line.appeared:
+		c.Chronicle.note(c,"cup",line)
+		c._check_objective()
 	c.Life.after(c,{"opponent":line.opponent,"gf":scored,"ga":conceded,"goals":line.goals,"assists":line.assists,"minutes":90 if line.appeared else 0,
 		"rating":line.get("rating",clampf(6.4+line.goals+line.assists*.7+gap*.3,1,10)),"cup":true,"cup_name":t.name,"stage":line.stage,"leg":line.leg,"over":over,"won":over and won,"won_cup":last and won,"final":last,
 		"pens":tie.has("pens"),"red":line.get("red",false),"missed":line.get("missed",false),"best":line.get("best",false),"played":line.played,"europe":PLANS.has(t.key)}.merged({"keeper":true,"clean":line.clean,"saves":line.saves,"pen_saves":line.pen_saves,"conceded":conceded} if line.has("keeper") else {}))

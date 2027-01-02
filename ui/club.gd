@@ -769,8 +769,8 @@ func _portrait(a,c,p,x=94,w=430):
 		Style.text(s,p.name.to_upper(),Rect2(26,610,w-50,46),40,WHITE,true)
 		Style.text(s,"%s   •   Age %d"%[p.position,p.age],Rect2(27,654,w-50,30),24,SOFT))
 
-## All figures of the career of the user's player.
-func _ever(c) -> Dictionary: return c.Keeper.book(c).all if c.Keeper.mine(c) else {"goals":c.goals,"assists":c.assists}
+## All figures of the career of the user's player, in every competition.
+func _ever(c) -> Dictionary: return c.Keeper.book(c).all if c.Keeper.mine(c) else c.Tally.total(c,c.Tally.EVER)
 
 func _training(a,c,p):
 	_portrait(a,c,p)
@@ -948,7 +948,6 @@ func _country(a,c,p):
 	a.button("Under 18 record",782,a.global_ui.international.bind(a,c.competition_key,0,true),1193,633,130).mark = "star"
 
 func _milestones(a,c,p,page):
-	var row = c.legacy.get("lifetime",{}).get(p.id,{})
 	var fame = Pathway.reputation(c)
 	a.panel(94,214,560,698,"Reputation","Out of 100")
 	a.paint(94,274,560,320,func(s):
@@ -956,7 +955,7 @@ func _milestones(a,c,p,page):
 		Style.text(s,fame,Rect2(28,0,504,220),220,LIME,true)
 		Style.meter(s,Rect2(28,236,504,20),fame/100.0)
 		Style.text(s,"Helps your agent in wage talks",Rect2(29,266,500,36),25,SOFT))
-	a.stats(122,622,510,264,[["League matches",row.get("apps",0)]]+c.Keeper.tiles(p,row)+[["Player of the match",p.get("motm",0),Style.GOLD]],2)
+	a.stats(122,622,510,264,[["Matches",c.Tally.total(c,c.Tally.EVER).apps]]+c.Keeper.tiles(p,_ever(c))+[["Player of the match",p.get("motm",0),Style.GOLD]],2)
 	var log = p.get("journal",[])
 	a.panel(672,214,1154,698,"Milestones","%d so far"%log.size())
 	if log.is_empty():

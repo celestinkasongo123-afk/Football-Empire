@@ -364,7 +364,7 @@ func _career(a, c, top: int) -> void:
 		Style.text(s,p.name.to_upper(),Rect2(24,590,356,50),42,WHITE,true)
 		Style.text(s,"%s   •   %s"%[p.position,sum.title],Rect2(25,640,356,32),23,GOLD))
 	a.panel(512,top,1314,206,"In figures","Peak overall %d   •   worth up to %s"%[sum.peak,Story.money(sum.worth)])
-	a.stats(536,top+66,1270,120,[["League matches",sum.apps]]+c.Keeper.tiles(p,c.legacy.get("lifetime",{}).get(p.id,{}))+[["Average","%.2f"%sum.rating if sum.apps > 0 else "–"],["Caps",sum.caps],["Awards",sum.prizes,GOLD],["Hall of fame","#%d"%sum.place if sum.place > 0 else "–",GOLD]],7)
+	a.stats(536,top+66,1270,120,[["Matches",c.Tally.total(c,c.Tally.EVER).apps]]+c.Keeper.tiles(p,a.club_ui._ever(c))+[["Average","%.2f"%sum.rating if sum.apps > 0 else "–"],["Caps",sum.caps],["Awards",sum.prizes,GOLD],["Hall of fame","#%d"%sum.place if sum.place > 0 else "–",GOLD]],7)
 	a.panel(512,top+222,760,476,"Clubs","%d"%sum.clubs.size())
 	a.paint(512,top+280,760,412,func(s):
 		if sum.clubs.is_empty(): Style.text(s,"The first match is still to come.",Rect2(20,150,720,40),27,SOFT,false,Style.CENTRE)

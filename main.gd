@@ -45,6 +45,7 @@ var club_ui = preload("res://ui/club.gd").new()
 var cups_ui = preload("res://ui/cups.gd").new()
 var duties_ui = preload("res://ui/duties.gd").new()
 var talks_ui = preload("res://ui/talks.gd").new()
+var season_ui = preload("res://ui/season.gd").new()
 var ahead_ui = preload("res://ui/ahead.gd").new()
 var wings_ui = preload("res://ui/wings.gd").new()
 var legacy_ui = preload("res://ui/legacy.gd").new()
@@ -426,6 +427,10 @@ func hub(tab="Central"):
 	if tab=="Central" and career.Story.active(career) and career.Story.of(career).has("goodbye"):
 		if career.Farewell.due(career): farewell_ui.plan(self)
 		else: story_ui.farewell(self)
+		return
+	# The season that is over is read out first.
+	if tab=="Central" and (not OS.has_environment("FE_TEST") or OS.has_environment("FE_BOOK")) and season_ui.due(career):
+		season_ui.open(self)
 		return
 	# Before the new kits come the tournaments of the summer.
 	if tab=="Central" and summer_ui.due(career):
@@ -898,6 +903,7 @@ func _input(event):
 			"profile": creator.leave()
 			"picker": picker.cancel()
 			"launch": launch.done()
+			"season": season_ui.back(self)
 			"archive": hub("Records")
 			"confirm": hub()
 		get_viewport().set_input_as_handled()

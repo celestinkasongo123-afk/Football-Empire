@@ -4,9 +4,9 @@ extends RefCounted
 
 const Tour := preload("res://career/tournaments.gd")
 const ROADS := {
-	"apps":["League matches","calendar",[1,10,25,50,100,200,300,500]],
-	"goals":["League goals","ball",[1,10,25,50,100,200,300]],
-	"assists":["League assists","forward",[1,10,25,50,100,150,200]],
+	"apps":["Matches","calendar",[1,10,25,50,100,200,300,500]],
+	"goals":["Goals","ball",[1,10,25,50,100,200,300]],
+	"assists":["Assists","forward",[1,10,25,50,100,150,200]],
 	"clean":["Clean sheets","shield",[1,5,15,30,60,100,150]],
 	"saves":["Saves","person",[10,50,100,250,500,1000,1500]],
 	"trophies":["Trophies","trophy",[1,2,4,7,12,20]],
@@ -24,7 +24,8 @@ static func now(c, road: String) -> int:
 	var p: Dictionary = c.squad()[9]
 	var row: Dictionary = c.legacy.get("lifetime",{}).get(p.id,{})
 	match road:
-		"apps","goals","assists": return int(row.get(road,0))
+		"apps": return maxi(int(row.get(road,0)),int(c.Tally.total(c,c.Tally.EVER).apps))
+		"goals","assists": return int(c.Tally.total(c,c.Tally.EVER)[road])
 		"clean","saves": return int(c.Keeper.book(c).all[road])
 		"trophies": return c.titles+Tour.honours(c).filter(func(h): return h.kind != "league").size()
 		"awards": return c.Prizes.own(c).size()
@@ -77,6 +78,9 @@ static func notice(c) -> void:
 	for road in roads(c):
 		var at := reached(c,road)
 		if at > maxi(int(told.get(road,0)),taken(c,road)):
+			# One letter is enough, the page shows everything that waits.
+			var box: Array = c.squad()[9].get("mail",[])
+			c.squad()[9].mail = box.filter(func(m): return m.link != "Milestones")
 			c.Inbox.send(c,"mark "+road,"Milestone   /   %s: %s"%[ROADS[road][0],short(ROADS[road][2][at-1])],"Ability points are waiting for you.","Milestones")
 		told[road] = at
 

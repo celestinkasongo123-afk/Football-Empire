@@ -405,6 +405,10 @@ Data source: StatsBomb. The [StatsBomb open data](https://github.com/statsbomb/o
 - What tells how sure a pass is: [Anzer and Bauer, expected passes](https://link.springer.com/article/10.1007/s10618-021-00810-3).
 - Space and running with the ball: [Hudl StatsBomb, digging deeper into ball carrying](https://www.hudl.com/blog/digging-deeper-into-ball-carrying).
 
+## 0.65.0 season book
+
+- No new data. Everything in it comes from the matches of the career itself.
+
 ## 0.64.0 defending
 
 - No new data. The values come from playing out matches of this game with back lines of different quality.

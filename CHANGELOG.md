@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.65.0
+
+Goals and assists from every competition, and a book of your season in Player Career.
+
+- Your goals and assists of the season stand on the home screen, counted in the league, cups, European nights, for your country and in the academy. A goalkeeper sees clean sheets and saves. Select them for a page with every competition on its own, for this season or the whole career.
+- The same sums are now in the season page, the career figures, past seasons, the results and your player card after a match. Milestones for matches, goals and assists count every competition too. Existing careers get all of it at once, because their cup and international matches were always kept.
+- The season target counts goals and assists in all competitions of your club, so it is reached sooner than before. Matches for your country do not count for it. League awards and league records still count league goals only, as they do in real football.
+- Your season, in the results of the career hub: the mark of every match as a line, with league, cup, country and academy together. Point at a match to read its score and what you did in it. Without a mouse the best match is shown.
+- After the last round comes the season review: a grade from E to A+, every figure next to that of last year, and how far your overall has moved. The grade looks at your average first, then at goals and assists for your position (clean sheets for a goalkeeper), trophies and the season target. Good seasons bring up to four ability points.
+- Then you choose your summer. Work on yourself (+2 in your two weakest abilities for your position, a little overall, less fitness), get away from it all (form 7.2 and full fitness), or be seen (supporters, team mates, media and two weeks of wages). Back puts the choice off.
+- All seasons: grade, club, figures and best match of up to 25 seasons.
+
 ## 0.64.0
 
 Defending that depends on the defender.

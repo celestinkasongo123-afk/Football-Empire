@@ -180,11 +180,10 @@ func ended(a):
 	a.header("Your contract has ended    /    "+c.CLUBS[u.from],"Career hub")
 	var id = a.home.index_of(a,u.from)
 	a.stand(a.Kits.pair(id,id+1)[0],94,214,520,698,0.0,p)
-	var row = c.legacy.get("lifetime",{}).get(p.id,{})
 	var t = Contract.talks(c)
 	var open = t.get("status","")=="Open"
 	a.panel(632,214,1194,330,"Thank you, "+p.name.get_slice(" ",0),"Season %d"%c.season)
-	a.stats(664,292,1130,220,[["League matches",row.get("apps",0)]]+c.Keeper.tiles(p,row)+[["Overall","%.1f"%c.skill],["Last wage",money(c.wage)],["Bank account",a.club_ui.millions(c.earnings)]],3)
+	a.stats(664,292,1130,220,[["Matches",c.Tally.total(c,c.Tally.EVER).apps]]+c.Keeper.tiles(p,a.club_ui._ever(c))+[["Overall","%.1f"%c.skill],["Last wage",money(c.wage)],["Bank account",a.club_ui.millions(c.earnings)]],3)
 	var tiles = []
 	if open:
 		var stay = a.home.tile(a,632,562,1194,110,talks.bind(a))

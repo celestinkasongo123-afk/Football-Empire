@@ -1,4 +1,7 @@
-# Football Empire 0.64.0
+# Football Empire 0.65.0
+
+- Goals and assists (or clean sheets and saves) from every competition on the home screen, with a page for the season and the career.
+- Player Career: the marks of a season as a line, a review with a grade and ability points, three ways to spend the summer, and all seasons in one list.
 
 - Defending by ability: patience in the duel, a second man who covers, passes that are closed, and mistakes of place.
 

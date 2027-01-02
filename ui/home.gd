@@ -383,7 +383,7 @@ func dashboard(a,tab="Central"):
 
 	# The positions have a button of their own below the card.
 	var jobs: bool = player and c.Roles.active(c)
-	var low = 70 if jobs else 0
+	var low = 70 if player else 0
 	var growth = tile(a,884,214,440,404-low,a.club_ui.development.bind(a) if player else a.office_ui.open.bind(a),-1 if player else 2,.2)
 	growth.accessibility_name = "Development" if player else "Manager's office"
 	if player:
@@ -400,32 +400,41 @@ func dashboard(a,tab="Central"):
 		var portrait = a.put(preload("res://ui/player_preview.gd").new(),1010,222,312,268)
 		portrait.bust(pro,a.club_kit())
 		a.paint(884,484-low,440,134,func(s):
-			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),40 if not jobs else 0)
+			Style.slab(s,Rect2(0,0,440,134),Style.blue("0a2149f2"),Style.blue("071a3afa"),0)
 			Style.text(s,pro.name.to_upper(),Rect2(26,8,390,46),42,WHITE,true)
-			var own = a.Academy.record(c) if in_academy else c.Keeper.book(c).year if c.Keeper.mine(c) else {"goals":c.season_goals,"assists":c.season_assists}
-			Style.text(s,("U18   •   " if in_academy else "")+"%s   •   form %.1f"%[c.Keeper.line(pro,own),c.form],Rect2(27,52,390,30),24,SOFT)
+			Style.text(s,("U18   •   " if in_academy else "")+"Form %.1f   •   trust %d   •   fitness %d"%[c.form,c.trust,c.fitness],Rect2(27,52,390,30),24,SOFT)
 			var words = "DEVELOPMENT" if not c.trained else "SESSION COMPLETE"
 			var review = Coach.report(c)
 			if not review.is_empty(): words = "COACH TARGET  %d OF 2"%review.hits if review.active else "COACH REVIEW READY"
 			if c.Sharpness.boost(c) and words=="DEVELOPMENT": words = "FORM BOOST  +%d OVERALL"%c.Sharpness.boost(c)
 			Style.text(s,words,Rect2(27,86,340,34),29,LIME,true)
 			Style.chevron(s,Vector2(372,103),9,LIME))
+		# Goals and assists of the season, in every competition, always in sight.
+		var mine: Array = c.Keeper.two(pro,c.Tally.total(c))
+		var tally = tile(a,884,554,440 if not jobs else 172,64,a.season_ui.totals.bind(a))
+		tally.accessibility_name = "%d %s, %d %s, all competitions this season"%[mine[0][3],mine[0][0].to_lower(),mine[1][3],mine[1][0].to_lower()]
+		tally.content = func(s,ink,active):
+			if not jobs:
+				Style.text(s,"THIS SEASON",Rect2(20,4,200,32),25,ink,true)
+				Style.text(s,"All competitions",Rect2(20,33,200,26),20,ink if active else SOFT)
+			for i in 2:
+				var x := (10.0 if jobs else 232.0)+i*(80.0 if jobs else 104.0)
+				Style.text(s,mine[i][3],Rect2(x,2,72,38),35,ink if active else LIME,true,Style.CENTRE)
+				Style.text(s,mine[i][1] if mine[i][1].length() < 8 else mine[i][2],Rect2(x-4,38,80,22),17,ink if active else SOFT,false,Style.CENTRE)
 		if jobs:
 			var known: Array = c.Roles.list(pro)
 			var learns: String = c.Roles.learning(c)
 			var more: String = "  ".join(known.slice(1,4)) if known.size()>1 else "learning %s"%learns if learns!="" else "add a second one"
-			var place = tile(a,884,554,214,64,a.club_ui.pathway.bind(a,5))
+			var place = tile(a,1064,554,126,64,a.club_ui.pathway.bind(a,5))
 			place.accessibility_name = "Positions, %s"%("also "+", ".join(known.slice(1)) if known.size()>1 else more)
 			place.content = func(s,ink,active):
-				Style.icon(s,"swap",Vector2(30,32),28,ink if active else LIME)
-				Style.text(s,"POSITIONS",Rect2(54,3,130,34),25,ink,true)
-				Style.text(s,pro.position+("  "+more if known.size()>1 else ", "+more),Rect2(54,33,152,26),19,ink if active else SOFT)
-			var craft = tile(a,1110,554,214,64,a.story_ui.open.bind(a,"Skill moves"))
+				Style.text(s,"POSITIONS",Rect2(0,3,126,34),23,ink,true,Style.CENTRE)
+				Style.text(s,pro.position+"  "+"  ".join(known.slice(1,3)) if known.size()>1 else "Learn one" if learns=="" else "%s, learning"%learns,Rect2(4,33,118,26),19,ink if active else SOFT,false,Style.CENTRE)
+			var craft = tile(a,1198,554,126,64,a.story_ui.open.bind(a,"Skill moves"))
 			craft.accessibility_name = "Skill moves, %d stars"%c.Flair.stars(pro)
 			craft.content = func(s,ink,active):
-				Style.icon(s,"star",Vector2(30,32),28,ink if active else LIME)
-				Style.text(s,"SKILL MOVES",Rect2(54,3,150,34),25,ink,true)
-				a.moves_ui.stars(s,Vector2(54,38),c.Flair.stars(pro),17,ink if active else Style.GOLD)
+				Style.text(s,"SKILLS",Rect2(0,3,126,34),23,ink,true,Style.CENTRE)
+				a.moves_ui.stars(s,Vector2(17,38),c.Flair.stars(pro),17,ink if active else Style.GOLD)
 	else:
 		var office: Dictionary = c.Office.of(c)
 		growth.title = "MANAGER'S OFFICE"
@@ -813,16 +822,17 @@ func _results(a,c):
 				if m.place!="": Style.text(s,m.place,Rect2(456,y,30,48),21,SOFT,false,Style.CENTRE)
 				Style.text(s,"%d – %d"%m.score,Rect2(486,y,100,48),30,WHITE,true,Style.CENTRE)
 				Style.outcome(s,Rect2(598,y+9,30,30),["L","D","W"][signi(m.score[0]-m.score[1])+1]))
-	var more = tile(a,1508,792,318,156,a.onward_ui.open.bind(a))
-	more.title = "SIMULATE ON"
-	more.note = "Several rounds at once"
-	more.mark = "forward"
-	more.px = 34
-	var archive = tile(a,1172,792,324,156,a.archive_screen)
-	archive.title = "LEAGUE ARCHIVE"
-	archive.note = "Every score"
-	archive.mark = "calendar"
-	archive.px = 34
+	# Somebody who plays has a book of the season as well.
+	var book: bool = c.mode == "player"
+	var tiles := [["ARCHIVE" if book else "LEAGUE ARCHIVE","Every score","calendar",a.archive_screen],["SIMULATE ON","More rounds" if book else "Several rounds at once","forward",a.onward_ui.open.bind(a)]]
+	if book: tiles.push_front(["YOUR SEASON",c.Tally.short(c),"chart",a.season_ui.open.bind(a)])
+	var wide := 210.0 if book else 321.0
+	for i in tiles.size():
+		var t = tile(a,1172+i*(wide+12),792,wide,156,tiles[i][3])
+		t.title = tiles[i][0]
+		t.note = tiles[i][1]
+		t.mark = tiles[i][2]
+		t.px = 29 if book else 34
 
 func _season(a,c):
 	var player = c.mode=="player"
@@ -840,7 +850,7 @@ func _season(a,c):
 		Style.meter(s,Rect2(32,182,796,26),ratio)
 		Style.text(s,"Target complete. Your overall went up." if c.target_met else "%d more to go with %d rounds left"%[maxi(0,aim[2]-aim[1]),c.rounds()-c.week+1],Rect2(32,216,796,38),29,WHITE)
 		if aims.size()>1 and not c.target_met: Style.text(s,"or  "+"   or  ".join(aims.slice(1).map(func(x): return "%d of %d %s"%[x[1],x[2],x[0]])),Rect2(32,254,796,34),25,SOFT))
-	a.panel(972,214,854,360,"Career so far",c.club)
+	a.panel(972,214,854,360,"Career so far","All competitions" if player else c.club)
 	var facts = [["Overall","%.1f"%c.skill],["Titles",c.titles],["Targets met",c.targets_met],["League position",ordinal(c.standings().map(func(r):return r.name).find(c.club)+1)]]
 	if player: facts = [["Overall","%.1f"%c.skill]]+c.Keeper.tiles(c.squad()[9],a.club_ui._ever(c))+[["Titles",c.titles],["Targets met",c.targets_met],["Form","%.1f"%c.form]]
 	a.stats(1000,286,800,266,facts,3 if player else 2)
@@ -851,7 +861,8 @@ func _season(a,c):
 	var lines = []
 	for i in mini(5,c.season_log.size()):
 		var past = c.season_log[-1-i]
-		lines.append(["%d–%02d"%[2025+past.season,(2026+past.season)%100],past.club,ordinal(past.rank).to_lower(),past.pts,past.wins,past.draws,past.losses,c.Keeper.two(c.squad()[9],past)[0][3] if player else "–",c.Keeper.two(c.squad()[9],past)[1][3] if player else "–","Met" if past.target_met else "Missed",past.winner])
+		var sums: Dictionary = c.Tally.total(c,past.season) if player else {}
+		lines.append(["%d–%02d"%[2025+past.season,(2026+past.season)%100],past.club,ordinal(past.rank).to_lower(),past.pts,past.wins,past.draws,past.losses,c.Keeper.two(c.squad()[9],sums)[0][3] if player else "–",c.Keeper.two(c.squad()[9],sums)[1][3] if player else "–","Met" if past.target_met else "Missed",past.winner])
 	a.table(112,648,1696,[{"title":"SEASON","w":150},{"title":"CLUB","w":310},{"title":"FINISH","w":110,"align":1,"display":true},{"title":"PTS","w":90,"align":1},{"title":"W","w":80,"align":1},{"title":"D","w":80,"align":1},{"title":"L","w":80,"align":1},{"title":c.Keeper.two(c.squad()[9])[0][1],"w":110,"align":1},{"title":c.Keeper.two(c.squad()[9])[1][1],"w":120,"align":1},{"title":"TARGET","w":160,"align":1},{"title":"CHAMPIONS","w":406}],lines,50)
 
 func _records(a,c):

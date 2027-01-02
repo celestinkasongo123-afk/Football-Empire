@@ -1,4 +1,26 @@
-# Verification for 0.64.0
+# Verification for 0.65.0
+
+Godot 4.7.2 on Linux, every suite with its own user data directory. 130 suites: 128 headless, `kit_render` and `close_replay` with a display.
+
+In the last full run 126 of 128 headless suites passed. `play_styles` ran into its time limit while pictures were rendered at the same time, and `mind` failed in one of its random cases (a pass to the covered one of two team mates). Alone, `play_styles` passed and `mind` passed four times out of four. Season figures were added to the player card after a match during that run, so all suites that show this card were run once more: no errors.
+
+An earlier full run found that the additional milestone letters pushed others out of the inbox. Now a new letter takes the place of the old one.
+
+New suites:
+
+- `tally`: the sums agree with the book of the season, which counts on its own; a cup goal counts for the sum, the target, the career and the milestones; matches for the country do not count for the target; past seasons, saving, goalkeepers, the academy and the pages.
+- `chronicle`: verdicts for different positions, a whole season, each plan for the summer, seasons nobody looked at, saving, the academy, and the page that opens by itself after an award night.
+
+Grades of simulated seasons, overall 80 at three clubs each in eight positions: 5 A, 8 B and 11 C.
+
+Other checks:
+
+- Robots pressed random buttons in player, academy and manager careers and around the season page over six seasons. No errors.
+- A player career of 0.64.0 was opened and played on in this version, and one of this version in 0.64.0.
+- The finished package (104.8 MB) was started with Godot on Linux and played 45 seconds of two matches.
+- Not tested: Windows itself, a real controller, sound by ear, the target computer (Ryzen 5 2600, GTX 1650).
+
+## Verification for 0.64.0
 
 Godot 4.7.2 on Linux, every suite with its own user data directory. All 128 suites passed: 126 headless ones in one run, `kit_render` and `close_replay` with a display.
 

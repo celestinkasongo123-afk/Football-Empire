@@ -153,6 +153,7 @@ static func resolve_cup(c,score=[],pens=[]):
 			var points = reward(c,r,fit,win,goals,assists,false,_rating(score),_hands(c,score,gf,ga),_spots(score),_work(c,score,gf,ga))
 			r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 				"goals":goals,"assists":assists,"points":points,"fit":fit,"played":live,"cup":true,"win":win,"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0}.merged(r.get("last_hands",{}) if fit else {}))
+			_book(c,r.history[0])
 		else:
 			Prospects.record_game(c,r,left,right,gf,ga,[],0,0,false,true)
 	cup.results.append(results)
@@ -290,6 +291,7 @@ static func advance(c,score):
 		var points = reward(c,r,fit,gf>ga,goals,assists,true,_rating(score),_hands(c,score,gf,ga),_spots(score),_work(c,score,gf,ga))
 		r.history.push_front({"season":c.season,"week":c.week,"club":c.club_id,"rival":c.CLUBS[right],"gf":gf,"ga":ga,
 			"goals":goals,"assists":assists,"points":points,"fit":fit,"played":not score.is_empty(),"trust":r.get("last_trust",0) if fit else 0,"rating":r.get("last_rating",0.0) if fit else 0.0}.merged(r.get("last_hands",{}) if fit else {}))
+		_book(c,r.history[0])
 	if c.week!=c.rounds() or table[c.club_id].played!=c.rounds(): return
 	if not r.has("boots"): r.boots = {}
 	var leaders = Prospects.rankings(c,r)
@@ -299,6 +301,10 @@ static func advance(c,score):
 	if standings(c,c.season)[0].name==c.club:
 		r.titles.append(c.season)
 		c.Legacy._story(c,c.club+" win the Academy League!")
+
+## The same match in the book of the season.
+static func _book(c, row: Dictionary) -> void:
+	if row.fit: c.Chronicle.note(c,"youth",row.merged({"opponent":row.rival}))
 
 static func trial_available(c):
 	if not available(c): return false

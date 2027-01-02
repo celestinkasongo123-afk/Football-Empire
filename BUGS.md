@@ -1,5 +1,9 @@
-# Known limitations in 0.64.0
+# Known limitations in 0.65.0
 
+- League seasons finished before this version do not know how many matches the player had. The goals and assists of those seasons are complete.
+- The book of the season starts with this version. In a career from before, the matches already played this season are not in the line, and older seasons are not in the list.
+- With keyboard or controller the line shows the best match only. The single matches need a mouse.
+- A first team trial out of the academy is not in the book.
 - Only the ability to defend decides how well somebody reads the game. Experience, age and tiredness do not change it.
 
 - Between two key moments at least two and a half minutes of the match go by, so now and then a good scene runs without you. What happens in between is not shown.

@@ -24,6 +24,8 @@ const Market = preload("res://career/market.gd")
 const Storage = preload("res://career/storage.gd")
 const Legacy = preload("res://career/legacy.gd")
 const Talks = preload("res://career/talks.gd")
+const Chronicle = preload("res://career/chronicle.gd")
+const Tally = preload("res://career/tally.gd")
 const Milestones = preload("res://career/milestones.gd")
 const Sharpness = preload("res://career/sharpness.gd")
 const WingPlay = preload("res://career/wing_play.gd")
@@ -320,9 +322,11 @@ func objective() -> int:
 		return roundi(mini(8 + season * 2, 20)*Development.goal_share(Roles.aim(self)))
 	return mini(26 + season * 2, 42)
 
+## What counts for the club counts for the target, in every competition.
 func progress() -> int:
-	if Keeper.mine(self): return Keeper.book(self).league.clean
-	return season_goals + season_assists if mode == "player" else table[club_id].pts
+	if mode != "player": return table[club_id].pts
+	var t: Dictionary = Tally.total(self,-1,true)
+	return t.clean if Keeper.mine(self) else t.goals + t.assists
 
 ## Every way to the season target: [what, so far, needed]. One of them is enough.
 func aims() -> Array:
@@ -543,7 +547,10 @@ func advance(home: int, away: int, personal: int, created: int, stats: Array = [
 	_check_objective()
 	preload("res://career/rivals.gd").settle(self,opponent_id(),home,away,personal,created,minutes,stats,played_rating)
 	if stats.size()==22: preload("res://career/duties.gd").settle(self,stats)
-	if mode=="player" and not background: Life.after(self,_facts(home,away,personal,created,minutes,played_rating,stats).merged(Keeper.words(hands)))
+	if mode=="player" and not background:
+		var facts: Dictionary = _facts(home,away,personal,created,minutes,played_rating,stats).merged(Keeper.words(hands))
+		if not preload("res://career/academy.gd").active(self) and not Contract.unattached(self): Chronicle.note(self,"league",facts)
+		Life.after(self,facts)
 	if not background: Medical.round_over(self,stats,minutes)
 	trained = false
 	if not background: preload("res://career/cups.gd").advance(self)
@@ -609,6 +616,7 @@ func _rollover() -> void:
 	Market.prize_money(self, rows)
 	var rank := rows.find(table[club_id]) + 1
 	var jobless: bool = Office.idle(self)
+	Chronicle.close(self,rank)
 	if rank == 1 and not jobless:
 		titles += 1
 		_improve(2.0)

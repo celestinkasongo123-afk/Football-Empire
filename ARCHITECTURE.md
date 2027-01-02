@@ -572,6 +572,12 @@ Their source was not in the repository, only the Windows builds on the branches 
 - `game/support.gd` (`match.helpers`) moves up to five team mates by at most five metres from their station so that a pass can reach them. `match.destination()` adds `shift(i)`. `station()` stays as it was for the guide of your position.
 - `block.steps_out()` picks who goes to a runner: the one with the shortest time to a point on their way.
 
+## Version 0.65.0
+
+- `career/chronicle.gd` keeps `book` on the created player: `rows` (one small line for a match), `start`, `review` and `past`. `note()` is called where a result is settled: `career.gd` for the league, `tournaments.gd`, `youth.gd` (youth and national teams) and `academy.gd`. `close()` runs in `_rollover()` before the target and the table are reset, and opens the page of the next season at once, so that matches of the summer count there. `finish()` gives the points and the plan. A review nobody has read is filed by the next `close()`.
+- `career/tally.gd` adds up the player in every competition from what is stored anyway: the league figures of the career, and the lines of cups, national teams, youth teams and the academy. Every page takes its goals and assists from `Tally.total(c, season, club)`, never from `season_goals` alone. `progress()` uses the sum for the club.
+- `ui/season.gd` draws it. `totals()` is the page with every competition. `main.hub()` opens it once after the last round, before the summer and the new kits. Tests need `FE_BOOK` for that.
+
 ## Version 0.64.0
 
 - `game/guard.gd` is about how well somebody defends. `wits(i)` turns `defending` into 0 to 1 (48 to 90). `jockeys()` and `hold_up()` in `match.destination()` cover the whole pitch and hand over to `wings.gd` out wide. `cover` is the second man of each side, looked for four times a second. `stands()` takes the place from `block.gd` and adds the slip, the step into the pass, or the place behind the duel.

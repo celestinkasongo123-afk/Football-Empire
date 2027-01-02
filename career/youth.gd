@@ -842,6 +842,7 @@ static func _result(c, t: Dictionary, me: String, other: String, scored: int, co
 		if line.has("keeper") and senior(t): c.Keeper.enter(c,line)
 		# Many small lessons. Together they are worth about a third of a season.
 		c._improve(lesson*(.45 if line.played else .16))
+		c.Chronicle.note(c,"nation" if t.nations else "youth",line)
 		if senior(t): _nations().capped(c,t,line)
 		elif t.nations:
 			var caps: Dictionary = p.get_or_add("youth_caps",{})
